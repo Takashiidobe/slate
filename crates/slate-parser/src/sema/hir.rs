@@ -5,13 +5,14 @@ use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::typer::{Lanes, Slot, Step};
-use crate::ast::{MacroExpansionId, NodeId, Span};
+use crate::ast::{MacroExpansionId, MsAsmInstruction, NodeId, Span};
 use crate::const_expr::{BinaryOp, StringLiteral};
 use crate::ir::MacroWrap;
 use crate::ir::{
-    AggregateTarget, BindingId, Linkage, LiteralSpelling, StorageDuration, SymbolAttributes,
-    VaConvention, ValueKind,
+    AggregateTarget, AsmClobber, AsmConstraint, AsmPiece, BindingId, Linkage, LiteralSpelling,
+    StorageDuration, SymbolAttributes, VaConvention, ValueKind,
 };
+use foldhash::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) struct ExprId(u32);
@@ -539,6 +540,66 @@ pub(super) enum StmtKind {
     },
     Goto(BindingId),
     ComputedGoto(ExprId),
+    Asm(Box<AsmStatement>),
+    MsAsm(Box<MsAsmStatement>),
+}
+
+#[derive(Clone)]
+pub(super) struct AsmStatement {
+    pub template: String,
+    pub volatile: bool,
+    pub inline: bool,
+    pub goto: bool,
+    pub basic: bool,
+    pub pieces: Vec<AsmPiece>,
+    pub outputs: Vec<AsmOutput>,
+    pub inputs: Vec<AsmInput>,
+    pub clobbers: Vec<AsmClobber>,
+    pub labels: Vec<BindingId>,
+}
+
+#[derive(Clone)]
+pub(super) struct AsmOutput {
+    pub name: Option<String>,
+    pub constraint: AsmConstraint,
+    pub read_write: bool,
+    pub early_clobber: bool,
+    pub place: ExprId,
+}
+
+#[derive(Clone)]
+pub(super) struct AsmInput {
+    pub name: Option<String>,
+    pub constraint: AsmConstraint,
+    pub tied_output: Option<usize>,
+    pub operand: AsmInputOperand,
+}
+
+#[derive(Clone)]
+pub(super) enum AsmInputOperand {
+    Value(ExprId),
+    Memory {
+        place: ExprId,
+        value: Result<ExprId, ResolveError>,
+        read: QualType,
+    },
+}
+
+#[derive(Clone)]
+pub(super) struct MsAsmStatement {
+    pub instructions: Vec<Span<MsAsmInstruction>>,
+    pub names: HashMap<NodeId, Result<MsAsmName, ResolveError>>,
+    pub members: HashMap<NodeId, BindingId>,
+    pub labels: HashMap<NodeId, BindingId>,
+}
+
+#[derive(Clone)]
+pub(super) enum MsAsmName {
+    CLabel(BindingId),
+    Object(ExprId),
+    Function(BindingId),
+    Constant(i64),
+    Type(QualType),
 }
 
 pub(super) struct Decl {

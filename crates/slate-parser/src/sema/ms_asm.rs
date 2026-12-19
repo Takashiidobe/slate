@@ -1,15 +1,18 @@
 use super::asm::register;
 use super::expression::Lowerer;
+use super::hir::{MsAsmName, MsAsmStatement};
+use super::lower_hir::AstIndex;
 use super::ms_asm_effects::{X87_STACK, clobbered, effects, union, writes};
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
+use super::types::TypeResolver;
 use crate::ast::{
     self, MsAsmBinaryOp, MsAsmExpr, MsAsmOperator, MsAsmSegment, MsAsmSize, Register, Span,
 };
 use crate::ir::{
     AsmAccess, AsmClobber, AsmConstraint, AsmDialect, AsmMemory, AsmOperand, AsmOperandClass,
     AsmOperandKind, AsmOptions, AsmPiece, AsmRegisterClass, AsmSymbol, BindingId, BindingKind,
-    InlineAsm, PlaceKind, Type, TypeDefinitionKind, ValueKind,
+    InlineAsm, NameResolution, PlaceKind, Type, TypeDefinitionKind, ValueKind,
 };
 use crate::lexer::Keyword;
 use crate::target::x86::decode_register;
@@ -133,7 +136,7 @@ impl Value {
 }
 
 impl Lowerer {
-    pub(super) fn ms_asm(&mut self, asm: &ast::MsAsm) -> Result<InlineAsm, ResolveError> {
+    pub(super) fn ms_asm(&mut self, asm: &MsAsmStatement) -> Result<InlineAsm, ResolveError> {
         let mut lowered = Lowered {
             operands: self.ms_asm_return_operands()?,
             ..Lowered::default()
@@ -159,11 +162,11 @@ impl Lowerer {
                 operands.push(match &operand.value {
                     MsAsmExpr::SegmentRegister(segment) => MsAsmOperand::Segment(*segment),
                     MsAsmExpr::St(index) => MsAsmOperand::St(*index),
-                    _ => classify(self.ms_asm_value(operand)?)?,
+                    _ => classify(self.ms_asm_value(asm, operand)?)?,
                 });
             }
             if let Some(label) = &instruction.label {
-                if let Some(binding) = self.names.label_definitions.get(&label.id) {
+                if let Some(binding) = asm.labels.get(&label.id) {
                     lowered.pieces.push(AsmPiece::EntryLabel {
                         name: label.value.to_lowercase(),
                         binding: *binding,
@@ -451,7 +454,11 @@ impl Lowerer {
         }
     }
 
-    fn ms_asm_value(&mut self, expr: &Span<MsAsmExpr>) -> Result<Value, ResolveError> {
+    fn ms_asm_value(
+        &mut self,
+        asm: &MsAsmStatement,
+        expr: &Span<MsAsmExpr>,
+    ) -> Result<Value, ResolveError> {
         Ok(match &expr.value {
             MsAsmExpr::Register(register) => Value {
                 registers: vec![(register.clone(), 1)],
@@ -462,11 +469,11 @@ impl Lowerer {
                     "segment or x87 register inside an `__asm` expression",
                 ));
             }
-            MsAsmExpr::Decorated { operand, .. } => self.ms_asm_value(operand)?,
+            MsAsmExpr::Decorated { operand, .. } => self.ms_asm_value(asm, operand)?,
             MsAsmExpr::Number(number) => Value::constant(*number as i64),
-            MsAsmExpr::Name(name) => self.ms_asm_name(expr, name)?,
+            MsAsmExpr::Name(name) => self.ms_asm_name(asm, expr, name)?,
             MsAsmExpr::Member { base, field } => {
-                let mut value = self.ms_asm_value(base)?;
+                let mut value = self.ms_asm_value(asm, base)?;
                 let no_such_member =
                     ResolveError::Rejected("no such struct or union member in `__asm`");
                 let (ty, offset) = match value.ty.take().map(|ty| self.unaliased(ty)) {
@@ -478,9 +485,8 @@ impl Lowerer {
                             .map_err(|_| no_such_member)?
                     }
                     _ if self.types.flavor().is_msvc() => {
-                        let declared_before = *self
-                            .names
-                            .ms_asm_members
+                        let declared_before = *asm
+                            .members
                             .get(&field.id)
                             .ok_or(ResolveError::Internal("unresolved `__asm` member"))?;
                         self.types.ms_asm_field(&field.value, declared_before)?
@@ -497,35 +503,35 @@ impl Lowerer {
                 value
             }
             MsAsmExpr::Index { base, index } => {
-                let base = self.ms_asm_value(base)?;
-                let mut value = base.add(self.ms_asm_value(index)?)?;
+                let base = self.ms_asm_value(asm, base)?;
+                let mut value = base.add(self.ms_asm_value(asm, index)?)?;
                 value.bracketed = true;
                 value
             }
             MsAsmExpr::Bracket(operand) => {
-                let mut value = self.ms_asm_value(operand)?;
+                let mut value = self.ms_asm_value(asm, operand)?;
                 value.bracketed = true;
                 value
             }
             MsAsmExpr::Binary { op, lhs, rhs } => {
-                let lhs = self.ms_asm_value(lhs)?;
-                let rhs = self.ms_asm_value(rhs)?;
+                let lhs = self.ms_asm_value(asm, lhs)?;
+                let rhs = self.ms_asm_value(asm, rhs)?;
                 binary(*op, lhs, rhs)?
             }
             MsAsmExpr::Negate(operand) => {
-                let value = self.ms_asm_value(operand)?;
+                let value = self.ms_asm_value(asm, operand)?;
                 let constant = value
                     .as_constant()
                     .ok_or(ResolveError::Rejected("`__asm` negation of a non-constant"))?;
                 Value::constant(constant.wrapping_neg())
             }
             MsAsmExpr::Ptr { size, operand } => {
-                let mut value = self.ms_asm_value(operand)?;
+                let mut value = self.ms_asm_value(asm, operand)?;
                 value.size = Some(*size);
                 value
             }
             MsAsmExpr::Segment { segment, operand } => {
-                let mut value = self.ms_asm_value(operand)?;
+                let mut value = self.ms_asm_value(asm, operand)?;
                 value.segment = Some(*segment);
                 value.bracketed = true;
                 value
@@ -542,7 +548,7 @@ impl Lowerer {
                 ));
             }
             MsAsmExpr::Operator { operator, operand } => {
-                let mut value = self.ms_asm_value(operand)?;
+                let mut value = self.ms_asm_value(asm, operand)?;
                 match operator {
                     MsAsmOperator::Offset => {
                         if value.symbol.is_none() {
@@ -569,32 +575,25 @@ impl Lowerer {
         })
     }
 
-    fn ms_asm_name(&mut self, expr: &Span<MsAsmExpr>, name: &str) -> Result<Value, ResolveError> {
-        let Some(reference) = self
-            .names
-            .references
-            .iter()
-            .find(|reference| reference.id == expr.id)
-        else {
+    fn ms_asm_name(
+        &mut self,
+        asm: &MsAsmStatement,
+        expr: &Span<MsAsmExpr>,
+        name: &str,
+    ) -> Result<Value, ResolveError> {
+        let Some(fact) = asm.names.get(&expr.id) else {
             return Ok(Value {
                 symbol: Some(MsAsmSymbol::Label(name.to_owned())),
                 ..Value::default()
             });
         };
-        if reference.kind == BindingKind::Label {
-            return Ok(Value {
-                symbol: Some(MsAsmSymbol::CLabel(reference.binding)),
+        Ok(match fact.clone()? {
+            MsAsmName::CLabel(binding) => Value {
+                symbol: Some(MsAsmSymbol::CLabel(binding)),
                 ..Value::default()
-            });
-        }
-        let (kind, binding) = (reference.kind, reference.binding);
-        let identifier = Box::new(
-            expr.clone()
-                .with_value(ast::ExprKind::Identifier(name.to_owned())),
-        );
-        Ok(match kind {
-            BindingKind::Object | BindingKind::Parameter => {
-                let lvalue = self.root_place(&identifier)?;
+            },
+            MsAsmName::Object(place) => {
+                let lvalue = self.place(&AstIndex::default(), place)?;
                 Value {
                     ty: Some(lvalue.place.ty.clone()),
                     symbol: Some(MsAsmSymbol::Object {
@@ -605,30 +604,15 @@ impl Lowerer {
                     ..Value::default()
                 }
             }
-            BindingKind::Function => Value {
-                symbol: Some(MsAsmSymbol::Function(self.reference(&identifier)?)),
+            MsAsmName::Function(binding) => Value {
+                symbol: Some(MsAsmSymbol::Function(binding)),
                 ..Value::default()
             },
-            BindingKind::Enumerator => {
-                let constant = self.types.constant_integer(&identifier)?;
-                Value::constant(
-                    i64::try_from(constant)
-                        .map_err(|_| ResolveError::Rejected("`__asm` enumerator out of range"))?,
-                )
-            }
-            BindingKind::Typedef => {
-                let alias = self
-                    .types
-                    .alias(binding)
-                    .ok_or(ResolveError::Internal("unknown typedef"))?;
-                Value {
-                    ty: Some(self.types.ir_type(alias)),
-                    ..Value::default()
-                }
-            }
-            BindingKind::Tag | BindingKind::Label => {
-                return Err(ResolveError::Rejected("name cannot be used in `__asm`"));
-            }
+            MsAsmName::Constant(constant) => Value::constant(constant),
+            MsAsmName::Type(alias) => Value {
+                ty: Some(self.types.ir_type(alias)),
+                ..Value::default()
+            },
         })
     }
 
@@ -835,7 +819,7 @@ fn size_keyword(size: MsAsmSize) -> &'static str {
     }
 }
 
-fn template(asm: &ast::MsAsm) -> String {
+fn template(asm: &MsAsmStatement) -> String {
     let mut text = String::new();
     for (line, instruction) in asm.instructions.iter().enumerate() {
         let instruction = &instruction.value;
@@ -926,5 +910,112 @@ fn render(expr: &MsAsmExpr) -> String {
             };
             format!("{keyword} {}", render(&operand.value))
         }
+    }
+}
+
+impl TypeResolver {
+    pub(super) fn ms_asm_node(
+        &mut self,
+        names: &NameResolution,
+        asm: &ast::MsAsm,
+    ) -> MsAsmStatement {
+        let mut node = MsAsmStatement {
+            instructions: asm.instructions.clone(),
+            names: HashMap::default(),
+            members: HashMap::default(),
+            labels: HashMap::default(),
+        };
+        for instruction in &asm.instructions {
+            if let Some(label) = &instruction.value.label
+                && let Some(&binding) = names.label_definitions.get(&label.id)
+            {
+                node.labels.insert(label.id, binding);
+            }
+            for operand in &instruction.value.operands {
+                self.ms_asm_facts(names, operand, &mut node);
+            }
+        }
+        node
+    }
+
+    fn ms_asm_facts(
+        &mut self,
+        names: &NameResolution,
+        expr: &Span<MsAsmExpr>,
+        node: &mut MsAsmStatement,
+    ) {
+        match &expr.value {
+            MsAsmExpr::Name(name) => {
+                if let Some(reference) = names
+                    .references
+                    .iter()
+                    .find(|reference| reference.id == expr.id)
+                {
+                    let fact = self.ms_asm_name_fact(expr, name, reference.kind, reference.binding);
+                    node.names.insert(expr.id, fact);
+                }
+            }
+            MsAsmExpr::Member { base, field } => {
+                if let Some(&declared_before) = names.ms_asm_members.get(&field.id) {
+                    node.members.insert(field.id, declared_before);
+                }
+                self.ms_asm_facts(names, base, node);
+            }
+            MsAsmExpr::Index {
+                base: lhs,
+                index: rhs,
+            }
+            | MsAsmExpr::Binary { lhs, rhs, .. } => {
+                self.ms_asm_facts(names, lhs, node);
+                self.ms_asm_facts(names, rhs, node);
+            }
+            MsAsmExpr::Bracket(operand)
+            | MsAsmExpr::Negate(operand)
+            | MsAsmExpr::Ptr { operand, .. }
+            | MsAsmExpr::Segment { operand, .. }
+            | MsAsmExpr::Operator { operand, .. }
+            | MsAsmExpr::Decorated { operand, .. } => self.ms_asm_facts(names, operand, node),
+            MsAsmExpr::Register(_)
+            | MsAsmExpr::SegmentRegister(_)
+            | MsAsmExpr::St(_)
+            | MsAsmExpr::Number(_)
+            | MsAsmExpr::TypeKeyword(_) => {}
+        }
+    }
+
+    fn ms_asm_name_fact(
+        &mut self,
+        expr: &Span<MsAsmExpr>,
+        name: &str,
+        kind: BindingKind,
+        binding: BindingId,
+    ) -> Result<MsAsmName, ResolveError> {
+        let identifier = Box::new(
+            expr.clone()
+                .with_value(ast::ExprKind::Identifier(name.to_owned())),
+        );
+        Ok(match kind {
+            BindingKind::Label => MsAsmName::CLabel(binding),
+            BindingKind::Object | BindingKind::Parameter => {
+                MsAsmName::Object(self.place_id(&identifier)?)
+            }
+            BindingKind::Function => MsAsmName::Function(
+                self.references
+                    .get(&identifier.id)
+                    .copied()
+                    .ok_or_else(|| ResolveError::MissingExpressionBinding(name.to_owned()))?,
+            ),
+            BindingKind::Enumerator => MsAsmName::Constant(
+                i64::try_from(self.constant_integer(&identifier)?)
+                    .map_err(|_| ResolveError::Rejected("`__asm` enumerator out of range"))?,
+            ),
+            BindingKind::Typedef => MsAsmName::Type(
+                self.alias(binding)
+                    .ok_or(ResolveError::Internal("unknown typedef"))?,
+            ),
+            BindingKind::Tag => {
+                return Err(ResolveError::Rejected("name cannot be used in `__asm`"));
+            }
+        })
     }
 }

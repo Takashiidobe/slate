@@ -10,8 +10,8 @@ use super::operand::{Lvalue, Operand};
 use super::typer::{Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{
-    ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, NodeId, SehHandler,
-    Span, Stmt, StmtKind, TypeName, TypeOfOperand, TypeSpecifier,
+    ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, GnuAsm, NodeId,
+    SehHandler, Span, Stmt, StmtKind, TypeName, TypeOfOperand, TypeSpecifier,
 };
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
@@ -23,6 +23,7 @@ pub(super) struct BuiltinArg<'a> {
     pub site: Span<()>,
 }
 
+#[derive(Default)]
 pub(super) struct AstIndex<'a> {
     nodes: HashMap<ExprId, &'a Expr>,
 }
@@ -110,6 +111,16 @@ fn statement_roots<'a>(
         | StmtKind::Attributed { body, .. }
         | StmtKind::Defer(body)
         | StmtKind::Omp { body, .. } => children.push(body),
+        StmtKind::Asm(GnuAsm {
+            operands: Some(operands),
+            ..
+        }) => exprs.extend(
+            operands
+                .outputs
+                .iter()
+                .chain(&operands.inputs)
+                .map(|operand| &operand.expr),
+        ),
         StmtKind::SehTry { body, handler } => {
             children.push(body);
             children.push(match handler {
@@ -123,7 +134,7 @@ fn statement_roots<'a>(
         | StmtKind::StaticAssert(_)
         | StmtKind::Attribute(_)
         | StmtKind::LocalLabelDecl(_)
-        | StmtKind::Asm(_)
+        | StmtKind::Asm(GnuAsm { operands: None, .. })
         | StmtKind::MsAsm(_)
         | StmtKind::Goto(_)
         | StmtKind::NestedFunction(_)
@@ -281,20 +292,6 @@ impl Lowerer {
             .map_err(|error| error.at(e.expansion))?;
         let ast = self.types.ast_index([e]);
         self.expr(&ast, id)
-    }
-
-    pub(super) fn root_place(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
-        self.types.typed(e).map_err(|error| error.at(e.expansion))?;
-        let id = self
-            .types
-            .hir_ids
-            .get(&e.id)
-            .copied()
-            .ok_or(ResolveError::Internal(
-                "expression typed without a HIR node",
-            ))?;
-        let ast = self.types.ast_index([e]);
-        self.place(&ast, id)
     }
 
     pub(super) fn expr(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {

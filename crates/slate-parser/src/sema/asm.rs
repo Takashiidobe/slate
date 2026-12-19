@@ -2,10 +2,12 @@ use super::ctype::QualType;
 use super::effects::droppable;
 use super::expression::Lowerer;
 use super::fold::{integer_number, integer_with_objects, known_bits_integer, read_with_objects};
+use super::hir::{AsmInput, AsmInputOperand, AsmOutput, AsmStatement};
+use super::lower_hir::AstIndex;
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
 use super::types::TypeResolver;
-use crate::ast;
+use crate::ast::{self, Span};
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::{Optimization, Pic};
 use crate::ir::*;
@@ -15,65 +17,56 @@ use foldhash::HashMap;
 use num_bigint::BigInt;
 
 impl Lowerer {
-    pub(super) fn asm(&mut self, asm: &ast::GnuAsm) -> Result<InlineAsm, ResolveError> {
-        let qualifier = |wanted: ast::AsmQualifier| {
-            asm.qualifiers
-                .iter()
-                .any(|qualifier| qualifier.value == wanted)
-        };
+    pub(super) fn asm(
+        &mut self,
+        ast: &AstIndex,
+        asm: &AsmStatement,
+    ) -> Result<InlineAsm, ResolveError> {
         let family = self.context.target.family;
-        let dialect = match family {
-            TargetFamily::X86 | TargetFamily::X86_64 => Some(self.context.asm_dialect),
-            TargetFamily::AArch64 | TargetFamily::Arm32 => None,
-        };
+        let dialect = asm_dialect(family, self.context.asm_dialect);
         let mut lowered = InlineAsm {
-            template: asm.template.value.clone(),
-            volatile: qualifier(ast::AsmQualifier::Volatile),
-            inline: qualifier(ast::AsmQualifier::Inline),
-            goto: qualifier(ast::AsmQualifier::Goto),
+            template: asm.template.clone(),
+            volatile: asm.volatile,
+            inline: asm.inline,
+            goto: asm.goto,
             dialect,
-            pieces: Vec::new(),
+            pieces: asm.pieces.clone(),
             operands: Vec::new(),
-            clobbers: Vec::new(),
-            labels: Vec::new(),
+            clobbers: asm.clobbers.clone(),
+            labels: asm.labels.clone(),
             alternative: None,
             rejected: Vec::new(),
             options: None,
         };
-        let Some(operands) = &asm.operands else {
+        if asm.basic {
             return Ok(lowered);
-        };
-        lower_pieces(&operands.pieces, dialect, family, &mut lowered.pieces);
+        }
         let mut sources = Vec::new();
-        for output in &operands.outputs {
-            let constraint = constraint(&output.constraint.value, family);
-            if !self.types.typed(&output.expr)?.lvalue {
-                return Err(ResolveError::Rejected(if self.types.flavor().is_gcc() {
-                    "lvalue required in 'asm' statement"
-                } else {
-                    "invalid lvalue in asm output"
-                }));
-            }
-            let place = self.root_place(&output.expr)?.place;
-            self.memory_place(&place, constraint.memory_only())?;
-            let early_clobber = output.constraint.value.early_clobber();
-            let kind = match output.constraint.value.write_modifier() {
-                Some(ast::AsmConstraintModifier::ReadWrite) => AsmOperandKind::InOut {
+        for output in &asm.outputs {
+            let place = self.place(ast, output.place)?.place;
+            self.memory_place(&place, output.constraint.memory_only())?;
+            let early_clobber = output.early_clobber;
+            let kind = if output.read_write {
+                AsmOperandKind::InOut {
                     place,
                     input: None,
                     early_clobber,
-                },
-                _ => AsmOperandKind::Out {
+                }
+            } else {
+                AsmOperandKind::Out {
                     place,
                     early_clobber,
-                },
+                }
             };
-            sources.push(self.source(operand_name(output), constraint, Candidate::Output(kind)));
+            sources.push(self.source(
+                output.name.clone(),
+                output.constraint.clone(),
+                Candidate::Output(kind),
+            ));
         }
-        for input in &operands.inputs {
-            let constraint = constraint(&input.constraint.value, family);
-            let candidate = self.input_candidate(&input.expr, &constraint)?;
-            sources.push(self.source(operand_name(input), constraint, candidate));
+        for input in &asm.inputs {
+            let candidate = self.input_candidate(ast, input)?;
+            sources.push(self.source(input.name.clone(), input.constraint.clone(), candidate));
         }
         let (alternative, rejected) = select(&sources, family);
         lowered.alternative = alternative;
@@ -86,9 +79,9 @@ impl Lowerer {
                 Some(Choice::Tie(output)) => Some(output),
                 Some(Choice::Class(_)) => None,
                 None => index
-                    .checked_sub(operands.outputs.len())
-                    .and_then(|input| operands.inputs.get(input))
-                    .and_then(|input| input.constraint.value.tied_output()),
+                    .checked_sub(asm.outputs.len())
+                    .and_then(|input| asm.inputs.get(input))
+                    .and_then(|input| input.tied_output),
             };
             let selected = match choice {
                 Some(Choice::Class(AsmOperandClass::Register(class))) => {
@@ -120,9 +113,9 @@ impl Lowerer {
                     addressable: true,
                     ..
                 } if memory && tie.is_none() => AsmOperandKind::InPlace(lvalue.place),
-                Candidate::Lvalue { expr, lvalue, .. } => {
-                    AsmOperandKind::In(self.read(expr, lvalue)?.value)
-                }
+                Candidate::Lvalue {
+                    site, read, lvalue, ..
+                } => AsmOperandKind::In(self.read_at(&site, lvalue, read)?.value),
                 Candidate::Value(value) => AsmOperandKind::In(value),
             };
             if let (Some(AsmOperandClass::Immediate), Some(constant), AsmOperandKind::In(value)) =
@@ -182,27 +175,6 @@ impl Lowerer {
             });
         }
         self.place_pieces(&mut lowered, &renumbered);
-        lowered.clobbers = operands
-            .clobbers
-            .iter()
-            .map(|clobber| match &clobber.value {
-                ast::AsmClobber::Memory => AsmClobber::Memory,
-                ast::AsmClobber::Cc => AsmClobber::Cc,
-                ast::AsmClobber::Unwind => AsmClobber::Unwind,
-                ast::AsmClobber::Redzone => AsmClobber::Redzone,
-                ast::AsmClobber::Register(reg) => AsmClobber::Register(register(reg)),
-            })
-            .collect();
-        for label in &operands.labels {
-            lowered.labels.push(
-                self.names
-                    .references
-                    .iter()
-                    .find(|reference| reference.id == label.id)
-                    .map(|reference| reference.binding)
-                    .ok_or(ResolveError::Internal("missing asm label binding"))?,
-            );
-        }
         Ok(lowered)
     }
 
@@ -344,26 +316,30 @@ pub(super) fn substitute(value: &Value, known: &HashMap<BindingId, Value>) -> Va
 }
 
 impl Lowerer {
-    pub(super) fn asm_statement(&mut self, asm: &ast::GnuAsm) -> Result<InlineAsm, ResolveError> {
-        let mut lowered = self.asm(asm)?;
+    pub(super) fn asm_statement(
+        &mut self,
+        ast: &AstIndex,
+        asm: &AsmStatement,
+    ) -> Result<InlineAsm, ResolveError> {
+        let mut lowered = self.asm(ast, asm)?;
         if self.in_naked_function {
             return Ok(lowered);
         }
         lowered.options = Some(options(
             &lowered,
-            asm.operands.is_none(),
+            asm.basic,
             self.context.target.family,
             self.types.flavor(),
         ));
         Ok(lowered)
     }
 
-    fn source<'a>(
+    fn source(
         &self,
         name: Option<String>,
         mut constraint: AsmConstraint,
-        candidate: Candidate<'a>,
-    ) -> Source<'a> {
+        candidate: Candidate,
+    ) -> Source {
         let ty = match &candidate {
             Candidate::Output(
                 AsmOperandKind::InPlace(place)
@@ -448,45 +424,54 @@ impl Lowerer {
         }
     }
 
-    fn input_candidate<'a>(
+    fn input_candidate(
         &mut self,
-        expr: &'a ast::Expr,
-        constraint: &AsmConstraint,
-    ) -> Result<Candidate<'a>, ResolveError> {
+        ast: &AstIndex,
+        input: &AsmInput,
+    ) -> Result<Candidate, ResolveError> {
         let in_constant_initializer = self.in_constant_initializer;
-        self.in_constant_initializer |= constraint.allows_immediate();
-        let candidate = self.input_value_or_place(expr, constraint);
+        self.in_constant_initializer |= input.constraint.allows_immediate();
+        let candidate = self.input_value_or_place(ast, input);
         self.in_constant_initializer = in_constant_initializer;
         candidate
     }
 
-    fn input_value_or_place<'a>(
+    fn input_value_or_place(
         &mut self,
-        expr: &'a ast::Expr,
-        constraint: &AsmConstraint,
-    ) -> Result<Candidate<'a>, ResolveError> {
-        if !constraint.allows_memory() {
-            return Ok(Candidate::Value(self.root(expr)?.value));
-        }
-        let memory_only = constraint.memory_only();
-        let lvalue = match self.root_place(expr) {
+        ast: &AstIndex,
+        input: &AsmInput,
+    ) -> Result<Candidate, ResolveError> {
+        let (place, value, read) = match &input.operand {
+            AsmInputOperand::Value(value) => {
+                return Ok(Candidate::Value(self.expr(ast, *value)?.value));
+            }
+            AsmInputOperand::Memory { place, value, read } => (*place, value, *read),
+        };
+        let memory_only = input.constraint.memory_only();
+        let lvalue = match self.place(ast, place) {
             Ok(lvalue) => lvalue,
             Err(_) if memory_only && !self.types.flavor().is_gcc() => {
                 return Err(ResolveError::Internal(
                     "asm input with a memory-only constraint is not an lvalue",
                 ));
             }
-            Err(_) => return Ok(Candidate::Value(self.root(expr)?.value)),
+            Err(_) => {
+                let value = value
+                    .clone()
+                    .map_err(|error| error.at(self.types.hir[place].site.expansion))?;
+                return Ok(Candidate::Value(self.expr(ast, value)?.value));
+            }
         };
         let addressable = self.memory_place(&lvalue.place, memory_only)?;
         Ok(Candidate::Lvalue {
-            expr,
+            site: self.types.hir[place].site.clone(),
+            read,
             lvalue,
             addressable,
         })
     }
 
-    fn pinned_register(&self, candidate: &Candidate<'_>) -> Option<AsmRegister> {
+    fn pinned_register(&self, candidate: &Candidate) -> Option<AsmRegister> {
         let place = match candidate {
             Candidate::Output(
                 AsmOperandKind::Out { place, .. } | AsmOperandKind::InOut { place, .. },
@@ -700,20 +685,21 @@ impl Lowerer {
     }
 }
 
-enum Candidate<'a> {
+enum Candidate {
     Output(AsmOperandKind),
     Value(Value),
     Lvalue {
-        expr: &'a ast::Expr,
+        site: Span<()>,
+        read: QualType,
         lvalue: Lvalue,
         addressable: bool,
     },
 }
 
-struct Source<'a> {
+struct Source {
     name: Option<String>,
     constraint: AsmConstraint,
-    candidate: Candidate<'a>,
+    candidate: Candidate,
     width: Option<u64>,
     floating: bool,
     x87: bool,
@@ -770,7 +756,7 @@ fn options(
     }
 }
 
-fn select(sources: &[Source<'_>], family: TargetFamily) -> (Option<usize>, Vec<AsmRejection>) {
+fn select(sources: &[Source], family: TargetFamily) -> (Option<usize>, Vec<AsmRejection>) {
     let count = sources
         .first()
         .map_or(0, |source| source.constraint.alternatives.len());
@@ -794,7 +780,7 @@ fn select(sources: &[Source<'_>], family: TargetFamily) -> (Option<usize>, Vec<A
 }
 
 fn choose(
-    source: &Source<'_>,
+    source: &Source,
     alternative: usize,
     family: TargetFamily,
 ) -> Result<Choice, AsmRejectReason> {
@@ -849,7 +835,7 @@ fn choose(
 
 // a constant prefers the immediate and anything else prefers a register, as both compilers do.
 fn rank(
-    source: &Source<'_>,
+    source: &Source,
     class: &AsmOperandClass,
     output: bool,
     family: TargetFamily,
@@ -978,7 +964,7 @@ fn holds(class: AsmRegisterClass, register: &AsmRegister) -> bool {
     }
 }
 
-fn stack_register(source: &Source<'_>, register: &AsmRegister) -> Result<(), AsmRejectReason> {
+fn stack_register(source: &Source, register: &AsmRegister) -> Result<(), AsmRejectReason> {
     match register.canonical {
         Some("st" | "st(1)") if source.x87 => Ok(()),
         Some("st" | "st(1)") => Err(AsmRejectReason::Width),
@@ -1075,7 +1061,89 @@ fn vfp(operand: &AsmOperand) -> bool {
     }
 }
 
+fn asm_dialect(family: TargetFamily, dialect: AsmDialect) -> Option<AsmDialect> {
+    match family {
+        TargetFamily::X86 | TargetFamily::X86_64 => Some(dialect),
+        TargetFamily::AArch64 | TargetFamily::Arm32 => None,
+    }
+}
+
 impl TypeResolver {
+    pub(super) fn asm_node(
+        &mut self,
+        asm: &ast::GnuAsm,
+        labels: Vec<BindingId>,
+    ) -> Result<AsmStatement, ResolveError> {
+        let qualifier = |wanted: ast::AsmQualifier| {
+            asm.qualifiers
+                .iter()
+                .any(|qualifier| qualifier.value == wanted)
+        };
+        let family = self.target_info().family;
+        let mut node = AsmStatement {
+            template: asm.template.value.clone(),
+            volatile: qualifier(ast::AsmQualifier::Volatile),
+            inline: qualifier(ast::AsmQualifier::Inline),
+            goto: qualifier(ast::AsmQualifier::Goto),
+            basic: asm.operands.is_none(),
+            pieces: Vec::new(),
+            outputs: Vec::new(),
+            inputs: Vec::new(),
+            clobbers: Vec::new(),
+            labels,
+        };
+        let Some(operands) = &asm.operands else {
+            return Ok(node);
+        };
+        let dialect = asm_dialect(family, self.dialect().options().asm_dialect);
+        lower_pieces(&operands.pieces, dialect, family, &mut node.pieces);
+        for output in &operands.outputs {
+            let at = |error: ResolveError| error.at(output.expr.expansion);
+            node.outputs.push(AsmOutput {
+                name: operand_name(output),
+                constraint: constraint(&output.constraint.value, family),
+                read_write: matches!(
+                    output.constraint.value.write_modifier(),
+                    Some(ast::AsmConstraintModifier::ReadWrite)
+                ),
+                early_clobber: output.constraint.value.early_clobber(),
+                place: self.place_id(&output.expr).map_err(at)?,
+            });
+        }
+        for input in &operands.inputs {
+            let at = |error: ResolveError| error.at(input.expr.expansion);
+            let constraint = constraint(&input.constraint.value, family);
+            let operand = if constraint.allows_memory() {
+                let typed = self.typed(&input.expr).map_err(at)?;
+                AsmInputOperand::Memory {
+                    read: self.rvalue_type(typed),
+                    place: self.place_id(&input.expr).map_err(at)?,
+                    value: self.operand_id(&input.expr, Vec::new()),
+                }
+            } else {
+                AsmInputOperand::Value(self.operand_id(&input.expr, Vec::new()).map_err(at)?)
+            };
+            node.inputs.push(AsmInput {
+                name: operand_name(input),
+                tied_output: input.constraint.value.tied_output(),
+                constraint,
+                operand,
+            });
+        }
+        node.clobbers = operands
+            .clobbers
+            .iter()
+            .map(|clobber| match &clobber.value {
+                ast::AsmClobber::Memory => AsmClobber::Memory,
+                ast::AsmClobber::Cc => AsmClobber::Cc,
+                ast::AsmClobber::Unwind => AsmClobber::Unwind,
+                ast::AsmClobber::Redzone => AsmClobber::Redzone,
+                ast::AsmClobber::Register(reg) => AsmClobber::Register(register(reg)),
+            })
+            .collect();
+        Ok(node)
+    }
+
     pub(super) fn asm_operand_rule(
         &mut self,
         operand: &ast::AsmOperand,

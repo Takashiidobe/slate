@@ -218,7 +218,8 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   so lowering does not replay pragmas.
 - `If` / `While` / `For` hold a condition `ExprId` with its C type. Lowering
   emits the truth test.
-- `Asm`, `MsAsm`, `SehTry`, `SehLeave`, `Defer`, `NestedFunction`, comments,
+- `Asm` and `MsAsm` (built in 4.3, see below).
+- `SehTry`, `SehLeave`, `Defer`, `NestedFunction`, comments,
   and `Omp { directive, step_type, … }` (`openmp_step_types` moves onto the
   node) are added in phase 4 with their producer; `sema/hir.rs` does not have
   them yet.
@@ -264,6 +265,24 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   `Unimplemented` error recorded by the checker.
 - Lowering keeps a `switches` stack only for the fallthrough-attribute check on
   `Attribute` leaves (slate-5exy.29.4.6).
+- 4.3: `Asm(AsmStatement)` holds the qualifiers, IR template pieces, IR
+  constraints, clobbers and goto labels as `BindingId`s
+  (`TypeResolver::asm_node`, also used for file-scope `asm`). An output is a
+  place `ExprId`. An input is `Value(ExprId)` when its constraint forbids
+  memory, otherwise `Memory { place, value, read }`: lowering tries the place,
+  falls back to the value, and reads the place at `read`. Register-class and
+  alternative selection stay in lowering because they need lowered values.
+- `MsAsm(MsAsmStatement)` keeps the `__asm` instruction syntax as data plus
+  checker-resolved facts by `NodeId`: each C name is a place `ExprId`, function
+  or C-label binding, enumerator constant, typedef type, or the error lowering
+  reports when it evaluates that name; member `declared_before` bindings; entry
+  label bindings. Lowering evaluates the asm arithmetic and does no name lookup.
+- The checker owns the asm statement checks that were in validate.rs:
+  output-lvalue and alternative-count errors (`asm_operand_error`), duplicate
+  goto labels, and asm goto label scopes. Label definitions and asm gotos record
+  their statement-expression nesting during the walk and are matched at the end
+  of the function or block literal (`asm_goto_scopes`). clang reports a
+  non-lvalue output at the operand, gcc at the statement.
 
 Declarations carry what lowering now re-derives:
 

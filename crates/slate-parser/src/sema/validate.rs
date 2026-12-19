@@ -6,11 +6,9 @@ use crate::const_expr::{
 };
 use crate::diagnostics::{DiagnosticContext, DiagnosticOptions, Warning};
 use crate::files::{Files, decode_source_bytes, display_path};
-use crate::ir::BindingId;
 use crate::standard_features::{Availability, MicrosoftIntegerLiterals, StandardFeatures};
 use crate::target_info::TargetInfo;
 use crate::visit::{self, Visitor};
-use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use miette::{Diagnostic, LabeledSpan, NamedSource, Severity, SourceCode, SourceSpan};
 use num_bigint::BigUint;
 use thiserror::Error;
@@ -125,15 +123,7 @@ fn analyze(
                     &mut errors,
                 );
                 if matches!(flavor, CompilerFlavor::Clang | CompilerFlavor::Gcc) {
-                    check_function_asm(
-                        unit,
-                        function,
-                        &names.label_definitions,
-                        &resolver.references,
-                        flavor,
-                        provenance,
-                        &mut errors,
-                    );
+                    check_register_variables(unit, function, provenance, &mut errors);
                 }
                 check_unnamed_parameters(function, types, &mut errors);
                 visit_literals(function, literals, &mut errors);
@@ -1128,205 +1118,51 @@ impl Visitor for BodyTypeVisitor<'_, '_> {
     }
 }
 
-fn check_function_asm(
+fn check_register_variables(
     unit: &TranslationUnit,
     function: &FunctionDefinition,
-    label_definitions: &HashMap<NodeId, BindingId>,
-    references: &HashMap<NodeId, BindingId>,
-    flavor: CompilerFlavor,
     provenance: Provenance,
     errors: &mut Vec<SemaError>,
 ) {
-    let mut labels = AsmLabelScopes {
-        definitions: HashMap::new(),
-        references,
+    let mut checker = RegisterVariableVisitor {
+        unit,
+        provenance,
+        errors,
     };
-    let mut collector = AsmLabelVisitor::new(label_definitions, &mut labels.definitions);
-    visit::walk_stmts(&mut collector, &function.body).unwrap_or_else(|never| match never {});
-    let mut checker = AsmCheckVisitor::new(unit, &labels, flavor, provenance, errors);
     visit::walk_stmts(&mut checker, &function.body).unwrap_or_else(|never| match never {});
 }
 
-struct AsmLabelScopes<'a> {
-    definitions: HashMap<BindingId, Vec<usize>>,
-    references: &'a HashMap<NodeId, BindingId>,
-}
-
-impl AsmLabelScopes<'_> {
-    fn scope_of(&self, label: NodeId) -> Option<&[usize]> {
-        let binding = self.references.get(&label)?;
-        self.definitions.get(binding).map(Vec::as_slice)
-    }
-}
-
-struct AsmLabelVisitor<'a> {
-    label_definitions: &'a HashMap<NodeId, BindingId>,
-    labels: &'a mut HashMap<BindingId, Vec<usize>>,
-    scope: Vec<usize>,
-    next_scope: usize,
-}
-
-impl<'a> AsmLabelVisitor<'a> {
-    fn new(
-        label_definitions: &'a HashMap<NodeId, BindingId>,
-        labels: &'a mut HashMap<BindingId, Vec<usize>>,
-    ) -> Self {
-        Self {
-            label_definitions,
-            labels,
-            scope: Vec::new(),
-            next_scope: 0,
-        }
-    }
-}
-
-impl<'a> Visitor for AsmLabelVisitor<'a> {
-    type Error = std::convert::Infallible;
-
-    fn visit_stmt(&mut self, stmt: &Stmt) -> Result<(), Self::Error> {
-        if let StmtKind::Labeled { label, .. } = &stmt.value
-            && let Some(&binding) = self.label_definitions.get(&label.id)
-        {
-            self.labels.insert(binding, self.scope.clone());
-        }
-        visit::walk_stmt(self, stmt)
-    }
-
-    fn visit_expr(&mut self, expr: &Expr) -> Result<(), Self::Error> {
-        if let ExprKind::StatementExpression(body) = &expr.value {
-            self.scope.push(self.next_scope);
-            self.next_scope += 1;
-            visit::walk_stmts(self, body)?;
-            self.scope.pop();
-            Ok(())
-        } else {
-            visit::walk_expr(self, expr)
-        }
-    }
-}
-
-struct AsmCheckVisitor<'a, 'b> {
+struct RegisterVariableVisitor<'a, 'b> {
     unit: &'a TranslationUnit,
-    labels: &'a AsmLabelScopes<'a>,
-    flavor: CompilerFlavor,
     provenance: Provenance,
     errors: &'b mut Vec<SemaError>,
-    scope: Vec<usize>,
-    next_scope: usize,
 }
 
-impl<'a, 'b> AsmCheckVisitor<'a, 'b> {
-    fn new(
-        unit: &'a TranslationUnit,
-        labels: &'a AsmLabelScopes<'a>,
-        flavor: CompilerFlavor,
-        provenance: Provenance,
-        errors: &'b mut Vec<SemaError>,
-    ) -> Self {
-        Self {
-            unit,
-            labels,
-            flavor,
-            provenance,
-            errors,
-            scope: Vec::new(),
-            next_scope: 0,
-        }
-    }
-}
-
-impl Visitor for AsmCheckVisitor<'_, '_> {
+impl Visitor for RegisterVariableVisitor<'_, '_> {
     type Error = std::convert::Infallible;
 
     fn visit_stmt(&mut self, stmt: &Stmt) -> Result<(), Self::Error> {
-        match &stmt.value {
-            StmtKind::Asm(asm) => check_asm_operands(
-                asm,
-                self.labels,
-                &self.scope,
-                self.flavor,
-                self.provenance,
-                stmt.expansion,
-                self.errors,
-            ),
-            StmtKind::Decl(declaration) => {
-                for declarator in &declaration.declarators {
-                    check_register_variable(
-                        self.unit,
-                        &declaration.specifiers,
-                        declarator,
-                        None,
-                        self.provenance,
-                        stmt.expansion,
-                        self.errors,
-                    );
-                }
+        if let StmtKind::Decl(declaration) = &stmt.value {
+            for declarator in &declaration.declarators {
+                check_register_variable(
+                    self.unit,
+                    &declaration.specifiers,
+                    declarator,
+                    None,
+                    self.provenance,
+                    stmt.expansion,
+                    self.errors,
+                );
             }
-            _ => {}
         }
         visit::walk_stmt(self, stmt)
     }
-
-    fn visit_expr(&mut self, expr: &Expr) -> Result<(), Self::Error> {
-        if let ExprKind::StatementExpression(body) = &expr.value {
-            self.scope.push(self.next_scope);
-            self.next_scope += 1;
-            visit::walk_stmts(self, body)?;
-            self.scope.pop();
-            Ok(())
-        } else {
-            visit::walk_expr(self, expr)
-        }
-    }
 }
 
-fn check_asm_operands(
-    asm: &GnuAsm,
-    labels: &AsmLabelScopes,
-    scope: &[usize],
+pub(super) fn asm_operand_error(
+    operands: &AsmOperands,
     flavor: CompilerFlavor,
-    provenance: Provenance,
-    asm_loc: Loc,
-    errors: &mut Vec<SemaError>,
-) {
-    let Some(operands) = &asm.operands else {
-        return;
-    };
-    if let Some((loc, message)) = asm_operand_error(operands, flavor) {
-        errors.push(error(provenance, loc, message));
-    }
-    let mut operand_names = HashSet::new();
-    for label in &operands.labels {
-        if !operand_names.insert(label.value.as_str()) {
-            errors.push(error(
-                provenance,
-                label.expansion,
-                format!("duplicate use of asm operand name \"{}\"", label.value),
-            ));
-        }
-    }
-    let mut invalid_jump_scope = false;
-    for label in &operands.labels {
-        match labels.scope_of(label.id) {
-            None => errors.push(error(
-                provenance,
-                label.expansion,
-                format!("use of undeclared label '{}'", label.value),
-            )),
-            Some(label_scope) if !scope.starts_with(label_scope) => invalid_jump_scope = true,
-            Some(_) => {}
-        }
-    }
-    if invalid_jump_scope {
-        errors.push(error(
-            provenance,
-            asm_loc,
-            "cannot jump from this asm goto statement to one of its possible targets",
-        ));
-    }
-}
-
-fn asm_operand_error(operands: &AsmOperands, flavor: CompilerFlavor) -> Option<(Loc, String)> {
+) -> Option<(Loc, String)> {
     for output in &operands.outputs {
         if flavor.is_gcc() {
             if !is_gcc_output_lvalue(&output.expr) {

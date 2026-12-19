@@ -19,7 +19,7 @@ use super::ctype::{Extent, QualType, itanium_function_symbol};
 use super::entity::ObjectRequest;
 use super::expression::statement_expression_parts;
 use super::function::{builtin_deallocator, deallocator_argument};
-use super::hir::{ExprId, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind};
+use super::hir::{AsmStatement, ExprId, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind};
 use super::initializer::{ElementError, InitializerSource};
 use super::module::{applies, function_symbol, linkage as declared_linkage, symbol_attributes};
 use super::numeric::{Context, ResolveError, promoted_complex_format};
@@ -27,7 +27,7 @@ use super::pragmas::{FloatingPragmas, FloatingRegion, PragmaPlacement};
 use super::seh_scopes::{SehScope, label_scopes};
 use super::typer::{Slot, Step, StepKind};
 use super::types::TypeResolver;
-use super::validate::{SemaError, error};
+use super::validate::{SemaError, asm_operand_error, error};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 
 pub(super) fn validate(
@@ -150,6 +150,16 @@ struct StatementContext {
     omp_region: Option<FinallyEntry>,
     defer: Option<FinallyEntry>,
     omp_loop: Option<std::ops::RangeInclusive<usize>>,
+    statement_expressions: Vec<usize>,
+    next_statement_expression: usize,
+    asm_label_scopes: HashMap<BindingId, Vec<usize>>,
+    asm_gotos: Vec<AsmGoto>,
+}
+
+struct AsmGoto {
+    at: Span<()>,
+    scope: Vec<usize>,
+    labels: Vec<(Span<String>, Option<BindingId>)>,
 }
 
 const OMP_BRANCH: &str = "invalid branch to/from OpenMP structured block";
@@ -401,6 +411,7 @@ impl Checker<'_> {
         );
         let enclosing = std::mem::replace(&mut self.types.function_names, names);
         let _ = self.compound(&function.body);
+        self.asm_goto_scopes();
         self.types.function_names = enclosing;
         self.context = enclosing_context;
         self.in_function = enclosing_scope;
@@ -479,6 +490,7 @@ impl Checker<'_> {
         let names = declared.map(|ty| self.types.block_function_names(ty));
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
         let _ = self.compound(&block.body);
+        self.asm_goto_scopes();
         self.types.function_names = enclosing_names;
         if range.is_some() {
             self.block_ranges.pop();
@@ -1339,7 +1351,22 @@ impl Checker<'_> {
         statements
     }
 
+    fn asm_label_scope(&mut self, label: &Span<String>) {
+        if let Some(&binding) = self.names.label_definitions.get(&label.id) {
+            let scope = self.context.statement_expressions.clone();
+            self.context.asm_label_scopes.insert(binding, scope);
+        }
+    }
+
     fn statement_expression(&mut self, body: &[Stmt]) {
+        let scope = self.context.next_statement_expression;
+        self.context.next_statement_expression += 1;
+        self.context.statement_expressions.push(scope);
+        self.statement_expression_body(body);
+        self.context.statement_expressions.pop();
+    }
+
+    fn statement_expression_body(&mut self, body: &[Stmt]) {
         let region = self.region;
         self.compound_start = true;
         let (leading, labels, _, _) = statement_expression_parts(body);
@@ -1368,6 +1395,7 @@ impl Checker<'_> {
             self.context.labels.clear();
         }
         self.context.labels.push(label.value.clone());
+        self.asm_label_scope(label);
         let inner = self.result_label(body);
         let built = self
             .names
@@ -1769,18 +1797,15 @@ impl Checker<'_> {
                 self.reject(stmt, "fallthrough outside switch")
             }
             StmtKind::Asm(asm) => {
-                if let Some(operands) = &asm.operands {
-                    for (operand, output) in operands
-                        .outputs
-                        .iter()
-                        .map(|operand| (operand, true))
-                        .chain(operands.inputs.iter().map(|operand| (operand, false)))
-                    {
-                        self.expression(&operand.expr);
-                        let result = self.types.asm_operand_rule(operand, output);
-                        self.report(&operand.expr, result);
-                    }
-                }
+                return Ok(Elaborated::Node(HirStmtKind::Asm(Box::new(
+                    self.asm(stmt, asm)?,
+                ))));
+            }
+            StmtKind::MsAsm(asm) => {
+                let names = self.names;
+                return Ok(Elaborated::Node(HirStmtKind::MsAsm(Box::new(
+                    self.types.ms_asm_node(names, asm),
+                ))));
             }
             StmtKind::Attributed { attributes, body } => {
                 if !self.types.flavor().is_gcc() && is_fallthrough(attributes) {
@@ -1793,6 +1818,7 @@ impl Checker<'_> {
                     self.context.labels.clear();
                 }
                 self.context.labels.push(label.value.clone());
+                self.asm_label_scope(label);
                 let body = self.body(body);
                 let binding = self
                     .names
@@ -2325,6 +2351,89 @@ impl Checker<'_> {
         self.errors
             .push(error(label.provenance, label.expansion, message));
         Err(ResolveError::Internal("unresolved named jump"))
+    }
+
+    fn asm(&mut self, stmt: &Stmt, asm: &GnuAsm) -> Result<AsmStatement, ResolveError> {
+        let Some(operands) = &asm.operands else {
+            return self.types.asm_node(asm, Vec::new());
+        };
+        let flavor = self.types.flavor();
+        for (operand, output) in operands
+            .outputs
+            .iter()
+            .map(|operand| (operand, true))
+            .chain(operands.inputs.iter().map(|operand| (operand, false)))
+        {
+            self.expression(&operand.expr);
+            let result = self.types.asm_operand_rule(operand, output);
+            self.report(&operand.expr, result);
+        }
+        if !flavor.is_msvc() {
+            if let Some((loc, message)) = asm_operand_error(operands, flavor) {
+                self.errors.push(error(stmt.provenance, loc, message));
+            } else if let Some(output) = operands.outputs.iter().find(|output| {
+                self.types
+                    .typed(&output.expr)
+                    .is_ok_and(|typed| !typed.lvalue)
+            }) {
+                if flavor.is_gcc() {
+                    self.reject(stmt, "lvalue required in 'asm' statement");
+                } else {
+                    self.reject(&output.expr, "invalid lvalue in asm output");
+                }
+            }
+            let mut operand_names = HashSet::new();
+            for label in &operands.labels {
+                if !operand_names.insert(label.value.as_str()) {
+                    self.errors.push(error(
+                        label.provenance,
+                        label.expansion,
+                        format!("duplicate use of asm operand name \"{}\"", label.value),
+                    ));
+                }
+            }
+        }
+        let labels: Vec<_> = operands
+            .labels
+            .iter()
+            .map(|label| (label.clone(), self.types.references.get(&label.id).copied()))
+            .collect();
+        let bindings = labels
+            .iter()
+            .map(|(_, binding)| binding.ok_or(ResolveError::Internal("missing asm label binding")))
+            .collect::<Result<Vec<_>, _>>();
+        if !flavor.is_msvc() && !labels.is_empty() {
+            self.context.asm_gotos.push(AsmGoto {
+                at: stmt.derive(()),
+                scope: self.context.statement_expressions.clone(),
+                labels,
+            });
+        }
+        self.types.asm_node(asm, bindings?)
+    }
+
+    fn asm_goto_scopes(&mut self) {
+        for goto in std::mem::take(&mut self.context.asm_gotos) {
+            let mut invalid_jump_scope = false;
+            for (label, binding) in &goto.labels {
+                match binding.and_then(|binding| self.context.asm_label_scopes.get(&binding)) {
+                    None => self.errors.push(error(
+                        label.provenance,
+                        label.expansion,
+                        format!("use of undeclared label '{}'", label.value),
+                    )),
+                    Some(scope) if !goto.scope.starts_with(scope) => invalid_jump_scope = true,
+                    Some(_) => {}
+                }
+            }
+            if invalid_jump_scope {
+                self.errors.push(error(
+                    goto.at.provenance,
+                    goto.at.expansion,
+                    "cannot jump from this asm goto statement to one of its possible targets",
+                ));
+            }
+        }
     }
 
     fn condition(&mut self, condition: &Expr) -> Result<ExprId, ResolveError> {

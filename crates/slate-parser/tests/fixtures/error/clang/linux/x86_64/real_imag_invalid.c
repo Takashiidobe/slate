@@ -33,10 +33,10 @@ void invalid(int i, _Complex int c) {
 // ASM_IMAG: Error:   × semantic analysis failed
 // ASM_IMAG: Error:
 // ASM_IMAG:   × invalid lvalue in asm output
-// ASM_IMAG:     ╭─[tests/fixtures/error/clang/linux/x86_64/real_imag_invalid.c:11:3]
+// ASM_IMAG:     ╭─[tests/fixtures/error/clang/linux/x86_64/real_imag_invalid.c:11:21]
 // ASM_IMAG:  10 │ #ifdef ASM_IMAG
 // ASM_IMAG:  11 │   __asm__("" : "=r"(__imag__ i));
-// ASM_IMAG:     ·   ───────────────────────────────
+// ASM_IMAG:     ·                     ──────────
 // ASM_IMAG:  12 │ #endif
 // ASM_IMAG:     ╰────
 // SLATE-FILECHECK-END ASM_IMAG

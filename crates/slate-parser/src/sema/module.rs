@@ -4,7 +4,7 @@ use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::hir::{ExprId, StmtId, StmtKind as HirStmtKind};
 use super::initializer::InitializerSource;
-use super::lower_hir::StatementIndex;
+use super::lower_hir::{AstIndex, StatementIndex};
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
@@ -565,7 +565,8 @@ fn lower_item(
             )?;
         }
         DeclKind::Asm(asm) => {
-            let lowered = declaration.derive(lower.asm(asm)?);
+            let node = lower.types.asm_node(asm, Vec::new())?;
+            let lowered = declaration.derive(lower.asm(&AstIndex::default(), &node)?);
             lower.module.asm.push(lowered);
         }
         DeclKind::Declaration(item) => {
@@ -2524,6 +2525,10 @@ impl Lowerer {
             HirStmtKind::ComputedGoto(target) => {
                 Statement::ComputedGoto(self.expr(&ast.exprs, target)?.value)
             }
+            HirStmtKind::Asm(asm) => {
+                Statement::Asm(Box::new(self.asm_statement(&ast.exprs, &asm)?))
+            }
+            HirStmtKind::MsAsm(asm) => Statement::Asm(Box::new(self.ms_asm(&asm)?)),
         };
         result.push(site.derive(kind));
         Ok(())
@@ -2620,8 +2625,6 @@ impl Lowerer {
             }
             StmtKind::Attribute(_) => Statement::Null,
             StmtKind::LocalLabelDecl(_) => return Ok(()),
-            StmtKind::Asm(asm) => Statement::Asm(Box::new(self.asm_statement(asm)?)),
-            StmtKind::MsAsm(asm) => Statement::Asm(Box::new(self.ms_asm(asm)?)),
             StmtKind::Null
             | StmtKind::Expr(_)
             | StmtKind::Return(_)
@@ -2641,7 +2644,9 @@ impl Lowerer {
             | StmtKind::Break
             | StmtKind::Continue
             | StmtKind::NamedBreak(_)
-            | StmtKind::NamedContinue(_) => {
+            | StmtKind::NamedContinue(_)
+            | StmtKind::Asm(_)
+            | StmtKind::MsAsm(_) => {
                 return Err(ResolveError::Internal(
                     "statement lowered from the AST without a HIR node",
                 ));

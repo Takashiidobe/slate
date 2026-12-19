@@ -1995,10 +1995,6 @@ impl Lowerer {
         Ok(base)
     }
 
-    pub(super) fn read(&mut self, e: &Expr, lvalue: Lvalue) -> Result<Operand, ResolveError> {
-        self.read_with(e, lvalue, |this| this.result(e))
-    }
-
     pub(super) fn read_at(
         &mut self,
         site: &Span<()>,
@@ -2364,11 +2360,6 @@ impl Lowerer {
         let value = self.operand(e, c, ValueKind::Constant(Number::Integer(amount.into())));
         self.module.annotate(&value.node, [(key.into(), detail)]);
         value
-    }
-
-    pub(super) fn result(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
-        let typed = self.types.typed(e)?;
-        Ok(self.types.rvalue_type(typed))
     }
 
     fn lvalue_result(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
