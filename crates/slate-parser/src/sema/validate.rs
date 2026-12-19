@@ -72,15 +72,10 @@ fn analyze(
     items: &mut [ItemResolution],
     files: &Files,
 ) -> Result<Vec<SemaError>, SemaErrors> {
-    let (types, _) = contexts(unit);
-    let mut errors = super::assertion::validate(unit, resolver, names, items);
-    let mut extra_semicolons = Vec::new();
-    for tag in &unit.tags {
-        check_extra_semicolons(tag, types, &mut extra_semicolons);
-    }
-    extra_semicolons.sort_by_key(|diagnostic| diagnostic.loc.map(|loc| (loc.file.0, loc.offset)));
-    errors.extend(extra_semicolons);
-    with_sources(errors, files)
+    with_sources(
+        super::assertion::validate(unit, resolver, names, items),
+        files,
+    )
 }
 
 pub(super) fn check_item(
@@ -133,6 +128,38 @@ pub(super) fn check_item(
             check_body_types(function, types, provenance, errors);
         }
         DeclKind::Declaration(_) => {}
+    }
+    let mut extra_semicolons = Vec::new();
+    visit::walk_decl(
+        &mut ExtraSemicolonVisitor {
+            unit,
+            context: types,
+            errors: &mut extra_semicolons,
+        },
+        decl,
+    )
+    .unwrap_or_else(|never| match never {});
+    extra_semicolons.sort_by_key(|diagnostic| diagnostic.loc.map(|loc| (loc.file.0, loc.offset)));
+    errors.extend(extra_semicolons);
+}
+
+struct ExtraSemicolonVisitor<'a, 'b> {
+    unit: &'a TranslationUnit,
+    context: TypeContext<'a>,
+    errors: &'b mut Vec<SemaError>,
+}
+
+impl Visitor for ExtraSemicolonVisitor<'_, '_> {
+    type Error = std::convert::Infallible;
+
+    fn visit_type_specifier(&mut self, ty: &TypeSpecifier) -> Result<(), Self::Error> {
+        if let TypeSpecifier::Tag(TagSpecifier::Definition(id)) = ty
+            && let Some(tag) = self.unit.tag(*id)
+        {
+            check_extra_semicolons(tag, self.context, self.errors);
+            visit::walk_tag_definition(self, tag)?;
+        }
+        visit::walk_type_specifier(self, ty)
     }
 }
 

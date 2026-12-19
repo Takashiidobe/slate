@@ -23,18 +23,19 @@ Driven by `src/main.rs`.
 | 1   | Reachability pruning | `reachability::filter_translation_unit`, called by the parser before sema | pruned `TranslationUnit` ([rules](ir/pipeline.md#reachability-pruning))                                                              |
 | 2   | Name resolution      | `Sema::new` → `names::resolve_items`                                      | `NameResolution` + one `ItemResolution { errors, declared, references }` per top-level item                                          |
 | 3   | Resolver setup       | `Sema::new` → `TypeResolver::with_names`                                  | shared `TypeResolver`; runs `pragmas::collect`                                                                                       |
-| 4   | Checker              | `Sema::analyze` → `assertion::validate`                                   | one `hir::Item` per top-level item (groups, function bodies, asm, pragmas), `defined_symbols`, semantic and structural checks, errors and per-item diagnostics |
-| 5   | Early validation     | `Sema::analyze` → `validate::analyze` (after the checker)                 | extra semicolons in tags and diagnostic source attachment |
-| 6   | Lowering             | `Sema::lower` → `module::resolve_module` (walks the checked items, not `unit.decls`) | `Module` + warnings                                                                                                                  |
-| 7   | Module finish        | `Lowerer::finish_module`                                                  | object requests, inline emission, declaration ABIs, then `effects_statements::normalize` (side-effect hoisting, unsequenced marking) |
+| 4   | Checker              | `Sema::analyze` → `assertion::validate`, then `with_sources`              | one `hir::Item` per top-level item (groups, function bodies, asm, pragmas), `defined_symbols`, semantic and structural checks, errors and per-item diagnostics with sources attached |
+| 5   | Lowering             | `Sema::lower` → `module::resolve_module` (walks the checked items, not `unit.decls`) | `Module` + warnings                                                                                                                  |
+| 6   | Module finish        | `Lowerer::finish_module`                                                  | object requests, inline emission, declaration ABIs, then `effects_statements::normalize` (side-effect hoisting, unsequenced marking) |
 
-- The checker calls `validate::check_item` for unresolved typedefs and
-  non-declaration checks. It checks file-scope declaration specifiers once
+- The checker calls `validate::check_item` for unresolved typedefs,
+  non-declaration checks, and extra semicolons in every tag the item
+  defines (reached through `Tag(Definition)` specifiers, nested tags
+  included). It checks file-scope declaration specifiers once
   per group and each declarator as it builds the HIR. Structural diagnostics
   accumulate in source order and follow the semantic diagnostics.
 - `analyze` returns `SemaErrors` on any error and `main` stops, so lowering only
   runs on a checker-clean unit.
-- `parse` stops after step 5; `ir` / `--dump-ir` runs 6–7.
+- `parse` stops after step 4; `ir` / `--dump-ir` runs 5–6.
 - Dump-only paths build their own resolver: `Sema::type_module`
   (`types::resolve_type_module`, for `--dump-ir-types`) and
   `Sema::expression_roots` (`--dump-ir-expressions`).
@@ -44,7 +45,7 @@ Driven by `src/main.rs`.
 | Role                      | Files                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Names                     | `names.rs`                                                                                                                                                                                                                                                                                                                                                                 |
-| Checker                   | `assertion.rs` (the `Checker`), `validate.rs` (early checks, `analyze` driver, `with_sources`)                                                                                                                                                                                                                                                                             |
+| Checker                   | `assertion.rs` (the `Checker`), `validate.rs` (per-item syntactic checks, `with_sources`)                                                                                                                                                                                                                                                                             |
 | Shared, on `TypeResolver` | `types.rs` (declarator/tag resolution, layout, `check_attributes`), `typer.rs` (expression typer), `operand.rs` (typed arithmetic, constants), `initializer.rs` (current-object walk), `type_of.rs`, `builtins.rs` (builtin registry, custom rules), `entity.rs`, `attributes.rs` (`declaration_use`), `pragmas.rs`, `fold.rs`, `ctype/` ([c-type-layer](c-type-layer.md)) |
 | Shared rules and emitters | `numeric.rs` (`ResolveError`, `Context`, `binary_rule` / `unary_rule`, IR emission)                                                                                                                                                                                                                                                                                        |
 | Lowering, on `Lowerer`    | `module.rs` (driver, declarations, statements), `function.rs`, `expression.rs`, `asm.rs`, `atomic.rs`, `abi.rs`, `ms_asm.rs`, `ms_asm_effects.rs`, `ms_asm_return.rs`; `initializer.rs` and `type_of.rs` have `Lowerer` halves                                                                                                                                             |
