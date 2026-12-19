@@ -1,7 +1,6 @@
 use super::asm::register;
 use super::expression::Lowerer;
 use super::hir::{MsAsmName, MsAsmStatement};
-use super::lower_hir::AstIndex;
 use super::ms_asm_effects::{X87_STACK, clobbered, effects, union, writes};
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
@@ -593,7 +592,7 @@ impl Lowerer {
                 ..Value::default()
             },
             MsAsmName::Object(place) => {
-                let lvalue = self.place(&AstIndex::default(), place)?;
+                let lvalue = self.place(place)?;
                 Value {
                     ty: Some(lvalue.place.ty.clone()),
                     symbol: Some(MsAsmSymbol::Object {

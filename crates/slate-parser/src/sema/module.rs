@@ -7,7 +7,6 @@ use super::hir::{
     StmtKind as HirStmtKind,
 };
 use super::initializer::InitializerSource;
-use super::lower_hir::{AstIndex, StatementIndex};
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
@@ -17,8 +16,7 @@ use super::types::{DeclaredAs, TypeResolver, is_folded};
 use super::validate::{ERROR_LIMIT, with_sources};
 use super::{SemaError, SemaErrors};
 use crate::ast::{
-    self, DeclKind, Declarator, NodeId, ParameterList, Span, StmtKind, StorageClass,
-    TranslationUnit,
+    self, DeclKind, Declarator, NodeId, ParameterList, Span, StorageClass, TranslationUnit,
 };
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::ComplexMethod;
@@ -563,7 +561,7 @@ fn lower_item(
         }
         DeclKind::Asm(asm) => {
             let node = lower.types.asm_node(asm, Vec::new())?;
-            let lowered = declaration.derive(lower.asm(&AstIndex::default(), &node)?);
+            let lowered = declaration.derive(lower.asm(&node)?);
             lower.module.asm.push(lowered);
         }
         DeclKind::Declaration(item) => {
@@ -674,10 +672,8 @@ impl Lowerer {
         let body = self
             .parameters(params, Some(&mut prologue))
             .and_then(|parameters| {
-                let index = self.types.statement_index(&function.body);
-                let body = self.compound(|lower| {
-                    lower.hir_statements(&index, &statements.ids, lower.return_type)
-                })?;
+                let body = self
+                    .compound(|lower| lower.hir_statements(&statements.ids, lower.return_type))?;
                 if let Some(error) = &statements.error {
                     return Err((**error).clone());
                 }
@@ -1917,7 +1913,6 @@ impl Lowerer {
 
     fn omp(
         &mut self,
-        ast: &StatementIndex,
         site: &Span<()>,
         omp: &OmpStatement,
         return_type: Option<QualType>,
@@ -1935,24 +1930,24 @@ impl Lowerer {
             let nest = omp.nest.as_ref().ok_or(ResolveError::Internal(
                 "OpenMP loop directive without a loop",
             ))?;
-            return self.omp_for(ast, nest, private, &omp.body, return_type);
+            return self.omp_for(nest, private, &omp.body, return_type);
         };
         let num_threads = parallel
             .num_threads
-            .map(|value| self.expr(&ast.exprs, value).map(|value| value.value))
+            .map(|value| self.expr(value).map(|value| value.value))
             .transpose()?;
         let condition = match parallel.condition {
             Some(value) => {
-                let value = self.expr(&ast.exprs, value)?;
+                let value = self.expr(value)?;
                 Some(self.condition(value.value, None)?)
             }
             None => None,
         };
         let body = match &omp.nest {
             Some(nest) => {
-                vec![site.derive(self.omp_for(ast, nest, Vec::new(), &omp.body, return_type)?)]
+                vec![site.derive(self.omp_for(nest, Vec::new(), &omp.body, return_type)?)]
             }
-            None => self.hir_statements(ast, &omp.body, return_type)?,
+            None => self.hir_statements(&omp.body, return_type)?,
         };
         let shared = parallel
             .outer
@@ -2008,7 +2003,6 @@ impl Lowerer {
 
     fn omp_for(
         &mut self,
-        ast: &StatementIndex,
         nest: &OmpLoopNest,
         private: Vec<OmpPrivate>,
         body: &[StmtId],
@@ -2020,7 +2014,7 @@ impl Lowerer {
                 modifier: schedule.modifier,
                 chunk: schedule
                     .chunk
-                    .map(|chunk| self.expr(&ast.exprs, chunk).map(|value| value.value))
+                    .map(|chunk| self.expr(chunk).map(|value| value.value))
                     .transpose()?,
             }),
             None => None,
@@ -2029,7 +2023,7 @@ impl Lowerer {
         for canonical in &nest.loops {
             let (variable, lower) = match &canonical.start {
                 OmpLoopStart::Declared(init) => {
-                    let mut lowered = self.hir_statements(ast, init, return_type)?;
+                    let mut lowered = self.hir_statements(init, return_type)?;
                     let mut variable = match lowered.pop().map(|statement| statement.value) {
                         Some(Statement::Let(variable)) if lowered.is_empty() => variable,
                         _ => {
@@ -2045,12 +2039,12 @@ impl Lowerer {
                 }
                 OmpLoopStart::Assigned(lower) => (
                     self.omp_local(canonical.variable, &canonical.name, canonical.ty),
-                    self.expr(&ast.exprs, *lower)?.value,
+                    self.expr(*lower)?.value,
                 ),
             };
-            let upper = self.expr(&ast.exprs, canonical.upper)?.value;
+            let upper = self.expr(canonical.upper)?.value;
             let step = match canonical.step {
-                Some(step) => self.expr(&ast.exprs, step)?.value,
+                Some(step) => self.expr(step)?.value,
                 None => {
                     let ty = self.types.ir_type(canonical.step_type);
                     let one = super::fold::integer_number(&ty, 1.into());
@@ -2071,7 +2065,7 @@ impl Lowerer {
                 decrement: canonical.decrement,
             });
         }
-        let body = self.hir_statements(ast, body, return_type)?;
+        let body = self.hir_statements(body, return_type)?;
         Ok(Statement::OmpFor(Box::new(OmpFor {
             id: nest.id,
             schedule,
@@ -2084,14 +2078,13 @@ impl Lowerer {
 
     pub(super) fn hir_statements(
         &mut self,
-        ast: &StatementIndex,
         statements: &[StmtId],
         return_type: Option<QualType>,
     ) -> Result<Vec<Span<Statement>>, ResolveError> {
         let mut result = Vec::new();
         for &id in statements {
             let expansion = self.types.hir[id].site.expansion;
-            self.hir_statement(ast, id, return_type, &mut result)
+            self.hir_statement(id, return_type, &mut result)
                 .map_err(|error| error.at(expansion))?;
         }
         Ok(result)
@@ -2099,7 +2092,6 @@ impl Lowerer {
 
     fn hir_statement(
         &mut self,
-        ast: &StatementIndex,
         id: StmtId,
         return_type: Option<QualType>,
         result: &mut Vec<Span<Statement>>,
@@ -2107,24 +2099,20 @@ impl Lowerer {
         let site = self.types.hir[id].site.clone();
         let kind = self.types.hir[id].kind.clone();
         let kind = match kind {
-            HirStmtKind::Declaration(node) => {
-                let StmtKind::Decl(item) = &ast.stmt(node)?.value else {
-                    return Err(ResolveError::Internal("expected declaration"));
-                };
-                result.extend(self.declaration(item, false)?);
+            HirStmtKind::Declaration(item) => {
+                result.extend(self.declaration(&item, false)?);
                 return Ok(());
             }
-            HirStmtKind::NestedFunction { declaration, body } => {
-                let StmtKind::NestedFunction(function) = &ast.stmt(declaration)?.value else {
-                    return Err(ResolveError::Internal("expected nested function"));
-                };
-                Statement::NestedFunction(Box::new(self.nested_function(
-                    declaration,
-                    &site,
-                    &body,
-                    function,
-                )?))
-            }
+            HirStmtKind::NestedFunction {
+                declaration,
+                header,
+                body,
+            } => Statement::NestedFunction(Box::new(self.nested_function(
+                declaration,
+                &site,
+                &body,
+                &header,
+            )?)),
             HirStmtKind::Comment(comment) => Statement::Comment(comment),
             HirStmtKind::Pragma(pragma, placement) => {
                 self.floating_pragmas
@@ -2139,9 +2127,9 @@ impl Lowerer {
                 return Ok(());
             }
             HirStmtKind::Null => Statement::Null,
-            HirStmtKind::Expr(value) => Statement::Expression(self.expr(&ast.exprs, value)?.value),
+            HirStmtKind::Expr(value) => Statement::Expression(self.expr(value)?.value),
             HirStmtKind::Return(Some(value)) => {
-                let value = self.expr(&ast.exprs, value)?;
+                let value = self.expr(value)?;
                 match return_type {
                     Some(_) => Statement::Return(Some(value.value)),
                     None if self.types.ctypes.is_void(value.c)
@@ -2168,7 +2156,7 @@ impl Lowerer {
                 }
             },
             HirStmtKind::Compound(statements) => Statement::Block(
-                self.compound(|lower| lower.hir_statements(ast, &statements, return_type))?,
+                self.compound(|lower| lower.hir_statements(&statements, return_type))?,
             ),
             HirStmtKind::MacroRegion {
                 expansion,
@@ -2176,7 +2164,7 @@ impl Lowerer {
             } => {
                 self.open_macros.push(expansion);
                 self.copy_macro_type_arguments(expansion);
-                let body = self.hir_statements(ast, &statements, return_type);
+                let body = self.hir_statements(&statements, return_type);
                 self.open_macros.pop();
                 Statement::MacroExpansion {
                     expansion,
@@ -2188,13 +2176,13 @@ impl Lowerer {
                 then_branch,
                 else_branch,
             } => {
-                let value = self.expr(&ast.exprs, condition)?;
+                let value = self.expr(condition)?;
                 Statement::If {
                     init: Vec::new(),
                     condition: self.condition(value.value, None)?,
-                    then_body: self.hir_statements(ast, &then_branch, return_type)?,
+                    then_body: self.hir_statements(&then_branch, return_type)?,
                     else_body: else_branch
-                        .map(|body| self.hir_statements(ast, &body, return_type))
+                        .map(|body| self.hir_statements(&body, return_type))
                         .transpose()?,
                     folded: None,
                 }
@@ -2204,12 +2192,12 @@ impl Lowerer {
                 condition,
                 body,
             } => {
-                let value = self.expr(&ast.exprs, condition)?;
+                let value = self.expr(condition)?;
                 let condition = self.condition(value.value, None)?;
                 Statement::While {
                     id,
                     condition: condition.into(),
-                    body: self.hir_statements(ast, &body, return_type)?,
+                    body: self.hir_statements(&body, return_type)?,
                 }
             }
             HirStmtKind::DoWhile {
@@ -2217,8 +2205,8 @@ impl Lowerer {
                 body,
                 condition,
             } => {
-                let body = self.hir_statements(ast, &body, return_type)?;
-                let value = self.expr(&ast.exprs, condition)?;
+                let body = self.hir_statements(&body, return_type)?;
+                let value = self.expr(condition)?;
                 Statement::DoWhile {
                     id,
                     body,
@@ -2232,22 +2220,22 @@ impl Lowerer {
                 increment,
                 body,
             } => {
-                let init = self.hir_statements(ast, &init, return_type)?;
+                let init = self.hir_statements(&init, return_type)?;
                 let condition = condition
                     .map(|condition| {
-                        let value = self.expr(&ast.exprs, condition)?;
+                        let value = self.expr(condition)?;
                         self.condition(value.value, None)
                     })
                     .transpose()?;
                 let increment = increment
-                    .map(|increment| self.expr(&ast.exprs, increment))
+                    .map(|increment| self.expr(increment))
                     .transpose()?;
                 Statement::For {
                     id,
                     init,
                     condition: condition.map(Into::into),
                     increment: increment.map(|value| value.value.into()),
-                    body: self.hir_statements(ast, &body, return_type)?,
+                    body: self.hir_statements(&body, return_type)?,
                 }
             }
             HirStmtKind::Switch {
@@ -2255,11 +2243,11 @@ impl Lowerer {
                 discriminant,
                 body,
             } => {
-                let discriminant = self.expr(&ast.exprs, discriminant)?;
+                let discriminant = self.expr(discriminant)?;
                 if !matches!(discriminant.ty, Type::Numeric(NumericType::Integer { .. })) {
                     return Err(ResolveError::Internal("noninteger switch discriminant"));
                 }
-                let body = self.hir_statements(ast, &body, return_type);
+                let body = self.hir_statements(&body, return_type);
                 Statement::Switch {
                     id,
                     init: Vec::new(),
@@ -2277,47 +2265,32 @@ impl Lowerer {
                 switch,
                 start: self.case_value(start)?,
                 end: end.map(|end| self.case_value(end)).transpose()?,
-                body: self.hir_statements(ast, &body, return_type)?,
+                body: self.hir_statements(&body, return_type)?,
             },
             HirStmtKind::Default { switch, body } => Statement::Default {
                 switch,
-                body: self.hir_statements(ast, &body, return_type)?,
+                body: self.hir_statements(&body, return_type)?,
             },
             HirStmtKind::Break(target) => Statement::Break(target),
             HirStmtKind::Continue(target) => Statement::Continue(target),
-            HirStmtKind::SelectionDeclaration(node) => {
-                let (StmtKind::IfDeclaration { declaration, .. }
-                | StmtKind::SwitchDeclaration { declaration, .. }) = &ast.stmt(node)?.value
-                else {
-                    return Err(ResolveError::Internal(
-                        "selection declaration on a statement without one",
-                    ));
-                };
-                result.extend(self.declaration(declaration, false)?);
-                return Ok(());
-            }
             HirStmtKind::Label { label, name, body } => Statement::Label {
                 id: label,
                 name,
-                body: self.hir_statements(ast, &body, return_type)?,
+                body: self.hir_statements(&body, return_type)?,
             },
             HirStmtKind::Goto(label) => Statement::Goto(label),
-            HirStmtKind::ComputedGoto(target) => {
-                Statement::ComputedGoto(self.expr(&ast.exprs, target)?.value)
-            }
-            HirStmtKind::Asm(asm) => {
-                Statement::Asm(Box::new(self.asm_statement(&ast.exprs, &asm)?))
-            }
+            HirStmtKind::ComputedGoto(target) => Statement::ComputedGoto(self.expr(target)?.value),
+            HirStmtKind::Asm(asm) => Statement::Asm(Box::new(self.asm_statement(&asm)?)),
             HirStmtKind::MsAsm(asm) => Statement::Asm(Box::new(self.ms_asm(&asm)?)),
             HirStmtKind::SehTry {
                 leave,
                 body,
                 handler,
             } => {
-                let body = self.hir_statements(ast, &body, return_type)?;
+                let body = self.hir_statements(&body, return_type)?;
                 let handler = match handler {
                     HirSehHandler::Except { filter, body } => {
-                        let mut filter = self.expr(&ast.exprs, filter)?.value;
+                        let mut filter = self.expr(filter)?.value;
                         if self.enum_underlying(&filter.ty).is_some() {
                             filter = self.enum_integer(filter);
                         }
@@ -2328,11 +2301,11 @@ impl Lowerer {
                         }
                         SehHandler::Except {
                             filter: filter.into(),
-                            body: self.hir_statements(ast, &body, return_type)?,
+                            body: self.hir_statements(&body, return_type)?,
                         }
                     }
                     HirSehHandler::Finally(body) => {
-                        SehHandler::Finally(self.hir_statements(ast, &body, return_type)?)
+                        SehHandler::Finally(self.hir_statements(&body, return_type)?)
                     }
                 };
                 Statement::SehTry {
@@ -2349,11 +2322,9 @@ impl Lowerer {
                     }
                     _ => body,
                 };
-                Statement::Defer(
-                    self.compound(|lower| lower.hir_statements(ast, &body, return_type))?,
-                )
+                Statement::Defer(self.compound(|lower| lower.hir_statements(&body, return_type))?)
             }
-            HirStmtKind::Omp(omp) => self.omp(ast, &site, &omp, return_type)?,
+            HirStmtKind::Omp(omp) => self.omp(&site, &omp, return_type)?,
         };
         result.push(site.derive(kind));
         Ok(())

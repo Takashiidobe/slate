@@ -3,7 +3,6 @@ use super::effects::droppable;
 use super::expression::Lowerer;
 use super::fold::{integer_number, integer_with_objects, known_bits_integer, read_with_objects};
 use super::hir::{AsmInput, AsmInputOperand, AsmOutput, AsmStatement};
-use super::lower_hir::AstIndex;
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
 use super::types::TypeResolver;
@@ -17,11 +16,7 @@ use foldhash::HashMap;
 use num_bigint::BigInt;
 
 impl Lowerer {
-    pub(super) fn asm(
-        &mut self,
-        ast: &AstIndex,
-        asm: &AsmStatement,
-    ) -> Result<InlineAsm, ResolveError> {
+    pub(super) fn asm(&mut self, asm: &AsmStatement) -> Result<InlineAsm, ResolveError> {
         let family = self.context.target.family;
         let dialect = asm_dialect(family, self.context.asm_dialect);
         let mut lowered = InlineAsm {
@@ -43,7 +38,7 @@ impl Lowerer {
         }
         let mut sources = Vec::new();
         for output in &asm.outputs {
-            let place = self.place(ast, output.place)?.place;
+            let place = self.place(output.place)?.place;
             self.memory_place(&place, output.constraint.memory_only())?;
             let early_clobber = output.early_clobber;
             let kind = if output.read_write {
@@ -65,7 +60,7 @@ impl Lowerer {
             ));
         }
         for input in &asm.inputs {
-            let candidate = self.input_candidate(ast, input)?;
+            let candidate = self.input_candidate(input)?;
             sources.push(self.source(input.name.clone(), input.constraint.clone(), candidate));
         }
         let (alternative, rejected) = select(&sources, family);
@@ -316,12 +311,8 @@ pub(super) fn substitute(value: &Value, known: &HashMap<BindingId, Value>) -> Va
 }
 
 impl Lowerer {
-    pub(super) fn asm_statement(
-        &mut self,
-        ast: &AstIndex,
-        asm: &AsmStatement,
-    ) -> Result<InlineAsm, ResolveError> {
-        let mut lowered = self.asm(ast, asm)?;
+    pub(super) fn asm_statement(&mut self, asm: &AsmStatement) -> Result<InlineAsm, ResolveError> {
+        let mut lowered = self.asm(asm)?;
         if self.in_naked_function {
             return Ok(lowered);
         }
@@ -424,31 +415,23 @@ impl Lowerer {
         }
     }
 
-    fn input_candidate(
-        &mut self,
-        ast: &AstIndex,
-        input: &AsmInput,
-    ) -> Result<Candidate, ResolveError> {
+    fn input_candidate(&mut self, input: &AsmInput) -> Result<Candidate, ResolveError> {
         let in_constant_initializer = self.in_constant_initializer;
         self.in_constant_initializer |= input.constraint.allows_immediate();
-        let candidate = self.input_value_or_place(ast, input);
+        let candidate = self.input_value_or_place(input);
         self.in_constant_initializer = in_constant_initializer;
         candidate
     }
 
-    fn input_value_or_place(
-        &mut self,
-        ast: &AstIndex,
-        input: &AsmInput,
-    ) -> Result<Candidate, ResolveError> {
+    fn input_value_or_place(&mut self, input: &AsmInput) -> Result<Candidate, ResolveError> {
         let (place, value, read) = match &input.operand {
             AsmInputOperand::Value(value) => {
-                return Ok(Candidate::Value(self.expr(ast, *value)?.value));
+                return Ok(Candidate::Value(self.expr(*value)?.value));
             }
             AsmInputOperand::Memory { place, value, read } => (*place, value, *read),
         };
         let memory_only = input.constraint.memory_only();
-        let lvalue = match self.place(ast, place) {
+        let lvalue = match self.place(place) {
             Ok(lvalue) => lvalue,
             Err(_) if memory_only && !self.types.flavor().is_gcc() => {
                 return Err(ResolveError::Internal(
@@ -459,7 +442,7 @@ impl Lowerer {
                 let value = value
                     .clone()
                     .map_err(|error| error.at(self.types.hir[place].site.expansion))?;
-                return Ok(Candidate::Value(self.expr(ast, value)?.value));
+                return Ok(Candidate::Value(self.expr(value)?.value));
             }
         };
         let addressable = self.memory_place(&lvalue.place, memory_only)?;

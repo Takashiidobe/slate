@@ -3,7 +3,7 @@ use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
 use super::hir::{BuiltinFacts, CountedArgument, ExprId};
 use super::initializer::InitializerSource;
-use super::lower_hir::{AstIndex, BuiltinArg};
+use super::lower_hir::BuiltinArg;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
 use super::typer::{Slot, Step, StepKind};
@@ -158,14 +158,9 @@ impl Lowerer {
         Ok(id)
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "a clang builtin call with the facts elaboration recorded for it"
-    )]
     pub(super) fn clang_builtin(
         &mut self,
         e: &Span<()>,
-        ast: &AstIndex,
         builtin: &'static ClangBuiltin,
         signature: QualType,
         arguments: &[ExprId],
@@ -182,7 +177,7 @@ impl Lowerer {
         }
         let mut lowered = None;
         if let Some(expansion) = super::builtins::expansion(builtin) {
-            let parts = self.call_parts(ast, signature, arguments)?;
+            let parts = self.call_parts(signature, arguments)?;
             match self.expand_builtin(e, expansion, signature, parts)? {
                 Ok(value) => {
                     self.module
@@ -198,7 +193,7 @@ impl Lowerer {
         };
         let parts = match lowered {
             Some(parts) => parts,
-            None => self.call_parts(ast, signature, arguments)?,
+            None => self.call_parts(signature, arguments)?,
         };
         let mut value = self.lowered_call(e, Callee::Direct(id), signature, parts)?;
         if matches!(builtin.record, "Assume" | "MSAssume")
@@ -435,15 +430,14 @@ impl Lowerer {
                 Ok(self.operand(e, c, ValueKind::AddressOf(place.place)))
             }
             CustomBuiltin::CountedByRef => {
-                let (Some(argument), BuiltinFacts::CountedByRef(counted)) =
-                    (arguments.first(), facts)
+                let (Some(_), BuiltinFacts::CountedByRef(counted)) = (arguments.first(), facts)
                 else {
                     return Err(ResolveError::Internal("counted_by_ref builtin arity"));
                 };
                 let Some(counted) = counted else {
                     return Ok(self.operand(e, c, ValueKind::Null));
                 };
-                let counter = self.counter_place(argument, counted.member, &counted.counter)?;
+                let counter = self.counter_place(counted.member, &counted.counter)?;
                 Ok(self.operand(e, c, ValueKind::AddressOf(counter.place)))
             }
             CustomBuiltin::ClassifyType => {
@@ -892,7 +886,7 @@ impl Lowerer {
         }
         if kind < 3
             && let Some(counted) = counted
-            && let Some(size) = self.counted_object_size(e, c, argument, counted)?
+            && let Some(size) = self.counted_object_size(e, c, counted)?
         {
             return Ok(size);
         }
@@ -919,14 +913,13 @@ impl Lowerer {
         &mut self,
         e: &Span<()>,
         c: QualType,
-        argument: &BuiltinArg,
         counted: &CountedArgument,
     ) -> Result<Option<Operand>, ResolveError> {
         let member_c = self.types.hir[counted.member].ty;
         let Some((element_c, Extent::Incomplete)) = self.types.ctypes.element(member_c) else {
             return Ok(None);
         };
-        let counter = self.counter_place(argument, counted.member, &counted.counter)?;
+        let counter = self.counter_place(counted.member, &counted.counter)?;
         let wide = self.types.ctypes.qual(CTypeKind::Int {
             rank: super::ctype::IntRank::LongLong,
             signed: true,
@@ -944,7 +937,7 @@ impl Lowerer {
         let counter = self.read_at(&counter_site, counter, promoted)?;
         let mut remaining = widen(self, counter)?;
         if let Some(index) = counted.index {
-            let index = self.arg_node(argument, index)?;
+            let index = self.expr(index)?;
             let index = widen(self, index)?;
             remaining = self.wrapping_arith(e, wide, ArithOp::Sub, remaining.value, index.value);
         }
@@ -1751,66 +1744,64 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn lower_ast_place(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
-        match &e.value {
-            ExprKind::CompoundLiteral {
-                ty: ty_name,
-                initializer,
-            } => {
-                let extents = self.type_name_extents(ty_name)?;
-                let resolved = self.resolve_type_name(ty_name)?;
-                let access = self.types.access_of(resolved);
-                let _declared = self.types.object_type(resolved, "void compound literal")?;
-                let anchor = e.derive(());
-                let value = self.initializer_value(
-                    e.id,
-                    InitializerSource::CompoundLiteral(initializer),
-                    &anchor,
-                )?;
-                let value = self.captured(e, extents, value);
-                let object = self.fresh();
-                let ty = value.ty.clone();
-                let c = self.lvalue_result(e)?;
-                self.types.entities.declare(
+    pub(super) fn compound_literal(
+        &mut self,
+        e: &Span<()>,
+        c: QualType,
+        source: &super::hir::CompoundLiteral,
+    ) -> Result<Lvalue, ResolveError> {
+        let ty_name = &source.ty;
+        let extents = self.type_name_extents(ty_name)?;
+        let resolved = self.resolve_type_name(ty_name)?;
+        let access = self.types.access_of(resolved);
+        let _declared = self.types.object_type(resolved, "void compound literal")?;
+        let anchor = e.derive(());
+        let value = self.initializer_value(
+            source.declaration,
+            InitializerSource::CompoundLiteral(&source.initializer),
+            &anchor,
+        )?;
+        let value = self.captured(e, extents, value);
+        let object = self.fresh();
+        let ty = value.ty.clone();
+        self.types.entities.declare(
+            object,
+            c,
+            ty_name.specifiers.storage == crate::ast::StorageClass::Register,
+        );
+        let storage = self
+            .types
+            .compound_storage
+            .get(&source.declaration)
+            .copied()
+            .ok_or(ResolveError::Internal(
+                "compound literal storage not recorded by the checker",
+            ))?;
+        let alignas = ty_name
+            .specifiers
+            .attributes
+            .iter()
+            .filter(|attribute| matches!(attribute.value, crate::ast::Attribute::AlignAs(_)));
+        let requested = super::types::requested_alignment(&mut self.types, alignas)?;
+        let alignment = if requested.is_some() || self.types.ctypes.typedef_alignment(c).is_some() {
+            self.types
+                .object_alignment_override(&ty, Some(c), requested)?
+        } else {
+            None
+        };
+        Ok(Lvalue {
+            c,
+            place: Place::new(
+                ty,
+                PlaceKind::CompoundLiteral {
                     object,
-                    c,
-                    ty_name.specifiers.storage == crate::ast::StorageClass::Register,
-                );
-                let storage = self.types.compound_storage.get(&e.id).copied().ok_or(
-                    ResolveError::Internal("compound literal storage not recorded by the checker"),
-                )?;
-                let alignas = ty_name.specifiers.attributes.iter().filter(|attribute| {
-                    matches!(attribute.value, crate::ast::Attribute::AlignAs(_))
-                });
-                let requested = super::types::requested_alignment(&mut self.types, alignas)?;
-                let alignment =
-                    if requested.is_some() || self.types.ctypes.typedef_alignment(c).is_some() {
-                        self.types
-                            .object_alignment_override(&ty, Some(c), requested)?
-                    } else {
-                        None
-                    };
-                Ok(Lvalue {
-                    c,
-                    place: Place::new(
-                        ty,
-                        PlaceKind::CompoundLiteral {
-                            object,
-                            storage,
-                            alignment,
-                            initializer: Box::new(value),
-                        },
-                        access,
-                    ),
-                })
-            }
-            ExprKind::Identifier(_) => {
-                Err(ResolveError::MissingExpressionBinding(e.value.to_string()))
-            }
-            _ => Err(ResolveError::Internal(
-                "expression is not a supported place",
-            )),
-        }
+                    storage,
+                    alignment,
+                    initializer: Box::new(value),
+                },
+                access,
+            ),
+        })
     }
 
     pub(super) fn vector_parts(
@@ -2357,14 +2348,6 @@ impl Lowerer {
         let value = self.operand(e, c, ValueKind::Constant(Number::Integer(amount.into())));
         self.module.annotate(&value.node, [(key.into(), detail)]);
         value
-    }
-
-    fn lvalue_result(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
-        let typed = self.types.typed(e)?;
-        if !typed.lvalue {
-            return Err(ResolveError::Internal("place lowered for an rvalue"));
-        }
-        Ok(typed.c)
     }
 
     pub(super) fn constant_p(

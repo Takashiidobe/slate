@@ -84,7 +84,7 @@ pub struct TypeResolver {
     pub(super) declarations: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) entities: super::entity::Entities,
     pub(super) typeof_operands: HashMap<crate::ast::NodeId, QualType>,
-    pub(super) expression_types: HashMap<crate::ast::NodeId, super::typer::Typed>,
+    pub(super) typed_expressions: HashMap<crate::ast::NodeId, super::typer::TypedExpr>,
     pub(super) constexpr_values: HashMap<crate::ast::NodeId, Operand>,
     pub(super) compound_storage: HashMap<crate::ast::NodeId, crate::ir::StorageDuration>,
     pub(super) conversions: HashMap<crate::ast::NodeId, super::ctype::convert::Conversion>,
@@ -135,7 +135,6 @@ pub struct TypeResolver {
     pub(super) macro_type_arguments:
         HashMap<(crate::ast::MacroExpansionId, usize), (crate::ir::Type, QualType)>,
     pub(super) hir: super::hir::Hir,
-    pub(super) hir_ids: HashMap<crate::ast::NodeId, super::hir::ExprId>,
     pub(super) pending: super::hir_build::Pending,
     pub(super) recorded_slots: HashSet<(crate::ast::NodeId, super::typer::Slot)>,
 }
@@ -236,7 +235,7 @@ impl TypeResolver {
             declarations: HashMap::new(),
             entities: super::entity::Entities::default(),
             typeof_operands: HashMap::new(),
-            expression_types: HashMap::new(),
+            typed_expressions: HashMap::new(),
             constexpr_values: HashMap::new(),
             compound_storage: HashMap::new(),
             conversions: HashMap::new(),
@@ -285,7 +284,6 @@ impl TypeResolver {
             library_calls: Default::default(),
             macro_type_arguments: HashMap::new(),
             hir: super::hir::Hir::default(),
-            hir_ids: HashMap::new(),
             pending: super::hir_build::Pending::default(),
             recorded_slots: HashSet::new(),
         }
@@ -1719,7 +1717,7 @@ impl TypeResolver {
             ExprKind::StringLiteral(_) => true,
             ExprKind::Cast { .. }
                 if self.dialect.flavor().is_clang()
-                    && let Some(&id) = self.hir_ids.get(&e.id)
+                    && let Some(id) = self.recorded_expr(e.id)
                     && (self.ctypes.is_void(self.hir[id].ty)
                         || matches!(self.hir[id].kind, super::hir::ExprKind::UnionCast { .. })) =>
             {

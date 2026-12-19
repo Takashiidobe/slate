@@ -153,10 +153,6 @@ fn split_message(condition: &Expr) -> Option<(Option<&Expr>, &Expr)> {
 }
 
 impl LibraryAssert {
-    pub(super) fn condition(&self) -> &Expr {
-        &self.condition
-    }
-
     fn is_enclosing_argument(&self, mut e: &Expr) -> bool {
         loop {
             if self.enclosing_arguments.contains(&e.id) {

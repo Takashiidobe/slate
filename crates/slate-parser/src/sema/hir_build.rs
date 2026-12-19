@@ -7,7 +7,7 @@ use super::hir::{
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
 use super::operand::Operand;
-use super::typer::{Slot, Step, Typed};
+use super::typer::{Slot, Step, Typed, TypedExpr};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
@@ -92,7 +92,7 @@ impl TypeResolver {
         e: &Expr,
         typed: Typed,
         mut pending: Pending,
-    ) -> Result<(), ResolveError> {
+    ) -> Result<TypedExpr, ResolveError> {
         self.resolve_macro_type_arguments(e.id);
         let category = if typed.lvalue {
             Category::LValue
@@ -100,10 +100,7 @@ impl TypeResolver {
             Category::RValue
         };
         let id = if let Some(selected) = pending.selected.take() {
-            self.hir_ids
-                .get(&selected)
-                .copied()
-                .ok_or(UNBUILT_OPERAND)?
+            self.recorded_expr(selected).ok_or(UNBUILT_OPERAND)?
         } else {
             let kind = self.hir_kind(e, typed, &mut pending)?;
             self.add_node(e, typed.c, category, kind)?
@@ -120,23 +117,29 @@ impl TypeResolver {
         &mut self,
         e: &Expr,
         signature: QualType,
+        parameters: Option<&crate::ast::ParameterList>,
         outer: Vec<crate::ir::BindingId>,
         body: Result<Vec<super::hir::StmtId>, ResolveError>,
     ) -> Result<(), ResolveError> {
         self.resolve_macro_type_arguments(e.id);
         let typed = Typed::rvalue(self.ctypes.block_pointer(signature));
+        let parameters = parameters.ok_or(ResolveError::Internal("missing block parameters"))?;
         let kind = HirKind::BlockLiteral {
+            parameters: parameters.clone().into(),
             signature,
             outer,
             body,
         };
         let id = self.add_node(e, typed.c, Category::RValue, kind)?;
-        self.finish_hir(e, typed, id)?;
-        self.expression_types.insert(e.id, typed);
-        Ok(())
+        self.finish_hir(e, typed, id).map(|_| ())
     }
 
-    fn finish_hir(&mut self, e: &Expr, typed: Typed, mut id: ExprId) -> Result<(), ResolveError> {
+    fn finish_hir(
+        &mut self,
+        e: &Expr,
+        typed: Typed,
+        mut id: ExprId,
+    ) -> Result<TypedExpr, ResolveError> {
         if let Some(kind) = self.library_root(e, typed, id)? {
             id = self.add_node(e, typed.c, self.hir[id].category, kind)?;
         }
@@ -148,8 +151,9 @@ impl TypeResolver {
             expansion: hole.expansion,
             argument: hole.argument,
         }));
-        self.hir_ids.insert(e.id, id);
-        Ok(())
+        let expr = TypedExpr { typed, id };
+        self.typed_expressions.insert(e.id, expr);
+        Ok(expr)
     }
 
     fn add_node(
@@ -332,7 +336,15 @@ impl TypeResolver {
                 } else {
                     None
                 };
-                HirKind::CompoundLiteral(plan)
+                HirKind::CompoundLiteral {
+                    source: super::hir::CompoundLiteral {
+                        declaration: e.id,
+                        ty: (**ty).clone(),
+                        initializer: initializer.clone(),
+                    }
+                    .into(),
+                    plan,
+                }
             }
             ExprKind::StringLiteral(literal) => {
                 let mut units = literal.execution_units(self.target_info());
@@ -633,7 +645,7 @@ impl TypeResolver {
                 [argument],
             ) => BuiltinFacts::CountedByRef(match self.counted_by_ref(argument)? {
                 Some(counted) => Some(CountedArgument {
-                    member: *self.hir_ids.get(&argument.id).ok_or(UNBUILT_OPERAND)?,
+                    member: self.recorded_expr(argument.id).ok_or(UNBUILT_OPERAND)?,
                     index: None,
                     counter: counted.counter,
                 }),
@@ -698,11 +710,11 @@ impl TypeResolver {
             return Ok(None);
         };
         let index = match index {
-            Some(index) => Some(*self.hir_ids.get(&index.id).ok_or(UNBUILT_OPERAND)?),
+            Some(index) => Some(self.recorded_expr(index.id).ok_or(UNBUILT_OPERAND)?),
             None => None,
         };
         Ok(Some(CountedArgument {
-            member: *self.hir_ids.get(&member.id).ok_or(UNBUILT_OPERAND)?,
+            member: self.recorded_expr(member.id).ok_or(UNBUILT_OPERAND)?,
             index,
             counter: counted.counter,
         }))
@@ -718,7 +730,7 @@ impl TypeResolver {
             let slot = Slot::Argument(index);
             let id = if pending.slots.iter().any(|(recorded, _)| *recorded == slot) {
                 self.operand_id(argument, pending.take(slot))?
-            } else if let Some(&id) = self.hir_ids.get(&argument.id) {
+            } else if let Some(id) = self.recorded_expr(argument.id) {
                 id
             } else {
                 self.operand_id(argument, Vec::new())?
@@ -852,8 +864,7 @@ impl TypeResolver {
     }
 
     pub(super) fn place_id(&mut self, e: &Expr) -> Result<ExprId, ResolveError> {
-        self.typed(e)?;
-        self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)
+        Ok(self.typed_expr(e)?.id)
     }
 
     pub(super) fn operand_id(
@@ -861,8 +872,7 @@ impl TypeResolver {
         e: &Expr,
         steps: Vec<Step>,
     ) -> Result<ExprId, ResolveError> {
-        let typed = self.typed(e)?;
-        let mut id = self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)?;
+        let TypedExpr { typed, mut id } = self.typed_expr(e)?;
         let decays = self.ctypes.element(typed.c).is_some() || self.ctypes.is_function(typed.c);
         if let Some(value) = self.constexpr_values.get(&e.id).cloned() {
             let macros = self.hir[id].macros.clone();
@@ -908,9 +918,8 @@ impl TypeResolver {
     }
 
     pub(super) fn slot_steps(&self, owner: NodeId, slot: Slot) -> Option<Vec<Step>> {
-        self.hir_ids
-            .get(&owner)
-            .and_then(|&id| self.hir.slot_steps(id, slot))
+        self.recorded_expr(owner)
+            .and_then(|id| self.hir.slot_steps(id, slot))
             .or_else(|| self.operand_conversions.get(&(owner, slot)).cloned())
     }
 }

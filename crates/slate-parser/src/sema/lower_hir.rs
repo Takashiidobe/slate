@@ -8,285 +8,12 @@ use super::hir_build::rederived;
 use super::numeric::ResolveError;
 use super::operand::{Lvalue, Operand};
 use super::typer::{Step, Typed};
-use super::types::TypeResolver;
-use crate::ast::{
-    ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, GnuAsm, NodeId,
-    OmpClause, SehHandler, Span, Stmt, StmtKind, TypeName, TypeOfOperand, TypeSpecifier,
-};
+use crate::ast::{Expr, Span};
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
-use foldhash::HashMap;
-
-pub(super) struct BuiltinArg<'a> {
-    ast: &'a AstIndex<'a>,
+pub(super) struct BuiltinArg {
     id: ExprId,
     pub site: Span<()>,
-}
-
-#[derive(Default)]
-pub(super) struct AstIndex<'a> {
-    nodes: HashMap<ExprId, &'a Expr>,
-}
-
-impl<'a> AstIndex<'a> {
-    fn find(&self, id: ExprId) -> Option<&'a Expr> {
-        self.nodes.get(&id).copied()
-    }
-
-    fn get(&self, id: ExprId) -> Result<&'a Expr, ResolveError> {
-        self.find(id).ok_or(ResolveError::Internal(
-            "HIR node without its AST expression",
-        ))
-    }
-}
-
-pub(super) struct StatementIndex<'a> {
-    pub(super) exprs: AstIndex<'a>,
-    stmts: HashMap<NodeId, &'a Stmt>,
-}
-
-impl<'a> StatementIndex<'a> {
-    pub(super) fn stmt(&self, node: NodeId) -> Result<&'a Stmt, ResolveError> {
-        self.stmts.get(&node).copied().ok_or(ResolveError::Internal(
-            "HIR statement without its AST statement",
-        ))
-    }
-}
-
-fn statement_roots<'a>(
-    stmt: &'a Stmt,
-    stmts: &mut HashMap<NodeId, &'a Stmt>,
-    exprs: &mut Vec<&'a Expr>,
-) {
-    stmts.insert(stmt.id, stmt);
-    let mut children: Vec<&'a Stmt> = Vec::new();
-    match &stmt.value {
-        StmtKind::Expr(e) | StmtKind::Return(e) | StmtKind::ComputedGoto(e) => exprs.push(e),
-        StmtKind::Block(body) => children.extend(body),
-        StmtKind::If {
-            condition,
-            then_branch,
-            else_branch,
-        } => {
-            exprs.push(condition);
-            children.push(then_branch);
-            children.extend(else_branch.as_deref());
-        }
-        StmtKind::IfDeclaration {
-            condition,
-            then_branch,
-            else_branch,
-            ..
-        } => {
-            exprs.extend(condition);
-            children.push(then_branch);
-            children.extend(else_branch.as_deref());
-        }
-        StmtKind::Switch { discriminant, body } => {
-            exprs.push(discriminant);
-            children.push(body);
-        }
-        StmtKind::SwitchDeclaration {
-            discriminant, body, ..
-        } => {
-            exprs.extend(discriminant);
-            children.push(body);
-        }
-        StmtKind::While { condition, body } | StmtKind::DoWhile { body, condition } => {
-            exprs.push(condition);
-            children.push(body);
-        }
-        StmtKind::For {
-            init,
-            condition,
-            increment,
-            body,
-        } => {
-            children.extend(init.as_deref());
-            exprs.extend(condition.iter().chain(increment));
-            children.push(body);
-        }
-        StmtKind::Labeled { body, .. }
-        | StmtKind::SwitchLabel { body, .. }
-        | StmtKind::Attributed { body, .. }
-        | StmtKind::Defer(body) => children.push(body),
-        StmtKind::Omp { directive, body } => {
-            for clause in &directive.value.clauses {
-                match &clause.value {
-                    OmpClause::NumThreads(value) | OmpClause::If(value) => exprs.push(value),
-                    OmpClause::Schedule(schedule) => exprs.extend(&schedule.chunk),
-                    _ => {}
-                }
-            }
-            children.push(body);
-        }
-        StmtKind::Asm(GnuAsm {
-            operands: Some(operands),
-            ..
-        }) => exprs.extend(
-            operands
-                .outputs
-                .iter()
-                .chain(&operands.inputs)
-                .map(|operand| &operand.expr),
-        ),
-        StmtKind::SehTry { body, handler } => {
-            children.push(body);
-            match handler {
-                SehHandler::Except { filter, body } => {
-                    exprs.push(filter);
-                    children.push(body);
-                }
-                SehHandler::Finally(body) => children.push(body),
-            }
-        }
-        StmtKind::Comment(_)
-        | StmtKind::Null
-        | StmtKind::ReturnVoid
-        | StmtKind::Decl(_)
-        | StmtKind::StaticAssert(_)
-        | StmtKind::Attribute(_)
-        | StmtKind::LocalLabelDecl(_)
-        | StmtKind::Asm(GnuAsm { operands: None, .. })
-        | StmtKind::MsAsm(_)
-        | StmtKind::Goto(_)
-        | StmtKind::NestedFunction(_)
-        | StmtKind::Pragma(_)
-        | StmtKind::Break
-        | StmtKind::Continue
-        | StmtKind::NamedBreak(_)
-        | StmtKind::NamedContinue(_)
-        | StmtKind::SehLeave => {}
-    }
-    for child in children {
-        statement_roots(child, stmts, exprs);
-    }
-}
-
-impl TypeResolver {
-    pub(super) fn statement_index<'a>(&self, body: &'a [Stmt]) -> StatementIndex<'a> {
-        let mut stmts = HashMap::default();
-        let mut exprs = Vec::new();
-        for stmt in body {
-            statement_roots(stmt, &mut stmts, &mut exprs);
-        }
-        StatementIndex {
-            exprs: self.ast_index(exprs),
-            stmts,
-        }
-    }
-
-    fn ast_index<'a>(&self, roots: impl IntoIterator<Item = &'a Expr>) -> AstIndex<'a> {
-        let mut nodes = HashMap::default();
-        let mut pending: Vec<&'a Expr> = roots.into_iter().collect();
-        while let Some(e) = pending.pop() {
-            if let Some(&id) = self.hir_ids.get(&e.id) {
-                nodes.insert(id, e);
-            }
-            match &e.value {
-                ExprKind::Paren(value)
-                | ExprKind::SizeOfExpr(value)
-                | ExprKind::AlignOfExpr(value, _)
-                | ExprKind::CountOfExpr(value)
-                | ExprKind::Unary { operand: value, .. }
-                | ExprKind::Postfix { operand: value, .. }
-                | ExprKind::Member { base: value, .. }
-                | ExprKind::BitCast { value, .. }
-                | ExprKind::ConvertVector { value, .. }
-                | ExprKind::OffsetOf { member: value, .. } => pending.push(value),
-                ExprKind::Cast { value, ty } | ExprKind::VaArg { list: value, ty } => {
-                    pending.push(value);
-                    type_name_expressions(ty, &mut pending);
-                }
-                ExprKind::SizeOfType { ty } | ExprKind::CountOfType { ty } => {
-                    type_name_expressions(ty, &mut pending);
-                }
-                ExprKind::Binary { left, right, .. }
-                | ExprKind::Assign {
-                    target: left,
-                    value: right,
-                    ..
-                }
-                | ExprKind::Comma { left, right }
-                | ExprKind::Index {
-                    base: left,
-                    index: right,
-                } => pending.extend([left, right]),
-                ExprKind::Conditional {
-                    condition,
-                    then_value,
-                    else_value,
-                } => {
-                    pending.push(condition);
-                    pending.extend(then_value.as_ref());
-                    pending.push(else_value);
-                }
-                ExprKind::Call { callee, arguments } => {
-                    pending.push(callee);
-                    pending.extend(arguments);
-                }
-                ExprKind::Generic {
-                    controlling,
-                    associations,
-                } => {
-                    if let GenericControl::Expr(value) = controlling {
-                        pending.push(value);
-                    }
-                    pending.extend(associations.iter().map(|association| match association {
-                        GenericAssociation::Type { value, .. }
-                        | GenericAssociation::Default(value) => value,
-                    }));
-                }
-                ExprKind::StaticAssert(assertion) => pending.push(&assertion.condition),
-                ExprKind::CompoundLiteral { .. }
-                | ExprKind::StatementExpression(_)
-                | ExprKind::Block(_)
-                | ExprKind::Identifier(_)
-                | ExprKind::IntegerLiteral(_)
-                | ExprKind::FloatLiteral(_)
-                | ExprKind::CharLiteral(_)
-                | ExprKind::StringLiteral(_)
-                | ExprKind::LabelAddress(_)
-                | ExprKind::BoolLiteral(_)
-                | ExprKind::NullPtrLiteral
-                | ExprKind::AlignOf { .. }
-                | ExprKind::MaxOf { .. }
-                | ExprKind::MinOf { .. }
-                | ExprKind::TypesCompatible { .. } => {}
-            }
-        }
-        AstIndex { nodes }
-    }
-}
-
-// extents and typeof operands can still hold Ast leaves (compound literals) until phase 5
-fn type_name_expressions<'a>(ty: &'a TypeName, out: &mut Vec<&'a Expr>) {
-    match &ty.specifiers.ty {
-        TypeSpecifier::TypeOf(TypeOfOperand::Expression(operand))
-        | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Expression(operand)) => out.push(operand),
-        TypeSpecifier::TypeOf(TypeOfOperand::Type(inner))
-        | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Type(inner)) => {
-            type_name_expressions(inner, out);
-        }
-        _ => {}
-    }
-    let mut declarator = &ty.declarator;
-    loop {
-        declarator = match declarator {
-            Declarator::Abstract | Declarator::Name(_) => return,
-            Declarator::Grouped(inner)
-            | Declarator::Attributed { inner, .. }
-            | Declarator::Pointer { inner, .. }
-            | Declarator::BlockPointer { inner, .. }
-            | Declarator::Function { inner, .. } => inner,
-            Declarator::Array { inner, size, .. } => {
-                if let ArraySize::Expression(size) = size {
-                    out.push(size);
-                }
-                inner
-            }
-        };
-    }
 }
 
 fn arith_op(op: UnaryArith) -> UnaryOp {
@@ -305,29 +32,28 @@ impl Lowerer {
             .types
             .operand_id(e, Vec::new())
             .map_err(|error| error.at(e.expansion))?;
-        let ast = self.types.ast_index([e]);
-        self.expr(&ast, id)
+        self.expr(id)
     }
 
-    pub(super) fn expr(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {
+    pub(super) fn expr(&mut self, id: ExprId) -> Result<Operand, ResolveError> {
         match self.types.hir[id].kind {
             HirKind::Convert { step, operand } => {
-                let value = self.expr(ast, operand)?;
+                let value = self.expr(operand)?;
                 return self.apply_steps(value, &[step]);
             }
-            HirKind::Decay(operand) => return self.expr(ast, operand),
+            HirKind::Decay(operand) => return self.expr(operand),
             HirKind::Load(operand) => {
                 let object = &self.types.hir[operand];
                 if object.category == Category::LValue && self.holes_whole_arguments(&object.macros)
                 {
-                    return self.read_argument_place(ast, operand);
+                    return self.read_argument_place(operand);
                 }
-                return self.expr(ast, operand);
+                return self.expr(operand);
             }
             _ => {}
         }
         if self.is_binary_chain(id) {
-            return self.binary_chain(ast, id);
+            return self.binary_chain(id);
         }
         let macros = self.types.hir[id].macros.clone();
         let enclosing_hole = self.macro_value_hole;
@@ -336,7 +62,7 @@ impl Lowerer {
         }
         let open = self.open_macros.len();
         self.open_macros.extend(macros.values().rev());
-        let lowered = self.lower_node(ast, id);
+        let lowered = self.lower_node(id);
         self.macro_value_hole = enclosing_hole;
         let expansion = self.types.hir[id].site.expansion;
         let lowered = lowered
@@ -349,15 +75,13 @@ impl Lowerer {
         lowered.map(|lowered| self.macro_value_holes(&macros.wraps, lowered))
     }
 
-    pub(super) fn place(&mut self, ast: &AstIndex, id: ExprId) -> Result<Lvalue, ResolveError> {
+    pub(super) fn place(&mut self, id: ExprId) -> Result<Lvalue, ResolveError> {
         let node = &self.types.hir[id];
         let (expansion, c) = (node.site.expansion, node.ty);
         if node.category != Category::LValue {
             return Err(ResolveError::Internal("place lowered for an rvalue").at(expansion));
         }
-        let place = self
-            .lower_place(ast, id)
-            .map_err(|error| error.at(expansion))?;
+        let place = self.lower_place(id).map_err(|error| error.at(expansion))?;
         let place = self.macro_place_holes(id, place.place);
         Ok(Lvalue { c, place })
     }
@@ -488,13 +212,9 @@ impl Lowerer {
         (id, steps)
     }
 
-    fn expr_unconverted(
-        &mut self,
-        ast: &AstIndex,
-        id: ExprId,
-    ) -> Result<(Operand, Vec<Step>), ResolveError> {
+    fn expr_unconverted(&mut self, id: ExprId) -> Result<(Operand, Vec<Step>), ResolveError> {
         let (base, steps) = self.unconverted(id);
-        Ok((self.expr(ast, base)?, steps))
+        Ok((self.expr(base)?, steps))
     }
 
     fn is_binary_chain(&self, id: ExprId) -> bool {
@@ -504,7 +224,7 @@ impl Lowerer {
             && !node.macros.has_values()
     }
 
-    fn binary_chain(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {
+    fn binary_chain(&mut self, id: ExprId) -> Result<Operand, ResolveError> {
         let mut spine = Vec::new();
         let mut node = id;
         while let HirKind::Binary { op, left, right } = self.types.hir[node].kind {
@@ -515,11 +235,11 @@ impl Lowerer {
             spine.push((node, op, left_steps, right));
             node = left;
         }
-        let mut accumulated = self.expr(ast, node)?;
+        let mut accumulated = self.expr(node)?;
         for (node, op, left_steps, right) in spine.into_iter().rev() {
             let expansion = self.types.hir[node].site.expansion;
             let lowered = self
-                .expr_unconverted(ast, right)
+                .expr_unconverted(right)
                 .and_then(|(right, right_steps)| {
                     self.binary_operands(
                         node,
@@ -536,7 +256,7 @@ impl Lowerer {
         Ok(accumulated)
     }
 
-    fn lower_node(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {
+    fn lower_node(&mut self, id: ExprId) -> Result<Operand, ResolveError> {
         let node = &self.types.hir[id];
         let library = matches!(
             node.kind,
@@ -551,7 +271,7 @@ impl Lowerer {
                     HirKind::Field { .. } | HirKind::Swizzle { .. } | HirKind::VectorElement { .. }
                 ))
         {
-            return match self.projection(ast, id)? {
+            return match self.projection(id)? {
                 Projection::Place(place) => self.read_node(id, place),
                 Projection::Value(value) => Ok(value),
             };
@@ -560,33 +280,19 @@ impl Lowerer {
         match &self.types.hir[id].kind {
             HirKind::StatementExpression { body, result } => {
                 let (body, result) = (body.clone()?, *result);
-                let e = ast.get(id)?;
-                let ExprKind::StatementExpression(source) = &e.value else {
-                    return Err(ResolveError::Internal("expected statement expression"));
-                };
-                let index = self.types.statement_index(source);
                 let (statements, value) = self.compound(|lower| {
-                    let mut statements =
-                        lower.hir_statements(&index, &body.leading, lower.return_type)?;
+                    let mut statements = lower.hir_statements(&body.leading, lower.return_type)?;
                     if let Some(label) = body.labels {
-                        statements.extend(lower.hir_statements(
-                            &index,
-                            &[label],
-                            lower.return_type,
-                        )?);
+                        statements.extend(lower.hir_statements(&[label], lower.return_type)?);
                     }
                     let value = match result {
-                        Some(result) => lower.expr(&index.exprs, result)?,
+                        Some(result) => lower.expr(result)?,
                         None => {
                             let c = lower.types.ctypes.qual(CTypeKind::Void);
                             lower.operand(&site, c, ValueKind::Void)
                         }
                     };
-                    statements.extend(lower.hir_statements(
-                        &index,
-                        &body.trailing,
-                        lower.return_type,
-                    )?);
+                    statements.extend(lower.hir_statements(&body.trailing, lower.return_type)?);
                     Ok((statements, value))
                 })?;
                 let ty = value.ty.clone();
@@ -606,15 +312,16 @@ impl Lowerer {
             }
             HirKind::BlockLiteral {
                 signature,
+                parameters,
                 body,
                 outer,
-            } => {
-                let e = ast.get(id)?;
-                let ExprKind::Block(block) = &e.value else {
-                    return Err(ResolveError::Internal("expected block literal"));
-                };
-                self.block_literal(e, block, *signature, &body.clone()?, outer.clone())
-            }
+            } => self.block_literal(
+                &site,
+                &parameters.clone(),
+                *signature,
+                &body.clone()?,
+                outer.clone(),
+            ),
             HirKind::Builtin {
                 builtin,
                 arguments,
@@ -635,7 +342,7 @@ impl Lowerer {
                         .annotate(&value.node, [("c_builtin".into(), name.to_owned())]);
                     return Ok(value);
                 }
-                self.builtin_node(ast, id, &site, builtin, &arguments, signature, &facts)
+                self.builtin_node(id, &site, builtin, &arguments, signature, &facts)
             }
             HirKind::Constant {
                 value,
@@ -685,9 +392,9 @@ impl Lowerer {
                 }
                 Ok(operand)
             }
-            &HirKind::Unary { op, operand } => self.unary(ast, id, &site, op, operand),
+            &HirKind::Unary { op, operand } => self.unary(id, &site, op, operand),
             &HirKind::Not(operand) => {
-                let value = self.expr(ast, operand)?;
+                let value = self.expr(operand)?;
                 if matches!(value.ty, Type::Vector { .. }) {
                     let c = self.rvalue_c(id);
                     let value = self.vector_lanes_compare(&site, BinaryOp::Equal, value.value)?;
@@ -705,8 +412,8 @@ impl Lowerer {
                 ))
             }
             &HirKind::Binary { op, left, right } => {
-                let (left, left_steps) = self.expr_unconverted(ast, left)?;
-                let (right, right_steps) = self.expr_unconverted(ast, right)?;
+                let (left, left_steps) = self.expr_unconverted(left)?;
+                let (right, right_steps) = self.expr_unconverted(right)?;
                 self.binary_operands(id, op, (left, &left_steps), (right, &right_steps))
             }
             &HirKind::Offset {
@@ -722,11 +429,11 @@ impl Lowerer {
                     (pointer, index)
                 };
                 let left = if subscript {
-                    self.subscript_base(ast, left)?
+                    self.subscript_base(left)?
                 } else {
-                    self.expr(ast, left)?
+                    self.expr(left)?
                 };
-                let right = self.expr(ast, right)?;
+                let right = self.expr(right)?;
                 let (pointer, amount) = if index_first {
                     (right, left)
                 } else {
@@ -741,8 +448,8 @@ impl Lowerer {
                 self.pointer_offset(&site, c, pointer, amount, element, negate)
             }
             &HirKind::Assign { target, value, .. } => {
-                let value = self.expr(ast, value)?;
-                let place = self.place(ast, target)?;
+                let value = self.expr(value)?;
+                let place = self.place(target)?;
                 self.types.require_modifiable_lvalue(place.c)?;
                 if temporary_rooted(&place.place) {
                     return Err(ResolveError::Internal("expression is not assignable"));
@@ -765,17 +472,17 @@ impl Lowerer {
                     ..*update
                 };
                 let rhs = match update.value {
-                    Some(value) => self.expr(ast, value)?,
+                    Some(value) => self.expr(value)?,
                     None => {
                         let c = self.types.ctypes.int();
                         self.operand(&site, c, ValueKind::Constant(Number::Integer(1u32.into())))
                     }
                 };
-                self.update(ast, &site, update, rhs)
+                self.update(&site, update, rhs)
             }
             &HirKind::Comma { left, right } => {
-                let left = self.expr(ast, left)?;
-                let right = self.expr(ast, right)?;
+                let left = self.expr(left)?;
+                let right = self.expr(right)?;
                 let ty = right.value.ty.clone();
                 let right_value = self.context.peel_x87_excess(right.value);
                 let sequence = self.value(
@@ -800,7 +507,7 @@ impl Lowerer {
             } => {
                 let (condition, then_value, shared, else_value) =
                     (*condition, *then_value, shared.clone(), *else_value);
-                self.conditional(ast, id, &site, condition, then_value, shared, else_value)
+                self.conditional(id, &site, condition, then_value, shared, else_value)
             }
             HirKind::Call {
                 callee,
@@ -808,7 +515,7 @@ impl Lowerer {
                 signature,
             } => {
                 let (callee, arguments, signature) = (*callee, arguments.clone(), *signature);
-                self.call_node(ast, &site, callee, &arguments, signature)
+                self.call_node(&site, callee, &arguments, signature)
             }
             HirKind::Cast {
                 operand,
@@ -816,7 +523,7 @@ impl Lowerer {
             } => {
                 let (operand, evaluations) = (*operand, evaluations.clone());
                 let to = self.types.hir[id].ty;
-                let (value, steps) = self.expr_unconverted(ast, operand)?;
+                let (value, steps) = self.expr_unconverted(operand)?;
                 let cast = if self.types.ctypes.is_void(to) {
                     let value = self.apply_steps(value, &steps)?;
                     let end = self.value(&site, Type::Void, ValueKind::Void);
@@ -834,7 +541,7 @@ impl Lowerer {
                     locate_conversions_at_cast(&mut cast.value, source, &site);
                     cast
                 };
-                let extents = self.type_evaluations(ast, &evaluations)?;
+                let extents = self.type_evaluations(&evaluations)?;
                 Ok(self.with_extents(&site, extents, cast))
             }
             HirKind::UnionCast {
@@ -844,7 +551,7 @@ impl Lowerer {
             } => {
                 let (member, operand, evaluations) = (*member, *operand, evaluations.clone());
                 let to = self.types.hir[id].ty;
-                let value = self.expr(ast, operand)?;
+                let value = self.expr(operand)?;
                 let cast = self.operand(
                     &site,
                     to,
@@ -856,11 +563,11 @@ impl Lowerer {
                         zero_fill: false,
                     },
                 );
-                let extents = self.type_evaluations(ast, &evaluations)?;
+                let extents = self.type_evaluations(&evaluations)?;
                 Ok(self.with_extents(&site, extents, cast))
             }
             &HirKind::AddressOf(operand) => {
-                let place = self.place(ast, operand)?;
+                let place = self.place(operand)?;
                 self.addressable(&place.place)?;
                 let c = self.rvalue_c(id);
                 Ok(self.operand(&site, c, ValueKind::AddressOf(place.place)))
@@ -873,7 +580,7 @@ impl Lowerer {
             } => {
                 let (of, measure, operand) = (*of, *measure, *operand);
                 let evaluations = evaluations.clone();
-                self.vla_size(ast, &site, of, measure, operand, &evaluations)
+                self.vla_size(&site, of, measure, operand, &evaluations)
             }
             HirKind::OffsetOf {
                 offset,
@@ -886,7 +593,7 @@ impl Lowerer {
                 runtime_indices
                     .into_iter()
                     .try_fold(offset, |offset, (index, size)| {
-                        let index = self.expr(ast, index)?;
+                        let index = self.expr(index)?;
                         let index = self.types.arithmetic_conversion(
                             &self.context,
                             index,
@@ -917,8 +624,8 @@ impl Lowerer {
                 evaluations,
             } => {
                 let (list, convention, evaluations) = (*list, *convention, evaluations.clone());
-                let list = self.place(ast, list)?;
-                let extents = self.type_evaluations(ast, &evaluations)?;
+                let list = self.place(list)?;
+                let extents = self.type_evaluations(&evaluations)?;
                 let resolved = self.types.hir[id].ty;
                 let ty = self.types.object_type(resolved, "va_arg of void")?;
                 self.types.storage(ty.clone())?;
@@ -948,7 +655,7 @@ impl Lowerer {
                         "bit cast to a variable length array",
                     ));
                 }
-                let value = self.expr(ast, operand)?;
+                let value = self.expr(operand)?;
                 if self.types.storage(ty.clone())?.size_bytes
                     != self.types.storage(value.ty.clone())?.size_bytes
                 {
@@ -979,7 +686,7 @@ impl Lowerer {
                     let c = self.rvalue_c(id);
                     return Ok(self.operand(&site, c, constant));
                 }
-                let value = self.expr(ast, operand)?;
+                let value = self.expr(operand)?;
                 let (element, lanes) = self.vector_parts(value.c)?;
                 let (target, target_lanes) = self.vector_parts(resolved)?;
                 if lanes != target_lanes {
@@ -1003,24 +710,16 @@ impl Lowerer {
             }
             HirKind::LibraryAssert { assert, .. } => {
                 let assert = assert.clone();
-                let source = self.types.library_asserts.at(ast.get(id)?.id);
-                let condition = self.types.ast_index(source.iter().map(|s| s.condition()));
-                self.library_assert(&condition, &site, assert)
+                self.library_assert(&site, assert)
             }
             HirKind::DiscardedAssert { assert, .. } => {
                 let assert = assert.clone();
-                let source = self
-                    .types
-                    .library_asserts
-                    .discarded_at(ast.get(id)?.id)
-                    .flatten();
-                let condition = self.types.ast_index(source.iter().map(|s| s.condition()));
                 let Some(assert) = assert else {
                     let void = self.types.ctypes.qual(CTypeKind::Void);
                     return Ok(self.operand(&site, void, ValueKind::Void));
                 };
                 let diagnostics = self.types.diagnostics.len();
-                let lowered = self.library_assert(&condition, &site, assert);
+                let lowered = self.library_assert(&site, assert);
                 self.types.diagnostics.truncate(diagnostics);
                 lowered
             }
@@ -1030,10 +729,6 @@ impl Lowerer {
                 ..
             } => {
                 let (function, arguments) = (*function, arguments.clone());
-                let source = self.types.library_calls.at(ast.get(id)?.id);
-                let ast = &self
-                    .types
-                    .ast_index(source.iter().flat_map(|call| call.arguments()));
                 let signature = self
                     .types
                     .entities
@@ -1046,7 +741,7 @@ impl Lowerer {
                     .ok_or(ResolveError::Internal("library call to a non-function"))?;
                 let mut lowered = Vec::with_capacity(arguments.len());
                 for argument in arguments {
-                    lowered.push(self.expr(ast, argument)?.value);
+                    lowered.push(self.expr(argument)?.value);
                 }
                 let ty = self.types.ir_type(signature);
                 self.lowered_call(
@@ -1068,22 +763,17 @@ impl Lowerer {
             | HirKind::Field { .. }
             | HirKind::VectorElement { .. }
             | HirKind::Swizzle { .. }
-            | HirKind::CompoundLiteral(_) => Err(ResolveError::Internal(
+            | HirKind::CompoundLiteral { .. } => Err(ResolveError::Internal(
                 "HIR node lowered as the wrong category",
             )),
         }
     }
 
-    fn library_assert(
-        &mut self,
-        ast: &AstIndex,
-        site: &Span<()>,
-        assert: Assert,
-    ) -> Result<Operand, ResolveError> {
+    fn library_assert(&mut self, site: &Span<()>, assert: Assert) -> Result<Operand, ResolveError> {
         let void = self.types.ctypes.qual(CTypeKind::Void);
         let kind = match assert.condition {
             Some(condition) => {
-                let value = self.expr(ast, condition)?;
+                let value = self.expr(condition)?;
                 ValueKind::Assert {
                     condition: Some(Box::new(self.condition(value.value, None)?)),
                     message: assert.message,
@@ -1105,19 +795,18 @@ impl Lowerer {
 
     fn type_evaluations(
         &mut self,
-        ast: &AstIndex,
         evaluations: &[TypeEvaluation],
     ) -> Result<Vec<(BindingId, Value)>, ResolveError> {
         let mut extents = Vec::with_capacity(evaluations.len());
         for evaluation in evaluations {
             match *evaluation {
                 TypeEvaluation::Extent(Extent { binding, size }) => {
-                    let count = self.expr(ast, size)?;
+                    let count = self.expr(size)?;
                     self.types.entities.declare(binding, count.c, false);
                     extents.push((binding, count.value));
                 }
                 TypeEvaluation::Operand(operand) => {
-                    let value = self.expr(ast, operand)?;
+                    let value = self.expr(operand)?;
                     if !super::effects::has_effects(&value.value) {
                         continue;
                     }
@@ -1132,7 +821,6 @@ impl Lowerer {
 
     fn unary(
         &mut self,
-        ast: &AstIndex,
         id: ExprId,
         site: &Span<()>,
         op: UnaryArith,
@@ -1140,7 +828,7 @@ impl Lowerer {
     ) -> Result<Operand, ResolveError> {
         match op {
             UnaryArith::Plus => {
-                let value = self.expr(ast, operand)?;
+                let value = self.expr(operand)?;
                 match value.ty {
                     Type::Bool
                     | Type::Numeric(_)
@@ -1152,7 +840,7 @@ impl Lowerer {
                 }
             }
             UnaryArith::Minus | UnaryArith::BitNot => {
-                let value = self.expr(ast, operand)?;
+                let value = self.expr(operand)?;
                 let (ty, kind) = self.context.emit_unary_arith(arith_op(op), value.value)?;
                 Ok(Operand {
                     value: self.value(site, ty, kind),
@@ -1161,7 +849,7 @@ impl Lowerer {
             }
             UnaryArith::Real | UnaryArith::Imag => {
                 let real = op == UnaryArith::Real;
-                let (value, steps) = self.expr_unconverted(ast, operand)?;
+                let (value, steps) = self.expr_unconverted(operand)?;
                 let Type::Complex(_) = value.ty else {
                     let value = self.apply_steps(value, &steps)?;
                     if real {
@@ -1286,12 +974,11 @@ impl Lowerer {
 
     fn update(
         &mut self,
-        ast: &AstIndex,
         site: &Span<()>,
         update: Update,
         mut rhs: Operand,
     ) -> Result<Operand, ResolveError> {
-        let place = self.place(ast, update.target)?;
+        let place = self.place(update.target)?;
         let captured = if super::effects::has_effects(&rhs.value)
             || super::effects::place_has_effects(&place.place)
         {
@@ -1352,13 +1039,8 @@ impl Lowerer {
         ))
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the conditional's three operands and its GNU shared conversion"
-    )]
     fn conditional(
         &mut self,
-        ast: &AstIndex,
         id: ExprId,
         site: &Span<()>,
         condition: ExprId,
@@ -1376,7 +1058,7 @@ impl Lowerer {
                 (None, true) => (condition, shared_steps),
                 (_, false) => self.unconverted(else_value),
             };
-            let mut value = self.expr(ast, selected)?;
+            let mut value = self.expr(selected)?;
             if then_value.is_none()
                 && truth
                 && value.value.ty == Type::Bool
@@ -1390,17 +1072,17 @@ impl Lowerer {
         if let Some(then_value) = then_value
             && self.types.ctypes.is_vector(self.types.hir[condition].ty)
         {
-            return self.vector_select(ast, id, site, condition, then_value, else_value);
+            return self.vector_select(id, site, condition, then_value, else_value);
         }
         let (test, mut left, then_site, then_steps, shared) = match then_value {
             Some(then_value) => {
-                let test = self.expr(ast, condition)?;
+                let test = self.expr(condition)?;
                 let test = self.condition(test.value, None)?;
-                let (left, steps) = self.expr_unconverted(ast, then_value)?;
+                let (left, steps) = self.expr_unconverted(then_value)?;
                 (test, left, self.site(then_value), steps, None)
             }
             None => {
-                let mut shared = self.expr(ast, condition)?;
+                let mut shared = self.expr(condition)?;
                 if shared.value.ty == Type::Bool && self.types.ir_type(shared.c) != Type::Bool {
                     shared.value =
                         self.emit_convert_to(shared.value, shared.c, ConversionReason::Promotion)?;
@@ -1436,7 +1118,7 @@ impl Lowerer {
             }
         };
         let else_site = self.site(else_value);
-        let (mut right, else_steps) = self.expr_unconverted(ast, else_value)?;
+        let (mut right, else_steps) = self.expr_unconverted(else_value)?;
         if self.types.ctypes.is_void(left.c) || self.types.ctypes.is_void(right.c) {
             left = self.voided(&then_site, left);
             right = self.voided(&else_site, right);
@@ -1482,7 +1164,6 @@ impl Lowerer {
 
     fn vector_select(
         &mut self,
-        ast: &AstIndex,
         id: ExprId,
         site: &Span<()>,
         condition: ExprId,
@@ -1490,7 +1171,7 @@ impl Lowerer {
         else_value: ExprId,
     ) -> Result<Operand, ResolveError> {
         let c = self.rvalue_c(id);
-        let test = self.expr(ast, condition)?;
+        let test = self.expr(condition)?;
         let binding = self.fresh();
         self.types.entities.declare(binding, test.c, false);
         let place = Place::new(
@@ -1521,8 +1202,8 @@ impl Lowerer {
         };
         let taken_mask = sign_mask(self)?;
         let other_mask = sign_mask(self)?;
-        let then_value = self.expr(ast, then_value)?;
-        let else_value = self.expr(ast, else_value)?;
+        let then_value = self.expr(then_value)?;
+        let else_value = self.expr(else_value)?;
         let ty = self.types.ir_type(c);
         let lane_bits = |this: &mut Self, arm: Value| {
             let arm = if matches!(arm.ty, Type::Vector { .. }) {
@@ -1553,7 +1234,6 @@ impl Lowerer {
 
     fn call_node(
         &mut self,
-        ast: &AstIndex,
         site: &Span<()>,
         callee: HirCallee,
         arguments: &[ExprId],
@@ -1570,7 +1250,7 @@ impl Lowerer {
         let lowered = match callee {
             HirCallee::Direct(binding) => Callee::Direct(binding),
             HirCallee::Indirect(callee) => {
-                let value = self.expr(ast, callee)?;
+                let value = self.expr(callee)?;
                 match &value.node.value {
                     ValueKind::FunctionDecay {
                         place:
@@ -1587,13 +1267,12 @@ impl Lowerer {
         if !arguments.is_empty() && !implicit {
             self.warn_without_prototype(site, named.as_deref(), signature);
         }
-        let parts = self.call_parts(ast, signature, arguments)?;
+        let parts = self.call_parts(signature, arguments)?;
         self.lowered_call(site, lowered, signature, parts)
     }
 
     pub(super) fn call_parts(
         &mut self,
-        ast: &AstIndex,
         signature: QualType,
         arguments: &[ExprId],
     ) -> Result<(QualType, Type, Vec<Value>), ResolveError> {
@@ -1619,17 +1298,12 @@ impl Lowerer {
         {
             return Err(ResolveError::Internal("call argument count"));
         }
-        let values = self.arg_values(ast, &parameters, arguments)?;
+        let values = self.arg_values(&parameters, arguments)?;
         Ok((returned, ty, values))
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the fields of a HIR builtin node, unpacked out of the arena borrow"
-    )]
     fn builtin_node(
         &mut self,
-        ast: &AstIndex,
         id: ExprId,
         site: &Span<()>,
         builtin: BuiltinCallee,
@@ -1641,7 +1315,6 @@ impl Lowerer {
         let arguments: Vec<_> = arguments
             .iter()
             .map(|&argument| BuiltinArg {
-                ast,
                 id: argument,
                 site: self.site(argument),
             })
@@ -1666,7 +1339,6 @@ impl Lowerer {
                 let arguments: Vec<_> = arguments.iter().map(|argument| argument.id).collect();
                 self.clang_builtin(
                     site,
-                    ast,
                     builtin,
                     signature,
                     &arguments,
@@ -1699,7 +1371,7 @@ impl Lowerer {
 
     pub(super) fn arg(&mut self, argument: &BuiltinArg) -> Result<Operand, ResolveError> {
         let (id, _) = self.unconverted(argument.id);
-        self.expr(argument.ast, id)
+        self.expr(id)
     }
 
     pub(super) fn arg_converted(
@@ -1716,24 +1388,15 @@ impl Lowerer {
         if let HirKind::Load(operand) | HirKind::Decay(operand) = self.types.hir[id].kind {
             id = operand;
         }
-        self.place(argument.ast, id)
+        self.place(id)
     }
 
     pub(super) fn arg_type(&self, argument: &BuiltinArg) -> Result<QualType, ResolveError> {
         Ok(self.types.hir[argument.id].ty)
     }
 
-    pub(super) fn arg_node(
-        &mut self,
-        argument: &BuiltinArg,
-        id: ExprId,
-    ) -> Result<Operand, ResolveError> {
-        self.expr(argument.ast, id)
-    }
-
     pub(super) fn counter_place(
         &mut self,
-        argument: &BuiltinArg,
         member: ExprId,
         counter: &[usize],
     ) -> Result<Lvalue, ResolveError> {
@@ -1742,7 +1405,7 @@ impl Lowerer {
                 "counted_by member without a HIR field",
             ));
         };
-        match self.member_object(argument.ast, base)? {
+        match self.member_object(base)? {
             Projection::Place(object) => self.project(object, counter),
             Projection::Value(_) => {
                 Err(ResolveError::Internal("counted_by counter is not a place"))
@@ -1752,7 +1415,6 @@ impl Lowerer {
 
     fn arg_values(
         &mut self,
-        ast: &AstIndex,
         parameters: &[QualType],
         arguments: &[ExprId],
     ) -> Result<Vec<Value>, ResolveError> {
@@ -1762,7 +1424,7 @@ impl Lowerer {
                 HirKind::UnionCast {
                     member, operand, ..
                 } => {
-                    let value = self.expr(ast, operand)?.value;
+                    let value = self.expr(operand)?.value;
                     let to = match parameters.get(index) {
                         Some(&parameter) => self.types.ctypes.adjust_parameter(parameter),
                         None => self.types.hir[argument].ty,
@@ -1780,7 +1442,7 @@ impl Lowerer {
                         },
                     )
                 }
-                _ => self.expr(ast, argument)?.value,
+                _ => self.expr(argument)?.value,
             };
             values.push(value);
         }
@@ -1789,7 +1451,6 @@ impl Lowerer {
 
     fn vla_size(
         &mut self,
-        ast: &AstIndex,
         site: &Span<()>,
         of: QualType,
         measure: Measure,
@@ -1803,10 +1464,10 @@ impl Lowerer {
             }
             Measure::Count => this.element_count(site, of),
         };
-        let extents = self.type_evaluations(ast, evaluations)?;
+        let extents = self.type_evaluations(evaluations)?;
         let evaluated = match operand {
             Some(operand) if self.types.hir[operand].category == Category::LValue => {
-                let lvalue = self.place(ast, operand)?;
+                let lvalue = self.place(operand)?;
                 let ty = self.types.ir_type(lvalue.c);
                 let operand_site = self.site(operand);
                 Some(self.value(
@@ -1820,7 +1481,7 @@ impl Lowerer {
                     ValueKind::AddressOf(lvalue.place),
                 ))
             }
-            Some(operand) => Some(self.expr(ast, operand)?.value),
+            Some(operand) => Some(self.expr(operand)?.value),
             None => None,
         };
         let evaluated = evaluated.filter(super::effects::has_effects);
@@ -1829,11 +1490,11 @@ impl Lowerer {
         Ok(self.after_operand(site, evaluated, size))
     }
 
-    fn projection(&mut self, ast: &AstIndex, id: ExprId) -> Result<Projection, ResolveError> {
+    fn projection(&mut self, id: ExprId) -> Result<Projection, ResolveError> {
         match &self.types.hir[id].kind {
             HirKind::Field { base, path, .. } => {
                 let (base, path) = (*base, path.clone());
-                match self.member_object(ast, base)? {
+                match self.member_object(base)? {
                     Projection::Place(object) => self.project(object, &path).map(Projection::Place),
                     Projection::Value(_) => {
                         Err(ResolveError::Internal("member of a non-record value"))
@@ -1843,7 +1504,7 @@ impl Lowerer {
             HirKind::Swizzle { vector, lanes } => {
                 let (vector, mask) = (*vector, lanes.clone());
                 let site = self.site(id);
-                let object = match self.member_object(ast, vector)? {
+                let object = match self.member_object(vector)? {
                     Projection::Value(value) => {
                         let c = self.rvalue_c(id);
                         return Ok(Projection::Value(self.operand(
@@ -1907,12 +1568,12 @@ impl Lowerer {
             }
             &HirKind::VectorElement { vector, lane } => {
                 if self.types.hir[vector].category == Category::LValue {
-                    let object = self.place(ast, vector)?;
-                    let index = self.expr(ast, lane)?;
+                    let object = self.place(vector)?;
+                    let index = self.expr(lane)?;
                     return Ok(Projection::Place(self.lane(id, object, index)?));
                 }
-                let object = self.expr(ast, vector)?;
-                let index = self.expr(ast, lane)?;
+                let object = self.expr(vector)?;
+                let index = self.expr(lane)?;
                 let c = self.rvalue_c(id);
                 let site = self.site(id);
                 Ok(Projection::Value(self.operand(
@@ -1924,15 +1585,15 @@ impl Lowerer {
                     },
                 )))
             }
-            _ => self.place(ast, id).map(Projection::Place),
+            _ => self.place(id).map(Projection::Place),
         }
     }
 
-    fn member_object(&mut self, ast: &AstIndex, base: ExprId) -> Result<Projection, ResolveError> {
+    fn member_object(&mut self, base: ExprId) -> Result<Projection, ResolveError> {
         if self.types.hir[base].category == Category::LValue {
-            return self.place(ast, base).map(Projection::Place);
+            return self.place(base).map(Projection::Place);
         }
-        let value = self.expr(ast, base)?;
+        let value = self.expr(base)?;
         if self.types.ctypes.is_record(value.c) {
             return Ok(Projection::Place(self.materialize(value)));
         }
@@ -1966,7 +1627,7 @@ impl Lowerer {
         })
     }
 
-    fn lower_place(&mut self, ast: &AstIndex, id: ExprId) -> Result<Lvalue, ResolveError> {
+    fn lower_place(&mut self, id: ExprId) -> Result<Lvalue, ResolveError> {
         let site = self.site(id);
         let c = self.types.hir[id].ty;
         match &self.types.hir[id].kind {
@@ -1988,12 +1649,12 @@ impl Lowerer {
                 Ok(self.code_unit_global(&site, c, units))
             }
             &HirKind::Deref(pointer) => {
-                let value = self.expr(ast, pointer)?;
+                let value = self.expr(pointer)?;
                 self.deref(value)
             }
-            &HirKind::LvalueCast { source, .. } => self.reinterpreted_place(ast, id, source),
+            &HirKind::LvalueCast { source, .. } => self.reinterpreted_place(id, source),
             HirKind::Field { .. } | HirKind::Swizzle { .. } | HirKind::VectorElement { .. } => {
-                match self.projection(ast, id)? {
+                match self.projection(id)? {
                     Projection::Place(place) => Ok(place),
                     Projection::Value(_) => Err(ResolveError::Internal(
                         "vector components of a value are not a place",
@@ -2004,7 +1665,7 @@ impl Lowerer {
                 op: op @ (UnaryArith::Real | UnaryArith::Imag),
                 operand,
             } => {
-                let base = self.place(ast, operand)?;
+                let base = self.place(operand)?;
                 let Type::Complex(component) = base.ty else {
                     if op == UnaryArith::Real {
                         return Ok(base);
@@ -2024,7 +1685,9 @@ impl Lowerer {
                     ),
                 })
             }
-            HirKind::CompoundLiteral(_) => self.lower_ast_place(ast.get(id)?),
+            HirKind::CompoundLiteral { source, .. } => {
+                self.compound_literal(&self.site(id), self.types.hir[id].ty, &source.clone())
+            }
             _ => Err(ResolveError::Internal(
                 "expression is not a supported place",
             )),
@@ -2033,12 +1696,11 @@ impl Lowerer {
 
     fn reinterpreted_place(
         &mut self,
-        ast: &AstIndex,
         cast: ExprId,
         source: ExprId,
     ) -> Result<Lvalue, ResolveError> {
         let address_site = self.site(source);
-        let source = self.place(ast, source)?;
+        let source = self.place(source)?;
         let access = source.access;
         let source_pointer = self.types.ctypes.pointer(source.c);
         let address = self.operand(
@@ -2063,16 +1725,16 @@ impl Lowerer {
         Ok(place)
     }
 
-    fn subscript_base(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {
+    fn subscript_base(&mut self, id: ExprId) -> Result<Operand, ResolveError> {
         let (base, steps) = self.unconverted(id);
         if let HirKind::Decay(object) = self.types.hir[base].kind
             && self.types.hir[object].category == Category::LValue
             && self.holes_whole_arguments(&self.types.hir[object].macros)
         {
-            let value = self.read_argument_place(ast, object)?;
+            let value = self.read_argument_place(object)?;
             return self.apply_steps(value, &steps);
         }
-        self.expr(ast, id)
+        self.expr(id)
     }
 
     fn holes_whole_arguments(&self, macros: &Macros) -> bool {
@@ -2089,17 +1751,13 @@ impl Lowerer {
             })
     }
 
-    fn read_argument_place(
-        &mut self,
-        ast: &AstIndex,
-        object: ExprId,
-    ) -> Result<Operand, ResolveError> {
+    fn read_argument_place(&mut self, object: ExprId) -> Result<Operand, ResolveError> {
         let macros = self.types.hir[object].macros.clone();
         let open = self.open_macros.len();
         self.open_macros.extend(macros.values().rev());
         let expansion = self.types.hir[object].site.expansion;
         let lowered = self
-            .place(ast, object)
+            .place(object)
             .and_then(|lvalue| self.read_node(object, lvalue))
             .map_err(|error| error.at(expansion))
             .and_then(|lowered| self.finish_node(object, lowered));

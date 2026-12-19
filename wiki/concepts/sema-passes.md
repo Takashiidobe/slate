@@ -123,19 +123,16 @@ its facts and derives no types
 - Compound-literal storage duration is recorded in `compound_storage`. Foldable
   constexpr literal reads and member reads are recorded in `constexpr_values`;
   lowering consumes them without recreating their types.
-- Memoizes `Typed { c, lvalue, bits }` per `NodeId` in `expression_types`. Only
-  successes are memoized (an enum body is typed before its enumerators exist).
-  Missing rules return `Unimplemented`.
-- `Lowerer::expr` / `place` take the node's C type from the facts (`result`,
-  `lvalue_result`); arms that need it before building a node call them too. A
-  typer error there propagates as is; the facts are total over what lowering
-  visits. Operand conversions are recorded steps
-  ([c-type-layer](c-type-layer.md#conversions)), `binary` emits at the computation
-  type recorded during typing, and selections are recorded in `choices`:
-  `Choice::Operand` (the `_Generic` association or `__builtin_choose_expr`
-  operand), `Choice::Lanes` (a vector swizzle), `Choice::Member` (a cast to
-  union). Builtins whose signature derives from an argument record it in
-  `derived_signatures`. Don't add lowering-side typing decisions.
+- `TypeResolver::typed_expr` memoizes a `TypedExpr` containing both the type
+  facts and the finished `ExprId`. Only successes are memoized because an
+  enum body can be typed before its enumerators exist. The checker reuses
+  the selected operand's ID for parentheses, `_Generic` and
+  `__builtin_choose_expr`.
+- `Lowerer::expr` and `place` take an `ExprId`. Conversions are HIR steps,
+  builtins carry their signatures and statements reference their operands
+  directly. The remaining AST entry points are declarations, including
+  initializers and bounds. See [phase 4](hir.md#phase-4-transition-as-built)
+  for the temporary declaration inputs on HIR nodes.
 - Still decided in lowering, by design: `enum_operand` before a condition (`&&`,
   `||`, `!`), since a truth test is an emitter step, not a C conversion;
   `lvalue_conversion` of the place a `read` loads; literal, character-constant,

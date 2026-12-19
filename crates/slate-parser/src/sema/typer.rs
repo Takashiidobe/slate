@@ -6,7 +6,7 @@ use super::expression::{
     SourceLocationBuiltin, VaBuiltin, cf_string_units, choose_expr_operands, constant_p_operand,
     source_location_builtin, va_builtin,
 };
-use super::hir::BuiltinCallee;
+use super::hir::{BuiltinCallee, ExprId};
 use super::hir_build::PendingCall;
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
@@ -26,6 +26,12 @@ pub(super) struct Typed {
     pub lvalue: bool,
     pub bits: Option<u32>,
     pub source_bits: Option<u32>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct TypedExpr {
+    pub typed: Typed,
+    pub id: ExprId,
 }
 
 impl Typed {
@@ -116,7 +122,15 @@ const FAILED_DEFINITION: ResolveError = ResolveError::Unimplemented("type whose 
 
 impl TypeResolver {
     pub(super) fn typed(&mut self, e: &Expr) -> Result<Typed, ResolveError> {
-        if let Some(typed) = self.expression_types.get(&e.id) {
+        Ok(self.typed_expr(e)?.typed)
+    }
+
+    pub(super) fn recorded_expr(&self, node: crate::ast::NodeId) -> Option<ExprId> {
+        self.typed_expressions.get(&node).map(|expr| expr.id)
+    }
+
+    pub(super) fn typed_expr(&mut self, e: &Expr) -> Result<TypedExpr, ResolveError> {
+        if let Some(typed) = self.typed_expressions.get(&e.id) {
             return Ok(*typed);
         }
         let outer = std::mem::replace(
@@ -133,9 +147,7 @@ impl TypeResolver {
                 });
             }
         })?;
-        self.expression_types.insert(e.id, typed);
-        self.build_hir(e, typed, pending)?;
-        Ok(typed)
+        self.build_hir(e, typed, pending)
     }
 
     pub(super) fn expression_type(&mut self, e: &Expr) -> Result<QualType, ResolveError> {

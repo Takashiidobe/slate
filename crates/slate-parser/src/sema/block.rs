@@ -44,8 +44,8 @@ pub(super) fn outer_references(
 impl Lowerer {
     pub(super) fn block_literal(
         &mut self,
-        e: &Expr,
-        block: &AstBlock,
+        e: &crate::ast::Span<()>,
+        params: &crate::ast::ParameterList,
         signature: QualType,
         body: &[StmtId],
         outer: Vec<BindingId>,
@@ -67,11 +67,6 @@ impl Lowerer {
         };
         let return_type = return_type.as_ref().map(|ty| (**ty).clone());
         let return_c = return_type.as_ref().map(|_| returned);
-        let params = block
-            .signature
-            .declarator
-            .function_parameters()
-            .ok_or(ResolveError::Internal("missing block parameters"))?;
         let target = self.function_target.clone();
         let abi = Some(self.c_abi_signature(signature, &ty, None, &target)?);
         let enclosing = std::mem::replace(&mut self.return_type, return_c);
@@ -81,8 +76,7 @@ impl Lowerer {
         let lowered = self
             .parameters(params, Some(&mut prologue))
             .and_then(|parameters| {
-                let index = self.types.statement_index(&block.body);
-                let body = self.compound(|lower| lower.hir_statements(&index, body, return_c))?;
+                let body = self.compound(|lower| lower.hir_statements(body, return_c))?;
                 prologue.extend(body);
                 Ok((parameters, prologue))
             });

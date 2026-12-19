@@ -1171,7 +1171,7 @@ impl TypeResolver {
         let missing = ResolveError::Internal("missing constant initializer element");
         for write in &plan.writes {
             let element = |types: &mut TypeResolver, id: NodeId, to: QualType| {
-                let id = *types.hir_ids.get(&id).ok_or(missing.clone())?;
+                let id = types.recorded_expr(id).ok_or(missing.clone())?;
                 let operand = types.fold(context, id)?;
                 if types.ctypes.compatible(operand.c, to) {
                     Ok(operand.value)
@@ -1202,7 +1202,7 @@ impl TypeResolver {
                     })
                 }
                 Planned::CodeUnits { expr, c } => Entry::Leaf({
-                    let id = *self.hir_ids.get(expr).ok_or(missing.clone())?;
+                    let id = self.recorded_expr(*expr).ok_or(missing.clone())?;
                     let super::hir::ExprKind::StringLiteral(units) = &self.hir[id].kind else {
                         return Err(ResolveError::Internal("expected string initializer"));
                     };

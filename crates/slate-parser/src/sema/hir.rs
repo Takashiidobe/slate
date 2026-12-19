@@ -15,6 +15,7 @@ use crate::ir::{
     LiteralSpelling, StorageDuration, SymbolAttributes, VaConvention, ValueKind,
 };
 use foldhash::HashMap;
+use std::sync::Arc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) struct ExprId(u32);
@@ -212,6 +213,12 @@ pub(super) struct StatementBody {
     pub trailing: Vec<StmtId>,
 }
 
+pub(super) struct CompoundLiteral {
+    pub declaration: NodeId,
+    pub ty: crate::ast::TypeName,
+    pub initializer: Vec<crate::ast::InitializerItem>,
+}
+
 pub(super) enum ExprKind {
     Var(BindingId),
     Function(BindingId),
@@ -302,7 +309,10 @@ pub(super) enum ExprKind {
         operand: ExprId,
         evaluations: Vec<TypeEvaluation>,
     },
-    CompoundLiteral(Option<super::initializer::RecordedPlan>),
+    CompoundLiteral {
+        source: Arc<CompoundLiteral>,
+        plan: Option<super::initializer::RecordedPlan>,
+    },
     Layout {
         value: ValueKind,
         annotation: Option<(&'static str, String)>,
@@ -334,6 +344,7 @@ pub(super) enum ExprKind {
     },
     BlockLiteral {
         signature: QualType,
+        parameters: Arc<crate::ast::ParameterList>,
         outer: Vec<BindingId>,
         body: Result<Vec<StmtId>, ResolveError>,
     },
@@ -509,9 +520,10 @@ pub(super) struct Stmt {
 
 #[derive(Clone)]
 pub(super) enum StmtKind {
-    Declaration(NodeId),
+    Declaration(Arc<crate::ast::Declaration>),
     NestedFunction {
         declaration: NodeId,
+        header: Arc<crate::ast::FunctionDefinition>,
         body: CheckedStatements,
     },
     Comment(crate::ir::Comment),
@@ -564,7 +576,6 @@ pub(super) enum StmtKind {
     },
     Break(BindingId),
     Continue(BindingId),
-    SelectionDeclaration(NodeId),
     Label {
         label: BindingId,
         name: String,

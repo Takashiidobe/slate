@@ -303,7 +303,7 @@ impl TypeResolver {
             return Ok(None);
         }
         let id = if typed.lvalue {
-            self.hir_ids.get(&operand.id).copied()
+            self.recorded_expr(operand.id)
         } else {
             Some(self.operand_id(operand, Vec::new())?)
         };

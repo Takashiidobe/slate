@@ -87,10 +87,6 @@ impl LibraryCall {
     pub(super) fn function(&self) -> BindingId {
         self.function
     }
-
-    pub(super) fn arguments(&self) -> impl Iterator<Item = &Expr> {
-        self.arguments.iter()
-    }
 }
 
 impl TypeResolver {

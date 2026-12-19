@@ -534,7 +534,13 @@ impl Checker<'_> {
         let outer = range.map_or_else(Vec::new, |range| {
             super::block::outer_references(&self.types.references, block, range.start)
         });
-        let built = self.types.build_block(expr, signature, outer, body);
+        let built = self.types.build_block(
+            expr,
+            signature,
+            block.signature.declarator.function_parameters(),
+            outer,
+            body,
+        );
         self.report(expr, built);
     }
 
@@ -1555,7 +1561,9 @@ impl Checker<'_> {
             }
             StmtKind::Decl(declaration) => {
                 self.declaration(&stmt.derive(()), declaration, false);
-                Ok(Elaborated::Node(HirStmtKind::Declaration(stmt.id)))
+                Ok(Elaborated::Node(HirStmtKind::Declaration(
+                    declaration.clone().into(),
+                )))
             }
             StmtKind::Block(body) => Ok(Elaborated::Node(HirStmtKind::Compound(
                 self.compound(body).finish()?,
@@ -1567,6 +1575,13 @@ impl Checker<'_> {
                 let body = self.function(stmt.id, stmt.derive(()), false, function);
                 Ok(Elaborated::Node(HirStmtKind::NestedFunction {
                     declaration: stmt.id,
+                    header: FunctionDefinition {
+                        specifiers: function.specifiers.clone(),
+                        declarator: function.declarator.clone(),
+                        attributes: function.attributes.clone(),
+                        body: Vec::new(),
+                    }
+                    .into(),
                     body,
                 }))
             }
@@ -1631,7 +1646,7 @@ impl Checker<'_> {
                     then_branch: then_branch?,
                     else_branch: else_branch.transpose()?,
                 };
-                self.selection_declaration(stmt, kind)
+                self.selection_declaration(stmt, declaration, kind)
             }
             StmtKind::SwitchDeclaration {
                 declaration,
@@ -1649,7 +1664,7 @@ impl Checker<'_> {
                         "selection statement declarations without a condition",
                     ));
                 };
-                self.selection_declaration(stmt, switch?)
+                self.selection_declaration(stmt, declaration, switch?)
             }
             StmtKind::For {
                 init,
@@ -2030,9 +2045,11 @@ impl Checker<'_> {
     fn selection_declaration(
         &mut self,
         stmt: &Stmt,
+        declaration: &Declaration,
         selection: HirStmtKind,
     ) -> Result<Elaborated, ResolveError> {
-        let declaration = self.add_statement(stmt, HirStmtKind::SelectionDeclaration(stmt.id))?;
+        let declaration =
+            self.add_statement(stmt, HirStmtKind::Declaration(declaration.clone().into()))?;
         let selection = self.add_statement(stmt, selection)?;
         Ok(Elaborated::Node(HirStmtKind::Compound(vec![
             declaration,

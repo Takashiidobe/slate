@@ -256,7 +256,7 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   literal keeps its spelling. `Default { switch }`. The `Discriminant` slot is
   gone and case steps never reach `operand_conversions`.
 - `IfDeclaration` / `SwitchDeclaration` are a `Compound` of a
-  `SelectionDeclaration(NodeId)` leaf (the declaration, lowered from the AST
+  `Declaration` leaf (the declaration, lowered from the AST
   until phase 5) and the `If` / `Switch`. One without a condition is an
   `Unimplemented` error recorded by the checker.
 - The checker emits `Fallthrough` for an annotated null statement inside a
@@ -314,15 +314,14 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   declaration initializers. Lowering filters for local objects when storage
   is known and reads block parameters from the AST until phase 5.
 - With both bodies using `StmtId`s, `ExprKind::Ast` and `Lowerer::lower_ast`
-  are gone. The statement index still supplies AST leaves inside either body.
+  are gone.
 - Since 4.6, `TypeResolver::function_bodies` holds the checked `FunctionBody`
   for each definition until phase 5. `CheckedStatements` keeps the IDs before
   the first build failure and that error. Lowering visits those IDs first so
   an earlier declaration error takes precedence over a failed use. The checker
   continues collecting diagnostics throughout the body.
   `stmt_ids`, `stmt_errors`, `StmtKind::Ast` and `Lowerer::ast_statement` are
-  gone. Only the checker keeps a for-loop index for OpenMP. Lowering builds
-  a `StatementIndex` per body for declaration leaves and expression roots.
+  gone. Only the checker keeps a for-loop index for OpenMP.
 - `NestedFunction` carries the declaration ID and body statement IDs.
   Name resolution records the reference range of each nested definition,
   including initializers and deeper definitions. The checker stores its
@@ -331,6 +330,16 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   captures through calls to a fixed point.
 - `Comment` holds the IR comment. `Pragma` carries the directive and its
   checked placement so lowering can replay floating-point state changes.
+- Phase 4.8 removed `StatementIndex` and `AstIndex`. Lowering follows statement
+  and expression IDs directly, including inside statement expressions, block
+  literals, library macros, asm and OpenMP. No statement walk rebuilds the
+  connection to the AST.
+- Until phase 5 the checker copies the remaining declaration inputs into
+  shared HIR payloads. Ordinary and selection declarations use the same
+  `Declaration` leaf. Nested functions keep just the declaration header with
+  an empty AST body. Blocks keep their parameter list. Compound literals
+  keep the type name and initializer alongside the optional folding plan.
+  Cloning a HIR node shares these inputs through `Arc`.
 
 Declarations carry what lowering now re-derives:
 
@@ -400,7 +409,7 @@ stay: `ctypes`, `entities`, `constants`, `aliases`, `tag_*`, `definitions`,
 `c_nodes` is keyed by IR node, not AST, and stays.
 
 Every AST-`NodeId`-keyed table moves onto HIR and is deleted:
-`expression_types`, `constexpr_values`, `integer_limits`, `conversions`,
+`typed_expressions`, `constexpr_values`, `integer_limits`, `conversions`,
 `operand_conversions` (`computation_types` is gone), `choices`, `derived_signatures`,
 `transparent_arguments`, `overload_candidates`, `overload_errors`,
 `compound_storage`, `block_signatures`, `promoted_parameters`,
@@ -435,31 +444,22 @@ commit are allowed; regenerate FileChecks with the phase.
 | 5     | slate-5exy.29.5          | declarations, initializer plans, bound VLA extents; checker and `validate::analyze` become one walk |
 | 6     | slate-5exy.29.6          | delete leftover tables and missing-fact `Internal`s, port dump paths, update docs     |
 
-During phase 3, statements and declarations are still AST and reach an
-expression's HIR through one temporary `roots: HashMap<NodeId, ExprId>` filled
-by the elaborator for each expression root (statement expression, condition,
-initializer element, case label, asm operand, array size). Phases 4 and 5 shrink
-it and phase 6 deletes it.
+Phase 3 used a temporary expression root table. Phase 4.8 removed it.
+Declaration initializers, array sizes and evaluated `typeof` operands still
+enter through `Lowerer::root` until phase 5.
 
 ### Phase 3 transition (as built)
 
-- `TypeResolver::typed` builds a node for every expression it types
-  (`hir_build.rs`) and records it in `hir_ids` (the `roots` table, keyed by every
-  typed node for now). Phase 4.5 removed the last expression leaves.
-  Compound literals lower their place from the AST until phase 5.
+- `TypeResolver::typed_expr` returns the type facts and HIR ID together.
+  `finish_hir` memoizes the pair after the node and its macro wrappers have
+  been built. This replaces the separate `expression_types` and `hir_ids` maps.
 - While `typed(e)` runs, steps and the computation type recorded for `e` go to
   `TypeResolver::pending`, not to the tables. Every kind consumes them into
   `Convert` wrappers or node fields. A step left over after building is an
   `Internal` error (since 3.5.5; the flush into `operand_conversions` is gone).
-  `operand_conversions` now holds only statement- and declarator-owned slots
-  (`Discriminant`, `CaseStart`/`CaseEnd`, `Parameter`, declarator `Extent`).
-  `expression_types` stays as the typer's memo until phase 6.
-- Since 3.5.4 lowering recurses over HIR (`lower_hir.rs`): `Lowerer::expr` and
-  `place` take an `ExprId`. Statements and declarations stay AST and enter
-  through `root`/`root_place`, which look the root up in `hir_ids`. The
-  remaining `Ast` leaves still lower from the AST, through a per-root
-  `AstIndex` (`ExprId` → `&Expr`) passed alongside the id instead of a
-  `Lowerer` lifetime. Inside a constant initializer lowering calls the HIR
+  Phase 4 moved the switch discriminant and case steps onto the operands.
+- Since 3.5.4 lowering recurses over HIR (`lower_hir.rs`). `Lowerer::expr` and
+  `place` take an `ExprId`. Inside a constant initializer lowering calls the HIR
   folder (`TypeResolver::fold`) itself (3.5.6.4.7).
 - The `Expr` header is `ty`, `category`, `site`, `macros`, `kind` (since 3.5.3).
   `build_hir` derives `site` from the AST node it builds (`add_node`).
@@ -497,9 +497,8 @@ it and phase 6 deletes it.
   `__builtin_counted_by_ref` passes the counter's path (`CountedMember.counter`)
   to `member` instead of a name.
 - 3.4 migrated: calls, builtins and selections. `_Generic` and
-  `__builtin_choose_expr` build no node: their `hir_ids` entry is the selected
-  operand's node, and lowering finds the chosen AST child by that id (`choices`
-  is gone). A call is `Call { callee, arguments, signature }`. Each argument
+  `__builtin_choose_expr` reuse the selected operand's ID. A call is
+  `Call { callee, arguments, signature }`. Each argument
   carries its `Argument(i)` conversion, and a transparent union argument is a
   `UnionCast` over the member conversion (`transparent_arguments` is gone). The
   typer now classifies prototyped argument conversions (`record_argument`, was
@@ -543,14 +542,14 @@ it and phase 6 deletes it.
   precision. `TypeResolver::fold` applies `Context::x87_literal` using
   the caller's numeric context. It
   re-derives nested node ids (the real and imaginary members of an imaginary
-  literal). `Paren` is erased like `_Generic`: its `hir_ids` entry is the
+  literal). `Paren` is erased like `_Generic`: its memo entry names the
   operand's node. The library-root wrap still applies to it, because `assert`
   bodies are parenthesized. `_Static_assert` in an expression is a void
   `Constant`. A call whose callee is `Decay(Function)` is `Callee::Direct`.
   These stay `Ast`: an undeclared library function used as a value (no
   reference; lowering mints its binding in `builtin_declaration`). A folded
   `constexpr` root is also not a `Constant` node yet: `constexpr_values` is
-  keyed by the root, and aliasing the root's `hir_ids` entry would hide the
+  keyed by the root, and aliasing the root's memo entry would hide the
   `Cast`/`Binary` node that the AST-keyed lookups still read. It moves when
   lowering recurses over HIR (3.5.4), where the parent can choose.
 - 3.5.2 migrated the remaining operators:
@@ -615,12 +614,9 @@ it and phase 6 deletes it.
     pick, `selected_operand`, `library_call_conversions` and the id-keyed
     `string_units`/`label_address`/`member_field_path`/`swizzle_lanes`
     lookups are gone.
-  - Lowering still reads `Ast` leaves and compound literal places through the
-    AST index, including those inside type name extents. Library assert
-    conditions and call arguments index their clones in
-    `LibraryAsserts`/`LibraryCalls`. The clones stay: a discarded assert's
-    condition exists only in `unit.discarded_asserts`, and the typer builds the
-    HIR from them; lowering's index over them goes with the last leaf lookup.
+  - Library assert conditions and call arguments are built from
+    `LibraryAsserts` and `LibraryCalls` during elaboration. Since 4.8 lowering
+    needs only their HIR IDs.
   - A kept discarded assert (the checker accepted its condition) propagates
     elaboration and lowering errors; only a rejection while elaborating drops it
     to `(void)0`. Its diagnostics are still discarded (slate-5exy.29.3.5.6.1).
