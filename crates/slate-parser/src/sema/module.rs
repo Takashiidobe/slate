@@ -11,11 +11,10 @@ use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
 use super::pragmas::{FloatingPragmas, PragmaPlacement};
-use super::typer::Slot;
 use super::types::{DeclaredAs, TypeResolver, is_folded};
 use super::validate::{ERROR_LIMIT, with_sources};
 use super::{SemaError, SemaErrors};
-use crate::ast::{self, DeclKind, Declarator, NodeId, Span, StorageClass, TranslationUnit};
+use crate::ast::{self, DeclKind, NodeId, Span, StorageClass, TranslationUnit};
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::ComplexMethod;
 use crate::const_expr::{IntegerLiteral, IntegerSizeSuffix, IntegerSuffix, Radix};
@@ -1116,12 +1115,7 @@ impl Lowerer {
         for checked in checked {
             let parameter = &checked.site;
             if let Some(prologue) = prologue.as_deref_mut() {
-                self.capture_extents(
-                    Some(&checked.syntax.specifiers.ty),
-                    &checked.syntax.declarator,
-                    parameter,
-                    prologue,
-                )?;
+                self.capture_extents(&checked.evaluations, parameter, prologue)?;
             }
             let resolved = checked.ty;
             let shape = self.types.parameter_shape(resolved, checked.array)?;
@@ -1198,9 +1192,7 @@ impl Lowerer {
                 self.module
                     .annotate(&slot, self.types.render(promoted_c).entries());
                 self.types.record_c_type(&slot, promoted_c);
-                self.module
-                    .comments
-                    .own_groups(slot.id, &checked.syntax.comments);
+                self.module.comments.own_groups(slot.id, &checked.comments);
                 fixed.push(slot);
                 continue;
             }
@@ -1223,7 +1215,7 @@ impl Lowerer {
             self.types.record_c_type(&lowered, resolved);
             self.module
                 .comments
-                .own_groups(lowered.id, &checked.syntax.comments);
+                .own_groups(lowered.id, &checked.comments);
             fixed.push(lowered);
         }
         Ok(Parameters::Prototype {
@@ -1239,16 +1231,10 @@ impl Lowerer {
     ) -> Result<Vec<Span<Statement>>, ResolveError> {
         let mut statements = Vec::new();
         if item.declarators.is_empty()
-            && !global
             && let ast::TypeSpecifier::Tag(ast::TagSpecifier::Definition(tag)) = &item.specifiers.ty
             && let Some(anchor) = self.types.tag_span(*tag)
         {
-            self.capture_extents(
-                Some(&item.specifiers.ty),
-                &Declarator::Abstract,
-                &anchor,
-                &mut statements,
-            )?;
+            self.capture_extents(&item.evaluations, &anchor, &mut statements)?;
         }
         let storage_class = item.specifiers.storage;
         for (index, &id) in item.declarators.iter().enumerate() {
@@ -1263,12 +1249,17 @@ impl Lowerer {
             let folds_bounds = self.types.folds_object_bounds(global, storage_class);
             if !global {
                 let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
-                let captured = self.capture_extents(
-                    (index == 0).then_some(&item.specifiers.ty),
-                    &declarator.declarator,
-                    &anchor,
-                    &mut statements,
-                );
+                let specifier = if index == 0 {
+                    &item.evaluations[..]
+                } else {
+                    &[]
+                };
+                let captured = self
+                    .capture_extents(specifier, &anchor, &mut statements)
+                    .and_then(|()| {
+                        let evaluations = self.types.hir[id].evaluations.clone();
+                        self.capture_extents(&evaluations, &anchor, &mut statements)
+                    });
                 self.types.fold_const_objects = folding;
                 captured?;
             }
@@ -1567,16 +1558,11 @@ impl Lowerer {
 
     fn capture_extents(
         &mut self,
-        specifier: Option<&ast::TypeSpecifier>,
-        declarator: &Declarator,
+        evaluations: &[super::hir::TypeEvaluation],
         anchor: &Span<()>,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<(), ResolveError> {
-        let mut extents = Vec::new();
-        if let Some(specifier) = specifier {
-            self.typeof_evaluations(specifier, &mut extents)?;
-        }
-        self.extents(declarator, &mut extents)?;
+        let extents = self.type_evaluations(evaluations)?;
         out.extend(extents.into_iter().map(|(id, count)| {
             anchor.derive(Statement::Temporary {
                 id,
@@ -1586,41 +1572,6 @@ impl Lowerer {
             })
         }));
         Ok(())
-    }
-
-    pub(super) fn extents(
-        &mut self,
-        declarator: &Declarator,
-        out: &mut Vec<(BindingId, Value)>,
-    ) -> Result<(), ResolveError> {
-        match declarator {
-            Declarator::Abstract | Declarator::Name(_) => Ok(()),
-            Declarator::Grouped(inner)
-            | Declarator::Attributed { inner, .. }
-            | Declarator::Pointer { inner, .. }
-            | Declarator::BlockPointer { inner, .. }
-            | Declarator::Function { inner, .. } => self.extents(inner, out),
-            Declarator::Array { inner, size, .. } => {
-                self.extents(inner, out)?;
-                let ast::ArraySize::Expression(expr) = size else {
-                    return Ok(());
-                };
-                if self.types.constant_integer(expr).is_ok() {
-                    return Ok(());
-                }
-                let count = self.root(expr)?;
-                let count = self.converted(expr, Slot::Extent, count)?;
-                let extent_type = count.c;
-                let id = match self.types.bound_extents.get(&expr.id) {
-                    Some(&id) => id,
-                    None => self.fresh(),
-                };
-                self.types.entities.declare(id, extent_type, false);
-                self.types.extents.insert(expr.id, id);
-                out.push((id, count.value));
-                Ok(())
-            }
-        }
     }
 
     pub(super) fn compound<T>(

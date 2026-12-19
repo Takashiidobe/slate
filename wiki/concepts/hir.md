@@ -388,15 +388,13 @@ type attribute warnings, the function attribute checks, the
 deprecated-non-prototype warning (after the body, as clang does) and the
 implicit function declaration diagnostic (at the first call, in source order).
 `promoted_parameters` and `Slot::Parameter` are gone; lowering applies the
-recorded step and computes only the IR parameter shape and ABI. Each
-`ParameterDecl` keeps its syntax for VLA and typeof extent captures until 5.6.
+recorded step and computes only the IR parameter shape and ABI.
 
 The following steps replace remaining syntax on declarations:
 
 - Object initializers become `Expr(ExprId)` or `Plan(InitPlan)`.
 - Prototypes still check function attributes, the symbol and
   `record_function` in lowering from the declarator.
-- Typedefs, parameters and local tag definitions gain the extent captures below.
 
 ## Variably modified types
 
@@ -409,12 +407,18 @@ the no-memo rule for unbound extents, the memo drops in `operand_steps` and
 initializers are gone. `provisional_extents` stays only for sizes that are never
 evaluated (prototype scope, forward parameters, `_Generic` associations).
 
-Still to do in phase 5: the declaration, typedef, cast, compound literal or
-`typeof` that introduces extents carries `extents: Vec<(BindingId, ExprId)>` in
-evaluation order, and lowering emits one capture per entry. Today lowering's
-`extents()` still walks the declarator for the size expressions and reuses the
-bound id (`bound_extents`), falling back to `fresh()` for block literal
-parameters.
+Done in slate-5exy.29.5.6: whatever introduces extents carries
+`evaluations: Vec<TypeEvaluation>` in evaluation order, built by the checker
+(`TypeResolver::declaration_evaluations`). `DeclGroup` holds the specifier's
+(VM `typeof` operands, `typeof(type)` and gcc variable record member extents;
+a local tag-only definition too), each `Decl` (objects and typedefs) its
+declarator's, and an evaluated `ParameterDecl` (a definition's or block
+literal's) its own. Casts, compound literals, layout queries and `va_arg` carry
+their type name's. Lowering emits one capture per entry and never walks a
+declarator: `Lowerer::extents`, `typeof_evaluations`, `type_name_extents`,
+`prepare_typeof` and `typeof_operands` are gone. Block literal parameters are
+bound like a definition's, so their prologue names the bound extent instead of
+a lowering-minted one.
 
 ## Unevaluated operands
 
@@ -427,7 +431,7 @@ survives:
 - `sizeof` of a VM operand: `VlaSize { operand: Some(id) }`, lowered only when
   it has effects, as today.
 - `typeof` of a VM expression: its extents are captured where the type is used,
-  only if the operand has effects (today `typeof_evaluations`).
+  only if the operand has effects (`TypeEvaluation::Operand`).
 - `_Generic` control and `__builtin_choose_expr`'s unselected arm are built and
   dropped.
 
@@ -624,8 +628,8 @@ enter through `Lowerer::root` until phase 5.
     `va_arg` are bound at elaboration (`bound_type_name`). `TypeResolver` mints
     the `BindingId`s (`next_binding`, which starts after the name bindings;
     `Lowerer::next_id` starts after it). It records them in `extents` and
-    `bound_extents`, and lowering's `extents()` reuses them. slate-5exy.29.5.1
-    extends this to every evaluated extent.
+    `bound_extents`. slate-5exy.29.5.1 extends this to every evaluated extent,
+    and since 5.6 lowering reads the binding from a `TypeEvaluation`.
   - `object_alignment` now answers in the typer for parameters, because the
     checker records a parameter's requested alignment (`declare_parameters`).
     `_Alignof` of an expression whose type carries a cast's VLA extent prints

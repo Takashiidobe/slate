@@ -336,6 +336,7 @@ impl TypeResolver {
                 HirKind::CompoundLiteral {
                     source: super::hir::CompoundLiteral {
                         declaration: e.id,
+                        evaluations: self.type_evaluations(ty)?,
                         ty: (**ty).clone(),
                         initializer: initializer.clone(),
                     }

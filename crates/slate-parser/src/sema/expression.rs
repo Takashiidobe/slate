@@ -6,7 +6,7 @@ use super::initializer::InitializerSource;
 use super::lower_hir::BuiltinArg;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
-use super::typer::{Slot, Step, StepKind};
+use super::typer::{Step, StepKind};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId, Span, StmtKind};
 use crate::const_expr::{AssignOp, BinaryOp, StringLiteral};
@@ -1305,28 +1305,6 @@ impl Lowerer {
         self.apply_conversion(conversion.kind, value, to, reason)
     }
 
-    pub(super) fn converted(
-        &mut self,
-        owner: &Expr,
-        slot: Slot,
-        value: Operand,
-    ) -> Result<Operand, ResolveError> {
-        let steps = self.operand_steps(owner, slot)?;
-        self.apply_steps(value, &steps)
-    }
-
-    fn operand_steps(&mut self, owner: &Expr, slot: Slot) -> Result<Vec<Step>, ResolveError> {
-        if let Some(steps) = self.types.slot_steps(owner.id, slot) {
-            return Ok(steps);
-        }
-        self.types.typed(owner)?;
-        self.types
-            .slot_steps(owner.id, slot)
-            .ok_or(ResolveError::Internal(
-                "operand conversion not recorded by the checker",
-            ))
-    }
-
     pub(super) fn apply_steps(
         &mut self,
         mut value: Operand,
@@ -1736,10 +1714,9 @@ impl Lowerer {
         source: &super::hir::CompoundLiteral,
     ) -> Result<Lvalue, ResolveError> {
         let ty_name = &source.ty;
-        let extents = self.type_name_extents(ty_name)?;
-        let resolved = self.resolve_type_name(ty_name)?;
-        let access = self.types.access_of(resolved);
-        let _declared = self.types.object_type(resolved, "void compound literal")?;
+        let extents = self.type_evaluations(&source.evaluations)?;
+        let access = self.types.access_of(c);
+        let _declared = self.types.object_type(c, "void compound literal")?;
         let anchor = e.derive(());
         let value = self.initializer_value(
             source.declaration,
@@ -2123,18 +2100,6 @@ impl Lowerer {
                 },
             },
         ))
-    }
-
-    pub(super) fn type_name_extents(
-        &mut self,
-        ty: &crate::ast::TypeName,
-    ) -> Result<Vec<(BindingId, Value)>, ResolveError> {
-        let mut extents = Vec::new();
-        if self.in_function {
-            self.typeof_evaluations(&ty.specifiers.ty, &mut extents)?;
-            self.extents(&ty.declarator, &mut extents)?;
-        }
-        Ok(extents)
     }
 
     pub(super) fn with_extents<T>(

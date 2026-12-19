@@ -83,7 +83,6 @@ pub struct TypeResolver {
     pub(super) implicit_functions: HashSet<BindingId>,
     pub(super) declarations: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) entities: super::entity::Entities,
-    pub(super) typeof_operands: HashMap<crate::ast::NodeId, QualType>,
     pub(super) typed_expressions: HashMap<crate::ast::NodeId, super::typer::TypedExpr>,
     pub(super) constexpr_values: HashMap<crate::ast::NodeId, Operand>,
     pub(super) compound_storage: HashMap<crate::ast::NodeId, crate::ir::StorageDuration>,
@@ -232,7 +231,6 @@ impl TypeResolver {
             implicit_functions: HashSet::new(),
             declarations: HashMap::new(),
             entities: super::entity::Entities::default(),
-            typeof_operands: HashMap::new(),
             typed_expressions: HashMap::new(),
             constexpr_values: HashMap::new(),
             compound_storage: HashMap::new(),
@@ -736,10 +734,6 @@ impl TypeResolver {
         tags.binary_search_by_key(&id, |tag| tag.value.id)
             .ok()
             .map(|index| &tags[index])
-    }
-
-    pub(super) fn shared_tags(&self) -> std::sync::Arc<Vec<crate::ast::Span<TagDefinition>>> {
-        std::sync::Arc::clone(&self.tags)
     }
 
     fn vector_count(
@@ -2808,12 +2802,7 @@ impl TypeResolver {
     fn typeof_operand(&mut self, operand: &TypeOfOperand) -> Result<QualType, ResolveError> {
         match operand {
             TypeOfOperand::Type(ty) => self.resolve_type_name(ty),
-            TypeOfOperand::Expression(expr) => {
-                if let Some(resolved) = self.typeof_operands.get(&expr.id) {
-                    return Ok(*resolved);
-                }
-                self.typeof_expression(expr)
-            }
+            TypeOfOperand::Expression(expr) => self.typeof_expression(expr),
         }
     }
 

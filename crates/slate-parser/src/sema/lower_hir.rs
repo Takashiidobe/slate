@@ -785,7 +785,7 @@ impl Lowerer {
         Ok(self.operand(site, void, kind))
     }
 
-    fn type_evaluations(
+    pub(super) fn type_evaluations(
         &mut self,
         evaluations: &[TypeEvaluation],
     ) -> Result<Vec<(BindingId, Value)>, ResolveError> {

@@ -216,6 +216,7 @@ pub(super) struct StatementBody {
 pub(super) struct CompoundLiteral {
     pub declaration: NodeId,
     pub ty: crate::ast::TypeName,
+    pub evaluations: Vec<TypeEvaluation>,
     pub initializer: Vec<crate::ast::InitializerItem>,
 }
 
@@ -722,12 +723,14 @@ pub(super) struct DeclGroup {
     pub site: Span<()>,
     pub specifiers: crate::ast::DeclarationSpecifiers,
     pub tag: Option<crate::ir::TypeId>,
+    pub evaluations: Vec<TypeEvaluation>,
     pub declarators: Vec<DeclId>,
 }
 
 pub(super) struct Decl {
     pub site: Span<()>,
     pub syntax: Arc<crate::ast::InitDeclarator>,
+    pub evaluations: Vec<TypeEvaluation>,
     pub kind: Result<DeclKind, ResolveError>,
 }
 
@@ -802,7 +805,8 @@ pub(super) struct ForwardParameter {
 
 pub(super) struct ParameterDecl {
     pub site: Span<()>,
-    pub syntax: Arc<crate::ast::ParameterDeclaration>,
+    pub comments: Vec<Span<crate::ast::CommentGroup>>,
+    pub evaluations: Vec<TypeEvaluation>,
     pub binding: Option<BindingId>,
     pub name: Option<String>,
     pub ty: QualType,

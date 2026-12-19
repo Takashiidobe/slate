@@ -71,9 +71,19 @@ impl TypeResolver {
         &mut self,
         ty: &TypeName,
     ) -> Result<Vec<TypeEvaluation>, ResolveError> {
+        self.declaration_evaluations(Some(&ty.specifiers.ty), &ty.declarator)
+    }
+
+    pub(super) fn declaration_evaluations(
+        &mut self,
+        specifier: Option<&TypeSpecifier>,
+        declarator: &Declarator,
+    ) -> Result<Vec<TypeEvaluation>, ResolveError> {
         let mut evaluations = Vec::new();
-        self.specifier_evaluations(&ty.specifiers.ty, &mut evaluations)?;
-        self.collect_bound_extents(&ty.declarator, &mut evaluations)?;
+        if let Some(specifier) = specifier {
+            self.specifier_evaluations(specifier, &mut evaluations)?;
+        }
+        self.collect_bound_extents(declarator, &mut evaluations)?;
         Ok(evaluations)
     }
 

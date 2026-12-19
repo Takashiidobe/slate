@@ -600,7 +600,7 @@ impl Checker<'_> {
         let (parameter_error, parameters) = self.declare_parameters(
             block.signature.declarator.function_parameters(),
             false,
-            false,
+            true,
         );
         let resolved = self
             .types
@@ -753,7 +753,7 @@ impl Checker<'_> {
                     (Err(error), _) => Err(error),
                 }
             } else {
-                self.parameter_decl(parameter, resolved, promoted)
+                self.parameter_decl(parameter, resolved, promoted, evaluated)
                     .map(|decl| fixed.push(decl))
             };
         }
@@ -777,7 +777,7 @@ impl Checker<'_> {
                 .types
                 .resolve_parameter(&parameter.specifiers, &parameter.declarator);
             self.types.provisional_extents = provisional;
-            fixed.push(self.parameter_decl(parameter, resolved, None)?);
+            fixed.push(self.parameter_decl(parameter, resolved, None, false)?);
         }
         Ok(self.parameters_of(list, Vec::new(), fixed))
     }
@@ -804,6 +804,7 @@ impl Checker<'_> {
         parameter: &ParameterDeclaration,
         resolved: Result<QualType, ResolveError>,
         promoted: Option<super::hir::PromotedParameter>,
+        evaluated: bool,
     ) -> Result<super::hir::ParameterDecl, ResolveError> {
         let attributes = || {
             parameter
@@ -834,9 +835,16 @@ impl Checker<'_> {
             super::types::DeclaredAs::Parameter,
         );
         let metadata = self.types.c_attribute_metadata(attributes())?;
+        let evaluations = if evaluated {
+            self.types
+                .declaration_evaluations(Some(&parameter.specifiers.ty), &parameter.declarator)?
+        } else {
+            Vec::new()
+        };
         Ok(super::hir::ParameterDecl {
             site: parameter.derive(()),
-            syntax: parameter.clone().into(),
+            comments: parameter.comments.clone(),
+            evaluations,
             binding: self.types.declarations.get(&parameter.id).copied(),
             name: parameter.declarator.name().map(str::to_owned),
             ty,
@@ -858,6 +866,7 @@ impl Checker<'_> {
             site: at.clone(),
             specifiers: declaration.specifiers.clone(),
             tag: None,
+            evaluations: Vec::new(),
             declarators: Vec::with_capacity(declaration.declarators.len()),
         };
         if global {
@@ -885,6 +894,14 @@ impl Checker<'_> {
                 resolved?;
             }
             group.tag = self.types.defined_tag_type(&declaration.specifiers);
+            if !global
+                && let TypeSpecifier::Tag(TagSpecifier::Definition(_)) = &declaration.specifiers.ty
+            {
+                group.evaluations = self.types.declaration_evaluations(
+                    Some(&declaration.specifiers.ty),
+                    &Declarator::Abstract,
+                )?;
+            }
             return Ok(group.into());
         }
         self.specifier(&declaration.specifiers.ty);
@@ -898,7 +915,7 @@ impl Checker<'_> {
             self.reject(second, "'auto' may only be used with a single declarator");
         }
         let mut deduced = None;
-        for declarator in &declaration.declarators {
+        for (index, declarator) in declaration.declarators.iter().enumerate() {
             if global {
                 super::validate::check_file_declarator(
                     self.unit,
@@ -909,11 +926,28 @@ impl Checker<'_> {
             }
             let kind =
                 self.check_init_declarator(at, declaration, declarator, global, &mut deduced);
+            let evaluations = if global || kind.is_err() {
+                Ok(Vec::new())
+            } else {
+                if index == 0 {
+                    group.evaluations = self.types.declaration_evaluations(
+                        Some(&declaration.specifiers.ty),
+                        &Declarator::Abstract,
+                    )?;
+                }
+                self.types
+                    .declaration_evaluations(None, &declarator.declarator)
+            };
+            let (evaluations, kind) = match evaluations {
+                Ok(evaluations) => (evaluations, kind),
+                Err(error) => (Vec::new(), Err(error)),
+            };
             group
                 .declarators
                 .push(self.types.hir.add_decl(super::hir::Decl {
                     site: declarator.derive(()),
                     syntax: declarator.clone().into(),
+                    evaluations,
                     kind,
                 })?);
         }

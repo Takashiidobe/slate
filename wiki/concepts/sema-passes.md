@@ -159,16 +159,16 @@ its facts and derives no types
 - VLA extents are bound when the elaborator first meets the size expression
   inside a function (`bind_extents`, `bind_declaration_extents`,
   `bound_type_name` in `hir_layout.rs`). `TypeResolver::next_binding` mints the
-  `BindingId` and records it in `extents` and `bound_extents`. Lowering's
-  `extents()` reuses it, so types are `vla<T, %id>` from the start and are
-  memoized like any other. Bound: object and typedef declarators, `typeof(type)`
-  specifiers, a definition's parameters (`definition_parameters`), casts,
+  `BindingId` and records it in `extents` and `bound_extents`, so types are
+  `vla<T, %id>` from the start and are memoized like any other. Bound: object
+  and typedef declarators, `typeof(type)` specifiers, the parameters of a
+  definition or block literal (`definition_parameters`), casts,
   compound literals, statement-expression locals, gcc variable record members
   (`define_tag`), and layout and `va_arg` type names. A function type's own
   parameters keep `vla<T, *>` (`signature_parameters`), so callers never see the
   callee's bindings.
   - `provisional_extents` is left for what is never evaluated: prototype
-    scope, forward parameter declarations, block literal parameters, `_Generic`
+    scope, forward parameter declarations, `_Generic`
     associations, and size expressions that fail to type (the error is reported
     by the checker's own walk).
   - A constant `sizeof`/`_Alignof` answer unbinds the extents bound inside its
@@ -176,9 +176,12 @@ its facts and derives no types
     a binding that is not captured.
   - `sizeof` lowers a VLA operand and keeps it if it has effects (capturing an
     extent counts).
-  - `typeof` of a VM expression is evaluated where its extents are captured
-    (`Lowerer::typeof_evaluations`, from `capture_extents` /
-    `type_name_extents`), only if it has effects.
+  - The owner of a type lists what it evaluates as `Vec<TypeEvaluation>` in
+    evaluation order (`declaration_evaluations`): `DeclGroup` for the
+    specifier, each `Decl` and evaluated `ParameterDecl` for its declarator,
+    `CompoundLiteral` and the type-name nodes for their type name. Lowering
+    emits one capture per bound extent and keeps a VM `typeof` operand only if
+    it has effects.
 
 ## Checker-owned rules
 
