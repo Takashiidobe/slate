@@ -488,8 +488,20 @@ impl Checker<'_> {
                     self.reject(parameter, "variable has incomplete type");
                 }
                 let register = parameter.specifiers.storage == StorageClass::Register;
-                let declared =
-                    self.declare_object(parameter, parameter.id, adjusted, None, None, register);
+                let attributes = parameter
+                    .specifiers
+                    .attributes_with(&parameter.declarator, &parameter.attributes);
+                let alignment = super::types::requested_alignment(self.types, attributes)
+                    .ok()
+                    .flatten();
+                let declared = self.declare_object(
+                    parameter,
+                    parameter.id,
+                    adjusted,
+                    alignment,
+                    None,
+                    register,
+                );
                 self.report(parameter, declared);
                 if identifier_list
                     && let Err(rejection) = self

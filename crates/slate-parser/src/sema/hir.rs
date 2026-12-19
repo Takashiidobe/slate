@@ -10,7 +10,7 @@ use crate::ast::{MacroExpansionId, Span};
 use crate::const_expr::BinaryOp;
 use crate::ir::{
     AggregateTarget, BindingId, Linkage, LiteralSpelling, StorageDuration, SymbolAttributes,
-    VaConvention,
+    VaConvention, ValueKind,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -297,9 +297,15 @@ pub(super) enum ExprKind {
         initializer: Initializer,
         extents: Vec<Extent>,
     },
+    Layout {
+        value: ValueKind,
+        annotation: Option<(&'static str, String)>,
+    },
     VlaSize {
         of: QualType,
+        measure: Measure,
         operand: Option<ExprId>,
+        extents: Vec<Extent>,
     },
     OffsetOf {
         offset: u64,
@@ -308,6 +314,7 @@ pub(super) enum ExprKind {
     VaArg {
         list: ExprId,
         convention: VaConvention,
+        extents: Vec<Extent>,
     },
     BitCast(ExprId),
     ConvertVector(ExprId),
@@ -376,6 +383,12 @@ pub(super) enum BuiltinCallee {
     Va { builtin: VaBuiltin, microsoft: bool },
     SourceLocation(SourceLocationBuiltin),
     ConstantP,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Measure {
+    Size,
+    Count,
 }
 
 pub(super) struct Extent {

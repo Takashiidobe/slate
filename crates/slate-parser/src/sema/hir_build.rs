@@ -252,15 +252,27 @@ impl TypeResolver {
             ExprKind::ConvertVector { value, .. } => {
                 HirKind::ConvertVector(self.operand_id(value, Vec::new())?)
             }
-            ExprKind::VaArg { list, .. } => {
+            ExprKind::VaArg { list, ty } => {
                 let list = self.place_id(list)?;
                 let convention = if self.is_va_list(&self.ir_type(self.hir[list].ty)) {
                     VaConvention::Target
                 } else {
                     VaConvention::Win64
                 };
-                HirKind::VaArg { list, convention }
+                HirKind::VaArg {
+                    list,
+                    convention,
+                    extents: self.bound_extents_of(ty)?,
+                }
             }
+            ExprKind::SizeOfType { .. }
+            | ExprKind::AlignOf { .. }
+            | ExprKind::SizeOfExpr(_)
+            | ExprKind::AlignOfExpr(..)
+            | ExprKind::CountOfType { .. }
+            | ExprKind::CountOfExpr(_)
+            | ExprKind::OffsetOf { .. }
+            | ExprKind::TypesCompatible { .. } => self.layout_hir(e)?,
             ExprKind::Unary {
                 op: op @ (UnaryOp::Real | UnaryOp::Imag),
                 operand,

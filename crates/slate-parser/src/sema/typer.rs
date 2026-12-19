@@ -886,7 +886,7 @@ impl TypeResolver {
             }
             ExprKind::Call { callee, arguments } => self.call_type(e, callee, arguments)?,
             ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {
-                let resolved = self.type_name(ty)?;
+                let resolved = self.bound_type_name(ty)?;
                 let sizeof = matches!(e.value, ExprKind::SizeOfType { .. });
                 self.layout_query(resolved, sizeof, self.ctypes.quals(resolved).is_atomic)?;
                 let target = self.target_info().clone();
@@ -938,7 +938,7 @@ impl TypeResolver {
                 Typed::rvalue(c)
             }
             ExprKind::CountOfType { ty } => {
-                let resolved = self.type_name(ty)?;
+                let resolved = self.bound_type_name(ty)?;
                 self.count_extent(resolved)?;
                 let target = self.target_info().clone();
                 Typed::rvalue(self.ctypes.size_type(&target))
@@ -1011,7 +1011,7 @@ impl TypeResolver {
                 if !typed.lvalue || !valid {
                     return Err(ResolveError::Rejected("va_arg of non-va_list"));
                 }
-                let to = self.type_name(ty)?;
+                let to = self.bound_type_name(ty)?;
                 let object = self.object_type(to, "va_arg of void")?;
                 self.storage(object)?;
                 Typed::rvalue(to)

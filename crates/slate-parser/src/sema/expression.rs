@@ -3014,9 +3014,20 @@ impl Lowerer {
         value
     }
 
-    fn layout_query(&mut self, e: &Expr, query: LayoutQuery, amount: u64) -> Operand {
-        let size_type = self.types.ctypes.size_type(&self.context.target);
-        self.operand(e, size_type, ValueKind::LayoutQuery { query, amount })
+    fn layout_node(&mut self, e: &Expr) -> Result<Option<Operand>, ResolveError> {
+        self.types.typed(e)?;
+        let Some(HirKind::Layout { value, annotation }) =
+            self.types.hir_node(e.id).map(|node| &node.kind)
+        else {
+            return Ok(None);
+        };
+        let (value, annotation) = (value.clone(), annotation.clone());
+        let c = self.result(e)?;
+        let operand = self.operand(e, c, value);
+        if let Some((key, detail)) = annotation {
+            self.module.annotate(&operand.node, [(key.into(), detail)]);
+        }
+        Ok(Some(operand))
     }
 
     pub fn expr(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
@@ -3690,133 +3701,49 @@ impl Lowerer {
             }
             ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {
                 let extents = self.type_name_extents(ty)?;
+                if let Some(layout) = self.layout_node(e)? {
+                    return Ok(layout);
+                }
                 let resolved = self.resolve_type_name(ty)?;
-                let atomic = self.types.ctypes.quals(resolved).is_atomic;
-                let ty = self.types.ir_type(resolved);
-                if matches!(e.value, ExprKind::SizeOfType { .. })
-                    && self.types.has_runtime_size(&ty)
-                {
-                    let size = self.runtime_size(e, &ty)?;
-                    return Ok(self.with_extents(e, extents, size));
-                }
-                let measured = self
-                    .types
-                    .measured_storage(&ty, atomic, matches!(e.value, ExprKind::SizeOfType { .. }))
-                    .map_err(ResolveError::checked)?;
-                let layout = self.types.declared_storage(resolved, measured)?;
-                let value = if matches!(e.value, ExprKind::SizeOfType { .. }) {
-                    layout.size_bytes
-                } else {
-                    self.types
-                        .preferred_alignment(e, &ty, u64::from(layout.alignment_bytes))
-                };
-                if !atomic && layout == measured {
-                    if matches!(e.value, ExprKind::SizeOfType { .. }) {
-                        let query = LayoutQuery::SizeOf { ty, c: resolved };
-                        return Ok(self.layout_query(e, query, value));
-                    }
-                    if value == u64::from(layout.alignment_bytes) {
-                        let query = LayoutQuery::AlignOf { ty, c: resolved };
-                        return Ok(self.layout_query(e, query, value));
-                    }
-                }
-                let key = if matches!(e.value, ExprKind::SizeOfType { .. }) {
-                    "size_of"
-                } else {
-                    "align_of"
-                };
-                Ok(self.layout_constant(e, value, key, ty.to_string()))
+                let size = self.runtime_size(e, &self.types.ir_type(resolved))?;
+                Ok(self.with_extents(e, extents, size))
             }
             ExprKind::SizeOfExpr(operand) | ExprKind::AlignOfExpr(operand, _) => {
+                if let Some(layout) = self.layout_node(e)? {
+                    return Ok(layout);
+                }
                 let (c, evaluated) = self.unevaluated_type(operand)?;
-                let ty = self.types.ir_type(c);
-                if matches!(e.value, ExprKind::SizeOfExpr(_)) && self.types.ctypes.is_function(c) {
-                    return Ok(self.layout_constant(e, 1, "size_of", ty.to_string()));
-                }
-                if self.types.ctypes.is_function(c) {
-                    let amount = self.types.function_alignment(operand);
-                    return Ok(self.layout_constant(e, amount, "align_of", ty.to_string()));
-                }
-                let access = self.types.access_of(c);
-                if matches!(e.value, ExprKind::SizeOfExpr(_)) && self.types.has_runtime_size(&ty) {
-                    let size = self.runtime_size(e, &ty)?;
-                    return Ok(self.after_operand(e, evaluated, size));
-                }
-                let sizeof = matches!(e.value, ExprKind::SizeOfExpr(_));
-                let measurable = self.types.measured_storage(&ty, access.atomic, sizeof);
-                let queryable = measurable.is_ok();
-                let measured = match measurable {
-                    Err(_) if !sizeof => self.types.alignof_object_storage(&ty, access.atomic),
-                    measured => measured,
-                }
-                .map_err(ResolveError::checked)?;
-                let layout = self.types.declared_storage(c, measured)?;
-                let amount = if matches!(e.value, ExprKind::SizeOfExpr(_)) {
-                    layout.size_bytes
-                } else {
-                    let natural =
-                        self.types
-                            .preferred_alignment(e, &ty, u64::from(layout.alignment_bytes));
-                    self.types.object_alignment(operand, natural)
-                };
-                if !access.atomic && layout == measured && queryable {
-                    if matches!(e.value, ExprKind::SizeOfExpr(_)) {
-                        let query = LayoutQuery::SizeOf { ty, c };
-                        return Ok(self.layout_query(e, query, amount));
-                    }
-                    if amount == u64::from(layout.alignment_bytes) {
-                        let query = LayoutQuery::AlignOf { ty, c };
-                        return Ok(self.layout_query(e, query, amount));
-                    }
-                }
-                let key = if matches!(e.value, ExprKind::SizeOfExpr(_)) {
-                    "size_of"
-                } else {
-                    "align_of"
-                };
-                Ok(self.layout_constant(e, amount, key, ty.to_string()))
+                let size = self.runtime_size(e, &self.types.ir_type(c))?;
+                Ok(self.after_operand(e, evaluated, size))
             }
             ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => self.recorded_constant(e),
             ExprKind::CountOfType { ty } => {
                 let extents = self.type_name_extents(ty)?;
+                if let Some(layout) = self.layout_node(e)? {
+                    return Ok(layout);
+                }
                 let resolved = self.resolve_type_name(ty)?;
                 let count = self.element_count(e, resolved)?;
-                if matches!(self.types.count_extent(resolved)?, Extent::Fixed(_)) {
-                    return Ok(count);
-                }
                 Ok(self.with_extents(e, extents, count))
             }
             ExprKind::CountOfExpr(operand) => {
+                if let Some(layout) = self.layout_node(e)? {
+                    return Ok(layout);
+                }
                 let (c, evaluated) = self.unevaluated_type(operand)?;
                 let count = self.element_count(e, c)?;
                 Ok(self.after_operand(e, evaluated, count))
             }
-            ExprKind::TypesCompatible { left_ty, right_ty } => {
-                let (compatible, compared) = self.types.types_compatible(left_ty, right_ty)?;
-                let c = self.result(e)?;
-                let value = self.operand(
-                    e,
-                    c,
-                    ValueKind::Constant(Number::SignedInteger(u8::from(compatible).into())),
-                );
-                self.module
-                    .annotate(&value.node, [("types_compatible".into(), compared)]);
-                Ok(value)
-            }
+            ExprKind::TypesCompatible { .. } => self.layout_node(e)?.ok_or(ResolveError::Internal(
+                "types_compatible without a HIR layout",
+            )),
             ExprKind::OffsetOf { ty, member } => {
+                if let Some(layout) = self.layout_node(e)? {
+                    return Ok(layout);
+                }
                 let resolved = self.resolve_type_name(ty)?;
                 let ty = self.types.object_type(resolved, "void offsetof")?;
                 let path = self.types.offsetof_member(ty.clone(), member)?;
-                if !self.types.ctypes.quals(resolved).is_atomic
-                    && let Some(members) = offsetof_member_names(member)
-                {
-                    let query = LayoutQuery::OffsetOf {
-                        ty,
-                        c: resolved,
-                        members,
-                    };
-                    return Ok(self.layout_query(e, query, path.offset));
-                }
                 let offset =
                     self.layout_constant(e, path.offset, "offset_of", format!("{ty}.{member}"));
                 path.runtime_indices
@@ -3981,7 +3908,7 @@ impl Lowerer {
     }
 }
 
-fn offsetof_member_names(member: &Expr) -> Option<Vec<String>> {
+pub(super) fn offsetof_member_names(member: &Expr) -> Option<Vec<String>> {
     match &member.value {
         ExprKind::Identifier(name) => Some(vec![name.to_string()]),
         ExprKind::Member {

@@ -62,7 +62,7 @@ unsigned long alignment(int n, int *p) { return _Alignof(*(int (*)[n])p); }
 // IR-NEXT:         return reinterpret<u64, reason=return>(size_of<u64, ptr<vla<i32, *>>>(8) [c="__size_t"]);
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_alignment:[0-9]+]] @alignment(%[[VALUE_n_4:[0-9]+]] n: i32, %[[VALUE_p_5:[0-9]+]] p: ptr<i32>) -> u64 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         return reinterpret<u64, reason=return>(align_of<u64, vla<i32, %[[VALUE5:[0-9]+]]>>(4) [c="__size_t"]);
+// IR-NEXT:         return reinterpret<u64, reason=return>(align_of<u64, vla<i32, *>>(4) [c="__size_t"]);
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

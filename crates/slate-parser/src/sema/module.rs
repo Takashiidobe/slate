@@ -47,7 +47,8 @@ fn resolve_module(
         .iter()
         .map(|b| b.value.id.0 + 1)
         .max()
-        .unwrap_or(0);
+        .unwrap_or(0)
+        .max(types.next_binding);
     types.entities = super::entity::Entities::default();
     let mut module = Module::new(context.target.clone());
     module.zero_init_padding_bits = types.dialect().options().codegen.zero_init_padding_bits;
@@ -1871,9 +1872,12 @@ impl Lowerer {
                 let count = self.expr(expr)?;
                 let count = self.converted(expr, Slot::Extent, count)?;
                 let extent_type = count.c;
-                let id = match self.reserved_extents.remove(&expr.id) {
-                    Some(id) => id,
-                    None => self.fresh(),
+                let id = match self.types.bound_extents.get(&expr.id) {
+                    Some(&id) => id,
+                    None => match self.reserved_extents.remove(&expr.id) {
+                        Some(id) => id,
+                        None => self.fresh(),
+                    },
                 };
                 self.types.entities.declare(id, extent_type, false);
                 self.types.extents.insert(expr.id, id);

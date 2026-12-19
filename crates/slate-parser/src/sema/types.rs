@@ -73,6 +73,8 @@ pub struct TypeResolver {
     pub(super) comments: crate::ir::Comments,
     pub(super) inner_comments: HashMap<TypeId, Vec<Span<crate::ir::Comment>>>,
     pub(super) extents: HashMap<crate::ast::NodeId, BindingId>,
+    pub(super) bound_extents: HashMap<crate::ast::NodeId, BindingId>,
+    pub(super) next_binding: u32,
     pub(super) references: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) function_references: HashSet<crate::ast::NodeId>,
     pub(super) implicit_functions: HashSet<BindingId>,
@@ -222,6 +224,8 @@ impl TypeResolver {
             comments: crate::ir::Comments::default(),
             inner_comments: HashMap::new(),
             extents: HashMap::new(),
+            bound_extents: HashMap::new(),
+            next_binding: 0,
             references: HashMap::new(),
             function_references: HashSet::new(),
             implicit_functions: HashSet::new(),
@@ -478,6 +482,12 @@ impl TypeResolver {
 
     pub(super) fn with_names(unit: &TranslationUnit, names: &crate::ir::NameResolution) -> Self {
         let mut resolver = Self::new(unit.dialect.clone());
+        resolver.next_binding = names
+            .bindings
+            .iter()
+            .map(|b| b.value.id.0 + 1)
+            .max()
+            .unwrap_or(0);
         resolver.references = names.references.iter().map(|r| (r.id, r.binding)).collect();
         resolver.function_references = names
             .references
