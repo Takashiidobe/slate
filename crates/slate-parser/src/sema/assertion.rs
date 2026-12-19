@@ -2320,7 +2320,9 @@ impl Checker<'_> {
                 }
             }
             ExprKind::Call { callee, arguments } => {
-                self.expression(callee);
+                if !self.types.unbound_builtin_name(callee) {
+                    self.expression(callee);
+                }
                 for argument in arguments {
                     self.expression(argument);
                 }

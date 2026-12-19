@@ -525,6 +525,11 @@ impl TypeResolver {
             ExprKind::Identifier(_) if let Some(signature) = self.library_function_value(e) => {
                 Typed::lvalue(signature)
             }
+            ExprKind::Identifier(_) if self.unbound_builtin_name(e) => {
+                return Err(ResolveError::Rejected(
+                    "builtin functions must be directly called",
+                ));
+            }
             ExprKind::Identifier(_) => match self.object(e) {
                 Some(c) => Typed::lvalue(c),
                 None => Typed::rvalue(self.constant(e).ok_or(UNTYPED)?.c),

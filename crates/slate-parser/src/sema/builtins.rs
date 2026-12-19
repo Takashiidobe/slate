@@ -1100,6 +1100,20 @@ impl TypeResolver {
         self.resolve_builtin_callee(callee, arguments, false)
     }
 
+    // the typer recognizes a builtin's calls by name, so the name alone has no type
+    pub(super) fn unbound_builtin_name(&self, e: &Expr) -> bool {
+        let ExprKind::Identifier(name) = &e.value else {
+            return false;
+        };
+        !self.references.contains_key(&e.id)
+            && (clang_builtin(name, self.dialect()).is_some()
+                || super::expression::specially_lowered(e, &[])
+                || matches!(
+                    name.as_str(),
+                    "__builtin_constant_p" | "__builtin_choose_expr"
+                ))
+    }
+
     pub(super) fn resolve_builtin_callee(
         &mut self,
         callee: &Expr,

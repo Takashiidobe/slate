@@ -48,6 +48,18 @@ folder is the next case (slate-5exy.29.3.5.6.4). A fact recorded on a node only
 to spare lowering an AST read, such as 3.5.6.3's fold caches, is temporary
 until that work reads HIR.
 
+The HIR plays the role of clang's typed AST or rustc's THIR: typed, with
+conversions as explicit nodes. Constant folding follows clang's split. The
+value is computed over HIR, so the folder applies the same `Convert` steps
+lowering does instead of asking the typer's tables for them. Whether an
+expression has an allowed constant form (C 6.6p6 `integer_constant_expression`,
+`gcc_comma_operand`) is a syntactic check and stays on the AST, so the HIR need
+not keep parens for it. Folding is lazy: lowering folds a node when it needs the
+value, and a result is stored on a node only where a constant is required (as
+clang's `ConstantExpr` does), never speculatively. rustc's MIR-level constant
+evaluation does not apply: C constant expressions are expression trees, not
+programs.
+
 ## Goals and measures
 
 The rewrite exists to simplify sema. It does not change slate-ir or the
