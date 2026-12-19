@@ -5,7 +5,7 @@ use super::hir::ExprKind as HirKind;
 use super::initializer::InitializerSource;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
-use super::typer::{Choice, Lanes, Slot, Step, StepKind};
+use super::typer::{Choice, Slot, Step, StepKind};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId, Span, StmtKind};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
@@ -540,8 +540,12 @@ impl Lowerer {
                 let Some(counted) = self.types.counted_by_ref(argument)? else {
                     return Ok(self.operand(e, c, ValueKind::Null));
                 };
-                let Projection::Place(counter) =
-                    self.member(argument, counted.base, &counted.counter, counted.arrow)?
+                let Projection::Place(counter) = self.member(
+                    argument,
+                    counted.base,
+                    counted.arrow,
+                    Some(&counted.counter),
+                )?
                 else {
                     return Err(ResolveError::Internal("counted_by counter is not a place"));
                 };
@@ -1048,7 +1052,7 @@ impl Lowerer {
             return Ok(None);
         };
         let Projection::Place(counter) =
-            self.member(member, counted.base, &counted.counter, counted.arrow)?
+            self.member(member, counted.base, counted.arrow, Some(&counted.counter))?
         else {
             return Err(ResolveError::Internal("counted_by counter is not a place"));
         };
@@ -2146,14 +2150,12 @@ impl Lowerer {
                     "vector element of a value is not a place",
                 )),
             },
-            ExprKind::Member { base, field, arrow } => {
-                match self.member(e, base, &field.value, *arrow)? {
-                    Projection::Place(place) => Ok(place),
-                    Projection::Value(_) => Err(ResolveError::Internal(
-                        "vector components of a value are not a place",
-                    )),
-                }
-            }
+            ExprKind::Member { base, arrow, .. } => match self.member(e, base, *arrow, None)? {
+                Projection::Place(place) => Ok(place),
+                Projection::Value(_) => Err(ResolveError::Internal(
+                    "vector components of a value are not a place",
+                )),
+            },
             _ => Err(ResolveError::Internal(
                 "expression is not a supported place",
             )),
@@ -2274,9 +2276,10 @@ impl Lowerer {
         &mut self,
         e: &Expr,
         base: &Expr,
-        field: &str,
         arrow: bool,
+        counter: Option<&[usize]>,
     ) -> Result<Projection, ResolveError> {
+        self.types.typed(e)?;
         let object = if arrow {
             let value = self.expr(base)?;
             self.deref(value)?
@@ -2291,7 +2294,7 @@ impl Lowerer {
                         return Err(error);
                     } else {
                         let c = self.result(e)?;
-                        let mask = self.swizzle_lanes(e)?;
+                        let mask = self.types.swizzle_lanes(e.id)?;
                         return Ok(Projection::Value(self.operand(
                             e,
                             c,
@@ -2306,12 +2309,13 @@ impl Lowerer {
             }
         };
         if !self.types.ctypes.is_vector(object.c) {
-            return self
-                .project(object, field)?
-                .map(Projection::Place)
-                .ok_or(ResolveError::Internal("unknown member"));
+            let path = match counter {
+                Some(counter) => counter.to_vec(),
+                None => self.types.member_field_path(e.id)?,
+            };
+            return self.project(object, &path).map(Projection::Place);
         }
-        let mask = self.swizzle_lanes(e)?;
+        let mask = self.types.swizzle_lanes(e.id)?;
         let lanes: Option<Vec<u32>> = mask.iter().copied().collect();
         let assignable = lanes.as_ref().is_some_and(|lanes| {
             lanes
@@ -2456,29 +2460,17 @@ impl Lowerer {
         })
     }
 
-    fn project(&self, base: Lvalue, name: &str) -> Result<Option<Lvalue>, ResolveError> {
-        let Some((fields, layout)) = self.record_body(&base.ty) else {
-            return Err(ResolveError::Internal("member of incomplete or non-record"));
-        };
-        if let Some((index, field)) = fields
-            .iter()
-            .enumerate()
-            .find(|(_, f)| f.name.as_deref() == Some(name))
-        {
-            return self
-                .field_place(base, index, field, layout.as_ref())
-                .map(Some);
+    fn project(&self, mut base: Lvalue, path: &[usize]) -> Result<Lvalue, ResolveError> {
+        for &index in path {
+            let Some((fields, layout)) = self.record_body(&base.ty) else {
+                return Err(ResolveError::Internal("member of incomplete or non-record"));
+            };
+            let field = fields
+                .get(index)
+                .ok_or(ResolveError::Internal("field path outside the record"))?;
+            base = self.field_place(base, index, field, layout.as_ref())?;
         }
-        for (index, field) in fields.iter().enumerate() {
-            if field.name.is_some() || self.record_body(&field.ty).is_none() {
-                continue;
-            }
-            let nested = self.field_place(base.clone(), index, field, layout.as_ref())?;
-            if let Some(found) = self.project(nested, name)? {
-                return Ok(Some(found));
-            }
-        }
-        Ok(None)
+        Ok(base)
     }
 
     fn generic_selected<'e>(
@@ -2507,15 +2499,6 @@ impl Lowerer {
             .ok_or(ResolveError::Internal(
                 "recorded __builtin_choose_expr operand is missing",
             ))
-    }
-
-    fn swizzle_lanes(&self, e: &Expr) -> Result<Lanes, ResolveError> {
-        match self.types.choices.get(&e.id) {
-            Some(Choice::Lanes(lanes)) => Ok(lanes.clone()),
-            _ => Err(ResolveError::Internal(
-                "swizzle not recorded by the checker",
-            )),
-        }
     }
 
     fn selected_operand(&self, e: &Expr) -> Result<NodeId, ResolveError> {
@@ -3290,12 +3273,10 @@ impl Lowerer {
                 Projection::Place(place) => self.read(e, place),
                 Projection::Value(value) => Ok(value),
             },
-            ExprKind::Member { base, field, arrow } => {
-                match self.member(e, base, &field.value, *arrow)? {
-                    Projection::Place(place) => self.read(e, place),
-                    Projection::Value(value) => Ok(value),
-                }
-            }
+            ExprKind::Member { base, arrow, .. } => match self.member(e, base, *arrow, None)? {
+                Projection::Place(place) => self.read(e, place),
+                Projection::Value(value) => Ok(value),
+            },
             ExprKind::Identifier(_)
             | ExprKind::CompoundLiteral { .. }
             | ExprKind::Unary {

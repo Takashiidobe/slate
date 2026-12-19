@@ -2,7 +2,7 @@ use super::ctype::QualType;
 use super::hir::{Category, Expr as HirExpr, ExprId, ExprKind as HirKind, UnaryArith, Update};
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
-use super::typer::{Slot, Step, Typed};
+use super::typer::{Lanes, Slot, Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
@@ -114,6 +114,11 @@ impl TypeResolver {
                 op: UnaryOp::Not,
                 operand,
             } => HirKind::Not(self.operand_id(operand, Vec::new())?),
+            ExprKind::Binary {
+                op: op @ (BinaryOp::Add | BinaryOp::Sub),
+                left,
+                right,
+            } if self.ctypes.is_pointer(typed.c) => self.offset_kind(*op, left, right, pending)?,
             ExprKind::Binary { op, left, right } => HirKind::Binary {
                 op: *op,
                 left: self.operand_id(left, pending.take(Slot::Left))?,
@@ -174,7 +179,101 @@ impl TypeResolver {
                     else_value: self.operand_id(else_value, pending.take(Slot::Else))?,
                 }
             }
+            ExprKind::Unary {
+                op: UnaryOp::Deref,
+                operand,
+            } => HirKind::Deref(self.operand_id(operand, Vec::new())?),
+            ExprKind::Unary {
+                op: UnaryOp::AddrOf,
+                operand,
+            } => HirKind::AddressOf(self.place_id(operand)?),
+            ExprKind::Member { base, field, arrow } => {
+                let (record, base) = if *arrow {
+                    let pointer = self.operand_id(base, Vec::new())?;
+                    let record = self
+                        .ctypes
+                        .pointee(self.hir[pointer].ty)
+                        .ok_or(ResolveError::Internal("member arrow base is not a pointer"))?;
+                    let deref = self.hir.add_expr(HirExpr {
+                        ty: record,
+                        category: Category::LValue,
+                        kind: HirKind::Deref(pointer),
+                    })?;
+                    (record, deref)
+                } else {
+                    (self.typed(base)?.c, self.place_id(base)?)
+                };
+                if self.vector_element(record).is_some() {
+                    let (_, lanes) = self.swizzle(record, &field.value)?;
+                    HirKind::Swizzle {
+                        vector: base,
+                        lanes,
+                    }
+                } else {
+                    let (path, _, bit_width) = self
+                        .member_path(record, &field.value)
+                        .ok_or(ResolveError::Internal("member typed without a field path"))?;
+                    HirKind::Field {
+                        base,
+                        path,
+                        bit_width,
+                    }
+                }
+            }
+            ExprKind::Index { base, index } => {
+                let vector = self.typed(base)?.c;
+                if self.vector_element(vector).is_some() {
+                    HirKind::VectorElement {
+                        vector: self.place_id(base)?,
+                        lane: self.operand_id(index, Vec::new())?,
+                    }
+                } else {
+                    let offset = self.offset(BinaryOp::Add, base, index, pending)?;
+                    HirKind::Deref(offset)
+                }
+            }
             _ => HirKind::Ast,
+        })
+    }
+
+    fn offset(
+        &mut self,
+        op: BinaryOp,
+        left: &Expr,
+        right: &Expr,
+        pending: &mut Pending,
+    ) -> Result<ExprId, ResolveError> {
+        let ty = pending.computation.take().ok_or(ResolveError::Internal(
+            "pointer offset typed without a computation type",
+        ))?;
+        let kind = self.offset_kind(op, left, right, pending)?;
+        self.hir.add_expr(HirExpr {
+            ty,
+            category: Category::RValue,
+            kind,
+        })
+    }
+
+    fn offset_kind(
+        &mut self,
+        op: BinaryOp,
+        left: &Expr,
+        right: &Expr,
+        pending: &mut Pending,
+    ) -> Result<HirKind, ResolveError> {
+        let left = self.operand_id(left, pending.take(Slot::Left))?;
+        let right = self.operand_id(right, pending.take(Slot::Right))?;
+        let index_first = !self.ctypes.is_pointer(self.hir[left].ty);
+        let (pointer, index) = if index_first {
+            (right, left)
+        } else {
+            (left, right)
+        };
+        Ok(HirKind::Offset {
+            pointer,
+            index,
+            index_first,
+            negate: op == BinaryOp::Sub,
         })
     }
 
@@ -186,6 +285,20 @@ impl TypeResolver {
 
     pub(super) fn hir_node(&self, owner: NodeId) -> Option<&HirExpr> {
         self.hir_ids.get(&owner).map(|&id| &self.hir[id])
+    }
+
+    pub(super) fn member_field_path(&self, owner: NodeId) -> Result<Vec<usize>, ResolveError> {
+        match self.hir_node(owner).map(|node| &node.kind) {
+            Some(HirKind::Field { path, .. }) => Ok(path.clone()),
+            _ => Err(ResolveError::Internal("member without a HIR field path")),
+        }
+    }
+
+    pub(super) fn swizzle_lanes(&self, owner: NodeId) -> Result<Lanes, ResolveError> {
+        match self.hir_node(owner).map(|node| &node.kind) {
+            Some(HirKind::Swizzle { lanes, .. }) => Ok(lanes.clone()),
+            _ => Err(ResolveError::Internal("swizzle without HIR lanes")),
+        }
     }
 
     pub(super) fn constant_operand(&mut self, e: &Expr) -> Result<Operand, ResolveError> {

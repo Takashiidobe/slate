@@ -152,8 +152,8 @@ node:
 | `Call { callee, args, signature }`                 | `Call`                                      | `derived_signatures`, `transparent_arguments`, `overload_candidates` |
 | `Builtin { builtin, args, signature }`             | builtin `Call`                              | `builtin_callee` classification in lowering    |
 | `Deref`, `AddressOf`                               | `*`, `&`                                    |                                                |
-| `Field { base, field, bit_width }`                 | `Member` (`->` is `Deref` + `Field`)        | field lookup in lowering, `Typed.bits`         |
-| `Offset { pointer, index, element }`               | `Index`, pointer `+`/`-`                    | `pointer_offset`                               |
+| `Field { base, path, bit_width }`                  | `Member` (`->` is `Deref` + `Field`; `path` steps through anonymous members) | field lookup in lowering, `Typed.bits` |
+| `Offset { pointer, index, index_first, negate }`   | `Index` (as `Deref(Offset)`), pointer `+`/`-` (`index_first` keeps source order) | `pointer_offset`, subscript `computation_types` |
 | `VectorElement`, `Swizzle { lanes }`               | `Index`/`Member` on vectors                 | `Choice::Lanes`                                |
 | `Cast(operand)`, `UnionCast { member, operand }`   | `Cast` (the operand carries the `Explicit` `Convert`; none for `(void)`) | `conversions`, `Choice::Member` |
 | `CompoundLiteral { storage, init }`                | `CompoundLiteral`                           | `compound_storage`, `initializer_plans`        |
@@ -324,12 +324,24 @@ it and phase 6 deletes it.
   typer, `record_explicit_cast`; a union cast is `UnionCast`), integer, `bool`
   and character literals (`Constant`, read by lowering through
   `constant_operand`) and `nullptr` (`Null`). These stay `Ast`: an MSVC lvalue
-  cast (a place, migrated with members in 3.3), imaginary integer literals and
-  floating literals. Both literal kinds move in 3.5: an imaginary `Constant`
+  cast, imaginary integer literals and floating literals. An MSVC lvalue cast
+  converts when read and reinterprets its operand's storage when assigned
+  (`*(T *)&value`), so one node cannot hold both. In 3.5 the parent decides:
+  `place_id` builds `Deref(Convert(Pointer, AddressOf(place)))` and
+  `operand_id` builds `Cast`. Both literal kinds move in 3.5: an imaginary `Constant`
   needs fresh nested IR nodes when instantiated, and a floating `Constant`
   carries what `x87_literal` needs so lowering keeps the excess-precision
   decision, which depends on its context (`module.rs` changes it inside constant
   initializers).
+- 3.3 migrated: members (`Field` with the field path through anonymous members,
+  resolved by the typer's `member_path`; lowering's name search in `project` is
+  gone; `->` is `Deref` + `Field`), vector swizzles (`Swizzle`, replacing
+  `Choice::Lanes`), vector subscripts (`VectorElement`), subscripts
+  (`Deref(Offset)`, which takes the subscript's steps and computation type off
+  the tables), pointer `+`/`-` with an integer (`Offset`), unary `*` and `&`.
+  `__builtin_counted_by_ref` passes the counter's path (`CountedMember.counter`)
+  to `member` instead of a name. During the transition, `slot_steps` and
+  `computation` on a `Deref(Offset)` answer for the subscript.
 
 ## Open questions
 

@@ -90,7 +90,6 @@ pub(super) type Lanes = Vec<Option<u32>>;
 #[derive(Clone)]
 pub(super) enum Choice {
     Operand(NodeId),
-    Lanes(Lanes),
 }
 
 const UNTYPED: ResolveError = ResolveError::Unimplemented("expression without a typing rule");
@@ -115,7 +114,7 @@ enum OverloadRank {
 pub(super) struct CountedMember<'e> {
     pub(super) base: &'e Expr,
     pub(super) arrow: bool,
-    pub(super) counter: String,
+    pub(super) counter: Vec<usize>,
     pub(super) counter_type: QualType,
 }
 // the definition's own error is diagnosed where it is declared
@@ -186,6 +185,14 @@ impl TypeResolver {
     }
 
     fn member_type(&self, record: QualType, name: &str) -> Option<(QualType, Option<u32>)> {
+        self.member_path(record, name).map(|(_, c, bits)| (c, bits))
+    }
+
+    pub(super) fn member_path(
+        &self,
+        record: QualType,
+        name: &str,
+    ) -> Option<(Vec<usize>, QualType, Option<u32>)> {
         let CTypeKind::Record { id, .. } = self.ctypes.canonical_kind(record) else {
             return None;
         };
@@ -198,14 +205,15 @@ impl TypeResolver {
         };
         let types = self.record_fields.get(id)?;
         let quals = self.ctypes.quals(record);
-        for (field, member) in fields.iter().zip(types) {
+        for (index, (field, member)) in fields.iter().zip(types).enumerate() {
             if field.name.as_deref() == Some(name) {
-                return Some((member.with(quals), field.bit_width));
+                return Some((vec![index], member.with(quals), field.bit_width));
             }
             if field.name.is_none()
-                && let Some((found, bits)) = self.member_type(*member, name)
+                && let Some((mut path, found, bits)) = self.member_path(*member, name)
             {
-                return Some((found.with(quals), bits));
+                path.insert(0, index);
+                return Some((path, found.with(quals), bits));
             }
         }
         None
@@ -264,8 +272,8 @@ impl TypeResolver {
             return Ok(None);
         };
         let record = self.ctypes.unqualified(record);
-        let (counter_type, _) =
-            self.member_type(record, &counter)
+        let (counter, counter_type, _) =
+            self.member_path(record, &counter)
                 .ok_or(ResolveError::Rejected(
                     "'counted_by' names an unknown member",
                 ))?;
@@ -351,7 +359,7 @@ impl TypeResolver {
         }
     }
 
-    fn swizzle(
+    pub(super) fn swizzle(
         &mut self,
         vector: QualType,
         field: &str,
@@ -735,7 +743,6 @@ impl TypeResolver {
                 };
                 if self.vector_element(record).is_some() {
                     let (c, mask) = self.swizzle(record, &field.value)?;
-                    self.choices.insert(e.id, Choice::Lanes(mask.clone()));
                     let mut seen = Vec::with_capacity(mask.len());
                     let assignable = mask.iter().all(|lane| match lane {
                         Some(lane) if !seen.contains(lane) => {

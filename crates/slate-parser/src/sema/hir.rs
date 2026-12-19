@@ -87,13 +87,33 @@ impl Hir {
                 Slot::Then,
             ) => shared.clone(),
             (ExprKind::Conditional { else_value, .. }, Slot::Else) => self.conversions(*else_value),
+            (
+                ExprKind::Offset {
+                    pointer,
+                    index,
+                    index_first,
+                    ..
+                },
+                Slot::Left | Slot::Right,
+            ) => {
+                let is_index = *index_first == (slot == Slot::Left);
+                self.conversions(if is_index { *index } else { *pointer })
+            }
+            (ExprKind::Deref(inner), Slot::Left | Slot::Right)
+                if matches!(self[*inner].kind, ExprKind::Offset { .. }) =>
+            {
+                return self.slot_steps(*inner, slot);
+            }
             _ => return None,
         })
     }
 
     pub(super) fn computation(&self, owner: ExprId) -> Option<QualType> {
         match &self[owner].kind {
-            ExprKind::Binary { .. } => Some(self[owner].ty),
+            ExprKind::Binary { .. } | ExprKind::Offset { .. } => Some(self[owner].ty),
+            ExprKind::Deref(inner) if matches!(self[*inner].kind, ExprKind::Offset { .. }) => {
+                Some(self[*inner].ty)
+            }
             ExprKind::Update(update) => Some(update.computation),
             _ => None,
         }
@@ -202,12 +222,13 @@ pub(super) enum ExprKind {
     AddressOf(ExprId),
     Field {
         base: ExprId,
-        field: usize,
+        path: Vec<usize>,
         bit_width: Option<u32>,
     },
     Offset {
         pointer: ExprId,
         index: ExprId,
+        index_first: bool,
         negate: bool,
     },
     VectorElement {
