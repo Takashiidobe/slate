@@ -9,7 +9,7 @@ use super::typer::{Lanes, Slot, Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
-use crate::ir::{AggregateMember, BindingId, LiteralSpelling, Value, ValueKind};
+use crate::ir::{AggregateMember, BindingId, LiteralSpelling, VaConvention, Value, ValueKind};
 
 #[derive(Default)]
 pub(super) struct Pending {
@@ -19,6 +19,7 @@ pub(super) struct Pending {
     selected: Option<NodeId>,
     call: Option<PendingCall>,
     transparent: Vec<(usize, usize, QualType)>,
+    constant: Option<Operand>,
 }
 
 pub(super) enum AssertRoot {
@@ -79,6 +80,10 @@ impl TypeResolver {
 
     pub(super) fn pend_builtin(&mut self, builtin: BuiltinCallee, signature: Option<QualType>) {
         self.pend_call(PendingCall::Builtin { builtin, signature });
+    }
+
+    pub(super) fn pend_constant(&mut self, value: Operand) {
+        self.pending.constant = Some(value);
     }
 
     pub(super) fn pend_transparent(&mut self, argument: usize, member: usize, union: QualType) {
@@ -225,6 +230,52 @@ impl TypeResolver {
                 HirKind::StringLiteral(units)
             }
             ExprKind::Identifier(_) => self.identifier_hir(e, typed)?,
+            ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => {
+                let value = pending.constant.take().ok_or(ResolveError::Internal(
+                    "integer type limit typed without a value",
+                ))?;
+                HirKind::Constant {
+                    value,
+                    spelling: None,
+                    x87_extended: None,
+                }
+            }
+            ExprKind::LabelAddress(label) => HirKind::LabelAddress(
+                self.references
+                    .get(&label.id)
+                    .copied()
+                    .ok_or(ResolveError::Internal("label address without a binding"))?,
+            ),
+            ExprKind::BitCast { value, .. } => {
+                HirKind::BitCast(self.operand_id(value, Vec::new())?)
+            }
+            ExprKind::ConvertVector { value, .. } => {
+                HirKind::ConvertVector(self.operand_id(value, Vec::new())?)
+            }
+            ExprKind::VaArg { list, .. } => {
+                let list = self.place_id(list)?;
+                let convention = if self.is_va_list(&self.ir_type(self.hir[list].ty)) {
+                    VaConvention::Target
+                } else {
+                    VaConvention::Win64
+                };
+                HirKind::VaArg { list, convention }
+            }
+            ExprKind::Unary {
+                op: op @ (UnaryOp::Real | UnaryOp::Imag),
+                operand,
+            } => HirKind::Unary {
+                op: if *op == UnaryOp::Real {
+                    UnaryArith::Real
+                } else {
+                    UnaryArith::Imag
+                },
+                operand: if typed.lvalue {
+                    self.place_id(operand)?
+                } else {
+                    self.operand_id(operand, pending.take(Slot::Operand))?
+                },
+            },
             ExprKind::StringLiteral(literal) => {
                 let mut units = literal.execution_units(self.target_info());
                 units.push(0);
@@ -559,6 +610,15 @@ impl TypeResolver {
         match self.hir_node(e.id)?.kind {
             HirKind::Var(binding) | HirKind::Function(binding) => Some(binding),
             _ => None,
+        }
+    }
+
+    pub(super) fn label_address(&self, e: &Expr) -> Result<BindingId, ResolveError> {
+        match self.hir_node(e.id).map(|node| &node.kind) {
+            Some(HirKind::LabelAddress(label)) => Ok(*label),
+            _ => Err(ResolveError::Internal(
+                "label address without a HIR binding",
+            )),
         }
     }
 

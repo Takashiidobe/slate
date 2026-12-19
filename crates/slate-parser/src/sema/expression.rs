@@ -3263,15 +3263,9 @@ impl Lowerer {
                 self.read(e, place)
             }
             ExprKind::CharLiteral(_) => self.types.constant_operand(&self.context, e),
-            ExprKind::LabelAddress(label) => {
-                let id = self
-                    .names
-                    .references
-                    .iter()
-                    .find(|r| r.id == label.id)
-                    .map(|r| r.binding)
-                    .ok_or(ResolveError::Internal("missing label address binding"))?;
+            ExprKind::LabelAddress(_) => {
                 let c = self.result(e)?;
+                let id = self.types.label_address(e)?;
                 Ok(self.operand(e, c, ValueKind::LabelAddress(id)))
             }
             ExprKind::NullPtrLiteral => {
@@ -3782,18 +3776,7 @@ impl Lowerer {
                 };
                 Ok(self.layout_constant(e, amount, key, ty.to_string()))
             }
-            ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => {
-                let c = self.result(e)?;
-                let value =
-                    self.types
-                        .integer_limits
-                        .get(&e.id)
-                        .cloned()
-                        .ok_or(ResolveError::Internal(
-                            "integer type limit not recorded by the checker",
-                        ))?;
-                Ok(self.operand(e, c, ValueKind::Constant(value)))
-            }
+            ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => self.recorded_constant(e),
             ExprKind::CountOfType { ty } => {
                 let extents = self.type_name_extents(ty)?;
                 let resolved = self.resolve_type_name(ty)?;

@@ -17,7 +17,7 @@ use crate::ast::{
 use crate::compiler_args::CompilerFlavor;
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
 use crate::diagnostics::Warning;
-use crate::ir::{ConversionReason, NumericType, Type, TypeDefinitionKind, VaConvention};
+use crate::ir::{ConversionReason, NumericType, Type, TypeDefinitionKind, VaConvention, ValueKind};
 use crate::target_info::TargetEnvironment;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -933,7 +933,8 @@ impl TypeResolver {
                     }
                     _ => return Err(ResolveError::Internal("integer type limit representation")),
                 };
-                self.integer_limits.insert(e.id, value);
+                let value = self.operand(e, c, ValueKind::Constant(value));
+                self.pend_constant(value);
                 Typed::rvalue(c)
             }
             ExprKind::CountOfType { ty } => {

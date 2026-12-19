@@ -83,7 +83,6 @@ pub struct TypeResolver {
     pub(super) constexpr_values: HashMap<crate::ast::NodeId, Operand>,
     pub(super) named_jumps: HashMap<crate::ast::NodeId, crate::ast::NodeId>,
     pub(super) compound_storage: HashMap<crate::ast::NodeId, crate::ir::StorageDuration>,
-    pub(super) integer_limits: HashMap<crate::ast::NodeId, Number>,
     pub(super) conversions: HashMap<crate::ast::NodeId, super::ctype::convert::Conversion>,
     pub(super) operand_conversions:
         HashMap<(crate::ast::NodeId, super::typer::Slot), Vec<super::typer::Step>>,
@@ -233,7 +232,6 @@ impl TypeResolver {
             constexpr_values: HashMap::new(),
             named_jumps: HashMap::new(),
             compound_storage: HashMap::new(),
-            integer_limits: HashMap::new(),
             conversions: HashMap::new(),
             operand_conversions: HashMap::new(),
             openmp_step_types: HashMap::new(),
@@ -1639,15 +1637,8 @@ impl TypeResolver {
                 )
             }
             ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => {
-                let c = self.typed(e)?.c;
-                let value =
-                    self.integer_limits
-                        .get(&e.id)
-                        .cloned()
-                        .ok_or(ResolveError::Internal(
-                            "integer type limit not recorded by the checker",
-                        ))?;
-                (c, ValueKind::Constant(value))
+                let value = self.constant_operand(context, e)?;
+                (value.c, value.value.node.value)
             }
             ExprKind::CountOfType { ty } => {
                 let c = self.type_name(ty)?;
