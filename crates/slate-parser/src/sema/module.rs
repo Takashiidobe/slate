@@ -3,8 +3,8 @@ use super::ctype::{QualType, itanium_function_symbol};
 use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::hir::{
-    ExprId, OmpLoopNest, OmpLoopStart, OmpStatement, SehHandler as HirSehHandler, StmtId,
-    StmtKind as HirStmtKind,
+    DeclKind as HirDeclKind, ExprId, OmpLoopNest, OmpLoopStart, OmpStatement,
+    SehHandler as HirSehHandler, StmtId, StmtKind as HirStmtKind,
 };
 use super::initializer::InitializerSource;
 use super::numeric::X87Excess;
@@ -800,7 +800,7 @@ pub(super) fn symbol_attributes<'a>(
     Ok(symbol)
 }
 
-fn is_bare_weakref(attribute: &Span<ast::Attribute>) -> bool {
+pub(super) fn is_bare_weakref(attribute: &Span<ast::Attribute>) -> bool {
     matches!(attribute.value, ast::Attribute::WeakRef(None))
 }
 
@@ -853,7 +853,7 @@ pub(super) fn function_symbol<'a>(
     )
 }
 
-impl Lowerer {
+impl TypeResolver {
     fn c_attribute_metadata<'a>(
         &mut self,
         attributes: impl IntoIterator<Item = &'a Span<ast::Attribute>>,
@@ -873,7 +873,7 @@ impl Lowerer {
     }
 
     fn fold_attribute_expr(&mut self, expression: &ast::Expr) -> Result<ast::Expr, ResolveError> {
-        let value = self.types.constant_integer(expression)?;
+        let value = self.constant_integer(expression)?;
         let magnitude = value.magnitude().clone();
         let literal = Box::new(
             expression.derive(ast::ExprKind::IntegerLiteral(IntegerLiteral {
@@ -961,7 +961,9 @@ impl Lowerer {
             attribute => attribute.clone(),
         })
     }
+}
 
+impl Lowerer {
     fn resolve_object_requests(&mut self, unit: &TranslationUnit) -> Result<(), ResolveError> {
         let msvc_target = self.context.target.environment == TargetEnvironment::Msvc;
         for function in &mut self.module.functions {
@@ -1183,9 +1185,6 @@ impl Lowerer {
                     .specifiers
                     .attributes_with(&parameter.declarator, &parameter.attributes)
             };
-            self.types
-                .check_attributes(attributes(), Subject::Parameter)
-                .map_err(ResolveError::checked)?;
             let alignment = super::types::requested_alignment(&mut self.types, attributes())?;
             if let Some(alignment) = alignment {
                 let rejected_by = if attributes()
@@ -1315,7 +1314,7 @@ impl Lowerer {
                 array: shape.array,
             });
             let mut c_entries = self.types.render(resolved).entries();
-            if let Some(metadata) = self.c_attribute_metadata(attributes())? {
+            if let Some(metadata) = self.types.c_attribute_metadata(attributes())? {
                 c_entries.push(metadata);
             }
             self.module.annotate(&lowered, c_entries);
@@ -1362,39 +1361,15 @@ impl Lowerer {
             }
         }
         let storage_class = item.specifiers.storage;
-        let inferred = matches!(item.specifiers.ty, ast::TypeSpecifier::Inferred);
-        if inferred && self.types.flavor().is_gcc() && item.declarators.len() > 1 {
-            return Err(ResolveError::Internal(
-                "'auto' may only be used with a single declarator",
-            ));
-        }
-        let mut deduced = None;
         for (index, &id) in item.declarators.iter().enumerate() {
             let decl = &self.types.hir[id];
-            let super::hir::DeclKind::Declarator(syntax) = &decl.kind else {
-                return Err(ResolveError::Internal("unexpected declaration kind"));
-            };
-            let syntax = syntax.clone();
+            let syntax = decl.syntax.clone();
             let declarator = syntax.as_ref();
             let anchor = decl.site.clone();
-            let binding = decl.binding;
-            let attributes = item
-                .specifiers
-                .attributes_with(&declarator.declarator, &declarator.attributes);
-            if storage_class == StorageClass::Typedef {
-                self.types
-                    .check_attributes(attributes.clone(), Subject::Typedef)
-                    .map_err(ResolveError::checked)?;
-            }
-            let thread = item.specifiers.is_thread_local
-                || attributes
-                    .clone()
-                    .any(|attribute| matches!(&attribute.value, ast::Attribute::ThreadLocal));
             let name = declarator
                 .declarator
                 .name()
                 .ok_or(ResolveError::Internal("unnamed declaration"))?;
-            let binding = binding.map_or_else(|| self.declaration_id(declarator.id, name), Ok);
             let folds_bounds = self.types.folds_object_bounds(global, storage_class);
             if !global {
                 let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
@@ -1407,37 +1382,28 @@ impl Lowerer {
                 self.types.fold_const_objects = folding;
                 captured?;
             }
-            let value = if inferred {
-                let binding = binding.clone()?;
-                let (base, value) = self.infer_type(
-                    &item.specifiers,
-                    &declarator.declarator,
-                    declarator.initializer.as_ref(),
-                    binding,
-                )?;
-                let canonical = self.types.ctypes.canonical(base);
-                let placeholder = canonical
-                    .local_unqualified()
-                    .with(canonical.quals.without(item.specifiers.qualifiers.into()));
-                if deduced.is_some_and(|first| first != placeholder) {
-                    return Err(ResolveError::Internal(
-                        "'auto' deduced as different types in one declaration",
-                    ));
-                }
-                deduced = Some(placeholder);
-                self.types.inferred = Some(base);
-                Some(value)
-            } else {
-                None
-            };
-            let resolved = self
-                .types
-                .declarator_types
-                .get(&declarator.id)
-                .cloned()
-                .ok_or(ResolveError::Internal(
-                    "declarator type not recorded by the checker",
-                ))??;
+            let (resolved, binding) =
+                match self.types.hir[id].kind.as_ref().map_err(Clone::clone)? {
+                    HirDeclKind::Object(object) => {
+                        if let Some(statement) =
+                            self.object_declaration(&object.clone(), declarator, name)?
+                        {
+                            statements.push(statement);
+                        }
+                        continue;
+                    }
+                    HirDeclKind::Declarator { ty, binding } => (*ty, *binding),
+                    _ => return Err(ResolveError::Internal("unexpected declaration kind")),
+                };
+            let binding = binding.map_or_else(|| self.declaration_id(declarator.id, name), Ok);
+            let attributes = item
+                .specifiers
+                .attributes_with(&declarator.declarator, &declarator.attributes);
+            if storage_class == StorageClass::Typedef {
+                self.types
+                    .check_attributes(attributes.clone(), Subject::Typedef)
+                    .map_err(ResolveError::checked)?;
+            }
             let resolved = match binding {
                 Ok(id) => self.types.inherit_convention(id, resolved),
                 Err(_) => resolved,
@@ -1452,12 +1418,7 @@ impl Lowerer {
                     DeclaredAs::Other
                 },
             );
-            if let Some(value) = value {
-                self.types
-                    .check_inferred(resolved, value)
-                    .map_err(ResolveError::checked)?;
-            }
-            let mut c_entries = self.types.render(resolved).entries();
+            let c_entries = self.types.render(resolved).entries();
             if item.specifiers.storage == StorageClass::Typedef {
                 let explicitly_signed = self.types.explicitly_signed(&item.specifiers.ty);
                 let alias = self.types.define_alias(
@@ -1470,12 +1431,6 @@ impl Lowerer {
                 self.alias_annotations.insert(alias, c_entries);
                 self.alias_c_types.insert(alias, resolved);
                 continue;
-            }
-            let qualifiers = self.types.ctypes.quals(resolved);
-            if item.specifiers.is_constexpr && declarator.initializer.is_none() {
-                return Err(ResolveError::Internal(
-                    "constexpr object requires an initializer",
-                ));
             }
             let ty = match self.types.layout(resolved) {
                 Some(ty) => ty,
@@ -1498,9 +1453,7 @@ impl Lowerer {
                 if declarator.initializer.is_some() {
                     return Err(ResolveError::Internal("function initializer"));
                 }
-                if thread {
-                    return Err(ResolveError::Internal("thread-local function"));
-                }
+
                 if !global && storage_class == StorageClass::Static {
                     return Err(ResolveError::Internal("block scope static function"));
                 }
@@ -1580,249 +1533,156 @@ impl Lowerer {
                 self.declare_function(lowered)?;
                 continue;
             }
-            let linked = global || storage_class == StorageClass::Extern;
-            let storage = if !linked && storage_class != StorageClass::Static {
-                if thread {
-                    return Err(ResolveError::Internal("thread-local automatic variable"));
-                }
-                StorageDuration::Automatic
-            } else if thread {
-                StorageDuration::Thread
-            } else {
-                StorageDuration::Static
-            };
-            let subject = Subject::Object {
-                automatic: storage == StorageDuration::Automatic,
-            };
-            self.types
-                .check_attributes(attributes.clone(), subject)
-                .map_err(ResolveError::checked)?;
-            let attributes = || attributes.clone().filter(|a| applies(a, subject));
-            if let Some(metadata) = self.c_attribute_metadata(attributes())? {
-                c_entries.push(metadata);
-            }
-            if !global && linked && declarator.initializer.is_some() {
-                return Err(ResolveError::Internal("block scope extern initializer"));
-            }
-            let mut symbol = symbol_attributes(
-                attributes(),
-                declarator.asm_label.as_ref(),
-                self.types.flavor().is_clang(),
-            )
-            .map_err(ResolveError::checked)?;
-            if attributes().any(is_bare_weakref) {
-                self.bare_weakrefs.insert(id);
-            }
-            self.types.pragmas.apply(name, &mut symbol);
-            let request = super::entity::ObjectRequest {
-                alignment: super::types::requested_alignment(&mut self.types, attributes())?,
-                common: if attributes()
-                    .any(|attribute| matches!(&attribute.value, ast::Attribute::Common))
-                {
-                    Some(true)
-                } else if attributes()
-                    .any(|attribute| matches!(&attribute.value, ast::Attribute::NoCommon))
-                {
-                    Some(false)
-                } else {
-                    None
-                },
-            };
-            self.types.entities.merge_request(id, request)?;
-            let (ty, initializer) = match &declarator.initializer {
-                None => (ty, None),
-                Some(initializer) if matches!(ty, Type::VariableArray { .. }) => {
-                    if !matches!(initializer, ast::Initializer::List(items) if items.is_empty()) {
-                        return Err(ResolveError::Internal("variable length array initializer"));
-                    }
-                    let value = Value {
-                        ty: ty.clone(),
-                        node: declarator.derive(ValueKind::Aggregate {
-                            members: Vec::new(),
-                            zero_fill: true,
-                        }),
-                    };
-                    (ty, Some(value))
-                }
-                Some(initializer) => {
-                    let region = self.context.region;
-                    let x87 = self.context.x87;
-                    let in_constant_initializer = self.in_constant_initializer;
-                    if storage != StorageDuration::Automatic {
-                        self.context.region.floating = FloatingSemantics::default();
-                        self.context.region.complex_range = ComplexMethod::Full;
-                        self.context.x87 = x87.map(X87Excess::in_constant_initializer);
-                        self.in_constant_initializer = true;
-                    }
-                    let value = self.initializer_value(
-                        declarator.id,
-                        InitializerSource::Initializer(initializer),
-                        &anchor,
-                    );
-                    self.context.region = region;
-                    self.context.x87 = x87;
-                    self.in_constant_initializer = in_constant_initializer;
-                    let mut value = value?;
-                    if self.types.flavor().is_msvc()
-                        && (global || storage_class == StorageClass::Static)
-                    {
-                        super::fold::fold_msvc_static_divisions(&mut value);
-                    }
-                    let ty = match ty {
-                        Type::Array { length: None, .. } => value.ty.clone(),
-                        ty => ty,
-                    };
-                    let completed = self.with_length(resolved, &ty);
-                    self.types.entities.declare(
-                        id,
-                        completed,
-                        storage_class == StorageClass::Register,
-                    );
-                    (ty, Some(value))
-                }
-            };
-            if item.specifiers.is_constexpr
-                && let Some(value) = &initializer
-                && is_folded(value)
-            {
-                self.types.constants.insert(
-                    id,
-                    super::operand::Operand {
-                        value: value.clone(),
-                        c: resolved,
-                    },
-                );
-            }
-            let automatic_alignment = if storage == StorageDuration::Automatic {
-                self.types
-                    .object_alignment_override(&ty, Some(resolved), request.alignment)?
-            } else {
-                None
-            };
-            let variable = Variable {
-                id,
-                name: name.into(),
-                ty,
-                storage,
-                restrict: qualifiers.is_restrict,
-                is_const: qualifiers.is_const,
-                access: Access {
-                    volatile: qualifiers.is_volatile,
-                    atomic: qualifiers.is_atomic,
-                    align: None,
-                },
-                constexpr: item.specifiers.is_constexpr,
-                alignment: automatic_alignment,
-                cleanup: attributes()
-                    .find_map(|attribute| match &attribute.value {
-                        ast::Attribute::Cleanup(function) => Some(self.reference(function)),
-                        _ => None,
-                    })
-                    .transpose()?,
-                register: declarator
-                    .asm_label
-                    .as_ref()
-                    .and_then(|label| match &label.value {
-                        ast::AsmLabel::Register(register) => Some(super::asm::register(register)),
-                        _ => None,
-                    }),
-                auto_init: (storage == StorageDuration::Automatic
-                    && initializer.is_none()
-                    && !attributes()
-                        .any(|attribute| matches!(attribute.value, ast::Attribute::Uninitialized)))
-                .then(|| self.types.auto_init(resolved))
-                .flatten(),
-                initializer,
-                byref: item.specifiers.is_block && storage == StorageDuration::Automatic,
-            };
-            if storage != StorageDuration::Automatic
-                && matches!(variable.ty, Type::VariableArray { .. })
-            {
-                return Err(ResolveError::Internal(
-                    "variable length array with static storage duration",
-                ));
-            }
-            if let Some(register) = &variable.register {
-                self.register_variables.insert(id, register.clone());
-            }
-            if variable.is_const && !variable.access.volatile {
-                match &variable.initializer {
-                    Some(value) => self.types.entities.record_constant(id, value.clone()),
-                    None if storage != StorageDuration::Automatic
-                        && storage_class != StorageClass::Extern
-                        && self.types.flavor().is_gcc() =>
-                    {
-                        let zero = ValueKind::Aggregate {
-                            members: Vec::new(),
-                            zero_fill: true,
-                        };
-                        self.types.entities.record_tentative_constant(
-                            id,
-                            Value {
-                                ty: variable.ty.clone(),
-                                node: declarator.derive(zero),
-                            },
-                        );
-                    }
-                    None => {}
-                }
-            }
-            if linked {
-                let declared_linkage = if storage_class == StorageClass::Register {
-                    Linkage::External
-                } else if item.specifiers.is_constexpr {
-                    Linkage::Internal
-                } else {
-                    linkage(storage_class).map_err(ResolveError::checked)?
-                };
-                if symbol.weakref.is_some() && !matches!(declared_linkage, Linkage::Internal) {
-                    return Err(ResolveError::Internal("weakref without internal linkage"));
-                }
-                if symbol.selectany && !matches!(declared_linkage, Linkage::External) {
-                    return Err(ResolveError::Internal("selectany without external linkage"));
-                }
-                let definition = (storage_class != StorageClass::Extern
-                    && symbol.dll_storage != Some(DllStorage::Import)
-                    || variable.initializer.is_some()
-                    || symbol.alias.is_some())
-                    && symbol.weakref.is_none();
-                let global = declarator.derive(Global {
-                    variable,
-                    linkage: declared_linkage,
-                    symbol,
-                    definition,
-                    common: false,
-                });
-                self.module.annotate(&global, c_entries);
-                self.types.record_c_type(&global, resolved);
-                self.redeclared(declarator.id, id)?;
-                self.declare_global(global)?;
-            } else if storage == StorageDuration::Automatic {
-                let binding = declarator.derive(Statement::Let(variable));
-                self.module.annotate(&binding, c_entries);
-                self.types.record_c_type(&binding, resolved);
-                statements.push(binding);
-            } else {
-                let global = declarator.derive(Global {
-                    variable,
-                    linkage: Linkage::Internal,
-                    symbol,
-                    definition: true,
-                    common: false,
-                });
-                self.types.entities.merge_declaration(
-                    global.value.variable.id,
-                    global.value.linkage,
-                    Some(global.value.variable.storage),
-                    global.value.definition,
-                    global.value.symbol.clone(),
-                );
-                self.module.annotate(&global, c_entries);
-                self.types.record_c_type(&global, resolved);
-                self.module.globals.push(global);
-            }
+            return Err(ResolveError::Internal("expected function declaration"));
         }
         Ok(statements)
+    }
+
+    fn object_declaration(
+        &mut self,
+        decl: &super::hir::ObjectDecl,
+        declarator: &ast::InitDeclarator,
+        name: &str,
+    ) -> Result<Option<Span<Statement>>, ResolveError> {
+        let id = decl.binding;
+        let resolved = decl.ty;
+        let object = &decl.properties;
+        let mut c_entries = self.types.render(resolved).entries();
+        let qualifiers = self.types.ctypes.quals(resolved);
+        let ty = self.types.ir_type(resolved);
+        self.types
+            .entities
+            .declare(id, decl.merged, object.is_register);
+        let storage = object.storage;
+        if let Some(metadata) = &object.metadata {
+            c_entries.push(metadata.clone());
+        }
+        if object.bare_weakref {
+            self.bare_weakrefs.insert(id);
+        }
+        self.types.entities.merge_request(id, object.request)?;
+        let (ty, initializer) = match &declarator.initializer {
+            None => (ty, None),
+            Some(_) if matches!(ty, Type::VariableArray { .. }) => {
+                let value = Value {
+                    ty: ty.clone(),
+                    node: declarator.derive(ValueKind::Aggregate {
+                        members: Vec::new(),
+                        zero_fill: true,
+                    }),
+                };
+                (ty, Some(value))
+            }
+            Some(initializer) => {
+                let region = self.context.region;
+                let x87 = self.context.x87;
+                let in_constant_initializer = self.in_constant_initializer;
+                if storage != StorageDuration::Automatic {
+                    self.context.region.floating = FloatingSemantics::default();
+                    self.context.region.complex_range = ComplexMethod::Full;
+                    self.context.x87 = x87.map(X87Excess::in_constant_initializer);
+                    self.in_constant_initializer = true;
+                }
+                let value = self.initializer_value(
+                    declarator.id,
+                    InitializerSource::Initializer(initializer),
+                    &declarator.derive(()),
+                );
+                self.context.region = region;
+                self.context.x87 = x87;
+                self.in_constant_initializer = in_constant_initializer;
+                let mut value = value?;
+                if self.types.flavor().is_msvc() && storage != StorageDuration::Automatic {
+                    super::fold::fold_msvc_static_divisions(&mut value);
+                }
+                let ty = match ty {
+                    Type::Array { length: None, .. } => value.ty.clone(),
+                    ty => ty,
+                };
+                (ty, Some(value))
+            }
+        };
+
+        if object.constexpr
+            && let Some(value) = &initializer
+            && is_folded(value)
+        {
+            self.types.constants.insert(
+                id,
+                super::operand::Operand {
+                    value: value.clone(),
+                    c: resolved,
+                },
+            );
+        }
+        let automatic_alignment = if storage == StorageDuration::Automatic {
+            self.types
+                .object_alignment_override(&ty, Some(resolved), object.request.alignment)?
+        } else {
+            None
+        };
+        let variable = Variable {
+            id,
+            name: name.into(),
+            ty,
+            storage,
+            restrict: qualifiers.is_restrict,
+            is_const: qualifiers.is_const,
+            access: Access {
+                volatile: qualifiers.is_volatile,
+                atomic: qualifiers.is_atomic,
+                align: None,
+            },
+            constexpr: object.constexpr,
+            alignment: automatic_alignment,
+            cleanup: object.cleanup,
+            register: object.register.clone(),
+            auto_init: object.auto_init,
+            initializer,
+            byref: object.byref,
+        };
+        if let Some(register) = &variable.register {
+            self.register_variables.insert(id, register.clone());
+        }
+        if variable.is_const && !variable.access.volatile {
+            match &variable.initializer {
+                Some(value) => self.types.entities.record_constant(id, value.clone()),
+                None if storage != StorageDuration::Automatic
+                    && !object.is_extern
+                    && self.types.flavor().is_gcc() =>
+                {
+                    let zero = ValueKind::Aggregate {
+                        members: Vec::new(),
+                        zero_fill: true,
+                    };
+                    self.types.entities.record_tentative_constant(
+                        id,
+                        Value {
+                            ty: variable.ty.clone(),
+                            node: declarator.derive(zero),
+                        },
+                    );
+                }
+                None => {}
+            }
+        }
+        if storage == StorageDuration::Automatic {
+            let binding = declarator.derive(Statement::Let(variable));
+            self.module.annotate(&binding, c_entries);
+            self.types.record_c_type(&binding, resolved);
+            return Ok(Some(binding));
+        }
+        let global = declarator.derive(Global {
+            variable,
+            linkage: object.linkage.unwrap_or(Linkage::Internal),
+            symbol: object.symbol.clone(),
+            definition: object.definition,
+            common: false,
+        });
+        self.module.annotate(&global, c_entries);
+        self.types.record_c_type(&global, resolved);
+        self.declare_global(global)?;
+        Ok(None)
     }
 
     fn capture_extents(

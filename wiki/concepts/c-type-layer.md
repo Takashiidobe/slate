@@ -226,11 +226,10 @@ level), `compatible_unqualified`, `composite`.
 
 ## Redeclaration merging
 
-- `TypeResolver::declared` holds each entity's merged C type by `BindingId`;
-  `bindings` holds the type in scope.
-- `merge_redeclaration` runs in the checker's `declare_object`, which records
-  the result per declaration in `declared_types`; lowering's `declare_global` /
-  `declare_function` only read it (`redeclared`).
+- `TypeResolver::entities` holds each entity's merged C type by `BindingId`.
+- `merge_redeclaration` runs in the checker's `declare_object`. Lowering
+  reads the result for each declaration from `hir::ObjectDecl::merged`
+  for objects and `declared_types` for functions.
 - Compatible declarations merge into their `composite` (`int a[]; int a[5];`).
   Otherwise the [conflict table](ir/declarations.md#redeclaration-conflicts)
   applies; `types::same_layout` (lowered types, signedness ignored) decides

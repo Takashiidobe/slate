@@ -728,20 +728,40 @@ pub(super) struct DeclGroup {
 
 pub(super) struct Decl {
     pub site: Span<()>,
-    pub binding: Option<BindingId>,
-    pub kind: DeclKind,
+    pub syntax: Arc<crate::ast::InitDeclarator>,
+    pub kind: Result<DeclKind, ResolveError>,
+}
+
+pub(super) struct ObjectDecl {
+    pub binding: BindingId,
+    pub ty: QualType,
+    pub merged: QualType,
+    pub properties: ObjectProperties,
+}
+
+pub(super) struct ObjectProperties {
+    pub is_register: bool,
+    pub is_extern: bool,
+    pub constexpr: bool,
+    pub byref: bool,
+    pub storage: StorageDuration,
+    pub linkage: Option<Linkage>,
+    pub definition: bool,
+    pub symbol: SymbolAttributes,
+    pub request: super::entity::ObjectRequest,
+    pub metadata: Option<(String, String)>,
+    pub bare_weakref: bool,
+    pub cleanup: Option<BindingId>,
+    pub register: Option<crate::ir::AsmRegister>,
+    pub auto_init: Option<crate::ir::AutoInit>,
 }
 
 pub(super) enum DeclKind {
-    Declarator(Arc<crate::ast::InitDeclarator>),
-    Object {
+    Declarator {
         ty: QualType,
-        storage: StorageDuration,
-        linkage: Option<Linkage>,
-        symbol: SymbolAttributes,
-        extents: Vec<Extent>,
-        initializer: Option<Initializer>,
+        binding: Option<BindingId>,
     },
+    Object(Arc<ObjectDecl>),
     Function {
         ty: QualType,
         linkage: Linkage,

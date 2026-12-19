@@ -20,9 +20,10 @@ use super::entity::ObjectRequest;
 use super::expression::statement_expression_parts;
 use super::function::{builtin_deallocator, deallocator_argument};
 use super::hir::{
-    AsmStatement, CheckedStatements, ExprId, ExprKind as HirKind, OmpCanonicalLoop, OmpLoopNest,
-    OmpLoopStart, OmpParallelClauses, OmpPrivateVariable, OmpScheduleClause, OmpStatement,
-    SehHandler as HirSehHandler, StatementBody, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind,
+    AsmStatement, CheckedStatements, DeclKind as HirDeclKind, ExprId, ExprKind as HirKind,
+    OmpCanonicalLoop, OmpLoopNest, OmpLoopStart, OmpParallelClauses, OmpPrivateVariable,
+    OmpScheduleClause, OmpStatement, SehHandler as HirSehHandler, StatementBody, Stmt as HirStmt,
+    StmtId, StmtKind as HirStmtKind,
 };
 use super::initializer::{ElementError, InitializerSource};
 use super::module::{applies, function_symbol, linkage as declared_linkage, symbol_attributes};
@@ -294,7 +295,9 @@ impl Checker<'_> {
             }
             merged => merged.map(drop),
         };
-        if let Some(declared) = self.types.entities.ty(&id) {
+        if self.types.ctypes.is_function(ty)
+            && let Some(declared) = self.types.entities.ty(&id)
+        {
             self.types.declared_types.insert(node, declared);
         }
         if let Some(linkage) = linkage {
@@ -390,7 +393,7 @@ impl Checker<'_> {
             function.declarator.function_parameters(),
             Some(ParameterList::IdentifierList { .. })
         );
-        self.declare_parameters(
+        let parameter_error = self.declare_parameters(
             function.declarator.function_parameters(),
             identifier_list,
             true,
@@ -439,7 +442,10 @@ impl Checker<'_> {
             },
         );
         let enclosing = std::mem::replace(&mut self.types.function_names, names);
-        let body = self.compound(&function.body);
+        let mut body = self.compound(&function.body);
+        if let Some(error) = parameter_error {
+            body.error = Some(Box::new(error));
+        }
         self.asm_goto_scopes();
         self.seh_goto_scopes();
         self.types.function_names = enclosing;
@@ -485,7 +491,7 @@ impl Checker<'_> {
     fn block_literal(&mut self, expr: &Expr, block: &BlockLiteral) {
         let at = expr.derive(());
         let enclosing_scope = std::mem::replace(&mut self.in_function, true);
-        self.declare_parameters(
+        let parameter_error = self.declare_parameters(
             block.signature.declarator.function_parameters(),
             false,
             false,
@@ -520,6 +526,7 @@ impl Checker<'_> {
         let names = declared.map(|ty| self.types.block_function_names(ty));
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
         let body = self.compound(&block.body).finish();
+        let body = parameter_error.map_or(body, Err);
         self.asm_goto_scopes();
         self.seh_goto_scopes();
         self.types.function_names = enclosing_names;
@@ -553,13 +560,17 @@ impl Checker<'_> {
         parameters: Option<&ParameterList>,
         identifier_list: bool,
         definition: bool,
-    ) {
+    ) -> Option<ResolveError> {
+        let mut error = None;
         let forward = parameters.map_or(&[][..], ParameterList::forward_parameters);
         let declared = parameters.map_or(&[][..], ParameterList::parameters);
         for (index, parameter) in forward.iter().chain(declared).enumerate() {
             let evaluated = definition && index >= forward.len();
             self.types.definition_parameters = evaluated;
-            self.parameter_rules(parameter);
+            let result = self.parameter_rules(parameter);
+            if index >= forward.len() && error.is_none() {
+                error = result.err();
+            }
             self.specifier(&parameter.specifiers.ty);
             self.declarator(&parameter.declarator);
             if evaluated {
@@ -609,6 +620,7 @@ impl Checker<'_> {
             }
         }
         self.types.definition_parameters = false;
+        error
     }
 
     fn declaration(
@@ -659,13 +671,14 @@ impl Checker<'_> {
                     &mut self.structural_errors,
                 );
             }
-            self.check_init_declarator(at, declaration, declarator, global, &mut deduced);
+            let kind =
+                self.check_init_declarator(at, declaration, declarator, global, &mut deduced);
             group
                 .declarators
                 .push(self.types.hir.add_decl(super::hir::Decl {
                     site: declarator.derive(()),
-                    binding: self.types.declarations.get(&declarator.id).copied(),
-                    kind: super::hir::DeclKind::Declarator(declarator.clone().into()),
+                    syntax: declarator.clone().into(),
+                    kind,
                 })?);
         }
         Ok(group.into())
@@ -678,7 +691,7 @@ impl Checker<'_> {
         declarator: &InitDeclarator,
         global: bool,
         deduced: &mut Option<QualType>,
-    ) {
+    ) -> Result<HirDeclKind, ResolveError> {
         self.declarator(&declarator.declarator);
         if (declaration.specifiers.is_block
             || declaration.specifiers.is_thread_local
@@ -690,9 +703,10 @@ impl Checker<'_> {
         {
             self.types.block_variables.insert(id);
         }
-        let Some(name) = declarator.declarator.name() else {
-            return;
-        };
+        let name = declarator
+            .declarator
+            .name()
+            .ok_or(ResolveError::Internal("unnamed declaration"))?;
         let deduced_value = if matches!(declaration.specifiers.ty, TypeSpecifier::Inferred) {
             self.deduction(declaration, declarator, deduced)
         } else {
@@ -714,9 +728,6 @@ impl Checker<'_> {
         self.types.fold_const_objects = folding;
         self.types.provisional_extents = provisional;
         self.resolution(at, &resolved);
-        self.types
-            .declarator_types
-            .insert(declarator.id, resolved.clone());
         if let Ok(resolved) = resolved
             && declaration.specifiers.storage == StorageClass::Typedef
         {
@@ -749,11 +760,12 @@ impl Checker<'_> {
             let result = self.types.check_inferred(resolved, value);
             self.report(declarator, result);
         }
-        if let Ok(resolved) = resolved
-            && declaration.specifiers.storage != StorageClass::Typedef
-        {
-            self.object_rules(declaration, declarator, global, resolved);
-        }
+        let object = match resolved {
+            Ok(ty) if declaration.specifiers.storage != StorageClass::Typedef => {
+                self.object_rules(declaration, declarator, global, ty)
+            }
+            _ => Ok(None),
+        };
         if let Ok(resolved) = resolved
             && declaration.specifiers.storage != StorageClass::Typedef
             && (!self.types.ctypes.is_void(resolved)
@@ -769,29 +781,30 @@ impl Checker<'_> {
             {
                 self.reject(declarator, "variable has incomplete type");
             }
-            let attributes = declaration
-                .specifiers
-                .attributes_with(&declarator.declarator, &declarator.attributes);
-            let requested = match super::types::requested_alignment(self.types, attributes) {
-                Ok(requested) => requested,
-                Err(error) => {
-                    self.report(declarator, Err(error));
-                    None
-                }
-            };
             let storage = declaration.specifiers.storage;
-            let nested_forward = !global
-                && storage == StorageClass::Auto
-                && self.types.flavor().is_gcc()
-                && self.types.ctypes.is_function(completed);
-            let linkage = if !nested_forward
-                && (global
-                    || storage == StorageClass::Extern
-                    || self.types.ctypes.is_function(completed))
-            {
-                linkage(storage)
+            let (requested, linkage) = if let Ok(Some(object)) = &object {
+                (object.request.alignment, object.linkage)
             } else {
-                None
+                let attributes = declaration
+                    .specifiers
+                    .attributes_with(&declarator.declarator, &declarator.attributes);
+                let requested = match super::types::requested_alignment(self.types, attributes) {
+                    Ok(requested) => requested,
+                    Err(error) => {
+                        self.report(declarator, Err(error));
+                        None
+                    }
+                };
+                let nested_forward =
+                    !global && storage == StorageClass::Auto && self.types.flavor().is_gcc();
+                (
+                    requested,
+                    if nested_forward {
+                        None
+                    } else {
+                        linkage(storage)
+                    },
+                )
             };
             let register = storage == StorageClass::Register;
             let declared = self.declare_object(
@@ -853,6 +866,27 @@ impl Checker<'_> {
                     .declare_folded_object(declarator.id, expr, completed, value);
             }
         }
+        let kind = resolved.and_then(|ty| {
+            let binding = self.types.declarations.get(&declarator.id).copied();
+            let Some(properties) = object? else {
+                return Ok(HirDeclKind::Declarator { ty, binding });
+            };
+            let binding = binding.ok_or(ResolveError::Internal("missing declaration binding"))?;
+            let merged = self
+                .types
+                .entities
+                .ty(&binding)
+                .ok_or(ResolveError::Internal("untyped object"))?;
+            Ok(HirDeclKind::Object(
+                super::hir::ObjectDecl {
+                    binding,
+                    ty,
+                    merged,
+                    properties,
+                }
+                .into(),
+            ))
+        });
         if let Some(initializer) = &declarator.initializer {
             if (global || declaration.specifiers.storage == StorageClass::Static)
                 && let Err((expr, reason)) = (InvalidConstantArithmetic {
@@ -877,6 +911,7 @@ impl Checker<'_> {
                 self.element(declarator, result);
             }
         }
+        kind
     }
 
     fn constexpr_literal_type(&self, c: QualType) -> bool {
@@ -994,7 +1029,7 @@ impl Checker<'_> {
         declarator: &InitDeclarator,
         global: bool,
         resolved: QualType,
-    ) {
+    ) -> Result<Option<super::hir::ObjectProperties>, ResolveError> {
         let specifiers = &declaration.specifiers;
         let storage = specifiers.storage;
         let attributes = specifiers.attributes_with(&declarator.declarator, &declarator.attributes);
@@ -1008,7 +1043,7 @@ impl Checker<'_> {
         }
         if self.types.ctypes.is_void(resolved) && storage != StorageClass::Extern {
             self.reject(declarator, "object cannot have type void");
-            return;
+            return Ok(None);
         }
         if self.types.ctypes.is_function(resolved) {
             if initializer.is_some() {
@@ -1048,14 +1083,15 @@ impl Checker<'_> {
             );
             self.alloc_size(resolved, &attributes);
             self.weakref(declarator, attributes.iter().copied(), false, false);
+            let mut checked = Ok(());
             for parameter in declarator
                 .declarator
                 .function_parameters()
                 .map_or(&[][..], ParameterList::parameters)
             {
-                self.parameter_rules(parameter);
+                checked = checked.and(self.parameter_rules(parameter));
             }
-            return;
+            return checked.map(|()| None);
         }
         let linked = global || storage == StorageClass::Extern;
         let automatic = !linked && storage != StorageClass::Static;
@@ -1063,8 +1099,13 @@ impl Checker<'_> {
             self.reject(declarator, "thread-local automatic variable");
         }
         let subject = Subject::Object { automatic };
-        let result = self.types.attribute_error(attributes.clone(), subject);
-        self.report(declarator, result);
+        self.types.check_function_type_attributes(
+            attributes.clone(),
+            resolved,
+            super::types::DeclaredAs::Other,
+        );
+        let checked = self.types.check_attributes(attributes.clone(), subject);
+        self.report(declarator, checked.clone());
         if automatic {
             for attribute in attributes.clone() {
                 if let Attribute::Cleanup(function) = &attribute.value {
@@ -1076,8 +1117,13 @@ impl Checker<'_> {
             self.reject(declarator, "block scope extern initializer");
         }
         self.weakref(declarator, attributes.clone(), initializer.is_some(), true);
+        let attributes = || {
+            attributes
+                .clone()
+                .filter(|attribute| applies(attribute, subject))
+        };
         let symbol = symbol_attributes(
-            attributes.filter(|attribute| applies(attribute, subject)),
+            attributes(),
             declarator.asm_label.as_ref(),
             self.types.flavor().is_clang(),
         );
@@ -1098,37 +1144,107 @@ impl Checker<'_> {
                 "variable length array with static storage duration",
             );
         }
-        if !linked {
-            self.report(declarator, symbol.map(drop));
-            return;
-        }
-        let linkage = if storage == StorageClass::Register {
-            Ok(Linkage::External)
+        let linkage = if !linked {
+            Ok(None)
+        } else if storage == StorageClass::Register {
+            Ok(Some(Linkage::External))
         } else if specifiers.is_constexpr {
-            Ok(Linkage::Internal)
+            Ok(Some(Linkage::Internal))
         } else {
-            declared_linkage(storage)
+            declared_linkage(storage).map(Some)
         };
-        match (symbol, linkage) {
-            (Ok(symbol), Ok(linkage)) => {
-                if symbol.weakref.is_some() && !matches!(linkage, Linkage::Internal) {
-                    self.reject(declarator, "weakref without internal linkage");
-                }
-                if symbol.selectany && !matches!(linkage, Linkage::External) {
-                    self.reject(declarator, "selectany without external linkage");
-                }
+        self.report(
+            declarator,
+            symbol.as_ref().map(|_| ()).map_err(Clone::clone),
+        );
+        self.report(declarator, linkage.clone().map(drop));
+        let mut symbol = symbol?;
+        let linkage = linkage?;
+        if let Some(linkage) = linkage {
+            if symbol.weakref.is_some() && !matches!(linkage, Linkage::Internal) {
+                self.reject(declarator, "weakref without internal linkage");
             }
-            (symbol, linkage) => {
-                self.report(declarator, symbol.map(drop));
-                self.report(declarator, linkage.map(drop));
+            if symbol.selectany && !matches!(linkage, Linkage::External) {
+                self.reject(declarator, "selectany without external linkage");
+            }
+            if initializer.is_some()
+                && let Some(&id) = self.types.declarations.get(&declarator.id)
+                && !self.initialized.insert(id)
+            {
+                self.reject(declarator, "multiple global initializers");
             }
         }
-        if initializer.is_some()
-            && let Some(&id) = self.types.declarations.get(&declarator.id)
-            && !self.initialized.insert(id)
-        {
-            self.reject(declarator, "multiple global initializers");
+        checked?;
+        if let Some(name) = declarator.declarator.name() {
+            self.types.pragmas.apply(name, &mut symbol);
         }
+        let definition = !linked
+            || (storage != StorageClass::Extern
+                && symbol.dll_storage != Some(crate::ir::DllStorage::Import)
+                || initializer.is_some()
+                || symbol.alias.is_some())
+                && symbol.weakref.is_none();
+        let duration = if automatic {
+            StorageDuration::Automatic
+        } else if thread {
+            StorageDuration::Thread
+        } else {
+            StorageDuration::Static
+        };
+        let request = ObjectRequest {
+            alignment: super::types::requested_alignment(self.types, attributes())?,
+            common: attributes()
+                .filter_map(|attribute| match attribute.value {
+                    Attribute::Common => Some(true),
+                    Attribute::NoCommon => Some(false),
+                    _ => None,
+                })
+                .max(),
+        };
+        let cleanup = attributes()
+            .find_map(|attribute| match &attribute.value {
+                Attribute::Cleanup(function) => Some(
+                    self.types
+                        .references
+                        .get(&function.id)
+                        .copied()
+                        .ok_or_else(|| {
+                            ResolveError::MissingExpressionBinding(function.value.to_string())
+                        }),
+                ),
+                _ => None,
+            })
+            .transpose()?;
+        let register = declarator
+            .asm_label
+            .as_ref()
+            .and_then(|label| match &label.value {
+                AsmLabel::Register(register) => Some(super::asm::register(register)),
+                _ => None,
+            });
+        let auto_init = (automatic
+            && initializer.is_none()
+            && !attributes().any(|a| matches!(a.value, Attribute::Uninitialized)))
+        .then(|| self.types.auto_init(resolved))
+        .flatten();
+        Ok(Some(super::hir::ObjectProperties {
+            is_register: storage == StorageClass::Register,
+            is_extern: storage == StorageClass::Extern,
+            constexpr: specifiers.is_constexpr,
+            byref: specifiers.is_block && automatic,
+            storage: duration,
+            linkage,
+            definition,
+            symbol,
+            request,
+            metadata: self
+                .types
+                .render_c_attributes(attributes().map(|a| &a.value))?,
+            bare_weakref: attributes().any(super::module::is_bare_weakref),
+            register,
+            cleanup,
+            auto_init,
+        }))
     }
 
     fn cleanup(&mut self, function: &Expr, object: QualType) {
@@ -1309,12 +1425,13 @@ impl Checker<'_> {
         }
     }
 
-    fn parameter_rules(&mut self, parameter: &ParameterDeclaration) {
+    fn parameter_rules(&mut self, parameter: &ParameterDeclaration) -> Result<(), ResolveError> {
         let attributes = parameter
             .specifiers
             .attributes_with(&parameter.declarator, &parameter.attributes);
-        let result = self.types.attribute_error(attributes, Subject::Parameter);
-        self.report(parameter, result);
+        let result = self.types.check_attributes(attributes, Subject::Parameter);
+        self.report(parameter, result.clone());
+        result
     }
 
     fn variable_array(&self, c: QualType) -> bool {

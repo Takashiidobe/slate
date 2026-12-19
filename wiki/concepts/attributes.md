@@ -220,12 +220,14 @@ Fixtures: `sema/ir_attribute_applicability.c`,
 
 ## Checker and lowering
 
-- Checker: `TypeResolver::attribute_error` returns only `Use::Rejected` (the
-  warning-free half), called from `assertion.rs` for typedefs, objects,
-  functions, and parameters.
+- The checker calls `TypeResolver::check_attributes` for objects and
+  parameters, so parameter warnings precede local declarations. It records
+  applicable object attributes on `hir::ObjectDecl`, including the folded C
+  metadata. For typedefs and functions, `attribute_error` checks only
+  `Use::Rejected`.
 - Lowering: `TypeResolver::check_attributes` emits the warnings and returns
-  `Rejected` / `Unimplemented`; called from `module.rs` for functions,
-  parameters, typedefs, and objects, and from `define_tag` for records and
+  `Rejected` / `Unimplemented`; called from `module.rs` for functions
+  and typedefs, and from `define_tag` for records and
   fields. It lives on the resolver because it owns the warning sink
   (`Lowerer::warn` forwards) and `define_tag` runs once per tag.
 - Before a consumer reads a list, call sites drop inapplicable attributes with

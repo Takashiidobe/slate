@@ -349,12 +349,20 @@ so consecutive members need not have consecutive arena indices.
 Tag-only and specifier-only declarations such as `struct S;` and `int;`
 keep their position as groups with zero IDs. Their specifiers still run once.
 A bare file-scope semicolon produces no item, and a bare block semicolon
-remains a null statement. The temporary `DeclKind::Declarator` holds the
-individual syntax until the following steps replace it with checked facts:
+remains a null statement.
 
-- `Object { binding, ty (merged), storage, linkage, symbol, init }`.
-  `ty` replaces `declared_types` and `declarator_types`, and `init` is
-  `Expr(ExprId)` or `Plan(InitPlan)`.
+In 5.3 `Decl::kind` holds the resolved declaration or its error. Objects use
+`ObjectDecl { binding, ty, merged, properties }`. The declarator type `ty`
+preserves the written C type for metadata. The snapshot `merged` includes
+array completion and prior declarations. `ObjectProperties` holds storage,
+linkage, definition status, alignment and common requests, symbol attributes,
+cleanup and register information. The checker resolves these once.
+Function prototypes and typedefs use the temporary `Declarator` variant
+with a resolved type. The `declarator_types` table is gone.
+
+The following steps replace remaining syntax on declarations:
+
+- Object initializers become `Expr(ExprId)` or `Plan(InitPlan)`.
 - `Function { binding, ty, parameters (with promoted types), body }`.
   `promoted_parameters` moves onto the parameters.
 - `Typedef` / tag definitions keep their `TypeId` from the existing memo
@@ -423,7 +431,7 @@ Every AST-`NodeId`-keyed table moves onto HIR and is deleted:
 `transparent_arguments`, `overload_candidates`, `overload_errors`,
 `compound_storage`, `block_signatures`, `promoted_parameters`,
 `openmp_step_types`, `named_jumps`, `typeof_operands`, `declared_types`,
-`declarator_types`, `initializer_plans`, `unsupported_declarations`,
+`initializer_plans`, `unsupported_declarations`,
 `checked_discarded_asserts`, `references`, `declarations`, `extents`, plus
 lowering's `jump_targets` and `reserved_extents`. Tables used only during
 elaboration (`alias_definitions`, `item_diagnostics`) may stay as elaborator

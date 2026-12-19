@@ -90,7 +90,6 @@ pub(super) fn check_item(
     errors: &mut Vec<SemaError>,
 ) {
     let (types, literals) = contexts(unit);
-    let flavor = types.flavor;
     for unresolved in &item.errors {
         if let NameError::Unresolved {
             namespace: "typedef",
@@ -129,9 +128,6 @@ pub(super) fn check_item(
                 decl.expansion,
                 errors,
             );
-            if matches!(flavor, CompilerFlavor::Clang | CompilerFlavor::Gcc) {
-                check_register_variables(unit, function, provenance, errors);
-            }
             check_unnamed_parameters(function, types, errors);
             visit_literals(function, literals, errors);
             check_body_types(function, types, provenance, errors);
@@ -217,7 +213,6 @@ pub(super) fn check_file_declarator(
             unit,
             specifiers,
             init_declarator,
-            Some(&unit.dialect.options().fixed_registers),
             init_declarator.provenance,
             decl.expansion,
             errors,
@@ -1149,47 +1144,6 @@ impl Visitor for BodyTypeVisitor<'_, '_> {
     }
 }
 
-fn check_register_variables(
-    unit: &TranslationUnit,
-    function: &FunctionDefinition,
-    provenance: Provenance,
-    errors: &mut Vec<SemaError>,
-) {
-    let mut checker = RegisterVariableVisitor {
-        unit,
-        provenance,
-        errors,
-    };
-    visit::walk_stmts(&mut checker, &function.body).unwrap_or_else(|never| match never {});
-}
-
-struct RegisterVariableVisitor<'a, 'b> {
-    unit: &'a TranslationUnit,
-    provenance: Provenance,
-    errors: &'b mut Vec<SemaError>,
-}
-
-impl Visitor for RegisterVariableVisitor<'_, '_> {
-    type Error = std::convert::Infallible;
-
-    fn visit_stmt(&mut self, stmt: &Stmt) -> Result<(), Self::Error> {
-        if let StmtKind::Decl(declaration) = &stmt.value {
-            for declarator in &declaration.declarators {
-                check_register_variable(
-                    self.unit,
-                    &declaration.specifiers,
-                    declarator,
-                    None,
-                    self.provenance,
-                    stmt.expansion,
-                    self.errors,
-                );
-            }
-        }
-        visit::walk_stmt(self, stmt)
-    }
-}
-
 pub(super) fn asm_operand_error(
     operands: &AsmOperands,
     flavor: CompilerFlavor,
@@ -1333,7 +1287,6 @@ fn check_register_variable(
     unit: &TranslationUnit,
     specifiers: &DeclarationSpecifiers,
     declarator: &InitDeclarator,
-    file_scope: Option<&[String]>,
     provenance: Provenance,
     loc: Loc,
     errors: &mut Vec<SemaError>,
@@ -1342,13 +1295,11 @@ fn check_register_variable(
         return;
     }
     let Some(label) = &declarator.asm_label else {
-        if file_scope.is_some() {
-            errors.push(error(
-                provenance,
-                loc,
-                "illegal storage class on file-scoped variable",
-            ));
-        }
+        errors.push(error(
+            provenance,
+            loc,
+            "illegal storage class on file-scoped variable",
+        ));
         return;
     };
     let AsmLabel::Register(register) = &label.value else {
@@ -1357,7 +1308,11 @@ fn check_register_variable(
     match register {
         Register::Other(_) => {}
         Register::X86(x86)
-            if file_scope.is_some_and(|fixed| !fixed.contains(&x86.spelling))
+            if !unit
+                .dialect
+                .options()
+                .fixed_registers
+                .contains(&x86.spelling)
                 && !matches!(x86.spelling.as_str(), "rsp" | "rbp" | "esp" | "ebp") =>
         {
             errors.push(error(
@@ -1371,8 +1326,7 @@ fn check_register_variable(
         }
         Register::X86(_) | Register::Aarch64(_) | Register::Arm(_) => {}
     }
-    if file_scope.is_some() && !is_register_variable_type(unit, specifiers, &declarator.declarator)
-    {
+    if !is_register_variable_type(unit, specifiers, &declarator.declarator) {
         errors.push(error(
             provenance,
             loc,

@@ -1,4 +1,4 @@
-use super::ctype::{CTypeKind, Extent, QualType, Qualifiers};
+use super::ctype::{QualType, Qualifiers};
 use super::expression::Lowerer;
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
@@ -7,7 +7,7 @@ use crate::ast::{
     StorageClass, TagBody, TagSpecifier, TypeName, TypeOfOperand, TypeSpecifier,
 };
 use crate::ir::BindingId;
-use crate::ir::{Type, Value};
+use crate::ir::Value;
 use crate::visit::{self, Visitor};
 use foldhash::HashMap;
 
@@ -154,44 +154,10 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn infer_type(
-        &mut self,
-        specifiers: &DeclarationSpecifiers,
-        declarator: &Declarator,
-        initializer: Option<&Initializer>,
-        binding: BindingId,
-    ) -> Result<(QualType, QualType), ResolveError> {
-        let expr = self
-            .types
-            .deduced_initializer(specifiers, declarator, initializer, binding)
-            .map_err(ResolveError::checked)?;
-        let value = self.types.typed(expr)?.c;
-        self.types
-            .inferred_base(declarator, value)
-            .map_err(ResolveError::checked)
-    }
-
     pub(super) fn typeof_operand(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
         self.types
             .typeof_expression(e)
             .map_err(ResolveError::checked)
-    }
-
-    pub(super) fn with_length(&mut self, resolved: QualType, ty: &Type) -> QualType {
-        let Type::Array {
-            length: Some(length),
-            ..
-        } = ty
-        else {
-            return resolved;
-        };
-        match self.types.ctypes.element(resolved) {
-            Some((element, Extent::Incomplete)) => self.types.ctypes.qual(CTypeKind::Array {
-                element,
-                extent: Extent::Fixed(*length),
-            }),
-            _ => resolved,
-        }
     }
 }
 

@@ -292,7 +292,7 @@ impl Lowerer {
             .collect();
         let mut rendered_attributes = Vec::new();
         for (id, attributes) in retained_attributes {
-            rendered_attributes.push((id, self.render_c_attributes(attributes.iter())?));
+            rendered_attributes.push((id, self.types.render_c_attributes(attributes.iter())?));
         }
         let microsoft_abi = self.context.target.environment == TargetEnvironment::Msvc;
         for function in &mut self.module.functions {

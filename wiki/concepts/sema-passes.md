@@ -141,9 +141,9 @@ its facts and derives no types
   `||`, `!`), since a truth test is an emitter step, not a C conversion;
   `lvalue_conversion` of the place a `read` loads; literal, character-constant,
   `__builtin_types_compatible_p` and `__builtin_classify_type` values, decoded
-  from the facts. Declaration types are merged by the checker only; lowering
-  reads `declared_types`. Each declarator's resolved type (or its error) is in
-  `declarator_types`; lowering never re-resolves a declarator.
+  from the facts. Each HIR declaration holds its resolved type or error.
+  The checker merges types and lowering reads the result from the object
+  node or the function's `declared_types` entry.
 - A typed `sizeof` operand is not lowered unless it is a VLA.
 - Null pointer constants: `integer_constant_zero`, an ICE by 6.6p6 operand rules
   that folds to zero (`(void *)(1 - 1)` yes; `(void *)(0, 0)`,
@@ -234,8 +234,7 @@ remaining guards (`Internal` on an impossible shape) are not rules.
 - **Type resolution**: `Checker::resolution` reports the first rejection per
   declaration. `declare_object` merges through `merge_redeclaration` after
   `inherit_convention` (and `apply_convention` for definitions), so conflicting
-  types and conventions are reported at the declarator. The merged type per
-  declaration node goes to `declared_types`. A definition's parameters are
+  types and conventions are reported at the declarator. A definition's parameters are
   declared (with bound extents, tags included) before its function type
   resolves, so `int f(int T, int a[sizeof(T)])` sees the parameter `T`.
 - **FP pragmas**: the checker runs its own `FloatingPragmas` / `FloatingRegion`,
