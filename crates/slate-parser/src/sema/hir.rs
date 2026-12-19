@@ -485,6 +485,23 @@ pub(super) enum Planned {
     Complex { parts: [ExprId; 2] },
 }
 
+#[derive(Clone, Default)]
+pub(super) struct CheckedStatements {
+    pub ids: Vec<StmtId>,
+    pub error: Option<Box<ResolveError>>,
+}
+
+pub(super) struct FunctionBody {
+    pub statements: CheckedStatements,
+    pub nested: Vec<NestedScope>,
+}
+
+pub(super) struct NestedScope {
+    pub id: BindingId,
+    pub range: std::ops::Range<u32>,
+    pub references: Vec<BindingId>,
+}
+
 pub(super) struct Stmt {
     pub site: Span<()>,
     pub kind: StmtKind,
@@ -492,7 +509,14 @@ pub(super) struct Stmt {
 
 #[derive(Clone)]
 pub(super) enum StmtKind {
-    Ast(NodeId),
+    Declaration(NodeId),
+    NestedFunction {
+        declaration: NodeId,
+        body: CheckedStatements,
+    },
+    Comment(crate::ir::Comment),
+    Pragma(Box<crate::ast::PragmaKind>, super::pragmas::PragmaPlacement),
+    Fallthrough,
     Null,
     Expr(ExprId),
     Return(Option<ExprId>),

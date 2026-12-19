@@ -233,20 +233,11 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
 
 - 4.1: the checker (`Checker::statement`) builds `Null`, `Expr`, `Return`,
   `Compound`, `If`, `While`, `DoWhile`, `For`, `Label`, `Goto` and
-  `ComputedGoto` nodes, keyed from the AST by `TypeResolver::stmt_ids`. Return
-  and computed-goto conversions are steps on the operand. Every other family is
-  a `StmtKind::Ast(NodeId)` leaf that lowers through `Lowerer::ast_statement`
-  (deleted in slate-5exy.29.4.8); declarations are such leaves until phase 5.
+  `ComputedGoto` nodes. Return and computed-goto conversions are steps on
+  the operand.
 - A statement macro region is `StmtKind::MacroRegion { expansion, statements }`
-  built by the checker with the same `macro_structure.region` walk lowering
-  used. AST statement lists still go through the AST-level region walk until
-  4.8.
-- A statement whose expression failed records the error in
-  `TypeResolver::stmt_errors` instead of a node, so lowering reports errors in
-  source order without a placeholder node.
-- `Lowerer::statement` looks up the node and lowers it with a
-  `StatementIndex` (statements by `NodeId` plus an `AstIndex` over the
-  expression roots of migrated kinds).
+  built by the checker. Lowering opens and closes the expansion around its
+  list of statement IDs.
 - A labeled statement-expression result is split by
   `statement_expression_parts`; the checker builds that labels-around-`;`
   shape as `Label` nodes on the original statement ids (`result_label`).
@@ -268,8 +259,8 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   `SelectionDeclaration(NodeId)` leaf (the declaration, lowered from the AST
   until phase 5) and the `If` / `Switch`. One without a condition is an
   `Unimplemented` error recorded by the checker.
-- Lowering keeps a `switches` stack only for the fallthrough-attribute check on
-  `Attribute` leaves (slate-5exy.29.4.6).
+- The checker emits `Fallthrough` for an annotated null statement inside a
+  switch. Lowering needs no switch stack.
 - 4.3: `Asm(AsmStatement)` holds the qualifiers, IR template pieces, IR
   constraints, clobbers and goto labels as `BindingId`s
   (`TypeResolver::asm_node`, also used for file-scope `asm`). An output is a
@@ -324,6 +315,22 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   is known and reads block parameters from the AST until phase 5.
 - With both bodies using `StmtId`s, `ExprKind::Ast` and `Lowerer::lower_ast`
   are gone. The statement index still supplies AST leaves inside either body.
+- Since 4.6, `TypeResolver::function_bodies` holds the checked `FunctionBody`
+  for each definition until phase 5. `CheckedStatements` keeps the IDs before
+  the first build failure and that error. Lowering visits those IDs first so
+  an earlier declaration error takes precedence over a failed use. The checker
+  continues collecting diagnostics throughout the body.
+  `stmt_ids`, `stmt_errors`, `StmtKind::Ast` and `Lowerer::ast_statement` are
+  gone. Only the checker keeps a for-loop index for OpenMP. Lowering builds
+  a `StatementIndex` per body for declaration leaves and expression roots.
+- `NestedFunction` carries the declaration ID and body statement IDs.
+  Name resolution records the reference range of each nested definition,
+  including initializers and deeper definitions. The checker stores its
+  binding, local binding range and distinct references in first-use order
+  in the enclosing function's HIR. Lowering filters by storage and propagates
+  captures through calls to a fixed point.
+- `Comment` holds the IR comment. `Pragma` carries the directive and its
+  checked placement so lowering can replay floating-point state changes.
 
 Declarations carry what lowering now re-derives:
 

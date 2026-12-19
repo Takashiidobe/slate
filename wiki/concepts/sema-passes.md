@@ -61,7 +61,7 @@ Defined in `sema/numeric.rs`.
 | `MissingExpressionBinding(String)`   | Identifier without a binding                                                                    | `expression.rs`                                 |
 | `IntegerLiteral(String)`             | Literal with no target type                                                                     | `numeric.rs`, `operand.rs`                      |
 | `Names`, `Literal`, `Layout`         | Wrapped `names::ResolveError`, `ConstExprError`, `LayoutError`                                  | name resolution, literal decoding, `TargetInfo` |
-| `Located { loc, error }`             | Location wrapper from `ResolveError::at`                                                        | `Lowerer::expr` / `place` / `statements`        |
+| `Located { loc, error }`             | Location wrapper from `ResolveError::at`                                                        | `Lowerer::expr` / `place` / `hir_statements`    |
 
 Rules:
 
@@ -191,7 +191,11 @@ remaining guards (`Internal` on an impossible shape) are not rules.
   lowered as a statement then `return`); valueless `return` per flavor;
   fallthrough on a non-empty statement (non-gcc); nested function definitions
   (non-gcc). `constant_value` folds `?:` without requiring the unselected arm to
-  be constant (`case (1 ? 1 : i)`).
+  be constant (`case (1 ? 1 : i)`). The checker groups statement macro
+  regions and records pragma placement and fallthrough annotations.
+  `Lowerer::hir_statements` consumes the checked body. Nested functions use
+  the reference ranges from name resolution for capture analysis, including
+  references in declaration initializers.
 - **Declarations**: shared `module::linkage`, `symbol_attributes`,
   `function_symbol`, `deduced_initializer` / `inferred_base` / `check_inferred`
   (`auto`, `__auto_type`), `attribute_error` (warning-free half of

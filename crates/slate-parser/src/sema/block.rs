@@ -74,10 +74,7 @@ impl Lowerer {
             .ok_or(ResolveError::Internal("missing block parameters"))?;
         let target = self.function_target.clone();
         let abi = Some(self.c_abi_signature(signature, &ty, None, &target)?);
-        let enclosing = (
-            std::mem::replace(&mut self.return_type, return_c),
-            std::mem::take(&mut self.switches),
-        );
+        let enclosing = std::mem::replace(&mut self.return_type, return_c);
         let names = Some(self.types.block_function_names(signature));
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
         let mut prologue = Vec::new();
@@ -89,7 +86,7 @@ impl Lowerer {
                 prologue.extend(body);
                 Ok((parameters, prologue))
             });
-        (self.return_type, self.switches) = enclosing;
+        self.return_type = enclosing;
         self.types.function_names = enclosing_names;
         let (parameters, body) = lowered?;
         let captures = self.block_captures(outer)?;

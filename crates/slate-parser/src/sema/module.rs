@@ -17,7 +17,7 @@ use super::types::{DeclaredAs, TypeResolver, is_folded};
 use super::validate::{ERROR_LIMIT, with_sources};
 use super::{SemaError, SemaErrors};
 use crate::ast::{
-    self, DeclKind, Declarator, NodeId, ParameterList, Span, Stmt, StmtKind, StorageClass,
+    self, DeclKind, Declarator, NodeId, ParameterList, Span, StmtKind, StorageClass,
     TranslationUnit,
 };
 use crate::compiler_args::CompilerFlavor;
@@ -75,7 +75,6 @@ fn resolve_module(
         builtin_declarations: HashMap::new(),
         alias_annotations: HashMap::new(),
         alias_c_types: HashMap::new(),
-        switches: Vec::new(),
         in_function: false,
         in_naked_function: false,
         in_constant_initializer: false,
@@ -83,7 +82,6 @@ fn resolve_module(
         return_type: None,
         ms_asm_return: Vec::new(),
         floating_pragmas: FloatingPragmas::new(unit.dialect.flavor(), context.region),
-        compound_start: false,
         open_macros: Vec::new(),
         macro_value_hole: None,
         bare_weakrefs: HashSet::new(),
@@ -533,13 +531,11 @@ impl Lowerer {
     }
 
     fn reset_after_failed_item(&mut self) {
-        self.switches.clear();
         self.ms_asm_return.clear();
         self.in_function = false;
         self.in_naked_function = false;
         self.types.function_names = None;
         self.return_type = None;
-        self.compound_start = false;
     }
 }
 
@@ -574,10 +570,17 @@ fn lower_item(
             lower.declaration(item, true)?;
         }
         DeclKind::Function(function) => {
+            let body = lower
+                .types
+                .function_bodies
+                .remove(&declaration.id)
+                .ok_or(ResolveError::Internal("missing checked function body"))??;
+            lower.nested_functions = body.nested;
             let lowered = lower.function_definition(
                 declaration.id,
                 &declaration.derive(()),
                 function,
+                &body.statements,
                 features.main_implicit_return_zero,
                 false,
             )?;
@@ -593,12 +596,10 @@ impl Lowerer {
         node: ast::NodeId,
         declaration: &Span<()>,
         function: &ast::FunctionDefinition,
+        statements: &super::hir::CheckedStatements,
         main_returns_zero: bool,
         nested: bool,
     ) -> Result<Span<Function>, ResolveError> {
-        if !nested && self.types.flavor().is_gcc() {
-            self.analyze_nested_functions(&function.body)?;
-        }
         let attributes = function
             .specifiers
             .attributes_with(&function.declarator, &function.attributes)
@@ -673,9 +674,13 @@ impl Lowerer {
         let body = self
             .parameters(params, Some(&mut prologue))
             .and_then(|parameters| {
+                let index = self.types.statement_index(&function.body);
                 let body = self.compound(|lower| {
-                    lower.statements(&function.body, return_type.as_ref().map(|_| return_c))
+                    lower.hir_statements(&index, &statements.ids, lower.return_type)
                 })?;
+                if let Some(error) = &statements.error {
+                    return Err((**error).clone());
+                }
                 prologue.extend(body);
                 Ok((parameters, prologue))
             });
@@ -1878,7 +1883,6 @@ impl Lowerer {
         lower: impl FnOnce(&mut Self) -> Result<T, ResolveError>,
     ) -> Result<T, ResolveError> {
         let region = self.context.region;
-        self.compound_start = true;
         let result = lower(self);
         self.context.region = region;
         result
@@ -2078,71 +2082,6 @@ impl Lowerer {
         })))
     }
 
-    pub(super) fn statements(
-        &mut self,
-        body: &[Stmt],
-        return_type: Option<QualType>,
-    ) -> Result<Vec<Span<Statement>>, ResolveError> {
-        let mut result = Vec::new();
-        let mut position = 0;
-        while position < body.len() {
-            position += self.macro_region(&body[position..], 0, return_type, &mut result)?;
-        }
-        Ok(result)
-    }
-
-    fn macro_region(
-        &mut self,
-        body: &[Stmt],
-        level: usize,
-        return_type: Option<QualType>,
-        result: &mut Vec<Span<Statement>>,
-    ) -> Result<usize, ResolveError> {
-        let first = &body[0];
-        let Some(region) = self.types.macro_structure.region(first.id, level) else {
-            self.statement(first, return_type, result)
-                .map_err(|error| error.at(first.expansion))?;
-            return Ok(1);
-        };
-        self.open_macros.push(region.expansion);
-        self.copy_macro_type_arguments(region.expansion);
-        let mut inner = Vec::new();
-        let mut position = 0;
-        while position < body.len() {
-            let start = position;
-            let next_level = if start == 0 { level + 1 } else { 0 };
-            position += self.macro_region(&body[start..], next_level, return_type, &mut inner)?;
-            if body[start..position].iter().any(|s| s.id == region.last) {
-                break;
-            }
-        }
-        self.open_macros.pop();
-        result.push(first.derive(Statement::MacroExpansion {
-            expansion: region.expansion,
-            body: inner,
-        }));
-        Ok(position)
-    }
-
-    fn statement(
-        &mut self,
-        statement: &Stmt,
-        return_type: Option<QualType>,
-        result: &mut Vec<Span<Statement>>,
-    ) -> Result<(), ResolveError> {
-        let Some(&id) = self.types.stmt_ids.get(&statement.id) else {
-            if let Some(error) = self.types.stmt_errors.get(&statement.id) {
-                return Err(error.clone());
-            }
-            return self.ast_statement(statement, return_type, result);
-        };
-        if matches!(self.types.hir[id].kind, HirStmtKind::Ast(_)) {
-            return self.ast_statement(statement, return_type, result);
-        }
-        let index = self.types.statement_index(std::slice::from_ref(statement));
-        self.hir_statement(&index, id, return_type, result)
-    }
-
     pub(super) fn hir_statements(
         &mut self,
         ast: &StatementIndex,
@@ -2167,12 +2106,37 @@ impl Lowerer {
     ) -> Result<(), ResolveError> {
         let site = self.types.hir[id].site.clone();
         let kind = self.types.hir[id].kind.clone();
-        if !matches!(kind, HirStmtKind::Ast(_)) {
-            self.compound_start = false;
-        }
         let kind = match kind {
-            HirStmtKind::Ast(node) => {
-                return self.ast_statement(ast.stmt(node)?, return_type, result);
+            HirStmtKind::Declaration(node) => {
+                let StmtKind::Decl(item) = &ast.stmt(node)?.value else {
+                    return Err(ResolveError::Internal("expected declaration"));
+                };
+                result.extend(self.declaration(item, false)?);
+                return Ok(());
+            }
+            HirStmtKind::NestedFunction { declaration, body } => {
+                let StmtKind::NestedFunction(function) = &ast.stmt(declaration)?.value else {
+                    return Err(ResolveError::Internal("expected nested function"));
+                };
+                Statement::NestedFunction(Box::new(self.nested_function(
+                    declaration,
+                    &site,
+                    &body,
+                    function,
+                )?))
+            }
+            HirStmtKind::Comment(comment) => Statement::Comment(comment),
+            HirStmtKind::Pragma(pragma, placement) => {
+                self.floating_pragmas
+                    .apply(&mut self.context.region, &pragma, placement)?;
+                return Ok(());
+            }
+            HirStmtKind::Fallthrough => {
+                let lowered = site.derive(Statement::Null);
+                self.module
+                    .annotate(&lowered, [("c_attribute".into(), "fallthrough".into())]);
+                result.push(lowered);
+                return Ok(());
             }
             HirStmtKind::Null => Statement::Null,
             HirStmtKind::Expr(value) => Statement::Expression(self.expr(&ast.exprs, value)?.value),
@@ -2295,9 +2259,7 @@ impl Lowerer {
                 if !matches!(discriminant.ty, Type::Numeric(NumericType::Integer { .. })) {
                     return Err(ResolveError::Internal("noninteger switch discriminant"));
                 }
-                self.switches.push(id);
                 let body = self.hir_statements(ast, &body, return_type);
-                self.switches.pop();
                 Statement::Switch {
                     id,
                     init: Vec::new(),
@@ -2394,108 +2356,6 @@ impl Lowerer {
             HirStmtKind::Omp(omp) => self.omp(ast, &site, &omp, return_type)?,
         };
         result.push(site.derive(kind));
-        Ok(())
-    }
-
-    fn ast_statement(
-        &mut self,
-        statement: &Stmt,
-        return_type: Option<QualType>,
-        result: &mut Vec<Span<Statement>>,
-    ) -> Result<(), ResolveError> {
-        match &statement.value {
-            StmtKind::Pragma(pragma) => {
-                let placement = if self.compound_start {
-                    PragmaPlacement::CompoundStart
-                } else {
-                    PragmaPlacement::Misplaced
-                };
-                self.floating_pragmas
-                    .apply(&mut self.context.region, &pragma.kind, placement)?;
-                return Ok(());
-            }
-            StmtKind::Comment(comment) => {
-                result.push(statement.derive(Statement::Comment(comment.into())));
-                return Ok(());
-            }
-            _ => self.compound_start = false,
-        }
-        let mut annotations = Vec::new();
-        let kind = match &statement.value {
-            StmtKind::Comment(_) | StmtKind::StaticAssert(_) | StmtKind::Pragma(_) => return Ok(()),
-            StmtKind::Decl(item) => {
-                result.extend(self.declaration(item, false)?);
-                return Ok(());
-            }
-            StmtKind::Attribute(attributes)
-                if attributes
-                    .iter()
-                    .any(|a| matches!(&a.value, ast::Attribute::Fallthrough)) =>
-            {
-                if !self.switches.is_empty() {
-                    annotations.push(("c_attribute".into(), "fallthrough".into()));
-                } else if !self.types.flavor().is_gcc() {
-                    return Err(ResolveError::Internal("fallthrough outside switch"));
-                }
-                Statement::Null
-            }
-            StmtKind::Attribute(_) => Statement::Null,
-            StmtKind::LocalLabelDecl(_) => return Ok(()),
-            StmtKind::Null
-            | StmtKind::Expr(_)
-            | StmtKind::Return(_)
-            | StmtKind::ReturnVoid
-            | StmtKind::Block(_)
-            | StmtKind::If { .. }
-            | StmtKind::While { .. }
-            | StmtKind::DoWhile { .. }
-            | StmtKind::For { .. }
-            | StmtKind::Labeled { .. }
-            | StmtKind::Goto(_)
-            | StmtKind::ComputedGoto(_)
-            | StmtKind::Switch { .. }
-            | StmtKind::SwitchLabel { .. }
-            | StmtKind::IfDeclaration { .. }
-            | StmtKind::SwitchDeclaration { .. }
-            | StmtKind::Break
-            | StmtKind::Continue
-            | StmtKind::NamedBreak(_)
-            | StmtKind::NamedContinue(_)
-            | StmtKind::Asm(_)
-            | StmtKind::MsAsm(_)
-            | StmtKind::SehTry { .. }
-            | StmtKind::SehLeave
-            | StmtKind::Defer(_)
-            | StmtKind::Omp { .. } => {
-                return Err(ResolveError::Internal(
-                    "statement lowered from the AST without a HIR node",
-                ));
-            }
-            StmtKind::Attributed { attributes, body } => {
-                if !self.types.flavor().is_gcc()
-                    && attributes
-                        .iter()
-                        .any(|a| matches!(&a.value, ast::Attribute::Fallthrough))
-                {
-                    return Err(ResolveError::Internal(
-                        "fallthrough attribute on a non-empty statement",
-                    ));
-                }
-                result.extend(self.statements(std::slice::from_ref(body), return_type)?);
-                return Ok(());
-            }
-            StmtKind::NestedFunction(function) => {
-                if !self.types.flavor().is_gcc() {
-                    return Err(ResolveError::Internal(
-                        "function definition is not allowed here",
-                    ));
-                }
-                Statement::NestedFunction(Box::new(self.nested_function(statement, function)?))
-            }
-        };
-        let lowered = statement.derive(kind);
-        self.module.annotate(&lowered, annotations);
-        result.push(lowered);
         Ok(())
     }
 }

@@ -37,6 +37,7 @@ impl ResolveError {
 pub struct ItemResolution {
     pub declared: std::ops::Range<u32>,
     pub references: std::ops::Range<usize>,
+    pub(super) nested_references: Vec<(crate::ast::NodeId, std::ops::Range<usize>)>,
     pub errors: Vec<ResolveError>,
 }
 
@@ -117,6 +118,7 @@ impl ScopeStack {
 struct Resolver {
     control_scopes: bool,
     resolution: NameResolution,
+    nested_references: Vec<(crate::ast::NodeId, std::ops::Range<usize>)>,
     ordinary: ScopeStack,
     tags: ScopeStack,
     labels: HashMap<String, Entry>,
@@ -197,6 +199,7 @@ impl Resolver {
         Self {
             control_scopes: unit.dialect.features().control_statement_scopes,
             resolution: NameResolution::default(),
+            nested_references: Vec::new(),
             ordinary: ScopeStack::new(),
             tags: ScopeStack::new(),
             labels: HashMap::new(),
@@ -599,7 +602,12 @@ impl Resolver {
                     .clone()
                     .with_value(DeclKind::Function((**function).clone()));
                 let first_binding = self.next_id;
+                let first_reference = self.resolution.references.len();
                 self.declaration_node(&fake)?;
+                self.nested_references.push((
+                    statement.id,
+                    first_reference..self.resolution.references.len(),
+                ));
                 self.resolution
                     .nested_function_ranges
                     .insert(statement.id, first_binding..self.next_id);
@@ -1581,6 +1589,7 @@ impl Resolver {
         ItemResolution {
             declared: first_binding..self.next_id,
             references: first_reference..self.resolution.references.len(),
+            nested_references: std::mem::take(&mut self.nested_references),
             errors: std::mem::take(&mut self.errors),
         }
     }

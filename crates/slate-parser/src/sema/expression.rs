@@ -34,7 +34,6 @@ pub(super) struct Lowerer {
     pub builtin_declarations: HashMap<(&'static str, QualType), BindingId>,
     pub alias_annotations: HashMap<TypeId, Vec<(String, String)>>,
     pub alias_c_types: HashMap<TypeId, QualType>,
-    pub switches: Vec<BindingId>,
     pub in_function: bool,
     pub function_target: Vec<TargetFeature>,
     pub in_naked_function: bool,
@@ -43,11 +42,10 @@ pub(super) struct Lowerer {
     pub return_type: Option<QualType>,
     pub ms_asm_return: Vec<BindingId>,
     pub floating_pragmas: super::pragmas::FloatingPragmas,
-    pub compound_start: bool,
     pub bare_weakrefs: HashSet<BindingId>,
     pub register_variables: HashMap<BindingId, AsmRegister>,
     pub defined_symbols: HashSet<BindingId>,
-    pub nested_functions: Vec<super::nested::NestedScope>,
+    pub nested_functions: Vec<super::hir::NestedScope>,
     pub(super) specializations: super::asm_constants::Specializations,
 }
 

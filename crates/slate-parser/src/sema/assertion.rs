@@ -20,8 +20,8 @@ use super::entity::ObjectRequest;
 use super::expression::statement_expression_parts;
 use super::function::{builtin_deallocator, deallocator_argument};
 use super::hir::{
-    AsmStatement, ExprId, ExprKind as HirKind, OmpCanonicalLoop, OmpLoopNest, OmpLoopStart,
-    OmpParallelClauses, OmpPrivateVariable, OmpScheduleClause, OmpStatement,
+    AsmStatement, CheckedStatements, ExprId, ExprKind as HirKind, OmpCanonicalLoop, OmpLoopNest,
+    OmpLoopStart, OmpParallelClauses, OmpPrivateVariable, OmpScheduleClause, OmpStatement,
     SehHandler as HirSehHandler, StatementBody, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind,
 };
 use super::initializer::{ElementError, InitializerSource};
@@ -58,6 +58,7 @@ pub(super) fn validate(
         unpromoted_division: None,
         unpromoted_divisions: 0,
         block_ranges: Vec::new(),
+        for_loops: HashMap::new(),
         msvc_seen_functions: HashSet::new(),
     };
     for (declaration, item) in unit.decls.iter().zip(items) {
@@ -85,7 +86,11 @@ pub(super) fn validate(
                 checker.declaration(&declaration.derive(()), inner, true)
             }
             DeclKind::Function(function) => {
-                checker.function(declaration.id, declaration.derive(()), true, function)
+                let statements =
+                    checker.function(declaration.id, declaration.derive(()), true, function);
+                let body = super::nested::nested_scopes(names, item)
+                    .map(|nested| super::hir::FunctionBody { statements, nested });
+                checker.types.function_bodies.insert(declaration.id, body);
             }
             _ => {}
         }
@@ -135,6 +140,7 @@ struct Checker<'a> {
     unpromoted_division: Option<(NodeId, Span<()>)>,
     unpromoted_divisions: usize,
     block_ranges: Vec<std::ops::Range<u32>>,
+    for_loops: HashMap<NodeId, Result<StmtId, ResolveError>>,
     msvc_seen_functions: HashSet<String>,
 }
 
@@ -206,15 +212,24 @@ type Built = Result<Vec<StmtId>, ResolveError>;
 
 enum Elaborated {
     Node(HirStmtKind),
-    Leaf,
     Inline(Vec<StmtId>),
 }
 
-fn append_built(out: &mut Built, built: Built) {
-    match (out, built) {
-        (Ok(statements), Ok(built)) => statements.extend(built),
-        (out @ Ok(_), Err(error)) => *out = Err(error),
-        (Err(_), _) => {}
+impl CheckedStatements {
+    fn append(&mut self, built: Built) {
+        if self.error.is_none() {
+            match built {
+                Ok(ids) => self.ids.extend(ids),
+                Err(error) => self.error = Some(Box::new(error)),
+            }
+        }
+    }
+
+    fn finish(self) -> Built {
+        match self.error {
+            Some(error) => Err(*error),
+            None => Ok(self.ids),
+        }
     }
 }
 
@@ -359,7 +374,7 @@ impl Checker<'_> {
         at: Span<()>,
         file_scope: bool,
         function: &FunctionDefinition,
-    ) {
+    ) -> CheckedStatements {
         let enclosing_scope = std::mem::replace(&mut self.in_function, true);
         let attributes = function
             .specifiers
@@ -420,12 +435,13 @@ impl Checker<'_> {
             },
         );
         let enclosing = std::mem::replace(&mut self.types.function_names, names);
-        let _ = self.compound(&function.body);
+        let body = self.compound(&function.body);
         self.asm_goto_scopes();
         self.seh_goto_scopes();
         self.types.function_names = enclosing;
         self.context = enclosing_context;
         self.in_function = enclosing_scope;
+        body
     }
 
     fn captured_write(&mut self, target: &Expr) {
@@ -499,7 +515,7 @@ impl Checker<'_> {
         self.block_ranges.extend(range.clone());
         let names = declared.map(|ty| self.types.block_function_names(ty));
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
-        let body = self.compound(&block.body);
+        let body = self.compound(&block.body).finish();
         self.asm_goto_scopes();
         self.seh_goto_scopes();
         self.types.function_names = enclosing_names;
@@ -1358,10 +1374,10 @@ impl Checker<'_> {
         let _ = self.types.resolve(&specifiers, &Declarator::Abstract);
     }
 
-    fn compound(&mut self, body: &[Stmt]) -> Built {
+    fn compound(&mut self, body: &[Stmt]) -> CheckedStatements {
         let region = self.region;
         self.compound_start = true;
-        let statements = self.statement_list(body);
+        let statements = self.checked_statements(body);
         self.region = region;
         statements
     }
@@ -1433,8 +1449,7 @@ impl Checker<'_> {
         self.context.labels.push(label.value.clone());
         self.label_definition(label);
         let inner = self.result_label(body);
-        let built = self
-            .names
+        self.names
             .label_definitions
             .get(&label.id)
             .copied()
@@ -1446,19 +1461,7 @@ impl Checker<'_> {
                     body: vec![inner?],
                 };
                 self.add_statement(stmt, kind)
-            });
-        match &built {
-            Ok(id) => {
-                self.types.stmt_ids.insert(stmt.id, *id);
-            }
-            Err(error) => {
-                self.types
-                    .stmt_errors
-                    .entry(stmt.id)
-                    .or_insert_with(|| error.clone());
-            }
-        }
-        built
+            })
     }
 
     fn body(&mut self, body: &Stmt) -> Built {
@@ -1466,7 +1469,11 @@ impl Checker<'_> {
     }
 
     fn statement_list(&mut self, body: &[Stmt]) -> Built {
-        let mut statements = Ok(Vec::new());
+        self.checked_statements(body).finish()
+    }
+
+    fn checked_statements(&mut self, body: &[Stmt]) -> CheckedStatements {
+        let mut statements = CheckedStatements::default();
         let mut position = 0;
         while position < body.len() {
             position += self.macro_region(&body[position..], 0, &mut statements);
@@ -1474,14 +1481,14 @@ impl Checker<'_> {
         statements
     }
 
-    fn macro_region(&mut self, body: &[Stmt], level: usize, out: &mut Built) -> usize {
+    fn macro_region(&mut self, body: &[Stmt], level: usize, out: &mut CheckedStatements) -> usize {
         let first = &body[0];
         let Some(region) = self.types.macro_structure.region(first.id, level) else {
             let built = self.statement(first);
-            append_built(out, built);
+            out.append(built);
             return 1;
         };
-        let mut inner = Ok(Vec::new());
+        let mut inner = CheckedStatements::default();
         let mut position = 0;
         while position < body.len() {
             let start = position;
@@ -1491,14 +1498,14 @@ impl Checker<'_> {
                 break;
             }
         }
-        let built = inner.and_then(|statements| {
+        let built = inner.finish().and_then(|statements| {
             let kind = HirStmtKind::MacroRegion {
                 expansion: region.expansion,
                 statements,
             };
             self.add_statement(first, kind).map(|id| vec![id])
         });
-        append_built(out, built);
+        out.append(built);
         position
     }
 
@@ -1510,23 +1517,15 @@ impl Checker<'_> {
     }
 
     fn statement(&mut self, stmt: &Stmt) -> Built {
-        let built = self.statement_shape(stmt).and_then(|shape| {
-            let kind = match shape {
-                Elaborated::Node(kind) => kind,
-                Elaborated::Leaf => HirStmtKind::Ast(stmt.id),
-                Elaborated::Inline(statements) => return Ok(statements),
-            };
-            let id = self.add_statement(stmt, kind)?;
-            self.types.stmt_ids.insert(stmt.id, id);
-            Ok(vec![id])
-        });
-        if let Err(error) = &built {
-            self.types
-                .stmt_errors
-                .entry(stmt.id)
-                .or_insert_with(|| error.clone());
+        let built = match self.statement_shape(stmt) {
+            Ok(Elaborated::Inline(statements)) => return Ok(statements),
+            Ok(Elaborated::Node(kind)) => self.add_statement(stmt, kind),
+            Err(error) => Err(error.at(stmt.expansion)),
+        };
+        if matches!(stmt.value, StmtKind::For { .. }) {
+            self.for_loops.insert(stmt.id, built.clone());
         }
-        built
+        built.map(|id| vec![id])
     }
 
     fn pragma<T>(&mut self, at: &Span<T>, pragma: &PragmaKind, placement: PragmaPlacement) {
@@ -1536,41 +1535,40 @@ impl Checker<'_> {
 
     fn statement_shape(&mut self, stmt: &Stmt) -> Result<Elaborated, ResolveError> {
         self.types.resolve_region_type_arguments(stmt.id);
-        match &stmt.value {
-            StmtKind::Pragma(pragma) => {
-                let placement = if self.compound_start {
-                    PragmaPlacement::CompoundStart
-                } else {
-                    PragmaPlacement::Misplaced
-                };
-                self.pragma(stmt, &pragma.kind, placement);
-                return Ok(Elaborated::Leaf);
-            }
-            StmtKind::Comment(_) => return Ok(Elaborated::Leaf),
-            _ => self.compound_start = false,
+        let compound_start = self.compound_start;
+        if !matches!(stmt.value, StmtKind::Pragma(_) | StmtKind::Comment(_)) {
+            self.compound_start = false;
         }
         let gcc = self.types.flavor().is_gcc();
         let labels = match &stmt.value {
-            StmtKind::Labeled { .. } | StmtKind::Attributed { .. } => Vec::new(),
+            StmtKind::Labeled { .. }
+            | StmtKind::Attributed { .. }
+            | StmtKind::Pragma(_)
+            | StmtKind::Comment(_) => Vec::new(),
             StmtKind::SwitchLabel { .. } if gcc => Vec::new(),
             _ => std::mem::take(&mut self.context.labels),
         };
         match &stmt.value {
             StmtKind::StaticAssert(assertion) => {
                 self.assertion(assertion);
-                return Ok(Elaborated::Inline(Vec::new()));
+                Ok(Elaborated::Inline(Vec::new()))
             }
-            StmtKind::Decl(declaration) => self.declaration(&stmt.derive(()), declaration, false),
-            StmtKind::Block(body) => {
-                return Ok(Elaborated::Node(HirStmtKind::Compound(
-                    self.compound(body)?,
-                )));
+            StmtKind::Decl(declaration) => {
+                self.declaration(&stmt.derive(()), declaration, false);
+                Ok(Elaborated::Node(HirStmtKind::Declaration(stmt.id)))
             }
+            StmtKind::Block(body) => Ok(Elaborated::Node(HirStmtKind::Compound(
+                self.compound(body).finish()?,
+            ))),
             StmtKind::NestedFunction(function) => {
                 if !self.types.flavor().is_gcc() {
                     self.reject(stmt, "function definition is not allowed here");
                 }
-                self.function(stmt.id, stmt.derive(()), false, function)
+                let body = self.function(stmt.id, stmt.derive(()), false, function);
+                Ok(Elaborated::Node(HirStmtKind::NestedFunction {
+                    declaration: stmt.id,
+                    body,
+                }))
             }
             StmtKind::If {
                 condition,
@@ -1580,37 +1578,35 @@ impl Checker<'_> {
                 let condition = self.condition(condition);
                 let then_branch = self.body(then_branch);
                 let else_branch = else_branch.as_ref().map(|branch| self.body(branch));
-                return Ok(Elaborated::Node(HirStmtKind::If {
+                Ok(Elaborated::Node(HirStmtKind::If {
                     condition: condition?,
                     then_branch: then_branch?,
                     else_branch: else_branch.transpose()?,
-                }));
+                }))
             }
             StmtKind::DoWhile { condition, body } => {
                 let id = self.types.fresh_binding();
                 let body = self.loop_body(id, labels, body);
                 let condition = self.condition(condition);
-                return Ok(Elaborated::Node(HirStmtKind::DoWhile {
+                Ok(Elaborated::Node(HirStmtKind::DoWhile {
                     id,
                     body: body?,
                     condition: condition?,
-                }));
+                }))
             }
             StmtKind::While { condition, body } => {
                 let id = self.types.fresh_binding();
                 let condition = self.condition(condition);
                 let body = self.loop_body(id, labels, body);
-                return Ok(Elaborated::Node(HirStmtKind::While {
+                Ok(Elaborated::Node(HirStmtKind::While {
                     id,
                     condition: condition?,
                     body: body?,
-                }));
+                }))
             }
-            StmtKind::Switch { discriminant, body } => {
-                return self
-                    .switch_statement(stmt, labels, discriminant, body)
-                    .map(Elaborated::Node);
-            }
+            StmtKind::Switch { discriminant, body } => self
+                .switch_statement(stmt, labels, discriminant, body)
+                .map(Elaborated::Node),
             StmtKind::IfDeclaration {
                 declaration,
                 condition,
@@ -1635,7 +1631,7 @@ impl Checker<'_> {
                     then_branch: then_branch?,
                     else_branch: else_branch.transpose()?,
                 };
-                return self.selection_declaration(stmt, kind);
+                self.selection_declaration(stmt, kind)
             }
             StmtKind::SwitchDeclaration {
                 declaration,
@@ -1653,7 +1649,7 @@ impl Checker<'_> {
                         "selection statement declarations without a condition",
                     ));
                 };
-                return self.selection_declaration(stmt, switch?);
+                self.selection_declaration(stmt, switch?)
             }
             StmtKind::For {
                 init,
@@ -1671,13 +1667,13 @@ impl Checker<'_> {
                     self.built_expression(increment, checked, Vec::new())
                 });
                 let body = self.loop_body(id, labels, body);
-                return Ok(Elaborated::Node(HirStmtKind::For {
+                Ok(Elaborated::Node(HirStmtKind::For {
                     id,
                     init: init?,
                     condition: condition.transpose()?,
                     increment: increment.transpose()?,
                     body: body?,
-                }));
+                }))
             }
             StmtKind::SwitchLabel { label, body } => {
                 let switch = self.context.switches.last().copied();
@@ -1706,7 +1702,7 @@ impl Checker<'_> {
                     .ok_or(ResolveError::Internal("case or default outside switch"))?
                     .id;
                 let body = body?;
-                return Ok(Elaborated::Node(match start {
+                Ok(Elaborated::Node(match start {
                     None => HirStmtKind::Default { switch, body },
                     Some(start) => HirStmtKind::Case {
                         switch,
@@ -1714,15 +1710,15 @@ impl Checker<'_> {
                         end: end.transpose()?,
                         body,
                     },
-                }));
+                }))
             }
             StmtKind::Break if self.context.break_targets.is_empty() => {
                 self.reject(stmt, "break outside loop or switch");
-                return Err(ResolveError::Internal("break outside loop or switch"));
+                Err(ResolveError::Internal("break outside loop or switch"))
             }
             StmtKind::Continue if self.context.continue_targets.is_empty() => {
                 self.reject(stmt, "continue outside loop");
-                return Err(ResolveError::Internal("continue outside loop"));
+                Err(ResolveError::Internal("continue outside loop"))
             }
             StmtKind::Break => {
                 let breakables = self.context.break_targets.len();
@@ -1743,7 +1739,7 @@ impl Checker<'_> {
                     "cannot break out of a defer statement",
                 );
                 let target = self.context.break_targets[breakables - 1];
-                return Ok(Elaborated::Node(HirStmtKind::Break(target)));
+                Ok(Elaborated::Node(HirStmtKind::Break(target)))
             }
             StmtKind::Continue => {
                 let loops = self.context.continue_targets.len();
@@ -1755,11 +1751,11 @@ impl Checker<'_> {
                     "cannot continue loop outside of enclosing defer statement",
                 );
                 let target = self.context.continue_targets[loops - 1];
-                return Ok(Elaborated::Node(HirStmtKind::Continue(target)));
+                Ok(Elaborated::Node(HirStmtKind::Continue(target)))
             }
             StmtKind::Omp { directive, body } => {
                 let omp = self.omp_region(stmt, directive, body)?;
-                return Ok(Elaborated::Node(HirStmtKind::Omp(Box::new(omp))));
+                Ok(Elaborated::Node(HirStmtKind::Omp(Box::new(omp))))
             }
             StmtKind::Goto(label) => {
                 self.context.seh_gotos.push(SehGoto {
@@ -1773,7 +1769,7 @@ impl Checker<'_> {
                     .get(&label.id)
                     .copied()
                     .ok_or(ResolveError::Internal("missing goto binding"))?;
-                return Ok(Elaborated::Node(HirStmtKind::Goto(binding)));
+                Ok(Elaborated::Node(HirStmtKind::Goto(binding)))
             }
             StmtKind::SehLeave => {
                 let Some(&leave) = self.context.seh_leaves.last() else {
@@ -1789,7 +1785,7 @@ impl Checker<'_> {
                     |entry| entry.seh_try_bodies == try_bodies,
                     "cannot jump out of a defer statement",
                 );
-                return Ok(Elaborated::Node(HirStmtKind::SehLeave(leave)));
+                Ok(Elaborated::Node(HirStmtKind::SehLeave(leave)))
             }
             StmtKind::Defer(body) => {
                 let previous = self.context.defer.replace(self.exit_entry());
@@ -1797,7 +1793,7 @@ impl Checker<'_> {
                 let body = self.body(body);
                 self.context.seh_scopes.pop();
                 self.context.defer = previous;
-                return Ok(Elaborated::Node(HirStmtKind::Defer(body?)));
+                Ok(Elaborated::Node(HirStmtKind::Defer(body?)))
             }
             StmtKind::SehTry { body, handler } => {
                 let scope = |handler, finally| SehScope {
@@ -1843,35 +1839,37 @@ impl Checker<'_> {
                         HirSehHandler::Finally(body?)
                     }
                 };
-                return Ok(Elaborated::Node(HirStmtKind::SehTry {
+                Ok(Elaborated::Node(HirStmtKind::SehTry {
                     leave,
                     body: body?,
                     handler,
-                }));
+                }))
             }
-            StmtKind::Attribute(attributes)
-                if self.context.switches.is_empty()
-                    && is_fallthrough(attributes)
-                    && !self.types.flavor().is_gcc() =>
-            {
-                self.reject(stmt, "fallthrough outside switch")
+            StmtKind::Attribute(attributes) => {
+                if is_fallthrough(attributes) {
+                    if !self.context.switches.is_empty() {
+                        return Ok(Elaborated::Node(HirStmtKind::Fallthrough));
+                    }
+                    if !gcc {
+                        self.reject(stmt, "fallthrough outside switch");
+                    }
+                }
+                Ok(Elaborated::Node(HirStmtKind::Null))
             }
-            StmtKind::Asm(asm) => {
-                return Ok(Elaborated::Node(HirStmtKind::Asm(Box::new(
-                    self.asm(stmt, asm)?,
-                ))));
-            }
+            StmtKind::Asm(asm) => Ok(Elaborated::Node(HirStmtKind::Asm(Box::new(
+                self.asm(stmt, asm)?,
+            )))),
             StmtKind::MsAsm(asm) => {
                 let names = self.names;
-                return Ok(Elaborated::Node(HirStmtKind::MsAsm(Box::new(
+                Ok(Elaborated::Node(HirStmtKind::MsAsm(Box::new(
                     self.types.ms_asm_node(names, asm),
-                ))));
+                ))))
             }
             StmtKind::Attributed { attributes, body } => {
                 if !self.types.flavor().is_gcc() && is_fallthrough(attributes) {
                     self.reject(stmt, "fallthrough attribute on a non-empty statement");
                 }
-                return Ok(Elaborated::Inline(self.body(body)?));
+                Ok(Elaborated::Inline(self.body(body)?))
             }
             StmtKind::Labeled { label, body } => {
                 if !gcc {
@@ -1886,19 +1884,19 @@ impl Checker<'_> {
                     .get(&label.id)
                     .copied()
                     .ok_or(ResolveError::Internal("missing label binding"));
-                return Ok(Elaborated::Node(HirStmtKind::Label {
+                Ok(Elaborated::Node(HirStmtKind::Label {
                     label: binding?,
                     name: label.value.clone(),
                     body: body?,
-                }));
+                }))
             }
             StmtKind::NamedBreak(label) => {
                 let target = self.named_jump(stmt, label, false)?;
-                return Ok(Elaborated::Node(HirStmtKind::Break(target)));
+                Ok(Elaborated::Node(HirStmtKind::Break(target)))
             }
             StmtKind::NamedContinue(label) => {
                 let target = self.named_jump(stmt, label, true)?;
-                return Ok(Elaborated::Node(HirStmtKind::Continue(target)));
+                Ok(Elaborated::Node(HirStmtKind::Continue(target)))
             }
             StmtKind::Return(expr) => {
                 self.omp_exit(stmt, |_| true);
@@ -1933,7 +1931,7 @@ impl Checker<'_> {
                     None => Vec::new(),
                 };
                 let value = self.built_expression(expr, checked, steps)?;
-                return Ok(Elaborated::Node(HirStmtKind::Return(Some(value))));
+                Ok(Elaborated::Node(HirStmtKind::Return(Some(value))))
             }
             StmtKind::ReturnVoid => {
                 self.omp_exit(stmt, |_| true);
@@ -1947,7 +1945,7 @@ impl Checker<'_> {
                 if matches!(self.context.returns, Returns::Value(_)) && !accepted {
                     self.reject(stmt, "non-void function should return a value");
                 }
-                return Ok(Elaborated::Node(HirStmtKind::Return(None)));
+                Ok(Elaborated::Node(HirStmtKind::Return(None)))
             }
             StmtKind::ComputedGoto(expr) => {
                 let checked = self.checked_expression(expr);
@@ -1964,18 +1962,31 @@ impl Checker<'_> {
                     }
                 }
                 let target = self.built_expression(expr, checked, steps)?;
-                return Ok(Elaborated::Node(HirStmtKind::ComputedGoto(target)));
+                Ok(Elaborated::Node(HirStmtKind::ComputedGoto(target)))
             }
             StmtKind::Expr(expr) => {
                 let checked = self.checked_expression(expr);
                 let value = self.built_expression(expr, checked, Vec::new())?;
-                return Ok(Elaborated::Node(HirStmtKind::Expr(value)));
+                Ok(Elaborated::Node(HirStmtKind::Expr(value)))
             }
-            StmtKind::Null => return Ok(Elaborated::Node(HirStmtKind::Null)),
-            StmtKind::LocalLabelDecl(_) => return Ok(Elaborated::Inline(Vec::new())),
-            _ => {}
+            StmtKind::Null => Ok(Elaborated::Node(HirStmtKind::Null)),
+            StmtKind::LocalLabelDecl(_) => Ok(Elaborated::Inline(Vec::new())),
+            StmtKind::Pragma(pragma) => {
+                let placement = if compound_start {
+                    PragmaPlacement::CompoundStart
+                } else {
+                    PragmaPlacement::Misplaced
+                };
+                self.pragma(stmt, &pragma.kind, placement);
+                Ok(Elaborated::Node(HirStmtKind::Pragma(
+                    Box::new(pragma.kind.clone()),
+                    placement,
+                )))
+            }
+            StmtKind::Comment(comment) => {
+                Ok(Elaborated::Node(HirStmtKind::Comment(comment.into())))
+            }
         }
-        Ok(Elaborated::Leaf)
     }
 
     fn switch_statement(
@@ -2238,17 +2249,14 @@ impl Checker<'_> {
     }
 
     fn hir_for(&self, statement: &Stmt) -> Result<HirStmtKind, ResolveError> {
-        match self.types.stmt_ids.get(&statement.id) {
-            Some(&node) => Ok(self.types.hir[node].kind.clone()),
-            None => Err(self
-                .types
-                .stmt_errors
-                .get(&statement.id)
-                .cloned()
-                .unwrap_or(ResolveError::Internal(
-                    "OpenMP loop without a HIR statement",
-                ))),
-        }
+        let id = self
+            .for_loops
+            .get(&statement.id)
+            .ok_or(ResolveError::Internal(
+                "OpenMP loop without a HIR statement",
+            ))?
+            .clone()?;
+        Ok(self.types.hir[id].kind.clone())
     }
 
     fn recorded_operand(&mut self, expr: &Expr, to: QualType) -> Result<ExprId, ResolveError> {
