@@ -73,24 +73,27 @@ pub struct Sema<'u> {
     names: NameResolution,
     items: Vec<names::ItemResolution>,
     types: types::TypeResolver,
-    macro_structure: bool,
 }
 
 impl<'u> Sema<'u> {
     pub fn new(unit: &'u TranslationUnit) -> Self {
         let (names, items) = names::resolve_items(unit);
-        let types = types::TypeResolver::with_names(unit, &names);
+        let mut types = types::TypeResolver::with_names(unit, &names);
+        types.library_asserts = library_assert::LibraryAsserts::of(unit, &names);
+        types.library_calls = library_call::LibraryCalls::of(unit, &names);
         Self {
             unit,
             names,
             items,
             types,
-            macro_structure: false,
         }
     }
 
     pub fn with_macro_structure(mut self, enabled: bool) -> Self {
-        self.macro_structure = enabled;
+        if enabled {
+            self.types.macro_structure =
+                macro_structure::MacroStructure::of(self.unit, &self.names);
+        }
         self
     }
 

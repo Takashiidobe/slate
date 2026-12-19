@@ -1,7 +1,9 @@
 use super::ctype::CTypeKind;
 use super::expression::Lowerer;
+use super::hir;
 use super::numeric::ResolveError;
 use super::operand::Operand;
+use super::types::TypeResolver;
 use crate::ast::{
     Expr, ExprKind, MacroCover, MacroExpansion, MacroInvocations, NodeId, TranslationUnit,
 };
@@ -65,11 +67,7 @@ impl Visitor for EvaluatedConditions<'_> {
 }
 
 impl LibraryAsserts {
-    pub(super) fn of(
-        unit: &TranslationUnit,
-        names: &NameResolution,
-        checked: &HashSet<NodeId>,
-    ) -> Self {
+    pub(super) fn of(unit: &TranslationUnit, names: &NameResolution) -> Self {
         let mut roots = HashMap::new();
         for expansion in &unit.macros.expansions {
             let (Some(_), Some(MacroCover::Expr(root))) = (&expansion.asserted, &expansion.cover)
@@ -96,8 +94,8 @@ impl LibraryAsserts {
             .iter()
             .map(|(root, discarded)| {
                 let expansion = unit.macros.expansion(discarded.expansion);
-                let kept = names.discarded_asserts.contains_key(root) && checked.contains(root);
-                let condition = discarded.condition.clone().filter(|_| kept);
+                let named = names.discarded_asserts.contains_key(root);
+                let condition = discarded.condition.clone().filter(|_| named);
                 let assert = condition.map(|condition| {
                     Rc::new(LibraryAssert {
                         condition,
@@ -170,9 +168,9 @@ impl LibraryAssert {
     }
 }
 
-impl Lowerer {
+impl TypeResolver {
     fn assert_message(&self, literal: &Expr) -> Option<String> {
-        let target = &self.context.target;
+        let target = self.target_info();
         let literal = string(literal)?;
         if literal.unit_width(target.wchar_width) != 8 {
             return None;
@@ -186,11 +184,10 @@ impl Lowerer {
         Some(String::from_utf8_lossy(&bytes).into_owned())
     }
 
-    pub(super) fn library_assert(
+    pub(super) fn elaborated_assert(
         &mut self,
-        e: &Expr,
         assert: &LibraryAssert,
-    ) -> Result<Operand, ResolveError> {
+    ) -> Result<hir::Assert, ResolveError> {
         let whole = &assert.condition;
         let from_macro = assert.is_enclosing_argument(whole);
         let split = split_message(whole)
@@ -205,30 +202,79 @@ impl Lowerer {
                 || assert.is_enclosing_argument(condition)
                 || self.constant_condition(condition) != Some(false)
         });
+        let condition = match condition {
+            Some(condition) => Some(self.operand_id(condition, Vec::new())?),
+            None => None,
+        };
+        Ok(hir::Assert {
+            condition,
+            message,
+            spelling: assert.spelling.clone(),
+            debug_only: assert.debug_only,
+        })
+    }
+
+    pub(super) fn constant_condition(&mut self, condition: &Expr) -> Option<bool> {
+        if matches!(without_parens(condition).value, ExprKind::StringLiteral(_)) {
+            return Some(true);
+        }
+        let value = self.constant_value(condition).ok()?;
+        let target = self.fold_target();
+        let number = if self.ctypes.is_pointer(value.c) {
+            super::fold::pointer_address(&value.value, target)?
+        } else {
+            super::fold::integer_constant(&value.value, target)?
+        };
+        Some(number.sign() != num_bigint::Sign::NoSign)
+    }
+}
+
+impl Lowerer {
+    pub(super) fn library_assert(
+        &mut self,
+        e: &Expr,
+        assert: &LibraryAssert,
+        elaborated: hir::Assert,
+    ) -> Result<Operand, ResolveError> {
         let void = self.types.ctypes.qual(CTypeKind::Void);
-        let kind = match condition {
-            Some(condition) => {
+        let kind = match elaborated.condition {
+            Some(_) => {
+                let condition = if elaborated.message.is_some() {
+                    split_message(&assert.condition).and_then(|(rest, _)| rest)
+                } else {
+                    Some(&assert.condition)
+                }
+                .ok_or(ResolveError::Internal("assert condition outside its macro"))?;
                 let value = self.expr(condition)?;
                 ValueKind::Assert {
                     condition: Some(Box::new(self.condition(value.value, None)?)),
-                    message,
-                    debug_only: assert.debug_only,
+                    message: elaborated.message,
+                    debug_only: elaborated.debug_only,
                 }
             }
             None => ValueKind::Assert {
                 condition: None,
                 message: Some(
-                    message.unwrap_or_else(|| format!("assertion failed: {}", assert.spelling)),
+                    elaborated
+                        .message
+                        .unwrap_or_else(|| format!("assertion failed: {}", elaborated.spelling)),
                 ),
-                debug_only: assert.debug_only,
+                debug_only: elaborated.debug_only,
             },
         };
         Ok(self.operand(e, void, kind))
     }
 
-    pub(super) fn discarded_assert(&mut self, e: &Expr, assert: Option<&LibraryAssert>) -> Operand {
+    pub(super) fn discarded_assert(
+        &mut self,
+        e: &Expr,
+        assert: Option<&LibraryAssert>,
+        elaborated: Option<hir::Assert>,
+    ) -> Operand {
         let diagnostics = self.types.diagnostics.len();
-        let lowered = assert.and_then(|assert| self.library_assert(e, assert).ok());
+        let lowered = assert
+            .zip(elaborated)
+            .and_then(|(assert, elaborated)| self.library_assert(e, assert, elaborated).ok());
         self.types.diagnostics.truncate(diagnostics);
         lowered.unwrap_or_else(|| {
             let void = self.types.ctypes.qual(CTypeKind::Void);

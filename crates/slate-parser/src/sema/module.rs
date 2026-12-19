@@ -3,9 +3,6 @@ use super::ctype::{QualType, itanium_function_symbol};
 use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::initializer::InitializerSource;
-use super::library_assert::LibraryAsserts;
-use super::library_call::LibraryCalls;
-use super::macro_structure::MacroStructure;
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
@@ -33,19 +30,7 @@ impl super::Sema<'_> {
         self,
         files: &crate::files::Files,
     ) -> Result<(Module, Vec<SemaError>), SemaErrors> {
-        let macro_structure = if self.macro_structure {
-            MacroStructure::of(self.unit, &self.names)
-        } else {
-            MacroStructure::default()
-        };
-        resolve_module(
-            self.unit,
-            self.names,
-            self.items,
-            self.types,
-            files,
-            macro_structure,
-        )
+        resolve_module(self.unit, self.names, self.items, self.types, files)
     }
 }
 
@@ -55,7 +40,6 @@ fn resolve_module(
     items: Vec<super::names::ItemResolution>,
     mut types: TypeResolver,
     files: &crate::files::Files,
-    macro_structure: MacroStructure,
 ) -> Result<(Module, Vec<SemaError>), SemaErrors> {
     let context = Context::for_dialect(&unit.dialect);
     let next_id = names
@@ -75,8 +59,6 @@ fn resolve_module(
         crate::ir::MachineCodegen::from_options(&types.dialect().options().codegen, &module.target);
     module.linker_options = types.pragmas.linker_options().to_vec();
     let defined_symbols = defined_symbols(unit, &names);
-    let library_asserts = LibraryAsserts::of(unit, &names, &types.checked_discarded_asserts);
-    let library_calls = LibraryCalls::of(unit, &names);
     let mut lower = Lowerer {
         types,
         module,
@@ -101,9 +83,6 @@ fn resolve_module(
         ms_asm_return: Vec::new(),
         floating_pragmas: FloatingPragmas::new(unit.dialect.flavor(), context.region),
         compound_start: false,
-        macro_structure,
-        library_asserts,
-        library_calls,
         open_macros: Vec::new(),
         macro_value_hole: None,
         reserved_extents: HashMap::new(),
@@ -2329,13 +2308,13 @@ impl Lowerer {
         result: &mut Vec<Span<Statement>>,
     ) -> Result<usize, ResolveError> {
         let first = &body[0];
-        let Some(region) = self.macro_structure.region(first.id, level) else {
+        let Some(region) = self.types.macro_structure.region(first.id, level) else {
             self.statement(first, return_type, result)
                 .map_err(|error| error.at(first.expansion))?;
             return Ok(1);
         };
         self.open_macros.push(region.expansion);
-        self.resolve_macro_type_arguments(region.expansion);
+        self.copy_macro_type_arguments(region.expansion);
         let mut inner = Vec::new();
         let mut position = 0;
         while position < body.len() {

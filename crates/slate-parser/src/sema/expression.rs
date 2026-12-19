@@ -2,6 +2,7 @@ use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
 use super::hir::ExprKind as HirKind;
+use super::hir_build::AssertRoot;
 use super::initializer::InitializerSource;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
@@ -23,9 +24,6 @@ enum Projection {
 }
 
 pub(super) struct Lowerer {
-    pub macro_structure: super::macro_structure::MacroStructure,
-    pub library_asserts: super::library_assert::LibraryAsserts,
-    pub library_calls: super::library_call::LibraryCalls,
     pub open_macros: Vec<crate::ast::MacroExpansionId>,
     pub macro_value_hole: Option<crate::ast::NodeId>,
     pub context: Context,
@@ -1337,21 +1335,7 @@ impl Lowerer {
     }
 
     pub(super) fn constant_condition(&mut self, condition: &Expr) -> Option<bool> {
-        let mut inner = condition;
-        while let ExprKind::Paren(next) = &inner.value {
-            inner = next;
-        }
-        if matches!(inner.value, ExprKind::StringLiteral(_)) {
-            return Some(true);
-        }
-        let value = self.types.constant_value(condition).ok()?;
-        let target = self.types.fold_target();
-        let number = if self.types.ctypes.is_pointer(value.c) {
-            super::fold::pointer_address(&value.value, target)?
-        } else {
-            super::fold::integer_constant(&value.value, target)?
-        };
-        Some(number.sign() != num_bigint::Sign::NoSign)
+        self.types.constant_condition(condition)
     }
 
     fn promote_truth(&mut self, value: Value) -> Result<Value, ResolveError> {
@@ -1519,7 +1503,11 @@ impl Lowerer {
             ))
     }
 
-    fn apply_steps(&mut self, mut value: Operand, steps: &[Step]) -> Result<Operand, ResolveError> {
+    pub(super) fn apply_steps(
+        &mut self,
+        mut value: Operand,
+        steps: &[Step],
+    ) -> Result<Operand, ResolveError> {
         for step in steps {
             value = match step.kind {
                 StepKind::Arithmetic => {
@@ -1927,7 +1915,7 @@ impl Lowerer {
         if self.macro_value_hole == Some(e.id) {
             return place;
         }
-        for hole in self.macro_structure.holes(e.id) {
+        for hole in self.types.macro_structure.holes(e.id) {
             if self.open_macros.contains(&hole.expansion) {
                 self.module
                     .macro_values
@@ -1942,23 +1930,19 @@ impl Lowerer {
         place
     }
 
-    pub(super) fn resolve_macro_type_arguments(&mut self, expansion: crate::ast::MacroExpansionId) {
-        for (argument, type_name) in self.macro_structure.type_arguments(expansion).to_vec() {
-            let Ok(c) = self.types.resolve_type_name(&type_name) else {
-                continue;
-            };
-            let Ok(ty) = self.types.object_type(c, "macro type argument") else {
-                continue;
-            };
-            self.module
-                .c_types
-                .macro_type_arguments
-                .insert((expansion, argument), (ty, c));
+    pub(super) fn copy_macro_type_arguments(&mut self, expansion: crate::ast::MacroExpansionId) {
+        for &(argument, _) in self.types.macro_structure.type_arguments(expansion) {
+            if let Some(resolved) = self.types.macro_type_arguments.get(&(expansion, argument)) {
+                self.module
+                    .c_types
+                    .macro_type_arguments
+                    .insert((expansion, argument), resolved.clone());
+            }
         }
     }
 
     fn macro_value_holes(&mut self, e: &Expr, lowered: Operand) -> Operand {
-        for hole in self.macro_structure.holes(e.id) {
+        for hole in self.types.macro_structure.holes(e.id) {
             if self.open_macros.contains(&hole.expansion) {
                 self.module
                     .macro_values
@@ -3039,18 +3023,17 @@ impl Lowerer {
             return self.binary_chain(e);
         }
         let enclosing_hole = self.macro_value_hole;
-        if !self.macro_structure.holes(e.id).is_empty() {
+        if !self.types.macro_structure.holes(e.id).is_empty() {
             self.macro_value_hole = Some(e.id);
         }
         let open = self.open_macros.len();
         self.open_macros
-            .extend_from_slice(self.macro_structure.value_expansions(e.id));
-        #[expect(clippy::unnecessary_to_owned, reason = "loop body mutates open_macros")]
-        for expansion in self.open_macros[open..].to_vec() {
-            self.resolve_macro_type_arguments(expansion);
-        }
+            .extend_from_slice(self.types.macro_structure.value_expansions(e.id));
         let lowered = self.lower_expr(e);
         let opened = self.open_macros.split_off(open);
+        for &expansion in &opened {
+            self.copy_macro_type_arguments(expansion);
+        }
         self.macro_value_hole = enclosing_hole;
         let lowered = self.finish_expr(e, lowered.map_err(|error| error.at(e.expansion))?)?;
         if !opened.is_empty() {
@@ -3066,7 +3049,7 @@ impl Lowerer {
     fn is_binary_chain(&self, e: &Expr) -> bool {
         matches!(&e.value, ExprKind::Binary { left, .. } if matches!(left.value, ExprKind::Binary { .. }))
             && !self.types.constexpr_values.contains_key(&e.id)
-            && self.macro_structure.value_expansions(e.id).is_empty()
+            && self.types.macro_structure.value_expansions(e.id).is_empty()
     }
 
     fn binary_chain(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
@@ -3075,7 +3058,11 @@ impl Lowerer {
         while let ExprKind::Binary { op, left, right } = &node.value {
             if !spine.is_empty()
                 && (self.types.constexpr_values.contains_key(&node.id)
-                    || !self.macro_structure.value_expansions(node.id).is_empty())
+                    || !self
+                        .types
+                        .macro_structure
+                        .value_expansions(node.id)
+                        .is_empty())
             {
                 break;
             }
@@ -3207,13 +3194,23 @@ impl Lowerer {
         if let Some(value) = self.types.constexpr_values.get(&e.id) {
             return Ok(value.clone());
         }
-        if let Some(assert) = self.library_asserts.at(e.id) {
-            return self.library_assert(e, &assert);
+        if let Some(assert) = self.types.library_asserts.at(e.id) {
+            self.types.typed(e)?;
+            let Some(AssertRoot::Evaluated(elaborated)) = self.types.library_assert_of(e.id) else {
+                return Err(ResolveError::Internal("library assert without a HIR node"));
+            };
+            return self.library_assert(e, &assert, elaborated);
         }
-        if let Some(assert) = self.library_asserts.discarded_at(e.id) {
-            return Ok(self.discarded_assert(e, assert.as_deref()));
+        if let Some(assert) = self.types.library_asserts.discarded_at(e.id) {
+            self.types.typed(e)?;
+            let Some(AssertRoot::Discarded(elaborated)) = self.types.library_assert_of(e.id) else {
+                return Err(ResolveError::Internal(
+                    "discarded assert without a HIR node",
+                ));
+            };
+            return Ok(self.discarded_assert(e, assert.as_deref(), elaborated));
         }
-        if let Some(call) = self.library_calls.at(e.id)
+        if let Some(call) = self.types.library_calls.at(e.id)
             && let Some(value) = self.library_call(e, &call)?
         {
             return Ok(value);

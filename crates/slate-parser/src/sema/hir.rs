@@ -60,7 +60,29 @@ impl Hir {
         steps
     }
 
+    pub(super) fn expansion_of(&self, id: ExprId) -> ExprId {
+        match self[id].kind {
+            ExprKind::LibraryAssert { expansion, .. }
+            | ExprKind::DiscardedAssert { expansion, .. }
+            | ExprKind::LibraryCall { expansion, .. } => expansion,
+            _ => id,
+        }
+    }
+
+    pub(super) fn library_call_conversions(&self, id: ExprId) -> Option<Vec<Vec<Step>>> {
+        match &self[id].kind {
+            ExprKind::LibraryCall { arguments, .. } => Some(
+                arguments
+                    .iter()
+                    .map(|&argument| self.conversions(argument))
+                    .collect(),
+            ),
+            _ => None,
+        }
+    }
+
     pub(super) fn slot_steps(&self, owner: ExprId, slot: Slot) -> Option<Vec<Step>> {
+        let owner = self.expansion_of(owner);
         Some(match (&self[owner].kind, slot) {
             (ExprKind::Unary { operand, .. } | ExprKind::Cast(operand), Slot::Operand) => {
                 self.conversions(*operand)
@@ -118,7 +140,7 @@ impl Hir {
     }
 
     fn argument(&self, call: ExprId, index: usize) -> Option<ExprId> {
-        match &self[call].kind {
+        match &self[self.expansion_of(call)].kind {
             ExprKind::Call { arguments, .. } => arguments.get(index).copied(),
             ExprKind::Builtin { arguments, .. } => arguments.get(index).copied().flatten(),
             _ => None,
@@ -133,6 +155,7 @@ impl Hir {
     }
 
     pub(super) fn computation(&self, owner: ExprId) -> Option<QualType> {
+        let owner = self.expansion_of(owner);
         match &self[owner].kind {
             ExprKind::Binary { .. } | ExprKind::Offset { .. } => Some(self[owner].ty),
             ExprKind::Deref(inner) if matches!(self[*inner].kind, ExprKind::Offset { .. }) => {
@@ -298,17 +321,26 @@ pub(super) enum ExprKind {
         body: StmtId,
     },
     LibraryAssert {
-        condition: ExprId,
-        spelling: String,
-        debug_only: bool,
+        assert: Assert,
+        expansion: ExprId,
     },
     DiscardedAssert {
-        condition: Option<ExprId>,
+        assert: Option<Assert>,
+        expansion: ExprId,
     },
     LibraryCall {
         function: BindingId,
         arguments: Vec<ExprId>,
+        expansion: ExprId,
     },
+}
+
+#[derive(Clone)]
+pub(super) struct Assert {
+    pub condition: Option<ExprId>,
+    pub message: Option<String>,
+    pub spelling: String,
+    pub debug_only: bool,
 }
 
 pub(super) struct Update {

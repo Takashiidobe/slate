@@ -1,7 +1,10 @@
 use super::ctype::convert::ConversionContext;
 use super::expression::Lowerer;
+use super::hir::ExprId;
 use super::numeric::ResolveError;
 use super::operand::Operand;
+use super::typer::{Step, StepKind, Typed};
+use super::types::TypeResolver;
 use crate::ast::{Expr, NodeId, TranslationUnit};
 use crate::ir::{BindingId, Callee, ConversionReason, NameResolution};
 use crate::visit::{self, Visitor};
@@ -82,46 +85,80 @@ impl LibraryCalls {
     }
 }
 
+impl LibraryCall {
+    pub(super) fn function(&self) -> BindingId {
+        self.function
+    }
+}
+
+impl TypeResolver {
+    pub(super) fn library_call_arguments(
+        &mut self,
+        call: &LibraryCall,
+        typed: Typed,
+    ) -> Result<Option<Vec<ExprId>>, ResolveError> {
+        let Some(signature) = self.entities.ty(&call.function) else {
+            return Ok(None);
+        };
+        let Some((returned, parameters, false, true)) = self.ctypes.function_parts(signature)
+        else {
+            return Ok(None);
+        };
+        let parameters = parameters.to_vec();
+        let expected = self.rvalue_type(typed);
+        if parameters.len() != call.arguments.len()
+            || self.ctypes.unqualified(returned) != self.ctypes.unqualified(expected)
+        {
+            return Ok(None);
+        }
+        let mut steps = Vec::with_capacity(parameters.len());
+        for (argument, parameter) in call.arguments.iter().zip(parameters) {
+            let from = self.operand_type(argument)?;
+            let to = self.ctypes.adjust_parameter(parameter);
+            let Ok(conversion) =
+                self.ctypes
+                    .classify_conversion(from, to, ConversionContext::Arg, false)
+            else {
+                return Ok(None);
+            };
+            steps.push(Step {
+                kind: StepKind::Cast(conversion.kind),
+                to,
+                reason: ConversionReason::Arg,
+            });
+        }
+        let mut arguments = Vec::with_capacity(steps.len());
+        for (argument, step) in call.arguments.iter().zip(steps) {
+            arguments.push(self.operand_id(argument, vec![step])?);
+        }
+        Ok(Some(arguments))
+    }
+}
+
 impl Lowerer {
     pub(super) fn library_call(
         &mut self,
         e: &Expr,
         call: &LibraryCall,
     ) -> Result<Option<Operand>, ResolveError> {
-        let Some(signature) = self.types.entities.ty(&call.function) else {
+        self.types.typed(e)?;
+        let Some(conversions) = self.types.library_call_conversions(e.id) else {
             return Ok(None);
         };
-        let Some((returned, parameters, false, true)) = self.types.ctypes.function_parts(signature)
-        else {
-            return Ok(None);
-        };
-        let parameters = parameters.to_vec();
-        let expected = self.result(e)?;
-        if parameters.len() != call.arguments.len()
-            || self.types.ctypes.unqualified(returned) != self.types.ctypes.unqualified(expected)
-        {
-            return Ok(None);
-        }
-        let mut conversions = Vec::with_capacity(parameters.len());
-        for (argument, parameter) in call.arguments.iter().zip(parameters) {
-            let from = self.result(argument)?;
-            let to = self.types.ctypes.adjust_parameter(parameter);
-            let Ok(conversion) =
-                self.types
-                    .ctypes
-                    .classify_conversion(from, to, ConversionContext::Arg, false)
-            else {
-                return Ok(None);
-            };
-            conversions.push((conversion.kind, to));
-        }
+        let signature = self
+            .types
+            .entities
+            .ty(&call.function)
+            .ok_or(ResolveError::Internal("library call without a declaration"))?;
+        let (returned, ..) = self
+            .types
+            .ctypes
+            .function_parts(signature)
+            .ok_or(ResolveError::Internal("library call to a non-function"))?;
         let mut lowered = Vec::with_capacity(conversions.len());
-        for (argument, (kind, to)) in call.arguments.iter().zip(conversions) {
+        for (argument, steps) in call.arguments.iter().zip(conversions) {
             let value = self.expr(argument)?;
-            lowered.push(
-                self.apply_conversion(kind, value, to, ConversionReason::Arg)?
-                    .value,
-            );
+            lowered.push(self.apply_steps(value, &steps)?.value);
         }
         let ty = self.types.ir_type(signature);
         self.lowered_call(

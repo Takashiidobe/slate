@@ -262,6 +262,10 @@ impl MacroStructure {
         self.regions.get(&first)?.get(level).copied()
     }
 
+    pub(super) fn regions_at(&self, first: NodeId) -> &[MacroRegion] {
+        self.regions.get(&first).map_or(&[], Vec::as_slice)
+    }
+
     pub(super) fn holes(&self, node: NodeId) -> &[MacroHole] {
         self.holes.get(&node).map_or(&[], Vec::as_slice)
     }

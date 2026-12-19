@@ -1,13 +1,13 @@
 use super::ctype::QualType;
 use super::hir::{
-    BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind, UnaryArith,
-    Update,
+    Assert, BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind,
+    UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
 use super::typer::{Lanes, Slot, Step, Typed};
 use super::types::TypeResolver;
-use crate::ast::{Expr, ExprKind, NodeId};
+use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
 use crate::ir::{LiteralSpelling, ValueKind};
 
@@ -19,6 +19,11 @@ pub(super) struct Pending {
     selected: Option<NodeId>,
     call: Option<PendingCall>,
     transparent: Vec<(usize, usize, QualType)>,
+}
+
+pub(super) enum AssertRoot {
+    Evaluated(Assert),
+    Discarded(Option<Assert>),
 }
 
 pub(super) enum PendingCall {
@@ -86,6 +91,7 @@ impl TypeResolver {
         typed: Typed,
         mut pending: Pending,
     ) -> Result<(), ResolveError> {
+        self.resolve_macro_type_arguments(e.id);
         if let Some(selected) = pending.selected.take() {
             let id = self
                 .hir_ids
@@ -103,13 +109,93 @@ impl TypeResolver {
         } else {
             Category::RValue
         };
-        let id = self.hir.add_expr(HirExpr {
+        let mut id = self.hir.add_expr(HirExpr {
             ty: typed.c,
             category,
             kind,
         })?;
+        if let Some(kind) = self.library_root(e, typed, id)? {
+            id = self.hir.add_expr(HirExpr {
+                ty: typed.c,
+                category,
+                kind,
+            })?;
+        }
         self.hir_ids.insert(e.id, id);
         Ok(())
+    }
+
+    fn library_root(
+        &mut self,
+        e: &Expr,
+        typed: Typed,
+        expansion: ExprId,
+    ) -> Result<Option<HirKind>, ResolveError> {
+        if let Some(assert) = self.library_asserts.at(e.id) {
+            let assert = self.elaborated_assert(&assert)?;
+            return Ok(Some(HirKind::LibraryAssert { assert, expansion }));
+        }
+        if let Some(discarded) = self.library_asserts.discarded_at(e.id) {
+            let kept = discarded.filter(|_| self.checked_discarded_asserts.contains(&e.id));
+            let diagnostics = self.diagnostics.len();
+            let assert = kept.and_then(|assert| self.elaborated_assert(&assert).ok());
+            self.diagnostics.truncate(diagnostics);
+            return Ok(Some(HirKind::DiscardedAssert { assert, expansion }));
+        }
+        if let Some(call) = self.library_calls.at(e.id)
+            && let Some(arguments) = self.library_call_arguments(&call, typed)?
+        {
+            return Ok(Some(HirKind::LibraryCall {
+                function: call.function(),
+                arguments,
+                expansion,
+            }));
+        }
+        Ok(None)
+    }
+
+    fn resolve_macro_type_arguments(&mut self, owner: NodeId) {
+        for expansion in self.macro_structure.value_expansions(owner).to_vec() {
+            self.resolve_expansion_type_arguments(expansion);
+        }
+    }
+
+    pub(super) fn resolve_region_type_arguments(&mut self, first: NodeId) {
+        for region in self.macro_structure.regions_at(first).to_vec() {
+            self.resolve_expansion_type_arguments(region.expansion);
+        }
+    }
+
+    fn resolve_expansion_type_arguments(&mut self, expansion: MacroExpansionId) {
+        for (argument, type_name) in self.macro_structure.type_arguments(expansion).to_vec() {
+            if self
+                .macro_type_arguments
+                .contains_key(&(expansion, argument))
+            {
+                continue;
+            }
+            let Ok(c) = self.resolve_type_name(&type_name) else {
+                continue;
+            };
+            let Ok(ty) = self.object_type(c, "macro type argument") else {
+                continue;
+            };
+            self.macro_type_arguments
+                .insert((expansion, argument), (ty, c));
+        }
+    }
+
+    pub(super) fn library_assert_of(&self, owner: NodeId) -> Option<AssertRoot> {
+        match &self.hir[*self.hir_ids.get(&owner)?].kind {
+            HirKind::LibraryAssert { assert, .. } => Some(AssertRoot::Evaluated(assert.clone())),
+            HirKind::DiscardedAssert { assert, .. } => Some(AssertRoot::Discarded(assert.clone())),
+            _ => None,
+        }
+    }
+
+    pub(super) fn library_call_conversions(&self, owner: NodeId) -> Option<Vec<Vec<Step>>> {
+        self.hir
+            .library_call_conversions(*self.hir_ids.get(&owner)?)
     }
 
     fn hir_kind(
@@ -397,7 +483,9 @@ impl TypeResolver {
     }
 
     pub(super) fn hir_node(&self, owner: NodeId) -> Option<&HirExpr> {
-        self.hir_ids.get(&owner).map(|&id| &self.hir[id])
+        self.hir_ids
+            .get(&owner)
+            .map(|&id| &self.hir[self.hir.expansion_of(id)])
     }
 
     pub(super) fn member_field_path(&self, owner: NodeId) -> Result<Vec<usize>, ResolveError> {
@@ -486,7 +574,11 @@ impl TypeResolver {
         self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)
     }
 
-    fn operand_id(&mut self, e: &Expr, steps: Vec<Step>) -> Result<ExprId, ResolveError> {
+    pub(super) fn operand_id(
+        &mut self,
+        e: &Expr,
+        steps: Vec<Step>,
+    ) -> Result<ExprId, ResolveError> {
         let typed = self.typed(e)?;
         let mut id = self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)?;
         let decays = self.ctypes.element(typed.c).is_some() || self.ctypes.is_function(typed.c);

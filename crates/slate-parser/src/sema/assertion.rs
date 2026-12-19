@@ -1292,6 +1292,7 @@ impl Checker<'_> {
     }
 
     fn statement(&mut self, stmt: &Stmt) {
+        self.types.resolve_region_type_arguments(stmt.id);
         match &stmt.value {
             StmtKind::Pragma(pragma) => {
                 let placement = if self.compound_start {

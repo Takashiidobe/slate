@@ -164,8 +164,8 @@ node:
 | `LabelAddress(BindingId)`                          | `LabelAddress`                              | the `names.references` scan in lowering        |
 | `StatementExpression { stmts, result }`            | `StatementExpression`                       | `locals`                                       |
 | `BlockLiteral { signature, captures, body }`       | `Block`                                     | `block_signatures`                             |
-| `LibraryAssert { condition, spelling, debug_only }`, `DiscardedAssert` | `assert` macro expansions | `LibraryAsserts`, `checked_discarded_asserts`  |
-| `LibraryCall { function, args }`                   | recognized library macro calls              | `LibraryCalls`                                 |
+| `LibraryAssert { assert, expansion }`, `DiscardedAssert { assert, expansion }` | `assert` macro expansions | `LibraryAsserts`, `checked_discarded_asserts`  |
+| `LibraryCall { function, arguments, expansion }` | recognized library macro calls              | `LibraryCalls`                                 |
 | (erased)                                           | `Paren`, `Generic`, `__builtin_choose_expr`, `StaticAssert` | `choices` (`Choice::Operand`)  |
 
 ## Statements and declarations
@@ -358,6 +358,25 @@ it and phase 6 deletes it.
   `Ast`: statement expressions and block literals, which get nodes with their
   statements in phase 4, and compound literals, which get them with their
   initializer plans in phase 5.
+- 3.6 migrated: library macros and macro type arguments. `LibraryAsserts`,
+  `LibraryCalls` and `MacroStructure` are built in `Sema::new` /
+  `with_macro_structure` and live on `TypeResolver`. `build_hir` wraps a library
+  root's node in `LibraryAssert { assert, expansion }`,
+  `DiscardedAssert { assert: Option, expansion }` or
+  `LibraryCall { function, arguments, expansion }`. The typer decides the
+  assert's condition and message split (`elaborated_assert`, including the
+  constant-false check), whether a discarded assert is kept
+  (`checked_discarded_asserts`), and whether a library call is valid along with
+  its argument conversions (`library_call_arguments`). Lowering only emits what
+  the node says. It finds the AST condition from the node's shape: the split's
+  rest when there is a message, otherwise the whole condition. `expansion` keeps
+  the macro body's own node, because the constant folder and the AST lowering
+  arms still read that body's operands by AST id. `slot_steps`, `computation`
+  and `hir_node` look through the wrapper to it until 3.5. Macro type arguments
+  are resolved into `TypeResolver::macro_type_arguments`: by `build_hir` for
+  the value expansions at a node, and by the checker for statement regions at
+  their first statement. Lowering copies them into
+  `c_types.macro_type_arguments`.
 
 ## Open questions
 
