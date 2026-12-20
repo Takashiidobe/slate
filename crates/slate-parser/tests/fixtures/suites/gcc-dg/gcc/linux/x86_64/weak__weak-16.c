@@ -51,6 +51,7 @@ void kallsyms_expand_symbol(int *result)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     extern %[[VALUE_kallsyms_token_index:[0-9]+]] kallsyms_token_index: array<i32, incomplete> [storage=static] [linkage=external] [weak];
 // DEFAULT-NEXT:     extern %[[VALUE_kallsyms_token_table:[0-9]+]] kallsyms_token_table: array<i32, incomplete> [storage=static] [linkage=external] [weak];
 // DEFAULT-NEXT:     fn %[[VALUE_kallsyms_expand_symbol:[0-9]+]] @kallsyms_expand_symbol(%[[VALUE_result:[0-9]+]] result: ptr<i32>) -> void [linkage=external] [fallthrough=ret_void] {

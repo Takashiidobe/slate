@@ -49,6 +49,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_fcntl_lock:[0-9]+]] @fcntl_lock(%[[VALUE_fd:[0-9]+]] fd: i32, %[[VALUE_op:[0-9]+]] op: i32, %[[VALUE_offset:[0-9]+]] offset: i64, %[[VALUE_count:[0-9]+]] count: i64, %[[VALUE_type:[0-9]+]] type: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_type]]);

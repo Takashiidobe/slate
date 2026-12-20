@@ -113,6 +113,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_v:[0-9]+]] v: i128 [storage=static] = widen<i128, reason=assign>(const<i32>(0)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_expected:[0-9]+]] expected: i128 [storage=static] = widen<i128, reason=assign>(const<i32>(0)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_max:[0-9]+]] max: i128 [storage=static] = widen<i128, reason=assign>(not<i32>(const<i32>(0))) [linkage=external];

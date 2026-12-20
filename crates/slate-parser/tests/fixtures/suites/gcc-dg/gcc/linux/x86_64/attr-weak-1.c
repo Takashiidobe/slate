@@ -29,6 +29,7 @@ __inline void foo(void) __attribute__((weak));  /* { dg-warning "inline.*weak" }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [weak] [inline=hint];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

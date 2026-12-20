@@ -63,6 +63,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<i8, 256>;
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: vector<i8, 256> [storage=static] [linkage=external] [c="V"];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: vector<i8, 256> [storage=static] [linkage=external] [c="V"];

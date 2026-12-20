@@ -42,6 +42,7 @@ bar()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE__foo:[0-9]+]] @_foo() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE__foo64:[0-9]+]] @_foo64() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar(unprototyped) -> i32 [linkage=external] [fallthrough=ub_if_used] {

@@ -36,6 +36,7 @@ void f(void) { q = j ? p : n; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: ptr<i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_q:[0-9]+]] q: ptr<i64> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_n:[0-9]+]] n: ptr<void> [storage=static] [const] = null<ptr<void>> [linkage=internal];

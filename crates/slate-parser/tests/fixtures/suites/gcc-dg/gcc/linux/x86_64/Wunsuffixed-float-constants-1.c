@@ -42,6 +42,7 @@ double e = 3.1i;	/* No warning for imaginary constant.  */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: f64 [storage=static] = const<f64>(1.1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: f64 [storage=static] = const<f64>(0.5) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: f64 [storage=static] = const<f64>(1.2) [linkage=external];

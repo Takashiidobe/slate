@@ -71,6 +71,7 @@ foo (f)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ptr:[0-9]+]] ptr: ptr<fn(i32) -> i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f_addr:[0-9]+]] f_addr: ptr<i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];

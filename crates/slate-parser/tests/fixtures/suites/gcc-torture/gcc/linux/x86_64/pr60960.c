@@ -51,6 +51,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_v4qi:[0-9]+]] v4qi = vector<u8, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_v:[0-9]+]] v: vector<u8, 4> [c="v4qi"]) -> vector<u8, 4> [linkage=external] [inline=never] [definition=emitted] [abi=sysv64(coerce<i32>) -> coerce<i32>] [fallthrough=ub_if_used] [c="v4qi(v4qi)"] {
 // DEFAULT-NEXT:         return div<vector<u8, 4>, elementwise=true, by_zero=ub>(read<vector<u8, 4>>(%[[VALUE_v]]) [c="v4qi"], vector_splat<vector<u8, 4>, reason=usual_arith>(reinterpret<u8, reason=usual_arith, fits=unknown>(truncate<i8, reason=usual_arith, fits=always>(const<i32>(2))))) [c="v4qi"];

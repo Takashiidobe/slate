@@ -39,6 +39,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_copysign:[0-9]+]] @__builtin_copysign(%[[VALUE0:[0-9]+]] <unnamed>: f64, %[[VALUE1:[0-9]+]] <unnamed>: f64) -> f64 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_copysign_bug:[0-9]+]] @copysign_bug(%[[VALUE_x:[0-9]+]] x: f64) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if logical_and<bool>(ne<f64, exceptions=observable>(read<f64>(%[[VALUE_x]]), const<f64>(0.0)), eq<f64, exceptions=observable>(mul<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE_x]]), const<f64>(0.5)), read<f64>(%[[VALUE_x]])))

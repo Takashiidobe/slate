@@ -160,6 +160,7 @@ int x;
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     alloca [padding=8, align=16];
 // IR-DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-DEFAULT-NEXT: }
 // SLATE-FILECHECK-END IR-DEFAULT

@@ -43,6 +43,7 @@ dr106_2(const void *pcv, volatile void *pvv, int i)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_dr106_1:[0-9]+]] @dr106_1(%[[VALUE_pv:[0-9]+]] pv: ptr<void>, %[[VALUE_i:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         read<void>(deref(read<ptr<void>>(%[[VALUE_pv]])));
 // DEFAULT-NEXT:         conditional<void>(ne<i32>(read<i32>(%[[VALUE_i]]), const<i32>(0)), read<void>(deref(read<ptr<void>>(%[[VALUE_pv]]))), read<void>(deref(read<ptr<void>>(%[[VALUE_pv]]))));

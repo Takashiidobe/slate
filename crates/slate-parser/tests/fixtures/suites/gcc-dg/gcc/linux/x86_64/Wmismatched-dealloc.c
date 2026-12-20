@@ -352,6 +352,7 @@ void test_acquire (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_FILE:[0-9]+]] FILE = struct incomplete;
 // DEFAULT-NEXT:     type @type[[TYPE_FILE_2:[0-9]+]] FILE = @type[[TYPE_FILE]];
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;

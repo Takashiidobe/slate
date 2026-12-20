@@ -33,6 +33,7 @@ int bug12292(int t)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_flags:[0-9]+]] flags: i8 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_bug12292:[0-9]+]] @bug12292(%[[VALUE_t:[0-9]+]] t: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         update<i8, result=new>(%[[VALUE_flags]], truncate<i8, reason=assign, fits=unknown>(and<i32>(widen<i32, reason=promotion>(old<i8>), not<i32>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(const<i32>(1), add<i32, overflow=ub>(read<i32>(%[[VALUE_t]]), const<i32>(4)))))));

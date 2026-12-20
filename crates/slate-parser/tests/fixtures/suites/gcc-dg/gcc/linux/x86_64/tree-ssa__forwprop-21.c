@@ -41,6 +41,7 @@ test (v4si *x, v4si *y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_v4si:[0-9]+]] v4si = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_test:[0-9]+]] @test(%[[VALUE_x:[0-9]+]] x: ptr<vector<i32, 4>> [c="v4si *"], %[[VALUE_y:[0-9]+]] y: ptr<vector<i32, 4>> [c="v4si *"]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(v4si *, v4si *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_m:[0-9]+]] m: vector<i32, 4> [storage=automatic] = aggregate<vector<i32, 4>, zero_fill=false>(index0 = const<i32>(2), index1 = const<i32>(3), index2 = const<i32>(6), index3 = const<i32>(5)) [c="v4si"];

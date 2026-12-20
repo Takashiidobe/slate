@@ -45,6 +45,7 @@ void fun (veci *f, veci *g, veci *h, veci *i)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_veci:[0-9]+]] veci = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_fun:[0-9]+]] @fun(%[[VALUE_f:[0-9]+]] f: ptr<vector<i32, 4>> [c="veci *"], %[[VALUE_g:[0-9]+]] g: ptr<vector<i32, 4>> [c="veci *"], %[[VALUE_h:[0-9]+]] h: ptr<vector<i32, 4>> [c="veci *"], %[[VALUE_i:[0-9]+]] i: ptr<vector<i32, 4>> [c="veci *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(veci *, veci *, veci *, veci *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_m:[0-9]+]] m: vector<i32, 4> [storage=automatic] = aggregate<vector<i32, 4>, zero_fill=false>(index0 = const<i32>(7), index1 = const<i32>(7), index2 = const<i32>(4), index3 = const<i32>(6)) [c="veci"];

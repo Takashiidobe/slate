@@ -47,6 +47,7 @@ int window[] = {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_found_with_parameters:[0-9]+]] found_with_parameters: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_empty_after_limit:[0-9]+]] empty_after_limit: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_empty_after_offset:[0-9]+]] empty_after_offset: i32 [storage=static] [linkage=external];

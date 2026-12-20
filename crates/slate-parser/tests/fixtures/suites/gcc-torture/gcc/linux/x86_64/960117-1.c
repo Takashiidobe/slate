@@ -65,6 +65,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_COUNT:[0-9]+]] COUNT = i16;
 // DEFAULT-NEXT:     type @type[[TYPE_TEXT:[0-9]+]] TEXT = i8;
 // DEFAULT-NEXT:     type @type[[TYPE_T_VALS:[0-9]+]] T_VALS = union {

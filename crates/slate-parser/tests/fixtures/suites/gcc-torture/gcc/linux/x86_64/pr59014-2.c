@@ -45,6 +45,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: i64, %[[VALUE_y:[0-9]+]] y: i64) -> i64 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if ne<i32>(or<i32>(truncate<i32, reason=explicit, fits=unknown>(read<i64>(%[[VALUE_x]])), truncate<i32, reason=explicit, fits=unknown>(read<i64>(%[[VALUE_y]]))), const<i32>(0))
 // DEFAULT-NEXT:             return widen<i64, reason=return>(const<i32>(6));

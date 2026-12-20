@@ -43,6 +43,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<i8, 64>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: ptr<vector<i8, 64>> [c="V *"]) -> void [linkage=internal] [fallthrough=ret_void] [c="void(V *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_v:[0-9]+]] v: vector<i8, 64> [storage=automatic] = read<vector<i8, 64>>(deref(read<ptr<vector<i8, 64>>>(%[[VALUE_p]]))) [c="V"] [c="V"];

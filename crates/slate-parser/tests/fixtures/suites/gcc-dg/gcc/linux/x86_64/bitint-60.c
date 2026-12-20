@@ -45,6 +45,7 @@ _BitInt(495) f16 (unsigned _BitInt(381) x) { return (_BitInt(539)) x; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_x:[0-9]+]] x: i381b) -> u495b [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_y:[0-9]+]] y: u539b [storage=automatic] = reinterpret<u539b, reason=assign, fits=unknown>(widen<i539b, reason=assign>(read<i381b>(%[[VALUE_x]])));
 // DEFAULT-NEXT:         return truncate<u495b, reason=return, fits=unknown>(read<u539b>(%[[VALUE_y]]));

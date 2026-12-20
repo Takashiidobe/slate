@@ -45,6 +45,7 @@ void basic(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=0, align=8];
 // IR-NEXT:     fn %[[VALUE_keeps_flags:[0-9]+]] @keeps_flags(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_r:[0-9]+]] r: i32 [storage=automatic];
 // IR-NEXT:         asm "mov %0, %1" [options=pure,nomem,nostack,preserves_flags] {

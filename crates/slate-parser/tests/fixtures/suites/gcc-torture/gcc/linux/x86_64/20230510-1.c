@@ -54,6 +54,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_a:[0-9]+]] a: ptr<bool>, %[[VALUE_b:[0-9]+]] b: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_t:[0-9]+]] t: bool [storage=automatic] = read<bool>(deref(read<ptr<bool>>(%[[VALUE_a]])));
 // DEFAULT-NEXT:         if le<i32>(from_bool<i32, reason=promotion>(read<bool>(%[[VALUE_t]])), from_bool<i32, reason=promotion>(read<bool>(%[[VALUE_b]])))

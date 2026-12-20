@@ -42,6 +42,7 @@ f (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_v51:[0-9]+]] v51: i32 [storage=static] [const] [constexpr] = aggregate<i32, zero_fill=true>() [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_v52:[0-9]+]] v52: f32 [storage=static] [const] [constexpr] = aggregate<f32, zero_fill=true>() [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_v53:[0-9]+]] v53: f80 [storage=static] [const] [constexpr] = aggregate<f80, zero_fill=true>() [linkage=internal];

@@ -44,6 +44,7 @@ extern void __attribute__((dllexport, visibility("default")))
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(unprototyped) -> void [linkage=external] [visibility=hidden];
 // DEFAULT-NEXT:     fn %[[VALUE_f2:[0-9]+]] @f2(unprototyped) -> void [linkage=external] [visibility=hidden];
 // DEFAULT-NEXT:     fn %[[VALUE_f3:[0-9]+]] @f3(unprototyped) -> void [linkage=external] [visibility=hidden];

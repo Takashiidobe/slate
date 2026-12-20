@@ -61,6 +61,7 @@ void f (vec *p_v_in_1, vec *p_v_in_2, vec *p_v_out_1, vec *p_v_out_2)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_vec:[0-9]+]] vec = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_p_v_in_1:[0-9]+]] p_v_in_1: ptr<vector<i32, 4>> [c="vec *"], %[[VALUE_p_v_in_2:[0-9]+]] p_v_in_2: ptr<vector<i32, 4>> [c="vec *"], %[[VALUE_p_v_out_1:[0-9]+]] p_v_out_1: ptr<vector<i32, 4>> [c="vec *"], %[[VALUE_p_v_out_2:[0-9]+]] p_v_out_2: ptr<vector<i32, 4>> [c="vec *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(vec *, vec *, vec *, vec *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_sel0:[0-9]+]] sel0: vector<i32, 4> [storage=automatic] = aggregate<vector<i32, 4>, zero_fill=false>(index0 = const<i32>(0), index1 = const<i32>(2), index2 = const<i32>(0), index3 = const<i32>(2)) [c="vec"];

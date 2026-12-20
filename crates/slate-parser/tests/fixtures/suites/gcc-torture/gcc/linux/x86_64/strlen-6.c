@@ -146,6 +146,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_nfails:[0-9]+]] nfails: u32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_i0:[0-9]+]] i0: volatile i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ca:[0-9]+]] ca: array<array<i8, 3>, 2> [storage=static] [const] = aggregate<array<array<i8, 3>, 2>, zero_fill=true>(index0 = code_units<array<i8, 3>>([49, 50, 0])) [linkage=external];

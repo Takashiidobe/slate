@@ -61,6 +61,7 @@ test_from_mem (V *x)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_test:[0-9]+]] @test(%[[VALUE_x:[0-9]+]] x: vector<i32, 4> [c="V"]) -> vector<i32, 4> [linkage=external] [abi=sysv64(direct) -> direct] [fallthrough=ub_if_used] [c="V(V)"] {
 // DEFAULT-NEXT:         asm "foo\t%0" [dialect=att] [options=pure,nomem,nostack] {

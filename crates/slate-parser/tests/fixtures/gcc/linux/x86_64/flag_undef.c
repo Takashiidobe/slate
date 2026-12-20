@@ -84,6 +84,7 @@ int valX[X + 1];
 // UNDEF-NEXT:         storage d64 [size=8, align=8];
 // UNDEF-NEXT:         storage d128 [size=16, align=16];
 // UNDEF-NEXT:     }
+// UNDEF-NEXT:     alloca [padding=8, align=16];
 // UNDEF-NEXT:     global %[[VALUE_val__STDC__:[0-9]+]] val__STDC__: array<i32, 2> [storage=static] [linkage=external];
 // UNDEF-NEXT:     global %[[VALUE_val__STDC_VERSION__:[0-9]+]] val__STDC_VERSION__: array<i32, 202312> [storage=static] [align=16] [linkage=external];
 // UNDEF-NEXT:     global %[[VALUE_val__STDC_HOSTED__:[0-9]+]] val__STDC_HOSTED__: array<i32, 2> [storage=static] [linkage=external];
@@ -115,6 +116,7 @@ int valX[X + 1];
 // OPTIONS-NEXT:         storage d64 [size=8, align=8];
 // OPTIONS-NEXT:         storage d128 [size=16, align=16];
 // OPTIONS-NEXT:     }
+// OPTIONS-NEXT:     alloca [padding=8, align=16];
 // OPTIONS-NEXT:     global %[[VALUE_val__STDC__:[0-9]+]] val__STDC__: array<i32, 2> [storage=static] [linkage=external];
 // OPTIONS-NEXT:     global %[[VALUE_val__STDC_VERSION__:[0-9]+]] val__STDC_VERSION__: array<i32, 202312> [storage=static] [align=16] [linkage=external];
 // OPTIONS-NEXT:     global %[[VALUE_val__STDC_HOSTED__:[0-9]+]] val__STDC_HOSTED__: array<i32, 2> [storage=static] [linkage=external];
@@ -149,6 +151,7 @@ int valX[X + 1];
 // FREESTANDING-NEXT:         storage d128 [size=16, align=16];
 // FREESTANDING-NEXT:     }
 // FREESTANDING-NEXT:     freestanding;
+// FREESTANDING-NEXT:     alloca [padding=8, align=16];
 // FREESTANDING-NEXT:     global %[[VALUE_val__STDC__:[0-9]+]] val__STDC__: array<i32, 2> [storage=static] [linkage=external];
 // FREESTANDING-NEXT:     global %[[VALUE_val__STDC_VERSION__:[0-9]+]] val__STDC_VERSION__: array<i32, 202312> [storage=static] [align=16] [linkage=external];
 // FREESTANDING-NEXT:     global %[[VALUE_val__STDC_HOSTED__:[0-9]+]] val__STDC_HOSTED__: array<i32, 1> [storage=static] [linkage=external];

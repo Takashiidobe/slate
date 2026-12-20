@@ -59,6 +59,7 @@ qux (V *x, V *y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<f64, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_VI:[0-9]+]] VI = vector<i64, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: ptr<vector<f64, 4>> [c="V *"], %[[VALUE_y:[0-9]+]] y: ptr<vector<f64, 4>> [c="V *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(V *, V *)"] {

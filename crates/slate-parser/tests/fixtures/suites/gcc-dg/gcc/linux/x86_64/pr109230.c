@@ -57,6 +57,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<f32, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_VI:[0-9]+]] VI = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: vector<f32, 4> [c="V"], %[[VALUE_y:[0-9]+]] y: vector<f32, 4> [c="V"]) -> vector<f32, 4> [linkage=external] [abi=sysv64(direct, direct) -> direct] [fallthrough=ub_if_used] [c="V(V, V)"] {

@@ -57,6 +57,7 @@ int main(int argc, char **argv) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_uint64_t:[0-9]+]] uint64_t = u64;
 // DEFAULT-NEXT:     fn %[[VALUE_uint128_central_bitsi_ior:[0-9]+]] @uint128_central_bitsi_ior(%[[VALUE_in1:[0-9]+]] in1: u128, %[[VALUE_in2:[0-9]+]] in2: u64 [c="uint64_t"]) -> u64 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="uint64_t(unsigned __int128, uint64_t)"] {
 // DEFAULT-NEXT:         let %[[VALUE_mask:[0-9]+]] mask: i128 [storage=automatic] = shl<i128, overflow=ub, amount_out_of_range=ub, negative_left=ub>(widen<i128, reason=explicit>(const<i32>(65535)), const<i32>(56));

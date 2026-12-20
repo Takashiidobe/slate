@@ -74,6 +74,7 @@ big_function_2()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_t:[0-9]+]] @t() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_big_function_2:[0-9]+]] @big_function_2() -> void [linkage=internal] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(call<i32, signature=fn() -> i32>(%[[VALUE_t]]), const<i32>(0))

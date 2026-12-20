@@ -83,6 +83,7 @@ int f(void) {
 // IR-C17-NEXT:         storage d64 [size=8, align=8];
 // IR-C17-NEXT:         storage d128 [size=16, align=16];
 // IR-C17-NEXT:     }
+// IR-C17-NEXT:     alloca [padding=8, align=16];
 // IR-C17-NEXT:     type @type[[TYPE_outer:[0-9]+]] outer = struct {
 // IR-C17-NEXT:         field0 a: i32;
 // IR-C17-NEXT:         field1 in: @type[[TYPE_inner:[0-9]+]];

@@ -30,6 +30,7 @@ foo ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_tmp:[0-9]+]] tmp: i64 [storage=automatic];
 // DEFAULT-NEXT:         write<i64>(%[[VALUE_tmp]], shr<i64, amount_out_of_range=ub, fill=sign_extend>(read<i64>(%[[VALUE_tmp]]), const<i32>(32)));

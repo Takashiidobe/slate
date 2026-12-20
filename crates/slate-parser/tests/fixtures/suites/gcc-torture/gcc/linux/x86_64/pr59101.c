@@ -36,6 +36,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return or<i32>(from_bool<i32, reason=promotion>(gt<i64>(and<i64>(widen<i64, reason=usual_arith>(not<i32>(read<i32>(%[[VALUE_a]]))), const<i64>(4102790424)), widen<i64, reason=usual_arith>(const<i32>(0)))), const<i32>(6));
 // DEFAULT-NEXT:     }

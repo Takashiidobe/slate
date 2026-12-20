@@ -73,6 +73,7 @@ long double test2l(long double x)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_asin:[0-9]+]] @asin(%[[VALUE0:[0-9]+]] <unnamed>: f64) -> f64 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_acos:[0-9]+]] @acos(%[[VALUE1:[0-9]+]] <unnamed>: f64) -> f64 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_asinf:[0-9]+]] @asinf(%[[VALUE2:[0-9]+]] <unnamed>: f32) -> f32 [linkage=external];

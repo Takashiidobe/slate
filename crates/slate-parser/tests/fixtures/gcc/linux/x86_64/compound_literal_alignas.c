@@ -38,6 +38,7 @@ void f(struct incomplete *list[]) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_aligned_to:[0-9]+]] aligned_to = i64;
 // DEFAULT-NEXT:     type @type[[TYPE_incomplete:[0-9]+]] incomplete = struct incomplete;
 // DEFAULT-NEXT:     global %[[VALUE_global:[0-9]+]] global: ptr<i8> [storage=static] = addr_of<ptr<i8>>(compound_literal %[[VALUE0:[0-9]+]] [storage=static] [align=8] = truncate<i8, reason=assign, fits=always>(const<i32>(1))) [linkage=external];

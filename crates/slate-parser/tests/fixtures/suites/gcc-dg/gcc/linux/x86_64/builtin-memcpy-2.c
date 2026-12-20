@@ -67,6 +67,7 @@ void f32 (const void *p)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a1:[0-9]+]] a1: array<i8, 1> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_a2:[0-9]+]] a2: array<i8, 2> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_a4:[0-9]+]] a4: array<i8, 4> [storage=static] [linkage=external];

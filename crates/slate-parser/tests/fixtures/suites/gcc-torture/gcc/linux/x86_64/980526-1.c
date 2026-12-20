@@ -61,6 +61,7 @@ int main(void) { exit(0); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_expect_do1:[0-9]+]] expect_do1: i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_expect_do2:[0-9]+]] expect_do2: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_jtab_init:[0-9]+]] jtab_init: i32 [storage=static] = const<i32>(0) [linkage=internal];

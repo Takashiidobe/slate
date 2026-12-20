@@ -46,6 +46,7 @@ double folded(void) { return 0.1 + 0.2; }
 // STANDARD-NEXT:         storage d64 [size=8, align=8];
 // STANDARD-NEXT:         storage d128 [size=16, align=16];
 // STANDARD-NEXT:     }
+// STANDARD-NEXT:     alloca [padding=8, align=16];
 // STANDARD-NEXT:     global %[[VALUE_literal:[0-9]+]] literal: f64 [storage=static] = float_narrow<f64>(const<f80>(0.100000000000000000001)) [linkage=internal];
 // STANDARD-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // STANDARD-NEXT:         return float_narrow<f64>(div<f80>(mul<f80>(float_widen<f80>(read<f64>(%[[VALUE_a]])), float_widen<f80>(read<f64>(%[[VALUE_b]]))), float_widen<f80>(read<f64>(%[[VALUE_c]]))));
@@ -94,6 +95,7 @@ double folded(void) { return 0.1 + 0.2; }
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     alloca [padding=8, align=16];
 // FAST-NEXT:     global %[[VALUE_literal:[0-9]+]] literal: f64 [storage=static] = const<f64>(0.1) [linkage=internal];
 // FAST-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // FAST-NEXT:         return float_narrow<f64>(div<f80>(mul<f80>(float_widen<f80>(read<f64>(%[[VALUE_a]])), float_widen<f80>(read<f64>(%[[VALUE_b]]))), float_widen<f80>(read<f64>(%[[VALUE_c]]))));
@@ -142,6 +144,7 @@ double folded(void) { return 0.1 + 0.2; }
 // STORE-NEXT:         storage d64 [size=8, align=8];
 // STORE-NEXT:         storage d128 [size=16, align=16];
 // STORE-NEXT:     }
+// STORE-NEXT:     alloca [padding=8, align=16];
 // STORE-NEXT:     global %[[VALUE_literal:[0-9]+]] literal: f64 [storage=static] = const<f64>(0.1) [linkage=internal];
 // STORE-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // STORE-NEXT:         return float_narrow<f64>(div<f80>(float_widen<f80>(float_narrow<f64>(mul<f80>(float_widen<f80>(read<f64>(%[[VALUE_a]])), float_widen<f80>(read<f64>(%[[VALUE_b]]))))), float_widen<f80>(read<f64>(%[[VALUE_c]]))));
@@ -190,6 +193,7 @@ double folded(void) { return 0.1 + 0.2; }
 // NOSSE2-NEXT:         storage d64 [size=8, align=8];
 // NOSSE2-NEXT:         storage d128 [size=16, align=16];
 // NOSSE2-NEXT:     }
+// NOSSE2-NEXT:     alloca [padding=8, align=16];
 // NOSSE2-NEXT:     global %[[VALUE_literal:[0-9]+]] literal: f64 [storage=static] = float_narrow<f64>(const<f80>(0.100000000000000000001)) [linkage=internal];
 // NOSSE2-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // NOSSE2-NEXT:         return float_narrow<f64>(div<f80>(mul<f80>(float_widen<f80>(read<f64>(%[[VALUE_a]])), float_widen<f80>(read<f64>(%[[VALUE_b]]))), float_widen<f80>(read<f64>(%[[VALUE_c]]))));
@@ -238,6 +242,7 @@ double folded(void) { return 0.1 + 0.2; }
 // SSE-NEXT:         storage d64 [size=8, align=8];
 // SSE-NEXT:         storage d128 [size=16, align=16];
 // SSE-NEXT:     }
+// SSE-NEXT:     alloca [padding=8, align=16];
 // SSE-NEXT:     global %[[VALUE_literal:[0-9]+]] literal: f64 [storage=static] = const<f64>(0.1) [linkage=internal];
 // SSE-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // SSE-NEXT:         return div<f64>(mul<f64>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));

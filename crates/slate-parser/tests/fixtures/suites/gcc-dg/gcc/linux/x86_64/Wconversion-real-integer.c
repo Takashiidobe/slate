@@ -139,6 +139,7 @@ void h2 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_vfloat:[0-9]+]] vfloat: f32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_vdouble:[0-9]+]] vdouble: f64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fsi:[0-9]+]] @fsi(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external];

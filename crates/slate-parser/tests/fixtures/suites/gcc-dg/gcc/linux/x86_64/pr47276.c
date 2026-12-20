@@ -62,6 +62,7 @@ extern __typeof (__vsyslog_chk) __vsyslog_chk __asm__ ("" ASMNAME ("__GI___vsysl
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_syslog:[0-9]+]] @syslog(%[[VALUE___pri:[0-9]+]] __pri: i32, %[[VALUE___fmt:[0-9]+]] __fmt: ptr<const i8>, ...) -> void [linkage=external] [asm_name="__GI_syslog"] [visibility=hidden] [alias="__syslog"];
 // DEFAULT-NEXT:     fn %[[VALUE_vsyslog:[0-9]+]] @vsyslog(%[[VALUE___pri_2:[0-9]+]] __pri: i32, %[[VALUE___fmt_2:[0-9]+]] __fmt: ptr<const i8>, %[[VALUE___ap:[0-9]+]] __ap: i32) -> void [linkage=external] [asm_name="__GI_vsyslog"] [visibility=hidden] [alias="__vsyslog"];
 // DEFAULT-NEXT:     fn %[[VALUE___vsyslog:[0-9]+]] @__vsyslog(%[[VALUE_pri:[0-9]+]] pri: i32, %[[VALUE_fmt:[0-9]+]] fmt: ptr<const i8>, %[[VALUE_ap:[0-9]+]] ap: i32) -> void [linkage=external] [fallthrough=ret_void] {

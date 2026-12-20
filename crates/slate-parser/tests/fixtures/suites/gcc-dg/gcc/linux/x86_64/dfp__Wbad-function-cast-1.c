@@ -69,6 +69,7 @@ foo(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_if1:[0-9]+]] @if1() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_if2:[0-9]+]] @if2() -> i8 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_if3:[0-9]+]] @if3() -> i64 [linkage=external];

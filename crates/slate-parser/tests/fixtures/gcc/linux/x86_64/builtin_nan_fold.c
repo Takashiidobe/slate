@@ -33,6 +33,7 @@ double invalid_payload = __builtin_nan("junk");
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_quiet_f:[0-9]+]] quiet_f: f32 [storage=static] = const<f32>(bits=0x7fc00000) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_signaling_payload_f:[0-9]+]] signaling_payload_f: f32 [storage=static] = const<f32>(bits=0x7f800015) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_quiet_payload_d:[0-9]+]] quiet_payload_d: f64 [storage=static] = const<f64>(bits=0x7ff8000000000053) [linkage=external];

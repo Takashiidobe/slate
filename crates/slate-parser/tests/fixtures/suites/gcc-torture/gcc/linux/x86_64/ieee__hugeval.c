@@ -57,6 +57,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_zero:[0-9]+]] zero: f64 [storage=static] [const] = const<f64>(0.0) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_pone:[0-9]+]] pone: f64 [storage=static] [const] = const<f64>(1.0) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_none:[0-9]+]] none: f64 [storage=static] [const] = neg<f64>(const<f64>(1.0)) [linkage=internal];

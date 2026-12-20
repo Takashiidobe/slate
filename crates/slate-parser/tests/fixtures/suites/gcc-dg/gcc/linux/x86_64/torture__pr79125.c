@@ -59,6 +59,7 @@ hl (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_za:[0-9]+]] za: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_hl:[0-9]+]] @hl() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_o8:[0-9]+]] o8: i16 [storage=automatic] = truncate<i16, reason=assign, fits=always>(const<i32>(0));

@@ -59,6 +59,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_bytes:[0-9]+]] bytes: array<u8, 5> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_flag:[0-9]+]] flag: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_add_unwind_adjustsp:[0-9]+]] @add_unwind_adjustsp(%[[VALUE_offset:[0-9]+]] offset: i64) -> void [linkage=external] [fallthrough=ret_void] {

@@ -107,6 +107,7 @@ foo (void *p, char *s)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_bzero:[0-9]+]] @__builtin_bzero(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE1:[0-9]+]] <unnamed>: u64) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_bcopy:[0-9]+]] @__builtin_bcopy(%[[VALUE2:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE3:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE4:[0-9]+]] <unnamed>: u64) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_bcmp:[0-9]+]] @__builtin_bcmp(%[[VALUE5:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE6:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE7:[0-9]+]] <unnamed>: u64) -> i32 [linkage=external];

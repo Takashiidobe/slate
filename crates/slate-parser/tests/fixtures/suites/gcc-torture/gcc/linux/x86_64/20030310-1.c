@@ -37,6 +37,7 @@ bar (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_accept:[0-9]+]] accept: i8) -> void [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_s:[0-9]+]] s: i8 [storage=automatic];
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_s]])), widen<i32, reason=promotion>(read<i8>(%[[VALUE_accept]])))

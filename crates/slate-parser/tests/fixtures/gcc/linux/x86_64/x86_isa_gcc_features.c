@@ -92,6 +92,7 @@ int val__USERMSR__[__USERMSR__ + 1];
 // AMX-NEXT:         storage d64 [size=8, align=8];
 // AMX-NEXT:         storage d128 [size=16, align=16];
 // AMX-NEXT:     }
+// AMX-NEXT:     alloca [padding=8, align=16];
 // AMX-NEXT:     global %[[VALUE_val__AMX_BF16__:[0-9]+]] val__AMX_BF16__: array<i32, 2> [storage=static] [linkage=external];
 // AMX-NEXT:     global %[[VALUE_val__AMX_TILE__:[0-9]+]] val__AMX_TILE__: array<i32, 2> [storage=static] [linkage=external];
 // AMX-NEXT: }
@@ -119,6 +120,7 @@ int val__USERMSR__[__USERMSR__ + 1];
 // VP2-NEXT:         storage d64 [size=8, align=8];
 // VP2-NEXT:         storage d128 [size=16, align=16];
 // VP2-NEXT:     }
+// VP2-NEXT:     alloca [padding=8, align=64];
 // VP2-NEXT:     global %[[VALUE_val__XSAVE__:[0-9]+]] val__XSAVE__: array<i32, 2> [storage=static] [linkage=external];
 // VP2-NEXT:     global %[[VALUE_val__AVX512VP2INTERSECT__:[0-9]+]] val__AVX512VP2INTERSECT__: array<i32, 2> [storage=static] [linkage=external];
 // VP2-NEXT:     global %[[VALUE_val__AVX512F__:[0-9]+]] val__AVX512F__: array<i32, 2> [storage=static] [linkage=external];
@@ -153,6 +155,7 @@ int val__USERMSR__[__USERMSR__ + 1];
 // VAES-NEXT:         storage d64 [size=8, align=8];
 // VAES-NEXT:         storage d128 [size=16, align=16];
 // VAES-NEXT:     }
+// VAES-NEXT:     alloca [padding=8, align=16];
 // VAES-NEXT:     global %[[VALUE_val__VAES__:[0-9]+]] val__VAES__: array<i32, 2> [storage=static] [linkage=external];
 // VAES-NEXT:     global %[[VALUE_val__CRC32__:[0-9]+]] val__CRC32__: array<i32, 2> [storage=static] [linkage=external];
 // VAES-NEXT:     global %[[VALUE_val__POPCNT__:[0-9]+]] val__POPCNT__: array<i32, 2> [storage=static] [linkage=external];
@@ -182,6 +185,7 @@ int val__USERMSR__[__USERMSR__ + 1];
 // V2-NO-SSE42-NEXT:         storage d64 [size=8, align=8];
 // V2-NO-SSE42-NEXT:         storage d128 [size=16, align=16];
 // V2-NO-SSE42-NEXT:     }
+// V2-NO-SSE42-NEXT:     alloca [padding=8, align=16];
 // V2-NO-SSE42-NEXT:     global %[[VALUE_val__POPCNT__:[0-9]+]] val__POPCNT__: array<i32, 2> [storage=static] [linkage=external];
 // V2-NO-SSE42-NEXT: }
 // SLATE-FILECHECK-END V2-NO-SSE42
@@ -208,6 +212,7 @@ int val__USERMSR__[__USERMSR__ + 1];
 // FMA4-NEXT:         storage d64 [size=8, align=8];
 // FMA4-NEXT:         storage d128 [size=16, align=16];
 // FMA4-NEXT:     }
+// FMA4-NEXT:     alloca [padding=8, align=32];
 // FMA4-NEXT:     global %[[VALUE_val__XSAVE__:[0-9]+]] val__XSAVE__: array<i32, 2> [storage=static] [linkage=external];
 // FMA4-NEXT:     global %[[VALUE_val__AVX__:[0-9]+]] val__AVX__: array<i32, 2> [storage=static] [linkage=external];
 // FMA4-NEXT:     global %[[VALUE_val__CRC32__:[0-9]+]] val__CRC32__: array<i32, 2> [storage=static] [linkage=external];
@@ -240,6 +245,7 @@ int val__USERMSR__[__USERMSR__ + 1];
 // USERMSR-NEXT:         storage d64 [size=8, align=8];
 // USERMSR-NEXT:         storage d128 [size=16, align=16];
 // USERMSR-NEXT:     }
+// USERMSR-NEXT:     alloca [padding=8, align=16];
 // USERMSR-NEXT:     global %[[VALUE_val__USER_MSR__:[0-9]+]] val__USER_MSR__: array<i32, 2> [storage=static] [linkage=external];
 // USERMSR-NEXT: }
 // SLATE-FILECHECK-END USERMSR
@@ -266,6 +272,7 @@ int val__USERMSR__[__USERMSR__ + 1];
 // SHA512-NEXT:         storage d64 [size=8, align=8];
 // SHA512-NEXT:         storage d128 [size=16, align=16];
 // SHA512-NEXT:     }
+// SHA512-NEXT:     alloca [padding=8, align=32];
 // SHA512-NEXT:     global %[[VALUE_val__XSAVE__:[0-9]+]] val__XSAVE__: array<i32, 2> [storage=static] [linkage=external];
 // SHA512-NEXT:     global %[[VALUE_val__AVX__:[0-9]+]] val__AVX__: array<i32, 2> [storage=static] [linkage=external];
 // SHA512-NEXT:     global %[[VALUE_val__SHA512__:[0-9]+]] val__SHA512__: array<i32, 2> [storage=static] [linkage=external];

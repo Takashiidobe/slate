@@ -62,6 +62,7 @@ foo (_Float32 x)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: f32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: i57b [storage=automatic] = float_to_int<i57b, reason=assign, out_of_range=ub, exceptions=observable>(const<f32>(1.5));
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: i27b [storage=automatic] = reinterpret<i27b, reason=assign, fits=unknown>(const<u27b>(76117358));

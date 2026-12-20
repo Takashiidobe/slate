@@ -62,6 +62,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_uint32_t:[0-9]+]] uint32_t = u32;
 // DEFAULT-NEXT:     type @type[[TYPE_lock_chain:[0-9]+]] lock_chain = struct {
 // DEFAULT-NEXT:         field0 irq_context: u32 : 2 [c="uint32_t"];

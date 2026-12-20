@@ -50,6 +50,7 @@ foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_T:[0-9]+]] T = ptr<fn() -> void>;
 // DEFAULT-NEXT:     extern %[[VALUE_x:[0-9]+]] x: array<ptr<fn() -> void>, incomplete> [storage=static] [linkage=external] [c="T[]"];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: ptr<ptr<fn() -> void>> [storage=static] = array_decay<ptr<ptr<fn() -> void>>, length=None>(%[[VALUE_x]]) [c="T *"] [linkage=internal] [c="T *"];

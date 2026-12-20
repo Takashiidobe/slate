@@ -36,6 +36,7 @@ void round_values(float* values)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_round_values:[0-9]+]] @round_values(%[[VALUE_values:[0-9]+]] values: ptr<f32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_big:[0-9]+]] big: f32 [storage=automatic] [const] = const<f32>(16777216.0);
 // DEFAULT-NEXT:         for %[[VALUE0:[0-9]+]]

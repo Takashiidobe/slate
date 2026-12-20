@@ -70,6 +70,7 @@ void test(int img_type, int img_data, int img_len)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_fit_loadable_tbl:[0-9]+]] fit_loadable_tbl = struct {
 // DEFAULT-NEXT:         field0 type: i32;
 // DEFAULT-NEXT:         field1 handler: ptr<fn(i32, i32) -> void>;

@@ -803,6 +803,7 @@ BGl_evcompilezd2lambdazd2zz__evcompilez00 (obj_t BgL_formalsz00_39,
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_scmobj:[0-9]+]] scmobj = union {
 // DEFAULT-NEXT:         field0 pair_t: @type[[TYPE_pair:[0-9]+]];
 // DEFAULT-NEXT:         field1 vector_t: @type[[TYPE_vector:[0-9]+]];

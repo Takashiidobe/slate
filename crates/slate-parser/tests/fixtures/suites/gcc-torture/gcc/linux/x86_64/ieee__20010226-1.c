@@ -52,6 +52,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_dfrom:[0-9]+]] dfrom: f80 [storage=static] = const<f80>(1.10000000000000000002) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_m1:[0-9]+]] m1: f80 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_m2:[0-9]+]] m2: f80 [storage=static] [linkage=external];

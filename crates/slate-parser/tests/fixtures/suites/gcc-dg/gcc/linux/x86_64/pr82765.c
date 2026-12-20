@@ -31,6 +31,7 @@ int main() { int *b[] = {a, a[1820408606019012862278468], a, a, a}; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: array<array<i32, 1>, 1> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: array<ptr<i32>, 5> [storage=automatic] [align=16] = aggregate<array<ptr<i32>, 5>, zero_fill=false>(index0 = pointer_cast<ptr<i32>, reason=assign>(array_decay<ptr<array<i32, 1>>, length=Some(1)>(%[[VALUE_a]])), index1 = array_decay<ptr<i32>, length=Some(1)>(deref(ptr_offset<ptr<array<i32, 1>>, subtract=false, element=array<i32, 1>, overflow=ub>(array_decay<ptr<array<i32, 1>>, length=Some(1)>(%[[VALUE_a]]), const<i128>(10113849059470605124)))), index2 = pointer_cast<ptr<i32>, reason=assign>(array_decay<ptr<array<i32, 1>>, length=Some(1)>(%[[VALUE_a]])), index3 = pointer_cast<ptr<i32>, reason=assign>(array_decay<ptr<array<i32, 1>>, length=Some(1)>(%[[VALUE_a]])), index4 = pointer_cast<ptr<i32>, reason=assign>(array_decay<ptr<array<i32, 1>>, length=Some(1)>(%[[VALUE_a]])));

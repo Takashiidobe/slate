@@ -101,6 +101,7 @@ int extension_attribute_availability;
 // C99-NEXT:         storage d64 [size=8, align=8];
 // C99-NEXT:         storage d128 [size=16, align=16];
 // C99-NEXT:     }
+// C99-NEXT:     alloca [padding=8, align=16];
 // C99-NEXT:     global %[[VALUE_extension_c_alignas:[0-9]+]] extension_c_alignas: i32 [storage=static] [linkage=external];
 // C99-NEXT:     global %[[VALUE_extension_c_static_assert:[0-9]+]] extension_c_static_assert: i32 [storage=static] [linkage=external];
 // C99-NEXT:     global %[[VALUE_extension_c_thread_local:[0-9]+]] extension_c_thread_local: i32 [storage=static] [linkage=external];
@@ -135,6 +136,7 @@ int extension_attribute_availability;
 // C11-NEXT:         storage d64 [size=8, align=8];
 // C11-NEXT:         storage d128 [size=16, align=16];
 // C11-NEXT:     }
+// C11-NEXT:     alloca [padding=8, align=16];
 // C11-NEXT:     global %[[VALUE_feature_c_alignas:[0-9]+]] feature_c_alignas: i32 [storage=static] [linkage=external];
 // C11-NEXT:     global %[[VALUE_extension_c_alignas:[0-9]+]] extension_c_alignas: i32 [storage=static] [linkage=external];
 // C11-NEXT:     global %[[VALUE_feature_c_static_assert:[0-9]+]] feature_c_static_assert: i32 [storage=static] [linkage=external];
@@ -172,6 +174,7 @@ int extension_attribute_availability;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     alloca [padding=8, align=16];
 // C23-NEXT:     global %[[VALUE_feature_c_alignas:[0-9]+]] feature_c_alignas: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_extension_c_alignas:[0-9]+]] extension_c_alignas: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_feature_c_static_assert:[0-9]+]] feature_c_static_assert: i32 [storage=static] [linkage=external];

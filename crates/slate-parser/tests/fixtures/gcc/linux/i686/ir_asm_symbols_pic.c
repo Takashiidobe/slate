@@ -34,6 +34,7 @@ void pie_symbols(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=12, align=16];
 // IR-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_local:[0-9]+]] local: i32 [storage=static] [linkage=internal];
 // IR-NEXT:     fn %[[VALUE_pie_symbols:[0-9]+]] @pie_symbols() -> void [linkage=external] [fallthrough=ret_void] {

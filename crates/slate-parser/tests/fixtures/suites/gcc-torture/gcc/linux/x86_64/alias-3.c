@@ -37,6 +37,7 @@ int                                   main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i32 [storage=static] = const<i32>(0) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i32 [storage=static] [linkage=external] [alias="a"];
 // DEFAULT-NEXT:     fn %[[VALUE_inc:[0-9]+]] @inc() -> void [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ret_void] {

@@ -28,6 +28,7 @@ int _Nullable_result = 4;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE__Nonnull:[0-9]+]] _Nonnull: i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE__Nullable:[0-9]+]] _Nullable: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE__Null_unspecified:[0-9]+]] _Null_unspecified: i32 [storage=static] = const<i32>(3) [linkage=external];

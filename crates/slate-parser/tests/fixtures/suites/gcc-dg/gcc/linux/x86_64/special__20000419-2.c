@@ -43,6 +43,7 @@ int init_module(void) __attribute__((alias("init_foobar")));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_do_something:[0-9]+]] @do_something() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_do_something_else:[0-9]+]] @do_something_else() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_init_foobar:[0-9]+]] @init_foobar() -> i32 [linkage=internal] [fallthrough=ub_if_used] {

@@ -39,6 +39,7 @@ t v = 4.5f;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_t:[0-9]+]] t = f32;
 // DEFAULT-NEXT:     extern %[[VALUE_t:[0-9]+]] t: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_v:[0-9]+]] v: f32 [storage=static] = const<f32>(4.5) [c="t"] [linkage=external];

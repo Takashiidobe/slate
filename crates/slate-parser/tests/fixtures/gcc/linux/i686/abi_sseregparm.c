@@ -34,6 +34,7 @@ double call_through(double (*f)(double)) { return f(1.0); }
 // SSE-NEXT:         storage d64 [size=8, align=8];
 // SSE-NEXT:         storage d128 [size=16, align=16];
 // SSE-NEXT:     }
+// SSE-NEXT:     alloca [padding=12, align=16];
 // SSE-NEXT:     fn %[[VALUE_ret_variadic:[0-9]+]] @ret_variadic(%[[VALUE_n:[0-9]+]] n: i32, ...) -> f64 [linkage=external] [abi=x86_cdecl sseregparm(scalar) -> scalar] [fallthrough=ub_if_used] {
 // SSE-NEXT:         return int_to_float<f64>(read<i32>(%[[VALUE_n]]));
 // SSE-NEXT:     }
@@ -77,6 +78,7 @@ double call_through(double (*f)(double)) { return f(1.0); }
 // MABI-NEXT:         storage d64 [size=8, align=8];
 // MABI-NEXT:         storage d128 [size=16, align=16];
 // MABI-NEXT:     }
+// MABI-NEXT:     alloca [padding=12, align=16];
 // MABI-NEXT:     fn %[[VALUE_ret_variadic:[0-9]+]] @ret_variadic(%[[VALUE_n:[0-9]+]] n: i32, ...) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // MABI-NEXT:         return int_to_float<f64>(read<i32>(%[[VALUE_n]]));
 // MABI-NEXT:     }

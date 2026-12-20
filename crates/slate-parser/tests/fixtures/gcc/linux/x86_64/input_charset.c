@@ -31,6 +31,7 @@ const char utf8[] = u8"é";
 // LATIN1-NEXT:         storage d64 [size=8, align=8];
 // LATIN1-NEXT:         storage d128 [size=16, align=16];
 // LATIN1-NEXT:     }
+// LATIN1-NEXT:     alloca [padding=8, align=16];
 // LATIN1-NEXT:     global %[[VALUE0:[0-9]+]] xÃ½: i32 [storage=static] = const<i32>(9) [linkage=external];
 // LATIN1-NEXT:     global %[[VALUE_text:[0-9]+]] text: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([97, 195, 169, 0]) [linkage=external];
 // LATIN1-NEXT:     global %[[VALUE_utf8:[0-9]+]] utf8: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([195, 169, 0]) [linkage=external];
@@ -59,6 +60,7 @@ const char utf8[] = u8"é";
 // CP850-NEXT:         storage d64 [size=8, align=8];
 // CP850-NEXT:         storage d128 [size=16, align=16];
 // CP850-NEXT:     }
+// CP850-NEXT:     alloca [padding=8, align=16];
 // CP850-NEXT:     global %[[VALUE0:[0-9]+]] xÂ²: i32 [storage=static] = const<i32>(9) [linkage=external];
 // CP850-NEXT:     global %[[VALUE_text:[0-9]+]] text: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([97, 195, 154, 0]) [linkage=external];
 // CP850-NEXT:     global %[[VALUE_utf8:[0-9]+]] utf8: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([195, 154, 0]) [linkage=external];

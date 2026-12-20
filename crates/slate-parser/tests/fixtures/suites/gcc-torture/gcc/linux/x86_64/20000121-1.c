@@ -37,6 +37,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 2> [storage=static] = code_units<array<i8, 2>>([10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_big:[0-9]+]] @big(%[[VALUE_u:[0-9]+]] u: i64) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:     }

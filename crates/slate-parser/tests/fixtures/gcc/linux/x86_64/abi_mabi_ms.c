@@ -37,6 +37,7 @@ int main(int argc, char **argv) { return logf_("%d", argc) + (argv != 0); }
 // MS-NEXT:         storage d64 [size=8, align=8];
 // MS-NEXT:         storage d128 [size=16, align=16];
 // MS-NEXT:     }
+// MS-NEXT:     alloca [padding=8, align=16];
 // MS-NEXT:     type @type[[TYPE___gnuc_va_list:[0-9]+]] __gnuc_va_list = ptr<i8>;
 // MS-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = ptr<i8> [c="__gnuc_va_list"];
 // MS-NEXT:     type @type[[TYPE_big:[0-9]+]] big = struct {
@@ -85,6 +86,7 @@ int main(int argc, char **argv) { return logf_("%d", argc) + (argv != 0); }
 // SYSV-NEXT:         storage d64 [size=8, align=8];
 // SYSV-NEXT:         storage d128 [size=16, align=16];
 // SYSV-NEXT:     }
+// SYSV-NEXT:     alloca [padding=8, align=16];
 // SYSV-NEXT:     type @type[[TYPE___gnuc_va_list:[0-9]+]] __gnuc_va_list = va_list;
 // SYSV-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = va_list [c="__gnuc_va_list"];
 // SYSV-NEXT:     type @type[[TYPE_big:[0-9]+]] big = struct {

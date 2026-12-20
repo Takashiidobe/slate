@@ -58,6 +58,7 @@ memmove (void *__dest, __const void *__src, size_t __n)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_memmove:[0-9]+]] @memmove(%[[VALUE___dest:[0-9]+]] __dest: ptr<void>, %[[VALUE___src:[0-9]+]] __src: ptr<const void>, %[[VALUE___n:[0-9]+]] __n: i32) -> ptr<void> [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE___d0:[0-9]+]] __d0: u64 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE___d1:[0-9]+]] __d1: u64 [storage=automatic];

@@ -7,12 +7,12 @@ use crate::ast::{FileId, Loc, SmeAttribute, SmeKind, Span};
 use crate::options::{CodeModel, Instrumentation, Pic, StackProtector};
 use crate::target_info::{Endian, LongDoubleFormat, ScalarKey, StorageLayout, TargetInfo};
 use crate::{
-    AbiConvention, AbiPass, AbiSignature, Access, ArrayExtent, ArrayParameter, AsmRegister,
-    AutoInit, BindingId, BitFieldUnit, CallConv, Deallocator, DllStorage, Enumerator, Fallthrough,
-    Field, FloatType, Function, FunctionSemantics, Global, Inlining, Linkage, MemoryEffects,
-    Module, Parameter, Parameters, PatternFill, RecordKind, RecordLayout, StorageDuration,
-    SymbolAttributes, TargetFeature, TlsModel, Type, TypeDefinition, TypeDefinitionKind, TypeId,
-    Variable, VariableExtent, Visibility,
+    AbiConvention, AbiPass, AbiSignature, Access, AllocaLayout, ArrayExtent, ArrayParameter,
+    AsmRegister, AutoInit, BindingId, BitFieldUnit, CallConv, Deallocator, DllStorage, Enumerator,
+    Fallthrough, Field, FloatType, Function, FunctionSemantics, Global, Inlining, Linkage,
+    MemoryEffects, Module, Parameter, Parameters, PatternFill, RecordKind, RecordLayout,
+    StorageDuration, SymbolAttributes, TargetFeature, TlsModel, Type, TypeDefinition,
+    TypeDefinitionKind, TypeId, Variable, VariableExtent, Visibility,
 };
 use cursor::{Cursor, Result};
 use foldhash::HashMap;
@@ -148,6 +148,22 @@ impl<'a> Parser<'a> {
                 "freestanding" => module.hosted = false,
                 "nostdinc" => module.nostdinc = true,
                 "null_pointer_is_valid" => module.null_pointer_is_valid = true,
+                "zero_init_padding_bits" => {
+                    self.cur.expect("=")?;
+                    let value = self.cur.word()?;
+                    module.zero_init_padding_bits = value.parse().map_err(|error| {
+                        self.cur
+                            .error(format!("invalid zero_init_padding_bits `{value}`: {error}"))
+                    })?;
+                }
+                "alloca" => {
+                    self.cur.expect("[padding=")?;
+                    let padding = self.cur.number()?;
+                    self.cur.expect(", align=")?;
+                    let alignment = self.cur.number()?;
+                    self.cur.expect("]")?;
+                    module.alloca = AllocaLayout { padding, alignment };
+                }
                 "machine" => self.machine(&mut module)?,
                 "linker" => {
                     let option = self.cur.string()?;
@@ -1035,5 +1051,78 @@ impl<'a> Parser<'a> {
             _ => return Ok(false),
         }
         Ok(true)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_module;
+    use crate::options::ZeroInitPaddingBits;
+    use crate::target_info::TargetInfo;
+    use crate::{AllocaLayout, Module};
+
+    #[test]
+    fn roundtrip_padding_and_alloca_facts() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let mut module = Module::new(TargetInfo::for_triple("x86_64-unknown-linux-gnu")?);
+        let printed_default = module.display(false).to_string();
+        assert!(!printed_default.contains("zero_init_padding_bits"));
+        assert!(!printed_default.contains("alloca ["));
+        let reparsed_default = parse_module(&printed_default)?;
+        assert_eq!(
+            reparsed_default.zero_init_padding_bits,
+            ZeroInitPaddingBits::Standard
+        );
+        assert_eq!(reparsed_default.alloca, AllocaLayout::default());
+
+        for (padding_bits, alloca) in [
+            (
+                ZeroInitPaddingBits::Unions,
+                AllocaLayout {
+                    padding: 8,
+                    alignment: 16,
+                },
+            ),
+            (
+                ZeroInitPaddingBits::All,
+                AllocaLayout {
+                    padding: 0,
+                    alignment: 8,
+                },
+            ),
+            (
+                ZeroInitPaddingBits::Standard,
+                AllocaLayout {
+                    padding: 12,
+                    alignment: 32,
+                },
+            ),
+        ] {
+            module.zero_init_padding_bits = padding_bits;
+            module.alloca = alloca;
+            let printed = module.display(false).to_string();
+            let reparsed = parse_module(&printed)?;
+            assert_eq!(reparsed.zero_init_padding_bits, padding_bits);
+            assert_eq!(reparsed.alloca, alloca);
+            assert_eq!(reparsed.display(false).to_string(), printed);
+        }
+
+        let explicit_standard = r#"module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+    }
+    zero_init_padding_bits = standard;
+    alloca [padding=0, align=16];
+}
+"#;
+        let parsed = parse_module(explicit_standard)?;
+        assert_eq!(parsed.zero_init_padding_bits, ZeroInitPaddingBits::Standard);
+        assert_eq!(parsed.alloca, AllocaLayout::default());
+
+        let invalid = explicit_standard.replace("standard", "bogus");
+        assert!(parse_module(&invalid).is_err());
+        Ok(())
     }
 }

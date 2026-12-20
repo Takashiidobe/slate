@@ -34,6 +34,7 @@ int foo (int x)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_bswap128:[0-9]+]] @__builtin_bswap128(%[[VALUE0:[0-9]+]] <unnamed>: u128) -> u128 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=unknown>(call<u128, signature=fn(u128) -> u128>(%[[VALUE___builtin_bswap128]], reinterpret<u128, reason=arg, fits=unknown>(widen<i128, reason=arg>(read<i32>(%[[VALUE_x]]))))));

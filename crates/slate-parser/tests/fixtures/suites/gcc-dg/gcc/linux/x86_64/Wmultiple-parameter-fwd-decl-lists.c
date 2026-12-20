@@ -31,6 +31,7 @@ void h(int n; int n; int n); /* { dg-warning "more than one list of forward decl
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_m:[0-9]+]] m: i32) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE_n_2:[0-9]+]] n: i32, %[[VALUE_m_2:[0-9]+]] m: i32) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_h:[0-9]+]] @h(%[[VALUE_n_3:[0-9]+]] n: i32) -> void [linkage=external];

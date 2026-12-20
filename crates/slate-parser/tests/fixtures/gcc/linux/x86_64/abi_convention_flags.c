@@ -36,6 +36,7 @@ int plain(int a, int b) { return a + b; }
 // PCC-NEXT:         storage d64 [size=8, align=8];
 // PCC-NEXT:         storage d128 [size=16, align=16];
 // PCC-NEXT:     }
+// PCC-NEXT:     alloca [padding=8, align=16];
 // PCC-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
 // PCC-NEXT:     } [size=0, align=1, offsets=[]];
 // PCC-NEXT:     type @type[[TYPE_eight:[0-9]+]] eight = struct {
@@ -89,6 +90,7 @@ int plain(int a, int b) { return a + b; }
 // IGNORED-NEXT:         storage d64 [size=8, align=8];
 // IGNORED-NEXT:         storage d128 [size=16, align=16];
 // IGNORED-NEXT:     }
+// IGNORED-NEXT:     alloca [padding=8, align=16];
 // IGNORED-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
 // IGNORED-NEXT:     } [size=0, align=1, offsets=[]];
 // IGNORED-NEXT:     type @type[[TYPE_eight:[0-9]+]] eight = struct {

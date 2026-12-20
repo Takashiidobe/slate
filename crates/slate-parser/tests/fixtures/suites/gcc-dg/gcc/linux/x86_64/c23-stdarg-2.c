@@ -47,6 +47,7 @@ int t () { return f () + f (1) + f (1, 2) + h () + h (1.5, 2, f1) + g (f); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_A:[0-9]+]] A = array<i32, incomplete>;
 // DEFAULT-NEXT:     type @type[[TYPE_A2:[0-9]+]] A2 = array<i32, 2>;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(...) -> i32 [linkage=external];

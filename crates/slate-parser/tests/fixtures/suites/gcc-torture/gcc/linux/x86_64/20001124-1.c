@@ -97,6 +97,7 @@ int main(int argc, char **argv) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_inode:[0-9]+]] inode = struct {
 // DEFAULT-NEXT:         field0 i_size: i64;
 // DEFAULT-NEXT:         field1 i_sb: ptr<@type[[TYPE_super_block:[0-9]+]]>;

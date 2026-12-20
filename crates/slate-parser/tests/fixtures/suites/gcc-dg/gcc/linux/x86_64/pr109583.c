@@ -51,6 +51,7 @@ bar (v8sf x, v8sf y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_v8sf:[0-9]+]] v8sf = vector<f32, 8>;
 // DEFAULT-NEXT:     type @type[[TYPE_v8si:[0-9]+]] v8si = vector<i32, 8>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: vector<f32, 8> [c="v8sf"], %[[VALUE_y:[0-9]+]] y: vector<f32, 8> [c="v8sf"]) -> vector<f32, 8> [linkage=external] [abi=sysv64(byval<align=32>, byval<align=32>) -> direct] [fallthrough=ub_if_used] [c="v8sf(v8sf, v8sf)"] {

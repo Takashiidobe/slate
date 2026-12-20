@@ -51,6 +51,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_g_7:[0-9]+]] g_7: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_g_6:[0-9]+]] g_6: volatile ptr<i32> [storage=static] = addr_of<ptr<i32>>(%[[VALUE_g_7]]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_g_3:[0-9]+]] g_3: i32 [storage=static] [linkage=external];

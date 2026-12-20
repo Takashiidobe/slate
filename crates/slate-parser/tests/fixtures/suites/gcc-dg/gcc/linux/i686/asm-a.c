@@ -40,6 +40,7 @@ void postProcess_MMX2()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=12, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_blockCopy_MMX2:[0-9]+]] @blockCopy_MMX2(%[[VALUE0:[0-9]+]] <unnamed>: ptr<i32>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_postProcess_MMX2:[0-9]+]] @postProcess_MMX2() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_c:[0-9]+]] c: i32 [storage=automatic];

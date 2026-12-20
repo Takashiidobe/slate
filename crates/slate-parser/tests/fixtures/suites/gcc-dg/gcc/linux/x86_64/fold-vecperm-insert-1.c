@@ -47,6 +47,7 @@ v4si shift_and_insert (v4si v, int val)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_v4si:[0-9]+]] v4si = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_shift_and_insert:[0-9]+]] @shift_and_insert(%[[VALUE_v:[0-9]+]] v: vector<i32, 4> [c="v4si"], %[[VALUE_val:[0-9]+]] val: i32) -> vector<i32, 4> [linkage=external] [abi=sysv64(direct, scalar) -> direct] [fallthrough=ub_if_used] [c="v4si(v4si, int)"] {
 // DEFAULT-NEXT:         let %[[VALUE_zero:[0-9]+]] zero: vector<i32, 4> [storage=automatic] = aggregate<vector<i32, 4>, zero_fill=false>(index0 = const<i32>(0), index1 = const<i32>(0), index2 = const<i32>(0), index3 = const<i32>(0)) [c="v4si"];

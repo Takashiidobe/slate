@@ -59,6 +59,7 @@ r5 (long long int h8, long long int pu)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_uo:[0-9]+]] uo: i64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_vt:[0-9]+]] vt: u32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_r5:[0-9]+]] @r5(%[[VALUE_h8:[0-9]+]] h8: i64, %[[VALUE_pu:[0-9]+]] pu: i64) -> void [linkage=external] [fallthrough=ret_void] {

@@ -43,6 +43,7 @@ const char pasted_hash_hash[] = XSTR(GLUE(%:, %:));
 // C99-NEXT:         storage d64 [size=8, align=8];
 // C99-NEXT:         storage d128 [size=16, align=16];
 // C99-NEXT:     }
+// C99-NEXT:     alloca [padding=8, align=16];
 // C99-NEXT:     global %[[VALUE_digraph_directive:[0-9]+]] digraph_directive: i32 [storage=static] [linkage=external];
 // C99-NEXT:     global %[[VALUE_array:[0-9]+]] array: array<i32, 2> [storage=static] = aggregate<array<i32, 2>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(2)) [linkage=external];
 // C99-NEXT:     global %[[VALUE_stringified_bracket:[0-9]+]] stringified_bracket: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([60, 58, 0]) [linkage=external];
@@ -75,6 +76,7 @@ const char pasted_hash_hash[] = XSTR(GLUE(%:, %:));
 // C94-NEXT:         storage d64 [size=8, align=8];
 // C94-NEXT:         storage d128 [size=16, align=16];
 // C94-NEXT:     }
+// C94-NEXT:     alloca [padding=8, align=16];
 // C94-NEXT:     global %[[VALUE_digraph_directive:[0-9]+]] digraph_directive: i32 [storage=static] [linkage=external];
 // C94-NEXT:     global %[[VALUE_array:[0-9]+]] array: array<i32, 2> [storage=static] = aggregate<array<i32, 2>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(2)) [linkage=external];
 // C94-NEXT:     global %[[VALUE_stringified_bracket:[0-9]+]] stringified_bracket: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([60, 58, 0]) [linkage=external];
@@ -107,6 +109,7 @@ const char pasted_hash_hash[] = XSTR(GLUE(%:, %:));
 // GNU89-NEXT:         storage d64 [size=8, align=8];
 // GNU89-NEXT:         storage d128 [size=16, align=16];
 // GNU89-NEXT:     }
+// GNU89-NEXT:     alloca [padding=8, align=16];
 // GNU89-NEXT:     global %[[VALUE_digraph_directive:[0-9]+]] digraph_directive: i32 [storage=static] [linkage=external];
 // GNU89-NEXT:     global %[[VALUE_array:[0-9]+]] array: array<i32, 2> [storage=static] = aggregate<array<i32, 2>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(2)) [linkage=external];
 // GNU89-NEXT:     global %[[VALUE_stringified_bracket:[0-9]+]] stringified_bracket: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([60, 58, 0]) [linkage=external];

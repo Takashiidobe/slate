@@ -27,6 +27,7 @@ asm("# %0" : : "-i"(42));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     asm "%0" [dialect=att] {
 // DEFAULT-NEXT:         template: %0;
 // DEFAULT-NEXT:         in 0 "r" [reg] width 32 read<i32>(%[[VALUE_x:[0-9]+]]);

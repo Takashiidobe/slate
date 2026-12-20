@@ -71,6 +71,7 @@ test_3 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_fn3ijlk:[0-9]+]] fn3ijlk = i32;
 // DEFAULT-NEXT:     global %[[VALUE_fn2efhg:[0-9]+]] fn2efhg: ptr<fn() -> void> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fn1abcd:[0-9]+]] @fn1abcd() -> void [linkage=external];

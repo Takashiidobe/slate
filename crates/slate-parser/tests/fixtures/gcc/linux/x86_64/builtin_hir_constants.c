@@ -36,6 +36,7 @@ _Static_assert(__builtin_memcmp("a\0b", "a\0c", __builtin_popcount(7)) < 0, "");
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     extern %[[VALUE_byte:[0-9]+]] byte: u8 [storage=static] [linkage=external];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

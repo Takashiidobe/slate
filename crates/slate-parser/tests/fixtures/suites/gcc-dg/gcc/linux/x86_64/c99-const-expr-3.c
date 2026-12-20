@@ -70,6 +70,7 @@ foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ZERO:[0-9]+]] ZERO: i32 [storage=static] [const] = const<i32>(0) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_DZERO:[0-9]+]] DZERO: f64 [storage=static] [const] = int_to_float<f64, reason=assign, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(0)) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: ptr<i32> [storage=static] [linkage=external];

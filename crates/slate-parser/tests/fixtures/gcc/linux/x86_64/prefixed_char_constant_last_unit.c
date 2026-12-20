@@ -168,6 +168,7 @@ _Static_assert(L'\U0001F600' == 0xde00, "16-bit wchar_t encodes UTF-16");
 // IR-C23-NEXT:         storage d64 [size=8, align=8];
 // IR-C23-NEXT:         storage d128 [size=16, align=16];
 // IR-C23-NEXT:     }
+// IR-C23-NEXT: alloca [padding=8, align=16];
 // IR-C23-NEXT: }
 // SLATE-FILECHECK-END IR-C23
 // SLATE-FILECHECK-BEGIN IR-SHORT
@@ -193,5 +194,6 @@ _Static_assert(L'\U0001F600' == 0xde00, "16-bit wchar_t encodes UTF-16");
 // IR-SHORT-NEXT:         storage d64 [size=8, align=8];
 // IR-SHORT-NEXT:         storage d128 [size=16, align=16];
 // IR-SHORT-NEXT:     }
+// IR-SHORT-NEXT: alloca [padding=8, align=16];
 // IR-SHORT-NEXT: }
 // SLATE-FILECHECK-END IR-SHORT

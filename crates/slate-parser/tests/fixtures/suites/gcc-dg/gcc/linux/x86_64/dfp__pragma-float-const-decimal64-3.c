@@ -108,6 +108,7 @@ f3b (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: f64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_f1a:[0-9]+]] @f1a() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<f64>(%[[VALUE_a]], float_convert<f64, reason=assign, rounding=nearest_even, exceptions=observable>(add<d64, rounding=nearest_even, exceptions=observable, contract=fast>(const<d64>(1.0), const<d64>(2.0))));

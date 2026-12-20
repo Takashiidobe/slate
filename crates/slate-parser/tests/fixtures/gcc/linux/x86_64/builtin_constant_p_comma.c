@@ -28,6 +28,7 @@ int plain = __builtin_constant_p(1);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     global %[[VALUE_comma_int:[0-9]+]] comma_int: i32 [storage=static] = const<i32>(0) [linkage=external];
 // IR-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([97, 98, 99, 0]) [linkage=internal];
 // IR-NEXT:     global %[[VALUE_comma_string:[0-9]+]] comma_string: i32 [storage=static] = const<i32>(0) [linkage=external];

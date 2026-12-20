@@ -43,6 +43,7 @@ extern typeof(pa = 0) p;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_jv:[0-9]+]] jv: volatile i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_j:[0-9]+]] j: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ja:[0-9]+]] ja: atomic i32 [storage=static] [linkage=external];

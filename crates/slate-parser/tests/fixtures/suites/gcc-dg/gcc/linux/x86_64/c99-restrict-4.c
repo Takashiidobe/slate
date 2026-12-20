@@ -42,6 +42,7 @@ void bar(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: array<ptr<void>, 2> [storage=static] [restrict] [const] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p2:[0-9]+]] p2: ptr<const array<ptr<void>, 2>> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: volatile array<ptr<void>, 2> [storage=static] [restrict] [align=16] [linkage=external];

@@ -68,6 +68,7 @@ is_dst (const char *start, const char *name, const char *str,
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_expect:[0-9]+]] @__builtin_expect(%[[VALUE0:[0-9]+]] <unnamed>: i64, %[[VALUE1:[0-9]+]] <unnamed>: i64) -> i64 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_is_dst:[0-9]+]] @is_dst(%[[VALUE_start:[0-9]+]] start: ptr<const i8>, %[[VALUE_name:[0-9]+]] name: ptr<const i8>, %[[VALUE_str:[0-9]+]] str: ptr<const i8>, %[[VALUE_is_path:[0-9]+]] is_path: i32, %[[VALUE_secure:[0-9]+]] secure: i32) -> u64 [linkage=internal] [fallthrough=ub_if_used] [c="size_t(const char *, const char *, const char *, int, int)"] {

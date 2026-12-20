@@ -132,6 +132,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_uc:[0-9]+]] uc: u8 [storage=static] = truncate<u8, reason=explicit, fits=unknown>(const<u32>(4660)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_us:[0-9]+]] us: u16 [storage=static] = truncate<u16, reason=explicit, fits=always>(const<u32>(4660)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ui:[0-9]+]] ui: u32 [storage=static] = const<u32>(4660) [linkage=external];

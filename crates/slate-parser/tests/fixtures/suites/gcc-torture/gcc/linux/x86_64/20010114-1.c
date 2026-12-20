@@ -29,6 +29,7 @@ void proc(int (*x)(void)) {}
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_x:[0-9]+]] x = i32;
 // DEFAULT-NEXT:     fn %[[VALUE_proc:[0-9]+]] @proc(%[[VALUE_x:[0-9]+]] x: ptr<fn() -> i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:     }

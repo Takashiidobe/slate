@@ -66,6 +66,7 @@ test_2 (int x, int y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_test_1:[0-9]+]] @test_1(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         asm "foo\t%0,%0" [dialect=att] [options=pure,nomem,nostack] {
 // DEFAULT-NEXT:             template: "foo\t" %0 "," %0;

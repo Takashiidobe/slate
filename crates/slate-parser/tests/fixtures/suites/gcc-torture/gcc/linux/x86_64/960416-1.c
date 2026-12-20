@@ -80,6 +80,7 @@ df(f_le, t_le) df(f_be, t_be)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_st:[0-9]+]] st = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_dt:[0-9]+]] dt = u64;
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = union {

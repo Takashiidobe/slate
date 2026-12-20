@@ -46,6 +46,7 @@ int main()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: vector<u64, 8> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         update<vector<u64, 8>, result=new>(%[[VALUE_b]], add<vector<u64, 8>, elementwise=true, overflow=wrap>(old<vector<u64, 8>>, read<vector<u64, 8>>(%[[VALUE_b]])));

@@ -38,6 +38,7 @@ int outer(int n) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     fn %[[VALUE_outer:[0-9]+]] @outer(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_bias:[0-9]+]] bias: i32 [storage=automatic] = const<i32>(3);
 // IR-NEXT:         nested_fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<i32> [array=%[[VALUE0:[0-9]+]]], %[[VALUE_len:[0-9]+]] len: i32) -> i32 [captures=%[[VALUE_bias]]: i32] {

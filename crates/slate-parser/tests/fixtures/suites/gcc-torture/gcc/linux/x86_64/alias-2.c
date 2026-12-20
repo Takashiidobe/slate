@@ -37,6 +37,7 @@ int        main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: array<i32, 10> [storage=static] [align=16] = aggregate<array<i32, 10>, zero_fill=true>() [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: array<i32, 10> [storage=static] [align=16] [linkage=external] [alias="a"];
 // DEFAULT-NEXT:     global %[[VALUE_off:[0-9]+]] off: i32 [storage=static] [linkage=external];

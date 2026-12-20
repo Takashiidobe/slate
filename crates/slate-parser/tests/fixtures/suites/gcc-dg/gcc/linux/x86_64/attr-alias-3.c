@@ -89,6 +89,7 @@ main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_ftype:[0-9]+]] ftype = fn() -> void;
 // DEFAULT-NEXT:     global %[[VALUE_lv1:[0-9]+]] lv1: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_Av1a:[0-9]+]] Av1a: i32 [storage=static] [linkage=external] [alias="lv1"];

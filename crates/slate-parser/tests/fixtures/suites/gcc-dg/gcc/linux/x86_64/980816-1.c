@@ -45,6 +45,7 @@ div_and_round_double (lden_orig, hden_orig)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_neg_double:[0-9]+]] @neg_double(unprototyped) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_div_and_round_double:[0-9]+]] @div_and_round_double(%[[VALUE_lden_orig:[0-9]+]] lden_orig: i32, %[[VALUE_hden_orig:[0-9]+]] hden_orig: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_quo:[0-9]+]] quo: array<i32, 4> [storage=automatic] [align=16];

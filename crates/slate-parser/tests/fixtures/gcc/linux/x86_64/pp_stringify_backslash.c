@@ -34,6 +34,7 @@ int caf\u00e9 = 1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_lone:[0-9]+]] lone: array<i8, 1> [storage=static] [const] = code_units<array<i8, 1>>([0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_escaped:[0-9]+]] escaped: array<i8, 2> [storage=static] [const] = code_units<array<i8, 2>>([92, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_odd_run:[0-9]+]] odd_run: array<i8, 2> [storage=static] [const] = code_units<array<i8, 2>>([92, 0]) [linkage=external];

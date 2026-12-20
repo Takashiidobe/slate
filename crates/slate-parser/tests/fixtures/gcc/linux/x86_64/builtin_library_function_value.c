@@ -36,6 +36,7 @@ int (*declared)(int) = __builtin_abs;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_undeclared:[0-9]+]] undeclared: ptr<fn(i32) -> i32> [storage=static] = function_decay<ptr<fn(i32) -> i32>>(%[[VALUE_abs:[0-9]+]]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_declared:[0-9]+]] declared: ptr<fn(i32) -> i32> [storage=static] = function_decay<ptr<fn(i32) -> i32>>(%[[VALUE_abs]]) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_declared_later:[0-9]+]] @declared_later(%[[VALUE_flag:[0-9]+]] flag: i32) -> i64 [linkage=external] [fallthrough=ub_if_used] {

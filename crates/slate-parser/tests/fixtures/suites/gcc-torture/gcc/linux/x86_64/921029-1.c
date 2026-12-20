@@ -68,6 +68,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_ULL:[0-9]+]] ULL = u64;
 // DEFAULT-NEXT:     global %[[VALUE_back:[0-9]+]] back: u64 [storage=static] [linkage=external] [c="ULL"];
 // DEFAULT-NEXT:     global %[[VALUE_hpart:[0-9]+]] hpart: u64 [storage=static] [linkage=external] [c="ULL"];

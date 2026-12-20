@@ -57,6 +57,7 @@ double test4(double x, double y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_cexp:[0-9]+]] @__builtin_cexp(%[[VALUE0:[0-9]+]] <unnamed>: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c) -> native_c];
 // DEFAULT-NEXT:     fn %[[VALUE_test1:[0-9]+]] @test1(%[[VALUE_x:[0-9]+]] x: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return complex_to_real<f64, reason=explicit>(call<complex<f64>, signature=fn(complex<f64>) -> complex<f64>, abi=sysv64(native_c) -> native_c>(%[[VALUE___builtin_cexp]], mul<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<f64>(%[[VALUE_x]]), complex_convert<complex<f64>, reason=usual_arith>(aggregate<complex<f32>, zero_fill=false>(index0 = const<f32>(0.0), index1 = const<f32>(1.0))))));

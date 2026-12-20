@@ -38,6 +38,7 @@ void quits(void) { __builtin__Exit(3); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE__Exit:[0-9]+]] @_Exit(%[[VALUE1:[0-9]+]] <unnamed>: i64) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_exits:[0-9]+]] @exits(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

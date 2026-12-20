@@ -40,6 +40,7 @@ int *first(void) { return table; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     type @type[[TYPE_rq:[0-9]+]] rq = struct incomplete;
 // IR-NEXT:     type @type[[TYPE_aligned_rq:[0-9]+]] aligned_rq = @type[[TYPE_rq]];
 // IR-NEXT:     extern %[[VALUE_runqueues:[0-9]+]] runqueues: @type[[TYPE_rq]] [storage=static] [align=64] [linkage=external];

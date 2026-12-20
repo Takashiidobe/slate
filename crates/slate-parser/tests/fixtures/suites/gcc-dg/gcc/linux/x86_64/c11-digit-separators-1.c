@@ -32,5 +32,6 @@ _Static_assert (m(1'2)+(3'4) == 0, "digit separators");
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT: alloca [padding=8, align=16];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

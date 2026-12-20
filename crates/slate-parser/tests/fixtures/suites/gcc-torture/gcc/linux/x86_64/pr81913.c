@@ -45,6 +45,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_u8:[0-9]+]] u8 = u8;
 // DEFAULT-NEXT:     type @type[[TYPE_u32:[0-9]+]] u32 = u32;
 // DEFAULT-NEXT:     fn %[[VALUE_b:[0-9]+]] @b(%[[VALUE_d:[0-9]+]] d: u8 [c="u8"], %[[VALUE_e:[0-9]+]] e: u32 [c="u32"], %[[VALUE_g:[0-9]+]] g: u32 [c="u32"]) -> u32 [linkage=internal] [fallthrough=ub_if_used] [c="u32(u8, u32, u32)"] {

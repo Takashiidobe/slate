@@ -114,6 +114,7 @@ f0 ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_v1:[0-9]+]] v1: d32 [storage=static] [const] [constexpr] = const<d32>(1e-95) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_v2:[0-9]+]] v2: d32 [storage=static] [const] [constexpr] = const<d32>(0.000001e-95) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_v3:[0-9]+]] v3: d32 [storage=static] [const] [constexpr] = neg<d32>(const<d32>(9.999999e96)) [linkage=internal];

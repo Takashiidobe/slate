@@ -27,6 +27,7 @@ asm("%0" : : "i"(x));
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     asm "%0" [dialect=att] [alternative=none] {
 // IR-NEXT:         template: %0;
 // IR-NEXT:         in 0 "i" [imm | sym] width 32 read<i32>(%[[VALUE_x:[0-9]+]]);

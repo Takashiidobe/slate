@@ -226,6 +226,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_tests64:[0-9]+]] @tests64(%[[VALUE_b:[0-9]+]] b: i128) -> d64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return int_to_float<d64, reason=return, exact=false, rounding=nearest_even, exceptions=observable>(read<i128>(%[[VALUE_b]]));
 // DEFAULT-NEXT:     }

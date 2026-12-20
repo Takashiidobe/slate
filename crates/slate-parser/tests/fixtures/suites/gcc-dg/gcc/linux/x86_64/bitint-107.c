@@ -41,6 +41,7 @@ foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_B:[0-9]+]] B = i129b;
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i129b [storage=static] [linkage=external] [c="B"];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i129b [storage=static] [linkage=external] [c="B"];

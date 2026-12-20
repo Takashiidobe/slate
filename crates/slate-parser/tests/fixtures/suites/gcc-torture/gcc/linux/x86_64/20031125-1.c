@@ -58,6 +58,7 @@ void proc4WithoutFDFE(char *dst, const char *src, int next_offs, int bw,
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE__offsetTable:[0-9]+]] _offsetTable: ptr<i16> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_proc4WithoutFDFE:[0-9]+]] @proc4WithoutFDFE(%[[VALUE_dst:[0-9]+]] dst: ptr<i8>, %[[VALUE_src:[0-9]+]] src: ptr<const i8>, %[[VALUE_next_offs:[0-9]+]] next_offs: i32, %[[VALUE_bw:[0-9]+]] bw: i32, %[[VALUE_bh:[0-9]+]] bh: i32, %[[VALUE_pitch:[0-9]+]] pitch: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         do %[[VALUE0:[0-9]+]]

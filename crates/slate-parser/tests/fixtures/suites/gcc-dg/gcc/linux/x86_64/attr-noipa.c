@@ -213,6 +213,7 @@ fn25 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_var1:[0-9]+]] var1: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_var2:[0-9]+]] var2: array<i8, 32> [storage=static] [align=16] [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_fn1:[0-9]+]] @fn1() -> i32 [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] {

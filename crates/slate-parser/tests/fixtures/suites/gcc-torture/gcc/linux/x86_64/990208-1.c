@@ -64,6 +64,7 @@ void bar(void) {}
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ptr1:[0-9]+]] ptr1: ptr<void> [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_ptr2:[0-9]+]] ptr2: ptr<void> [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_i:[0-9]+]] i: i32 [storage=static] = const<i32>(1) [linkage=internal];

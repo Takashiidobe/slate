@@ -154,6 +154,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_cpp_num_part:[0-9]+]] cpp_num_part = u32;
 // DEFAULT-NEXT:     type @type[[TYPE_cpp_num:[0-9]+]] cpp_num = struct {
 // DEFAULT-NEXT:         field0 high: u32 [c="cpp_num_part"];

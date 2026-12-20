@@ -46,6 +46,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_T:[0-9]+]] T = u128;
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: u128 [storage=static] [linkage=external] [c="T"];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_c:[0-9]+]] c: u128 [c="T"], %[[VALUE_d:[0-9]+]] d: u128 [c="T"], %[[VALUE_e:[0-9]+]] e: u128 [c="T"], %[[VALUE_f:[0-9]+]] f: u128 [c="T"], %[[VALUE_g:[0-9]+]] g: u128 [c="T"], %[[VALUE_h:[0-9]+]] h: u128 [c="T"]) -> u128 [linkage=internal] [fallthrough=ub_if_used] [c="T(T, T, T, T, T, T)"] {

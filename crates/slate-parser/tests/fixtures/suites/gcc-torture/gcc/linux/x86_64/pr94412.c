@@ -43,6 +43,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<u32, 2>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_v:[0-9]+]] v: ptr<vector<u32, 2>> [c="V *"], %[[VALUE_w:[0-9]+]] w: ptr<vector<u32, 2>> [c="V *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(V *, V *)"] {
 // DEFAULT-NEXT:         write<vector<u32, 2>>(deref(read<ptr<vector<u32, 2>>>(%[[VALUE_w]])), div<vector<u32, 2>, elementwise=true, by_zero=ub>(neg<vector<u32, 2>, elementwise=true, overflow=wrap>(read<vector<u32, 2>>(deref(read<ptr<vector<u32, 2>>>(%[[VALUE_v]]))) [c="V"]) [c="V"], vector_splat<vector<u32, 2>, reason=usual_arith>(reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(11)))) [c="V"]) [c="V"];

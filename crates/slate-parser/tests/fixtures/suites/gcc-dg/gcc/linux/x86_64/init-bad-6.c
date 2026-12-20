@@ -37,6 +37,7 @@ typeof(*(0 ? p : q)) x = { 0 }; /* { dg-warning "excess elements in array initia
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_X:[0-9]+]] X = ptr<i32>;
 // DEFAULT-NEXT:     type @type[[TYPE_Y:[0-9]+]] Y = ptr<i32>;
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: ptr<array<array<ptr<i32>, 0>, incomplete>> [storage=static] [linkage=external] [c="X ((*)[])[0]"];

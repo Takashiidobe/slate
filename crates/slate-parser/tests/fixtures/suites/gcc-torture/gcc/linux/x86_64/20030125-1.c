@@ -48,6 +48,7 @@
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_count:[0-9]+]] count: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_func:[0-9]+]] @func(%[[VALUE_valp:[0-9]+]] valp: ptr<i32>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_val:[0-9]+]] val: i32 [storage=automatic];

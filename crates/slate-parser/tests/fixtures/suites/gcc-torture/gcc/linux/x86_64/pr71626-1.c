@@ -41,6 +41,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<i64, 1>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> vector<i64, 1> [linkage=external] [inline=never] [definition=emitted] [abi=sysv64() -> coerce<f64>] [fallthrough=ub_if_used] [c="V(void)"] {
 // DEFAULT-NEXT:         let %[[VALUE_v:[0-9]+]] v: vector<i64, 1> [storage=automatic] = aggregate<vector<i64, 1>, zero_fill=false>(index0 = ptr_to_int<i64, reason=explicit>(function_decay<ptr<fn() -> vector<i64, 1>>>(%[[VALUE_foo]]) [c="V (*)(void)"])) [c="V"];

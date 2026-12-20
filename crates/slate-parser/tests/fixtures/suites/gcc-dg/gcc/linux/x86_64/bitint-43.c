@@ -44,6 +44,7 @@ bar (unsigned _BitInt(239) x, unsigned _BitInt(252) y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_popcountg:[0-9]+]] @__builtin_popcountg(%[[VALUE0:[0-9]+]] <unnamed>: u239b) -> i32 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_popcountg_2:[0-9]+]] @__builtin_popcountg(%[[VALUE1:[0-9]+]] <unnamed>: u252b) -> i32 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: u239b, %[[VALUE_y:[0-9]+]] y: u252b) -> i32 [linkage=external] [fallthrough=ub_if_used] {

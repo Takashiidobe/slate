@@ -34,6 +34,7 @@ void (*takes_sized_array)(int (*)[3]) = takes_open_array;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_E:[0-9]+]] E = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];

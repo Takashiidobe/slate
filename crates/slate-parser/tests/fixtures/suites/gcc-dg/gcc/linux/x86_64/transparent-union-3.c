@@ -47,6 +47,7 @@ union u2 { } __attribute__((__transparent_union__));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_e:[0-9]+]] e = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];

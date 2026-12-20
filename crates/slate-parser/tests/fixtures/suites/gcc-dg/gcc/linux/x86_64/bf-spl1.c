@@ -85,6 +85,7 @@ foo (long long a)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_SFtype:[0-9]+]] SFtype = f32;
 // DEFAULT-NEXT:     type @type[[TYPE_DFtype:[0-9]+]] DFtype = f64;
 // DEFAULT-NEXT:     type @type[[TYPE_HItype:[0-9]+]] HItype = i16;

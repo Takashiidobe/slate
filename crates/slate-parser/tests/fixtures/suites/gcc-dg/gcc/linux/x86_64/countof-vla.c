@@ -60,6 +60,7 @@ void uns_uns (int i,
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_fix_fix:[0-9]+]] @fix_fix(%[[VALUE_i:[0-9]+]] i: i32, %[[VALUE_a:[0-9]+]] a: ptr<array<array<i8, 5>, 3>>, %[[VALUE_x:[0-9]+]] x: ptr<array<i32, 3>>, %[[VALUE0:[0-9]+]] <unnamed>: ptr<array<i16, 1>>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fix_var:[0-9]+]] @fix_var(%[[VALUE_i_2:[0-9]+]] i: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<array<vla<i8, *>, 3>>, %[[VALUE_x_2:[0-9]+]] x: ptr<array<i32, 3>>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<array<i16, 1>>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fix_uns:[0-9]+]] @fix_uns(%[[VALUE_i_3:[0-9]+]] i: i32, %[[VALUE_a_3:[0-9]+]] a: ptr<array<vla<i8, *>, 3>>, %[[VALUE_x_3:[0-9]+]] x: ptr<array<i32, 3>>, %[[VALUE2:[0-9]+]] <unnamed>: ptr<array<i16, 1>>) -> void [linkage=external];

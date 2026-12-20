@@ -44,6 +44,7 @@ int strndup (void);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_exp10:[0-9]+]] @exp10() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_exp10f:[0-9]+]] @exp10f() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_exp10l:[0-9]+]] @exp10l() -> i32 [linkage=external];

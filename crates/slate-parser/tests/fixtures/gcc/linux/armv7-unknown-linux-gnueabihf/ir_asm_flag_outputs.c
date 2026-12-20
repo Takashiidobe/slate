@@ -33,6 +33,7 @@ int flags(int a, int b) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=0, align=8];
 // IR-NEXT:     fn %[[VALUE_flags:[0-9]+]] @flags(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_eq:[0-9]+]] eq: i32 [storage=automatic];
 // IR-NEXT:         let %[[VALUE_ne:[0-9]+]] ne: i32 [storage=automatic];

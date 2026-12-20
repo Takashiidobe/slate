@@ -38,6 +38,7 @@ int main()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_ptr:[0-9]+]] ptr: ptr<u64> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<void> [synthetic];

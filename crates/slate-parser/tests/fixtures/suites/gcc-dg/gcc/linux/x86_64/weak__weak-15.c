@@ -69,6 +69,7 @@ char *user_d = &d[1];
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     extern %[[VALUE_a:[0-9]+]] a: array<i8, incomplete> [storage=static] [linkage=external] [weak];
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_c:[0-9]+]] c: i32 [storage=static] [linkage=external] [weak];

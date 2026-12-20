@@ -54,6 +54,7 @@ void g(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_ee:[0-9]+]] ee = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_F:[0-9]+]] F = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];

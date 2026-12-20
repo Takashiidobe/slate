@@ -32,6 +32,7 @@ void unaddressable(struct Pair *s, v4 v) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     type @type[[TYPE_v4:[0-9]+]] v4 = vector<i32, 4>;
 // IR-NEXT:     type @type[[TYPE_Pair:[0-9]+]] Pair = struct {
 // IR-NEXT:         field0 b: i32 : 3;

@@ -35,6 +35,7 @@ const char scoped[] = XSTR([[gnu::unused]]);
 // GNU17-NEXT:         storage d64 [size=8, align=8];
 // GNU17-NEXT:         storage d128 [size=16, align=16];
 // GNU17-NEXT:     }
+// GNU17-NEXT:     alloca [padding=8, align=16];
 // GNU17-NEXT:     global %[[VALUE_pasted:[0-9]+]] pasted: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([58, 58, 0]) [linkage=external];
 // GNU17-NEXT:     global %[[VALUE_spaced:[0-9]+]] spaced: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([58, 32, 58, 0]) [linkage=external];
 // GNU17-NEXT:     global %[[VALUE_scoped:[0-9]+]] scoped: array<i8, 16> [storage=static] [const] [align=16] = code_units<array<i8, 16>>([91, 91, 103, 110, 117, 58, 58, 117, 110, 117, 115, 101, 100, 93, 93, 0]) [linkage=external];
@@ -63,6 +64,7 @@ const char scoped[] = XSTR([[gnu::unused]]);
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     alloca [padding=8, align=16];
 // C23-NEXT:     global %[[VALUE_pasted:[0-9]+]] pasted: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([58, 58, 0]) [linkage=external];
 // C23-NEXT:     global %[[VALUE_spaced:[0-9]+]] spaced: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([58, 32, 58, 0]) [linkage=external];
 // C23-NEXT:     global %[[VALUE_scoped:[0-9]+]] scoped: array<i8, 16> [storage=static] [const] [align=16] = code_units<array<i8, 16>>([91, 91, 103, 110, 117, 58, 58, 117, 110, 117, 115, 101, 100, 93, 93, 0]) [linkage=external];

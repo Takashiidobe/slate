@@ -69,6 +69,8 @@ before its declaration (a function called before its definition, a loop ID in
 ```ebnf
 module     = "module" "{" target [ "freestanding" ";" ] [ "nostdinc" ";" ]
              [ "null_pointer_is_valid" ";" ]
+             [ "zero_init_padding_bits" "=" ( "unions" | "all" ) ";" ]
+             [ "alloca" "[padding=" int ", align=" int "]" ";" ]
              [ "machine" "[" machine_fact { "," machine_fact } "]" ";" ]
              { asm } { linker_option } { type_def } { global } { function }
              { macro_definition } { macro_expansion } "}" ;
@@ -916,8 +918,8 @@ default form shows and nothing else:
 
 - NodeIds are fresh. Metadata, C types, macros, comments and literal spellings
   are empty; `[c="..."]` and other `[key="..."]` metadata are accepted and
-  dropped. `zero_init_padding_bits` and `alloca` keep `Module::new` defaults
-  because the printer does not show them.
+  dropped. `zero_init_padding_bits = standard;` is also accepted when written
+  explicitly.
 - The target comes from `TargetInfo::for_triple` on the `target` string; the
   printed facts override it, so a hand-written target block may omit the
   `storage` lines.

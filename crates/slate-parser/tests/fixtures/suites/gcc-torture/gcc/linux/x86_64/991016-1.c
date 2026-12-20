@@ -86,6 +86,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_T0:[0-9]+]] T0 = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_T1:[0-9]+]] T1 = i64;
 // DEFAULT-NEXT:     type @type[[TYPE_T2:[0-9]+]] T2 = i64;

@@ -67,6 +67,7 @@ void underflow(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_overflow:[0-9]+]] @overflow() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_f1:[0-9]+]] f1: f32 [storage=automatic] = const<f32>(inf);
 // DEFAULT-NEXT:         let %[[VALUE_f2:[0-9]+]] f2: f32 [storage=automatic] = neg<f32>(const<f32>(inf));

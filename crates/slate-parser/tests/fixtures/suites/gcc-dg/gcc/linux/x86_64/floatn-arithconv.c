@@ -75,6 +75,7 @@ f (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_restype:[0-9]+]] restype = f64 [c="typeof((cast)0 + (cast)1)"];
 // DEFAULT-NEXT:     type @type[[TYPE_restype2:[0-9]+]] restype2 = f64 [c="typeof(i ? (cast)0 : (cast)1)"];
 // DEFAULT-NEXT:     type @type[[TYPE_exptype:[0-9]+]] exptype = f64;

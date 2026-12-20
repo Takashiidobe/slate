@@ -59,6 +59,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ll:[0-9]+]] ll: u64 [storage=static] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ull1:[0-9]+]] ull1: u64 [storage=static] = const<u64>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ull2:[0-9]+]] ull2: u64 [storage=static] = const<u64>(12008284144813806346) [linkage=external];

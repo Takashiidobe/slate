@@ -31,6 +31,7 @@ int unexpected;
 // SHORT-NEXT:         storage d64 [size=8, align=8];
 // SHORT-NEXT:         storage d128 [size=16, align=16];
 // SHORT-NEXT:     }
+// SHORT-NEXT:     alloca [padding=0, align=8];
 // SHORT-NEXT:     global %[[VALUE_armv8_softfp_abi:[0-9]+]] armv8_softfp_abi: i32 [storage=static] [linkage=external];
 // SHORT-NEXT: }
 // SLATE-FILECHECK-END SHORT
@@ -56,6 +57,7 @@ int unexpected;
 // VENDOR-NEXT:         storage d64 [size=8, align=8];
 // VENDOR-NEXT:         storage d128 [size=16, align=16];
 // VENDOR-NEXT:     }
+// VENDOR-NEXT:     alloca [padding=0, align=8];
 // VENDOR-NEXT:     global %[[VALUE_armv8_softfp_abi:[0-9]+]] armv8_softfp_abi: i32 [storage=static] [linkage=external];
 // VENDOR-NEXT: }
 // SLATE-FILECHECK-END VENDOR

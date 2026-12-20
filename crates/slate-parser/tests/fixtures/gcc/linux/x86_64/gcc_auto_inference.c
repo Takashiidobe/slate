@@ -74,6 +74,7 @@ void deduce(int *ip) {
 // VALID-NEXT:         storage d64 [size=8, align=8];
 // VALID-NEXT:         storage d128 [size=16, align=16];
 // VALID-NEXT:     }
+// VALID-NEXT:     alloca [padding=8, align=16];
 // VALID-NEXT:     global %[[VALUE_ci:[0-9]+]] ci: i32 [storage=static] [const] = const<i32>(1) [linkage=external];
 // VALID-NEXT:     global %[[VALUE_arr:[0-9]+]] arr: array<i32, 3> [storage=static] [linkage=external];
 // VALID-NEXT:     global %[[VALUE_ai:[0-9]+]] ai: atomic i32 [storage=static] [linkage=external];

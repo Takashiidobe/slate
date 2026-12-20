@@ -3203,6 +3203,7 @@ main (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_f1ae:[0-9]+]] f1ae: f32 [storage=static] [const] = int_to_float<f32, reason=assign, exact=false, rounding=nearest_even, exceptions=ignore>(const<i32>(0)) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_f1be:[0-9]+]] f1be: f32 [storage=static] [const] = int_to_float<f32, reason=assign, exact=false, rounding=nearest_even, exceptions=ignore>(const<i32>(0)) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_f1ce:[0-9]+]] f1ce: f32 [storage=static] [const] = const<f32>(1e-45) [linkage=internal];

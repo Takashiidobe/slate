@@ -60,6 +60,7 @@ main(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_s1:[0-9]+]] s1: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([49, 46, 49, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_t1:[0-9]+]] t1: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([49, 46, 49, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_s2:[0-9]+]] s2: array<i8, 7> [storage=static] [const] = code_units<array<i8, 7>>([49, 43, 104, 40, 50, 41, 0]) [linkage=internal];

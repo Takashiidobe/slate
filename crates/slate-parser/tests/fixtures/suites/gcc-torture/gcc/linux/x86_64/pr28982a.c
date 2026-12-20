@@ -86,6 +86,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ptrs:[0-9]+]] ptrs: array<ptr<f32>, 20> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_results:[0-9]+]] results: array<f32, 20> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_incs:[0-9]+]] incs: array<i32, 20> [storage=static] [align=16] [linkage=external];

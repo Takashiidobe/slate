@@ -39,6 +39,7 @@ v4si vs (v4si a, v4si b)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_SItype:[0-9]+]] SItype = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_v4si:[0-9]+]] v4si = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_vs:[0-9]+]] @vs(%[[VALUE_a:[0-9]+]] a: vector<i32, 4> [c="v4si"], %[[VALUE_b:[0-9]+]] b: vector<i32, 4> [c="v4si"]) -> vector<i32, 4> [linkage=external] [abi=sysv64(direct, direct) -> direct] [fallthrough=ub_if_used] [c="v4si(v4si, v4si)"] {

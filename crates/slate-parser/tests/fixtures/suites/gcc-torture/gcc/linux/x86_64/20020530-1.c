@@ -40,6 +40,7 @@ int bar2 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo1:[0-9]+]] @foo1() -> u8 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo2:[0-9]+]] @foo2() -> u16 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_bar1:[0-9]+]] @bar1() -> i32 [linkage=external] [fallthrough=ub_if_used] {

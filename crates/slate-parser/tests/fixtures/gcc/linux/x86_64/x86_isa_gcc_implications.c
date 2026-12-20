@@ -67,6 +67,7 @@ int val__BIGGEST_ALIGNMENT__[__BIGGEST_ALIGNMENT__ + 1];
 // NO-FMA-NEXT:         storage d64 [size=8, align=8];
 // NO-FMA-NEXT:         storage d128 [size=16, align=16];
 // NO-FMA-NEXT:     }
+// NO-FMA-NEXT:     alloca [padding=8, align=64];
 // NO-FMA-NEXT:     global %[[VALUE_val__SSE4_2__:[0-9]+]] val__SSE4_2__: array<i32, 2> [storage=static] [linkage=external];
 // NO-FMA-NEXT:     global %[[VALUE_val__AVX__:[0-9]+]] val__AVX__: array<i32, 2> [storage=static] [linkage=external];
 // NO-FMA-NEXT:     global %[[VALUE_val__AVX2__:[0-9]+]] val__AVX2__: array<i32, 2> [storage=static] [linkage=external];
@@ -99,6 +100,7 @@ int val__BIGGEST_ALIGNMENT__[__BIGGEST_ALIGNMENT__ + 1];
 // V4-NO-F16C-NEXT:         storage d64 [size=8, align=8];
 // V4-NO-F16C-NEXT:         storage d128 [size=16, align=16];
 // V4-NO-F16C-NEXT:     }
+// V4-NO-F16C-NEXT:     alloca [padding=8, align=64];
 // V4-NO-F16C-NEXT:     global %[[VALUE_val__SSE4_2__:[0-9]+]] val__SSE4_2__: array<i32, 2> [storage=static] [linkage=external];
 // V4-NO-F16C-NEXT:     global %[[VALUE_val__AVX__:[0-9]+]] val__AVX__: array<i32, 2> [storage=static] [linkage=external];
 // V4-NO-F16C-NEXT:     global %[[VALUE_val__AVX2__:[0-9]+]] val__AVX2__: array<i32, 2> [storage=static] [linkage=external];
@@ -134,6 +136,7 @@ int val__BIGGEST_ALIGNMENT__[__BIGGEST_ALIGNMENT__ + 1];
 // NO-AVX-NEXT:         storage d64 [size=8, align=8];
 // NO-AVX-NEXT:         storage d128 [size=16, align=16];
 // NO-AVX-NEXT:     }
+// NO-AVX-NEXT:     alloca [padding=8, align=16];
 // NO-AVX-NEXT:     global %[[VALUE_val__SSE4_2__:[0-9]+]] val__SSE4_2__: array<i32, 2> [storage=static] [linkage=external];
 // NO-AVX-NEXT:     global %[[VALUE_val__XSAVE__:[0-9]+]] val__XSAVE__: array<i32, 2> [storage=static] [linkage=external];
 // NO-AVX-NEXT:     global %[[VALUE_val__BIGGEST_ALIGNMENT__:[0-9]+]] val__BIGGEST_ALIGNMENT__: array<i32, 17> [storage=static] [align=16] [linkage=external];
@@ -162,6 +165,7 @@ int val__BIGGEST_ALIGNMENT__[__BIGGEST_ALIGNMENT__ + 1];
 // CANCEL-NEXT:         storage d64 [size=8, align=8];
 // CANCEL-NEXT:         storage d128 [size=16, align=16];
 // CANCEL-NEXT:     }
+// CANCEL-NEXT:     alloca [padding=8, align=16];
 // CANCEL-NEXT:     global %[[VALUE_val__BIGGEST_ALIGNMENT__:[0-9]+]] val__BIGGEST_ALIGNMENT__: array<i32, 17> [storage=static] [align=16] [linkage=external];
 // CANCEL-NEXT: }
 // SLATE-FILECHECK-END CANCEL
@@ -188,6 +192,7 @@ int val__BIGGEST_ALIGNMENT__[__BIGGEST_ALIGNMENT__ + 1];
 // NO-XSAVE-NEXT:         storage d64 [size=8, align=8];
 // NO-XSAVE-NEXT:         storage d128 [size=16, align=16];
 // NO-XSAVE-NEXT:     }
+// NO-XSAVE-NEXT:     alloca [padding=8, align=16];
 // NO-XSAVE-NEXT:     global %[[VALUE_val__SSE4_2__:[0-9]+]] val__SSE4_2__: array<i32, 2> [storage=static] [linkage=external];
 // NO-XSAVE-NEXT:     global %[[VALUE_val__BIGGEST_ALIGNMENT__:[0-9]+]] val__BIGGEST_ALIGNMENT__: array<i32, 17> [storage=static] [align=16] [linkage=external];
 // NO-XSAVE-NEXT: }

@@ -51,6 +51,7 @@ rest_of_handle_see (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_see_bb_splay_ar:[0-9]+]] see_bb_splay_ar: ptr<i32> [storage=static] = null<ptr<i32>> [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 65> [storage=static] = code_units<array<i8, 65>>([42, 32, 80, 104, 97, 115, 101, 32, 50, 58, 32, 77, 101, 114, 103, 101, 32, 97, 110, 100, 32, 101, 108, 105, 109, 105, 110, 97, 116, 101, 32, 108, 111, 99, 97, 108, 108, 121, 32, 114, 101, 100, 117, 110, 100, 97, 110, 116, 32, 101, 120, 116, 101, 110, 115, 105, 111, 110, 115, 46, 32, 32, 42, 10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 40> [storage=static] = code_units<array<i8, 40>>([83, 101, 97, 114, 99, 104, 105, 110, 103, 32, 114, 101, 103, 105, 115, 116, 101, 114, 32, 112, 114, 111, 112, 101, 114, 116, 105, 101, 115, 32, 105, 110, 32, 98, 98, 32, 37, 100, 10, 0]) [linkage=internal];

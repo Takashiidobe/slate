@@ -42,6 +42,7 @@ int8x8_t fn1 (int8x8_t val20, char tmp)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_int8x8_t:[0-9]+]] int8x8_t = vector<i8, 8>;
 // DEFAULT-NEXT:     type @type[[TYPE_uint8x8_t:[0-9]+]] uint8x8_t = vector<u8, 8>;
 // DEFAULT-NEXT:     fn %[[VALUE_fn1:[0-9]+]] @fn1(%[[VALUE_val20:[0-9]+]] val20: vector<i8, 8> [c="int8x8_t"], %[[VALUE_tmp:[0-9]+]] tmp: i8) -> vector<i8, 8> [linkage=external] [abi=sysv64(coerce<f64>, scalar) -> coerce<f64>] [fallthrough=ub_if_used] [c="int8x8_t(int8x8_t, char)"] {

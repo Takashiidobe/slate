@@ -65,6 +65,7 @@ tq (int z3)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_yz:[0-9]+]] yz: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_tq:[0-9]+]] @tq(%[[VALUE_z3:[0-9]+]] z3: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_n8:[0-9]+]] n8: u64 [storage=automatic] = add<u64, overflow=wrap>(reinterpret<u64, reason=explicit, fits=unknown>(widen<i64, reason=explicit>(const<i32>(2147483647))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));

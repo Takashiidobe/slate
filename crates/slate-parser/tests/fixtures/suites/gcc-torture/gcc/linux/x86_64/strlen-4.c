@@ -250,6 +250,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_A28:[0-9]+]] A28 = array<i8, 28>;
 // DEFAULT-NEXT:     type @type[[TYPE_A3_28:[0-9]+]] A3_28 = array<array<i8, 28>, 3> [c="A28[3]"];
 // DEFAULT-NEXT:     type @type[[TYPE_A2_3_28:[0-9]+]] A2_3_28 = array<array<array<i8, 28>, 3>, 2> [c="A3_28[2]"];

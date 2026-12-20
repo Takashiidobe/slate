@@ -31,6 +31,7 @@ void baz (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_u:[0-9]+]] u: u8 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_v:[0-9]+]] v: u8 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_w:[0-9]+]] w: u8 [storage=static] [linkage=external];

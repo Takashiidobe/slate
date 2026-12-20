@@ -35,6 +35,7 @@ int sizes[] = {sizeof(v8u8), _Alignof(v8u8), sizeof(v32u8), _Alignof(v32u8),
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=0, align=8];
 // IR-NEXT:     type @type[[TYPE_v8u8:[0-9]+]] v8u8 = vector<u8, 8>;
 // IR-NEXT:     type @type[[TYPE_v32u8:[0-9]+]] v32u8 = vector<u8, 32>;
 // IR-NEXT:     type @type[[TYPE_v64f:[0-9]+]] v64f = vector<f32, 64>;

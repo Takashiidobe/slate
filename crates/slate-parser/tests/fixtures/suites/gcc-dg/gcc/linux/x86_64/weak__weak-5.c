@@ -137,6 +137,7 @@ extern int vfoo1l __attribute__((weak, alias ("vfoox1l")));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     extern %[[VALUE_vfoo1a:[0-9]+]] vfoo1a: i32 [storage=static] [linkage=external] [weak];
 // DEFAULT-NEXT:     extern %[[VALUE_vfoo1b:[0-9]+]] vfoo1b: i32 [storage=static] [linkage=external] [weak];
 // DEFAULT-NEXT:     extern %[[VALUE_vfoo1c:[0-9]+]] vfoo1c: i32 [storage=static] [linkage=external] [weak];

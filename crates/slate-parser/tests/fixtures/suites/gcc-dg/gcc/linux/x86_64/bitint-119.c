@@ -36,6 +36,7 @@ foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i63b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return from_bool<i32, reason=return>(not<bool>(ne<complex<i8>>(read<complex<i8>>(deref(pointer_cast<ptr<complex<i8>>, reason=explicit>(addr_of<ptr<i63b>>(%[[VALUE_b]])))), real_to_complex<complex<i8>, reason=usual_arith>(const<i8>(0)))));

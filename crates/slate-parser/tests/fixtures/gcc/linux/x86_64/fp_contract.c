@@ -37,6 +37,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(mul<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // DEFAULT-NEXT:     }
@@ -65,6 +66,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // ISO-NEXT:         storage d64 [size=8, align=8];
 // ISO-NEXT:         storage d128 [size=16, align=16];
 // ISO-NEXT:     }
+// ISO-NEXT:     alloca [padding=8, align=16];
 // ISO-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // ISO-NEXT:         return add<f64, rounding=nearest_even, exceptions=observable, contract=off>(mul<f64, rounding=nearest_even, exceptions=observable, contract=off>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // ISO-NEXT:     }
@@ -93,6 +95,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // ON-NEXT:         storage d64 [size=8, align=8];
 // ON-NEXT:         storage d128 [size=16, align=16];
 // ON-NEXT:     }
+// ON-NEXT:     alloca [padding=8, align=16];
 // ON-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // ON-NEXT:         return add<f64, rounding=nearest_even, exceptions=observable, contract=on>(mul<f64, rounding=nearest_even, exceptions=observable, contract=on>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // ON-NEXT:     }
@@ -121,6 +124,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // ISO_FAST-NEXT:         storage d64 [size=8, align=8];
 // ISO_FAST-NEXT:         storage d128 [size=16, align=16];
 // ISO_FAST-NEXT:     }
+// ISO_FAST-NEXT:     alloca [padding=8, align=16];
 // ISO_FAST-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // ISO_FAST-NEXT:         return add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(mul<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // ISO_FAST-NEXT:     }
@@ -149,6 +153,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // ISO_FAST_MATH-NEXT:         storage d64 [size=8, align=8];
 // ISO_FAST_MATH-NEXT:         storage d128 [size=16, align=16];
 // ISO_FAST_MATH-NEXT:     }
+// ISO_FAST_MATH-NEXT:     alloca [padding=8, align=16];
 // ISO_FAST_MATH-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // ISO_FAST_MATH-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // ISO_FAST_MATH-NEXT:     }
@@ -177,6 +182,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // EXPLICIT_WINS-NEXT:         storage d64 [size=8, align=8];
 // EXPLICIT_WINS-NEXT:         storage d128 [size=16, align=16];
 // EXPLICIT_WINS-NEXT:     }
+// EXPLICIT_WINS-NEXT:     alloca [padding=8, align=16];
 // EXPLICIT_WINS-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // EXPLICIT_WINS-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=off>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=off>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // EXPLICIT_WINS-NEXT:     }

@@ -80,6 +80,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE___m128i:[0-9]+]] __m128i = vector<i64, 2>;
 // DEFAULT-NEXT:     type @type[[TYPE___m128d:[0-9]+]] __m128d = vector<f64, 2>;
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: array<f64, 4> [storage=static] [align=16] [linkage=external];

@@ -41,6 +41,7 @@ void call(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     fn %[[VALUE_by_size:[0-9]+]] @by_size(%[[VALUE_a:[0-9]+]] a: ptr<array<array<i8, 5>, 3>>, %[[VALUE_x:[0-9]+]] x: ptr<array<i32, 15>>) -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_by_count:[0-9]+]] @by_count(%[[VALUE_a_2:[0-9]+]] a: ptr<array<array<i8, 5>, 3>>, %[[VALUE_x_2:[0-9]+]] x: ptr<array<i32, 3>>) -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_by_align:[0-9]+]] @by_align(%[[VALUE_a_3:[0-9]+]] a: ptr<array<i64, 2>>, %[[VALUE_x_3:[0-9]+]] x: ptr<array<i32, 8>>) -> void [linkage=external];

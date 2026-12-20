@@ -148,6 +148,7 @@ int main(void) { test_array_ref(); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: array<array<array<i8, 9>, 3>, 2> [storage=static] [const] [align=16] = aggregate<array<array<array<i8, 9>, 3>, 2>, zero_fill=false>(index0 = aggregate<array<array<i8, 9>, 3>, zero_fill=true>(index0 = code_units<array<i8, 9>>([49, 0, 0, 0, 0, 0, 0, 0, 0]), index1 = code_units<array<i8, 9>>([49, 0, 50, 0, 0, 0, 0, 0, 0])), index1 = aggregate<array<array<i8, 9>, 3>, zero_fill=true>(index0 = code_units<array<i8, 9>>([49, 50, 0, 51, 0, 0, 0, 0, 0]), index1 = code_units<array<i8, 9>>([49, 50, 51, 0, 52, 0, 0, 0, 0]))) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_v0:[0-9]+]] v0: volatile i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_v1:[0-9]+]] v1: volatile i32 [storage=static] = const<i32>(1) [linkage=external];

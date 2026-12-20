@@ -39,6 +39,7 @@ _Complex double full_range(_Complex double a, _Complex double b) { return a / b;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_ignored:[0-9]+]] @ignored(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: f64 [storage=automatic] = read<f64>(%[[VALUE_a]]);
 // DEFAULT-NEXT:         return add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(mul<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE_x]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
@@ -71,6 +72,7 @@ _Complex double full_range(_Complex double a, _Complex double b) { return a / b;
 // ISO-NEXT:         storage d64 [size=8, align=8];
 // ISO-NEXT:         storage d128 [size=16, align=16];
 // ISO-NEXT:     }
+// ISO-NEXT:     alloca [padding=8, align=16];
 // ISO-NEXT:     fn %[[VALUE_ignored:[0-9]+]] @ignored(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // ISO-NEXT:         let %[[VALUE_x:[0-9]+]] x: f64 [storage=automatic] = read<f64>(%[[VALUE_a]]);
 // ISO-NEXT:         return add<f64, rounding=nearest_even, exceptions=observable, contract=off>(mul<f64, rounding=nearest_even, exceptions=observable, contract=off>(read<f64>(%[[VALUE_x]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));

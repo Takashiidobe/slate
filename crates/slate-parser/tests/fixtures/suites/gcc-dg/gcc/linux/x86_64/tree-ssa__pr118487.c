@@ -44,6 +44,7 @@ void f1() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_vec:[0-9]+]] vec = vector<i32, 4>;
 // DEFAULT-NEXT:     global %[[VALUE_f1_p_v_in:[0-9]+]] f1_p_v_in: vector<i32, 4> [storage=static] [linkage=external] [c="vec"];
 // DEFAULT-NEXT:     global %[[VALUE_f1_sel00:[0-9]+]] f1_sel00: vector<i32, 4> [storage=static] [linkage=external] [c="vec"];

@@ -42,6 +42,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_uint64:[0-9]+]] uint64 = u64;
 // DEFAULT-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE_x:[0-9]+]] x: u64 [c="uint64"], %[[VALUE_y:[0-9]+]] y: i32, %[[VALUE_z:[0-9]+]] z: i32, %[[VALUE_p:[0-9]+]] p: ptr<u64> [c="uint64 *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(uint64, int, int, uint64 *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_w:[0-9]+]] w: u32 [storage=automatic] = truncate<u32, reason=assign, fits=unknown>(shl<u64, overflow=wrap, amount_out_of_range=ub>(and<u64>(shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE_x]]) [c="uint64"], read<i32>(%[[VALUE_y]])) [c="uint64"], reinterpret<u64, reason=usual_arith>(const<u64>(4294967295)) [c="uint64"]) [c="uint64"], and<i32>(read<i32>(%[[VALUE_z]]), const<i32>(31))) [c="uint64"]);

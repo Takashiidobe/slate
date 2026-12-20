@@ -60,6 +60,7 @@ f4 (V *p, V *mask)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_p:[0-9]+]] p: ptr<vector<i32, 4>> [c="V *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(V *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_mask:[0-9]+]] mask: vector<i32, 4> [storage=automatic] = aggregate<vector<i32, 4>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(2), index2 = const<i32>(3), index3 = const<i32>(0)) [c="V"];

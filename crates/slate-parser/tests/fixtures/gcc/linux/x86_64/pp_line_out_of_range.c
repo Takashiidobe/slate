@@ -37,6 +37,7 @@ long long zero = __LINE__;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_wraps_to_zero:[0-9]+]] wraps_to_zero: i64 [storage=static] = widen<i64>(const<i32>(0)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_wraps:[0-9]+]] wraps: i64 [storage=static] = reinterpret<i64>(const<i64>(2936042099)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_max_unsigned:[0-9]+]] max_unsigned: i64 [storage=static] = reinterpret<i64>(const<i64>(4294967295)) [linkage=external];

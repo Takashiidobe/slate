@@ -42,6 +42,7 @@ int runtime_abs(int x) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_abs_value:[0-9]+]] abs_value: i32 [storage=static] = const<i32>(3) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_labs_value:[0-9]+]] labs_value: i64 [storage=static] = const<i64>(40) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_llabs_value:[0-9]+]] llabs_value: i64 [storage=static] = const<i64>(500) [linkage=internal];

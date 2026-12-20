@@ -30,6 +30,7 @@ int keywords(int value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     fn %[[VALUE_keywords:[0-9]+]] @keywords(%[[VALUE_value:[0-9]+]] value: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         asm volatile "" [dialect=att] [options=nomem,nostack] {
 // IR-NEXT:             inlateout 0 "r" [reg] width 32 place<i32>(%[[VALUE_value]]);

@@ -62,6 +62,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_start:[0-9]+]] start: ptr<u64>, %[[VALUE_end:[0-9]+]] end: ptr<u64>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_temp:[0-9]+]] temp: ptr<u64> [storage=automatic] = ptr_offset<ptr<u64>, subtract=true, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_end]]), const<i32>(1));

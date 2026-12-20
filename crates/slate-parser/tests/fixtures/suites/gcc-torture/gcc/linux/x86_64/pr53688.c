@@ -54,6 +54,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_hdr:[0-9]+]] hdr = struct {
 // DEFAULT-NEXT:         field0 part1: array<i8, 9>;
 // DEFAULT-NEXT:         field1 part2: array<i8, 8>;

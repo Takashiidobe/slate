@@ -55,6 +55,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ops:[0-9]+]] ops: array<i32, 13> [storage=static] [align=16] = aggregate<array<i32, 13>, zero_fill=false>(index0 = const<i32>(11), index1 = const<i32>(12), index2 = const<i32>(46), index3 = const<i32>(3), index4 = const<i32>(2), index5 = const<i32>(2), index6 = const<i32>(3), index7 = const<i32>(2), index8 = const<i32>(1), index9 = const<i32>(3), index10 = const<i32>(2), index11 = const<i32>(1), index12 = const<i32>(2)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_correct:[0-9]+]] correct: array<i32, 13> [storage=static] [align=16] = aggregate<array<i32, 13>, zero_fill=false>(index0 = const<i32>(46), index1 = const<i32>(12), index2 = const<i32>(11), index3 = const<i32>(3), index4 = const<i32>(3), index5 = const<i32>(3), index6 = const<i32>(2), index7 = const<i32>(2), index8 = const<i32>(2), index9 = const<i32>(2), index10 = const<i32>(2), index11 = const<i32>(1), index12 = const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_num:[0-9]+]] num: i32 [storage=static] = const<i32>(13) [linkage=external];

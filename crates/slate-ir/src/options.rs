@@ -38,6 +38,16 @@ pub enum ZeroInitPaddingBits {
     All,
 }
 
+impl ZeroInitPaddingBits {
+    pub fn spelling(self) -> &'static str {
+        match self {
+            Self::Standard => "standard",
+            Self::Unions => "unions",
+            Self::All => "all",
+        }
+    }
+}
+
 impl std::str::FromStr for ZeroInitPaddingBits {
     type Err = String;
 

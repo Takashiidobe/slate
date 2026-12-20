@@ -37,6 +37,7 @@ int extended_align = _Alignof(struct extended);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=12, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = struct {
 // DEFAULT-NEXT:         field0 c: i8;
 // DEFAULT-NEXT:         field1 d: f64;
@@ -76,6 +77,7 @@ int extended_align = _Alignof(struct extended);
 // ON-NEXT:         storage d64 [size=8, align=8];
 // ON-NEXT:         storage d128 [size=16, align=16];
 // ON-NEXT:     }
+// ON-NEXT:     alloca [padding=12, align=16];
 // ON-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = struct {
 // ON-NEXT:         field0 c: i8;
 // ON-NEXT:         field1 d: f64;
@@ -115,6 +117,7 @@ int extended_align = _Alignof(struct extended);
 // OFF-NEXT:         storage d64 [size=8, align=8];
 // OFF-NEXT:         storage d128 [size=16, align=16];
 // OFF-NEXT:     }
+// OFF-NEXT:     alloca [padding=12, align=16];
 // OFF-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = struct {
 // OFF-NEXT:         field0 c: i8;
 // OFF-NEXT:         field1 d: f64;

@@ -40,6 +40,7 @@ int use(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     extern %[[VALUE_object_target:[0-9]+]] object_target: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_alias_first:[0-9]+]] alias_first: i32 [storage=static] [linkage=internal] [weakref="object_target"];
 // DEFAULT-NEXT:     global %[[VALUE_no_target:[0-9]+]] no_target: i32 [storage=static] [linkage=internal];

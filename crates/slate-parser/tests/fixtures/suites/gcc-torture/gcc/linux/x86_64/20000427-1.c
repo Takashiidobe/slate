@@ -34,6 +34,7 @@ void ConvertFor3dDriver (int requirePO2, int maxAspect)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_lwidth:[0-9]+]] lwidth: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_lheight:[0-9]+]] lheight: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_FindNearestPowerOf2:[0-9]+]] @FindNearestPowerOf2(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];

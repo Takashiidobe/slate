@@ -44,6 +44,7 @@ enum leading next(enum leading value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     type @type[[TYPE_byte:[0-9]+]] byte = enum : u8 {
 // IR-NEXT:         %[[VALUE_BYTE_A:[0-9]+]] BYTE_A = const<i32>(0);
 // IR-NEXT:     } [size=1, align=1];

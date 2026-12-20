@@ -35,6 +35,7 @@ int __seg_fs, __seg_gs;
 // X86-64-NEXT:         storage d64 [size=8, align=8];
 // X86-64-NEXT:         storage d128 [size=16, align=16];
 // X86-64-NEXT:     }
+// X86-64-NEXT:     alloca [padding=8, align=16];
 // X86-64-NEXT:     type @type[[TYPE_T:[0-9]+]] T = struct {
 // X86-64-NEXT:         field0 x: i32;
 // X86-64-NEXT:     } [size=4, align=4, offsets=[0]];
@@ -69,6 +70,7 @@ int __seg_fs, __seg_gs;
 // STRICT-NEXT:         storage d64 [size=8, align=8];
 // STRICT-NEXT:         storage d128 [size=16, align=16];
 // STRICT-NEXT:     }
+// STRICT-NEXT:     alloca [padding=8, align=16];
 // STRICT-NEXT:     global %[[VALUE___seg_fs:[0-9]+]] __seg_fs: i32 [storage=static] [linkage=external];
 // STRICT-NEXT:     global %[[VALUE___seg_gs:[0-9]+]] __seg_gs: i32 [storage=static] [linkage=external];
 // STRICT-NEXT: }

@@ -31,6 +31,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     alloca [padding=0, align=8];
 // BASE-NEXT:     global %[[VALUE_val__ARM_FEATURE_UNALIGNED:[0-9]+]] val__ARM_FEATURE_UNALIGNED: array<i32, 1> [storage=static] [linkage=external];
 // BASE-NEXT: }
 // SLATE-FILECHECK-END BASE
@@ -56,6 +57,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // NO-UNALIGNED-NEXT:         storage d64 [size=8, align=8];
 // NO-UNALIGNED-NEXT:         storage d128 [size=16, align=16];
 // NO-UNALIGNED-NEXT:     }
+// NO-UNALIGNED-NEXT: alloca [padding=0, align=8];
 // NO-UNALIGNED-NEXT: }
 // SLATE-FILECHECK-END NO-UNALIGNED
 // SLATE-FILECHECK-BEGIN LAST-WINS
@@ -80,6 +82,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // LAST-WINS-NEXT:         storage d64 [size=8, align=8];
 // LAST-WINS-NEXT:         storage d128 [size=16, align=16];
 // LAST-WINS-NEXT:     }
+// LAST-WINS-NEXT:     alloca [padding=0, align=8];
 // LAST-WINS-NEXT:     global %[[VALUE_val__ARM_FEATURE_UNALIGNED:[0-9]+]] val__ARM_FEATURE_UNALIGNED: array<i32, 1> [storage=static] [linkage=external];
 // LAST-WINS-NEXT: }
 // SLATE-FILECHECK-END LAST-WINS

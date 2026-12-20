@@ -369,6 +369,7 @@ int ll_big_compare = 14132384154226433426ll < ~2147483647l;
 // IR-C89-NEXT:         storage d64 [size=8, align=8];
 // IR-C89-NEXT:         storage d128 [size=16, align=16];
 // IR-C89-NEXT:     }
+// IR-C89-NEXT:     alloca [padding=12, align=16];
 // IR-C89-NEXT:     global %[[VALUE_ll_big:[0-9]+]] ll_big: i32 [storage=static] = const<i32>(5) [linkage=external];
 // IR-C89-NEXT:     global %[[VALUE_big:[0-9]+]] big: i32 [storage=static] = const<i32>(5) [linkage=external];
 // IR-C89-NEXT:     global %[[VALUE_u64_max:[0-9]+]] u64_max: i32 [storage=static] = const<i32>(5) [linkage=external];
@@ -405,6 +406,7 @@ int ll_big_compare = 14132384154226433426ll < ~2147483647l;
 // IR-GNU89-NEXT:         storage d64 [size=8, align=8];
 // IR-GNU89-NEXT:         storage d128 [size=16, align=16];
 // IR-GNU89-NEXT:     }
+// IR-GNU89-NEXT:     alloca [padding=12, align=16];
 // IR-GNU89-NEXT:     global %[[VALUE_ll_big:[0-9]+]] ll_big: i32 [storage=static] = const<i32>(5) [linkage=external];
 // IR-GNU89-NEXT:     global %[[VALUE_big:[0-9]+]] big: i32 [storage=static] = const<i32>(5) [linkage=external];
 // IR-GNU89-NEXT:     global %[[VALUE_u64_max:[0-9]+]] u64_max: i32 [storage=static] = const<i32>(5) [linkage=external];
@@ -441,6 +443,7 @@ int ll_big_compare = 14132384154226433426ll < ~2147483647l;
 // IR-C99-NEXT:         storage d64 [size=8, align=8];
 // IR-C99-NEXT:         storage d128 [size=16, align=16];
 // IR-C99-NEXT:     }
+// IR-C99-NEXT:     alloca [padding=12, align=16];
 // IR-C99-NEXT:     global %[[VALUE_ll_big:[0-9]+]] ll_big: i32 [storage=static] = const<i32>(4) [linkage=external];
 // IR-C99-NEXT:     global %[[VALUE_big:[0-9]+]] big: i32 [storage=static] = const<i32>(4) [linkage=external];
 // IR-C99-NEXT:     global %[[VALUE_u64_max:[0-9]+]] u64_max: i32 [storage=static] = const<i32>(4) [linkage=external];

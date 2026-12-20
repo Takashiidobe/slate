@@ -39,6 +39,7 @@ int foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     asm ".ascii bar" [dialect=att];
 // DEFAULT-NEXT:     extern %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_y:[0-9]+]] y: i32 [storage=static] [linkage=external];

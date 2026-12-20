@@ -154,6 +154,7 @@ int i;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_p:[0-9]+]] p: ptr<i4096b>, %[[VALUE_r:[0-9]+]] r: i32, %[[VALUE_s:[0-9]+]] s: i115b, %[[VALUE_t:[0-9]+]] t: i128b, %[[VALUE_u:[0-9]+]] u: i231b) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         update<i4096b, result=new>(deref(ptr_offset<ptr<i4096b>, subtract=false, element=i4096b, overflow=ub>(read<ptr<i4096b>>(%[[VALUE_p]]), const<i32>(0))), add<i4096b, overflow=ub>(old<i4096b>, reinterpret<i4096b, reason=usual_arith, fits=unknown>(widen<u4096b, reason=usual_arith>(reinterpret<u2048b, reason=explicit, fits=unknown>(widen<i2048b, reason=explicit>(read<i32>(%[[VALUE_r]])))))));
 // DEFAULT-NEXT:         update<i4096b, result=new>(deref(ptr_offset<ptr<i4096b>, subtract=false, element=i4096b, overflow=ub>(read<ptr<i4096b>>(%[[VALUE_p]]), const<i32>(1))), add<i4096b, overflow=ub>(old<i4096b>, reinterpret<i4096b, reason=usual_arith, fits=unknown>(widen<u4096b, reason=usual_arith>(reinterpret<u2048b, reason=explicit, fits=unknown>(widen<i2048b, reason=explicit>(read<i115b>(%[[VALUE_s]])))))));

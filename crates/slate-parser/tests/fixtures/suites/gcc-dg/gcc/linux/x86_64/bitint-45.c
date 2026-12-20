@@ -36,6 +36,7 @@ foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: i128b [storage=automatic] = widen<i128b, reason=assign>(const<i32>(0));
 // DEFAULT-NEXT:         update<i128b, result=new>(%[[VALUE_a]], div<i128b, by_zero=ub, min_by_neg_one=ub>(old<i128b>, widen<i128b, reason=usual_arith>(const<i32>(0))));

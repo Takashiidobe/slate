@@ -39,6 +39,7 @@ __extension__ _Complex _Float16 h = 4.JF16;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: complex<f16> [storage=static] = aggregate<complex<f16>, zero_fill=false>(index0 = const<f16>(0), index1 = const<f16>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: complex<f16> [storage=static] = aggregate<complex<f16>, zero_fill=false>(index0 = const<f16>(0), index1 = const<f16>(2)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: complex<f16> [storage=static] = aggregate<complex<f16>, zero_fill=false>(index0 = const<f16>(0), index1 = const<f16>(3)) [linkage=external];

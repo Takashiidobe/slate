@@ -142,6 +142,7 @@ qualify_ambiguous_name (id)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_tree:[0-9]+]] tree = struct {
 // DEFAULT-NEXT:         field0 car: ptr<@type[[TYPE_tree]]>;
 // DEFAULT-NEXT:         field1 cdr: ptr<@type[[TYPE_tree]]>;

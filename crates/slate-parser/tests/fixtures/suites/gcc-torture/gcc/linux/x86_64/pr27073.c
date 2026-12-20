@@ -49,6 +49,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: ptr<i32>, %[[VALUE_d1:[0-9]+]] d1: i32, %[[VALUE_d2:[0-9]+]] d2: i32, %[[VALUE_d3:[0-9]+]] d3: i32, %[[VALUE_count:[0-9]+]] count: i16, %[[VALUE_s1:[0-9]+]] s1: i32, %[[VALUE_s2:[0-9]+]] s2: i32, %[[VALUE_s3:[0-9]+]] s3: i32, %[[VALUE_s4:[0-9]+]] s4: i32, %[[VALUE_s5:[0-9]+]] s5: i32) -> void [linkage=external] [inline=never] [definition=emitted] [fallthrough=ret_void] {

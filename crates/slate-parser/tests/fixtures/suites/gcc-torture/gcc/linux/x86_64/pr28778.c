@@ -51,6 +51,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_GLint:[0-9]+]] GLint = i64;
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_aglChoosePixelFormat:[0-9]+]] @aglChoosePixelFormat(%[[VALUE_a:[0-9]+]] a: ptr<const i64> [c="const GLint *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(const GLint *)"] {

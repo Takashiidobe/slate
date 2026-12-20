@@ -37,6 +37,7 @@ _Bool d128b = 1.0DL; /* { dg-error "not supported" } */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_d32a:[0-9]+]] d32a: d32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_d64a:[0-9]+]] d64a: d64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_d128a:[0-9]+]] d128a: d128 [storage=static] [linkage=external];

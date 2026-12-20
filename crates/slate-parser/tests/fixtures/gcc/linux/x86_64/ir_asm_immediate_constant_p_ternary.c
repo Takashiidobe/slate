@@ -42,6 +42,7 @@ int popcount_operand(unsigned x) {
 // O0-NEXT:         storage d64 [size=8, align=8];
 // O0-NEXT:         storage d128 [size=16, align=16];
 // O0-NEXT:     }
+// O0-NEXT:     alloca [padding=8, align=16];
 // O0-NEXT:     fn %[[VALUE___builtin_clz:[0-9]+]] @__builtin_clz(%[[VALUE0:[0-9]+]] <unnamed>: u32) -> i32 [linkage=external] [memory=none];
 // O0-NEXT:     fn %[[VALUE___ilog2_u32:[0-9]+]] @__ilog2_u32(%[[VALUE_n:[0-9]+]] n: u32) -> i32 [linkage=internal] [inline=hint] [definition=emitted] [memory=none] [fallthrough=ub_if_used] {
 // O0-NEXT:         return sub<i32, overflow=ub>(const<i32>(31), call<i32, signature=fn(u32) -> i32>(%[[VALUE___builtin_clz]], read<u32>(%[[VALUE_n]])));

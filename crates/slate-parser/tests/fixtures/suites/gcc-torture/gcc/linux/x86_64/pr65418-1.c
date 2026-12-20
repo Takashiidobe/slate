@@ -40,6 +40,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if logical_or<bool>(logical_or<bool>(logical_or<bool>(eq<i32>(read<i32>(%[[VALUE_x]]), neg<i32, overflow=ub>(const<i32>(216))), eq<i32>(read<i32>(%[[VALUE_x]]), neg<i32, overflow=ub>(const<i32>(132)))), eq<i32>(read<i32>(%[[VALUE_x]]), neg<i32, overflow=ub>(const<i32>(218)))), eq<i32>(read<i32>(%[[VALUE_x]]), neg<i32, overflow=ub>(const<i32>(146))))
 // DEFAULT-NEXT:             return const<i32>(1);

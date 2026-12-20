@@ -64,6 +64,7 @@ main (int ac, char *av[])
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_giop_tx_big_endian:[0-9]+]] giop_tx_big_endian: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_giop_encode_ulong:[0-9]+]] @giop_encode_ulong(%[[VALUE_i:[0-9]+]] i: u64, %[[VALUE_buf:[0-9]+]] buf: ptr<i8>) -> void [linkage=external] [inline=hint] [definition=inline_only] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_giop_tx_big_endian]]), const<i32>(0))

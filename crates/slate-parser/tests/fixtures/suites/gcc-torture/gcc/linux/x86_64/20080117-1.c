@@ -45,6 +45,7 @@ int         main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_gs_imager_state_s:[0-9]+]] gs_imager_state_s = struct {
 // DEFAULT-NEXT:         field0 line_params: @type[[TYPE0:[0-9]+]];
 // DEFAULT-NEXT:     } [size=12, align=4, offsets=[0]];

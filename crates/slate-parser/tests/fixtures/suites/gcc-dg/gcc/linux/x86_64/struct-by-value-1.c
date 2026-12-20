@@ -108,6 +108,7 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_S0:[0-9]+]] S0 = struct {
 // DEFAULT-NEXT:         field0 i: array<u8, 0>;
 // DEFAULT-NEXT:     } [size=0, align=1, offsets=[0]];

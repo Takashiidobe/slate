@@ -50,6 +50,7 @@ gd (short int sk)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_kn:[0-9]+]] kn: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_gd:[0-9]+]] @gd(%[[VALUE_sk:[0-9]+]] sk: i16) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_as:[0-9]+]] as: ptr<i8> [storage=automatic];

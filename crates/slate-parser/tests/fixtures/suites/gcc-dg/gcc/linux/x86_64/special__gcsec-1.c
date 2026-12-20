@@ -55,6 +55,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_unusedint:[0-9]+]] unusedint: i32 [storage=static] = const<i32>(5) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_usedint:[0-9]+]] usedint: i32 [storage=static] = const<i32>(1) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];

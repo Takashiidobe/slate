@@ -82,6 +82,7 @@ void (*fp3)(void) = (void *)0;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_v1:[0-9]+]] v1: ptr<void> [storage=static] = pointer_cast<ptr<void>, reason=assign>(function_decay<ptr<fn() -> void>>(%[[VALUE_f:[0-9]+]])) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_v2:[0-9]+]] v2: ptr<void> [storage=static] = pointer_cast<ptr<void>, reason=assign>(addr_of<ptr<fn() -> void>>(%[[VALUE_f]])) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_v3:[0-9]+]] v3: ptr<void> [storage=static] = pointer_cast<ptr<void>, reason=explicit>(function_decay<ptr<fn() -> void>>(%[[VALUE_f]])) [linkage=external];

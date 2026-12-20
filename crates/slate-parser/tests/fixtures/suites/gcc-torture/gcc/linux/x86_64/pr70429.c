@@ -38,6 +38,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return shr<i32, amount_out_of_range=ub, fill=sign_extend>(truncate<i32, reason=explicit, fits=unknown>(shr<i64, amount_out_of_range=ub, fill=sign_extend>(const<i64>(1513049092259536159), read<i32>(%[[VALUE_a]]))), const<i32>(4));
 // DEFAULT-NEXT:     }

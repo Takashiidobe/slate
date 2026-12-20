@@ -64,6 +64,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_int16_t:[0-9]+]] int16_t = i16;
 // DEFAULT-NEXT:     type @type[[TYPE_uint16_t:[0-9]+]] uint16_t = u16;
 // DEFAULT-NEXT:     global %[[VALUE_masktab:[0-9]+]] masktab: array<i16, 6> [storage=static] = aggregate<array<i16, 6>, zero_fill=true>(index0 = truncate<i16, reason=assign, fits=always>(const<i32>(1)) [c="int16_t"], index1 = truncate<i16, reason=assign, fits=always>(const<i32>(2)) [c="int16_t"], index2 = truncate<i16, reason=assign, fits=always>(const<i32>(3)) [c="int16_t"], index3 = truncate<i16, reason=assign, fits=always>(const<i32>(4)) [c="int16_t"], index4 = truncate<i16, reason=assign, fits=always>(const<i32>(5)) [c="int16_t"]) [linkage=external] [c="int16_t[6]"];

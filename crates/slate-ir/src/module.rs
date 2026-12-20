@@ -192,6 +192,15 @@ pub struct AllocaLayout {
     pub alignment: u64,
 }
 
+impl Default for AllocaLayout {
+    fn default() -> Self {
+        Self {
+            padding: 0,
+            alignment: 16,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Comment {
     pub text: Vec<String>,
@@ -577,10 +586,7 @@ impl Module {
             macro_values: MacroValues::new(),
             macro_hoisted_runs: HashMap::new(),
             zero_init_padding_bits: crate::options::ZeroInitPaddingBits::Standard,
-            alloca: AllocaLayout {
-                padding: 0,
-                alignment: 16,
-            },
+            alloca: AllocaLayout::default(),
             hosted: true,
             nostdinc: false,
             null_pointer_is_valid: false,

@@ -55,6 +55,7 @@ int main(void) { gg(3, 2); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_f:[0-9]+]] f: i64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_g:[0-9]+]] g: ptr<i8> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_o:[0-9]+]] @o() -> i8 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {

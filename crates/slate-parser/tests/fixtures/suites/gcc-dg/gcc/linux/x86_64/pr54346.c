@@ -40,6 +40,7 @@ void fun (veci a, veci b, veci *i)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_veci:[0-9]+]] veci = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_fun:[0-9]+]] @fun(%[[VALUE_a:[0-9]+]] a: vector<i32, 4> [c="veci"], %[[VALUE_b:[0-9]+]] b: vector<i32, 4> [c="veci"], %[[VALUE_i:[0-9]+]] i: ptr<vector<i32, 4>> [c="veci *"]) -> void [linkage=external] [abi=sysv64(direct, direct, scalar) -> void] [fallthrough=ret_void] [c="void(veci, veci, veci *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_c:[0-9]+]] c: vector<i32, 4> [storage=automatic] = shuffle<vector<i32, 4>, mask=dynamic(read<vector<i32, 4>>(compound_literal %[[VALUE0:[0-9]+]] [storage=automatic] = aggregate<vector<i32, 4>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(4), index2 = const<i32>(2), index3 = const<i32>(7))) [c="veci"])>(read<vector<i32, 4>>(%[[VALUE_a]]) [c="veci"], read<vector<i32, 4>>(%[[VALUE_b]]) [c="veci"]) [c="veci"] [c="veci"];

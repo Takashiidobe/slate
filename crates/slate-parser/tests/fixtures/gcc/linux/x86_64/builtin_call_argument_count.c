@@ -78,6 +78,7 @@ void call_exit(float extra)
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     alloca [padding=8, align=16];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(unprototyped) -> void [linkage=external] [noreturn];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_call_exit:[0-9]+]] @call_exit(%[[VALUE_extra:[0-9]+]] extra: f32) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-DEFAULT-NEXT:         call<void, signature=fn(unprototyped) -> void>(%[[VALUE_exit]]);
@@ -109,6 +110,7 @@ void call_exit(float extra)
 // SUPPRESSED-NEXT:         storage d64 [size=8, align=8];
 // SUPPRESSED-NEXT:         storage d128 [size=16, align=16];
 // SUPPRESSED-NEXT:     }
+// SUPPRESSED-NEXT:     alloca [padding=8, align=16];
 // SUPPRESSED-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(unprototyped) -> void [linkage=external] [noreturn];
 // SUPPRESSED-NEXT:     fn %[[VALUE_call_exit:[0-9]+]] @call_exit(%[[VALUE_extra:[0-9]+]] extra: f32) -> void [linkage=external] [fallthrough=ret_void] {
 // SUPPRESSED-NEXT:         call<void, signature=fn(unprototyped) -> void>(%[[VALUE_exit]]);

@@ -45,6 +45,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: i129b, %[[VALUE_c:[0-9]+]] c: i8) -> i8 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return truncate<i8, reason=return, fits=unknown>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), rem<i129b, by_zero=ub, min_by_neg_one=ub>(div<i129b, by_zero=ub, min_by_neg_one=ub>(widen<i129b, reason=usual_arith>(const<i32>(5)), read<i129b>(%[[VALUE_b]])), reinterpret<i129b, reason=usual_arith, fits=unknown>(widen<u129b, reason=usual_arith>(or<u32>(const<u32>(3681934325), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_a]]))))))));
 // DEFAULT-NEXT:     }

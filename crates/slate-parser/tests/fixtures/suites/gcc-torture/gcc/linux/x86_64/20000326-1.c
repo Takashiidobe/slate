@@ -46,6 +46,7 @@ long sys_reboot(int magic1, int magic2, int cmd, void * arg)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_sys_reboot:[0-9]+]] @sys_reboot(%[[VALUE_magic1:[0-9]+]] magic1: i32, %[[VALUE_magic2:[0-9]+]] magic2: i32, %[[VALUE_cmd:[0-9]+]] cmd: i32, %[[VALUE_arg:[0-9]+]] arg: ptr<void>) -> i64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         switch %[[VALUE0:[0-9]+]] read<i32>(%[[VALUE_cmd]])
 // DEFAULT-NEXT:             {

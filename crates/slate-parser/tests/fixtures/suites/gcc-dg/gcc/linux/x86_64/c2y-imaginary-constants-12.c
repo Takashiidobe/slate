@@ -53,6 +53,7 @@ __extension__ _Complex long double x = 4JLL;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: complex<f32> [storage=static] = complex_convert<complex<f32>, reason=assign, exact=false, rounding=nearest_even, exceptions=ignore>(aggregate<complex<i32>, zero_fill=false>(index0 = const<i32>(0), index1 = const<i32>(1))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: complex<f32> [storage=static] = complex_convert<complex<f32>, reason=assign, exact=false, rounding=nearest_even, exceptions=ignore>(aggregate<complex<i32>, zero_fill=false>(index0 = const<i32>(0), index1 = const<i32>(2))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: complex<f32> [storage=static] = complex_convert<complex<f32>, reason=assign, exact=false, rounding=nearest_even, exceptions=ignore>(aggregate<complex<i32>, zero_fill=false>(index0 = const<i32>(0), index1 = const<i32>(3))) [linkage=external];

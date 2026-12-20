@@ -36,6 +36,7 @@ foo (unsigned short p)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i32b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: u16) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return from_bool<i32, reason=return>(eq<f64, exceptions=observable>(int_to_float<f64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=observable>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_p]])))), int_to_float<f64, reason=explicit, exact=true, rounding=nearest_even, exceptions=observable>(read<i32b>(%[[VALUE_b]]))));

@@ -69,6 +69,7 @@ int main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo_char:[0-9]+]] @foo_char(%[[VALUE_x:[0-9]+]] x: i8, %[[VALUE_y:[0-9]+]] y: u8) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_t:[0-9]+]] t: i8 [storage=automatic] = truncate<i8, reason=assign, fits=unknown>(conditional<i32>(ge<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_x]])), const<i32>(0)), widen<i32, reason=promotion>(read<i8>(%[[VALUE_x]])), neg<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_x]])))));

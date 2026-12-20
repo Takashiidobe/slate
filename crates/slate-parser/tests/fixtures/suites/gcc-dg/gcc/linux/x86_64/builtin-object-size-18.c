@@ -40,6 +40,7 @@ foo (const char *p, size_t s, size_t t)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     fn %[[VALUE___builtin___stpncpy_chk:[0-9]+]] @__builtin___stpncpy_chk(%[[VALUE0:[0-9]+]] <unnamed>: ptr<i8>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE2:[0-9]+]] <unnamed>: u64, %[[VALUE3:[0-9]+]] <unnamed>: u64) -> ptr<i8> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: ptr<const i8>, %[[VALUE_s:[0-9]+]] s: u64 [c="size_t"], %[[VALUE_t:[0-9]+]] t: u64 [c="size_t"]) -> u64 [linkage=external] [fallthrough=ub_if_used] [c="size_t(const char *, size_t, size_t)"] {

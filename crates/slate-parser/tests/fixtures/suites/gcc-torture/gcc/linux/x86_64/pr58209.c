@@ -51,6 +51,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i64;
 // DEFAULT-NEXT:     global %[[VALUE_buf:[0-9]+]] buf: array<i64, 1024> [storage=static] [align=16] [linkage=external] [c="T[1024]"];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];

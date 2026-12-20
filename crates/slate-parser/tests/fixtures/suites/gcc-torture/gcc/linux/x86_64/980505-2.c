@@ -47,6 +47,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_Uint16:[0-9]+]] Uint16 = u16;
 // DEFAULT-NEXT:     type @type[[TYPE_Uint:[0-9]+]] Uint = u32;
 // DEFAULT-NEXT:     global %[[VALUE_values:[0-9]+]] values: array<u16, 1> [storage=static] = aggregate<array<u16, 1>, zero_fill=false>(index0 = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(const<i32>(37632))) [c="Uint16"]) [linkage=internal] [c="Uint16[1]"];

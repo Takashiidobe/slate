@@ -29,6 +29,7 @@ int selected = _Generic(k, enum U: 1);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_U:[0-9]+]] U = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_k:[0-9]+]] k = const<@type[[TYPE_U]]>(2147483647);
 // DEFAULT-NEXT:         %[[VALUE_l:[0-9]+]] l = const<@type[[TYPE_U]]>(2147483648);

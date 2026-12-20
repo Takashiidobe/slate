@@ -51,6 +51,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_my_add:[0-9]+]] @my_add(%[[VALUE_si1:[0-9]+]] si1: u32, %[[VALUE_si2:[0-9]+]] si2: u32) -> u32 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return conditional<u32>(gt<u32>(read<u32>(%[[VALUE_si1]]), sub<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(50)), read<u32>(%[[VALUE_si2]]))), read<u32>(%[[VALUE_si1]]), add<u32, overflow=wrap>(read<u32>(%[[VALUE_si1]]), read<u32>(%[[VALUE_si2]])));

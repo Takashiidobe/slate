@@ -1,14 +1,14 @@
 use super::{
-    Annotations, ArrayExtent, AsmConstraintLocation, AsmOperandKind, AutoInit, BlockLiteral,
-    CTypeTable, Comment, Comments, DllStorage, Evaluation, FloatType, InlineAsm, Inlining, Linkage,
-    MemoryEffects, Metadata, Module, NumericType, Parameters, PatternFill, RecordKind, SehHandler,
-    Statement, StorageDuration, SymbolAttributes, TargetFeature, TlsModel, Type,
-    TypeDefinitionKind, Variable, Visibility,
+    AllocaLayout, Annotations, ArrayExtent, AsmConstraintLocation, AsmOperandKind, AutoInit,
+    BlockLiteral, CTypeTable, Comment, Comments, DllStorage, Evaluation, FloatType, InlineAsm,
+    Inlining, Linkage, MemoryEffects, Metadata, Module, NumericType, Parameters, PatternFill,
+    RecordKind, SehHandler, Statement, StorageDuration, SymbolAttributes, TargetFeature, TlsModel,
+    Type, TypeDefinitionKind, Variable, Visibility,
 };
 use crate::{
     Fallthrough,
     ast::{CommentAttach, Loc, MacroInvocations, NodeId, SmeKind, Span},
-    options::StackProtector,
+    options::{StackProtector, ZeroInitPaddingBits},
 };
 use std::cell::RefCell;
 use std::fmt;
@@ -1304,6 +1304,20 @@ impl fmt::Display for DisplayModule<'_> {
         }
         if self.module.null_pointer_is_valid {
             writeln!(f, "    null_pointer_is_valid;")?;
+        }
+        if self.module.zero_init_padding_bits != ZeroInitPaddingBits::Standard {
+            writeln!(
+                f,
+                "    zero_init_padding_bits = {};",
+                self.module.zero_init_padding_bits.spelling()
+            )?;
+        }
+        if self.module.alloca != AllocaLayout::default() {
+            writeln!(
+                f,
+                "    alloca [padding={}, align={}];",
+                self.module.alloca.padding, self.module.alloca.alignment
+            )?;
         }
         let machine = self.module.machine;
         let facts: Vec<String> = [

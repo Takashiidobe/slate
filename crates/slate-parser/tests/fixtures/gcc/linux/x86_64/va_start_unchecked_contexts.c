@@ -42,6 +42,7 @@ void fixed_start(int n) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     fn %[[VALUE_sysv_ms_start:[0-9]+]] @sysv_ms_start(%[[VALUE_n:[0-9]+]] n: i32, ...) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         let %[[VALUE_ap:[0-9]+]] ap: ptr<i8> [storage=automatic];
 // IR-NEXT:         va_start<win64>(%[[VALUE_ap]]);

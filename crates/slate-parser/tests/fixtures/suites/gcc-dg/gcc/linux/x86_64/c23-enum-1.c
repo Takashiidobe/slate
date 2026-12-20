@@ -134,6 +134,7 @@ static_assert (e5g == 1);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_e1:[0-9]+]] e1 = enum : i64 {
 // DEFAULT-NEXT:         %[[VALUE_e1a:[0-9]+]] e1a = const<@type[[TYPE_e1]]>(-9223372036854775808);
 // DEFAULT-NEXT:         %[[VALUE_e1a_type_check:[0-9]+]] e1a_type_check = const<@type[[TYPE_e1]]>(8);

@@ -65,6 +65,7 @@ double JD = 0.5JD;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: f64 [storage=static] = const<f64>(0.5) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_D:[0-9]+]] D: f64 [storage=static] = const<f64>(0.5) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_hd1:[0-9]+]] hd1: f64 [storage=static] = const<f64>(3.0) [linkage=external];
