@@ -1,8 +1,8 @@
 use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
-    Assert, BuiltinCallee, BuiltinFacts, Callee as HirCallee, Category, ExprId,
-    ExprKind as HirKind, Extent, Macros, Measure, Site, TypeEvaluation, UnaryArith, Update,
+    Assert, Builtin, Callee as HirCallee, Category, ExprId, ExprKind as HirKind, Extent, Macros,
+    Measure, Site, TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
 use super::numeric::ResolveError;
@@ -286,15 +286,9 @@ impl Lowerer {
                 let body = body.clone()?;
                 self.block_literal(&site, signature, &body, outer)
             }
-            HirKind::Builtin {
-                builtin,
-                arguments,
-                signature,
-                facts,
-            } => {
-                let (builtin, arguments, signature, facts) =
-                    (*builtin, arguments.clone(), *signature, facts.clone());
-                if let Some(name) = builtin.initializer_fold_name(&facts, arguments.len())
+            HirKind::Builtin { builtin, arguments } => {
+                let (builtin, arguments) = (builtin.clone(), arguments.clone());
+                if let Some(name) = builtin.initializer_fold_name(arguments.len())
                     && let Some(constant) = self.initializer_constant(id)
                 {
                     let c = self.types.hir[id].ty;
@@ -303,7 +297,7 @@ impl Lowerer {
                         .annotate(&value.node, [("c_builtin".into(), name.to_owned())]);
                     return Ok(value);
                 }
-                self.builtin_node(id, &site, builtin, &arguments, signature, &facts)
+                self.builtin_node(id, &site, builtin, &arguments)
             }
             HirKind::Constant {
                 value,
@@ -1245,27 +1239,30 @@ impl Lowerer {
         &mut self,
         id: ExprId,
         site: &Site,
-        builtin: BuiltinCallee,
+        builtin: Builtin,
         arguments: &[ExprId],
-        signature: Option<QualType>,
-        facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         let c = self.types.hir[id].ty;
-        match (builtin, facts) {
-            (BuiltinCallee::Custom { custom, name }, _) => {
-                let value = self.custom_builtin(site, c, custom, arguments, facts)?;
+        match builtin {
+            Builtin::Custom { custom, name } => {
+                let value = self.custom_builtin(site, c, custom, arguments)?;
                 self.module
                     .annotate(&value.value.node, [("c_builtin".into(), name.to_owned())]);
                 Ok(value)
             }
-            (
-                BuiltinCallee::Clang(builtin),
-                BuiltinFacts::Clang {
-                    declaration,
-                    literal,
-                    ..
-                },
-            ) => {
+            Builtin::Fact { fact, name } => {
+                let value = self.fact_builtin(site, c, fact, arguments)?;
+                self.module
+                    .annotate(&value.value.node, [("c_builtin".into(), name.to_owned())]);
+                Ok(value)
+            }
+            Builtin::Clang {
+                builtin,
+                signature,
+                declaration,
+                literal,
+                ..
+            } => {
                 let signature = signature
                     .ok_or_else(|| ResolveError::UnsupportedBuiltin(builtin.name.to_owned()))?;
                 self.clang_builtin(
@@ -1273,20 +1270,20 @@ impl Lowerer {
                     builtin,
                     signature,
                     arguments,
-                    *declaration,
+                    declaration,
                     literal.as_ref(),
                 )
             }
-            (BuiltinCallee::Atomic(atomic), BuiltinFacts::Atomic(metadata)) => {
-                self.atomic_builtin(site, atomic, arguments, metadata.clone())
+            Builtin::Atomic { builtin, metadata } => {
+                self.atomic_builtin(site, builtin, arguments, metadata)
             }
-            (BuiltinCallee::Va { builtin, microsoft }, _) => {
+            Builtin::Va { builtin, microsoft } => {
                 self.va_builtin(site, builtin, microsoft, arguments)
             }
-            (BuiltinCallee::SourceLocation(builtin), BuiltinFacts::SourceLocation(callee)) => {
-                self.source_location(site, callee, builtin)
+            Builtin::SourceLocation { builtin, callee } => {
+                self.source_location(site, &callee, builtin)
             }
-            (BuiltinCallee::ConstantP, &BuiltinFacts::ConstantP { comma, constant }) => {
+            Builtin::ConstantP { comma, constant } => {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("__builtin_constant_p arity"));
                 };
@@ -1294,9 +1291,6 @@ impl Lowerer {
                 let constant = !comma && (super::types::is_folded(&lowered) || constant);
                 self.constant_p(site, c, constant, lowered)
             }
-            _ => Err(ResolveError::Internal(
-                "builtin elaborated without its facts",
-            )),
         }
     }
 

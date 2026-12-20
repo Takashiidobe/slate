@@ -2,7 +2,7 @@ use num_bigint::{BigInt, Sign};
 
 use super::builtins::{ConstantBuiltin, CustomBuiltin, mask_register_builtin};
 use super::hir::{
-    BuiltinCallee, BuiltinFacts, BuiltinFold, ExprId, ExprKind as HirKind, Measure, UnaryArith,
+    Builtin, BuiltinFold, ExprId, ExprKind as HirKind, FactCall, Measure, UnaryArith,
 };
 use super::hir_build::rederived;
 use super::numeric::{Context, ResolveError};
@@ -304,27 +304,21 @@ impl TypeResolver {
     }
 
     fn fold_builtin(&mut self, context: &Context, id: ExprId) -> Result<ValueKind, ResolveError> {
-        let HirKind::Builtin {
-            builtin,
-            arguments,
-            facts,
-            ..
-        } = &self.hir[id].kind
-        else {
+        let HirKind::Builtin { builtin, arguments } = &self.hir[id].kind else {
             return Err(ResolveError::Internal("expected builtin call"));
         };
+        let (builtin, arguments) = (builtin.clone(), arguments.clone());
         let ty = self.ir_type(self.hir[id].ty);
         let integer = |n| ValueKind::Constant(super::fold::integer_number(&ty, n));
-        match (*builtin, facts, arguments.as_slice()) {
-            (_, BuiltinFacts::ConstantP { constant, .. }, _) => Ok(ValueKind::Constant(
+        match (&builtin, arguments.as_slice()) {
+            (Builtin::ConstantP { constant, .. }, _) => Ok(ValueKind::Constant(
                 Number::SignedInteger(u8::from(*constant).into()),
             )),
             (
-                BuiltinCallee::Custom {
+                Builtin::Custom {
                     custom: CustomBuiltin::ClassifyType,
                     ..
                 },
-                _,
                 &[arg],
             ) => {
                 let c = self.ctypes.lvalue_conversion(self.unconverted_type(arg));
@@ -333,11 +327,10 @@ impl TypeResolver {
                 Ok(ValueKind::Constant(Number::SignedInteger(class.into())))
             }
             (
-                BuiltinCallee::Custom {
+                &Builtin::Custom {
                     custom: CustomBuiltin::OverflowDiscard(op),
                     ..
                 },
-                _,
                 &[left, right, result],
             ) => {
                 let left = self.fold(context, self.unconverted(left))?;
@@ -351,27 +344,30 @@ impl TypeResolver {
                     &ty,
                 )
             }
-            (_, BuiltinFacts::Shuffle { lanes, .. }, &[left, right, _, ..]) => {
-                let lanes = lanes.clone();
+            (
+                Builtin::Fact {
+                    fact: FactCall::Shuffle { lanes, .. },
+                    ..
+                },
+                &[left, right, _, ..],
+            ) => {
                 let left = self.fold(context, self.unconverted(left))?;
                 let right = self.fold(context, self.unconverted(right))?;
-                let lanes = lanes.ok_or(ResolveError::Rejected(
+                let lanes = lanes.as_ref().ok_or(ResolveError::Rejected(
                     "shuffle builtin mask is not constant",
                 ))?;
-                self.fold_shuffle(left, right, &lanes, &self.hir[id].site)
+                self.fold_shuffle(left, right, lanes, &self.hir[id].site)
             }
             (
-                _,
-                BuiltinFacts::Clang {
+                Builtin::Clang {
                     fold: Some(fold), ..
                 },
                 _,
-            ) => self.fold_clang_builtin(context, *fold, &arguments.clone(), &ty),
-            (BuiltinCallee::Clang(builtin), _, _)
+            ) => self.fold_clang_builtin(context, *fold, &arguments, &ty),
+            (Builtin::Clang { builtin, .. }, _)
                 if let Some((op, record)) = mask_register_builtin(builtin.name) =>
             {
                 let operands = arguments
-                    .clone()
                     .iter()
                     .map(|&arg| self.fold_integer(context, arg))
                     .collect::<Result<Vec<_>, _>>()?;

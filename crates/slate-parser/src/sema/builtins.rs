@@ -402,15 +402,11 @@ pub(super) enum CustomBuiltin {
     ClassifyType,
     ClearPadding,
     FloatClassify,
-    Shuffle,
     GccShuffle,
-    CountedByRef,
-    CfString,
     Seh(SehIntrinsic),
     MsVaStart,
     Noop,
     Align(AlignBuiltin),
-    ObjectSize { dynamic: bool },
     NontemporalLoad,
     NontemporalStore,
 }
@@ -420,6 +416,25 @@ pub(super) enum AlignBuiltin {
     Up,
     Down,
     IsAligned,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum FactBuiltin {
+    CfString,
+    ObjectSize { dynamic: bool },
+    CountedByRef,
+    Shuffle,
+}
+
+pub(super) fn fact_builtin(builtin: &ClangBuiltin) -> Option<FactBuiltin> {
+    Some(match builtin.record {
+        "BuiltinCFStringMakeConstantString" => FactBuiltin::CfString,
+        "ObjectSize" => FactBuiltin::ObjectSize { dynamic: false },
+        "DynamicObjectSize" => FactBuiltin::ObjectSize { dynamic: true },
+        "CountedByRef" => FactBuiltin::CountedByRef,
+        "ShuffleVector" => FactBuiltin::Shuffle,
+        _ => return None,
+    })
 }
 
 pub(super) fn custom_builtin(builtin: &ClangBuiltin) -> Option<CustomBuiltin> {
@@ -447,13 +462,10 @@ pub(super) fn custom_builtin(builtin: &ClangBuiltin) -> Option<CustomBuiltin> {
         "IsInfSign" => CustomBuiltin::InfSign,
         "BuiltinComplex" => CustomBuiltin::Complex,
         "FPClassify" => CustomBuiltin::FloatClassify,
-        "ShuffleVector" => CustomBuiltin::Shuffle,
         "RID_BUILTIN_SHUFFLE" => CustomBuiltin::GccShuffle,
         "BuiltinAddressof" => CustomBuiltin::AddressOf,
         "BuiltinClassifyType" => CustomBuiltin::ClassifyType,
         "ClearPadding" => CustomBuiltin::ClearPadding,
-        "CountedByRef" => CustomBuiltin::CountedByRef,
-        "BuiltinCFStringMakeConstantString" => CustomBuiltin::CfString,
         "ExceptionCode" => CustomBuiltin::Seh(SehIntrinsic::ExceptionCode),
         "ExceptionInfo" => CustomBuiltin::Seh(SehIntrinsic::ExceptionInfo),
         "AbnormalTermination" => CustomBuiltin::Seh(SehIntrinsic::AbnormalTermination),
@@ -462,8 +474,6 @@ pub(super) fn custom_builtin(builtin: &ClangBuiltin) -> Option<CustomBuiltin> {
         "AlignUp" => CustomBuiltin::Align(AlignBuiltin::Up),
         "AlignDown" => CustomBuiltin::Align(AlignBuiltin::Down),
         "IsAligned" => CustomBuiltin::Align(AlignBuiltin::IsAligned),
-        "ObjectSize" => CustomBuiltin::ObjectSize { dynamic: false },
-        "DynamicObjectSize" => CustomBuiltin::ObjectSize { dynamic: true },
         "NontemporalLoad" => CustomBuiltin::NontemporalLoad,
         "NontemporalStore" => CustomBuiltin::NontemporalStore,
         _ => return None,

@@ -2,6 +2,7 @@ use super::*;
 use crate::ir::{LayoutQuery, Number, VaConvention, ValueKind};
 use crate::sema::ctype::convert::{CastKind, EnumTail};
 use crate::sema::expression::{SourceLocationBuiltin, VaBuiltin};
+use crate::sema::hir::Builtin as CheckedBuiltin;
 use crate::sema::initializer::RecordedPlan;
 
 fn step_kind(kind: StepKind) -> &'static str {
@@ -243,22 +244,22 @@ impl Printer<'_> {
                 }
                 self.push(")");
             }
-            Builtin {
-                builtin,
-                arguments,
-                signature,
-                facts,
-            } => {
+            Builtin { builtin, arguments } => {
                 self.push(format_args!("builtin<{ty}"));
-                if let Some(t) = signature {
+                if let CheckedBuiltin::Clang {
+                    signature: Some(t), ..
+                } = builtin
+                {
                     self.push(format_args!(", signature={}", self.ty(*t)))
                 }
                 self.push(">(@");
                 match builtin {
-                    BuiltinCallee::Clang(b) => self.push(b.name),
-                    BuiltinCallee::Custom { name, .. } => self.push(name),
-                    BuiltinCallee::Atomic(a) => self.push(a),
-                    BuiltinCallee::Va { builtin, microsoft } => {
+                    CheckedBuiltin::Clang { builtin, .. } => self.push(builtin.name),
+                    CheckedBuiltin::Custom { name, .. } | CheckedBuiltin::Fact { name, .. } => {
+                        self.push(name)
+                    }
+                    CheckedBuiltin::Atomic { builtin, .. } => self.push(builtin),
+                    CheckedBuiltin::Va { builtin, microsoft } => {
                         if *microsoft {
                             self.push("ms_")
                         }
@@ -268,21 +269,21 @@ impl Printer<'_> {
                             VaBuiltin::Copy => "va_copy",
                         });
                     }
-                    BuiltinCallee::SourceLocation(b) => self.push(match b {
+                    CheckedBuiltin::SourceLocation { builtin, .. } => self.push(match builtin {
                         SourceLocationBuiltin::File => "file",
                         SourceLocationBuiltin::FileName => "file_name",
                         SourceLocationBuiltin::Function => "function",
                         SourceLocationBuiltin::Line => "line",
                         SourceLocationBuiltin::Column => "column",
                     }),
-                    BuiltinCallee::ConstantP => self.push("__builtin_constant_p"),
+                    CheckedBuiltin::ConstantP { .. } => self.push("__builtin_constant_p"),
                 }
                 if !arguments.is_empty() {
                     self.push(", ");
                     self.arguments(arguments)
                 }
                 self.push(")");
-                self.builtin_facts(facts);
+                self.builtin_facts(builtin);
             }
             Deref(x) => self.operation("deref", &ty, &[*x]),
             AddressOf(x) => self.operation("address_of", &ty, &[*x]),
@@ -514,13 +515,14 @@ impl Printer<'_> {
         }
     }
 
-    fn builtin_facts(&mut self, facts: &BuiltinFacts) {
-        match facts {
-            BuiltinFacts::None => (),
-            BuiltinFacts::Clang {
+    fn builtin_facts(&mut self, builtin: &CheckedBuiltin) {
+        match builtin {
+            CheckedBuiltin::Custom { .. } | CheckedBuiltin::Va { .. } => (),
+            CheckedBuiltin::Clang {
                 declaration,
                 fold,
                 literal,
+                ..
             } => {
                 if let Some(id) = declaration {
                     self.attr("declaration", format_args!("%{}", id.0))
@@ -537,37 +539,39 @@ impl Printer<'_> {
                 }
                 self.flag("literal", literal.is_some());
             }
-            BuiltinFacts::CfString(s) => self.flag("cf_string_literal", s.is_some()),
-            BuiltinFacts::ObjectSize { kind, counted } => {
-                self.attr("object_size", kind);
-                if let Some(c) = counted {
-                    self.counted(c)
+            CheckedBuiltin::Fact { fact, .. } => match fact {
+                FactCall::CfString(s) => self.flag("cf_string_literal", s.is_some()),
+                FactCall::ObjectSize { kind, counted, .. } => {
+                    self.attr("object_size", kind);
+                    if let Some(c) = counted {
+                        self.counted(c)
+                    }
                 }
-            }
-            BuiltinFacts::CountedByRef(c) => {
-                self.push(" [counted_by_ref]");
-                if let Some(c) = c {
-                    self.counted(c)
+                FactCall::CountedByRef(c) => {
+                    self.push(" [counted_by_ref]");
+                    if let Some(c) = c {
+                        self.counted(c)
+                    }
                 }
-            }
-            BuiltinFacts::Shuffle { ty, lanes: map } => {
-                self.attr("shuffle", self.ty(*ty));
-                if let Some(l) = map {
-                    self.attr("lanes", lanes(l))
+                FactCall::Shuffle { ty, lanes: map } => {
+                    self.attr("shuffle", self.ty(*ty));
+                    if let Some(l) = map {
+                        self.attr("lanes", lanes(l))
+                    }
                 }
-            }
-            BuiltinFacts::ConstantP { comma, constant } => {
+            },
+            CheckedBuiltin::ConstantP { comma, constant } => {
                 self.flag("comma", *comma);
                 self.attr("constant", constant)
             }
-            BuiltinFacts::Atomic(a) => {
-                for (k, v) in a {
+            CheckedBuiltin::Atomic { metadata, .. } => {
+                for (k, v) in metadata {
                     self.attr(k, quoted(v))
                 }
             }
-            BuiltinFacts::SourceLocation(s) => {
+            CheckedBuiltin::SourceLocation { callee, .. } => {
                 self.push(" [source_location]");
-                self.site(s)
+                self.site(callee)
             }
         }
     }

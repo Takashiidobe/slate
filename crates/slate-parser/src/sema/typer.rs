@@ -1,13 +1,13 @@
 use super::atomic::{AtomicBuiltin, AtomicResult, FetchOp, atomic_builtin};
-use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin, DerivedSignature};
+use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin, DerivedSignature, FactBuiltin};
 use super::ctype::convert::{CastKind, Conversion, ConversionContext};
 use super::ctype::{CTypeKind, Extent, FloatKind, QualType, Qualifiers};
 use super::expression::{
     SourceLocationBuiltin, VaBuiltin, cf_string_units, choose_expr_operands, constant_p_operand,
     source_location_builtin, va_builtin,
 };
-use super::hir::{BuiltinCallee, ExprId};
-use super::hir_build::PendingCall;
+use super::hir::ExprId;
+use super::hir_build::{BuiltinCallee, PendingCall};
 use super::numeric::ResolveError;
 use super::types::{Elaborator, TypeResolver};
 use crate::ast::{
@@ -1125,6 +1125,18 @@ impl Elaborator<'_> {
         }
         let builtin = self.resolve_builtin_callee(callee, arguments, true);
         if let Some((builtin, _)) = builtin
+            && let Some(fact) = super::builtins::fact_builtin(builtin)
+        {
+            self.pend_builtin(
+                BuiltinCallee::Fact {
+                    fact,
+                    name: builtin.name,
+                },
+                None,
+            );
+            return self.fact_builtin_type(builtin, fact, arguments);
+        }
+        if let Some((builtin, _)) = builtin
             && let Some(custom) = super::builtins::custom_builtin(builtin)
         {
             self.pend_builtin(
@@ -1517,6 +1529,69 @@ impl Elaborator<'_> {
         ))
     }
 
+    fn fact_builtin_type(
+        &mut self,
+        builtin: &super::builtins::ClangBuiltin,
+        fact: FactBuiltin,
+        arguments: &[Expr],
+    ) -> Result<Typed, ResolveError> {
+        Ok(Typed::rvalue(match fact {
+            FactBuiltin::CfString => {
+                let [argument] = arguments else {
+                    return Err(ResolveError::Rejected(
+                        "too many or too few arguments to function call",
+                    ));
+                };
+                if cf_string_units(argument).is_none() {
+                    return Err(ResolveError::Rejected(
+                        "CFString literal is not a string constant",
+                    ));
+                }
+                self.operand_type(argument)?;
+                self.builtin_return_type(builtin)
+                    .ok_or(ResolveError::Internal("CFString builtin return type"))?
+            }
+            FactBuiltin::ObjectSize { .. } => {
+                let [pointer, kind] = arguments else {
+                    return Err(ResolveError::Rejected("object size builtin arity"));
+                };
+                let pointer = self.operand_type(pointer)?;
+                let pointer = self.ctypes.lvalue_conversion(pointer);
+                if !self.ctypes.is_pointer(pointer) {
+                    return Err(ResolveError::Rejected("object size builtin operand type"));
+                }
+                if u8::try_from(self.constant_integer(kind)?)
+                    .ok()
+                    .is_none_or(|kind| kind > 3)
+                {
+                    return Err(ResolveError::Rejected(
+                        "object size type is outside the valid range [0, 3]",
+                    ));
+                }
+                let target = self.target_info().clone();
+                self.ctypes.size_type(&target)
+            }
+            FactBuiltin::CountedByRef => {
+                let [argument] = arguments else {
+                    return Err(ResolveError::Rejected("counted_by_ref builtin arity"));
+                };
+                let pointee = match self.counted_by_ref(argument)? {
+                    Some(counted) => counted.counter_type,
+                    None => self.ctypes.qual(CTypeKind::Void),
+                };
+                self.ctypes.pointer(pointee)
+            }
+            FactBuiltin::Shuffle => {
+                let [left, right, indices @ ..] = arguments else {
+                    return Err(ResolveError::Rejected("shuffle builtin arity"));
+                };
+                let left = self.operand_type(left)?;
+                let right = self.operand_type(right)?;
+                self.shuffle(left, right, indices)?.0
+            }
+        }))
+    }
+
     fn custom_builtin_type(
         &mut self,
         e: &Expr,
@@ -1533,21 +1608,6 @@ impl Elaborator<'_> {
                 }
                 self.builtin_return_type(builtin)
                     .ok_or(ResolveError::Internal("SEH builtin return type"))?
-            }
-            CustomBuiltin::CfString => {
-                let [argument] = arguments else {
-                    return Err(ResolveError::Rejected(
-                        "too many or too few arguments to function call",
-                    ));
-                };
-                if cf_string_units(argument).is_none() {
-                    return Err(ResolveError::Rejected(
-                        "CFString literal is not a string constant",
-                    ));
-                }
-                self.operand_type(argument)?;
-                self.builtin_return_type(builtin)
-                    .ok_or(ResolveError::Internal("CFString builtin return type"))?
             }
             CustomBuiltin::MsVaStart => {
                 let [list, rest @ ..] = arguments else {
@@ -1614,26 +1674,6 @@ impl Elaborator<'_> {
                 let reason = ConversionReason::Assign;
                 self.record_casts(e, Slot::Argument(0), value, from, &[target], reason)?;
                 self.ctypes.qual(CTypeKind::Void)
-            }
-            CustomBuiltin::ObjectSize { .. } => {
-                let [pointer, kind] = arguments else {
-                    return Err(ResolveError::Rejected("object size builtin arity"));
-                };
-                let pointer = self.operand_type(pointer)?;
-                let pointer = self.ctypes.lvalue_conversion(pointer);
-                if !self.ctypes.is_pointer(pointer) {
-                    return Err(ResolveError::Rejected("object size builtin operand type"));
-                }
-                if u8::try_from(self.constant_integer(kind)?)
-                    .ok()
-                    .is_none_or(|kind| kind > 3)
-                {
-                    return Err(ResolveError::Rejected(
-                        "object size type is outside the valid range [0, 3]",
-                    ));
-                }
-                let target = self.target_info().clone();
-                self.ctypes.size_type(&target)
             }
             CustomBuiltin::Overflow(_) => {
                 let [left, right, result] = arguments else {
@@ -1723,24 +1763,6 @@ impl Elaborator<'_> {
             CustomBuiltin::Complex => {
                 let common = self.real_floating_pair(e, arguments)?;
                 self.complex_of(common)
-            }
-            CustomBuiltin::CountedByRef => {
-                let [argument] = arguments else {
-                    return Err(ResolveError::Rejected("counted_by_ref builtin arity"));
-                };
-                let pointee = match self.counted_by_ref(argument)? {
-                    Some(counted) => counted.counter_type,
-                    None => self.ctypes.qual(CTypeKind::Void),
-                };
-                self.ctypes.pointer(pointee)
-            }
-            CustomBuiltin::Shuffle => {
-                let [left, right, indices @ ..] = arguments else {
-                    return Err(ResolveError::Rejected("shuffle builtin arity"));
-                };
-                let left = self.operand_type(left)?;
-                let right = self.operand_type(right)?;
-                self.shuffle(left, right, indices)?.0
             }
             CustomBuiltin::GccShuffle => {
                 let (left, right, mask) = match arguments {

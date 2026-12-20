@@ -1,8 +1,10 @@
-use super::builtins::{BitBuiltin, CustomBuiltin};
+use super::atomic::AtomicBuiltin;
+use super::builtins::{BitBuiltin, ClangBuiltin, CustomBuiltin, FactBuiltin};
 use super::ctype::QualType;
+use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::hir::{
-    BuiltinCallee, BuiltinFacts, BuiltinFold, Callee, Category, CountedArgument, Expr as HirExpr,
-    ExprId, ExprKind as HirKind, Macros, Site, UnaryArith, Update,
+    Builtin, BuiltinFold, Callee, Category, CountedArgument, Expr as HirExpr, ExprId,
+    ExprKind as HirKind, FactCall, Macros, Site, UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
@@ -22,6 +24,26 @@ pub(super) struct Pending {
     call: Option<PendingCall>,
     transparent: Vec<(usize, usize, QualType)>,
     constant: Option<Operand>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum BuiltinCallee {
+    Clang(&'static ClangBuiltin),
+    Custom {
+        custom: CustomBuiltin,
+        name: &'static str,
+    },
+    Fact {
+        fact: FactBuiltin,
+        name: &'static str,
+    },
+    Atomic(AtomicBuiltin),
+    Va {
+        builtin: VaBuiltin,
+        microsoft: bool,
+    },
+    SourceLocation(SourceLocationBuiltin),
+    ConstantP,
 }
 
 pub(super) enum PendingCall {
@@ -508,24 +530,16 @@ impl Elaborator<'_> {
                     arguments: self.call_arguments(arguments, pending)?,
                     signature,
                 },
-                Some(PendingCall::Builtin {
-                    builtin,
-                    signature: Some(signature),
-                }) => HirKind::Builtin {
-                    builtin,
-                    arguments: self.call_arguments(arguments, pending)?,
-                    signature: Some(signature),
-                    facts: self.builtin_facts(builtin, callee, arguments)?,
-                },
-                Some(PendingCall::Builtin {
-                    builtin,
-                    signature: None,
-                }) => HirKind::Builtin {
-                    builtin,
-                    arguments: self.builtin_arguments(arguments, pending)?,
-                    signature: None,
-                    facts: self.builtin_facts(builtin, callee, arguments)?,
-                },
+                Some(PendingCall::Builtin { builtin, signature }) => {
+                    let built = match signature {
+                        Some(_) => self.call_arguments(arguments, pending)?,
+                        None => self.builtin_arguments(arguments, pending)?,
+                    };
+                    HirKind::Builtin {
+                        builtin: self.checked_builtin(builtin, signature, callee, arguments)?,
+                        arguments: built,
+                    }
+                }
                 None => return Err(ResolveError::Internal("call typed without a callee kind")),
             },
             ExprKind::StatementExpression(body) => {
@@ -598,83 +612,42 @@ impl Elaborator<'_> {
         Some(BuiltinFold::Constant(op))
     }
 
-    fn builtin_facts(
+    fn checked_builtin(
         &mut self,
         builtin: BuiltinCallee,
+        signature: Option<QualType>,
         callee: &Expr,
         arguments: &[Expr],
-    ) -> Result<BuiltinFacts, ResolveError> {
-        let literal = |argument: &Expr| match &unparenthesized(argument).value {
-            ExprKind::StringLiteral(literal) => Some(literal.clone()),
-            _ => None,
-        };
-        Ok(match (builtin, arguments) {
-            (BuiltinCallee::Clang(_), _) => BuiltinFacts::Clang {
+    ) -> Result<Builtin, ResolveError> {
+        Ok(match builtin {
+            BuiltinCallee::Clang(builtin) => Builtin::Clang {
+                builtin,
+                signature,
                 fold: self.builtin_fold(callee, arguments),
                 declaration: self
                     .builtin_callee(callee, arguments)
                     .and_then(|(_, declaration)| declaration),
-                literal: arguments.first().and_then(literal),
+                literal: arguments.first().and_then(|argument| {
+                    match &unparenthesized(argument).value {
+                        ExprKind::StringLiteral(literal) => Some(literal.clone()),
+                        _ => None,
+                    }
+                }),
             },
-            (
-                BuiltinCallee::Custom {
-                    custom: CustomBuiltin::CfString,
-                    ..
-                },
-                [argument],
-            ) => BuiltinFacts::CfString(match &argument.value {
-                ExprKind::StringLiteral(literal) => Some(literal.clone()),
-                _ => None,
-            }),
-            (
-                BuiltinCallee::Custom {
-                    custom: CustomBuiltin::ObjectSize { .. },
-                    ..
-                },
-                [pointer, kind],
-            ) => BuiltinFacts::ObjectSize {
-                kind: u8::try_from(self.constant_integer(kind)?)
-                    .map_err(|_| ResolveError::Internal("object size type"))?,
-                counted: self.object_size_counted(pointer)?,
+            BuiltinCallee::Custom { custom, name } => Builtin::Custom { custom, name },
+            BuiltinCallee::Fact { fact, name } => Builtin::Fact {
+                fact: self.fact_call(fact, arguments)?,
+                name,
             },
-            (
-                BuiltinCallee::Custom {
-                    custom: CustomBuiltin::CountedByRef,
-                    ..
-                },
-                [argument],
-            ) => BuiltinFacts::CountedByRef(match self.counted_by_ref(argument)? {
-                Some(counted) => {
-                    let member = self.recorded_expr(argument.id).ok_or(UNBUILT_OPERAND)?;
-                    Some(CountedArgument {
-                        member,
-                        base: self.counted_member_base(member)?,
-                        index: None,
-                        counter: counted.counter,
-                    })
-                }
-                None => None,
-            }),
-            (
-                BuiltinCallee::Custom {
-                    custom: CustomBuiltin::Shuffle,
-                    ..
-                },
-                [left, right, indices @ ..],
-            ) => {
-                let (left, right) = (self.operand_type(left)?, self.operand_type(right)?);
-                let (ty, lanes) = self.shuffle(left, right, indices)?;
-                BuiltinFacts::Shuffle { ty, lanes }
-            }
-            (BuiltinCallee::ConstantP, _) => {
+            BuiltinCallee::ConstantP => {
                 let operand = super::expression::constant_p_operand(callee, arguments)
                     .ok_or(ResolveError::Internal("__builtin_constant_p"))?;
-                BuiltinFacts::ConstantP {
+                Builtin::ConstantP {
                     comma: self.gcc_comma_operand(operand),
                     constant: self.builtin_constant_p(operand),
                 }
             }
-            (BuiltinCallee::Atomic(_), _) => {
+            BuiltinCallee::Atomic(builtin) => {
                 let mut metadata = Vec::new();
                 if let ExprKind::Identifier(name) = &callee.value {
                     metadata.push(("c_builtin".into(), name.clone()));
@@ -686,12 +659,52 @@ impl Elaborator<'_> {
                         metadata.push(("c_macro".into(), name.to_string()));
                     }
                 }
-                BuiltinFacts::Atomic(metadata)
+                Builtin::Atomic { builtin, metadata }
             }
-            (BuiltinCallee::SourceLocation(_), _) => {
-                BuiltinFacts::SourceLocation(Site::new(callee))
+            BuiltinCallee::Va { builtin, microsoft } => Builtin::Va { builtin, microsoft },
+            BuiltinCallee::SourceLocation(builtin) => Builtin::SourceLocation {
+                builtin,
+                callee: Site::new(callee),
+            },
+        })
+    }
+
+    fn fact_call(
+        &mut self,
+        fact: FactBuiltin,
+        arguments: &[Expr],
+    ) -> Result<FactCall, ResolveError> {
+        Ok(match (fact, arguments) {
+            (FactBuiltin::CfString, [argument]) => FactCall::CfString(match &argument.value {
+                ExprKind::StringLiteral(literal) => Some(literal.clone()),
+                _ => None,
+            }),
+            (FactBuiltin::ObjectSize { dynamic }, [pointer, kind]) => FactCall::ObjectSize {
+                dynamic,
+                kind: u8::try_from(self.constant_integer(kind)?)
+                    .map_err(|_| ResolveError::Internal("object size type"))?,
+                counted: self.object_size_counted(pointer)?,
+            },
+            (FactBuiltin::CountedByRef, [argument]) => {
+                FactCall::CountedByRef(match self.counted_by_ref(argument)? {
+                    Some(counted) => {
+                        let member = self.recorded_expr(argument.id).ok_or(UNBUILT_OPERAND)?;
+                        Some(CountedArgument {
+                            member,
+                            base: self.counted_member_base(member)?,
+                            index: None,
+                            counter: counted.counter,
+                        })
+                    }
+                    None => None,
+                })
             }
-            _ => BuiltinFacts::None,
+            (FactBuiltin::Shuffle, [left, right, indices @ ..]) => {
+                let (left, right) = (self.operand_type(left)?, self.operand_type(right)?);
+                let (ty, lanes) = self.shuffle(left, right, indices)?;
+                FactCall::Shuffle { ty, lanes }
+            }
+            _ => return Err(ResolveError::Internal("builtin arity changed after typing")),
         })
     }
 

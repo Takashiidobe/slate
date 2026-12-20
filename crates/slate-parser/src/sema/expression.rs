@@ -1,10 +1,10 @@
 use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
-use super::hir::{BuiltinFacts, CountedArgument, ExprId, Site};
+use super::hir::{CountedArgument, ExprId, FactCall, Site};
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
-use super::typer::{Step, StepKind};
+use super::typer::{Lanes, Step, StepKind};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId, Span, StmtKind};
 use crate::const_expr::{AssignOp, BinaryOp, StringLiteral};
@@ -249,21 +249,45 @@ impl Lowerer {
         })
     }
 
+    pub(super) fn fact_builtin(
+        &mut self,
+        e: &Site,
+        c: QualType,
+        fact: FactCall,
+        arguments: &[ExprId],
+    ) -> Result<Operand, ResolveError> {
+        match fact {
+            FactCall::CfString(literal) => self.cf_string(e, c, arguments, literal.as_ref()),
+            FactCall::ObjectSize {
+                dynamic,
+                kind,
+                counted,
+            } => self.object_size_builtin(e, c, dynamic, arguments, kind, counted),
+            FactCall::CountedByRef(counted) => {
+                if arguments.is_empty() {
+                    return Err(ResolveError::Internal("counted_by_ref builtin arity"));
+                }
+                let Some(counted) = counted else {
+                    return Ok(self.operand(e, c, ValueKind::Null));
+                };
+                let counter = self.counter_place(counted.base, &counted.counter)?;
+                Ok(self.operand(e, c, ValueKind::AddressOf(counter.place)))
+            }
+            FactCall::Shuffle { ty, lanes } => self.shuffle_builtin(e, arguments, ty, lanes),
+        }
+    }
+
     pub(super) fn custom_builtin(
         &mut self,
         e: &Site,
         c: QualType,
         custom: CustomBuiltin,
         arguments: &[ExprId],
-        facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         match custom {
             CustomBuiltin::Overflow(op) => self.overflow_builtin(e, op, arguments),
             CustomBuiltin::OverflowDiscard(op) => self.overflow_discard_builtin(e, op, arguments),
             CustomBuiltin::Align(kind) => self.align_builtin(e, kind, arguments),
-            CustomBuiltin::ObjectSize { dynamic } => {
-                self.object_size_builtin(e, c, dynamic, arguments, facts)
-            }
             CustomBuiltin::FloatClass(test) => {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("float class builtin arity"));
@@ -411,7 +435,6 @@ impl Lowerer {
                 }
                 Ok(self.operand(e, c, selected.node.value))
             }
-            CustomBuiltin::Shuffle => self.shuffle_builtin(e, arguments, facts),
             CustomBuiltin::GccShuffle => self.gcc_shuffle_builtin(e, arguments),
             CustomBuiltin::AddressOf => {
                 let [operand] = arguments else {
@@ -425,17 +448,6 @@ impl Lowerer {
                     return Err(ResolveError::Internal("address of a temporary"));
                 }
                 Ok(self.operand(e, c, ValueKind::AddressOf(place.place)))
-            }
-            CustomBuiltin::CountedByRef => {
-                let (Some(_), BuiltinFacts::CountedByRef(counted)) = (arguments.first(), facts)
-                else {
-                    return Err(ResolveError::Internal("counted_by_ref builtin arity"));
-                };
-                let Some(counted) = counted else {
-                    return Ok(self.operand(e, c, ValueKind::Null));
-                };
-                let counter = self.counter_place(counted.base, &counted.counter)?;
-                Ok(self.operand(e, c, ValueKind::AddressOf(counter.place)))
             }
             CustomBuiltin::ClassifyType => {
                 let [operand] = arguments else {
@@ -466,7 +478,6 @@ impl Lowerer {
                 ))
             }
             CustomBuiltin::Seh(intrinsic) => Ok(self.operand(e, c, ValueKind::Seh(intrinsic))),
-            CustomBuiltin::CfString => self.cf_string(e, c, arguments, facts),
             CustomBuiltin::MsVaStart => {
                 let [list, ..] = arguments else {
                     return Err(ResolveError::Internal("__va_start builtin arity"));
@@ -519,13 +530,12 @@ impl Lowerer {
         e: &Site,
         c: QualType,
         arguments: &[ExprId],
-        facts: &BuiltinFacts,
+        literal: Option<&StringLiteral>,
     ) -> Result<Operand, ResolveError> {
-        let ([argument], BuiltinFacts::CfString(literal)) = (arguments, facts) else {
+        let [argument] = arguments else {
             return Err(ResolveError::Internal("CFString builtin arity"));
         };
         let length = literal
-            .as_ref()
             .and_then(cf_string_literal_units)
             .ok_or(ResolveError::Internal("CFString literal"))?
             .len();
@@ -851,10 +861,10 @@ impl Lowerer {
         c: QualType,
         dynamic: bool,
         arguments: &[ExprId],
-        facts: &BuiltinFacts,
+        kind: u8,
+        counted: Option<CountedArgument>,
     ) -> Result<Operand, ResolveError> {
-        let ([argument, _], &BuiltinFacts::ObjectSize { kind, ref counted }) = (arguments, facts)
-        else {
+        let [argument, _] = arguments else {
             return Err(ResolveError::Internal("object size builtin arity"));
         };
         let pointer = self.arg(argument)?;
@@ -877,7 +887,7 @@ impl Lowerer {
             return Ok(self.operand(e, c, ValueKind::Constant(Number::Integer(size))));
         }
         if kind < 3
-            && let Some(counted) = counted
+            && let Some(counted) = &counted
             && let Some(size) = self.counted_object_size(e, c, counted)?
         {
             return Ok(size);
@@ -1697,15 +1707,15 @@ impl Lowerer {
         &mut self,
         e: &Site,
         arguments: &[ExprId],
-        facts: &BuiltinFacts,
+        c: QualType,
+        lanes: Option<Lanes>,
     ) -> Result<Operand, ResolveError> {
-        let ([left, right, ..], BuiltinFacts::Shuffle { ty, lanes }) = (arguments, facts) else {
+        let [left, right, ..] = arguments else {
             return Err(ResolveError::Internal("shuffle builtin arity"));
         };
         let left = self.arg(left)?;
         let right = self.arg(right)?;
-        let (c, mask) = (*ty, lanes.clone());
-        let (right, mask) = match mask {
+        let (right, mask) = match lanes {
             Some(mask) => (Some(Box::new(right.value)), ShuffleMask::Lanes(mask)),
             None => (None, ShuffleMask::Dynamic(Box::new(right.value))),
         };

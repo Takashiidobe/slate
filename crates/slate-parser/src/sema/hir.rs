@@ -300,10 +300,8 @@ pub(super) enum ExprKind {
         signature: QualType,
     },
     Builtin {
-        builtin: BuiltinCallee,
+        builtin: Builtin,
         arguments: Vec<ExprId>,
-        signature: Option<QualType>,
-        facts: BuiltinFacts,
     },
     Deref(ExprId),
     AddressOf(ExprId),
@@ -431,33 +429,53 @@ pub(super) enum Callee {
     Indirect(ExprId),
 }
 
-#[derive(Clone, Copy)]
-pub(super) enum BuiltinCallee {
-    Clang(&'static ClangBuiltin),
+#[derive(Clone)]
+pub(super) enum Builtin {
+    Clang {
+        builtin: &'static ClangBuiltin,
+        signature: Option<QualType>,
+        declaration: Option<BindingId>,
+        fold: Option<BuiltinFold>,
+        literal: Option<StringLiteral>,
+    },
     Custom {
         custom: CustomBuiltin,
         name: &'static str,
     },
-    Atomic(AtomicBuiltin),
+    Fact {
+        fact: FactCall,
+        name: &'static str,
+    },
+    Atomic {
+        builtin: AtomicBuiltin,
+        metadata: Vec<(String, String)>,
+    },
     Va {
         builtin: VaBuiltin,
         microsoft: bool,
     },
-    SourceLocation(SourceLocationBuiltin),
-    ConstantP,
+    SourceLocation {
+        builtin: SourceLocationBuiltin,
+        callee: Site,
+    },
+    ConstantP {
+        comma: bool,
+        constant: bool,
+    },
 }
 
-impl BuiltinCallee {
-    pub fn initializer_fold_name(self, facts: &BuiltinFacts, arity: usize) -> Option<&'static str> {
-        match (self, facts) {
-            (
-                Self::Clang(builtin),
-                BuiltinFacts::Clang {
-                    fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
-                    ..
-                },
-            ) => Some(builtin.name),
-            (Self::Custom { name, .. }, BuiltinFacts::Shuffle { .. }) if arity > 2 => Some(name),
+impl Builtin {
+    pub fn initializer_fold_name(&self, arity: usize) -> Option<&'static str> {
+        match self {
+            Self::Clang {
+                builtin,
+                fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
+                ..
+            } => Some(builtin.name),
+            Self::Fact {
+                fact: FactCall::Shuffle { .. },
+                name,
+            } if arity > 2 => Some(name),
             _ => None,
         }
     }
@@ -471,15 +489,10 @@ pub(super) enum BuiltinFold {
 }
 
 #[derive(Clone)]
-pub(super) enum BuiltinFacts {
-    None,
-    Clang {
-        declaration: Option<BindingId>,
-        fold: Option<BuiltinFold>,
-        literal: Option<StringLiteral>,
-    },
+pub(super) enum FactCall {
     CfString(Option<StringLiteral>),
     ObjectSize {
+        dynamic: bool,
         kind: u8,
         counted: Option<CountedArgument>,
     },
@@ -488,12 +501,6 @@ pub(super) enum BuiltinFacts {
         ty: QualType,
         lanes: Option<Lanes>,
     },
-    ConstantP {
-        comma: bool,
-        constant: bool,
-    },
-    Atomic(Vec<(String, String)>),
-    SourceLocation(Site),
 }
 
 #[derive(Clone)]
