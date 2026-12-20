@@ -43,8 +43,10 @@ translation to Rust, not optimization.
    `c_types`, macro expansions, comments); nothing is keyed by `NodeId`, and
    nothing refers to a node by its id. Passes may then rebuild nodes freely.
    Rule 7 is not met yet: some `Module` and `CTypeTable` maps are still keyed
-   by `NodeId`, as are some `slate-analysis` facts and checker tables. They are
-   debt; new work puts its fact on the node instead of extending a map.
+   by `NodeId`, as are some `slate-analysis` facts. They are debt; new work
+   puts its fact on the node instead of extending a map. The rule covers what
+   crosses a stage boundary: the checker's AST-keyed maps are working memory,
+   dropped once the HIR is built, and are fine.
 
 ## Crate
 
