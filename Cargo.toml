@@ -9,6 +9,7 @@ members = [
   "crates/slate-stdarch-gen",
   "crates/slate-libc-gen",
   "crates/slate-cargo-toml",
+  "crates/slate-ephyra",
 ]
 resolver = "3"
 exclude = ["crates/slate-lints"]

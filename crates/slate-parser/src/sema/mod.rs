@@ -47,6 +47,8 @@ mod operand;
 pub mod pragmas;
 mod seh_scopes;
 mod sequencing;
+#[cfg(feature = "test-hooks")]
+mod test_hooks;
 mod type_of;
 mod typer;
 pub mod types;

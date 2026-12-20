@@ -239,41 +239,57 @@ fn call_shape<'e>(expr: &'e Expr, callee: &Expr, arguments: &'e [Expr]) -> Shape
     }
 }
 
+pub(in crate::sema) enum IntegerConstant<'e> {
+    Value(BigInt),
+    Skipped,
+    NotConstant(&'e Expr),
+    Rejected(String),
+}
+
+pub(in crate::sema) fn integer_constant_expression<'e>(
+    types: &mut Elaborator<'_>,
+    expr: &'e Expr,
+) -> IntegerConstant<'e> {
+    match ice_shape(types, expr) {
+        Shape::Constant => {}
+        Shape::Skip => return IntegerConstant::Skipped,
+        Shape::NotConstant(call) => return IntegerConstant::NotConstant(call),
+    }
+    let target = types.fold_target();
+    let result = types.constant_value(expr).and_then(|value| match value.ty {
+        Type::Bool | Type::Numeric(NumericType::Integer { .. }) => {
+            crate::sema::fold::integer_constant(&value, target).ok_or(ResolveError::Rejected(
+                "nonconstant or undefined integer expression",
+            ))
+        }
+        _ => Err(ResolveError::Rejected("non-integer constant expression")),
+    });
+    match result {
+        Ok(value) => IntegerConstant::Value(value),
+        Err(error) => IntegerConstant::Rejected(error.to_string()),
+    }
+}
+
 pub(in crate::sema) fn static_assertion_error(
     types: &mut Elaborator<'_>,
     assertion: &StaticAssert,
 ) -> Option<SemaError> {
     let condition = &assertion.condition;
-    match ice_shape(types, condition) {
-        Shape::Constant => {}
-        Shape::Skip => return None,
-        Shape::NotConstant(call) => {
+    let message = match integer_constant_expression(types, condition) {
+        IntegerConstant::Skipped => return None,
+        IntegerConstant::NotConstant(call) => {
             return Some(error(
                 call.provenance,
                 call.expansion,
                 "static assertion requires an integer constant expression: call to a function that cannot be constant folded",
             ));
         }
-    }
-    let target = types.fold_target();
-    let result = types
-        .constant_value(condition)
-        .and_then(|value| match value.ty {
-            Type::Bool | Type::Numeric(NumericType::Integer { .. }) => {
-                crate::sema::fold::integer_constant(&value, target).ok_or(ResolveError::Rejected(
-                    "nonconstant or undefined integer expression",
-                ))
-            }
-            _ => Err(ResolveError::Rejected("non-integer constant expression")),
-        })
-        .map_err(|error| error.to_string());
-    let message = match result {
-        Ok(value) if value.sign() != Sign::NoSign => return None,
-        Ok(_) => assertion.message.as_ref().map_or_else(
+        IntegerConstant::Value(value) if value.sign() != Sign::NoSign => return None,
+        IntegerConstant::Value(_) => assertion.message.as_ref().map_or_else(
             || "static assertion failed".to_owned(),
             |message| format!("static assertion failed: {message}"),
         ),
-        Err(reason) => {
+        IntegerConstant::Rejected(reason) => {
             format!("static assertion requires an integer constant expression: {reason}")
         }
     };

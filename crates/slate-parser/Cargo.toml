@@ -14,6 +14,10 @@ pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }-v{ versio
 bin-dir = "{ bin }{ binary-ext }"
 pkg-fmt = "tgz"
 
+[features]
+# in-memory constant evaluation for the slate-ephyra fold fuzzer; never in a release build
+test-hooks = []
+
 [dependencies]
 custom_debug.workspace = true
 directories.workspace = true

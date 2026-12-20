@@ -4,6 +4,8 @@ mod expressions;
 mod statements;
 
 pub(super) use constant::static_assertion_error;
+#[cfg(feature = "test-hooks")]
+pub(super) use constant::{IntegerConstant, integer_constant_expression};
 use constant::{
     InvalidConstantArithmetic, constexpr_literal_root, is_integer_constant,
     literal_initializer_constant,
