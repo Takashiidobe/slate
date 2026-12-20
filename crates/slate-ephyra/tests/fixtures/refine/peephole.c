@@ -44,12 +44,12 @@ int signature_changes(int x) {
 }
 
 // CHECK: @mul_to_shl: violation at (i32 -2): source return i32 -4, target ub negative-shift in shl<i32> at line 2
-// CHECK-NEXT: @compare_folds: refines (2013 inputs)
+// CHECK-NEXT: @compare_folds: refines (2098 inputs)
 // CHECK-NEXT: @signed_div_to_shr: violation at (i32 -2147483647): source return i32 -1073741823, target return i32 -1073741824
-// CHECK-NEXT: @unsigned_div_to_shr: refines (2010 inputs)
-// CHECK-NEXT: @add_sub_cancels: refines (2169 inputs)
+// CHECK-NEXT: @unsigned_div_to_shr: refines (2097 inputs)
+// CHECK-NEXT: @add_sub_cancels: refines (6096 inputs)
 // CHECK-NEXT: @char_wraps: refines (65536 inputs)
-// CHECK-NEXT: @drops_ub_division: refines (2013 inputs)
+// CHECK-NEXT: @drops_ub_division: refines (2098 inputs)
 // CHECK-NEXT: @introduces_division: violation at (i32 0): source return i32 0, target ub division-by-zero in div<i32> at line 30
 // CHECK-NEXT: @wrong_constant: violation at (i8 100): source return i32 300, target return i32 0
 // CHECK-NEXT: @only_in_source: mismatch: not defined in target

@@ -8,4 +8,4 @@ int neg(int x) {
 }
 
 // CHECK: @add_one: violation at (i32 2147483647): source trap in add<i32> at line 3, target return i32 -2147483648
-// CHECK-NEXT: @neg: refines (2013 inputs)
+// CHECK-NEXT: @neg: refines (2098 inputs)

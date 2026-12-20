@@ -1,3 +1,4 @@
+use crate::edges::{boundaries, edges};
 use crate::interp::{Int, IntType, Interpreter, Outcome, Stop};
 use num_bigint::BigInt;
 use slate_ir::{Function, Module};
@@ -80,28 +81,6 @@ impl Rng {
     }
 }
 
-fn edges(ty: IntType) -> Vec<BigInt> {
-    let width = BigInt::from(ty.width);
-    let mut values: Vec<BigInt> = [0, 1, 2, 3, -1, -2]
-        .into_iter()
-        .map(BigInt::from)
-        .chain([
-            ty.min(),
-            ty.min() + 1,
-            ty.max(),
-            ty.max() - 1,
-            &width - 1,
-            width,
-            BigInt::from(1) << (ty.width / 2),
-            BigInt::from(1) << (ty.width - 1),
-        ])
-        .filter(|value| ty.fits(value))
-        .collect();
-    values.sort();
-    values.dedup();
-    values
-}
-
 fn inputs(types: &[IntType], options: &Options) -> Vec<Vec<Int>> {
     let tuple = |values: Vec<BigInt>| -> Vec<Int> {
         values
@@ -129,36 +108,43 @@ fn inputs(types: &[IntType], options: &Options) -> Vec<Vec<Int>> {
     }
     let mut rng = Rng(options.seed);
     let edges: Vec<Vec<BigInt>> = types.iter().map(|ty| edges(*ty)).collect();
-    let product = edges
-        .iter()
-        .try_fold(1usize, |total, values| total.checked_mul(values.len()))
-        .filter(|total| *total <= EDGE_LIMIT);
-    let mut out: Vec<Vec<Int>> = match product {
-        Some(total) => (0..total)
-            .map(|mut index| {
-                tuple(
-                    edges
-                        .iter()
-                        .map(|values| {
-                            let value = values[index % values.len()].clone();
-                            index /= values.len();
-                            value
-                        })
-                        .collect(),
-                )
-            })
-            .collect(),
-        None => (0..EDGE_LIMIT)
-            .map(|_| {
-                tuple(
-                    edges
-                        .iter()
-                        .map(|values| values[rng.below(values.len())].clone())
-                        .collect(),
-                )
-            })
-            .collect(),
+    let product = |sets: &[Vec<BigInt>]| {
+        sets.iter()
+            .try_fold(1usize, |total, values| total.checked_mul(values.len()))
+            .filter(|total| *total <= EDGE_LIMIT)
     };
+    let full = product(&edges);
+    // keep the original boundary tuples when the expanded product exceeds the budget
+    let compact;
+    let sets = if full.is_some() {
+        &edges
+    } else {
+        compact = types.iter().copied().map(boundaries).collect::<Vec<_>>();
+        &compact
+    };
+    let mut out: Vec<Vec<Int>> = (0..product(sets).unwrap_or(0))
+        .map(|mut index| {
+            tuple(
+                sets.iter()
+                    .map(|values| {
+                        let value = values[index % values.len()].clone();
+                        index /= values.len();
+                        value
+                    })
+                    .collect(),
+            )
+        })
+        .collect();
+    if full.is_none() {
+        out.extend((out.len()..EDGE_LIMIT).map(|_| {
+            tuple(
+                edges
+                    .iter()
+                    .map(|values| values[rng.below(values.len())].clone())
+                    .collect(),
+            )
+        }));
+    }
     for _ in 0..options.random {
         let values = types
             .iter()

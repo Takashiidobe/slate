@@ -50,6 +50,30 @@ folds, slate says not constant), `ub-value`.
 - `SLATE_EPHYRA_DEBUG=1` prints every mismatch and slate rejection.
 - Add flags to `WEIRD_FLAGS` and targets to `TARGETS` in `src/config.rs`.
 
+## Integer IR generator
+
+```sh
+target/test-cache/release/slate-ephyra fuzz-ir --seed 999 --cases 100000
+target/test-cache/release/slate-ephyra fuzz-ir --seed 42 --depth 5 --dump > /tmp/case.ir
+```
+
+Each case builds one x86_64 Linux function directly in memory, validates it and
+interprets it once. The seed advances by one per case. Replay a case with its
+seed and depth (1–5, default 5). `--dump` prints a single module to stdout and
+its arguments and outcome to stderr.
+
+The function takes one or two signed or unsigned 8-, 16-, 32- or 64-bit
+parameters. Constants and arguments come exclusively from integer boundaries,
+powers of two and their neighbors, and alternating bit patterns. Shifts use
+0, 1, width − 1, width and width + 1. The generator varies arithmetic,
+overflow policy, casts, comparisons and conditionals. It reports returns,
+undefined behavior and traps separately. Invalid IR and unsupported outcomes
+stop the run with the replay command. The combination count covers operations
+and their input and output types.
+
+This is a generator and interpreter smoke test. It does not compare transform
+passes, invoke a C compiler or build Rust.
+
 ## Static IR validation
 
 `slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]` prints `valid` or
@@ -88,7 +112,7 @@ same value or trap too. Source UB allows anything. Target UB, a dropped trap or 
 is a `violation`, printed with the input and both outcomes; `refine` then exits
 nonzero. So `ub -> wrap` refines and `wrap -> ub` does not. Parameter spaces of
 at most 16 bits run exhaustively. Larger ones get the per-type edge values
-(0, ±1, ±2, 3, min, max, shift widths, powers of two) plus `--inputs` random
+(including power-of-two neighbors and alternating bits) plus `--inputs` random
 tuples (default 2000). `inconclusive` means the interpreter could not run the
 source or target on any input. Only the return value is observed.
 

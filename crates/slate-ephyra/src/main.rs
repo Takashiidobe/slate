@@ -1,5 +1,7 @@
 mod config;
+mod edges;
 mod expr;
+mod fuzz_ir;
 mod interp;
 mod lift;
 mod native;
@@ -21,6 +23,7 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz [--flavor clang,gcc,msvc] [--target T,..] [--std S,..] [--configs N]
                     [--cases N] [--checks N] [--depth N] [--max-flags N] [--pairs]
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
+  slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--dump]
   slate-ephyra repro FIXTURE.c
   slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]
   slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]
@@ -394,6 +397,13 @@ fn main() -> ExitCode {
         .spawn(|| {
             let mut raw = std::env::args().skip(1);
             match raw.next().as_deref() {
+                Some("fuzz-ir") => match fuzz_ir::run(raw) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("{error}");
+                        ExitCode::FAILURE
+                    }
+                },
                 Some("fuzz") => {
                     let rest: Vec<String> = raw.collect();
                     let forwarded: Vec<String> = rest.clone();
