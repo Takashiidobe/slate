@@ -234,7 +234,7 @@ builtin declarations ignore it.
 A fixed `transparent_union` parameter keeps the union type but is classified
 from its first member (`AbiClassifier::transparent_first_member`), as clang and
 gcc do. A call argument that isn't the union converts silently to the first
-member it matches (`TypeResolver::transparent_member`) and lowers as
+member it matches (`Elaborator::transparent_member`) and lowers as
 `aggregate<U, zero_fill=false>(fieldN = value)`. The attribute is dropped when
 the first member is float or vector, or a member differs in size or needs more
 alignment. Rust's `repr(C)` union doesn't pass like its first member in general,

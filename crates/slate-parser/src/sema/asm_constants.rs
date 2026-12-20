@@ -690,12 +690,7 @@ impl Lowerer {
             if let Some(entries) = self.module.metadata.get(&old).cloned() {
                 self.module.metadata.insert(fresh, entries);
             }
-            if let Some(c) = self.types.c_nodes.get(&old).copied() {
-                self.types.c_nodes.insert(fresh, c);
-            }
-            if let Some(spelling) = self.types.literal_spellings.get(&old).cloned() {
-                self.types.literal_spellings.insert(fresh, spelling);
-            }
+            self.types.ir_nodes.inherit(old, fresh);
         }
     }
 

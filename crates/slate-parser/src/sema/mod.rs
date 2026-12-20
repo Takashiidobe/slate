@@ -81,9 +81,7 @@ pub struct Sema<'u> {
 impl<'u> Sema<'u> {
     pub fn new(unit: &'u TranslationUnit) -> Self {
         let (names, items) = names::resolve_items(unit);
-        let mut types = types::TypeResolver::with_names(unit, &names);
-        types.library_asserts = library_assert::LibraryAsserts::of(unit, &names);
-        types.library_calls = library_call::LibraryCalls::of(unit, &names);
+        let types = types::TypeResolver::with_names(unit, &names);
         Self {
             unit,
             names,

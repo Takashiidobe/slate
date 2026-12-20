@@ -80,7 +80,7 @@ reject; where one only warns (always MSVC), accept with `-Wconflicting-types`.
   initializer is counted (`Checker::previously_sized`):
   `T a[64]; T a[] = {x, y};` has 64 elements, zero-filled (CPython's
   `pyexpat.c`).
-- Tag redefinitions: `TypeResolver::define_tag`.
+- Tag redefinitions: `Elaborator::define_tag`.
 - Typedef redefinition (any scope, C11 6.7p3): `bind_ordinary` reuses the
   binding, and `define_alias` rejects "typedef redefinition with different
   types" unless the types are compatible. The msvc flavor also accepts a
@@ -126,7 +126,7 @@ kernel's `context_lock_struct` helpers and clang's `<tgmath.h>` rely on it.
   clang allows for one unmarked overload. `NameResolution::overload_sets` maps
   each overload to the overloads visible when it is declared, so a call sees
   only earlier declarations.
-- `TypeResolver::resolve_overload`, called from `call_signature` in both the
+- `Elaborator::resolve_overload`, called from `call_signature` in both the
   checker and lowering, ranks each argument against each candidate:
   - exact match, including adding pointee qualifiers;
   - integer or `float` to `double` promotion;

@@ -39,7 +39,8 @@ impl TypeResolver {
                     c: value.c,
                 };
                 if let Some(spelling) = spelling {
-                    self.literal_spellings
+                    self.ir_nodes
+                        .literal_spellings
                         .insert(operand.value.node.id, spelling);
                 }
                 Ok(operand)

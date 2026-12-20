@@ -5,7 +5,7 @@ use super::fold::{integer_number, integer_with_objects, known_bits_integer, read
 use super::hir::{AsmInput, AsmInputOperand, AsmOutput, AsmStatement};
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
-use super::types::TypeResolver;
+use super::types::Elaborator;
 use crate::ast::{self, Span};
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::{Optimization, Pic};
@@ -1051,7 +1051,7 @@ fn asm_dialect(family: TargetFamily, dialect: AsmDialect) -> Option<AsmDialect> 
     }
 }
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn asm_node(
         &mut self,
         asm: &ast::GnuAsm,

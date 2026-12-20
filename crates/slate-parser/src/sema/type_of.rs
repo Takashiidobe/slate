@@ -1,6 +1,6 @@
 use super::ctype::{QualType, Qualifiers};
 use super::numeric::ResolveError;
-use super::types::TypeResolver;
+use super::types::Elaborator;
 use crate::ast::{
     DeclarationSpecifiers, Declarator, Expr, ExprKind, Initializer, NodeId, StorageClass,
 };
@@ -8,7 +8,7 @@ use crate::ir::BindingId;
 use crate::visit::{self, Visitor};
 use foldhash::HashMap;
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn deduced_initializer<'e>(
         &mut self,
         specifiers: &DeclarationSpecifiers,

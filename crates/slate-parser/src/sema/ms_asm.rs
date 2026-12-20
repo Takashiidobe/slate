@@ -4,7 +4,7 @@ use super::hir::{MsAsmName, MsAsmStatement};
 use super::ms_asm_effects::{X87_STACK, clobbered, effects, union, writes};
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
-use super::types::TypeResolver;
+use super::types::Elaborator;
 use crate::ast::{
     self, MsAsmBinaryOp, MsAsmExpr, MsAsmOperator, MsAsmSegment, MsAsmSize, Register, Span,
 };
@@ -910,7 +910,7 @@ fn render(expr: &MsAsmExpr) -> String {
     }
 }
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn ms_asm_node(
         &mut self,
         names: &NameResolution,

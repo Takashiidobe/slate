@@ -1,7 +1,7 @@
 use super::ctype::convert::ConversionContext;
 use super::ctype::{CTypeKind, FloatKind, IntRank, IntegerKind, QualType, Qualifiers};
 use super::numeric::ResolveError;
-use super::types::TypeResolver;
+use super::types::{Elaborator, TypeResolver};
 use crate::ast::{Expr, ExprKind};
 use crate::compiler_args::{CompilerFlavor, LanguageStandard};
 use crate::diagnostics::Warning;
@@ -1081,7 +1081,7 @@ fn registered_builtin(table: &'static [ClangBuiltin], name: &str) -> Option<&'st
         .map(|index| &table[index])
 }
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn constant_builtin_call<'e>(
         &mut self,
         callee: &Expr,
@@ -1227,7 +1227,9 @@ impl TypeResolver {
                 })
             })
     }
+}
 
+impl TypeResolver {
     pub(super) fn declares_builtin(&mut self, binding: BindingId, builtin: &ClangBuiltin) -> bool {
         if !matches!(self.entities.linkage(binding), Some(Linkage::External)) {
             return false;
@@ -1240,7 +1242,9 @@ impl TypeResolver {
             None => builtin.kind != ClangBuiltinKind::Library,
         }
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn derived_signature(
         &mut self,
         builtin: &ClangBuiltin,
@@ -1372,7 +1376,9 @@ impl TypeResolver {
             convention: crate::ir::CallConv::C,
         })
     }
+}
 
+impl TypeResolver {
     pub(super) fn builtin_signature(&mut self, builtin: &ClangBuiltin) -> Option<QualType> {
         let prototype = gcc_prototype(builtin, self.flavor()).or(builtin.prototype)?;
         if builtin.has(BuiltinAttribute::CustomTypeChecking) || prototype.ends_with("(*)") {

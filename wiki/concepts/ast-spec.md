@@ -284,7 +284,7 @@ always keywords.
   position wraps the specifier, in attribute order, for all declarators.
 - On or inside a declarator (`int (__attribute__((mode(QI))) x)`) it stays in
   the declarator's attributes and sema wraps a copy for that declarator
-  (`TypeResolver::resolve_declarator`). Parameters and type names fold all
+  (`Elaborator::resolve_declarator`). Parameters and type names fold all
   attributes.
 - `mode(SI) vector_size(8)` is a vector of the mode type;
   `vector_size(16) mode(DI)` keeps 16 bytes with 64-bit lanes.

@@ -58,6 +58,104 @@ pub(super) struct OffsetOfPath<'e> {
     pub runtime_indices: Vec<(&'e crate::ast::Expr, u64)>,
 }
 
+#[derive(Default)]
+pub(super) struct IrNodes {
+    types: HashMap<crate::ast::NodeId, QualType>,
+    pub literal_spellings: crate::ir::LiteralSpellings,
+}
+
+impl IrNodes {
+    pub(super) fn inherit(&mut self, old: crate::ast::NodeId, fresh: crate::ast::NodeId) {
+        if let Some(&ty) = self.types.get(&old) {
+            self.types.insert(fresh, ty);
+        }
+        if let Some(spelling) = self.literal_spellings.get(&old).cloned() {
+            self.literal_spellings.insert(fresh, spelling);
+        }
+    }
+
+    pub(super) fn finish(self, module: &mut crate::ir::Module) {
+        module.c_types.nodes = self.types;
+        module.literal_spellings = self.literal_spellings;
+    }
+}
+
+pub(super) struct Elaborator<'a> {
+    resolver: &'a mut TypeResolver,
+    pub(super) extents: HashMap<crate::ast::NodeId, BindingId>,
+    pub(super) bound_extents: HashMap<crate::ast::NodeId, BindingId>,
+    pub(super) references: HashMap<crate::ast::NodeId, BindingId>,
+    pub(super) function_references: HashSet<crate::ast::NodeId>,
+    pub(super) declarations: HashMap<crate::ast::NodeId, BindingId>,
+    pub(super) typed_expressions: HashMap<crate::ast::NodeId, super::typer::TypedExpr>,
+    pub(super) constexpr_values: HashMap<crate::ast::NodeId, Operand>,
+    pub(super) conversions: HashMap<crate::ast::NodeId, super::ctype::convert::Conversion>,
+    pub(super) operand_conversions:
+        HashMap<(crate::ast::NodeId, super::typer::Slot), Vec<super::typer::Step>>,
+    alias_definitions: HashMap<crate::ast::NodeId, (TypeId, QualType)>,
+    pub(super) overload_candidates: HashMap<crate::ast::NodeId, Vec<BindingId>>,
+    pub(super) overload_errors: HashMap<crate::ast::NodeId, ResolveError>,
+    pub(super) checked_discarded_asserts: HashSet<crate::ast::NodeId>,
+    pub(super) library_asserts: super::library_assert::LibraryAsserts,
+    pub(super) library_calls: super::library_call::LibraryCalls,
+    pub(super) pending: super::hir_build::Pending,
+    pub(super) recorded_slots: HashSet<(crate::ast::NodeId, super::typer::Slot)>,
+}
+
+impl std::ops::Deref for Elaborator<'_> {
+    type Target = TypeResolver;
+    fn deref(&self) -> &Self::Target {
+        self.resolver
+    }
+}
+
+impl std::ops::DerefMut for Elaborator<'_> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        self.resolver
+    }
+}
+
+impl<'a> Elaborator<'a> {
+    pub(super) fn new(
+        resolver: &'a mut TypeResolver,
+        unit: &TranslationUnit,
+        names: &crate::ir::NameResolution,
+    ) -> Self {
+        Self {
+            resolver,
+            references: names.references.iter().map(|r| (r.id, r.binding)).collect(),
+            function_references: names
+                .references
+                .iter()
+                .filter(|r| r.kind == crate::ir::BindingKind::Function)
+                .map(|r| r.id)
+                .collect(),
+            declarations: names.declarations.clone(),
+            overload_candidates: names
+                .references
+                .iter()
+                .filter_map(|r| {
+                    let overloads = names.overload_sets.get(&r.binding)?;
+                    (overloads.len() > 1).then(|| (r.id, overloads.clone()))
+                })
+                .collect(),
+            library_asserts: super::library_assert::LibraryAsserts::of(unit, names),
+            library_calls: super::library_call::LibraryCalls::of(unit, names),
+            extents: Default::default(),
+            bound_extents: Default::default(),
+            typed_expressions: Default::default(),
+            constexpr_values: Default::default(),
+            conversions: Default::default(),
+            operand_conversions: Default::default(),
+            alias_definitions: Default::default(),
+            overload_errors: Default::default(),
+            checked_discarded_asserts: Default::default(),
+            pending: Default::default(),
+            recorded_slots: Default::default(),
+        }
+    }
+}
+
 pub struct TypeResolver {
     dialect: Dialect,
     pub ctypes: CTypes,
@@ -71,30 +169,19 @@ pub struct TypeResolver {
     pub(super) definition_spans: Vec<Span<()>>,
     pub(super) comments: crate::ir::Comments,
     pub(super) inner_comments: HashMap<TypeId, Vec<Span<crate::ir::Comment>>>,
-    pub(super) extents: HashMap<crate::ast::NodeId, BindingId>,
-    pub(super) bound_extents: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) next_binding: u32,
     pub(super) defined_symbols: HashSet<BindingId>,
     pub(super) library_functions: HashMap<BindingId, &'static super::builtins::ClangBuiltin>,
     pub(super) library_bindings: HashMap<(&'static str, QualType), BindingId>,
-    pub(super) references: HashMap<crate::ast::NodeId, BindingId>,
-    pub(super) function_references: HashSet<crate::ast::NodeId>,
     pub(super) implicit_functions: HashSet<BindingId>,
-    pub(super) declarations: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) entities: super::entity::Entities,
-    pub(super) typed_expressions: HashMap<crate::ast::NodeId, super::typer::TypedExpr>,
-    pub(super) constexpr_values: HashMap<crate::ast::NodeId, Operand>,
-    pub(super) conversions: HashMap<crate::ast::NodeId, super::ctype::convert::Conversion>,
-    pub(super) operand_conversions:
-        HashMap<(crate::ast::NodeId, super::typer::Slot), Vec<super::typer::Step>>,
     pub(super) block_variables: HashSet<BindingId>,
     pub(super) transparent_unions: HashSet<TypeId>,
     pub(super) rejected_at: Option<crate::ast::Span<()>>,
     pub(super) inferred: Option<QualType>,
     pub(super) function_names: Option<FunctionNames>,
     pub(super) prototype_parameters: HashMap<BindingId, QualType>,
-    pub(super) c_nodes: HashMap<crate::ast::NodeId, QualType>,
-    pub(super) literal_spellings: crate::ir::LiteralSpellings,
+    pub(super) ir_nodes: IrNodes,
     pub(super) enumerator_spellings: HashMap<BindingId, crate::ir::LiteralSpelling>,
     pub(super) constants: HashMap<BindingId, Operand>,
     pub(super) folded_objects: HashMap<BindingId, Operand>,
@@ -110,24 +197,16 @@ pub struct TypeResolver {
     pub(super) definition_parameters: bool,
     typedef_scope: bool,
     pub(super) provisional_extents: bool,
-    alias_definitions: HashMap<crate::ast::NodeId, (TypeId, QualType)>,
     tag_failures: HashMap<TagId, ResolveError>,
     variable_records: HashSet<TypeId>,
     pub(super) overload_sets: HashMap<BindingId, Vec<BindingId>>,
     pub(super) passes_object_size: HashSet<BindingId>,
     pub(super) builtin_typedefs: HashMap<String, BindingId>,
-    pub(super) overload_candidates: HashMap<crate::ast::NodeId, Vec<BindingId>>,
     pub(super) external_overloads: HashSet<BindingId>,
-    pub(super) overload_errors: HashMap<crate::ast::NodeId, ResolveError>,
-    pub(super) checked_discarded_asserts: HashSet<crate::ast::NodeId>,
     pub(super) macro_structure: super::macro_structure::MacroStructure,
-    pub(super) library_asserts: super::library_assert::LibraryAsserts,
-    pub(super) library_calls: super::library_call::LibraryCalls,
     pub(super) macro_type_arguments:
         HashMap<(crate::ast::MacroExpansionId, usize), (crate::ir::Type, QualType)>,
     pub(super) hir: super::hir::Hir,
-    pub(super) pending: super::hir_build::Pending,
-    pub(super) recorded_slots: HashSet<(crate::ast::NodeId, super::typer::Slot)>,
 }
 
 impl TypeResolver {
@@ -214,29 +293,19 @@ impl TypeResolver {
             definition_spans: Vec::new(),
             comments: crate::ir::Comments::default(),
             inner_comments: HashMap::new(),
-            extents: HashMap::new(),
-            bound_extents: HashMap::new(),
             next_binding: 0,
             defined_symbols: HashSet::new(),
             library_functions: HashMap::new(),
             library_bindings: HashMap::new(),
-            references: HashMap::new(),
-            function_references: HashSet::new(),
             implicit_functions: HashSet::new(),
-            declarations: HashMap::new(),
             entities: super::entity::Entities::default(),
-            typed_expressions: HashMap::new(),
-            constexpr_values: HashMap::new(),
-            conversions: HashMap::new(),
-            operand_conversions: HashMap::new(),
             block_variables: HashSet::new(),
             transparent_unions: HashSet::new(),
             rejected_at: None,
             inferred: None,
             function_names: None,
             prototype_parameters: HashMap::new(),
-            c_nodes: HashMap::new(),
-            literal_spellings: crate::ir::LiteralSpellings::new(),
+            ir_nodes: IrNodes::default(),
             enumerator_spellings: HashMap::new(),
             constants: HashMap::new(),
             folded_objects: HashMap::new(),
@@ -252,23 +321,15 @@ impl TypeResolver {
             definition_parameters: false,
             typedef_scope: false,
             provisional_extents: false,
-            alias_definitions: HashMap::new(),
             tag_failures: HashMap::new(),
             variable_records: HashSet::new(),
             overload_sets: HashMap::new(),
             passes_object_size: HashSet::new(),
             builtin_typedefs: HashMap::new(),
-            overload_candidates: HashMap::new(),
             external_overloads: HashSet::new(),
-            overload_errors: HashMap::new(),
-            checked_discarded_asserts: HashSet::new(),
             macro_structure: Default::default(),
-            library_asserts: Default::default(),
-            library_calls: Default::default(),
             macro_type_arguments: HashMap::new(),
             hir: super::hir::Hir::default(),
-            pending: super::hir_build::Pending::default(),
-            recorded_slots: HashSet::new(),
         }
     }
 
@@ -277,7 +338,7 @@ impl TypeResolver {
     }
 
     pub(super) fn record_c_type<T>(&mut self, node: &crate::ast::Span<T>, c: QualType) {
-        self.c_nodes.insert(node.id, c);
+        self.ir_nodes.types.insert(node.id, c);
     }
 
     pub(super) fn record_operand_c_type(&mut self, operand: &Operand) {
@@ -491,23 +552,7 @@ impl TypeResolver {
             .map(|b| b.value.id.0 + 1)
             .max()
             .unwrap_or(0);
-        resolver.references = names.references.iter().map(|r| (r.id, r.binding)).collect();
-        resolver.function_references = names
-            .references
-            .iter()
-            .filter(|r| r.kind == crate::ir::BindingKind::Function)
-            .map(|r| r.id)
-            .collect();
-        resolver.declarations = names.declarations.clone();
         resolver.implicit_functions = names.implicit_functions.clone();
-        resolver.overload_candidates = names
-            .references
-            .iter()
-            .filter_map(|r| {
-                let overloads = names.overload_sets.get(&r.binding)?;
-                (overloads.len() > 1).then(|| (r.id, overloads.clone()))
-            })
-            .collect();
         resolver.overload_sets = names.overload_sets.clone();
         resolver.passes_object_size = names.passes_object_size.clone();
         resolver.builtin_typedefs = names.builtin_typedefs.clone();
@@ -517,7 +562,9 @@ impl TypeResolver {
         resolver.pragmas = super::pragmas::collect(unit);
         resolver
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn merge_overload_redeclaration(
         &mut self,
         node: crate::ast::NodeId,
@@ -547,7 +594,9 @@ impl TypeResolver {
             replace(list, id, earlier);
         }
     }
+}
 
+impl TypeResolver {
     pub(super) fn warn<T>(&mut self, warning: Warning, message: &str, node: &Span<T>) {
         let severity = self.diagnostic_context().severity(warning);
         self.diagnostics.extend(warning.diagnose_with(
@@ -708,7 +757,9 @@ impl TypeResolver {
         }
         Ok(())
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn defined_tag_type(&self, specifiers: &DeclarationSpecifiers) -> Option<TypeId> {
         match &specifiers.ty {
             TypeSpecifier::Tag(TagSpecifier::Definition(id)) => self.tag_ids.get(id).copied(),
@@ -948,6 +999,17 @@ impl TypeResolver {
         Ok(CTypeKind::Int { rank, signed })
     }
 
+    pub(super) fn folded_integer(
+        &mut self,
+        expr: &crate::ast::Expr,
+    ) -> Result<BigInt, ResolveError> {
+        let folds = self.flavor().is_clang();
+        let previous = std::mem::replace(&mut self.fold_const_objects, folds);
+        let result = self.constant_integer(expr);
+        self.fold_const_objects = previous;
+        result
+    }
+
     pub(super) fn constant_integer(
         &mut self,
         e: &crate::ast::Expr,
@@ -957,11 +1019,15 @@ impl TypeResolver {
             "nonconstant or undefined integer expression",
         ))
     }
+}
 
+impl TypeResolver {
     pub(super) fn alias(&self, binding: BindingId) -> Option<QualType> {
         self.aliases.get(&binding).copied()
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn explicitly_signed(&self, specifier: &TypeSpecifier) -> bool {
         match specifier {
             TypeSpecifier::Integer(
@@ -1054,7 +1120,9 @@ impl TypeResolver {
             ))
         }
     }
+}
 
+impl TypeResolver {
     pub(super) fn fold_overflow(
         &self,
         anchor: &crate::ast::Span<impl Sized>,
@@ -1281,7 +1349,9 @@ impl TypeResolver {
             }
         })
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn constant_value(&mut self, e: &crate::ast::Expr) -> Result<Operand, ResolveError> {
         let context = super::numeric::Context::for_dialect(&self.dialect);
         use crate::ast::ExprKind;
@@ -1312,7 +1382,9 @@ impl TypeResolver {
         })?;
         self.fold(&context, id)
     }
+}
 
+impl TypeResolver {
     pub(super) fn pointer_address(&self, operand: &Operand) -> Result<BigInt, ResolveError> {
         super::fold::pointer_address(&operand.value, self.fold_target()).ok_or(
             ResolveError::Rejected("nonconstant pointer in an integer constant expression"),
@@ -1537,7 +1609,9 @@ impl TypeResolver {
             c: to,
         })
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn object_alignment(&mut self, e: &crate::ast::Expr, natural: u64) -> u64 {
         let mut operand = e;
         while let crate::ast::ExprKind::Paren(inner) = &operand.value {
@@ -1611,7 +1685,9 @@ impl TypeResolver {
                 .flatten()
         })
     }
+}
 
+impl TypeResolver {
     pub(super) fn folds_object_bounds(
         &self,
         global: bool,
@@ -1629,7 +1705,9 @@ impl TypeResolver {
         self.fold_const_objects = previous;
         result
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn declare_folded_object(
         &mut self,
         node: crate::ast::NodeId,
@@ -1667,8 +1745,8 @@ impl TypeResolver {
     }
 
     pub(super) fn declare_constant(&mut self, node: crate::ast::NodeId, operand: Operand) {
-        if let Some(id) = self.declarations.get(&node) {
-            self.constants.insert(*id, operand);
+        if let Some(&id) = self.declarations.get(&node) {
+            self.constants.insert(id, operand);
         }
     }
 
@@ -1866,7 +1944,9 @@ impl TypeResolver {
             "conflicting types for redeclaration",
         ))
     }
+}
 
+impl TypeResolver {
     pub(super) fn require_modifiable_lvalue(&self, q: QualType) -> Result<(), ResolveError> {
         if self.ctypes.is_array(q) {
             return Err(ResolveError::Rejected("cannot assign to an array type"));
@@ -1988,7 +2068,9 @@ impl TypeResolver {
                 "cast to union type from type not present in union",
             ))
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn offsetof_member<'e>(
         &mut self,
         root: Type,
@@ -2037,7 +2119,9 @@ impl TypeResolver {
             _ => Err(ResolveError::Rejected("offsetof member path")),
         }
     }
+}
 
+impl TypeResolver {
     pub(super) fn field_offset(&self, ty: &Type, index: usize) -> Option<u64> {
         let Type::Defined(id) = ty else {
             return None;
@@ -2085,7 +2169,9 @@ impl TypeResolver {
                 _ => None,
             })
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn ms_asm_field(
         &self,
         name: &str,
@@ -2116,7 +2202,9 @@ impl TypeResolver {
             (_, Some(_)) => Err(ResolveError::Rejected("ambiguous member name in `__asm`")),
         }
     }
+}
 
+impl TypeResolver {
     pub(super) fn fold_field(
         &self,
         record: &Type,
@@ -2177,7 +2265,9 @@ impl TypeResolver {
                 _ => None,
             })
     }
+}
 
+impl Elaborator<'_> {
     pub fn define_alias<'a, T>(
         &mut self,
         declarator: &Span<T>,
@@ -2374,7 +2464,9 @@ impl TypeResolver {
         }
         Ok(calling)
     }
+}
 
+impl TypeResolver {
     pub(super) fn default_convention(&self, name: Option<&str>) -> CallConv {
         let target = self.dialect.target();
         match name {
@@ -2407,7 +2499,9 @@ impl TypeResolver {
             .with_convention(declared, convention)
             .unwrap_or(declared)
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn apply_convention<'a>(
         &mut self,
         q: QualType,
@@ -2765,7 +2859,10 @@ impl TypeResolver {
                 saturating: fixed.saturated,
             }),
             TypeSpecifier::TargetBuiltin(name) if name == "__builtin_va_list" => {
-                return Ok(self.ctypes.va_list_type(self.dialect.target()));
+                return Ok(self
+                    .resolver
+                    .ctypes
+                    .va_list_type(self.resolver.dialect.target()));
             }
             TypeSpecifier::TargetBuiltin(name) if name == "__builtin_ms_va_list" => {
                 if !self.has_ms_va_list() {
@@ -2935,14 +3032,16 @@ impl TypeResolver {
                 };
                 let (core, ret, return_convention) = self.apply_pointers(inner, q)?;
                 let variadic = parameters.is_variadic();
+                let convention = self.default_convention(direct_name(core));
                 let q = self.ctypes.qual(CTypeKind::Function {
                     ret,
                     params,
                     variadic,
                     prototyped,
-                    convention: match self.default_convention(direct_name(core)) {
-                        convention if variadic && !convention.admits_variadic() => CallConv::C,
-                        convention => convention,
+                    convention: if variadic && !convention.admits_variadic() {
+                        CallConv::C
+                    } else {
+                        convention
                     },
                 });
                 let q = match return_convention {
@@ -2970,7 +3069,9 @@ impl TypeResolver {
         self.prototype_scope = enclosing;
         resolved
     }
+}
 
+impl TypeResolver {
     pub(super) fn promoted_parameter(&mut self, declared: QualType) -> QualType {
         let adjusted = self.ctypes.adjust_parameter(declared);
         let promoted = self
@@ -3022,7 +3123,9 @@ impl TypeResolver {
         }
         q
     }
+}
 
+impl Elaborator<'_> {
     fn apply_pointers<'d>(
         &mut self,
         mut core: &'d Declarator,
@@ -3302,8 +3405,8 @@ impl TypeResolver {
                         counters.push(None);
                         self.collect_member_names(resolved, &mut members);
                         if let CTypeKind::Record { id: member, .. } =
-                            self.ctypes.canonical_kind(resolved)
-                            && let Some(pending) = self.pending_counters.remove(member)
+                            self.resolver.ctypes.canonical_kind(resolved)
+                            && let Some(pending) = self.resolver.pending_counters.remove(member)
                         {
                             unresolved.extend(
                                 pending
@@ -3544,10 +3647,10 @@ impl TypeResolver {
                                     .ok_or(ResolveError::Rejected(
                                     "nonconstant or undefined integer expression",
                                 ))?;
-                            let own = self.ctypes.integer_promotion(
+                            let own = self.resolver.ctypes.integer_promotion(
                                 operand.c,
                                 None,
-                                self.dialect.target(),
+                                self.resolver.dialect.target(),
                             );
                             (value, own)
                         }
@@ -3710,9 +3813,9 @@ impl TypeResolver {
                             c: enumerator_c,
                         },
                     );
-                    if let Some(binding) = self.declarations.get(&item.id) {
+                    if let Some(&binding) = self.declarations.get(&item.id) {
                         self.enumerator_spellings.insert(
-                            *binding,
+                            binding,
                             crate::ir::LiteralSpelling::enumerator(
                                 id,
                                 entries.len() as u32,
@@ -3819,8 +3922,8 @@ impl TypeResolver {
                 && layout.alignment_bytes <= layouts[0].alignment_bytes
         }) {
             self.transparent_unions.insert(id);
-            if let Some(members) = self.record_fields.get(&id) {
-                self.ctypes.set_transparent_members(id, members.clone());
+            if let Some(members) = self.record_fields.get(&id).cloned() {
+                self.ctypes.set_transparent_members(id, members);
             }
         }
     }
@@ -3970,7 +4073,9 @@ impl TypeResolver {
         let unqualified = self.ctypes.unqualified(resolved);
         Ok(self.ctypes.canonical(unqualified).with(atomic))
     }
+}
 
+impl TypeResolver {
     pub(super) fn require_pointer_element(&self, ty: &Type) -> Result<(), ResolveError> {
         match ty {
             Type::VariableArray { element, .. } => self.require_pointer_element(element),
@@ -4946,7 +5051,7 @@ fn align_up(value: u64, alignment: u64) -> Result<u64, ResolveError> {
 }
 
 pub(super) fn requested_alignment<'a>(
-    resolver: &mut TypeResolver,
+    resolver: &mut Elaborator<'_>,
     attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
 ) -> Result<Option<u64>, ResolveError> {
     let mut requested: Option<u64> = None;
@@ -4975,7 +5080,7 @@ pub(super) fn requested_alignment<'a>(
 }
 
 fn field_request(
-    resolver: &mut TypeResolver,
+    resolver: &mut Elaborator<'_>,
     declaration: &[Span<Attribute>],
     field: &[&Span<Attribute>],
 ) -> Result<(bool, Option<u64>), ResolveError> {

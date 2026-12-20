@@ -6,7 +6,7 @@ use super::expression::Lowerer;
 use super::hir::{ExprId, InitializerPlan, Planned, Write};
 use super::numeric::ResolveError;
 use super::operand::Operand;
-use super::types::TypeResolver;
+use super::types::{Elaborator, TypeResolver};
 use crate::ast::{Designator, Expr, ExprKind, Initializer, InitializerItem, Span};
 use crate::const_expr::{Encoding, StringLiteral, wrap_to_width};
 use crate::ir::*;
@@ -533,7 +533,9 @@ impl TypeResolver {
             _ => Ok(Shape::Scalar),
         }
     }
+}
 
+impl Elaborator<'_> {
     fn array_index(&mut self, expr: &Expr, length: Option<u64>) -> Result<u64, ResolveError> {
         let index = self
             .constant_integer(expr)

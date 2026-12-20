@@ -82,7 +82,7 @@ initializers, bounds, bit widths, `typeof`, attributes, `#if`).
 - `src/sema/validate.rs`: `is_integer_constant_expression`.
 - `src/sema/expression.rs`: `Lowerer::expr`, no catch-all; lower or return a
   `ResolveError`.
-- `src/sema/typer.rs`: `TypeResolver::type_expression`; a typing rule shared
+- `src/sema/typer.rs`: `Elaborator::type_expression`; a typing rule shared
   with lowering (mismatch is `Internal`) or `Err(UNTYPED)`, which makes
   `sizeof`/`typeof`/`_Generic` of it an error.
 - `src/reachability.rs`: `Reachability::mark_expr`; mark identifiers and

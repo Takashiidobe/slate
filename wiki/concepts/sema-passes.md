@@ -47,7 +47,8 @@ Driven by `src/main.rs`.
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Names                     | `names.rs`                                                                                                                                                                                                                                                                                                                                                                 |
 | Checker                   | `assertion.rs` (the `Checker`), `validate.rs` (per-item syntactic checks, `with_sources`)                                                                                                                                                                                                                                                                             |
-| Shared, on `TypeResolver` | `types.rs` (declarator/tag resolution, layout, `check_attributes`), `typer.rs` (expression typer), `operand.rs` (typed arithmetic, constants), `initializer.rs` (current-object walk), `type_of.rs`, `builtins.rs` (builtin registry, custom rules), `entity.rs`, `attributes.rs` (`declaration_use`), `pragmas.rs`, `fold.rs`, `ctype/` ([c-type-layer](c-type-layer.md)) |
+| Elaboration, on `Elaborator` | Declarator and tag resolution in `types.rs`, expression typing in `typer.rs`, HIR construction in `hir_build.rs` and `hir_layout.rs`, initializer planning in `initializer.rs` |
+| Shared, on `TypeResolver` | Layout and attributes in `types.rs`, arithmetic in `operand.rs`, constant folding in `hir_fold.rs`, `fold.rs` and `initializer.rs`, entities and [C types](c-type-layer.md) |
 | Shared rules and emitters | `numeric.rs` (`ResolveError`, `Context`, `binary_rule` / `unary_rule`, IR emission)                                                                                                                                                                                                                                                                                        |
 | Lowering, on `Lowerer`    | `module.rs` (driver, declarations, statements), `function.rs`, `expression.rs`, `asm.rs`, `atomic.rs`, `abi.rs`, `ms_asm.rs`, `ms_asm_effects.rs`, `ms_asm_return.rs`; `initializer.rs` and `type_of.rs` have `Lowerer` halves                                                                                                                                             |
 | After lowering            | `effects.rs`, `effects_statements.rs`, `sequencing.rs`                                                                                                                                                                                                                                                                                                                     |
@@ -90,16 +91,16 @@ Rules:
 - `Sema::new` builds one `TypeResolver` from the one `NameResolution`. The
   checker walks the unit over it; `lower` takes it over and resets only
   `entities`, which it redeclares in order.
-- Maps from `with_names`: `references` (identifier id → `BindingId`),
-  `declarations` (declaring node → `BindingId`). Identifier type:
-  `entities.ty(binding)`; constant value (enumerator, folded `constexpr`):
-  `constants[binding]`. Typedef names and tag references are keyed by their
-  `Span<String>` `NodeId`: `aliases[binding]`, `tag_bindings[binding]`.
-- Definitions are memoized by AST node, so the second walk finds rather than
-  recreates them: `define_tag` by `TagId` (failures too, in `tag_failures`),
-  `define_alias` by declarator `NodeId`. A definition's span is its `owner`
-  (declarator, parameter, or function being resolved); ownerless tags use the
-  body span. The module prints each definition's final state.
+- `assertion::validate` creates an `Elaborator` borrowing the shared resolver.
+  It indexes references and declarations by AST node, resolves overloads and
+  memoizes typing results. These tables drop when validation returns.
+  Lowering gets the checked HIR and binding-keyed facts such as
+  `entities.ty(binding)`, `constants[binding]` and `aliases[binding]`.
+- `define_tag` memoizes by `TagId`, including failures in `tag_failures`.
+  `define_alias` memoizes by declarator `NodeId` during elaboration.
+  The definition span comes from its owner (declarator, parameter or
+  function). Ownerless tags use the body span. The module prints each
+  definition's final state.
 - `TypeId`s are numbered in source order (the checker also resolves type names
   inside expressions), VLA typedefs included.
 - The checker declares everything lowering would before typing its uses:
@@ -110,14 +111,13 @@ Rules:
   declarations (`NameResolution.implicit_functions`,
   `CTypes::implicit_function`). It walks every expression lowering evaluates
   (`case` labels, asm operands, array sizes, `typeof` operands).
-- Anything scanning all tags must bound itself by position: `__asm` member
-  lookup only sees tag bindings below the names.rs watermark
-  (`NameResolution.ms_asm_members`), since the checker has already defined later
-  tags.
+- MSVC `__asm` fallback member lookup uses the tag bindings visible at the
+  cutoff recorded by name resolution (`NameResolution.ms_asm_members`).
+  The checker stores the lookup result on the HIR statement.
 
 ## Expression typer
 
-`TypeResolver::typed` (`typer.rs`) types an expression without lowering it. It
+`Elaborator::typed` (`typer.rs`) types an expression without lowering it. It
 is the only place expression types and conversions are decided: lowering reads
 its facts and derives no types
 ([architecture](parser-architecture.md#checker-first-lowering-trusts)).
@@ -126,30 +126,25 @@ its facts and derives no types
   (`sizeof`, `_Generic` control, `typeof`, `__auto_type` initializers, classify
   and derived-signature builtins), and `typeof` resolution (`expression_type`).
   Nothing is lowered speculatively.
-- A compound literal's HIR node (`hir::CompoundLiteral`) carries its type-name
-  evaluations and `register` flag from the typer, and the storage duration,
-  requested alignment and plan the checker fills in (`compound_literal_node`);
-  constexpr and vector literals are planned when the node is built so the
-  folder can read them. Foldable
-  constexpr literal reads and member reads are recorded in `constexpr_values`;
-  lowering consumes them without recreating their types.
-- `TypeResolver::typed_expr` memoizes a `TypedExpr` containing both the type
+- `PendingCompoundLiteral` supports early folding of constexpr and vector
+  literals. The checker supplies storage duration, alignment and a plan
+  through `complete_compound_literal`. The elaborator uses `constexpr_values`
+  to build HIR constants for folded reads.
+- `Elaborator::typed_expr` memoizes a `TypedExpr` containing both the type
   facts and the finished `ExprId`. Only successes are memoized because an
   enum body can be typed before its enumerators exist. The checker reuses
   the selected operand's ID for parentheses, `_Generic` and
   `__builtin_choose_expr`.
 - `Lowerer::expr` and `place` take an `ExprId`. Conversions are HIR steps,
   builtins carry their signatures and statements reference their operands
-  directly. The remaining AST entry points are declarations, including
-  initializers and bounds. See [phase 4](hir.md#phase-4-transition-as-built)
-  for the temporary declaration inputs on HIR nodes.
+  directly. HIR declarations carry initializer plans and bound extents.
 - Still decided in lowering, by design: `enum_operand` before a condition (`&&`,
   `||`, `!`), since a truth test is an emitter step, not a C conversion;
   `lvalue_conversion` of the place a `read` loads; literal, character-constant,
   `__builtin_types_compatible_p` and `__builtin_classify_type` values, decoded
   from the facts. Each HIR declaration holds its resolved type or error.
-  The checker merges types and lowering reads the result from the object
-  node or the function's `declared_types` entry.
+  The checker stores merged types in `ObjectDecl::merged`,
+  `FunctionHeader::redeclared` and `FunctionDeclaration::redeclared`.
 - A typed `sizeof` operand is not lowered unless it is a VLA.
 - Null pointer constants: `integer_constant_zero`, an ICE by 6.6p6 operand rules
   that folds to zero (`(void *)(1 - 1)` yes; `(void *)(0, 0)`,

@@ -137,7 +137,7 @@ Compiler disagreements:
     function-local tags. Adds the offset; the field type becomes the operand
     type. Two matches (even at the same offset; anonymous members count in both
     records) is C2410; none is C2411. A struct-typed operand needs the field in
-    that struct. During HIR construction, `TypeResolver::ms_asm_field`
+    that struct. During HIR construction, `Elaborator::ms_asm_field`
     searches tags visible at the member's declaration cutoff.
     `MsAsmStatement::fallback_members` stores the matching type and offset
     or the ambiguity error by name. An absent name means no match. Lowering

@@ -139,7 +139,7 @@ level), `compatible_unqualified`, `composite`.
   `pointer_cast`s (`transparent_union_function_compat.c`).
 - Tags are nominal (one `TypeId` per definition) except C23 N3037: complete
   same-tag types with matching content are compatible within a TU.
-  `TypeResolver::join_compatible_tag` runs on each named tag completion and puts
+  `Elaborator::join_compatible_tag` runs on each named tag completion and puts
   matching earlier definitions in one class (`CTypes::tag_classes`;
   `same_tag_shape` for names, access, widths, enumerators; `same_field_types`
   via `compatible`). The new id joins before the member check, so
@@ -165,7 +165,7 @@ level), `compatible_unqualified`, `composite`.
 - The static-assertion checker classifies conversions at simple assignment, call
   arguments (prototyped and variadic), `return`, explicit casts, and top-level
   non-array initializers. It records a `Conversion` per operand `NodeId` in
-  `TypeResolver::conversions` (`record_conversion`); ill-formed ones are
+  `Elaborator::conversions` (`record_conversion`); ill-formed ones are
   `SemaError`s from `analyze`. Lowering's `convert_recorded` emits the recorded
   kind and warning; a missing record is `Internal`.
 - Also recorded: braced-initializer elements (initializer walk) and atomic value
@@ -189,7 +189,7 @@ level), `compatible_unqualified`, `composite`.
   `arithmetic_conversion` (it wraps enums itself), `StepKind::Cast` through
   `emit_cast`. An empty list means no conversion; a missing key is `Internal`.
   The computation type (what an arithmetic operation or compound assignment is
-  performed at) goes to `TypeResolver::pending` and onto the HIR node; there is
+  performed at) goes to `Elaborator::pending` and onto the HIR node; there is
   no AST-keyed table for it (removed in slate-5exy.29.3.5.6.4.8). The typer
   records steps in `binary_type`,
   `record_update`, `record_pointer_comparison`, the `?:`, unary and `Index`
@@ -221,7 +221,7 @@ level), `compatible_unqualified`, `composite`.
   (plain `char` ≠ `signed char`).
 - Address of a `register` variable is rejected by the typer from the binding's
   storage class.
-- Type resolution rejections (`TypeResolver::resolve`, `declarator_type`, tag
+- Type resolution rejections (`Elaborator::resolve`, `declarator_type`, tag
   definitions) are reported by the checker; any reaching lowering is `Internal`.
 
 ## Redeclaration merging
@@ -229,7 +229,7 @@ level), `compatible_unqualified`, `composite`.
 - `TypeResolver::entities` holds each entity's merged C type by `BindingId`.
 - `merge_redeclaration` runs in the checker's `declare_object`. Lowering
   reads the result for each declaration from `hir::ObjectDecl::merged`
-  for objects and `declared_types` for functions.
+  for objects and `redeclared` on function headers and declarations.
 - Compatible declarations merge into their `composite` (`int a[]; int a[5];`).
   Otherwise the [conflict table](ir/declarations.md#redeclaration-conflicts)
   applies; `types::same_layout` (lowered types, signedness ignored) decides

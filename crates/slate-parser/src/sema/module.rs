@@ -10,7 +10,7 @@ use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
 use super::pragmas::{FloatingPragmas, PragmaPlacement};
-use super::types::{TypeResolver, is_folded};
+use super::types::{Elaborator, TypeResolver, is_folded};
 use super::validate::{ERROR_LIMIT, with_sources};
 use super::{SemaError, SemaErrors};
 use crate::ast::{self, NodeId, Span, StorageClass, TranslationUnit};
@@ -180,7 +180,7 @@ fn resolve_module(
             lower.module.annotate(&span, entries);
         }
         if let Some(c) = lower.alias_c_types.remove(&id) {
-            lower.types.c_nodes.insert(span.id, c);
+            lower.types.record_c_type(&span, c);
         }
         if let Some(inner) = lower.types.inner_comments.remove(&id) {
             lower
@@ -386,8 +386,7 @@ impl Lowerer {
             .iter()
             .map(|(id, c)| (*id, self.types.access_of(*c)))
             .collect();
-        self.module.c_types.nodes = std::mem::take(&mut self.types.c_nodes);
-        self.module.literal_spellings = std::mem::take(&mut self.types.literal_spellings);
+        std::mem::take(&mut self.types.ir_nodes).finish(&mut self.module);
         self.module.c_types.bindings = declared.into_iter().collect();
         let flavor = self.types.flavor();
         let order = if flavor.is_gcc() {
@@ -741,7 +740,7 @@ pub(super) fn function_symbol<'a>(
     )
 }
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn c_attribute_metadata<'a>(
         &mut self,
         attributes: impl IntoIterator<Item = &'a Span<ast::Attribute>>,
@@ -1472,7 +1471,7 @@ impl Lowerer {
         };
         let spelling = signed_literal(&value)
             .filter(|(_, magnitude)| *magnitude == number.magnitude())
-            .and_then(|(id, _)| self.types.literal_spellings.get(&id).cloned());
+            .and_then(|(id, _)| self.types.ir_nodes.literal_spellings.get(&id).cloned());
         let folded = self.value(
             &expr,
             value.ty.clone(),
@@ -1480,6 +1479,7 @@ impl Lowerer {
         );
         if let Some(spelling) = spelling {
             self.types
+                .ir_nodes
                 .literal_spellings
                 .insert(folded.node.id, spelling);
         }

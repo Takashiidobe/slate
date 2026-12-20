@@ -9,7 +9,7 @@ use super::expression::{
 use super::hir::{BuiltinCallee, ExprId};
 use super::hir_build::PendingCall;
 use super::numeric::ResolveError;
-use super::types::TypeResolver;
+use super::types::{Elaborator, TypeResolver};
 use crate::ast::{
     DeclarationSpecifiers, Expr, ExprKind, InitDeclarator, Initializer, Span, Stmt, TypeName,
     TypeSpecifier,
@@ -119,7 +119,7 @@ pub(super) struct CountedMember {
 // the definition's own error is diagnosed where it is declared
 const FAILED_DEFINITION: ResolveError = ResolveError::Unimplemented("type whose definition failed");
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn typed(&mut self, e: &Expr) -> Result<Typed, ResolveError> {
         Ok(self.typed_expr(e)?.typed)
     }
@@ -152,7 +152,9 @@ impl TypeResolver {
     pub(super) fn expression_type(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
         Ok(self.typed(e)?.c)
     }
+}
 
+impl TypeResolver {
     pub(super) fn rvalue_type(&mut self, typed: Typed) -> QualType {
         let decays = self.ctypes.element(typed.c).is_some() || self.ctypes.is_function(typed.c);
         if !typed.lvalue && !decays && typed.source_bits.is_none() {
@@ -168,7 +170,9 @@ impl TypeResolver {
             None => c,
         }
     }
+}
 
+impl Elaborator<'_> {
     pub(super) fn operand_type(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
         let typed = self.typed(e)?;
         Ok(self.rvalue_type(typed))
@@ -417,7 +421,9 @@ impl TypeResolver {
         });
         Ok((c, Some(mask)))
     }
+}
 
+impl TypeResolver {
     pub(super) fn gcc_shuffle(
         &mut self,
         left: QualType,
@@ -455,7 +461,9 @@ impl TypeResolver {
             _ => None,
         }
     }
+}
 
+impl Elaborator<'_> {
     fn vector_select_type(
         &mut self,
         tested: QualType,
@@ -1483,7 +1491,9 @@ impl TypeResolver {
             }
         }))
     }
+}
 
+impl TypeResolver {
     pub(super) fn lock_free_pointer(&mut self) -> QualType {
         let void = self.ctypes.qual(CTypeKind::Void).with(Qualifiers {
             is_const: true,
@@ -1497,7 +1507,9 @@ impl TypeResolver {
         let void = self.ctypes.qual(CTypeKind::Void);
         self.ctypes.pointer(void)
     }
+}
 
+impl Elaborator<'_> {
     fn atomic_pointee(&mut self, pointer: &Expr) -> Result<QualType, ResolveError> {
         let pointer = self.operand_type(pointer)?;
         self.ctypes.pointee(pointer).ok_or(ResolveError::Rejected(
@@ -2516,7 +2528,9 @@ impl TypeResolver {
             _ => self.expression_type(operand),
         }
     }
+}
 
+impl TypeResolver {
     pub(super) fn count_extent(&mut self, c: QualType) -> Result<Extent, ResolveError> {
         match self.ctypes.element(c) {
             Some((_, Extent::Incomplete)) => Err(ResolveError::Rejected(
@@ -2528,7 +2542,9 @@ impl TypeResolver {
             )),
         }
     }
+}
 
+impl Elaborator<'_> {
     fn real_floating_pair(
         &mut self,
         e: &Expr,

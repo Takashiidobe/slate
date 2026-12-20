@@ -1,7 +1,7 @@
 use super::hir;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
-use super::types::TypeResolver;
+use super::types::{Elaborator, TypeResolver};
 use crate::ast::{
     Expr, ExprKind, MacroCover, MacroExpansion, MacroInvocations, NodeId, TranslationUnit,
 };
@@ -166,7 +166,7 @@ impl LibraryAssert {
     }
 }
 
-impl TypeResolver {
+impl Elaborator<'_> {
     fn assert_message(&self, literal: &Expr) -> Option<String> {
         let target = self.target_info();
         let literal = string(literal)?;
@@ -219,7 +219,9 @@ impl TypeResolver {
         let value = self.constant_value(condition).ok()?;
         self.truth(&value)
     }
+}
 
+impl TypeResolver {
     pub(super) fn folded_condition(&mut self, context: &Context, id: hir::ExprId) -> Option<bool> {
         if let hir::ExprKind::Decay(literal) = self.hir[id].kind
             && let hir::ExprKind::StringLiteral(_) = self.hir[literal].kind

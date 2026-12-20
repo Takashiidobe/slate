@@ -3,7 +3,7 @@ use super::ctype::convert::ConversionContext;
 use super::hir::ExprId;
 use super::numeric::ResolveError;
 use super::typer::{Step, StepKind, Typed};
-use super::types::TypeResolver;
+use super::types::Elaborator;
 use crate::ast::{Expr, NodeId, TranslationUnit};
 use crate::ir::{BindingId, ConversionReason, NameResolution};
 use crate::visit::{self, Visitor};
@@ -90,7 +90,7 @@ impl LibraryCall {
     }
 }
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn library_call_arguments(
         &mut self,
         call: &LibraryCall,

@@ -21,9 +21,9 @@
 - [Open questions](#open-questions)
 <!-- /toc -->
 
-Status: design, tracked by slate-5exy.29 (design bead slate-5exy.29.1). Nothing
-here is implemented yet. Once a phase lands, this page describes the code and
-[sema-passes](sema-passes.md) points here.
+The HIR rewrite is tracked by slate-5exy.29. The migration notes below
+describe individual phases. [Sema passes](sema-passes.md) describes the
+current pipeline.
 
 The typed HIR is the tree sema's checker builds and lowering consumes. It
 replaces the untyped AST plus the `NodeId`-keyed `TypeResolver` side tables as
@@ -31,13 +31,10 @@ the interface between checking and lowering.
 
 ## Why
 
-Today a C rule is spread over four places: the typer decides
-(`TypeResolver::typed`), the checker walks and rejects (`assertion.rs`), a side
-table records the decision (`operand_conversions`, `choices`, …), and a lowering
-arm looks it up by AST `NodeId`. A forgotten record is a runtime `Internal`, the
-three walks (`assertion::validate`, `typer`, `validate::analyze`) have to agree
-on what they visit, and lowering re-reads the AST shape to find out what the
-checker already knew.
+Before the rewrite, the typer and checker recorded decisions in side
+tables such as `operand_conversions`. Lowering walked the AST again and
+looked up each decision by `NodeId`. If the walks disagreed about which
+nodes to visit, a missing entry caused an `Internal` error.
 
 With HIR the elaborator decides once and writes the decision into the node it
 returns. Lowering matches on that node. A missing fact cannot be represented.
@@ -129,11 +126,10 @@ These are emitter steps, not C decisions, and stay in lowering:
 AST → names → elaborate (check + type + build HIR) → lower (HIR → ir::Module) → finish_module
 ```
 
-- `elaborate` replaces the checker (`assertion::validate`), the typer
-  (`TypeResolver::typed`) and `validate::analyze` with one walk per item.
-- `lower` takes the HIR and no AST. It keeps the `TypeResolver` for `CTypes`,
-  layouts and binding-keyed facts.
-- `--dump-ir-types` and `--dump-ir-expressions` elaborate and print from HIR.
+- `Sema::analyze` calls `assertion::validate`. The checker uses an
+  `Elaborator` to type expressions, build HIR and record diagnostics.
+- The checker drops its elaborator before returning. Both dump views and
+  lowering use the checked items, arena and shared `TypeResolver`.
 
 ## Arena and ids
 
@@ -251,7 +247,7 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   the body is built before the loop's `StmtId` exists.)
 - `Switch { id, discriminant }` holds the promoted discriminant as a `Convert`
   step. `Case { switch, start, end }` holds each value as an `ExprId` with its
-  conversion to the promoted switch type as steps (`TypeResolver::case_steps`);
+  conversion to the promoted switch type as steps (`Elaborator::case_steps`);
   lowering folds the unconverted value and then applies the steps, so a
   literal keeps its spelling. `Default { switch }`. The `Discriminant` slot is
   gone and case steps never reach `operand_conversions`.
@@ -263,7 +259,7 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   switch. Lowering needs no switch stack.
 - 4.3: `Asm(AsmStatement)` holds the qualifiers, IR template pieces, IR
   constraints, clobbers and goto labels as `BindingId`s
-  (`TypeResolver::asm_node`, also used for file-scope `asm`). An output is a
+  (`Elaborator::asm_node`, also used for file-scope `asm`). An output is a
   place `ExprId`. An input is `Value(ExprId)` when its constraint forbids
   memory, otherwise `Memory { place, value, read }`: lowering tries the place,
   falls back to the value, and reads the place at `read`. Register-class and
@@ -424,7 +420,7 @@ It holds the node, binding, type with the inherited convention, checked
 weakref flag and `FunctionFacts`. A gcc `auto` forward declaration of a nested
 function has no `DeclaredFunction` and only redeclares. `FunctionHeader`
 carries the same `FunctionFacts` and the storage class instead of specifiers
-and attributes. The checker builds the facts (`TypeResolver::function_facts`):
+and attributes. The checker builds the facts (`Elaborator::function_facts`):
 specifier flags, requested alignment, malloc deallocators (a binding, or a
 builtin that lowering declares at that point so binding numbering is kept),
 the semantic attributes in order, and the `c_attributes` rendering of each
@@ -452,7 +448,7 @@ evaluated (prototype scope, forward parameters, `_Generic` associations).
 
 Done in slate-5exy.29.5.6: whatever introduces extents carries
 `evaluations: Vec<TypeEvaluation>` in evaluation order, built by the checker
-(`TypeResolver::declaration_evaluations`). `DeclGroup` holds the specifier's
+(`Elaborator::declaration_evaluations`). `DeclGroup` holds the specifier's
 (VM `typeof` operands, `typeof(type)` and gcc variable record member extents;
 a local tag-only definition too), each `Decl` (objects and typedefs) its
 declarator's, and an evaluated `ParameterDecl` (a definition's or block
@@ -496,33 +492,28 @@ survives:
 
 ## What stays on `TypeResolver`
 
-`BindingId`- and `TypeId`-keyed facts describe declarations, not nodes, and
-stay: `ctypes`, `entities`, `constants`, `aliases`, `tag_*`, `definitions`,
-`record_fields`, `field_*`, `overload_sets`, `pragmas`, diagnostics.
+The resolver owns the HIR arena, C types, layouts, entity and tag facts,
+pragmas and diagnostics. It carries no AST-`NodeId` tables into lowering.
+`IrNodes` collects C types and literal spellings for **IR** spans. Freshening
+asm operands copies both annotations together. Module completion transfers
+them to `Module::c_types.nodes` and `Module::literal_spellings` before effects
+normalization.
 
-`c_nodes` is keyed by IR node, not AST, and stays.
-
-Every AST-`NodeId`-keyed table moves onto HIR and is deleted:
-`typed_expressions`, `constexpr_values`, `integer_limits`, `conversions`,
-`operand_conversions` (`computation_types` is gone), `choices`, `derived_signatures`,
-`transparent_arguments`, `overload_candidates`, `overload_errors`,
-`compound_storage`, `block_signatures`, `promoted_parameters`,
-`openmp_step_types`, `named_jumps`, `typeof_operands`, `declared_types`,
-`initializer_plans`, `unsupported_declarations`,
-`checked_discarded_asserts`, `references`, `declarations`, `extents`, plus
-lowering's `jump_targets` and `reserved_extents`. Tables used only during
-elaboration (`alias_definitions`, `item_diagnostics`) may stay as elaborator
-state.
+`Elaborator` borrows the resolver during `assertion::validate`. Its tables
+cover name lookup, overload resolution, VLA extents, alias definitions,
+expression typing, conversions and discarded assertions. It also owns pending
+operands and the library macro recognizers. Methods that depend on these
+tables require an `Elaborator`. Lowering cannot call them through its
+`TypeResolver`.
 
 ## Shared rules and the constant folder
 
 - `numeric::binary_rule` / `unary_rule`, `atomic::fetch_rule` and
   `asm_operand_rule` take typed operands (`QualType` plus category), so they
   work on HIR without knowing about AST.
-- `constant_value(e)` types the AST root and calls `TypeResolver::fold` on
-  its HIR node. Case labels, array sizes, ICEs, null pointer constants and
-  the expression dump all use this entry point. Syntactic checks for ICEs
-  and GCC comma operands still inspect the AST.
+- `Elaborator::constant_value` types an AST root and calls
+  `TypeResolver::fold` on its HIR node. The expression dump and lowering
+  call the folder directly. ICE and GCC comma checks still inspect syntax.
 
 ## Migration
 
@@ -544,11 +535,11 @@ enter through `Lowerer::root` until phase 5.
 
 ### Phase 3 transition (as built)
 
-- `TypeResolver::typed_expr` returns the type facts and HIR ID together.
+- `Elaborator::typed_expr` returns the type facts and HIR ID together.
   `finish_hir` memoizes the pair after the node and its macro wrappers have
   been built. This replaces the separate `expression_types` and `hir_ids` maps.
 - While `typed(e)` runs, steps and the computation type recorded for `e` go to
-  `TypeResolver::pending`, not to the tables. Every kind consumes them into
+  `Elaborator::pending`, not to the tables. Every kind consumes them into
   `Convert` wrappers or node fields. A step left over after building is an
   `Internal` error (since 3.5.5; the flush into `operand_conversions` is gone).
   Phase 4 moved the switch discriminant and case steps onto the operands.

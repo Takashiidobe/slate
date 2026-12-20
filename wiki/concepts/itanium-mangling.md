@@ -56,7 +56,7 @@ clang requires `overloadable` on every declaration of an overload (one unmarked
 first declaration is allowed and keeps its C name). Name resolution cannot tell
 a redeclaration from a new overload, so each declaration gets its own binding.
 `declare_object` (`sema/assertion.rs`) detects a compatible earlier overload and
-`TypeResolver::merge_overload_redeclaration` (`sema/types.rs`) aliases the new
+`Elaborator::merge_overload_redeclaration` (`sema/types.rs`) aliases the new
 binding to it: `declarations`, `references`, `overload_sets` and
 `overload_candidates` are rewritten, and `declaration_id` reads
 `types.declarations` so the lowerer sees the same binding. This also fixes

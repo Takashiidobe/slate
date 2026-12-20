@@ -8,7 +8,7 @@ use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
 use super::operand::Operand;
 use super::typer::{Slot, Step, Typed, TypedExpr};
-use super::types::TypeResolver;
+use super::types::{Elaborator, TypeResolver};
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
 use crate::ir::{AggregateMember, LiteralSpelling, MacroWrap, VaConvention, Value, ValueKind};
@@ -54,7 +54,7 @@ impl Pending {
 
 const UNBUILT_OPERAND: ResolveError = ResolveError::Internal("operand typed without a HIR node");
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn records_into_pending(&self, owner: NodeId) -> bool {
         self.pending.owner == Some(owner)
     }
@@ -140,9 +140,10 @@ impl TypeResolver {
         if let Some(kind) = self.library_root(e, typed, id)? {
             id = self.add_node(e, typed.c, self.hir[id].category, kind)?;
         }
-        let values = self.macro_structure.value_expansions(e.id);
-        let holes = self.macro_structure.holes(e.id);
-        let wraps = &mut self.hir[id].macros.wraps;
+        let resolver: &mut TypeResolver = self;
+        let values = resolver.macro_structure.value_expansions(e.id);
+        let holes = resolver.macro_structure.holes(e.id);
+        let wraps = &mut resolver.hir[id].macros.wraps;
         wraps.extend(values.iter().rev().copied().map(MacroWrap::Value));
         wraps.extend(holes.iter().map(|hole| MacroWrap::Argument {
             expansion: hole.expansion,
@@ -292,7 +293,8 @@ impl TypeResolver {
             },
             ExprKind::VaArg { list, ty } => {
                 let list = self.place_id(list)?;
-                let convention = if self.is_va_list(&self.ir_type(self.hir[list].ty)) {
+                let list_ty = self.ir_type(self.hir[list].ty);
+                let convention = if self.is_va_list(&list_ty) {
                     VaConvention::Target
                 } else {
                     VaConvention::Win64

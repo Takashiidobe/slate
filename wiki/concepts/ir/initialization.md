@@ -101,7 +101,7 @@ Braced and string initializers lower to
   on the scalar.
 - `T a[] = ...` takes its length from the last initialized element; `T a[] = {}`
   is GNU `array<T, 0>`. `sizeof` in `static_assert` uses
-  `TypeResolver::inferred_array_length`, the same walk without checking.
+  `Elaborator::inferred_array_length`, the same walk without checking.
 - `char`-like arrays from a string (or `{"..."}`) stay `code_units` on the
   declared array type, zero-padded or truncated. The node's C type is the
   completed declared array (`byte_t[4]`, `char[3]`), not the literal's

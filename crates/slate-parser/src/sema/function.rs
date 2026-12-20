@@ -4,7 +4,7 @@ use super::ctype::QualType;
 use super::expression::Lowerer;
 use super::hir::{Deallocated, FunctionAttribute, FunctionFacts};
 use super::numeric::ResolveError;
-use super::types::TypeResolver;
+use super::types::Elaborator;
 use crate::ast::{
     Attribute, DeclarationSpecifiers, Expr, ExprKind, SmeAttribute, Span, StorageClass,
 };
@@ -73,7 +73,7 @@ impl FunctionDeclarations {
 
 /// An undeclared builtin named as a `malloc` deallocator, with its signature.
 pub(super) fn builtin_deallocator(
-    types: &mut TypeResolver,
+    types: &mut Elaborator<'_>,
     function: &Expr,
 ) -> Option<(&'static ClangBuiltin, QualType)> {
     let ExprKind::Identifier(name) = &function.value else {
@@ -88,7 +88,7 @@ pub(super) fn builtin_deallocator(
 
 /// The 0-based parameter of a `malloc` deallocator of type `ty` that takes the pointer.
 pub(super) fn deallocator_argument(
-    types: &mut TypeResolver,
+    types: &mut Elaborator<'_>,
     ty: QualType,
     argument: Option<&Expr>,
 ) -> Result<u32, ResolveError> {
@@ -119,7 +119,7 @@ enum DefinitionSpecifiers {
     ExternInline,
 }
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn function_facts(
         &mut self,
         declared: &mut Vec<Attribute>,

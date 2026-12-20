@@ -309,7 +309,7 @@ constant size"), and so does the clang flavor.
 - `aligned` in a type name's specifiers
   (`_Alignof(__attribute__((aligned(16))) char)`, casts, `sizeof`, `typeof`,
   `_Generic`, compound literals) is flavor-dependent. gcc makes the whole type
-  name an anonymous aligned typedef (`TypeResolver::resolve_type_name`), pointer
+  name an anonymous aligned typedef (`Elaborator::resolve_type_name`), pointer
   and array declarators included:
   `_Alignof(__attribute__((aligned(16))) char *)` is 16, and it may lower
   alignment (`aligned(2) int` is 2). clang and msvc ignore it with

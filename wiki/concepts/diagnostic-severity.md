@@ -157,7 +157,7 @@ against gcc 16.2.1, clang 22.1.8 and cl 19.51:
   `_Atomic`).
 - `pointer-type-mismatch`: gcc reports it as `incompatible-pointer-types`, MSVC
   as C4133 with the left operand's type.
-- Raised by the checker: `TypeResolver::record_conversion` warns on first
+- Raised by the checker: `Elaborator::record_conversion` warns on first
   record; compound assignment results go through `compound_conversion`
   (lowering's `update` re-classifies silently).
 - An item whose stashed diagnostics (`item_diagnostics`) include an error moves

@@ -31,7 +31,7 @@ use super::numeric::{Context, ResolveError, promoted_complex_format};
 use super::pragmas::{FloatingPragmas, FloatingRegion, PragmaPlacement};
 use super::seh_scopes::SehScope;
 use super::typer::{Slot, Step, StepKind};
-use super::types::TypeResolver;
+use super::types::{Elaborator, TypeResolver};
 use super::validate::{SemaError, asm_operand_error, error};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 
@@ -43,10 +43,11 @@ pub(super) fn validate(
 ) -> Vec<SemaError> {
     let region = Context::for_dialect(&unit.dialect).region;
     types.defined_symbols = defined_symbols(unit, names);
+    let mut elaborator = Elaborator::new(types, unit, names);
     let mut checker = Checker {
         unit,
         names,
-        types,
+        types: &mut elaborator,
         errors: Vec::new(),
         structural_errors: Vec::new(),
         context: StatementContext::default(),
@@ -222,10 +223,10 @@ fn forward_tag(declaration: &DeclKind) -> Option<String> {
     }
 }
 
-struct Checker<'a> {
+struct Checker<'a, 'r> {
     unit: &'a TranslationUnit,
     names: &'a NameResolution,
-    types: &'a mut TypeResolver,
+    types: &'a mut Elaborator<'r>,
     errors: Vec<SemaError>,
     structural_errors: Vec<SemaError>,
     context: StatementContext,
@@ -347,7 +348,7 @@ enum Returns {
     Deduce(Option<QualType>),
 }
 
-impl Checker<'_> {
+impl Checker<'_, '_> {
     fn assertion(&mut self, assertion: &StaticAssert) {
         self.expression(&assertion.condition);
         self.errors
@@ -446,9 +447,10 @@ impl Checker<'_> {
             return;
         };
         let params = params.to_vec();
+        let resolver: &mut TypeResolver = self.types;
         let mangled = itanium_function_symbol(
-            &mut self.types.ctypes,
-            &self.types.definitions,
+            &mut resolver.ctypes,
+            &resolver.definitions,
             name,
             &params,
             variadic,
@@ -1234,9 +1236,7 @@ impl Checker<'_> {
             if self.types.flavor().is_clang()
                 && let Some(Initializer::Expr(expr)) = &declarator.initializer
                 && ice_shape(self.types, expr).is_constant()
-                && let Ok(value) = self
-                    .types
-                    .folding_const_objects(|types| types.constant_integer(expr))
+                && let Ok(value) = self.types.folded_integer(expr)
             {
                 self.types
                     .declare_folded_object(declarator.id, expr, completed, value);
@@ -1347,10 +1347,11 @@ impl Checker<'_> {
         let attributes = specifiers
             .attributes_with(&declarator.declarator, &declarator.attributes)
             .collect::<Vec<_>>();
+        let is_function = self.types.ctypes.is_function(ty);
         self.types.check_function_type_attributes(
             attributes.iter().copied(),
             ty,
-            if self.types.ctypes.is_function(ty) {
+            if is_function {
                 super::types::DeclaredAs::Function
             } else {
                 super::types::DeclaredAs::Other
@@ -1359,7 +1360,7 @@ impl Checker<'_> {
         let binding = binding?;
         let nested_forward =
             !global && specifiers.storage == StorageClass::Auto && self.types.flavor().is_gcc();
-        let declared = if !self.types.ctypes.is_function(ty) || nested_forward {
+        let declared = if !is_function || nested_forward {
             None
         } else {
             self.types
@@ -3466,7 +3467,7 @@ impl Checker<'_> {
         let checked = self.checked_expression(value);
         if self
             .types
-            .folding_const_objects(|types| types.constant_integer(value))
+            .folded_integer(value)
             .is_err_and(|error| error.is_rejection())
         {
             self.reject(label, "nonconstant case expression");
@@ -4118,12 +4119,12 @@ impl Checker<'_> {
     }
 }
 
-struct InvalidConstantArithmetic<'a> {
-    types: &'a mut TypeResolver,
+struct InvalidConstantArithmetic<'a, 'r> {
+    types: &'a mut Elaborator<'r>,
     flavor: crate::compiler_args::CompilerFlavor,
 }
 
-impl Visitor for InvalidConstantArithmetic<'_> {
+impl Visitor for InvalidConstantArithmetic<'_, '_> {
     type Error = (Expr, &'static str);
 
     fn visit_expr(&mut self, expr: &Expr) -> Result<(), Self::Error> {
@@ -4245,7 +4246,7 @@ impl Visitor for InvalidConstantArithmetic<'_> {
     }
 }
 
-impl InvalidConstantArithmetic<'_> {
+impl InvalidConstantArithmetic<'_, '_> {
     fn operand(&mut self, expr: &Expr) -> Result<(), (Expr, &'static str)> {
         let mut inner = expr;
         while let ExprKind::Paren(value) | ExprKind::Cast { value, .. } = &inner.value {
@@ -4301,7 +4302,7 @@ impl<'e> Shape<'e> {
     }
 }
 
-fn evaluated_shape<'e>(types: &mut TypeResolver, expr: &'e Expr, evaluated: bool) -> Shape<'e> {
+fn evaluated_shape<'e>(types: &mut Elaborator<'_>, expr: &'e Expr, evaluated: bool) -> Shape<'e> {
     let shape = ice_shape(types, expr);
     if evaluated {
         shape
@@ -4310,7 +4311,7 @@ fn evaluated_shape<'e>(types: &mut TypeResolver, expr: &'e Expr, evaluated: bool
     }
 }
 
-fn constant_truth(types: &mut TypeResolver, expr: &Expr, shape: Shape) -> Option<bool> {
+fn constant_truth(types: &mut Elaborator<'_>, expr: &Expr, shape: Shape) -> Option<bool> {
     if !shape.is_constant() {
         return None;
     }
@@ -4352,7 +4353,7 @@ fn call_shape<'e>(expr: &'e Expr, callee: &Expr, arguments: &'e [Expr]) -> Shape
 }
 
 pub(super) fn static_assertion_error(
-    types: &mut TypeResolver,
+    types: &mut Elaborator<'_>,
     assertion: &StaticAssert,
 ) -> Option<SemaError> {
     let condition = &assertion.condition;
@@ -4403,7 +4404,7 @@ fn constexpr_literal_root(expr: &Expr) -> bool {
     }
 }
 
-fn literal_initializer_constant(types: &mut TypeResolver, expr: &Expr, constexpr: bool) -> bool {
+fn literal_initializer_constant(types: &mut Elaborator<'_>, expr: &Expr, constexpr: bool) -> bool {
     if types.constant_value(expr).is_ok() {
         return true;
     }
@@ -4456,7 +4457,7 @@ fn literal_initializer_constant(types: &mut TypeResolver, expr: &Expr, constexpr
 }
 
 fn literal_initializer_list(
-    types: &mut TypeResolver,
+    types: &mut Elaborator<'_>,
     initializer: &Initializer,
     constexpr: bool,
 ) -> bool {
@@ -4468,7 +4469,7 @@ fn literal_initializer_list(
     }
 }
 
-fn constant_literal_address(types: &mut TypeResolver, expr: &Expr) -> bool {
+fn constant_literal_address(types: &mut Elaborator<'_>, expr: &Expr) -> bool {
     match &expr.value {
         ExprKind::Paren(inner) => constant_literal_address(types, inner),
         ExprKind::Identifier(_) => types.references.get(&expr.id).is_some_and(|id| {
@@ -4489,7 +4490,7 @@ fn constant_literal_address(types: &mut TypeResolver, expr: &Expr) -> bool {
     }
 }
 
-fn ice_shape<'e>(types: &mut TypeResolver, expr: &'e Expr) -> Shape<'e> {
+fn ice_shape<'e>(types: &mut Elaborator<'_>, expr: &'e Expr) -> Shape<'e> {
     match &expr.value {
         ExprKind::CompoundLiteral { ty, .. } if ty.specifiers.is_constexpr => Shape::Constant,
         ExprKind::Member { .. } | ExprKind::Index { .. } if types.constant_value(expr).is_ok() => {

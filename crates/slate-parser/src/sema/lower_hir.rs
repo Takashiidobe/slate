@@ -330,6 +330,7 @@ impl Lowerer {
                 };
                 if let Some(spelling) = spelling {
                     self.types
+                        .ir_nodes
                         .literal_spellings
                         .insert(operand.value.node.id, spelling);
                 }

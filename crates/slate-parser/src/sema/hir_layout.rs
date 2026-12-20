@@ -3,7 +3,7 @@ use super::hir::{ExprKind as HirKind, Extent, Measure, TypeEvaluation};
 use super::numeric::ResolveError;
 use super::openmp::unparenthesized;
 use super::typer::{Slot, Typed};
-use super::types::TypeResolver;
+use super::types::Elaborator;
 use crate::ast::{
     ArraySize, Declarator, Expr, ExprKind, NodeId, TagSpecifier, TypeName, TypeOfOperand,
     TypeSpecifier,
@@ -13,7 +13,7 @@ use crate::target_info::StorageLayout;
 use crate::visit::{self, Visitor};
 use foldhash::{HashMap, HashSet};
 
-impl TypeResolver {
+impl Elaborator<'_> {
     pub(super) fn bound_type_name(&mut self, ty: &TypeName) -> Result<QualType, ResolveError> {
         if self.function_names.is_some() || self.definition_parameters {
             self.bind_type_extents(&ty.specifiers.ty, &ty.declarator)?;
