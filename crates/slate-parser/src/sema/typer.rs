@@ -178,7 +178,7 @@ impl Elaborator<'_> {
         Ok(self.rvalue_type(typed))
     }
 
-    fn promoted(&mut self, c: QualType) -> QualType {
+    pub(super) fn promoted(&mut self, c: QualType) -> QualType {
         let c = self.ctypes.enum_underlying(c).unwrap_or(c);
         let target = self.target_info().clone();
         self.ctypes.integer_promotion(c, None, &target)
@@ -2222,6 +2222,17 @@ impl Elaborator<'_> {
             && self
                 .constant_integer(e)
                 .is_ok_and(|value| value.sign() == num_bigint::Sign::NoSign)
+    }
+
+    pub(super) fn integer_constant_value(&mut self, e: &Expr) -> Option<num_bigint::BigInt> {
+        if !self.integer_constant_expression(e)
+            || !self
+                .expression_type(e)
+                .is_ok_and(|c| self.ctypes.is_integer(c))
+        {
+            return None;
+        }
+        self.constant_integer(e).ok()
     }
 
     // c 6.6p6: the operand kinds an integer constant expression may contain

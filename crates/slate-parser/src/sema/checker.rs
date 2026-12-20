@@ -84,6 +84,7 @@ pub(super) fn validate(
         unprototyped_declarations: HashMap::new(),
         declared_types: HashMap::new(),
         unsupported_declarations: HashMap::new(),
+        unevaluated: 0,
     };
     for (declaration, item) in unit.decls.iter().zip(items.iter_mut()) {
         checker.item = Some(declaration.id);
@@ -263,6 +264,7 @@ struct Checker<'a, 'r> {
     unprototyped_declarations: HashMap<BindingId, Span<()>>,
     declared_types: HashMap<NodeId, QualType>,
     unsupported_declarations: HashMap<NodeId, ResolveError>,
+    unevaluated: u32,
 }
 
 #[derive(Default)]

@@ -54,6 +54,7 @@ pub struct Stats {
 struct Slate {
     v: Result<BigInt, String>,
     k: Result<BigInt, String>,
+    undefined: bool,
 }
 
 #[derive(Clone, Serialize)]
@@ -64,7 +65,9 @@ struct Native {
 }
 
 fn lookup(values: &mut slate::Values, index: usize) -> Slate {
-    match values.remove(&format!("v_{index}")) {
+    let name = format!("v_{index}");
+    let undefined = values.undefined.contains(&name);
+    match values.facts.remove(&name) {
         Some(Ok(fact)) => {
             let promoted_signed = fact.signed || fact.width < 32;
             Slate {
@@ -72,15 +75,18 @@ fn lookup(values: &mut slate::Values, index: usize) -> Slate {
                 k: Ok(BigInt::from(
                     fact.size_bytes * 2 + u64::from(promoted_signed),
                 )),
+                undefined,
             }
         }
         Some(Err(reason)) => Slate {
             v: Err(reason.clone()),
             k: Err(reason),
+            undefined,
         },
         None => Slate {
             v: Err("no value".to_owned()),
             k: Err("no value".to_owned()),
+            undefined,
         },
     }
 }
@@ -146,6 +152,7 @@ fn per_check(args: &[String], prelude: &Prelude, checks: &[Expr]) -> Vec<Slate> 
             .map(|_| Slate {
                 v: Err(reason.clone()),
                 k: Err(reason.clone()),
+                undefined: false,
             })
             .collect(),
         Outcome::Rejected(_) => {
@@ -231,6 +238,7 @@ fn classify(slate: &Slate, native: &Native) -> Option<Category> {
     }
     match &slate.v {
         Ok(v) if *v == BigInt::from(native.v) => None,
+        Ok(_) if native.undefined && slate.undefined => None,
         Ok(_) if native.undefined => Some(Category::UndefinedValue),
         Ok(_) => Some(Category::Value),
         Err(_) if native.undefined => None,

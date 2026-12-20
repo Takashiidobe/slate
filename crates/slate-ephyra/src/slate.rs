@@ -1,12 +1,19 @@
 use miette::Severity;
 use slate_parser::compiler_args::CompilerArgParser;
+use slate_parser::diagnostics::Warning;
 use slate_parser::dialect::Dialect;
 use slate_parser::parser::Parser;
 use slate_parser::sema::{IntegerConstantFact, Sema};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
-pub type Values = HashMap<String, Result<IntegerConstantFact, String>>;
+#[derive(Default)]
+pub struct Values {
+    pub facts: HashMap<String, Result<IntegerConstantFact, String>>,
+    pub undefined: HashSet<String>,
+}
+
+const UNDEFINED: &[Warning] = &[Warning::ShiftCountOverflow, Warning::ShiftCountNegative];
 
 pub enum Outcome {
     Values(Values),
@@ -40,11 +47,22 @@ pub fn evaluate(args: &[String], source: &str) -> Outcome {
         Err(error) => return Outcome::Rejected(error.to_string()),
     };
     let mut sema = Sema::new(&ast);
-    let errors = match sema.analyze(&files) {
-        Ok(_) => Vec::new(),
-        Err(errors) => errors.errors,
+    let (warnings, errors) = match sema.analyze(&files) {
+        Ok(warnings) => (warnings, Vec::new()),
+        Err(errors) => (Vec::new(), errors.errors),
     };
-    let mut values: Values = sema.file_scope_integer_constants().into_iter().collect();
+    let mut values = Values {
+        facts: sema.file_scope_integer_constants().into_iter().collect(),
+        undefined: HashSet::new(),
+    };
+    let checked = sema.checked_warnings(&files);
+    for warning in warnings.iter().chain(&errors).chain(&checked) {
+        if warning.warning.is_some_and(|w| UNDEFINED.contains(&w)) {
+            values
+                .undefined
+                .extend(names_at(source, warning.span.offset()));
+        }
+    }
     let failed = errors.iter().any(|error| error.severity == Severity::Error);
     let mut failing = Some(BTreeSet::new());
     // sema stops at its error limit with an unlocated error; lines past it look clean.
@@ -55,10 +73,7 @@ pub fn evaluate(args: &[String], source: &str) -> Outcome {
         if error.severity != Severity::Error {
             continue;
         }
-        let names = source
-            .get(..error.span.offset())
-            .map(|before| names_on_line(source, before.matches('\n').count() + 1))
-            .unwrap_or_default();
+        let names = names_at(source, error.span.offset());
         if names.is_empty() {
             failing = None;
         }
@@ -66,7 +81,9 @@ pub fn evaluate(args: &[String], source: &str) -> Outcome {
             if let (Some(failing), Some(index)) = (&mut failing, check_index(&name)) {
                 failing.insert(index);
             }
-            values.insert(name, Err(format!("sema: {}", error.message)));
+            values
+                .facts
+                .insert(name, Err(format!("sema: {}", error.message)));
         }
     }
     if failed {
@@ -107,6 +124,13 @@ pub fn lower(
         .lower(&files)
         .map_err(|errors| format!("{:?}", miette::Report::new(errors)))?;
     Ok((module, files, main_file))
+}
+
+fn names_at(source: &str, offset: usize) -> Vec<String> {
+    source
+        .get(..offset)
+        .map(|before| names_on_line(source, before.matches('\n').count() + 1))
+        .unwrap_or_default()
 }
 
 fn check_index(name: &str) -> Option<usize> {

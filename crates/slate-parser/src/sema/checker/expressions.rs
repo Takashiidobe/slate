@@ -224,6 +224,80 @@ impl Checker<'_, '_> {
         }
     }
 
+    fn unevaluated_expression(&mut self, expr: &Expr) {
+        self.unevaluated += 1;
+        self.expression(expr);
+        self.unevaluated -= 1;
+    }
+
+    fn skipped_operand(&mut self, expr: &Expr, skipped: bool) {
+        if skipped && !self.types.flavor().is_msvc() {
+            self.unevaluated_expression(expr);
+        } else {
+            self.expression(expr);
+        }
+    }
+
+    fn constant_truth(&mut self, expr: &Expr) -> Option<bool> {
+        self.types
+            .integer_constant_value(expr)
+            .map(|value| value.sign() != num_bigint::Sign::NoSign)
+    }
+
+    fn shift_count_warning(&mut self, expr: &Expr, left: bool, value: &Expr, count: &Expr) {
+        if self.unevaluated > 0 {
+            return;
+        }
+        let Some(count) = self.types.integer_constant_value(count) else {
+            return;
+        };
+        let Ok(c) = self.types.operand_type(value) else {
+            return;
+        };
+        if !self.types.ctypes.is_integer(c) {
+            return;
+        }
+        let promoted = self.types.promoted(c);
+        let Type::Numeric(NumericType::Integer { width, .. }) = self.types.ir_type(promoted) else {
+            return;
+        };
+        let negative = count.sign() == num_bigint::Sign::Minus;
+        if !negative && count < num_bigint::BigInt::from(width) {
+            return;
+        }
+        let direction = if left { "left" } else { "right" };
+        let (warning, message) = match (self.types.flavor(), negative) {
+            (CompilerFlavor::Msvc, _) => (
+                if negative {
+                    Warning::ShiftCountNegative
+                } else {
+                    Warning::ShiftCountOverflow
+                },
+                format!(
+                    "'{}': shift count negative or too big, undefined behavior",
+                    if left { "<<" } else { ">>" }
+                ),
+            ),
+            (CompilerFlavor::Gcc, true) => (
+                Warning::ShiftCountNegative,
+                format!("{direction} shift count is negative"),
+            ),
+            (CompilerFlavor::Gcc, false) => (
+                Warning::ShiftCountOverflow,
+                format!("{direction} shift count >= width of type"),
+            ),
+            (_, true) => (
+                Warning::ShiftCountNegative,
+                "shift count is negative".into(),
+            ),
+            (_, false) => (
+                Warning::ShiftCountOverflow,
+                "shift count >= width of type".into(),
+            ),
+        };
+        self.types.warn(warning, &message, expr);
+    }
+
     fn discarded_assert(&mut self, node: NodeId) {
         let names = self.names;
         let Some(condition) = names
@@ -396,11 +470,11 @@ impl Checker<'_, '_> {
                 self.expression(operand);
                 self.warn_cast_lvalue(operand);
             }
+            ExprKind::SizeOfExpr(expr)
+            | ExprKind::AlignOfExpr(expr, _)
+            | ExprKind::CountOfExpr(expr) => self.unevaluated_expression(expr),
             ExprKind::Paren(expr)
             | ExprKind::Unary { operand: expr, .. }
-            | ExprKind::SizeOfExpr(expr)
-            | ExprKind::AlignOfExpr(expr, _)
-            | ExprKind::CountOfExpr(expr)
             | ExprKind::Member { base: expr, .. } => self.expression(expr),
             ExprKind::Assign { op, target, value } => {
                 let target_expr = target;
@@ -410,6 +484,12 @@ impl Checker<'_, '_> {
                 self.expression(value);
                 if *op == AssignOp::DivAssign {
                     self.complex_division(expr, target, value);
+                }
+                // cl.exe has no C4293 for `<<=` and `>>=`
+                if matches!(op, AssignOp::ShiftLeftAssign | AssignOp::ShiftRightAssign)
+                    && !self.types.flavor().is_msvc()
+                {
+                    self.shift_count_warning(expr, *op == AssignOp::ShiftLeftAssign, target, value);
                 }
                 if *op != AssignOp::Assign
                     && let Ok(target) = self.types.typed(target)
@@ -441,11 +521,24 @@ impl Checker<'_, '_> {
                 self.expression(right);
                 self.comparison_warning(expr, left, right);
             }
+            ExprKind::Binary {
+                op: op @ (BinaryOp::And | BinaryOp::Or),
+                left,
+                right,
+            } => {
+                self.expression(left);
+                let skipped = self.constant_truth(left) == Some(*op == BinaryOp::Or);
+                self.skipped_operand(right, skipped);
+            }
             ExprKind::Binary { op, left, right } => {
                 self.expression(left);
                 self.expression(right);
-                if *op == BinaryOp::Div {
-                    self.complex_division(expr, left, right);
+                match op {
+                    BinaryOp::Div => self.complex_division(expr, left, right),
+                    BinaryOp::ShiftLeft | BinaryOp::ShiftRight => {
+                        self.shift_count_warning(expr, *op == BinaryOp::ShiftLeft, left, right);
+                    }
+                    _ => {}
                 }
             }
             ExprKind::Comma { left, right }
@@ -462,10 +555,11 @@ impl Checker<'_, '_> {
                 else_value,
             } => {
                 self.expression(condition);
+                let truth = self.constant_truth(condition);
                 if let Some(expr) = then_value {
-                    self.expression(expr);
+                    self.skipped_operand(expr, truth == Some(false));
                 }
-                self.expression(else_value);
+                self.skipped_operand(else_value, truth == Some(true));
                 let then_value: &Expr = match then_value {
                     Some(then_value) => then_value,
                     None => condition,
@@ -576,13 +670,25 @@ impl Checker<'_, '_> {
                     GenericControl::Expr(expr) => self.expression(expr),
                     GenericControl::Type { ty } => self.type_name(ty),
                 }
+                // gcc warns only in the selected association, clang and cl in all of them
+                let selected = self
+                    .types
+                    .generic_selection(controlling, associations)
+                    .ok()
+                    .filter(|_| self.types.flavor().is_gcc())
+                    .map(|selected| selected.id);
                 for association in associations {
-                    match association {
+                    let value = match association {
                         GenericAssociation::Type { ty, value } => {
                             self.type_name(ty);
-                            self.expression(value);
+                            value
                         }
-                        GenericAssociation::Default(value) => self.expression(value),
+                        GenericAssociation::Default(value) => value,
+                    };
+                    if selected.is_some_and(|selected| selected != value.id) {
+                        self.unevaluated_expression(value);
+                    } else {
+                        self.expression(value);
                     }
                 }
             }
@@ -695,7 +801,7 @@ impl Checker<'_, '_> {
         match ty {
             TypeSpecifier::TypeOf(TypeOfOperand::Expression(operand))
             | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Expression(operand)) => {
-                self.expression(operand);
+                self.unevaluated_expression(operand);
                 let result = self.types.typeof_expression(operand).map(drop);
                 self.report(operand, result);
             }

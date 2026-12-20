@@ -42,6 +42,8 @@ pub enum Warning {
     HigherPrecisionForComplexDivision,
     UnderlyingCvQualifierIgnored,
     SpeculationBarrier,
+    ShiftCountOverflow,
+    ShiftCountNegative,
     Openmp,
     Cpp,
 }
@@ -98,6 +100,8 @@ impl Warning {
         Self::HigherPrecisionForComplexDivision,
         Self::UnderlyingCvQualifierIgnored,
         Self::SpeculationBarrier,
+        Self::ShiftCountOverflow,
+        Self::ShiftCountNegative,
         Self::Openmp,
         Self::Cpp,
     ];
@@ -146,6 +150,8 @@ impl Warning {
             Self::HigherPrecisionForComplexDivision => "higher-precision-for-complex-division",
             Self::UnderlyingCvQualifierIgnored => "underlying-cv-qualifier-ignored",
             Self::SpeculationBarrier => "speculation-barrier",
+            Self::ShiftCountOverflow => "shift-count-overflow",
+            Self::ShiftCountNegative => "shift-count-negative",
         }
     }
 

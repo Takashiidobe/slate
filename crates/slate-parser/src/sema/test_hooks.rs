@@ -67,4 +67,15 @@ impl super::Sema<'_> {
         }
         values
     }
+
+    /// The checker's warnings, which `lower` would report; call after `analyze`.
+    pub fn checked_warnings(&self, files: &crate::files::Files) -> Vec<super::SemaError> {
+        let diagnostics = self
+            .items
+            .iter()
+            .filter_map(|item| item.checked.as_ref())
+            .flat_map(|checked| checked.diagnostics.iter().cloned())
+            .collect();
+        super::validate::with_sources(diagnostics, files).unwrap_or_else(|errors| errors.errors)
+    }
 }

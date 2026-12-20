@@ -1,6 +1,7 @@
 # Diagnostic severity
 
 <!-- toc -->
+
 - [Severity resolution](#severity-resolution)
 - [Warnings](#warnings)
 - [Preprocessor warnings](#preprocessor-warnings)
@@ -10,6 +11,7 @@
 - [Unrecognized `-W` names](#unrecognized--w-names)
 - [`#warning` and `#error`](#warning-and-error)
 - [Testing](#testing)
+
 <!-- /toc -->
 
 Accepted extensions and incompatibilities carry a named `Warning` so flags can
@@ -98,6 +100,8 @@ severity(w) =
 | `higher-precision-for-complex-division`          | on                                  | no                     | clang `range=promoted` complex division that has no wider type (double on windows-msvc, long double); falls back to improved. Once per TU at the first use, with a suffix when more uses follow                                                                                                                                                                                                                                                  |
 | `underlying-cv-qualifier-ignored`                | on                                  | no                     | clang only: `const` or `volatile` on an enum's fixed underlying type (also through a typedef); the qualifier is dropped. One per definition or forward declaration that fixes the type                                                                                                                                                                                                                                                           |
 | `speculation-barrier`                            | on                                  | no                     | gcc `__builtin_speculation_safe_value`: slate drops the speculation barrier on every target and returns the argument unhardened. gcc warns only on targets without a barrier and has no option name; slate files it under its own name                                                                                                                                                                                                           |
+| `shift-count-overflow`                           | on                                  | no                     | a shift whose count is an integer constant expression >= the width of the promoted left operand (gcc: "left/right shift count >= width of type", clang: "shift count >= width of type", cl C4293). Not in `sizeof`, `_Alignof` or `typeof` operands; gcc and clang also skip operands a constant `?:`, `&&` or `                                                                                                                                 |     | `never evaluates, gcc skips unselected`_Generic`associations, and cl skips`<<=`/`>>=`. clang's silence in unreachable statements is not reproduced (slate-e36k.43) |
+| `shift-count-negative`                           | on                                  | no                     | the same, for a negative constant count ("shift count is negative"; cl C4293)                                                                                                                                                                                                                                                                                                                                                                    |
 
 - `-Wimplicit` is a group of `implicit-function-declaration` and `implicit-int`
   (`Warning::group`). gcc applies `-Werror=implicit` to both but its
