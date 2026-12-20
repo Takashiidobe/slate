@@ -101,9 +101,10 @@ impl Visitor for Fold<'_> {
                 operand,
                 ..
             } if signed && !self.macro_values.contains_key(&operand.node.id) => {
+                let bound = BigInt::from(1) << (width - 1);
                 let negated = constant(operand)
                     .map(|operand| -operand)
-                    .filter(|negated| *negated >= -(BigInt::from(1) << (width - 1)));
+                    .filter(|negated| *negated >= -bound.clone() && *negated < bound);
                 if negated.is_some()
                     && let Some(spelling) = self.literal_spellings.remove(&operand.node.id)
                 {

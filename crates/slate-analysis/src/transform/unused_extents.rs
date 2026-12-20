@@ -1,8 +1,9 @@
 use crate::def_use::captured;
 use foldhash::HashSet;
 use slate_ir::{
-    ArrayExtent, BindingId, CaptureKind, Function, LayoutQuery, Parameters, Place, PlaceKind,
-    Statement, Type, Value, ValueKind, VariableExtent, Visitor, walk_function_body_with_macros,
+    ArithSema, ArrayExtent, BindingId, CaptureKind, Function, LayoutQuery, Overflow, Parameters,
+    Place, PlaceKind, Statement, Type, Value, ValueKind, VariableExtent, Visitor,
+    walk_function_body_with_macros,
 };
 use slate_parser::ast::{MacroExpansionId, Span};
 
@@ -200,8 +201,26 @@ fn pure(value: &Value) -> bool {
             ordering: None,
         } => matches!(place.kind, PlaceKind::Binding(_)) && place.access.is_plain(),
         ValueKind::Copy { operand, .. } | ValueKind::Convert { operand, .. } => pure(operand),
-        ValueKind::Arith { left, right, .. } => {
-            matches!(value.ty, Type::Numeric(_)) && pure(left) && pure(right)
+        ValueKind::Arith {
+            left,
+            right,
+            semantics,
+            ..
+        } => {
+            !matches!(
+                semantics,
+                ArithSema::Integer {
+                    overflow: Overflow::Trap
+                } | ArithSema::ShiftLeft {
+                    overflow: Overflow::Trap,
+                    ..
+                } | ArithSema::ComplexInteger {
+                    overflow: Overflow::Trap,
+                    ..
+                }
+            ) && matches!(value.ty, Type::Numeric(_))
+                && pure(left)
+                && pure(right)
         }
         #[expect(
             slate::sensitive_wildcard,
