@@ -42,7 +42,7 @@ when a match site is added or removed.
   declarations, and bodies, or referenced header declarations are pruned.
 - `tests/filecheck.rs`: `summarize_evaluated_decl`; usually add to the `=> None`
   group.
-- `src/sema/assertion.rs`: `Checker::statement` has a catch-all, so the compiler
+- `src/sema/checker/statements.rs`: `Checker::statement` has a catch-all, so the compiler
   will not flag it; add an arm for a variant that holds statements or
   expressions, or the checker never types them.
 - `src/sema/seh_scopes.rs`: `label_scopes` has a catch-all; add an arm for a
@@ -87,7 +87,7 @@ initializers, bounds, bit widths, `typeof`, attributes, `#if`).
   `sizeof`/`typeof`/`_Generic` of it an error.
 - `src/reachability.rs`: `Reachability::mark_expr`; mark identifiers and
   embedded type names.
-- `src/sema/assertion.rs`: `Checker::subexpressions` has a catch-all; add an arm
+- `src/sema/checker/expressions.rs`: `Checker::subexpressions` has a catch-all; add an arm
   if the variant holds subexpressions or needs a check of its own.
 - `tests/filecheck.rs`: wildcards; no change.
 
@@ -95,13 +95,13 @@ Shape notes:
 
 - `{ ty: TypeName, value: Expr }` variants (`Cast`, `BitCast`, `ConvertVector`,
   `VaArg`) join the existing or-patterns in `visit.rs`, `reachability.rs`,
-  `sema/names.rs`, `sema/assertion.rs`, and parse the type with
+  `sema/names.rs`, `sema/checker/`, and parse the type with
   `try_parse_type_name` like `parse_va_arg`.
 - `^{ ... }` block literals: `const_expr::Parser::parse_block_literal`
   synthesizes a function type name from the tokens before `{`. `sema/names.rs`
   binds parameters in a scope and records the block's binding-id range
   (`NameResolution.block_ranges`, used for capture analysis);
-  `sema/assertion.rs::block_literal` checks the body and records the signature
+  `sema/checker/declarations.rs::block_literal` checks the body and records the signature
   (`TypeResolver.block_signatures`) that `typer.rs` types the expression with;
   `sema/block.rs` lowers it.
 - `({ ... })`: `const_expr::Parser::parse_statement_expression` calls back into

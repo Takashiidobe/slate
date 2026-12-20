@@ -3364,7 +3364,7 @@ impl Elaborator<'_> {
                 for item in items {
                     item_starts.push(fields.len());
                     if let FieldItemKind::StaticAssert(assertion) = &item.value {
-                        let failure = super::assertion::static_assertion_error(self, assertion);
+                        let failure = super::checker::static_assertion_error(self, assertion);
                         self.diagnostics.extend(failure);
                         continue;
                     }

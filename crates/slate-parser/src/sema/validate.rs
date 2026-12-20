@@ -74,7 +74,7 @@ fn analyze(
     files: &Files,
 ) -> Result<Vec<SemaError>, SemaErrors> {
     with_sources(
-        super::assertion::validate(unit, resolver, names, items),
+        super::checker::validate(unit, resolver, names, items),
         files,
     )
 }

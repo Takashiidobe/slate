@@ -187,7 +187,7 @@ pointer parameter would be rewritten as that parameter. Fixture:
 - `_exception_code`, `_exception_info`, `_abnormal_termination` and their `__`
   spellings lower to `ValueKind::Seh(SehIntrinsic)`, effect-free reads of the
   active exception (`u32`, `ptr<void>`, `i32`), not calls.
-- Checker (`sema/assertion.rs`, `sema/seh_scopes.rs`): `goto` into a `__try`
+- Checker (`sema/checker/statements.rs`, `sema/seh_scopes.rs`): `goto` into a `__try`
   body, `__except` block or `__finally` block is rejected with clang's "cannot
   jump from this goto statement to its label" (each of the three is its own
   protected scope; `seh_scopes::label_scopes` records each label's scope path
@@ -215,7 +215,7 @@ pointer parameter would be rewritten as that parameter. Fixture:
   `shared` or implicit, in first-reference order. `ty` lets the backend capture
   a VLA by its element pointer. Globals and static locals are shared but not
   listed: they need no capture.
-- Checker (`sema/assertion.rs`): clause variables must be variables, at most
+- Checker (`sema/checker/statements.rs`): clause variables must be variables, at most
   once across data-sharing clauses; a `private` variable cannot be const;
   privatized variables must be complete and not variably modified (VLA copies
   are unsupported). `num_threads` must be an integer, `if` scalar.

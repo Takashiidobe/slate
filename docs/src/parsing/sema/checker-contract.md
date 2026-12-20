@@ -46,7 +46,7 @@ Slate reports `break outside loop or switch` and emits no IR.
   have supplied, `ResolveError::Internal` identifies a Slate bug.
 
 `Sema::analyze` runs the checker and structural validation before `Sema::lower`
-emits a module. Start with `sema/assertion.rs` for checker rules,
+emits a module. Start with `sema/checker.rs` and `sema/checker/` for checker rules,
 `sema/validate.rs` for structural checks, and `sema/numeric.rs` for the error
 variants.
 

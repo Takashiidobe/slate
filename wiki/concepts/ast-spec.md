@@ -538,7 +538,7 @@ OmpSchedule = { kind: Static | Dynamic | Guided | Auto | Runtime,
 - SEH: `__try`, `__except`, `__finally`, and `__leave` are keywords when
   `microsoft_extensions` is on (msvc, clang on `*-windows-msvc`,
   `-fms-extensions`). Each body must be a compound statement. The checker
-  (`sema/assertion.rs`) matches clang: `__leave` needs an enclosing `__try` body
+  (`sema/checker/statements.rs`) matches clang: `__leave` needs an enclosing `__try` body
   (a handler does not count, so `__leave` in a nested `__finally` leaves the
   outer `__try`); the filter must have integer type; `_exception_code` needs an
   enclosing `__except` filter or block, `_exception_info` the filter. Not yet

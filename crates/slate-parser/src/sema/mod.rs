@@ -1,11 +1,11 @@
 mod abi;
 mod asm;
 mod asm_constants;
-mod assertion;
 mod atomic;
 mod attributes;
 mod block;
 mod builtins;
+mod checker;
 pub(crate) use builtins::{
     gcc_aarch64_tuple_declarations, is_gcc_aarch64_tuple_name, is_gcc_target_type_name,
 };

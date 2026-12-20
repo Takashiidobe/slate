@@ -3,6 +3,7 @@
 <!-- toc -->
 - [Pass order](#pass-order)
 - [Files by pass](#files-by-pass)
+- [Checker modules](#checker-modules)
 - [`ResolveError` policy](#resolveerror-policy)
 - [Shared resolver](#shared-resolver)
 - [Expression typer](#expression-typer)
@@ -48,13 +49,31 @@ Driven by `src/main.rs`.
 | Role                      | Files                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Names                     | `names.rs`                                                                                                                                                                                                                                                                                                                                                                 |
-| Checker                   | `assertion.rs` (the `Checker`), `validate.rs` (per-item syntactic checks, `with_sources`)                                                                                                                                                                                                                                                                             |
+| Checker                   | `checker.rs` and `checker/` (the `Checker`; see [Checker modules](#checker-modules)), `validate.rs` (per-item syntactic checks, `with_sources`)                                                                                                                                                                                                                        |
 | Elaboration, on `Elaborator` | Declarator and tag resolution in `types.rs`, expression typing in `typer.rs`, HIR construction in `hir_build.rs` and `hir_layout.rs`, initializer planning in `initializer.rs` |
 | Shared, on `TypeResolver` | Layout and attributes in `types.rs`, arithmetic in `operand.rs`, constant folding in `hir_fold.rs`, `fold.rs` and `initializer.rs`, entities and [C types](c-type-layer.md) |
 | Shared rules and emitters | `numeric.rs` (`ResolveError`, `Context`, `binary_rule` / `unary_rule`, IR emission)                                                                                                                                                                                                                                                                                        |
 | Lowering, on `Lowerer`    | `module.rs` (driver, declarations, statements), `function.rs`, `expression.rs`, `asm.rs`, `atomic.rs`, `abi.rs`, `ms_asm.rs`, `ms_asm_effects.rs`, `ms_asm_return.rs`; `initializer.rs` and `type_of.rs` have `Lowerer` halves                                                                                                                                             |
 | After lowering            | `effects.rs`, `effects_statements.rs`, `sequencing.rs`                                                                                                                                                                                                                                                                                                                     |
 | Generated                 | `clang_builtins.rs` (`tools/generate_clang_builtins.py`)                                                                                                                                                                                                                                                                                                                   |
+
+## Checker modules
+
+`sema/checker.rs` owns the pass: `validate` and its item order, the `Checker`
+and `StatementContext` state, and the reporting helpers (`report`, `reject`,
+`element`, `resolution`). Its children add `impl Checker` blocks and see the
+private fields. Child methods that a sibling calls are `pub(super)`, which
+keeps them inside `checker`.
+
+| Module            | Responsibility                                                                                        | Checker state                                                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `declarations.rs` | Declarations, declaration attribute rules, function definitions and parameters, block literals, static assertions | The declaration tables (`initialized`, `inlining`, `declared_types`, `declared_attributes`, `unsupported_declarations`, `unprototyped_declarations`, `msvc_seen_functions`), `in_function`, `block_ranges`; resets `context` per body |
+| `statements.rs`   | Statements, labels and jumps, `switch`, finally/defer/SEH/asm-goto exits, OpenMP regions               | `context`, `region`, `pragmas`, `compound_start`, `for_loops`                                                                                                                           |
+| `expressions.rs`  | Expression walk (`subexpressions`), statement expressions, conversions and warnings, type-name walks   | `rejected`, `unpromoted_division*`, `in_function`, `undiagnosed_implicit_functions`; `context`, `region` and `compound_start` for statement expressions only                              |
+| `constant.rs`     | ICE shape, static assertion evaluation, constant-initializer checks                                    | None: free functions over `Elaborator`. Exposes `is_integer_constant` and `InvalidConstantArithmetic::new`                                                                              |
+
+Only `declarations.rs` touches the declaration tables, and only
+`statements.rs` uses most of `StatementContext`.
 
 ## `ResolveError` policy
 
