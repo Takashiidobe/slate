@@ -695,6 +695,13 @@ impl CharLiteral {
         unrepresentable_characters(&self.spelling, self.encoding, target)
     }
 
+    pub(crate) fn out_of_range_escapes(
+        &self,
+        target: &TargetInfo,
+    ) -> Vec<crate::lexer::EscapeRadix> {
+        out_of_range_escapes(&self.spelling, self.encoding, target)
+    }
+
     // signedness of the character type behind the constant, not of its C type:
     // a plain constant is int in C but follows char in preprocessor arithmetic
     pub fn char_type_is_signed(&self, target: &TargetInfo) -> bool {
@@ -776,6 +783,18 @@ impl StringLiteral {
             )
         })
     }
+
+    pub(crate) fn out_of_range_escapes<'a>(
+        &'a self,
+        target: &'a TargetInfo,
+    ) -> impl Iterator<Item = (&'a Span<String>, Vec<crate::lexer::EscapeRadix>)> {
+        self.pieces.iter().map(move |piece| {
+            (
+                piece,
+                out_of_range_escapes(&piece.value, self.encoding, target),
+            )
+        })
+    }
 }
 
 fn unrepresentable_characters(spelling: &str, encoding: Encoding, target: &TargetInfo) -> Vec<u32> {
@@ -795,6 +814,22 @@ fn unrepresentable_characters(spelling: &str, encoding: Encoding, target: &Targe
     characters
 }
 
+fn out_of_range_escapes(
+    spelling: &str,
+    encoding: Encoding,
+    target: &TargetInfo,
+) -> Vec<crate::lexer::EscapeRadix> {
+    let width = encoding.unit_width(target.wchar_width);
+    let chars: Vec<char> = spelling.chars().collect();
+    crate::lexer::Lexer::decode_source_units(&chars, 0, chars.len())
+        .into_iter()
+        .filter_map(|unit| match unit {
+            crate::lexer::SourceUnit::Escape(escape) if !escape.fits(width) => Some(escape.radix),
+            _ => None,
+        })
+        .collect()
+}
+
 fn execution_units(spelling: &str, encoding: Encoding, target: &TargetInfo) -> Vec<u32> {
     let width = encoding.unit_width(target.wchar_width);
     let charset = match encoding {
@@ -806,6 +841,7 @@ fn execution_units(spelling: &str, encoding: Encoding, target: &TargetInfo) -> V
     for unit in crate::lexer::Lexer::decode_source_units(&chars, 0, chars.len()) {
         match unit {
             crate::lexer::SourceUnit::CodeUnit(value) => units.push(truncate(value, width)),
+            crate::lexer::SourceUnit::Escape(escape) => units.push(truncate(escape.value, width)),
             crate::lexer::SourceUnit::Character(value) if width == 8 => {
                 charset.encode(value, &mut units)
             }

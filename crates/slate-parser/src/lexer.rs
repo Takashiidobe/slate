@@ -11,12 +11,33 @@ use std::rc::Rc;
 pub(crate) enum SourceUnit {
     Character(u32),
     CodeUnit(u32),
+    Escape(NumericEscape),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EscapeRadix {
+    Octal,
+    Hex,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct NumericEscape {
+    pub value: u32,
+    pub radix: EscapeRadix,
+    pub exceeds_u32: bool,
+}
+
+impl NumericEscape {
+    pub(crate) fn fits(self, width: u32) -> bool {
+        !self.exceeds_u32 && (width >= 32 || self.value >> width == 0)
+    }
 }
 
 impl SourceUnit {
     pub(crate) fn value(self) -> u32 {
         match self {
             Self::Character(value) | Self::CodeUnit(value) => value,
+            Self::Escape(escape) => escape.value,
         }
     }
 }
@@ -1227,21 +1248,19 @@ impl Lexer {
         if matches!(Self::char_in(chars, j, end), Some('o' | 'x' | 'u'))
             && Self::char_in(chars, j + 1, end) == Some('{')
         {
-            let radix = if chars[j] == 'o' { 8 } else { 16 };
-            let mut next = j + 2;
-            let mut value = 0u32;
-            while let Some(digit) = Self::char_in(chars, next, end).and_then(|c| c.to_digit(radix))
-            {
-                value = value.wrapping_mul(radix).wrapping_add(digit);
-                next += 1;
-            }
+            let radix = if chars[j] == 'o' {
+                EscapeRadix::Octal
+            } else {
+                EscapeRadix::Hex
+            };
+            let (escape, mut next) = Self::numeric_escape(chars, j + 2, end, radix, usize::MAX);
             if Self::char_in(chars, next, end) == Some('}') {
                 next += 1;
             }
             let unit = if chars[j] == 'u' {
-                SourceUnit::Character(value)
+                SourceUnit::Character(escape.value)
             } else {
-                SourceUnit::CodeUnit(value)
+                SourceUnit::Escape(escape)
             };
             return (unit, next);
         }
@@ -1259,23 +1278,15 @@ impl Lexer {
             Some('"') => (0x22, j + 1),
             Some('?') => (0x3F, j + 1),
             Some('x') => {
-                let (value, next) = Self::hex_char_escape(chars, j + 1, end, usize::MAX);
-                return (SourceUnit::CodeUnit(value), next);
+                let (escape, next) =
+                    Self::numeric_escape(chars, j + 1, end, EscapeRadix::Hex, usize::MAX);
+                return (SourceUnit::Escape(escape), next);
             }
-            Some('u') => Self::hex_char_escape(chars, j + 1, end, 4),
-            Some('U') => Self::hex_char_escape(chars, j + 1, end, 8),
+            Some('u') => Self::universal_char_escape(chars, j + 1, end, 4),
+            Some('U') => Self::universal_char_escape(chars, j + 1, end, 8),
             Some(digit) if digit.is_digit(8) => {
-                let mut e = j;
-                let mut value = 0u32;
-                let mut count = 0;
-                while count < 3
-                    && let Some(digit) = Self::char_in(chars, e, end).and_then(|c| c.to_digit(8))
-                {
-                    value = value * 8 + digit;
-                    e += 1;
-                    count += 1;
-                }
-                return (SourceUnit::CodeUnit(value), e);
+                let (escape, next) = Self::numeric_escape(chars, j, end, EscapeRadix::Octal, 3);
+                return (SourceUnit::Escape(escape), next);
             }
             Some(other) => (other as u32, j + 1),
             None => (0, j),
@@ -1283,21 +1294,45 @@ impl Lexer {
         (SourceUnit::Character(value), next)
     }
 
-    fn hex_char_escape(
+    fn universal_char_escape(
         chars: &[char],
         start: usize,
         end: usize,
         max_digits: usize,
     ) -> (u32, usize) {
+        let (escape, next) = Self::numeric_escape(chars, start, end, EscapeRadix::Hex, max_digits);
+        (escape.value, next)
+    }
+
+    fn numeric_escape(
+        chars: &[char],
+        start: usize,
+        end: usize,
+        radix: EscapeRadix,
+        max_digits: usize,
+    ) -> (NumericEscape, usize) {
+        let base = match radix {
+            EscapeRadix::Octal => 8,
+            EscapeRadix::Hex => 16,
+        };
         let mut e = start;
-        let mut value = 0u32;
+        let mut escape = NumericEscape {
+            value: 0,
+            radix,
+            exceeds_u32: false,
+        };
         while e - start < max_digits
-            && let Some(digit) = Self::char_in(chars, e, end).and_then(|c| c.to_digit(16))
+            && let Some(digit) = Self::char_in(chars, e, end).and_then(|c| c.to_digit(base))
         {
-            value = value * 16 + digit;
+            let next = escape
+                .value
+                .checked_mul(base)
+                .and_then(|v| v.checked_add(digit));
+            escape.exceeds_u32 |= next.is_none();
+            escape.value = escape.value.wrapping_mul(base).wrapping_add(digit);
             e += 1;
         }
-        (value, e)
+        (escape, e)
     }
 }
 

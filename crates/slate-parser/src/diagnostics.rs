@@ -37,6 +37,7 @@ pub enum Warning {
     CastLvalue,
     BlockScopeFunction,
     UnrepresentableCharacter,
+    EscapeOutOfRange,
     HigherPrecisionForComplexDivision,
     UnderlyingCvQualifierIgnored,
     SpeculationBarrier,
@@ -125,6 +126,7 @@ impl Warning {
             Self::CastLvalue => "cast-lvalue",
             Self::BlockScopeFunction => "block-scope-function",
             Self::UnrepresentableCharacter => "unrepresentable-character",
+            Self::EscapeOutOfRange => "escape-out-of-range",
             Self::HigherPrecisionForComplexDivision => "higher-precision-for-complex-division",
             Self::UnderlyingCvQualifierIgnored => "underlying-cv-qualifier-ignored",
             Self::SpeculationBarrier => "speculation-barrier",
@@ -159,6 +161,7 @@ impl Warning {
                 | Self::BuiltinMacroRedefined
                 | Self::Deprecated
                 | Self::ExtraSemi
+                | Self::EscapeOutOfRange
         )
     }
 

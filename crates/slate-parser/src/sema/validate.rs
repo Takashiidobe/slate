@@ -7,6 +7,7 @@ use crate::const_expr::{
 };
 use crate::diagnostics::{DiagnosticContext, DiagnosticOptions, Warning};
 use crate::files::{Files, decode_source_bytes, display_path};
+use crate::lexer::EscapeRadix;
 use crate::standard_features::{
     Availability, IntegerLiteralRules, MicrosoftIntegerLiterals, StandardFeatures,
 };
@@ -977,8 +978,10 @@ fn resolve_char_literal(
         }
         .to_string());
     }
+    let gcc_truncates_escape = flavor.is_gcc() && !literal.out_of_range_escapes(target).is_empty();
     if let [unit] = literal.code_units.as_slice()
         && *unit > char_literal_max(literal.encoding, target)
+        && !gcc_truncates_escape
     {
         return Err("character too large for enclosing character literal type".to_string());
     }
@@ -1064,6 +1067,9 @@ fn push_literal_diagnostics(
             )),
         }
     }
+    if context.flavor.is_gcc() {
+        push_escape_range_warnings(expr, context, provenance, errors);
+    }
     let pieces: Vec<(Loc, Vec<u32>)> = match &expr.value {
         ExprKind::CharLiteral(literal) => {
             vec![(
@@ -1093,6 +1099,39 @@ fn push_literal_diagnostics(
         }
         errors.extend(Warning::UnrepresentableCharacter.diagnose(
             unrepresentable_character_message(character, context.target),
+            context.diagnostics(),
+            provenance,
+            loc,
+        ));
+    }
+}
+
+fn push_escape_range_warnings(
+    expr: &Expr,
+    context: LiteralContext<'_>,
+    provenance: Provenance,
+    errors: &mut Vec<SemaError>,
+) {
+    let pieces: Vec<(Loc, Vec<EscapeRadix>)> = match &expr.value {
+        ExprKind::CharLiteral(literal) => {
+            vec![(expr.expansion, literal.out_of_range_escapes(context.target))]
+        }
+        ExprKind::StringLiteral(literal) => literal
+            .out_of_range_escapes(context.target)
+            .map(|(piece, escapes)| (piece.expansion, escapes))
+            .collect(),
+        _ => Vec::new(),
+    };
+    for (loc, radix) in pieces
+        .into_iter()
+        .flat_map(|(loc, escapes)| escapes.into_iter().map(move |radix| (loc, radix)))
+    {
+        let message = match radix {
+            EscapeRadix::Hex => "hex escape sequence out of range",
+            EscapeRadix::Octal => "octal escape sequence out of range",
+        };
+        errors.extend(Warning::EscapeOutOfRange.diagnose(
+            message.to_owned(),
             context.diagnostics(),
             provenance,
             loc,
