@@ -91,7 +91,7 @@ impl TypeResolver {
         literal: &crate::const_expr::CharLiteral,
     ) -> Result<(QualType, crate::ir::Number), ResolveError> {
         let target = self.target_info().clone();
-        let value = literal.value(&target)?;
+        let value = literal.value(&target, self.flavor())?;
         let number = match u64::try_from(value) {
             Ok(value) => crate::ir::Number::Integer(value.into()),
             Err(_) => crate::ir::Number::SignedInteger(value.into()),

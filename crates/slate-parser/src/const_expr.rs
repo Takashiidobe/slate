@@ -712,7 +712,15 @@ impl CharLiteral {
         }
     }
 
-    pub fn value(&self, target: &TargetInfo) -> Result<i64, ConstExprError> {
+    pub(crate) fn gcc_keeps_last_unit(&self, flavor: CompilerFlavor) -> bool {
+        flavor.is_gcc() && !matches!(self.encoding, Encoding::Plain | Encoding::Utf8)
+    }
+
+    pub fn value(
+        &self,
+        target: &TargetInfo,
+        flavor: CompilerFlavor,
+    ) -> Result<i64, ConstExprError> {
         let units = self.execution_units(target);
         if self.encoding == Encoding::Plain {
             return match units.as_slice() {
@@ -728,11 +736,15 @@ impl CharLiteral {
                 }
             };
         }
-        let [single] = units.as_slice() else {
-            return Err(ConstExprError::CharacterConstant(match self.encoding {
-                Encoding::Wide => "wide character literals may not contain multiple characters",
-                _ => "Unicode character literals may not contain multiple characters",
-            }));
+        let single = match units.as_slice() {
+            [single] => single,
+            [.., last] if self.gcc_keeps_last_unit(flavor) => last,
+            _ => {
+                return Err(ConstExprError::CharacterConstant(match self.encoding {
+                    Encoding::Wide => "wide character literals may not contain multiple characters",
+                    _ => "Unicode character literals may not contain multiple characters",
+                }));
+            }
         };
         let width = self.encoding.unit_width(target.wchar_width);
         let signed = self.encoding == Encoding::Wide && target.wchar_signed;
@@ -1172,7 +1184,7 @@ impl<'a> Parser<'a> {
             }
             ExprKind::IntegerLiteral(literal) => Ok(integer_literal_i64(literal)),
             ExprKind::CharLiteral(literal) => match ctx.target {
-                Some(target) => literal.value(target),
+                Some(target) => literal.value(target, ctx.flavor),
                 None => Ok(fold_char_code_units(&literal.code_units)),
             },
             ExprKind::StringLiteral(_) => Err(ConstExprError::NotConstant("string literal")),
@@ -1363,7 +1375,7 @@ impl<'a> Parser<'a> {
                     return Ok(WideInt::from_i64(fold_char_code_units(&literal.code_units)));
                 };
                 Ok(WideInt::wrap(
-                    BigInt::from(literal.value(target)?),
+                    BigInt::from(literal.value(target, ctx.flavor)?),
                     64,
                     literal.char_type_is_signed(target),
                 ))

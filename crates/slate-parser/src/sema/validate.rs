@@ -960,32 +960,45 @@ fn char_literal_max(encoding: Encoding, target: &TargetInfo) -> u32 {
     }
 }
 
-fn resolve_char_literal(
+fn char_literal_diagnostics(
     literal: &CharLiteral,
     target: &TargetInfo,
     flavor: CompilerFlavor,
-) -> Result<(), String> {
+) -> Vec<(Option<Warning>, String)> {
+    let error = |message: &str| vec![(None, message.to_string())];
+    let gcc_keeps_last_unit = |message: &str| {
+        vec![(
+            Some(Warning::PrefixedCharacterConstant),
+            message.to_string(),
+        )]
+    };
     if literal.encoding == Encoding::Plain {
         if flavor.is_clang() && literal.execution_units(target).len() > literal.code_units.len() {
-            return Err("character too large for enclosing character literal type".to_string());
+            return error("character too large for enclosing character literal type");
         }
-        return Ok(());
+        return Vec::new();
     }
+    let last_unit_kept = literal.gcc_keeps_last_unit(flavor);
     if literal.code_units.len() > 1 {
-        return Err(match literal.encoding {
+        if last_unit_kept {
+            return gcc_keeps_last_unit("multi-character literal cannot have an encoding prefix");
+        }
+        return error(match literal.encoding {
             Encoding::Wide => "wide character literals may not contain multiple characters",
             _ => "Unicode character literals may not contain multiple characters",
-        }
-        .to_string());
+        });
     }
     let gcc_truncates_escape = flavor.is_gcc() && !literal.out_of_range_escapes(target).is_empty();
     if let [unit] = literal.code_units.as_slice()
         && *unit > char_literal_max(literal.encoding, target)
         && !gcc_truncates_escape
     {
-        return Err("character too large for enclosing character literal type".to_string());
+        if last_unit_kept && char::from_u32(*unit).is_some() {
+            return gcc_keeps_last_unit("character not encodable in a single code unit");
+        }
+        return error("character too large for enclosing character literal type");
     }
-    Ok(())
+    Vec::new()
 }
 
 #[derive(Clone, Copy)]
@@ -1011,11 +1024,7 @@ fn check_literal_expr(expr: &Expr, context: LiteralContext<'_>) -> Vec<(Option<W
     match &expr.value {
         ExprKind::IntegerLiteral(literal) => integer_literal_diagnostics(literal, context),
         ExprKind::CharLiteral(literal) => {
-            resolve_char_literal(literal, context.target, context.flavor)
-                .err()
-                .map(|message| (None, message))
-                .into_iter()
-                .collect()
+            char_literal_diagnostics(literal, context.target, context.flavor)
         }
         ExprKind::FloatLiteral(literal) => {
             if literal.fixed_suffix.is_some() {
