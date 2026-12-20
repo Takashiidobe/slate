@@ -1,7 +1,7 @@
 use super::builtins::{BitTest, MsIntrinsic, MsOrdering};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, IntRank, QualType};
-use super::expression::Lowerer;
+use super::expression::{Lowerer, fresh_operand};
 use super::hir::{ExprId, Site};
 use super::numeric::ResolveError;
 use super::operand::{Lvalue, Operand};
@@ -1224,11 +1224,12 @@ impl Lowerer {
         let offset_c = offset.c;
         let offset = self.bind_once(offset, &mut captures);
         let read_offset = |this: &mut Self| {
+            let place = Place::new(offset.ty.clone(), offset.kind.clone(), offset.access);
             this.operand(
                 e,
                 offset_c,
                 ValueKind::Read {
-                    place: offset.clone(),
+                    place,
                     ordering: None,
                 },
             )
@@ -1650,7 +1651,7 @@ impl Lowerer {
                 } else {
                     let zero =
                         self.operand(e, left.c, ValueKind::Constant(Number::Integer(0u8.into())));
-                    let empty = self.compare(e, CompareOp::Eq, left.clone(), zero);
+                    let empty = self.compare(e, CompareOp::Eq, fresh_operand(&left), zero);
                     let above = self.compare(e, CompareOp::Gt, left, right);
                     let restart = self.builtin_operand(
                         e,
@@ -1676,7 +1677,7 @@ impl Lowerer {
             FetchOp::Min { signed } | FetchOp::Max { signed } => {
                 let (left, right) = match signed {
                     Some(signed) => self.compared_as(place, signed, &old, &operand)?,
-                    None => (old.clone(), operand.clone()),
+                    None => (fresh_operand(&old), fresh_operand(&operand)),
                 };
                 let op = if matches!(op, FetchOp::Min { .. }) {
                     CompareOp::Lt
@@ -1708,16 +1709,16 @@ impl Lowerer {
             signed: declared, ..
         }) = &place.ty
         else {
-            return Ok((old.clone(), operand.clone()));
+            return Ok((fresh_operand(old), fresh_operand(operand)));
         };
         if signed == *declared {
-            return Ok((old.clone(), operand.clone()));
+            return Ok((fresh_operand(old), fresh_operand(operand)));
         }
         let compared = self.types.ctypes.integer_signedness(place.c, signed)?;
         let (kind, reason) = (CastKind::Arithmetic, ConversionReason::Arg);
         Ok((
-            self.apply_conversion(kind, old.clone(), compared, reason)?,
-            self.apply_conversion(kind, operand.clone(), compared, reason)?,
+            self.apply_conversion(kind, fresh_operand(old), compared, reason)?,
+            self.apply_conversion(kind, fresh_operand(operand), compared, reason)?,
         ))
     }
 

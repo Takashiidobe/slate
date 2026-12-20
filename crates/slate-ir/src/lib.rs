@@ -36,7 +36,8 @@ pub use visit::{
     walk_body_with_macros, walk_function_body, walk_function_body_ref,
     walk_function_body_with_macros, walk_function_body_with_macros_ref, walk_function_value,
     walk_function_value_with_macros, walk_function_value_with_macros_ref, walk_module_ref,
-    walk_place_ref, walk_statements_ref, walk_value, walk_value_ref, walk_value_with_macros,
+    walk_place, walk_place_ref, walk_statements_ref, walk_value, walk_value_ref,
+    walk_value_with_macros,
 };
 mod module;
 mod module_print;

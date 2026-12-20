@@ -20,7 +20,6 @@ fn fixtures_dir() -> PathBuf {
 #[derive(Default)]
 struct Stats {
     checked: usize,
-    duplicate: usize,
     known: usize,
 }
 
@@ -55,14 +54,9 @@ fn check(path: &Path, source: String, args: Vec<String>, stats: &mut Stats) -> R
     sema.analyze(&files).map_err(|e| e.to_string())?;
     let (mut m, _) = sema.lower(&files).map_err(|e| e.to_string())?;
     stats.checked += 1;
-    let mut duplicate = false;
     let mut known = false;
     let mut verify = |m: &slate_ir::Module, stage: &str| {
         match validate(m) {
-            Err(e) if e.rule == "duplicate node id" && (stage == "input" || duplicate || known) => {
-                duplicate = true;
-                Ok(())
-            }
             // slate-xw0x.22.23.20
             Err(e)
                 if stage == "after transforms"
@@ -89,7 +83,6 @@ fn check(path: &Path, source: String, args: Vec<String>, stats: &mut Stats) -> R
     verify(&m, "after strip")?;
     passes.run(&mut m, Slot::AfterMacroStrip);
     verify(&m, "after transforms")?;
-    stats.duplicate += usize::from(duplicate);
     stats.known += usize::from(known);
     Ok(())
 }
@@ -199,7 +192,7 @@ fn run_fixture(root: &Path, path: &Path, parser: bool) -> Result<Stats, String> 
     Ok(stats)
 }
 
-fn gate(root: PathBuf, parser: bool, duplicate_limit: usize) {
+fn gate(root: PathBuf, parser: bool) {
     let mut paths = Vec::new();
     collect_c_fixtures(&root, &mut paths);
     paths.sort();
@@ -217,14 +210,13 @@ fn gate(root: PathBuf, parser: bool, duplicate_limit: usize) {
             Ok(s) => {
                 totals.checked += s.checked;
                 totals.known += s.known;
-                totals.duplicate += s.duplicate;
             }
             Err(e) => failures.push(e),
         }
     }
     println!(
-        "{} configurations, {} duplicate IDs, {} known violations",
-        totals.checked, totals.duplicate, totals.known
+        "{} configurations, {} known violations",
+        totals.checked, totals.known
     );
     assert!(
         totals.checked > 0 && failures.is_empty(),
@@ -232,8 +224,6 @@ fn gate(root: PathBuf, parser: bool, duplicate_limit: usize) {
         failures.len(),
         failures.join("\n")
     );
-    // slate-xw0x.22.23.16
-    assert!(totals.duplicate <= duplicate_limit);
     assert!(totals.known <= if parser { 9 } else { 0 });
 }
 
@@ -247,8 +237,7 @@ fn fixture_ir() {
             gate(
                 Path::new(env!("CARGO_MANIFEST_DIR")).join("../slate/tests/fixtures"),
                 false,
-                215,
             );
-            gate(fixtures_dir(), true, 838);
+            gate(fixtures_dir(), true);
         });
 }

@@ -22,6 +22,33 @@ pub(super) enum Projection {
     Value(Operand),
 }
 
+pub(super) fn fresh_value(value: &Value) -> Value {
+    struct FreshIds;
+    impl Visitor for FreshIds {
+        fn rewrite_place(&mut self, place: &mut Place) {
+            place.id = crate::ast::NodeId::next();
+        }
+        fn rewrite_value(&mut self, value: &mut Value) {
+            value.node.id = crate::ast::NodeId::next();
+        }
+        fn rewrite_statement_list(&mut self, body: &mut Vec<Span<Statement>>) {
+            for statement in body {
+                statement.id = crate::ast::NodeId::next();
+            }
+        }
+    }
+    let mut copy = value.clone();
+    walk_value(&mut copy, &mut FreshIds);
+    copy
+}
+
+pub(super) fn fresh_operand(operand: &Operand) -> Operand {
+    Operand {
+        c: operand.c,
+        value: fresh_value(&operand.value),
+    }
+}
+
 pub(super) struct Lowerer {
     pub open_macros: Vec<crate::ast::MacroExpansionId>,
     pub macro_value_hole: Option<super::hir::ExprId>,
@@ -339,7 +366,7 @@ impl Lowerer {
                     Type::Bool,
                     ValueKind::FloatClass {
                         test: FloatClassTest::Infinite,
-                        operand: Box::new(operand.value.clone()),
+                        operand: Box::new(fresh_value(&operand.value)),
                     },
                 );
                 let negative = self.value(
@@ -420,7 +447,7 @@ impl Lowerer {
                         Type::Bool,
                         ValueKind::FloatClass {
                             test,
-                            operand: Box::new(value.value.clone()),
+                            operand: Box::new(fresh_value(&value.value)),
                         },
                     );
                     let arm = self.real_floating_operand(arm)?;
@@ -971,11 +998,12 @@ impl Lowerer {
         let mut captures = Vec::new();
         let bytes = self.bind_once(bytes, &mut captures);
         let read = |this: &mut Self| {
+            let place = Place::new(bytes.ty.clone(), bytes.kind.clone(), bytes.access);
             this.operand(
                 e,
                 wide,
                 ValueKind::Read {
-                    place: bytes.clone(),
+                    place,
                     ordering: None,
                 },
             )
@@ -1042,11 +1070,12 @@ impl Lowerer {
         let mask = self.wrapping_arith(e, int_c, ArithOp::Sub, alignment.value, one.value);
         let mask = self.bind_once(mask, &mut captures);
         let read = |this: &mut Self, c, place: &Place| {
+            let place = Place::new(place.ty.clone(), place.kind.clone(), place.access);
             this.operand(
                 e,
                 c,
                 ValueKind::Read {
-                    place: place.clone(),
+                    place,
                     ordering: None,
                 },
             )
@@ -1203,8 +1232,8 @@ impl Lowerer {
             Type::Bool,
             ValueKind::Compare {
                 op,
-                left: Box::new(left.value.clone()),
-                right: Box::new(right.value.clone()),
+                left: Box::new(fresh_value(&left.value)),
+                right: Box::new(fresh_value(&right.value)),
                 exceptions: Some(Exceptions::Ignore),
                 reason: None,
             },

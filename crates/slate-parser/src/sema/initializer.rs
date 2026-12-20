@@ -127,8 +127,59 @@ fn shape_next_target(shape: &Shape, next: u64) -> Result<Step, ResolveError> {
     }
 }
 
+fn fresh_entry(
+    entry: &Entry,
+    inherit: &mut impl FnMut(crate::ast::NodeId, crate::ast::NodeId),
+) -> Entry {
+    struct FreshIds<'a, F>(&'a mut F);
+    impl<F: FnMut(crate::ast::NodeId, crate::ast::NodeId)> FreshIds<'_, F> {
+        fn id(&mut self, id: &mut crate::ast::NodeId) {
+            let old = *id;
+            let fresh = crate::ast::NodeId::next();
+            (self.0)(old, fresh);
+            *id = fresh;
+        }
+    }
+    impl<F: FnMut(crate::ast::NodeId, crate::ast::NodeId)> Visitor for FreshIds<'_, F> {
+        fn rewrite_place(&mut self, place: &mut Place) {
+            self.id(&mut place.id);
+        }
+        fn rewrite_value(&mut self, value: &mut Value) {
+            self.id(&mut value.node.id);
+        }
+        fn rewrite_statement_list(&mut self, body: &mut Vec<Span<Statement>>) {
+            for statement in body {
+                self.id(&mut statement.id);
+            }
+        }
+    }
+    match entry {
+        Entry::Leaf(value) => {
+            let mut copy = value.clone();
+            walk_value(&mut copy, &mut FreshIds(inherit));
+            Entry::Leaf(copy)
+        }
+        Entry::Sub(builder) => Entry::Sub(Builder {
+            ty: builder.ty.clone(),
+            shape: builder.shape.clone(),
+            members: builder
+                .members
+                .iter()
+                .map(|(target, entry)| (*target, fresh_entry(entry, inherit)))
+                .collect(),
+            frontier: builder.frontier,
+            tail_disjoint: builder.tail_disjoint,
+        }),
+    }
+}
+
 impl Builder {
-    fn split_out(&mut self, start: u64, end: u64) {
+    fn split_out(
+        &mut self,
+        start: u64,
+        end: u64,
+        inherit: &mut impl FnMut(crate::ast::NodeId, crate::ast::NodeId),
+    ) {
         let members = std::mem::take(&mut self.members);
         for (target, entry) in members {
             let (existing_start, existing_end) = bounds(target);
@@ -143,12 +194,14 @@ impl Builder {
                 continue;
             }
             if existing_start < start {
-                self.members
-                    .push((cover(existing_start, start - 1), entry.clone()));
+                self.members.push((
+                    cover(existing_start, start - 1),
+                    fresh_entry(&entry, inherit),
+                ));
             }
             self.members.push((
                 cover(existing_start.max(start), existing_end.min(end)),
-                entry.clone(),
+                fresh_entry(&entry, inherit),
             ));
             if existing_end > end {
                 self.members.push((cover(end + 1, existing_end), entry));
@@ -166,7 +219,12 @@ impl Builder {
         self.members.push((target, entry));
     }
 
-    fn write(&mut self, target: AggregateTarget, entry: Entry) {
+    fn write(
+        &mut self,
+        target: AggregateTarget,
+        entry: Entry,
+        inherit: &mut impl FnMut(crate::ast::NodeId, crate::ast::NodeId),
+    ) {
         let (start, end) = bounds(target);
         let indexed = !matches!(target, AggregateTarget::Field(_));
         self.tail_disjoint = indexed && start >= self.frontier;
@@ -179,7 +237,7 @@ impl Builder {
             self.members.push((target, entry));
             return;
         }
-        self.split_out(start, end);
+        self.split_out(start, end, inherit);
         self.members.retain(|(existing, _)| {
             let (existing_start, existing_end) = bounds(*existing);
             !(start <= existing_start && existing_end <= end)
@@ -194,6 +252,7 @@ impl Builder {
         &mut self,
         target: AggregateTarget,
         fresh: &Builder,
+        inherit: &mut impl FnMut(crate::ast::NodeId, crate::ast::NodeId),
     ) -> Result<Vec<usize>, ResolveError> {
         let indexed = !matches!(target, AggregateTarget::Field(_));
         if indexed
@@ -222,7 +281,7 @@ impl Builder {
             }
         } else {
             let (start, end) = bounds(target);
-            self.split_out(start, end);
+            self.split_out(start, end, inherit);
             let mut covered: Vec<(u64, u64)> = (0..self.members.len())
                 .filter(|&position| self.contains(position, start, end))
                 .map(|position| bounds(self.members[position].0))
@@ -292,25 +351,33 @@ impl Builder {
         &mut self,
         path: &[(AggregateTarget, QualType)],
         entry: &Entry,
+        consumed: &mut bool,
         open: bool,
         fresh: &impl Fn(QualType) -> Result<Builder, ResolveError>,
+        inherit: &mut impl FnMut(crate::ast::NodeId, crate::ast::NodeId),
     ) -> Result<(), ResolveError> {
         let [(target, c), rest @ ..] = path else {
             return Err(ResolveError::Internal("empty initializer path"));
         };
         if rest.is_empty() && !open {
-            self.write(*target, entry.clone());
+            let value = if *consumed {
+                fresh_entry(entry, inherit)
+            } else {
+                *consumed = true;
+                entry.clone()
+            };
+            self.write(*target, value, inherit);
             return Ok(());
         }
         if rest.is_empty() {
-            self.partitions(*target, &fresh(*c)?)?;
+            self.partitions(*target, &fresh(*c)?, inherit)?;
             return Ok(());
         }
-        for position in self.partitions(*target, &fresh(*c)?)? {
+        for position in self.partitions(*target, &fresh(*c)?, inherit)? {
             let Entry::Sub(sub) = &mut self.members[position].1 else {
                 return Err(ResolveError::Internal("initializer path through a leaf"));
             };
-            sub.place(rest, entry, open, fresh)?;
+            sub.place(rest, entry, consumed, open, fresh, inherit)?;
         }
         Ok(())
     }
@@ -1167,7 +1234,17 @@ impl TypeResolver {
                     Entry::Leaf(self.planned_code_units(literal, c)?)
                 }
             };
-            place_entry(&mut root, write, entry, &|c| self.initializer_builder(c))?;
+            let mut inherited = Vec::new();
+            place_entry(
+                &mut root,
+                write,
+                entry,
+                &|c| self.initializer_builder(c),
+                &mut |old, fresh| inherited.push((old, fresh)),
+            )?;
+            for (old, fresh) in inherited {
+                self.ir_nodes.inherit(old, fresh);
+            }
         }
         let value = finish_entry(root, anchor)?;
         self.constant_zero(value, c, anchor)
@@ -1302,11 +1379,20 @@ fn place_entry(
     write: &Write,
     entry: Entry,
     fresh: &impl Fn(QualType) -> Result<Builder, ResolveError>,
+    inherit: &mut impl FnMut(crate::ast::NodeId, crate::ast::NodeId),
 ) -> Result<(), ResolveError> {
     match (root, write.path.as_slice()) {
         (root, []) => *root = Some(entry),
         (Some(Entry::Sub(builder)), path) => {
-            builder.place(path, &entry, matches!(write.value, Planned::Open(_)), fresh)?
+            let mut consumed = false;
+            builder.place(
+                path,
+                &entry,
+                &mut consumed,
+                matches!(write.value, Planned::Open(_)),
+                fresh,
+                inherit,
+            )?
         }
         _ => {
             return Err(ResolveError::Internal(
@@ -1332,9 +1418,19 @@ impl Lowerer {
         anchor: &Site,
     ) -> Result<Value, ResolveError> {
         let mut root: Option<Entry> = None;
+        let mut inherited = Vec::new();
         for write in &plan.writes {
             let entry = self.planned_entry(&write.value)?;
-            place_entry(&mut root, write, entry, &|c| self.fresh_builder(c))?;
+            place_entry(
+                &mut root,
+                write,
+                entry,
+                &|c| self.fresh_builder(c),
+                &mut |old, fresh| inherited.push((old, fresh)),
+            )?;
+        }
+        for (old, fresh) in inherited {
+            self.types.ir_nodes.inherit(old, fresh);
         }
         finish_entry(root, anchor)
     }

@@ -1034,18 +1034,16 @@ impl Lowerer {
                 }
                 let binding = self.fresh();
                 self.types.entities.declare(binding, shared.c, false);
-                let place = Place::new(
-                    shared.value.ty.clone(),
-                    PlaceKind::Binding(binding),
-                    self.types.access_of(shared.c),
-                );
+                let access = self.types.access_of(shared.c);
                 let condition_site = self.site(condition);
                 let read = |this: &mut Self| {
+                    let place =
+                        Place::new(shared.value.ty.clone(), PlaceKind::Binding(binding), access);
                     this.operand(
                         &condition_site,
                         shared.c,
                         ValueKind::Read {
-                            place: place.clone(),
+                            place,
                             ordering: None,
                         },
                     )
@@ -1119,11 +1117,7 @@ impl Lowerer {
         let test = self.expr(condition)?;
         let binding = self.fresh();
         self.types.entities.declare(binding, test.c, false);
-        let place = Place::new(
-            test.value.ty.clone(),
-            PlaceKind::Binding(binding),
-            self.types.access_of(test.c),
-        );
+        let access = self.types.access_of(test.c);
         let mask_c = self
             .types
             .binary_types(BinaryOp::Less, test.c, test.c)?
@@ -1132,11 +1126,12 @@ impl Lowerer {
         let reason = ConversionReason::Explicit;
         let condition_site = self.site(condition);
         let sign_mask = |this: &mut Self| {
+            let place = Place::new(test.value.ty.clone(), PlaceKind::Binding(binding), access);
             let read = this.operand(
                 &condition_site,
                 test.c,
                 ValueKind::Read {
-                    place: place.clone(),
+                    place,
                     ordering: None,
                 },
             );

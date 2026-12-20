@@ -206,11 +206,12 @@ impl Lowerer {
     }
 
     pub(super) fn read_place(&mut self, e: &Site, place: &Place) -> Value {
+        let place = Place::new(place.ty.clone(), place.kind.clone(), place.access);
         self.value(
             e,
             place.ty.clone(),
             ValueKind::Read {
-                place: place.clone(),
+                place,
                 ordering: None,
             },
         )

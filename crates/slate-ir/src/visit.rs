@@ -63,6 +63,10 @@ pub fn walk_value<V: Visitor>(value: &mut Value, visitor: &mut V) {
     Walker::new(visitor, None, InnerFunctions::Descend).value(value);
 }
 
+pub fn walk_place<V: Visitor>(place: &mut Place, visitor: &mut V) {
+    Walker::new(visitor, None, InnerFunctions::Descend).place(place);
+}
+
 pub fn walk_body_with_macros<V: Visitor>(
     body: &mut Vec<Span<Statement>>,
     macro_values: &MacroValues,

@@ -632,6 +632,8 @@ impl Lowerer {
                 "{}__const{}",
                 function.value.name, self.specializations.count
             );
+            let old_node = function.id;
+            function.id = NodeId::next();
             function.value.id = id;
             function.value.name = name;
             function.value.linkage = Linkage::Internal;
@@ -642,7 +644,11 @@ impl Lowerer {
             function.value.semantics.inline_only = false;
             function.value.semantics.discardable = false;
             function.value.semantics.weak_odr = false;
-            self.freshen(&mut function.value.parameters, &mut body);
+            self.freshen(
+                (old_node, function.id),
+                &mut function.value.parameters,
+                &mut body,
+            );
             function.value.body = Some(body);
             if let Some(c) = self.types.entities.ty(&callee) {
                 self.types.entities.declare(id, c, false);
@@ -654,10 +660,16 @@ impl Lowerer {
         clone
     }
 
-    fn freshen(&mut self, parameters: &mut Parameters, body: &mut Vec<Span<Statement>>) {
+    fn freshen(
+        &mut self,
+        function_node: (NodeId, NodeId),
+        parameters: &mut Parameters,
+        body: &mut Vec<Span<Statement>>,
+    ) {
         let mut declared = Declared::default();
         walk_body(body, &mut declared);
         let mut freshen = Freshen::default();
+        freshen.nodes.insert(function_node.0, function_node.1);
         let fixed = match parameters {
             Parameters::Prototype { fixed, .. } => fixed.as_mut_slice(),
             Parameters::Unprototyped => &mut [],

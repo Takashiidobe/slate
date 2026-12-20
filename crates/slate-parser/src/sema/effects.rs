@@ -440,6 +440,28 @@ impl Hoister {
         }
     }
 
+    fn fresh_place(&mut self, place: &Place) -> Place {
+        let mut copy = place.clone();
+        walk_place(
+            &mut copy,
+            &mut Rekey {
+                c_nodes: &mut self.c_nodes,
+            },
+        );
+        copy
+    }
+
+    fn fresh_value(&mut self, value: &Value) -> Value {
+        let mut copy = value.clone();
+        walk_value(
+            &mut copy,
+            &mut Rekey {
+                c_nodes: &mut self.c_nodes,
+            },
+        );
+        copy
+    }
+
     fn declare(
         &mut self,
         source: &Value,
@@ -832,7 +854,7 @@ impl Hoister {
             if let Some(place) = &result {
                 let value = self.value(value, &mut body)?;
                 body.push(value.node.derive(()).with_value(Statement::Write {
-                    place: place.clone(),
+                    place: self.fresh_place(place),
                     value,
                     ordering: None,
                     unsequenced: false,
@@ -1005,7 +1027,7 @@ impl Hoister {
                 let conflict = super::sequencing::assignment(&place, &computation);
                 let place = self.stable_place(place, out)?;
                 let old = source.derive(ValueKind::Read {
-                    place: place.clone(),
+                    place: self.fresh_place(&place),
                     ordering: None,
                 });
                 self.inherit_c_type(source.id, old.id);
@@ -1020,7 +1042,7 @@ impl Hoister {
                     this.old.pop();
                     Ok::<_, ResolveError>((old, this.temporary(result?, out)))
                 })?;
-                let assigned = assigned_value(&place, result.clone());
+                let assigned = assigned_value(&place, self.fresh_value(&result));
                 out.push(source.with_value(Statement::Write {
                     place,
                     value: result,
@@ -1036,7 +1058,7 @@ impl Hoister {
                     Some(place) => {
                         let value = self.value(evaluation.value, &mut body)?;
                         body.push(value.node.derive(()).with_value(Statement::Write {
-                            place: place.clone(),
+                            place: self.fresh_place(place),
                             value,
                             ordering: None,
                             unsequenced: false,
@@ -1058,11 +1080,12 @@ impl Hoister {
                 });
             }
             ValueKind::OldValue => {
-                return self
+                let old = self
                     .old
                     .last()
-                    .cloned()
-                    .ok_or(ResolveError::Internal("old value outside update"));
+                    .ok_or(ResolveError::Internal("old value outside update"))?
+                    .clone();
+                return Ok(self.fresh_value(&old));
             }
             ValueKind::Sequence { left, right } => {
                 self.discard(*left, None, out)?;
@@ -1418,7 +1441,15 @@ impl Hoister {
         } else {
             value
         };
-        let result = assigned_value(&place, value.clone());
+        let result = if keep_result {
+            let copy = self.fresh_value(&value);
+            assigned_value(&place, copy)
+        } else {
+            Value {
+                ty: Type::Void,
+                node: source.derive(ValueKind::Void),
+            }
+        };
         out.push(source.with_value(Statement::Write {
             place,
             value,
@@ -1550,6 +1581,37 @@ impl Hoister {
             | ValueKind::Seh(_)
             | ValueKind::Void
             | ValueKind::CodeUnits(_) => false,
+        }
+    }
+}
+
+struct Rekey<'a> {
+    c_nodes: &'a mut HashMap<crate::ast::NodeId, super::ctype::QualType>,
+}
+
+impl Rekey<'_> {
+    fn id(&mut self, id: &mut crate::ast::NodeId) {
+        let old = *id;
+        let fresh = crate::ast::NodeId::next();
+        if let Some(c) = self.c_nodes.get(&old).copied() {
+            self.c_nodes.insert(fresh, c);
+        }
+        *id = fresh;
+    }
+}
+
+impl Visitor for Rekey<'_> {
+    fn rewrite_place(&mut self, place: &mut Place) {
+        self.id(&mut place.id);
+    }
+
+    fn rewrite_value(&mut self, value: &mut Value) {
+        self.id(&mut value.node.id);
+    }
+
+    fn rewrite_statement_list(&mut self, body: &mut Vec<Span<Statement>>) {
+        for statement in body {
+            self.id(&mut statement.id);
         }
     }
 }
