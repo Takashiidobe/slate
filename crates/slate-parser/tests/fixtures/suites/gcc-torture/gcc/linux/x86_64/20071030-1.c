@@ -128,8 +128,8 @@ int main(void) {
 // DEFAULT-NEXT:         field2 frames: array<@type[[TYPE2]], 64> [c="client_frame_t[64]"];
 // DEFAULT-NEXT:     } [size=2056, align=8, offsets=[0, 4, 8]];
 // DEFAULT-NEXT:     type @type[[TYPE_client_t:[0-9]+]] client_t = @type[[TYPE_client_s]];
-// DEFAULT-NEXT:     fn %[[VALUE_cs_free]] @memset(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE1:[0-9]+]] <unnamed>: i32, %[[VALUE2:[0-9]+]] <unnamed>: u64) -> ptr<void> [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_cs_server]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_memset:[0-9]+]] @memset(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE1:[0-9]+]] <unnamed>: i32, %[[VALUE2:[0-9]+]] <unnamed>: u64) -> ptr<void> [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_CalcPing:[0-9]+]] @CalcPing(%[[VALUE_cl:[0-9]+]] cl: ptr<@type[[TYPE_client_s]]> [c="client_t *"]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(client_t *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_ping:[0-9]+]] ping: f32 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_count:[0-9]+]] count: i32 [storage=automatic];
@@ -164,10 +164,10 @@ int main(void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_cl_2:[0-9]+]] cl: @type[[TYPE_client_s]] [storage=automatic] [c="client_t"];
-// DEFAULT-NEXT:         call<ptr<void>, signature=fn(ptr<void>, i32, u64) -> ptr<void>>(%[[VALUE_cs_free]], pointer_cast<ptr<void>, reason=arg>(addr_of<ptr<@type[[TYPE_client_s]]>>(%[[VALUE_cl_2]]) [c="client_t *"]), const<i32>(0), size_of<u64, @type[[TYPE_client_s]]>(2056) [c="__size_t"]);
+// DEFAULT-NEXT:         call<ptr<void>, signature=fn(ptr<void>, i32, u64) -> ptr<void>>(%[[VALUE_memset]], pointer_cast<ptr<void>, reason=arg>(addr_of<ptr<@type[[TYPE_client_s]]>>(%[[VALUE_cl_2]]) [c="client_t *"]), const<i32>(0), size_of<u64, @type[[TYPE_client_s]]>(2056) [c="__size_t"]);
 // DEFAULT-NEXT:         write<f32>(field1(deref(ptr_offset<ptr<@type[[TYPE2]]>, subtract=false, element=@type[[TYPE2]], overflow=ub>(array_decay<ptr<@type[[TYPE2]]>, length=Some(64)>(field2(%[[VALUE_cl_2]])), const<i32>(0)))), const<f32>(1.0));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(ptr<@type[[TYPE_client_s]]>) -> i32>(%[[VALUE_CalcPing]], addr_of<ptr<@type[[TYPE_client_s]]>>(%[[VALUE_cl_2]]) [c="client_t *"]), const<i32>(1000))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_cs_server]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

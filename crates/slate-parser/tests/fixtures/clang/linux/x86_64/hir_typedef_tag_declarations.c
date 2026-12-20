@@ -59,7 +59,7 @@ int pick(color_t c) {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];
 // DEFAULT-NEXT:     type @type[[TYPE_color_2:[0-9]+]] color = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_RED]] RED = const<i32>(7);
+// DEFAULT-NEXT:         %[[VALUE_RED_2:[0-9]+]] RED = const<i32>(7);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = i64;
 // DEFAULT-NEXT:     global %[[VALUE_anonymous:[0-9]+]] anonymous: @type[[TYPE0]] [storage=static] [linkage=external];

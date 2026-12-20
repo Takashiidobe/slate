@@ -150,10 +150,10 @@ g (void)
 // DEFAULT-NEXT:         %[[VALUE_ZERO:[0-9]+]] ZERO = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_e2:[0-9]+]] e2 = enum : bool {
-// DEFAULT-NEXT:         %[[VALUE_ZERO]] BZERO = const<@type[[TYPE_e2]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_BZERO:[0-9]+]] BZERO = const<@type[[TYPE_e2]]>(0);
 // DEFAULT-NEXT:     } [size=1, align=1];
 // DEFAULT-NEXT:     type @type[[TYPE_e3:[0-9]+]] e3 = enum : i64 {
-// DEFAULT-NEXT:         %[[VALUE_ZERO]] LZERO = const<@type[[TYPE_e3]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_LZERO:[0-9]+]] LZERO = const<@type[[TYPE_e3]]>(0);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     global %[[VALUE_p1:[0-9]+]] p1: ptr<void> [storage=static] = null<ptr<void>> [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p2:[0-9]+]] p2: ptr<void> [storage=static] = null<ptr<void>> [linkage=external];

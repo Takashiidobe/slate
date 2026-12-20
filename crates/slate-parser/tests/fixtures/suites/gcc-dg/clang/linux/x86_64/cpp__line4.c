@@ -48,11 +48,11 @@ char array3[__LINE__ == 19 ? 1 : -1];
 // DEFAULT-NEXT:         %[[VALUE_i:[0-9]+]] i = const<i32>(44);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_i]] j = const<i32>(90);
+// DEFAULT-NEXT:         %[[VALUE_j:[0-9]+]] j = const<i32>(90);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_array1:[0-9]+]] array1: array<i8, 1> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_array2:[0-9]+]] array2: array<i8, 1> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_array3:[0-9]+]] array3: array<i8, 1> [storage=static] [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_i]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

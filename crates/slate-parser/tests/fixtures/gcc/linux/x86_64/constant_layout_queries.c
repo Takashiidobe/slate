@@ -57,9 +57,9 @@ int check(int n) {
 // IR-NEXT:         %[[VALUE_dynamic_count:[0-9]+]] dynamic_count = const<i32>(0);
 // IR-NEXT:         %[[VALUE_dynamic_offset:[0-9]+]] dynamic_offset = const<i32>(0);
 // IR-NEXT:     } [size=4, align=4];
-// IR-NEXT:     fn %[[VALUE_zero]] @check(%[[VALUE_count]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE0:[0-9]+]]: u64 [synthetic] = reinterpret<u64>(widen<i64>(read<i32>(%[[VALUE_count]]))) [c="__size_t"];
-// IR-NEXT:         let %[[VALUE_offset]] a: vla<i32, %[[VALUE0]]> [storage=automatic];
+// IR-NEXT:     fn %[[VALUE_check:[0-9]+]] @check(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// IR-NEXT:         let %[[VALUE0:[0-9]+]]: u64 [synthetic] = reinterpret<u64>(widen<i64>(read<i32>(%[[VALUE_n]]))) [c="__size_t"];
+// IR-NEXT:         let %[[VALUE_a:[0-9]+]] a: vla<i32, %[[VALUE0]]> [storage=automatic];
 // IR-NEXT:         return const<i32>(4);
 // IR-NEXT:     }
 // IR-NEXT: }

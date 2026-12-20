@@ -60,25 +60,25 @@ enum cache_type cache_type_of(struct descriptor *d) {
 // IR-NEXT:         %[[VALUE_CACHE_UNIFIED:[0-9]+]] CACHE_UNIFIED = const<i32>(3);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_leading:[0-9]+]] leading = enum : u8 {
-// IR-NEXT:         %[[VALUE_CACHE_DATA]] LEADING_A = const<i32>(200);
+// IR-NEXT:         %[[VALUE_LEADING_A:[0-9]+]] LEADING_A = const<i32>(200);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_signed_byte:[0-9]+]] signed_byte = enum : i8 {
-// IR-NEXT:         %[[VALUE_CACHE_DATA]] SIGNED_LOW = const<i32>(-128);
-// IR-NEXT:         %[[VALUE_CACHE_INST]] SIGNED_HIGH = const<i32>(127);
+// IR-NEXT:         %[[VALUE_SIGNED_LOW:[0-9]+]] SIGNED_LOW = const<i32>(-128);
+// IR-NEXT:         %[[VALUE_SIGNED_HIGH:[0-9]+]] SIGNED_HIGH = const<i32>(127);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_signed_short:[0-9]+]] signed_short = enum : i16 {
-// IR-NEXT:         %[[VALUE_CACHE_DATA]] SHORT_LOW = const<i32>(-1);
-// IR-NEXT:         %[[VALUE_CACHE_INST]] SHORT_HIGH = const<i32>(200);
+// IR-NEXT:         %[[VALUE_SHORT_LOW:[0-9]+]] SHORT_LOW = const<i32>(-1);
+// IR-NEXT:         %[[VALUE_SHORT_HIGH:[0-9]+]] SHORT_HIGH = const<i32>(200);
 // IR-NEXT:     } [size=2, align=2];
 // IR-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = enum : u32 {
-// IR-NEXT:         %[[VALUE_CACHE_DATA]] WIDE_A = const<i32>(65536);
+// IR-NEXT:         %[[VALUE_WIDE_A:[0-9]+]] WIDE_A = const<i32>(65536);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u8 {
-// IR-NEXT:         %[[VALUE_CACHE_DATA]] TYPEDEF_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_TYPEDEF_A:[0-9]+]] TYPEDEF_A = const<i32>(0);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_packed_t:[0-9]+]] packed_t = @type[[TYPE0]];
 // IR-NEXT:     type @type[[TYPE_late:[0-9]+]] late = enum : u32 {
-// IR-NEXT:         %[[VALUE_CACHE_DATA]] LATE_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_LATE_A:[0-9]+]] LATE_A = const<i32>(0);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE_descriptor:[0-9]+]] descriptor = struct {
 // IR-NEXT:         field0 level: u8;

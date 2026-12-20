@@ -110,17 +110,17 @@ func (void) UNK { /* { dg-warning "ignored" } */
 // DEFAULT-NEXT:         %[[VALUE_E1:[0-9]+]] E1 = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_E1]] E2 = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_E2:[0-9]+]] E2 = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE2:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_E1]] E3 = const<i32>(4);
+// DEFAULT-NEXT:         %[[VALUE_E3:[0-9]+]] E3 = const<i32>(4);
 // DEFAULT-NEXT:     } [size=4, align=4];
-// DEFAULT-NEXT:     extern %[[VALUE_E1]] a: i32 [storage=static] [linkage=external];
+// DEFAULT-NEXT:     extern %[[VALUE_a:[0-9]+]] a: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: ptr<i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: array<i32, 3> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_z:[0-9]+]] z: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"])) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> i32 [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_h:[0-9]+]] @h(%[[VALUE0:[0-9]+]] <unnamed>: ptr<fn() -> i32>) -> i32 [linkage=external] [c="int(int(void))"];
 // DEFAULT-NEXT:     fn %[[VALUE_func:[0-9]+]] @func() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_var:[0-9]+]] var: i32 [storage=automatic];

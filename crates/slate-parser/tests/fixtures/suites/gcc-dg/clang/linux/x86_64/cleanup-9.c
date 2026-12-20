@@ -159,11 +159,11 @@ int main()
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE__Unwind_Reason_Code:[0-9]+]] _Unwind_Reason_Code = @type[[TYPE0]];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE__URC_NO_REASON]] _UA_SEARCH_PHASE = const<i32>(1);
-// DEFAULT-NEXT:         %[[VALUE__URC_FOREIGN_EXCEPTION_CAUGHT]] _UA_CLEANUP_PHASE = const<i32>(2);
-// DEFAULT-NEXT:         %[[VALUE__URC_FATAL_PHASE2_ERROR]] _UA_HANDLER_FRAME = const<i32>(4);
-// DEFAULT-NEXT:         %[[VALUE__URC_FATAL_PHASE1_ERROR]] _UA_FORCE_UNWIND = const<i32>(8);
-// DEFAULT-NEXT:         %[[VALUE__URC_NORMAL_STOP]] _UA_END_OF_STACK = const<i32>(16);
+// DEFAULT-NEXT:         %[[VALUE__UA_SEARCH_PHASE:[0-9]+]] _UA_SEARCH_PHASE = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE__UA_CLEANUP_PHASE:[0-9]+]] _UA_CLEANUP_PHASE = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE__UA_HANDLER_FRAME:[0-9]+]] _UA_HANDLER_FRAME = const<i32>(4);
+// DEFAULT-NEXT:         %[[VALUE__UA_FORCE_UNWIND:[0-9]+]] _UA_FORCE_UNWIND = const<i32>(8);
+// DEFAULT-NEXT:         %[[VALUE__UA_END_OF_STACK:[0-9]+]] _UA_END_OF_STACK = const<i32>(16);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE__Unwind_Action:[0-9]+]] _Unwind_Action = @type[[TYPE1]];
 // DEFAULT-NEXT:     type @type[[TYPE__Unwind_Exception_Cleanup_Fn:[0-9]+]] _Unwind_Exception_Cleanup_Fn = ptr<fn(@type[[TYPE0]], ptr<@type[[TYPE__Unwind_Exception]]>) -> void> [c="void (*)(_Unwind_Reason_Code, _Unwind_Exception *)"];

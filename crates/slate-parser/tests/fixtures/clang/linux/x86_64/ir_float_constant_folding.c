@@ -81,11 +81,11 @@ int out_of_range[] = {OVERFLOWED, NEGATIVE_OVERFLOW, INFINITE, NOT_A_NUMBER, WRA
 // IR-NEXT:         field0 field: i32 : 3;
 // IR-NEXT:     } [size=4, align=4, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];
 // IR-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : i32 {
-// IR-NEXT:         %[[VALUE_ARITHMETIC]] OVERFLOWED = const<i32>(2147483647);
-// IR-NEXT:         %[[VALUE_NARROWED]] NEGATIVE_OVERFLOW = const<i32>(-2147483648);
-// IR-NEXT:         %[[VALUE_SINGLE]] INFINITE = const<i32>(2147483647);
-// IR-NEXT:         %[[VALUE_NEGATED]] NOT_A_NUMBER = const<i32>(0);
-// IR-NEXT:         %[[VALUE_COMPARED]] WRAPPED = const<i32>(-128);
+// IR-NEXT:         %[[VALUE_OVERFLOWED:[0-9]+]] OVERFLOWED = const<i32>(2147483647);
+// IR-NEXT:         %[[VALUE_NEGATIVE_OVERFLOW:[0-9]+]] NEGATIVE_OVERFLOW = const<i32>(-2147483648);
+// IR-NEXT:         %[[VALUE_INFINITE:[0-9]+]] INFINITE = const<i32>(2147483647);
+// IR-NEXT:         %[[VALUE_NOT_A_NUMBER:[0-9]+]] NOT_A_NUMBER = const<i32>(0);
+// IR-NEXT:         %[[VALUE_WRAPPED:[0-9]+]] WRAPPED = const<i32>(-128);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     global %[[VALUE_bound:[0-9]+]] bound: array<i8, 5> [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_values:[0-9]+]] values: array<i32, 11> [storage=static] [align=16] = aggregate<array<i32, 11>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(2), index2 = const<i32>(4), index3 = const<i32>(-2), index4 = const<i32>(1), index5 = const<i32>(2), index6 = const<i32>(7), index7 = const<i32>(1), index8 = const<i32>(1), index9 = const<i32>(0), index10 = const<i32>(55)) [linkage=external];

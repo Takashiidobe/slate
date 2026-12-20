@@ -84,8 +84,8 @@ int gcc_values[] = {CLZ_ZERO, CTZG_ZERO};
 // DEFAULT-NEXT:         field0 a: array<i32, 34>;
 // DEFAULT-NEXT:     } [size=136, align=4, offsets=[0]];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_CLZ]] CLZ_ZERO = const<i32>(32);
-// DEFAULT-NEXT:         %[[VALUE_CLZ_NEGATIVE]] CTZG_ZERO = const<i32>(32);
+// DEFAULT-NEXT:         %[[VALUE_CLZ_ZERO:[0-9]+]] CLZ_ZERO = const<i32>(32);
+// DEFAULT-NEXT:         %[[VALUE_CTZG_ZERO:[0-9]+]] CTZG_ZERO = const<i32>(32);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 5> [storage=static] = code_units<array<i8, 5>>([102, 111, 117, 114, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_names:[0-9]+]] names: array<ptr<const i8>, 3> [storage=static] [const] [align=16] = aggregate<array<ptr<const i8>, 3>, zero_fill=true>(index2 = pointer_cast<ptr<const i8>>(array_decay<ptr<i8>, length=Some(5)>(%[[VALUE_str]]))) [linkage=internal];

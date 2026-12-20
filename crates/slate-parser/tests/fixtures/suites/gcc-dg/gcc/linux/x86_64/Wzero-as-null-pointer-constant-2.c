@@ -60,12 +60,12 @@ void bar()
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_E:[0-9]+]] E = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
-// DEFAULT-NEXT:     fn %[[VALUE_E]] @foo(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_b0:[0-9]+]] b0: i4b [storage=automatic] [const] [constexpr] = truncate<i4b, reason=assign, fits=always>(const<i32>(0));
-// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_E]], null<ptr<void>>);
-// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_E]], null<ptr<void>>);
-// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_E]], null<ptr<void>>);
+// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_foo]], null<ptr<void>>);
+// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_foo]], null<ptr<void>>);
+// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_foo]], null<ptr<void>>);
 // DEFAULT-NEXT:         let %[[VALUE_p:[0-9]+]] p: ptr<void> [storage=automatic] = null<ptr<void>>;
 // DEFAULT-NEXT:         let %[[VALUE_r:[0-9]+]] r: ptr<void> [storage=automatic] = null<ptr<void>>;
 // DEFAULT-NEXT:         let %[[VALUE_t:[0-9]+]] t: ptr<void> [storage=automatic] = null<ptr<void>>;

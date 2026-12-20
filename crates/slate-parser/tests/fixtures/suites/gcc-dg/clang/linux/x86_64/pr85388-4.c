@@ -123,7 +123,7 @@ main (void)
 // DEFAULT-NEXT:         field1 rlim_max: u64 [c="rlim_t"];
 // DEFAULT-NEXT:     } [size=16, align=8, offsets=[0, 8]];
 // DEFAULT-NEXT:     type @type[[TYPE___rlimit_resource_t:[0-9]+]] __rlimit_resource_t = i32;
-// DEFAULT-NEXT:     fn %[[VALUE_RLIMIT_DATA]] @abort() -> void [linkage=external] [noreturn] [cold];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_setrlimit:[0-9]+]] @setrlimit(%[[VALUE___resource:[0-9]+]] __resource: i32 [c="__rlimit_resource_t"], %[[VALUE___rlimits:[0-9]+]] __rlimits: ptr<const @type[[TYPE_rlimit]]>) -> i32 [linkage=external] [c="int(__rlimit_resource_t, const struct rlimit *)"];
 // DEFAULT-NEXT:     fn %[[VALUE_use_buffer:[0-9]+]] @use_buffer(%[[VALUE_buf:[0-9]+]] buf: ptr<i8>, %[[VALUE_c:[0-9]+]] c: u64 [c="size_t"]) -> void [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ret_void] [c="void(char *, size_t)"] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: u64 [storage=automatic] [c="size_t"];
@@ -161,7 +161,7 @@ main (void)
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_r]]), reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(mul<i32, overflow=ub>(const<i32>(8192), const<i32>(1024)))) [c="rlim_t"]) [c="rlim_t"];
 // DEFAULT-NEXT:         write<u64>(field1(%[[VALUE_r]]), reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(mul<i32, overflow=ub>(const<i32>(8192), const<i32>(1024)))) [c="rlim_t"]) [c="rlim_t"];
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32, ptr<const @type[[TYPE_rlimit]]>) -> i32>(%[[VALUE_setrlimit]], reinterpret<i32, reason=arg>(const<i32>(3)) [c="__rlimit_resource_t"], pointer_cast<ptr<const @type[[TYPE_rlimit]]>, reason=arg>(addr_of<ptr<@type[[TYPE_rlimit]]>>(%[[VALUE_r]]))), const<i32>(0))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_RLIMIT_DATA]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_down1]], const<i32>(1000));
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_down2]], const<i32>(1000));
 // DEFAULT-NEXT:         return const<i32>(0);

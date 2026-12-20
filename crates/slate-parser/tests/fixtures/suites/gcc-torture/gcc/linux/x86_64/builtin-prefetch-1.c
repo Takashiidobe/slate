@@ -95,12 +95,12 @@ int main() {
 // DEFAULT-NEXT:         %[[VALUE_high:[0-9]+]] high = const<i32>(3);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_rws:[0-9]+]] rws = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_none]] read = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_low]] write = const<i32>(1);
-// DEFAULT-NEXT:         %[[VALUE_moderate]] read_shared = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_read:[0-9]+]] read = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_write:[0-9]+]] write = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_read_shared:[0-9]+]] read_shared = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_arr:[0-9]+]] arr: array<i32, 10> [storage=static] [align=16] [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_none]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_prefetch:[0-9]+]] @__builtin_prefetch(%[[VALUE1:[0-9]+]] <unnamed>: ptr<const void>, ...) -> void [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_good_const:[0-9]+]] @good_const(%[[VALUE_p:[0-9]+]] p: ptr<const i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const void>, ...) -> void>(%[[VALUE___builtin_prefetch]], pointer_cast<ptr<const void>, reason=arg>(read<ptr<const i32>>(%[[VALUE_p]])), const<i32>(0), const<i32>(0));
@@ -137,7 +137,7 @@ int main() {
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i32>) -> void>(%[[VALUE_good_enum]], pointer_cast<ptr<const i32>, reason=arg>(array_decay<ptr<i32>, length=Some(10)>(%[[VALUE_arr]])));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i32>) -> void>(%[[VALUE_good_expr]], pointer_cast<ptr<const i32>, reason=arg>(array_decay<ptr<i32>, length=Some(10)>(%[[VALUE_arr]])));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i32>) -> void>(%[[VALUE_good_vararg]], pointer_cast<ptr<const i32>, reason=arg>(array_decay<ptr<i32>, length=Some(10)>(%[[VALUE_arr]])));
-// DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_none]], const<i32>(0));
+// DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

@@ -67,16 +67,16 @@ void member_arms(struct params *actual, const struct params *requested) {
 // DEFAULT-NEXT:         %[[VALUE_b:[0-9]+]] b = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_a]] MD_NONE = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_b]] MD_SHA256 = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_MD_NONE:[0-9]+]] MD_NONE = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_MD_SHA256:[0-9]+]] MD_SHA256 = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_md_type_t:[0-9]+]] md_type_t = @type[[TYPE0]];
 // DEFAULT-NEXT:     type @type[[TYPE_rsa:[0-9]+]] rsa = struct {
 // DEFAULT-NEXT:         field0 hash_id: i32;
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_a]] need_more = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_b]] block_done = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_need_more:[0-9]+]] need_more = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_block_done:[0-9]+]] block_done = const<i32>(1);
 // DEFAULT-NEXT:         %[[VALUE_finish_started:[0-9]+]] finish_started = const<i32>(2);
 // DEFAULT-NEXT:         %[[VALUE_finish_done:[0-9]+]] finish_done = const<i32>(3);
 // DEFAULT-NEXT:     } [size=4, align=4];
@@ -90,19 +90,19 @@ void member_arms(struct params *actual, const struct params *requested) {
 // DEFAULT-NEXT:         field0 func: ptr<fn(ptr<@type[[TYPE_state]]>, i32) -> @type[[TYPE1]]> [c="compress_func"];
 // DEFAULT-NEXT:     } [size=8, align=8, offsets=[0]];
 // DEFAULT-NEXT:     type @type[[TYPE2:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_a]] fast = const<i32>(1);
-// DEFAULT-NEXT:         %[[VALUE_b]] dfast = const<i32>(2);
-// DEFAULT-NEXT:         %[[VALUE_finish_started]] greedy = const<i32>(3);
+// DEFAULT-NEXT:         %[[VALUE_fast:[0-9]+]] fast = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_dfast:[0-9]+]] dfast = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_greedy:[0-9]+]] greedy = const<i32>(3);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_strategy:[0-9]+]] strategy = @type[[TYPE2]];
 // DEFAULT-NEXT:     type @type[[TYPE_params:[0-9]+]] params = struct {
 // DEFAULT-NEXT:         field0 strategy: @type[[TYPE2]] [c="strategy"];
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];
-// DEFAULT-NEXT:     global %[[VALUE_finish_done]] v: @type[[TYPE_e]] [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_v:[0-9]+]] v: @type[[TYPE_e]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_w:[0-9]+]] w: @type[[TYPE_e]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_table:[0-9]+]] table: array<@type[[TYPE_config]], 2> [storage=static] [const] [align=16] [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_same_enum:[0-9]+]] @same_enum(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(conditional<u32>(ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0)), enum_to_int<u32, reason=promotion>(read<@type[[TYPE_e]]>(%[[VALUE_finish_done]])), enum_to_int<u32, reason=promotion>(read<@type[[TYPE_e]]>(%[[VALUE_w]]))));
+// DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(conditional<u32>(ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0)), enum_to_int<u32, reason=promotion>(read<@type[[TYPE_e]]>(%[[VALUE_v]])), enum_to_int<u32, reason=promotion>(read<@type[[TYPE_e]]>(%[[VALUE_w]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_cast_arm:[0-9]+]] @cast_arm(%[[VALUE_ctx:[0-9]+]] ctx: ptr<@type[[TYPE_rsa]]>, %[[VALUE_md_alg:[0-9]+]] md_alg: @type[[TYPE0]] [c="md_type_t"]) -> @type[[TYPE0]] [linkage=external] [fallthrough=ub_if_used] [c="md_type_t(struct rsa *, md_type_t)"] {
 // DEFAULT-NEXT:         let %[[VALUE_mgf1:[0-9]+]] mgf1: @type[[TYPE0]] [storage=automatic] [c="md_type_t"];

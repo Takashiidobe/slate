@@ -67,13 +67,13 @@ void takes(struct inner *p, pair q);
 // DEFAULT-NEXT:         field0 z: i32;
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];
 // DEFAULT-NEXT:     type @type[[TYPE_mode:[0-9]+]] mode = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_RED]] OFF = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_GREEN]] ON = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_OFF:[0-9]+]] OFF = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_ON:[0-9]+]] ON = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE3:[0-9]+]] = struct {
 // DEFAULT-NEXT:         field0 c: i8;
 // DEFAULT-NEXT:     } [size=1, align=1, offsets=[0]];
-// DEFAULT-NEXT:     global %[[VALUE_GREEN]] g1: @type[[TYPE0]] [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_g1:[0-9]+]] g1: @type[[TYPE0]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_g2:[0-9]+]] g2: @type[[TYPE0]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_local_tags:[0-9]+]] @local_tags() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_t:[0-9]+]] t: @type[[TYPE_local]] [storage=automatic];

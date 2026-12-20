@@ -52,13 +52,13 @@ int main(void) {
 // DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<u8>(2);
 // DEFAULT-NEXT:     } [size=1, align=1];
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : i64 {
-// DEFAULT-NEXT:         %[[VALUE_A]] ANONYMOUS = const<i64>(2);
+// DEFAULT-NEXT:         %[[VALUE_ANONYMOUS:[0-9]+]] ANONYMOUS = const<i64>(2);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = enum : u16 {
-// DEFAULT-NEXT:         %[[VALUE_A]] WIDE = const<u16>(3);
+// DEFAULT-NEXT:         %[[VALUE_WIDE:[0-9]+]] WIDE = const<u16>(3);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_A]] TYPEDEF_FIXED = const<i32>(4);
+// DEFAULT-NEXT:         %[[VALUE_TYPEDEF_FIXED:[0-9]+]] TYPEDEF_FIXED = const<i32>(4);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_fixed_t:[0-9]+]] fixed_t = @type[[TYPE1]];
 // DEFAULT-NEXT:     type @type[[TYPE_holder:[0-9]+]] holder = struct {
@@ -66,7 +66,7 @@ int main(void) {
 // DEFAULT-NEXT:         field1 <anonymous>: @type[[TYPE_small]] : 2;
 // DEFAULT-NEXT:     } [size=1, align=1, offsets=[0, 0], bit_offsets=[Some(0), Some(3)], bit_units=[(0, 1)], field_units=[Some(0), Some(0)]];
 // DEFAULT-NEXT:     type @type[[TYPE_local:[0-9]+]] local = enum : i8 {
-// DEFAULT-NEXT:         %[[VALUE_A]] LOCAL = const<i8>(-1);
+// DEFAULT-NEXT:         %[[VALUE_LOCAL:[0-9]+]] LOCAL = const<i8>(-1);
 // DEFAULT-NEXT:     } [size=1, align=1];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_value:[0-9]+]] value: @type[[TYPE_local]] [storage=automatic] = int_to_enum<@type[[TYPE_local]], reason=assign>(const<i8>(-1));

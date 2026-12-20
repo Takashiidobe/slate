@@ -3832,18 +3832,22 @@ impl Elaborator<'_> {
                             c: enumerator_c,
                         },
                     );
-                    if let Some(&binding) = self.declarations.get(&item.id) {
-                        self.enumerator_spellings.insert(
-                            binding,
-                            crate::ir::LiteralSpelling::enumerator(
-                                id,
-                                entries.len() as u32,
-                                &enumerator.name,
-                            ),
-                        );
-                    }
+                    let binding = match self.declarations.get(&item.id) {
+                        Some(&binding) => {
+                            self.enumerator_spellings.insert(
+                                binding,
+                                crate::ir::LiteralSpelling::enumerator(
+                                    id,
+                                    entries.len() as u32,
+                                    &enumerator.name,
+                                ),
+                            );
+                            binding
+                        }
+                        None => self.fresh_binding(),
+                    };
                     let lowered = item.derive(Enumerator {
-                        id: BindingId(entries.len() as u32),
+                        id: binding,
                         name: enumerator.name.clone(),
                         value,
                     });

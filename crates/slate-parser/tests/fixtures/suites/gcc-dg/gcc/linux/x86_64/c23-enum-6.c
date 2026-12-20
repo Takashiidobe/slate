@@ -203,23 +203,23 @@ main ()
 // DEFAULT-NEXT:         %[[VALUE_e1c_type_check:[0-9]+]] e1c_type_check = const<@type[[TYPE_e1]]>(8);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE_e2:[0-9]+]] e2 = enum : bool {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] b0 = const<@type[[TYPE_e2]]>(0);
-// DEFAULT-NEXT:         %[[VALUE_e1a_type_check]] b1 = const<@type[[TYPE_e2]]>(1);
-// DEFAULT-NEXT:         %[[VALUE_e1z]] b0a = const<@type[[TYPE_e2]]>(0);
-// DEFAULT-NEXT:         %[[VALUE_e1z_type_check]] b1a = const<@type[[TYPE_e2]]>(1);
+// DEFAULT-NEXT:         %[[VALUE_b0:[0-9]+]] b0 = const<@type[[TYPE_e2]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_b1:[0-9]+]] b1 = const<@type[[TYPE_e2]]>(1);
+// DEFAULT-NEXT:         %[[VALUE_b0a:[0-9]+]] b0a = const<@type[[TYPE_e2]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_b1a:[0-9]+]] b1a = const<@type[[TYPE_e2]]>(1);
 // DEFAULT-NEXT:     } [size=1, align=1];
 // DEFAULT-NEXT:     type @type[[TYPE_e3:[0-9]+]] e3 = enum : u16 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e3a = const<@type[[TYPE_e3]]>(0);
-// DEFAULT-NEXT:         %[[VALUE_e1a_type_check]] e3b = const<@type[[TYPE_e3]]>(1);
+// DEFAULT-NEXT:         %[[VALUE_e3a:[0-9]+]] e3a = const<@type[[TYPE_e3]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_e3b:[0-9]+]] e3b = const<@type[[TYPE_e3]]>(1);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE_e4:[0-9]+]] e4 = enum : i64 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e4a = const<@type[[TYPE_e4]]>(8);
+// DEFAULT-NEXT:         %[[VALUE_e4a:[0-9]+]] e4a = const<@type[[TYPE_e4]]>(8);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_e5:[0-9]+]] e5 = enum : u32 incomplete [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u16 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e6a = const<@type[[TYPE0]]>(0);
-// DEFAULT-NEXT:         %[[VALUE_e1a_type_check]] e6b = const<@type[[TYPE0]]>(1);
-// DEFAULT-NEXT:         %[[VALUE_e1z]] e6a_type_check = const<@type[[TYPE0]]>(8);
+// DEFAULT-NEXT:         %[[VALUE_e6a:[0-9]+]] e6a = const<@type[[TYPE0]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_e6b:[0-9]+]] e6b = const<@type[[TYPE0]]>(1);
+// DEFAULT-NEXT:         %[[VALUE_e6a_type_check:[0-9]+]] e6a_type_check = const<@type[[TYPE0]]>(8);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE_s1:[0-9]+]] s1 = struct incomplete;
 // DEFAULT-NEXT:     type @type[[TYPE_s2:[0-9]+]] s2 = struct {
@@ -230,26 +230,26 @@ main ()
 // DEFAULT-NEXT:         field0 a: i32;
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];
 // DEFAULT-NEXT:     type @type[[TYPE_xe1:[0-9]+]] xe1 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] XE1 = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_XE1:[0-9]+]] XE1 = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_xe2:[0-9]+]] xe2 = enum : i64 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] XE2 = const<@type[[TYPE_xe2]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_XE2:[0-9]+]] XE2 = const<@type[[TYPE_xe2]]>(0);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_xe3:[0-9]+]] xe3 = enum : u64 incomplete [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_s1_2:[0-9]+]] s1 = enum : i8 incomplete [size=1, align=1];
 // DEFAULT-NEXT:     type @type[[TYPE_s2_2:[0-9]+]] s2 = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] S2 = const<@type[[TYPE_s2_2]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_S2:[0-9]+]] S2 = const<@type[[TYPE_s2_2]]>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_u1_2:[0-9]+]] u1 = enum : i64 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] U1 = const<@type[[TYPE_u1_2]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_U1:[0-9]+]] U1 = const<@type[[TYPE_u1_2]]>(0);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_u2_2:[0-9]+]] u2 = enum : u8 incomplete [size=1, align=1];
 // DEFAULT-NEXT:     type @type[[TYPE_xe1_2:[0-9]+]] xe1 = enum : i64 incomplete [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_xe2_2:[0-9]+]] xe2 = enum : i16 incomplete [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE_xe3_2:[0-9]+]] xe3 = enum : i8 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] XE3 = const<@type[[TYPE_xe3_2]]>(0);
+// DEFAULT-NEXT:         %[[VALUE_XE3:[0-9]+]] XE3 = const<@type[[TYPE_xe3_2]]>(0);
 // DEFAULT-NEXT:     } [size=1, align=1];
-// DEFAULT-NEXT:     extern %[[VALUE_e1a]] i: i32 [storage=static] [linkage=external];
+// DEFAULT-NEXT:     extern %[[VALUE_i:[0-9]+]] i: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_e1v:[0-9]+]] e1v: @type[[TYPE_e1]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_e2v:[0-9]+]] e2v: @type[[TYPE_e2]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_e3v:[0-9]+]] e3v: @type[[TYPE_e3]] [storage=static] [linkage=external];

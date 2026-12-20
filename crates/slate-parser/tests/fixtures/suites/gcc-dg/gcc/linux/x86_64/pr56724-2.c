@@ -62,7 +62,7 @@ void f1 (nrfp); void f2 (fp x) { f1 (x); } extern int e; /* { dg-warning "38:pas
 // DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_E2:[0-9]+]] E2 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_A]] B = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_fp:[0-9]+]] fp = ptr<fn() -> void>;
 // DEFAULT-NEXT:     type @type[[TYPE_nrfp:[0-9]+]] nrfp = ptr<fn() -> void>;

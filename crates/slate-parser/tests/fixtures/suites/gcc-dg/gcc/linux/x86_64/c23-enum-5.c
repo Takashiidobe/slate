@@ -42,13 +42,13 @@ enum e4 { e4a = (long long) -__INT_MAX__ - 1, e4b = (unsigned int) __INT_MAX__ }
 // DEFAULT-NEXT:         %[[VALUE_e1a:[0-9]+]] e1a = const<@type[[TYPE_e1]]>(-9223372036854775808);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_e2:[0-9]+]] e2 = enum : u64 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e2a = const<@type[[TYPE_e2]]>(9223372036854775807);
+// DEFAULT-NEXT:         %[[VALUE_e2a:[0-9]+]] e2a = const<@type[[TYPE_e2]]>(9223372036854775807);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_e3:[0-9]+]] e3 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e3a = const<@type[[TYPE_e3]]>(4294967295);
+// DEFAULT-NEXT:         %[[VALUE_e3a:[0-9]+]] e3a = const<@type[[TYPE_e3]]>(4294967295);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_e4:[0-9]+]] e4 = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e4a = const<i32>(-2147483648);
+// DEFAULT-NEXT:         %[[VALUE_e4a:[0-9]+]] e4a = const<i32>(-2147483648);
 // DEFAULT-NEXT:         %[[VALUE_e4b:[0-9]+]] e4b = const<i32>(2147483647);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT: }

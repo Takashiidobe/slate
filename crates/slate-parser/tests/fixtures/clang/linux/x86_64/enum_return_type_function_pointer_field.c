@@ -70,7 +70,7 @@ int main(void) {
 // DEFAULT-NEXT:     } [size=8, align=8, offsets=[0]];
 // DEFAULT-NEXT:     global %[[VALUE_lastCode:[0-9]+]] lastCode: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 7> [storage=static] = code_units<array<i8, 7>>([37, 100, 32, 37, 100, 10, 0]) [linkage=internal];
-// DEFAULT-NEXT:     fn %[[VALUE_STATUS_FAIL]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
+// DEFAULT-NEXT:     fn %[[VALUE_printf:[0-9]+]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
 // DEFAULT-NEXT:     fn %[[VALUE_succeed:[0-9]+]] @succeed(%[[VALUE_x:[0-9]+]] x: i32) -> @type[[TYPE_Status]] [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_lastCode]], add<i32, overflow=ub>(read<i32>(%[[VALUE_x]]), const<i32>(100)));
 // DEFAULT-NEXT:         return int_to_enum<@type[[TYPE_Status]], reason=return>(reinterpret<u32, reason=return, fits=always>(const<i32>(0)));
@@ -87,7 +87,7 @@ int main(void) {
 // DEFAULT-NEXT:         write<ptr<fn(i32) -> @type[[TYPE_Status]]>>(field0(%[[VALUE_d]]), function_decay<ptr<fn(i32) -> @type[[TYPE_Status]]>>(%[[VALUE_fail]]) [c="Processor *"]) [c="Processor *"];
 // DEFAULT-NEXT:         call<@type[[TYPE_Status]], signature=fn(i32) -> @type[[TYPE_Status]]>(read<ptr<fn(i32) -> @type[[TYPE_Status]]>>(field0(%[[VALUE_d]])) [c="Processor *"], const<i32>(2));
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: i32 [storage=automatic] = read<i32>(%[[VALUE_lastCode]]);
-// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_STATUS_FAIL]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(7)>(%[[VALUE_str]])), read<i32>(%[[VALUE_a]]), read<i32>(%[[VALUE_b]]));
+// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(7)>(%[[VALUE_str]])), read<i32>(%[[VALUE_a]]), read<i32>(%[[VALUE_b]]));
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

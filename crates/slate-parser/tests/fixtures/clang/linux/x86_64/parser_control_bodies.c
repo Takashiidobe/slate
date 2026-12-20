@@ -65,16 +65,16 @@ int nested_typedef(void) {
 // C89-NEXT:         %[[VALUE_T:[0-9]+]] T = const<i32>(1);
 // C89-NEXT:     } [size=4, align=4];
 // C89-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// C89-NEXT:         %[[VALUE_T]] T = const<i32>(1);
+// C89-NEXT:         %[[VALUE_T_2:[0-9]+]] T = const<i32>(1);
 // C89-NEXT:     } [size=4, align=4];
 // C89-NEXT:     type @type[[TYPE2:[0-9]+]] = enum : u32 {
-// C89-NEXT:         %[[VALUE_T]] T = const<i32>(1);
+// C89-NEXT:         %[[VALUE_T_3:[0-9]+]] T = const<i32>(1);
 // C89-NEXT:     } [size=4, align=4];
 // C89-NEXT:     type @type[[TYPE3:[0-9]+]] = enum : u32 {
-// C89-NEXT:         %[[VALUE_T]] T = const<i32>(1);
+// C89-NEXT:         %[[VALUE_T_4:[0-9]+]] T = const<i32>(1);
 // C89-NEXT:     } [size=4, align=4];
 // C89-NEXT:     type @type[[TYPE_T_2:[0-9]+]] T = i32;
-// C89-NEXT:     fn %[[VALUE_T]] @bodies(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
+// C89-NEXT:     fn %[[VALUE_bodies:[0-9]+]] @bodies(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C89-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C89-NEXT:             {
 // C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
@@ -189,16 +189,16 @@ int nested_typedef(void) {
 // C99-NEXT:         %[[VALUE_T:[0-9]+]] T = const<i32>(1);
 // C99-NEXT:     } [size=4, align=4];
 // C99-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// C99-NEXT:         %[[VALUE_T]] T = const<i32>(1);
+// C99-NEXT:         %[[VALUE_T_2:[0-9]+]] T = const<i32>(1);
 // C99-NEXT:     } [size=4, align=4];
 // C99-NEXT:     type @type[[TYPE2:[0-9]+]] = enum : u32 {
-// C99-NEXT:         %[[VALUE_T]] T = const<i32>(1);
+// C99-NEXT:         %[[VALUE_T_3:[0-9]+]] T = const<i32>(1);
 // C99-NEXT:     } [size=4, align=4];
 // C99-NEXT:     type @type[[TYPE3:[0-9]+]] = enum : u32 {
-// C99-NEXT:         %[[VALUE_T]] T = const<i32>(1);
+// C99-NEXT:         %[[VALUE_T_4:[0-9]+]] T = const<i32>(1);
 // C99-NEXT:     } [size=4, align=4];
 // C99-NEXT:     type @type[[TYPE_T_2:[0-9]+]] T = i32;
-// C99-NEXT:     fn %[[VALUE_T]] @bodies(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
+// C99-NEXT:     fn %[[VALUE_bodies:[0-9]+]] @bodies(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C99-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C99-NEXT:             {
 // C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));

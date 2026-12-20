@@ -45,10 +45,10 @@ enum Gnu {
 // DEFAULT-NEXT:         %[[VALUE_BRACKET_UNKNOWN:[0-9]+]] BRACKET_UNKNOWN = const<i32>(4);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_Gnu:[0-9]+]] Gnu = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_BRACKET_WITH_VALUE]] GNU_WITH_VALUE = const<i32>(1);
-// DEFAULT-NEXT:         %[[VALUE_BRACKET_WITH_MESSAGE]] GNU_WITHOUT_VALUE = const<i32>(2);
-// DEFAULT-NEXT:         %[[VALUE_BRACKET_WITHOUT_VALUE]] GNU_UNKNOWN = const<i32>(3);
-// DEFAULT-NEXT:         %[[VALUE_BRACKET_UNKNOWN]] GNU_BOTH_SPELLINGS = const<i32>(8);
+// DEFAULT-NEXT:         %[[VALUE_GNU_WITH_VALUE:[0-9]+]] GNU_WITH_VALUE = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_GNU_WITHOUT_VALUE:[0-9]+]] GNU_WITHOUT_VALUE = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_GNU_UNKNOWN:[0-9]+]] GNU_UNKNOWN = const<i32>(3);
+// DEFAULT-NEXT:         %[[VALUE_GNU_BOTH_SPELLINGS:[0-9]+]] GNU_BOTH_SPELLINGS = const<i32>(8);
 // DEFAULT-NEXT:         %[[VALUE_PLAIN:[0-9]+]] PLAIN = const<i32>(16);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT: }

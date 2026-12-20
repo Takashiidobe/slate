@@ -42,15 +42,15 @@ int wide_size = sizeof(enum wide);
 // DEFAULT-NEXT:         %[[VALUE_s1:[0-9]+]] s1 = const<i32>(127);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_shorter:[0-9]+]] shorter = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_s0]] h0 = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_s1]] h1 = const<i32>(32768);
+// DEFAULT-NEXT:         %[[VALUE_h0:[0-9]+]] h0 = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_h1:[0-9]+]] h1 = const<i32>(32768);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_negative:[0-9]+]] negative = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_s0]] n0 = const<i32>(-1);
-// DEFAULT-NEXT:         %[[VALUE_s1]] n1 = const<i32>(100);
+// DEFAULT-NEXT:         %[[VALUE_n0:[0-9]+]] n0 = const<i32>(-1);
+// DEFAULT-NEXT:         %[[VALUE_n1:[0-9]+]] n1 = const<i32>(100);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_s0]] w0 = const<i32>(-2147483648);
+// DEFAULT-NEXT:         %[[VALUE_w0:[0-9]+]] w0 = const<i32>(-2147483648);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_small_size:[0-9]+]] small_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, @type[[TYPE_small]]>(4) [c="__size_t"])) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_shorter_size:[0-9]+]] shorter_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, @type[[TYPE_shorter]]>(4) [c="__size_t"])) [linkage=external];
@@ -86,15 +86,15 @@ int wide_size = sizeof(enum wide);
 // SHORT-NEXT:         %[[VALUE_s1:[0-9]+]] s1 = const<i32>(127);
 // SHORT-NEXT:     } [size=1, align=1];
 // SHORT-NEXT:     type @type[[TYPE_shorter:[0-9]+]] shorter = enum : u16 {
-// SHORT-NEXT:         %[[VALUE_s0]] h0 = const<i32>(0);
-// SHORT-NEXT:         %[[VALUE_s1]] h1 = const<i32>(32768);
+// SHORT-NEXT:         %[[VALUE_h0:[0-9]+]] h0 = const<i32>(0);
+// SHORT-NEXT:         %[[VALUE_h1:[0-9]+]] h1 = const<i32>(32768);
 // SHORT-NEXT:     } [size=2, align=2];
 // SHORT-NEXT:     type @type[[TYPE_negative:[0-9]+]] negative = enum : i8 {
-// SHORT-NEXT:         %[[VALUE_s0]] n0 = const<i32>(-1);
-// SHORT-NEXT:         %[[VALUE_s1]] n1 = const<i32>(100);
+// SHORT-NEXT:         %[[VALUE_n0:[0-9]+]] n0 = const<i32>(-1);
+// SHORT-NEXT:         %[[VALUE_n1:[0-9]+]] n1 = const<i32>(100);
 // SHORT-NEXT:     } [size=1, align=1];
 // SHORT-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = enum : i32 {
-// SHORT-NEXT:         %[[VALUE_s0]] w0 = const<i32>(-2147483648);
+// SHORT-NEXT:         %[[VALUE_w0:[0-9]+]] w0 = const<i32>(-2147483648);
 // SHORT-NEXT:     } [size=4, align=4];
 // SHORT-NEXT:     global %[[VALUE_small_size:[0-9]+]] small_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, @type[[TYPE_small]]>(1) [c="__size_t"])) [linkage=external];
 // SHORT-NEXT:     global %[[VALUE_shorter_size:[0-9]+]] shorter_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, @type[[TYPE_shorter]]>(2) [c="__size_t"])) [linkage=external];

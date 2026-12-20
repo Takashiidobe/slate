@@ -107,10 +107,10 @@ f (void)
 // DEFAULT-NEXT:         %[[VALUE_E1:[0-9]+]] E1 = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_e2:[0-9]+]] e2 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_E1]] E2 = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_E2:[0-9]+]] E2 = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_i:[0-9]+]] i: i32 [storage=static] [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_E1]] @c1() -> i32 [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_c1:[0-9]+]] @c1() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_c2:[0-9]+]] @c2() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_cs1:[0-9]+]] @cs1() -> @type[[TYPE_s1]] [linkage=external] [abi=sysv64() -> native_c];
 // DEFAULT-NEXT:     fn %[[VALUE_cs2:[0-9]+]] @cs2() -> @type[[TYPE_s2]] [linkage=external] [abi=sysv64() -> native_c];
@@ -123,7 +123,7 @@ f (void)
 // DEFAULT-NEXT:     fn %[[VALUE_v:[0-9]+]] @v() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_ok:[0-9]+]] @ok() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_E1]]);
+// DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_c1]]);
 // DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_c2]]);
 // DEFAULT-NEXT:         call<@type[[TYPE_s1]], signature=fn() -> @type[[TYPE_s1]], abi=sysv64() -> native_c>(%[[VALUE_cs1]]);
 // DEFAULT-NEXT:         call<@type[[TYPE_s2]], signature=fn() -> @type[[TYPE_s2]], abi=sysv64() -> native_c>(%[[VALUE_cs2]]);
@@ -133,7 +133,7 @@ f (void)
 // DEFAULT-NEXT:         call<@type[[TYPE_e1]], signature=fn() -> @type[[TYPE_e1]]>(%[[VALUE_ce1]]);
 // DEFAULT-NEXT:         call<@type[[TYPE_e2]], signature=fn() -> @type[[TYPE_e2]]>(%[[VALUE_ce2]]);
 // DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_ok]]);
-// DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_E1]]);
+// DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_c1]]);
 // DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_ok]]);
 // DEFAULT-NEXT:         call<@type[[TYPE_s1]], signature=fn() -> @type[[TYPE_s1]], abi=sysv64() -> native_c>(%[[VALUE_cs1]]);
 // DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_ok]]);
@@ -148,7 +148,7 @@ f (void)
 // DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_ok]]);
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_v]]);
 // DEFAULT-NEXT:         call<@type[[TYPE_e1]], signature=fn() -> @type[[TYPE_e1]]>(conditional<ptr<fn() -> @type[[TYPE_e1]]>>(ne<i32>(read<i32>(%[[VALUE_i]]), const<i32>(0)), function_decay<ptr<fn() -> @type[[TYPE_e1]]>>(%[[VALUE_ce1]]), function_decay<ptr<fn() -> @type[[TYPE_e1]]>>(%[[VALUE_ce1a]])));
-// DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_E1]]);
+// DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_c1]]);
 // DEFAULT-NEXT:         call<i32, signature=fn() -> i32>(%[[VALUE_c2]]);
 // DEFAULT-NEXT:         call<@type[[TYPE_s1]], signature=fn() -> @type[[TYPE_s1]], abi=sysv64() -> native_c>(%[[VALUE_cs1]]);
 // DEFAULT-NEXT:         call<@type[[TYPE_s2]], signature=fn() -> @type[[TYPE_s2]], abi=sysv64() -> native_c>(%[[VALUE_cs2]]);

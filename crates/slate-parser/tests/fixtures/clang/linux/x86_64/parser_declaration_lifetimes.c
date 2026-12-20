@@ -111,27 +111,27 @@ int members(void) {
 // DEFAULT-NEXT:         %[[VALUE_U:[0-9]+]] U = const<i32>(4);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_local:[0-9]+]] local = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_T]] T = const<i32>(2);
-// DEFAULT-NEXT:         %[[VALUE_U]] U = const<i32>(4);
+// DEFAULT-NEXT:         %[[VALUE_T_2:[0-9]+]] T = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_U_2:[0-9]+]] U = const<i32>(4);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_T]] T = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_T_3:[0-9]+]] T = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE2:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_T]] T = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_T_4:[0-9]+]] T = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE3:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_T]] T = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_T_5:[0-9]+]] T = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE4:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_T]] T = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_T_6:[0-9]+]] T = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE5:[0-9]+]] = struct {
 // DEFAULT-NEXT:         field0 value: @type[[TYPE6:[0-9]+]];
 // DEFAULT-NEXT:         field1 a: array<i32, 4>;
 // DEFAULT-NEXT:     } [size=20, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE6]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_T]] T = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_T_7:[0-9]+]] T = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE7:[0-9]+]] = struct {
 // DEFAULT-NEXT:         field0 T: i32;
@@ -143,26 +143,26 @@ int members(void) {
 // DEFAULT-NEXT:     global %[[VALUE_after_prototype_enum:[0-9]+]] after_prototype_enum: i32 [storage=static] [linkage=external] [c="T"];
 // DEFAULT-NEXT:     global %[[VALUE_after_return_callback:[0-9]+]] after_return_callback: i32 [storage=static] [linkage=external] [c="T"];
 // DEFAULT-NEXT:     fn %[[VALUE_own_initializer:[0-9]+]] @own_initializer() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE_T_2:[0-9]+]] T: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
-// DEFAULT-NEXT:         return read<i32>(%[[VALUE_T_2]]);
+// DEFAULT-NEXT:         let %[[VALUE_T_8:[0-9]+]] T: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
+// DEFAULT-NEXT:         return read<i32>(%[[VALUE_T_8]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_next_declarator:[0-9]+]] @next_declarator() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE_T_3:[0-9]+]] T: i32 [storage=automatic] = const<i32>(2);
+// DEFAULT-NEXT:         let %[[VALUE_T_9:[0-9]+]] T: i32 [storage=automatic] = const<i32>(2);
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_x]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_own_bound:[0-9]+]] @own_bound() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE_T_4:[0-9]+]] T: array<i32, 4> [storage=automatic] [align=16];
+// DEFAULT-NEXT:         let %[[VALUE_T_10:[0-9]+]] T: array<i32, 4> [storage=automatic] [align=16];
 // DEFAULT-NEXT:         let %[[VALUE_x_2:[0-9]+]] x: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, array<i32, 4>>(16) [c="__size_t"]));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_x_2]]);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_parameters:[0-9]+]] @parameters(%[[VALUE_T_5:[0-9]+]] T: i32, %[[VALUE_a:[0-9]+]] a: ptr<i32> [array=4]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(int, int[4])"] {
+// DEFAULT-NEXT:     fn %[[VALUE_parameters:[0-9]+]] @parameters(%[[VALUE_T_11:[0-9]+]] T: i32, %[[VALUE_a:[0-9]+]] a: ptr<i32> [array=4]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(int, int[4])"] {
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_prototype:[0-9]+]] @prototype(%[[VALUE_T_6:[0-9]+]] T: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<i32> [array=4]) -> i32 [linkage=external] [c="int(int, int[4])"];
+// DEFAULT-NEXT:     fn %[[VALUE_prototype:[0-9]+]] @prototype(%[[VALUE_T_12:[0-9]+]] T: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<i32> [array=4]) -> i32 [linkage=external] [c="int(int, int[4])"];
 // DEFAULT-NEXT:     fn %[[VALUE_nested:[0-9]+]] @nested(%[[VALUE_callback:[0-9]+]] callback: ptr<fn(i32, ptr<i32>) -> i32> [c="int (*)(int, int[4])"], %[[VALUE_value:[0-9]+]] value: i32 [c="T"]) -> i32 [linkage=external] [c="int(int (*)(int, int[4]), T)"];
-// DEFAULT-NEXT:     fn %[[VALUE_nested_shadow:[0-9]+]] @nested_shadow(%[[VALUE_T_7:[0-9]+]] T: i32, %[[VALUE_callback_2:[0-9]+]] callback: ptr<fn(ptr<i32>) -> i32> [c="int (*)(int[4])"], %[[VALUE_b:[0-9]+]] b: ptr<i32> [array=4]) -> i32 [linkage=external] [c="int(int, int (*)(int[4]), int[4])"];
-// DEFAULT-NEXT:     fn %[[VALUE_parameter_bound:[0-9]+]] @parameter_bound(%[[VALUE_T_8:[0-9]+]] T: ptr<i32> [array=4], %[[VALUE_a_3:[0-9]+]] a: ptr<i32> [array=8]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(int[4], int[8])"] {
+// DEFAULT-NEXT:     fn %[[VALUE_nested_shadow:[0-9]+]] @nested_shadow(%[[VALUE_T_13:[0-9]+]] T: i32, %[[VALUE_callback_2:[0-9]+]] callback: ptr<fn(ptr<i32>) -> i32> [c="int (*)(int[4])"], %[[VALUE_b:[0-9]+]] b: ptr<i32> [array=4]) -> i32 [linkage=external] [c="int(int, int (*)(int[4]), int[4])"];
+// DEFAULT-NEXT:     fn %[[VALUE_parameter_bound:[0-9]+]] @parameter_bound(%[[VALUE_T_14:[0-9]+]] T: ptr<i32> [array=4], %[[VALUE_a_3:[0-9]+]] a: ptr<i32> [array=8]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(int[4], int[8])"] {
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, ptr<i32>>(8) [c="__size_t"]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_enumeration:[0-9]+]] @enumeration() -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -190,17 +190,17 @@ int members(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_loops:[0-9]+]] @loops() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         for %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:             init:
-// DEFAULT-NEXT:                 let %[[VALUE_T_9:[0-9]+]] T: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
+// DEFAULT-NEXT:                 let %[[VALUE_T_15:[0-9]+]] T: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // DEFAULT-NEXT:             condition: ne<u64>(size_of<u64, i32>(4) [c="__size_t"], const<u64>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_T_9]], reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=unknown>(add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(old<i32>)) [c="__size_t"], size_of<u64, i32>(4) [c="__size_t"]))));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_T_15]], reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=unknown>(add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(old<i32>)) [c="__size_t"], size_of<u64, i32>(4) [c="__size_t"]))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                         init:
-// DEFAULT-NEXT:                             let %[[VALUE_T_10:[0-9]+]] T: array<i32, 4> [storage=automatic] [align=16];
+// DEFAULT-NEXT:                             let %[[VALUE_T_16:[0-9]+]] T: array<i32, 4> [storage=automatic] [align=16];
 // DEFAULT-NEXT:                         condition: ne<u64>(size_of<u64, array<i32, 4>>(16) [c="__size_t"], const<u64>(0))
 // DEFAULT-NEXT:                         increment: omitted
 // DEFAULT-NEXT:                         body:
@@ -209,14 +209,14 @@ int members(void) {
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             init:
-// DEFAULT-NEXT:                 let %[[VALUE_T_11:[0-9]+]] T: i32 [storage=automatic] = const<i32>(0);
+// DEFAULT-NEXT:                 let %[[VALUE_T_17:[0-9]+]] T: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:             condition: ne<u64>(size_of<u64, i32>(4) [c="__size_t"], const<u64>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_T_11]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_T_17]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_T_11]], reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=unknown>(add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(old<i32>)) [c="__size_t"], size_of<u64, i32>(4) [c="__size_t"]))));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_T_17]], reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=unknown>(add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(old<i32>)) [c="__size_t"], size_of<u64, i32>(4) [c="__size_t"]))));
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_members:[0-9]+]] @members() -> i32 [linkage=external] [fallthrough=ub_if_used] {

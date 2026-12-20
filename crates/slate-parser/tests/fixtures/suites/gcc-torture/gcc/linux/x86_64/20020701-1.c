@@ -108,8 +108,8 @@ f (const char* p1, const char* p2, char p3)
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_t1:[0-9]+]] t1 = @type[[TYPE0]];
 // DEFAULT-NEXT:     extern %[[VALUE__v:[0-9]+]] _v: array<i8, incomplete> [storage=static] [const] [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_B]] @f1(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>) -> void [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_C]] @f2(%[[VALUE1:[0-9]+]] <unnamed>: ptr<const i8>) -> ptr<i8> [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_f2:[0-9]+]] @f2(%[[VALUE1:[0-9]+]] <unnamed>: ptr<const i8>) -> ptr<i8> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_atoi:[0-9]+]] @atoi(%[[VALUE2:[0-9]+]] <unnamed>: ptr<const i8>) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_strchr:[0-9]+]] @strchr(%[[VALUE3:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE4:[0-9]+]] <unnamed>: i32) -> ptr<i8> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_strcmp:[0-9]+]] @strcmp(%[[VALUE5:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE6:[0-9]+]] <unnamed>: ptr<const i8>) -> i32 [linkage=external];
@@ -125,8 +125,8 @@ f (const char* p1, const char* p2, char p3)
 // DEFAULT-NEXT:         let %[[VALUE_e:[0-9]+]] e: ptr<i8> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_v6:[0-9]+]] v6: ptr<i8> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_r:[0-9]+]] r: @type[[TYPE0]] [storage=automatic] = int_to_enum<@type[[TYPE0]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(2))) [c="t1"] [c="t1"];
-// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_v1]], call<ptr<i8>, signature=fn(ptr<const i8>) -> ptr<i8>>(%[[VALUE_C]], read<ptr<const i8>>(%[[VALUE_p2]])));
-// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_v4]], call<ptr<i8>, signature=fn(ptr<const i8>) -> ptr<i8>>(%[[VALUE_C]], read<ptr<const i8>>(%[[VALUE_p1]])));
+// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_v1]], call<ptr<i8>, signature=fn(ptr<const i8>) -> ptr<i8>>(%[[VALUE_f2]], read<ptr<const i8>>(%[[VALUE_p2]])));
+// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_v4]], call<ptr<i8>, signature=fn(ptr<const i8>) -> ptr<i8>>(%[[VALUE_f2]], read<ptr<const i8>>(%[[VALUE_p1]])));
 // DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_v1]]);
 // DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_v2]], read<ptr<i8>>(%[[VALUE11]]));
 // DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_a]], read<ptr<i8>>(%[[VALUE11]]));
@@ -173,8 +173,8 @@ f (const char* p1, const char* p2, char p3)
 // DEFAULT-NEXT:                 else
 // DEFAULT-NEXT:                     write<@type[[TYPE0]]>(%[[VALUE_r]], int_to_enum<@type[[TYPE0]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(2))) [c="t1"]) [c="t1"];
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_B]], pointer_cast<ptr<void>, reason=arg>(read<ptr<i8>>(%[[VALUE_v1]])));
-// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_B]], pointer_cast<ptr<void>, reason=arg>(read<ptr<i8>>(%[[VALUE_v4]])));
+// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_f1]], pointer_cast<ptr<void>, reason=arg>(read<ptr<i8>>(%[[VALUE_v1]])));
+// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_f1]], pointer_cast<ptr<void>, reason=arg>(read<ptr<i8>>(%[[VALUE_v4]])));
 // DEFAULT-NEXT:         return read<@type[[TYPE0]]>(%[[VALUE_r]]) [c="t1"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

@@ -158,12 +158,32 @@ impl Check<'_> {
                 }
             }
         }
+        let mut defined = HashSet::new();
+        for d in &m.types {
+            if let TypeDefinitionKind::Enum {
+                enumerators: Some(enumerators),
+                ..
+            } = &d.kind
+            {
+                for e in enumerators {
+                    if !defined.insert(e.value.id) {
+                        self.fail(e.id, format!("binding %{} defined twice", e.value.id.0));
+                    }
+                }
+            }
+        }
         for g in &m.globals {
             self.node(g.id);
+            if !defined.insert(g.variable.id) {
+                self.fail(g.id, format!("binding %{} defined twice", g.variable.id.0));
+            }
             self.bindings.insert(g.variable.id, g.variable.ty.clone());
         }
         for f in &m.functions {
             self.node(f.id);
+            if !defined.insert(f.value.id) {
+                self.fail(f.id, format!("binding %{} defined twice", f.value.id.0));
+            }
             self.functions.insert(f.value.id);
         }
         self.error.take().map_or(Ok(()), Err)

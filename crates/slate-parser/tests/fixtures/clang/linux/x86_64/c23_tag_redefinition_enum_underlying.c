@@ -93,7 +93,7 @@ struct Const { unsigned x; };
 // VALID-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(0);
 // VALID-NEXT:     } [size=4, align=4];
 // VALID-NEXT:     type @type[[TYPE_L:[0-9]+]] L = enum : i64 {
-// VALID-NEXT:         %[[VALUE_A]] B = const<@type[[TYPE_L]]>(0);
+// VALID-NEXT:         %[[VALUE_B:[0-9]+]] B = const<@type[[TYPE_L]]>(0);
 // VALID-NEXT:     } [size=8, align=8];
 // VALID-NEXT:     type @type[[TYPE_Direct:[0-9]+]] Direct = struct {
 // VALID-NEXT:         field0 x: @type[[TYPE_E]];

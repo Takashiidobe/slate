@@ -52,7 +52,7 @@ _Complex int cast_operand(int c) {
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_K:[0-9]+]] K = const<i32>(4);
 // DEFAULT-NEXT:     } [size=4, align=4];
-// DEFAULT-NEXT:     global %[[VALUE_K]] s: i16 [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_s:[0-9]+]] s: i16 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_sizes:[0-9]+]] sizes: array<i32, 4> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_scalar_real_lvalue:[0-9]+]] @scalar_real_lvalue(%[[VALUE_i:[0-9]+]] i: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_i]], const<i32>(1));
@@ -63,8 +63,8 @@ _Complex int cast_operand(int c) {
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_i]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_scalar_parts:[0-9]+]] @scalar_parts() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         read<i16>(%[[VALUE_K]]);
-// DEFAULT-NEXT:         return add<i32, overflow=ub>(widen<i32, reason=promotion>(const<i16>(0)), widen<i32, reason=promotion>(read<i16>(%[[VALUE_K]])));
+// DEFAULT-NEXT:         read<i16>(%[[VALUE_s]]);
+// DEFAULT-NEXT:         return add<i32, overflow=ub>(widen<i32, reason=promotion>(const<i16>(0)), widen<i32, reason=promotion>(read<i16>(%[[VALUE_s]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_complex_part_outputs:[0-9]+]] @complex_part_outputs(%[[VALUE_r:[0-9]+]] r: complex<i32>) -> complex<i32> [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         asm "" [dialect=att] [options=pure,nomem,nostack] {

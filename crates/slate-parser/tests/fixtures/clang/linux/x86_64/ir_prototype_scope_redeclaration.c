@@ -42,7 +42,7 @@ extern __typeof(probe) probe __asm__("__GI_probe");
 // IR-NEXT:         %[[VALUE_T:[0-9]+]] T = const<i32>(2);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// IR-NEXT:         %[[VALUE_T]] U = const<i32>(3);
+// IR-NEXT:         %[[VALUE_U:[0-9]+]] U = const<i32>(3);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE_hidden:[0-9]+]] hidden = struct {
 // IR-NEXT:         field0 x: i32;

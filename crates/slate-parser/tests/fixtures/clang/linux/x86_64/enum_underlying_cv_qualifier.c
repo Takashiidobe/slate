@@ -81,16 +81,16 @@ enum E e = A;
 // IR-DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<@type[[TYPE_E]]>(0);
 // IR-DEFAULT-NEXT:     } [size=4, align=4];
 // IR-DEFAULT-NEXT:     type @type[[TYPE_F:[0-9]+]] F = enum : u8 {
-// IR-DEFAULT-NEXT:         %[[VALUE_A]] B = const<@type[[TYPE_F]]>(0);
+// IR-DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<@type[[TYPE_F]]>(0);
 // IR-DEFAULT-NEXT:     } [size=1, align=1];
 // IR-DEFAULT-NEXT:     type @type[[TYPE_G:[0-9]+]] G = enum : i64 {
-// IR-DEFAULT-NEXT:         %[[VALUE_A]] C = const<@type[[TYPE_G]]>(0);
+// IR-DEFAULT-NEXT:         %[[VALUE_C:[0-9]+]] C = const<@type[[TYPE_G]]>(0);
 // IR-DEFAULT-NEXT:     } [size=8, align=8];
 // IR-DEFAULT-NEXT:     type @type[[TYPE_H:[0-9]+]] H = enum : i32 {
-// IR-DEFAULT-NEXT:         %[[VALUE_A]] D = const<@type[[TYPE_H]]>(0);
+// IR-DEFAULT-NEXT:         %[[VALUE_D:[0-9]+]] D = const<@type[[TYPE_H]]>(0);
 // IR-DEFAULT-NEXT:     } [size=4, align=4];
 // IR-DEFAULT-NEXT:     type @type[[TYPE_I:[0-9]+]] I = enum : i32 {
-// IR-DEFAULT-NEXT:         %[[VALUE_A]] X = const<@type[[TYPE_I]]>(0);
+// IR-DEFAULT-NEXT:         %[[VALUE_X:[0-9]+]] X = const<@type[[TYPE_I]]>(0);
 // IR-DEFAULT-NEXT:     } [size=4, align=4];
 // IR-DEFAULT-NEXT:     global %[[VALUE_e:[0-9]+]] e: @type[[TYPE_E]] [storage=static] = const<@type[[TYPE_E]]>(0) [linkage=external];
 // IR-DEFAULT-NEXT: }

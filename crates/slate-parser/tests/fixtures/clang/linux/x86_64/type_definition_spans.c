@@ -94,7 +94,7 @@ int body(struct completed *c) {
 // CHECK-NEXT:         field0 l: i32;
 // CHECK-NEXT:     } [size=4, align=4, offsets=[0]] [spelling=[[#FILE0]]:628+23, expansion=[[#FILE0]]:628+23];
 // CHECK-NEXT:     type @type[[TYPE_local_t:[0-9]+]] local_t = @type[[TYPE_local]] [spelling=[[#FILE0]]:690+7, expansion=[[#FILE0]]:690+7];
-// CHECK-NEXT:     global %[[VALUE_RED]] first: i32 [storage=static] [linkage=external] [spelling=[[#FILE0]]:5+5, expansion=[[#FILE0]]:5+5];
+// CHECK-NEXT:     global %[[VALUE_first:[0-9]+]] first: i32 [storage=static] [linkage=external] [spelling=[[#FILE0]]:5+5, expansion=[[#FILE0]]:5+5];
 // CHECK-NEXT:     global %[[VALUE_paint:[0-9]+]] paint: @type[[TYPE_color]] [storage=static] [linkage=external] [spelling=[[#FILE0]]:481+5, expansion=[[#FILE0]]:481+5];
 // CHECK-NEXT:     global %[[VALUE_size:[0-9]+]] size: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, @type[[TYPE_in_sizeof]]>(4) [c="__size_t"])) [linkage=external] [spelling=[[#FILE0]]:492+42, expansion=[[#FILE0]]:492+42];
 // CHECK-NEXT:     fn %[[VALUE_parameter:[0-9]+]] @parameter(%[[VALUE_p:[0-9]+]] p: ptr<@type[[TYPE_parameter_first]]>, %[[VALUE_u:[0-9]+]] u: ptr<@type[[TYPE_inline_union]]>) -> i32 [linkage=external] [spelling=[[#FILE0]]:51+70, expansion=[[#FILE0]]:51+70];

@@ -53,27 +53,27 @@ enum leading next(enum leading value) {
 // IR-NEXT:         %[[VALUE_BYTE_A:[0-9]+]] BYTE_A = const<i32>(0);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_leading:[0-9]+]] leading = enum : i16 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] LEADING_A = const<i32>(200);
+// IR-NEXT:         %[[VALUE_LEADING_A:[0-9]+]] LEADING_A = const<i32>(200);
 // IR-NEXT:     } [size=2, align=2];
 // IR-NEXT:     type @type[[TYPE_word:[0-9]+]] word = enum : i64 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] WORD_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_WORD_A:[0-9]+]] WORD_A = const<i32>(0);
 // IR-NEXT:     } [size=8, align=8];
 // IR-NEXT:     type @type[[TYPE_packed_mode:[0-9]+]] packed_mode = enum : i32 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] PACKED_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_PACKED_A:[0-9]+]] PACKED_A = const<i32>(0);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE_too_wide:[0-9]+]] too_wide = enum : i8 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] TOO_WIDE_A = const<@type[[TYPE_too_wide]]>(44);
+// IR-NEXT:         %[[VALUE_TOO_WIDE_A:[0-9]+]] TOO_WIDE_A = const<@type[[TYPE_too_wide]]>(44);
 // IR-NEXT:         %[[VALUE_TOO_WIDE_B:[0-9]+]] TOO_WIDE_B = const<@type[[TYPE_too_wide]]>(0);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_fixed:[0-9]+]] fixed = enum : u8 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] FIXED_A = const<@type[[TYPE_fixed]]>(0);
+// IR-NEXT:         %[[VALUE_FIXED_A:[0-9]+]] FIXED_A = const<@type[[TYPE_fixed]]>(0);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : i16 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] TYPEDEF_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_TYPEDEF_A:[0-9]+]] TYPEDEF_A = const<i32>(0);
 // IR-NEXT:     } [size=2, align=2];
 // IR-NEXT:     type @type[[TYPE_mode_t:[0-9]+]] mode_t = @type[[TYPE0]];
 // IR-NEXT:     type @type[[TYPE_late:[0-9]+]] late = enum : u32 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] LATE_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_LATE_A:[0-9]+]] LATE_A = const<i32>(0);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     fn %[[VALUE_next:[0-9]+]] @next(%[[VALUE_value:[0-9]+]] value: @type[[TYPE_leading]]) -> @type[[TYPE_leading]] [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return int_to_enum<@type[[TYPE_leading]], reason=return>(truncate<i16, reason=return, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(enum_to_int<i16, reason=promotion>(read<@type[[TYPE_leading]]>(%[[VALUE_value]]))), const<i32>(1))));

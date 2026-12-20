@@ -71,24 +71,24 @@ int main(void) {
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_dingos:[0-9]+]] dingos = @type[[TYPE0]];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_hot]] janette = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_dog]] laura = const<i32>(1);
-// DEFAULT-NEXT:         %[[VALUE_poo]] amanda = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_janette:[0-9]+]] janette = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_laura:[0-9]+]] laura = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_amanda:[0-9]+]] amanda = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_cranberry:[0-9]+]] cranberry = @type[[TYPE1]];
 // DEFAULT-NEXT:     type @type[[TYPE_same1:[0-9]+]] same1 = f32;
 // DEFAULT-NEXT:     type @type[[TYPE_same2:[0-9]+]] same2 = f32;
-// DEFAULT-NEXT:     global %[[VALUE_poo]] i: i32 [storage=static] [linkage=external];
-// DEFAULT-NEXT:     global %[[VALUE_bear]] d: f64 [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_i:[0-9]+]] i: i32 [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: f64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_rootbeer:[0-9]+]] rootbeer: array<f32, 1> [storage=static] [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_hot]] @abort() -> void [linkage=external] [noreturn];
-// DEFAULT-NEXT:     fn %[[VALUE_dog]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         if not<bool>(logical_and<bool>(logical_and<bool>(logical_and<bool>(logical_and<bool>(ne<i32>(const<i32>(1), const<i32>(0)), ne<i32>(const<i32>(1), const<i32>(0))), ne<i32>(const<i32>(1), const<i32>(0))), ne<i32>(const<i32>(1), const<i32>(0))), ne<i32>(const<i32>(1), const<i32>(0)))) [folded=false]
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_hot]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         if logical_or<bool>(logical_or<bool>(logical_or<bool>(logical_or<bool>(logical_or<bool>(logical_or<bool>(ne<i32>(const<i32>(0), const<i32>(0)), ne<i32>(const<i32>(0), const<i32>(0))), ne<i32>(const<i32>(0), const<i32>(0))), ne<i32>(const<i32>(0), const<i32>(0))), ne<i32>(const<i32>(0), const<i32>(0))), ne<i32>(const<i32>(0), const<i32>(0))), ne<i32>(const<i32>(0), const<i32>(0))) [folded=false]
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_hot]]);
-// DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_dog]], const<i32>(0));
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

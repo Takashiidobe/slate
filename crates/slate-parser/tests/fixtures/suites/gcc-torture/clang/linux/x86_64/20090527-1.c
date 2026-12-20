@@ -65,8 +65,8 @@ int main() {
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_unit_position:[0-9]+]] unit_position = @type[[TYPE0]];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_POSITION_ASIS]] STATUS_UNKNOWN = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_POSITION_UNSPECIFIED]] STATUS_UNSPECIFIED = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_STATUS_UNKNOWN:[0-9]+]] STATUS_UNKNOWN = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_STATUS_UNSPECIFIED:[0-9]+]] STATUS_UNSPECIFIED = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_unit_status:[0-9]+]] unit_status = @type[[TYPE1]];
 // DEFAULT-NEXT:     type @type[[TYPE2:[0-9]+]] = struct {

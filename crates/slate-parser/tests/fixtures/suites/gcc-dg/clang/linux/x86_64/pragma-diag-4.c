@@ -77,13 +77,13 @@ int f (enum EE e)
 // DEFAULT-NEXT:         %[[VALUE_ONE:[0-9]+]] ONE = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_TWO:[0-9]+]] TWO = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
-// DEFAULT-NEXT:     fn %[[VALUE_ONE]] @bar() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE_TWO]] x: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(0));
+// DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(0));
 // DEFAULT-NEXT:         let %[[VALUE_y:[0-9]+]] y: i32 [storage=automatic] = const<i32>(1);
-// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_TWO]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=unknown>(conditional<i32>(lt<u32>(read<u32>(%[[VALUE_TWO]]), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_y]]))), const<i32>(1), const<i32>(0)))));
-// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_TWO]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=unknown>(conditional<i32>(lt<u32>(read<u32>(%[[VALUE_TWO]]), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_y]]))), const<i32>(1), const<i32>(0)))));
-// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_TWO]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=unknown>(conditional<i32>(lt<u32>(read<u32>(%[[VALUE_TWO]]), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_y]]))), const<i32>(1), const<i32>(0)))));
-// DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(read<u32>(%[[VALUE_TWO]]));
+// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_x]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=unknown>(conditional<i32>(lt<u32>(read<u32>(%[[VALUE_x]]), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_y]]))), const<i32>(1), const<i32>(0)))));
+// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_x]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=unknown>(conditional<i32>(lt<u32>(read<u32>(%[[VALUE_x]]), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_y]]))), const<i32>(1), const<i32>(0)))));
+// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_x]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=unknown>(conditional<i32>(lt<u32>(read<u32>(%[[VALUE_x]]), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_y]]))), const<i32>(1), const<i32>(0)))));
+// DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(read<u32>(%[[VALUE_x]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_e:[0-9]+]] e: @type[[TYPE_EE]]) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_r:[0-9]+]] r: i32 [storage=automatic] = const<i32>(0);

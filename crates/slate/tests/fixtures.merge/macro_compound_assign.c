@@ -93,7 +93,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let text: [u8; 13] = *b"hello, world\0";
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     let seen: i32 = ADD_TO!(total, 5i32);
+// CHECK-NEXT:     let seen: i32 = ADD_TO!(total, 5i32, total);
 // CHECK-NEXT:     ADD_TO__2!(total, seen);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -148,9 +148,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! ADD_TO {
-// CHECK-NEXT:     ($a:expr, $v:expr) => {
+// CHECK-NEXT:     ($a:expr, $v:expr, $total:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let __v: i32 = ($a) + $v;
+// CHECK-NEXT:             let __v: i32 = ($total) + $v;
 // CHECK-NEXT:             $a = __v;
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }

@@ -47,7 +47,7 @@ enum X { F = 2, E = 1 };
 // DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<i32>(7);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_X:[0-9]+]] X = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_B]] E = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_E:[0-9]+]] E = const<i32>(1);
 // DEFAULT-NEXT:         %[[VALUE_F:[0-9]+]] F = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: @type[[TYPE_A]] [storage=static] [linkage=external];

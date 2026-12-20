@@ -64,13 +64,13 @@ foo (void)
 // DEFAULT-NEXT:         %[[VALUE_FOO:[0-9]+]] FOO = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_BAR:[0-9]+]] BAR = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_FOO]] FOO = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_FOO_2:[0-9]+]] FOO = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i32;
 // DEFAULT-NEXT:     global %[[VALUE_i:[0-9]+]] i: i32 [storage=static] = const<i32>(1) [linkage=internal];
 // DEFAULT-NEXT:     extern %[[VALUE_i_2:[0-9]+]] i: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> i32 [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_FOO]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
+// DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j:[0-9]+]] j: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         for %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:             init:

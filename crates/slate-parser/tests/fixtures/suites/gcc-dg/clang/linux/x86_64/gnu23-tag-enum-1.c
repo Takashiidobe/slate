@@ -56,13 +56,13 @@ void g(void)
 // DEFAULT-NEXT:         %[[VALUE_F:[0-9]+]] F = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_A:[0-9]+]] A = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_F]] B = const<i32>(7);
+// DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<i32>(7);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_A_2:[0-9]+]] A = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_F]] B = const<i32>(7);
+// DEFAULT-NEXT:         %[[VALUE_B_2:[0-9]+]] B = const<i32>(7);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: @type[[TYPE_A]] [storage=static] [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_F]] @test2() -> void [linkage=external] [fallthrough=ret_void] {
+// DEFAULT-NEXT:     fn %[[VALUE_test2:[0-9]+]] @test2() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: ptr<@type[[TYPE_ee]]> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: ptr<@type[[TYPE_ee]]> [storage=automatic];
 // DEFAULT-NEXT:         write<ptr<@type[[TYPE_ee]]>>(%[[VALUE_b]], read<ptr<@type[[TYPE_ee]]>>(%[[VALUE_a]]));

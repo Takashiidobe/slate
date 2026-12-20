@@ -95,10 +95,10 @@ void func3 () [[]] { }
 // DEFAULT-NEXT:         %[[VALUE_E2:[0-9]+]] E2 = const<i32>(3);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_e:[0-9]+]] e = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_E1]] E3 = const<i32>(4);
-// DEFAULT-NEXT:         %[[VALUE_E2]] E4 = const<i32>(5);
+// DEFAULT-NEXT:         %[[VALUE_E3:[0-9]+]] E3 = const<i32>(4);
+// DEFAULT-NEXT:         %[[VALUE_E4:[0-9]+]] E4 = const<i32>(5);
 // DEFAULT-NEXT:     } [size=4, align=4];
-// DEFAULT-NEXT:     global %[[VALUE_E1]] a: i32 [storage=static] = const<i32>(123) [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i32 [storage=static] = const<i32>(123) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_g:[0-9]+]] g: array<array<i32, 3>, 2> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: ptr<ptr<volatile ptr<const ptr<i32>>>> [storage=static] [const] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_q:[0-9]+]] q: ptr<i32> [storage=static] = null<ptr<i32>> [linkage=external];
@@ -108,7 +108,7 @@ void func3 () [[]] { }
 // DEFAULT-NEXT:         let %[[VALUE_var:[0-9]+]] var: i32 [storage=automatic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         switch %[[VALUE4:[0-9]+]] read<i32>(%[[VALUE_E1]])
+// DEFAULT-NEXT:         switch %[[VALUE4:[0-9]+]] read<i32>(%[[VALUE_a]])
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 case %[[VALUE4]] const<i32>(1):
 // DEFAULT-NEXT:                     case %[[VALUE4]] const<i32>(2):
@@ -120,7 +120,7 @@ void func3 () [[]] { }
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_var]], const<i32>(1));
 // DEFAULT-NEXT:         ;
 // DEFAULT-NEXT:         let %[[VALUE_var2:[0-9]+]] var2: i32 [storage=automatic];
-// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_E1]]), const<i32>(0))
+// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0))
 // DEFAULT-NEXT:             const<i32>(0);
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             const<i32>(1);
@@ -143,7 +143,7 @@ void func3 () [[]] { }
 // DEFAULT-NEXT:                     continue %[[VALUE7]];
 // DEFAULT-NEXT:                     break %[[VALUE7]];
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_E1]]), const<i32>(0))
+// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0))
 // DEFAULT-NEXT:             goto %[[VALUE_x_2]];
 // DEFAULT-NEXT:         return;
 // DEFAULT-NEXT:     }

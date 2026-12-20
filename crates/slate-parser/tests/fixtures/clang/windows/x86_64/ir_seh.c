@@ -70,17 +70,17 @@ int noop(int x) {
 // IR-NEXT:         %[[VALUE_CONTINUE_SEARCH:[0-9]+]] CONTINUE_SEARCH = const<i32>(0);
 // IR-NEXT:         %[[VALUE_EXECUTE_HANDLER:[0-9]+]] EXECUTE_HANDLER = const<i32>(1);
 // IR-NEXT:     } [size=4, align=4];
-// IR-NEXT:     fn %[[VALUE_CONTINUE_SEARCH]] @work() -> void [linkage=external];
-// IR-NEXT:     fn %[[VALUE_EXECUTE_HANDLER]] @next() -> i32 [linkage=external];
+// IR-NEXT:     fn %[[VALUE_work:[0-9]+]] @work() -> void [linkage=external];
+// IR-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_effectful_filter:[0-9]+]] @effectful_filter() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_r:[0-9]+]] r: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:         seh_try %[[VALUE0:[0-9]+]]
 // IR-NEXT:             body:
 // IR-NEXT:                 {
-// IR-NEXT:                     call<void>(%[[VALUE_CONTINUE_SEARCH]]);
+// IR-NEXT:                     call<void>(%[[VALUE_work]]);
 // IR-NEXT:                 }
 // IR-NEXT:             except {
-// IR-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_EXECUTE_HANDLER]]);
+// IR-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_next]]);
 // IR-NEXT:                 write<i32>(%[[VALUE_r]], read<i32>(%[[VALUE1]]));
 // IR-NEXT:                 yield read<i32>(%[[VALUE1]]);
 // IR-NEXT:             }:
@@ -93,7 +93,7 @@ int noop(int x) {
 // IR-NEXT:         seh_try %[[VALUE2:[0-9]+]]
 // IR-NEXT:             body:
 // IR-NEXT:                 {
-// IR-NEXT:                     call<void>(%[[VALUE_CONTINUE_SEARCH]]);
+// IR-NEXT:                     call<void>(%[[VALUE_work]]);
 // IR-NEXT:                 }
 // IR-NEXT:             except conditional<i32>(ne<ptr<void>>(seh_exception_info<ptr<void>>(), null<ptr<void>>), const<i32>(1), const<i32>(0)):
 // IR-NEXT:                 {
@@ -109,7 +109,7 @@ int noop(int x) {
 // IR-NEXT:                     seh_try %[[VALUE4:[0-9]+]]
 // IR-NEXT:                         body:
 // IR-NEXT:                             {
-// IR-NEXT:                                 call<void>(%[[VALUE_CONTINUE_SEARCH]]);
+// IR-NEXT:                                 call<void>(%[[VALUE_work]]);
 // IR-NEXT:                             }
 // IR-NEXT:                         finally:
 // IR-NEXT:                             {

@@ -42,7 +42,7 @@ int sized(void) {
 // IR-NEXT:         %[[VALUE_N:[0-9]+]] N = const<i32>(3);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     global %[[VALUE_buf:[0-9]+]] buf: array<i32, 3> [storage=static] [linkage=internal];
-// IR-NEXT:     fn %[[VALUE_N]] @f(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// IR-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return read<i32>(%[[VALUE_a]]);
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_shadow:[0-9]+]] @shadow() -> i32 [linkage=external] [fallthrough=ub_if_used] {

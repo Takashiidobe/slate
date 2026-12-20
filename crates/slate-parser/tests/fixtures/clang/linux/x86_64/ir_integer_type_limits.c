@@ -93,11 +93,11 @@ int null_limit(int *value) {
 // C2Y-NEXT:         %[[VALUE_HIGH:[0-9]+]] HIGH = const<@type[[TYPE_signed_limit]]>(1);
 // C2Y-NEXT:     } [size=2, align=2];
 // C2Y-NEXT:     type @type[[TYPE_unsigned_limit:[0-9]+]] unsigned_limit = enum : u64 {
-// C2Y-NEXT:         %[[VALUE_LOW]] ZERO = const<@type[[TYPE_unsigned_limit]]>(0);
+// C2Y-NEXT:         %[[VALUE_ZERO:[0-9]+]] ZERO = const<@type[[TYPE_unsigned_limit]]>(0);
 // C2Y-NEXT:     } [size=8, align=8];
 // C2Y-NEXT:     type @type[[TYPE_ordinary:[0-9]+]] ordinary = enum : i32 {
-// C2Y-NEXT:         %[[VALUE_LOW]] NEGATIVE = const<i32>(-1);
-// C2Y-NEXT:         %[[VALUE_HIGH]] POSITIVE = const<i32>(1);
+// C2Y-NEXT:         %[[VALUE_NEGATIVE:[0-9]+]] NEGATIVE = const<i32>(-1);
+// C2Y-NEXT:         %[[VALUE_POSITIVE:[0-9]+]] POSITIVE = const<i32>(1);
 // C2Y-NEXT:     } [size=4, align=4];
 // C2Y-NEXT:     type @type[[TYPE_forward:[0-9]+]] forward = enum : u16 incomplete [size=2, align=2];
 // C2Y-NEXT:     global %[[VALUE_sc_max:[0-9]+]] sc_max: i8 [storage=static] = const<i8>(127) [linkage=external];
@@ -165,11 +165,11 @@ int null_limit(int *value) {
 // GNU2Y-NEXT:         %[[VALUE_HIGH:[0-9]+]] HIGH = const<@type[[TYPE_signed_limit]]>(1);
 // GNU2Y-NEXT:     } [size=2, align=2];
 // GNU2Y-NEXT:     type @type[[TYPE_unsigned_limit:[0-9]+]] unsigned_limit = enum : u64 {
-// GNU2Y-NEXT:         %[[VALUE_LOW]] ZERO = const<@type[[TYPE_unsigned_limit]]>(0);
+// GNU2Y-NEXT:         %[[VALUE_ZERO:[0-9]+]] ZERO = const<@type[[TYPE_unsigned_limit]]>(0);
 // GNU2Y-NEXT:     } [size=8, align=8];
 // GNU2Y-NEXT:     type @type[[TYPE_ordinary:[0-9]+]] ordinary = enum : i32 {
-// GNU2Y-NEXT:         %[[VALUE_LOW]] NEGATIVE = const<i32>(-1);
-// GNU2Y-NEXT:         %[[VALUE_HIGH]] POSITIVE = const<i32>(1);
+// GNU2Y-NEXT:         %[[VALUE_NEGATIVE:[0-9]+]] NEGATIVE = const<i32>(-1);
+// GNU2Y-NEXT:         %[[VALUE_POSITIVE:[0-9]+]] POSITIVE = const<i32>(1);
 // GNU2Y-NEXT:     } [size=4, align=4];
 // GNU2Y-NEXT:     type @type[[TYPE_forward:[0-9]+]] forward = enum : u16 incomplete [size=2, align=2];
 // GNU2Y-NEXT:     global %[[VALUE_sc_max:[0-9]+]] sc_max: i8 [storage=static] = const<i8>(127) [linkage=external];
@@ -237,11 +237,11 @@ int null_limit(int *value) {
 // UNSIGNED_CHAR-NEXT:         %[[VALUE_HIGH:[0-9]+]] HIGH = const<@type[[TYPE_signed_limit]]>(1);
 // UNSIGNED_CHAR-NEXT:     } [size=2, align=2];
 // UNSIGNED_CHAR-NEXT:     type @type[[TYPE_unsigned_limit:[0-9]+]] unsigned_limit = enum : u64 {
-// UNSIGNED_CHAR-NEXT:         %[[VALUE_LOW]] ZERO = const<@type[[TYPE_unsigned_limit]]>(0);
+// UNSIGNED_CHAR-NEXT:         %[[VALUE_ZERO:[0-9]+]] ZERO = const<@type[[TYPE_unsigned_limit]]>(0);
 // UNSIGNED_CHAR-NEXT:     } [size=8, align=8];
 // UNSIGNED_CHAR-NEXT:     type @type[[TYPE_ordinary:[0-9]+]] ordinary = enum : i32 {
-// UNSIGNED_CHAR-NEXT:         %[[VALUE_LOW]] NEGATIVE = const<i32>(-1);
-// UNSIGNED_CHAR-NEXT:         %[[VALUE_HIGH]] POSITIVE = const<i32>(1);
+// UNSIGNED_CHAR-NEXT:         %[[VALUE_NEGATIVE:[0-9]+]] NEGATIVE = const<i32>(-1);
+// UNSIGNED_CHAR-NEXT:         %[[VALUE_POSITIVE:[0-9]+]] POSITIVE = const<i32>(1);
 // UNSIGNED_CHAR-NEXT:     } [size=4, align=4];
 // UNSIGNED_CHAR-NEXT:     type @type[[TYPE_forward:[0-9]+]] forward = enum : u16 incomplete [size=2, align=2];
 // UNSIGNED_CHAR-NEXT:     global %[[VALUE_sc_max:[0-9]+]] sc_max: i8 [storage=static] = const<i8>(127) [linkage=external];

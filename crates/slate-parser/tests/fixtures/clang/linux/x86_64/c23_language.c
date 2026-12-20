@@ -248,7 +248,7 @@ int main(void) {
 // DEFAULT-NEXT:         %[[VALUE_C23_FIXED_SECOND:[0-9]+]] C23_FIXED_SECOND = const<@type[[TYPE_C23Fixed]]>(37);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE_C23Wide:[0-9]+]] C23Wide = enum : u64 {
-// DEFAULT-NEXT:         %[[VALUE_C23_FIXED_FIRST]] C23_WIDE_VALUE = const<@type[[TYPE_C23Wide]]>(8589934591);
+// DEFAULT-NEXT:         %[[VALUE_C23_WIDE_VALUE:[0-9]+]] C23_WIDE_VALUE = const<@type[[TYPE_C23Wide]]>(8589934591);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_C23Empty:[0-9]+]] C23Empty = struct {
 // DEFAULT-NEXT:         field0 first: i32;

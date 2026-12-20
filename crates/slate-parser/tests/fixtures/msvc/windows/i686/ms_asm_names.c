@@ -86,9 +86,9 @@ int names(int param, struct outer *pointer) {
 // DEFAULT-NEXT:     } [size=28, align=4, offsets=[0, 4, 12]];
 // DEFAULT-NEXT:     type @type[[TYPE_outer_t:[0-9]+]] outer_t = @type[[TYPE_outer]];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_HEADER_ENUM]] SEVEN = const<i32>(7);
+// DEFAULT-NEXT:         %[[VALUE_SEVEN:[0-9]+]] SEVEN = const<i32>(7);
 // DEFAULT-NEXT:     } [size=4, align=4];
-// DEFAULT-NEXT:     global %[[VALUE_HEADER_ENUM]] header_global: i32 [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_header_global:[0-9]+]] header_global: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_matrix:[0-9]+]] matrix: array<array<i32, 3>, 2> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_global_outer:[0-9]+]] global_outer: @type[[TYPE_outer]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_file_static:[0-9]+]] file_static: i32 [storage=static] [linkage=internal];
@@ -113,7 +113,7 @@ int names(int param, struct outer *pointer) {
 // DEFAULT-NEXT:             in 8 [pointer] mem<read> place<ptr<@type[[TYPE_outer]]>>(%[[VALUE_pointer]]);
 // DEFAULT-NEXT:             in 9 [file_static] addr_of<ptr<i32>>(%[[VALUE_file_static]]);
 // DEFAULT-NEXT:             in 10 sym<offset=0>(%[[VALUE_callee]]);
-// DEFAULT-NEXT:             in 11 [header_global] mem<read> place<i32>(%[[VALUE_HEADER_ENUM]]);
+// DEFAULT-NEXT:             in 11 [header_global] mem<read> place<i32>(%[[VALUE_header_global]]);
 // DEFAULT-NEXT:             in 12 sym<offset=0>(%[[VALUE_header_function]]);
 // DEFAULT-NEXT:             clobbers: "ecx" as cx, "edx" as dx;
 // DEFAULT-NEXT:         }

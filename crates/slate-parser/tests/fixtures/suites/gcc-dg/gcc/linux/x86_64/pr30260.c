@@ -65,29 +65,29 @@ enum E2 { e20 = (unsigned) INT_MAX, e21 }; /* { dg-warning "ISO C restricts enum
 // DEFAULT-NEXT:         %[[VALUE_A2:[0-9]+]] A2 = const<i32>(-1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_B:[0-9]+]] B = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_A1]] B1 = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_A2]] B2 = const<i32>(-1);
+// DEFAULT-NEXT:         %[[VALUE_B1:[0-9]+]] B1 = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_B2:[0-9]+]] B2 = const<i32>(-1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_E1:[0-9]+]] E1 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_A1]] e10 = const<u32>(2147483647);
-// DEFAULT-NEXT:         %[[VALUE_A2]] e11 = const<u32>(2147483648);
+// DEFAULT-NEXT:         %[[VALUE_e10:[0-9]+]] e10 = const<u32>(2147483647);
+// DEFAULT-NEXT:         %[[VALUE_e11:[0-9]+]] e11 = const<u32>(2147483648);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_E2:[0-9]+]] E2 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_A1]] e20 = const<u32>(2147483647);
-// DEFAULT-NEXT:         %[[VALUE_A2]] e21 = const<u32>(2147483648);
+// DEFAULT-NEXT:         %[[VALUE_e20:[0-9]+]] e20 = const<u32>(2147483647);
+// DEFAULT-NEXT:         %[[VALUE_e21:[0-9]+]] e21 = const<u32>(2147483648);
 // DEFAULT-NEXT:     } [size=4, align=4];
-// DEFAULT-NEXT:     fn %[[VALUE_A1]] @link_error() -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_link_error:[0-9]+]] @link_error() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: @type[[TYPE_A]] [storage=automatic] = int_to_enum<@type[[TYPE_A]], reason=assign>(neg<i32, overflow=ub>(const<i32>(1)));
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: @type[[TYPE_B]] [storage=automatic] = int_to_enum<@type[[TYPE_B]], reason=assign>(neg<i32, overflow=ub>(const<i32>(1)));
 // DEFAULT-NEXT:         if not<bool>(lt<i32>(enum_to_int<i32, reason=promotion>(read<@type[[TYPE_A]]>(%[[VALUE_a]])), const<i32>(0)))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_A1]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_link_error]]);
 // DEFAULT-NEXT:         if not<bool>(lt<i32>(const<i32>(-1), const<i32>(0))) [folded=false]
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_A1]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_link_error]]);
 // DEFAULT-NEXT:         if not<bool>(lt<i32>(enum_to_int<i32, reason=promotion>(read<@type[[TYPE_B]]>(%[[VALUE_b]])), const<i32>(0)))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_A1]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_link_error]]);
 // DEFAULT-NEXT:         if not<bool>(lt<i32>(const<i32>(-1), const<i32>(0))) [folded=false]
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_A1]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_link_error]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

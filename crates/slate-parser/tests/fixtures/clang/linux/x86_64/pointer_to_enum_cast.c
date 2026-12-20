@@ -33,7 +33,7 @@ enum wide widen(void *p) { return (enum wide)p; }
 // DEFAULT-NEXT:         %[[VALUE_MODEL_B:[0-9]+]] MODEL_B = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = enum : u64 {
-// DEFAULT-NEXT:         %[[VALUE_MODEL_A]] WIDE_MAX = const<u64>(4294967296);
+// DEFAULT-NEXT:         %[[VALUE_WIDE_MAX:[0-9]+]] WIDE_MAX = const<u64>(4294967296);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     fn %[[VALUE_narrow:[0-9]+]] @narrow(%[[VALUE_p:[0-9]+]] p: ptr<const void>) -> @type[[TYPE_model]] [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return int_to_enum<@type[[TYPE_model]], reason=explicit>(ptr_to_int<u32, reason=explicit>(read<ptr<const void>>(%[[VALUE_p]])));

@@ -45,7 +45,7 @@ f3 (int i)
 // DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_E2:[0-9]+]] E2 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_A]] B = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_i:[0-9]+]] i: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return conditional<i32>(ne<i32>(read<i32>(%[[VALUE_i]]), const<i32>(0)), const<i32>(0), const<i32>(0));

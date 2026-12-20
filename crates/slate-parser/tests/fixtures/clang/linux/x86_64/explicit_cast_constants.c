@@ -51,8 +51,8 @@ _Static_assert(!__builtin_constant_p((void)42), "void");
 // IR-NEXT:         field1 p: ptr<i32>;
 // IR-NEXT:     } [size=8, align=8, offsets=[0, 0]];
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
-// IR-NEXT:         %[[VALUE_A]] INT_MEMBER = const<i32>(0);
-// IR-NEXT:         %[[VALUE_B]] POINTER_MEMBER = const<i32>(0);
+// IR-NEXT:         %[[VALUE_INT_MEMBER:[0-9]+]] INT_MEMBER = const<i32>(0);
+// IR-NEXT:         %[[VALUE_POINTER_MEMBER:[0-9]+]] POINTER_MEMBER = const<i32>(0);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     global %[[VALUE_global:[0-9]+]] global: @type[[TYPE_U]] [storage=static] = copy<@type[[TYPE_U]], reason=assign>(aggregate<@type[[TYPE_U]], zero_fill=false>(field0 = const<i32>(1))) [linkage=external];
 // IR-NEXT: }

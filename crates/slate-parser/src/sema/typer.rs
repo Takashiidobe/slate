@@ -1974,8 +1974,15 @@ impl Elaborator<'_> {
         Ok(self.promotion(c))
     }
 
+    pub(super) fn constant_array_bound(&mut self, size: &Expr) -> bool {
+        let array_bound = std::mem::replace(&mut self.array_bound, true);
+        let constant = self.constant_integer(size).is_ok();
+        self.array_bound = array_bound;
+        constant
+    }
+
     pub(super) fn record_extent(&mut self, size: &Expr) -> Result<(), ResolveError> {
-        if self.constant_integer(size).is_ok() {
+        if self.constant_array_bound(size) {
             return Ok(());
         }
         let Ok(from) = self.operand_type(size) else {

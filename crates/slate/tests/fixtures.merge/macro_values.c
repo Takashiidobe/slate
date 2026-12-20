@@ -571,8 +571,8 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut local: *mut i32 = unsafe { core::ptr::addr_of_mut!(table.0) as *mut i32 };
-// CHECK-NEXT:     let mut sum: i32 = NEXT_FROM!(local);
-// CHECK-NEXT:     sum = sum * 2 + NEXT_FROM!(local);
+// CHECK-NEXT:     let mut sum: i32 = NEXT_FROM!(local, local);
+// CHECK-NEXT:     sum = sum * 2 + NEXT_FROM!(local, local);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -1222,7 +1222,7 @@ int main(void) {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 *$p = $v;
 // CHECK-NEXT:             }
-// CHECK-NEXT:             $v
+// CHECK-NEXT:             42i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1342,9 +1342,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! NEXT_FROM {
-// CHECK-NEXT:     ($p:expr) => {
+// CHECK-NEXT:     ($p:expr, $local:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let __v: *mut i32 = $p;
+// CHECK-NEXT:             let __v: *mut i32 = $local;
 // CHECK-NEXT:             $p = unsafe { __v.add(1) };
 // CHECK-NEXT:             unsafe { *__v }
 // CHECK-NEXT:         }

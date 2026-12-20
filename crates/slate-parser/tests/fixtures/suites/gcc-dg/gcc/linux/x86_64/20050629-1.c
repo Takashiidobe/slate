@@ -348,9 +348,9 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         %[[VALUE_SSA_NAME:[0-9]+]] SSA_NAME = const<i32>(10);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_tree_code_class:[0-9]+]] tree_code_class = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_TREE_LIST]] tcc_type = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_ARRAY_TYPE]] tcc_reference = const<i32>(1);
-// DEFAULT-NEXT:         %[[VALUE_RECORD_TYPE]] tcc_expression = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_tcc_type:[0-9]+]] tcc_type = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_tcc_reference:[0-9]+]] tcc_reference = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_tcc_expression:[0-9]+]] tcc_expression = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_tree_common]] tree_common = struct {
 // DEFAULT-NEXT:         field0 ann: ptr<@type[[TYPE_tree_ann_d:[0-9]+]]>;
@@ -469,14 +469,14 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:     global %[[VALUE_str_33:[0-9]+]] .str[[VALUE_str_33]]: array<i8, 60> [storage=static] = code_units<array<i8, 60>>([47, 104, 111, 109, 101, 47, 99, 121, 103, 110, 117, 115, 47, 100, 110, 111, 118, 105, 108, 108, 111, 47, 103, 99, 99, 47, 115, 114, 99, 46, 112, 112, 99, 54, 52, 47, 103, 99, 99, 47, 116, 114, 101, 101, 45, 115, 115, 97, 45, 111, 112, 101, 114, 97, 110, 100, 115, 46, 99, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_34:[0-9]+]] .str[[VALUE_str_34]]: array<i8, 26> [storage=static] = code_units<array<i8, 26>>([103, 101, 116, 95, 105, 110, 100, 105, 114, 101, 99, 116, 95, 114, 101, 102, 95, 111, 112, 101, 114, 97, 110, 100, 115, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_gt_ggc_r_gt_tree_ssa_operands_h:[0-9]+]] gt_ggc_r_gt_tree_ssa_operands_h: array<@type[[TYPE_ggc_root_tab]], 4> [storage=static] [const] = aggregate<array<@type[[TYPE_ggc_root_tab]], 4>, zero_fill=false>(index0 = aggregate<@type[[TYPE_ggc_root_tab]], zero_fill=false>(), index1 = aggregate<@type[[TYPE_ggc_root_tab]], zero_fill=false>(), index2 = aggregate<@type[[TYPE_ggc_root_tab]], zero_fill=false>(), index3 = aggregate<@type[[TYPE_ggc_root_tab]], zero_fill=false>()) [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_ARRAY_TYPE]] @fancy_abort(%[[VALUE0:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE1:[0-9]+]] <unnamed>: i32, %[[VALUE2:[0-9]+]] <unnamed>: ptr<const i8>) -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_fancy_abort:[0-9]+]] @fancy_abort(%[[VALUE0:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE1:[0-9]+]] <unnamed>: i32, %[[VALUE2:[0-9]+]] <unnamed>: ptr<const i8>) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_varray_check_failed:[0-9]+]] @varray_check_failed(%[[VALUE3:[0-9]+]] <unnamed>: ptr<@type[[TYPE_varray_head_tag]]> [c="varray_type"], %[[VALUE4:[0-9]+]] <unnamed>: u64 [c="size_t"], %[[VALUE5:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE6:[0-9]+]] <unnamed>: i32, %[[VALUE7:[0-9]+]] <unnamed>: ptr<const i8>) -> void [linkage=external] [noreturn] [c="void(varray_type, size_t, const char *, int, const char *)"];
 // DEFAULT-NEXT:     fn %[[VALUE_var_ann:[0-9]+]] @var_ann(%[[VALUE_t:[0-9]+]] t: ptr<@type[[TYPE_tree_node]]> [c="tree"]) -> ptr<@type[[TYPE_var_ann_d]]> [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] [c="var_ann_t(tree)"] {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_is_gimple_stmt:[0-9]+]] @is_gimple_stmt(unprototyped) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_stmt_ann:[0-9]+]] @stmt_ann(%[[VALUE_t_2:[0-9]+]] t: ptr<@type[[TYPE_tree_node]]> [c="tree"]) -> ptr<@type[[TYPE_stmt_ann_d]]> [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] [c="stmt_ann_t(tree)"] {
 // DEFAULT-NEXT:         if not<bool>(ne<i32>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_is_gimple_stmt]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_t_2]]) [c="tree"]), const<i32>(0)))
-// DEFAULT-NEXT:             call<void, signature=fn(ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_ARRAY_TYPE]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(59)>(%[[VALUE_str]])), const<i32>(55), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(9)>(%[[VALUE_str_2]])));
+// DEFAULT-NEXT:             call<void, signature=fn(ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_fancy_abort]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(59)>(%[[VALUE_str]])), const<i32>(55), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(9)>(%[[VALUE_str_2]])));
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:         return pointer_cast<ptr<@type[[TYPE_stmt_ann_d]]>, reason=explicit>(read<ptr<@type[[TYPE_tree_ann_d]]>>(field0(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_t_2]])))))) [c="stmt_ann_t"];
 // DEFAULT-NEXT:     }
@@ -669,7 +669,7 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE_x_2:[0-9]+]] x: u32 [storage=automatic];
 // DEFAULT-NEXT:             if not<bool>(ne<ptr<@type[[TYPE_tree_node]]>>(read<ptr<@type[[TYPE_tree_node]]>>(deref(call<ptr<ptr<@type[[TYPE_tree_node]]>>, signature=fn(ptr<@type[[TYPE_opbuild_list_d]]>, i32) -> ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_opbuild_elem_real]], addr_of<ptr<@type[[TYPE_opbuild_list_d]]>>(%[[VALUE_build_uses]]), reinterpret<i32, reason=arg, fits=unknown>(read<u32>(%[[VALUE_x_2]]))))) [c="tree"], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_4]]) [c="tree"]))
-// DEFAULT-NEXT:                 call<void, signature=fn(ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_ARRAY_TYPE]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_9]])), const<i32>(581), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_10]])));
+// DEFAULT-NEXT:                 call<void, signature=fn(ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_fancy_abort]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_9]])), const<i32>(581), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_10]])));
 // DEFAULT-NEXT:             else
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> void>(%[[VALUE_finalize_ssa_use_ops]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_4]]) [c="tree"]);

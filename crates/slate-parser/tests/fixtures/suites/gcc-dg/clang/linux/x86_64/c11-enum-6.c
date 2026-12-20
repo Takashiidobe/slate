@@ -38,7 +38,7 @@ enum : short { B };
 // DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i16>(0);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : i16 {
-// DEFAULT-NEXT:         %[[VALUE_A]] B = const<i16>(0);
+// DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<i16>(0);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

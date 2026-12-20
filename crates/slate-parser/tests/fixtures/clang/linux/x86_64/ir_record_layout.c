@@ -111,18 +111,18 @@ struct OpaqueHolder { enum Opaque value; };
 // DEFAULT-NEXT:         %[[VALUE_Blue:[0-9]+]] Blue = const<i32>(5);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_SignedColor:[0-9]+]] SignedColor = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_Red]] Negative = const<i32>(-1);
-// DEFAULT-NEXT:         %[[VALUE_Green]] Positive = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_Negative:[0-9]+]] Negative = const<i32>(-1);
+// DEFAULT-NEXT:         %[[VALUE_Positive:[0-9]+]] Positive = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_Wide:[0-9]+]] Wide = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_Red]] Big = const<@type[[TYPE_Wide]]>(4294967295);
+// DEFAULT-NEXT:         %[[VALUE_Big:[0-9]+]] Big = const<@type[[TYPE_Wide]]>(4294967295);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_Small:[0-9]+]] Small = enum : u16 {
-// DEFAULT-NEXT:         %[[VALUE_Red]] First = const<@type[[TYPE_Small]]>(1);
-// DEFAULT-NEXT:         %[[VALUE_Green]] Second = const<@type[[TYPE_Small]]>(2);
+// DEFAULT-NEXT:         %[[VALUE_First:[0-9]+]] First = const<@type[[TYPE_Small]]>(1);
+// DEFAULT-NEXT:         %[[VALUE_Second:[0-9]+]] Second = const<@type[[TYPE_Small]]>(2);
 // DEFAULT-NEXT:     } [size=2, align=2];
 // DEFAULT-NEXT:     type @type[[TYPE_AlignedEnum:[0-9]+]] AlignedEnum = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_Red]] Single = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_Single:[0-9]+]] Single = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_EnumHolder:[0-9]+]] EnumHolder = struct {
 // DEFAULT-NEXT:         field0 a: i8;

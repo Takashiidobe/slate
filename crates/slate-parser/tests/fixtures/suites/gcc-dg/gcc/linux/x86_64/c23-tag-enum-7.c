@@ -74,18 +74,18 @@ static_assert(_Generic(m, enum U: 1));
 // DEFAULT-NEXT:         %[[VALUE_b:[0-9]+]] b = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_H:[0-9]+]] H = enum : u64 {
-// DEFAULT-NEXT:         %[[VALUE_a]] c = const<@type[[TYPE_H]]>(8589934592);
-// DEFAULT-NEXT:         %[[VALUE_b]] d = const<@type[[TYPE_H]]>(2);
+// DEFAULT-NEXT:         %[[VALUE_c:[0-9]+]] c = const<@type[[TYPE_H]]>(8589934592);
+// DEFAULT-NEXT:         %[[VALUE_d:[0-9]+]] d = const<@type[[TYPE_H]]>(2);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_K:[0-9]+]] K = enum : u64 {
-// DEFAULT-NEXT:         %[[VALUE_a]] e = const<@type[[TYPE_K]]>(4294967295);
-// DEFAULT-NEXT:         %[[VALUE_b]] f = const<@type[[TYPE_K]]>(4294967296);
+// DEFAULT-NEXT:         %[[VALUE_e:[0-9]+]] e = const<@type[[TYPE_K]]>(4294967295);
+// DEFAULT-NEXT:         %[[VALUE_f:[0-9]+]] f = const<@type[[TYPE_K]]>(4294967296);
 // DEFAULT-NEXT:         %[[VALUE_g:[0-9]+]] g = const<@type[[TYPE_K]]>(1);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_U:[0-9]+]] U = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_a]] k = const<@type[[TYPE_U]]>(2147483647);
-// DEFAULT-NEXT:         %[[VALUE_b]] l = const<@type[[TYPE_U]]>(2147483648);
-// DEFAULT-NEXT:         %[[VALUE_g]] m = const<@type[[TYPE_U]]>(1);
+// DEFAULT-NEXT:         %[[VALUE_k:[0-9]+]] k = const<@type[[TYPE_U]]>(2147483647);
+// DEFAULT-NEXT:         %[[VALUE_l:[0-9]+]] l = const<@type[[TYPE_U]]>(2147483648);
+// DEFAULT-NEXT:         %[[VALUE_m:[0-9]+]] m = const<@type[[TYPE_U]]>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

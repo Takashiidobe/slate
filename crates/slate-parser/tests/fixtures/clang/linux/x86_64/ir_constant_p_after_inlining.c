@@ -82,8 +82,8 @@ void asm_arm_pruned(int n) {
 // O0-NEXT:         %[[VALUE_NORMAL:[0-9]+]] NORMAL = const<i32>(0);
 // O0-NEXT:         %[[VALUE_LIKELY:[0-9]+]] LIKELY = const<i32>(1);
 // O0-NEXT:     } [size=4, align=4];
-// O0-NEXT:     global %[[VALUE_NORMAL]] g: i32 [storage=static] [linkage=external];
-// O0-NEXT:     fn %[[VALUE_LIKELY]] @scalar(%[[VALUE_x:[0-9]+]] x: i32, %[[VALUE_d:[0-9]+]] d: f64, %[[VALUE_b:[0-9]+]] b: bool) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// O0-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=external];
+// O0-NEXT:     fn %[[VALUE_scalar:[0-9]+]] @scalar(%[[VALUE_x:[0-9]+]] x: i32, %[[VALUE_d:[0-9]+]] d: f64, %[[VALUE_b:[0-9]+]] b: bool) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // O0-NEXT:         return add<i32, overflow=ub>(add<i32, overflow=ub>(const<i32>(0), const<i32>(0)), const<i32>(0));
 // O0-NEXT:     }
 // O0-NEXT:     fn %[[VALUE_folded_or_rejected:[0-9]+]] @folded_or_rejected(%[[VALUE_p:[0-9]+]] p: ptr<i32>, %[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -123,7 +123,7 @@ void asm_arm_pruned(int n) {
 // O0-NEXT:         if ne<i32>(const<i32>(0), const<i32>(0)) [folded=false]
 // O0-NEXT:             call<void, signature=fn(i32) -> void>(%[[VALUE_mark]], read<i32>(%[[VALUE_n_2]]));
 // O0-NEXT:         else
-// O0-NEXT:             write<i32>(%[[VALUE_NORMAL]], read<i32>(%[[VALUE_n_2]]));
+// O0-NEXT:             write<i32>(%[[VALUE_g]], read<i32>(%[[VALUE_n_2]]));
 // O0-NEXT:     }
 // O0-NEXT: }
 // SLATE-FILECHECK-END O0
@@ -154,8 +154,8 @@ void asm_arm_pruned(int n) {
 // O2-NEXT:         %[[VALUE_NORMAL:[0-9]+]] NORMAL = const<i32>(0);
 // O2-NEXT:         %[[VALUE_LIKELY:[0-9]+]] LIKELY = const<i32>(1);
 // O2-NEXT:     } [size=4, align=4];
-// O2-NEXT:     global %[[VALUE_NORMAL]] g: i32 [storage=static] [linkage=external];
-// O2-NEXT:     fn %[[VALUE_LIKELY]] @scalar(%[[VALUE_x:[0-9]+]] x: i32, %[[VALUE_d:[0-9]+]] d: f64, %[[VALUE_b:[0-9]+]] b: bool) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// O2-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=external];
+// O2-NEXT:     fn %[[VALUE_scalar:[0-9]+]] @scalar(%[[VALUE_x:[0-9]+]] x: i32, %[[VALUE_d:[0-9]+]] d: f64, %[[VALUE_b:[0-9]+]] b: bool) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // O2-NEXT:         return add<i32, overflow=ub>(add<i32, overflow=ub>(from_bool<i32, reason=promotion>(intrinsic<bool, llvm.is.constant>(read<i32>(%[[VALUE_x]]))), from_bool<i32, reason=promotion>(intrinsic<bool, llvm.is.constant>(read<f64>(%[[VALUE_d]])))), from_bool<i32, reason=promotion>(intrinsic<bool, llvm.is.constant>(read<bool>(%[[VALUE_b]]))));
 // O2-NEXT:     }
 // O2-NEXT:     fn %[[VALUE_folded_or_rejected:[0-9]+]] @folded_or_rejected(%[[VALUE_p:[0-9]+]] p: ptr<i32>, %[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -186,7 +186,7 @@ void asm_arm_pruned(int n) {
 // O2-NEXT:     }
 // O2-NEXT:     fn %[[VALUE_asm_arm_pruned:[0-9]+]] @asm_arm_pruned(%[[VALUE_n:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // O2-NEXT:         {
-// O2-NEXT:             write<i32>(%[[VALUE_NORMAL]], read<i32>(%[[VALUE_n]]));
+// O2-NEXT:             write<i32>(%[[VALUE_g]], read<i32>(%[[VALUE_n]]));
 // O2-NEXT:         }
 // O2-NEXT:     }
 // O2-NEXT:     fn %[[VALUE_mark__const1]] @mark__const1(%[[VALUE_n_2:[0-9]+]] n: i32) -> void [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ret_void] {

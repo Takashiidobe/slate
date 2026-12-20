@@ -37,12 +37,12 @@ long operands(void) {
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // IR-NEXT:         %[[VALUE_asm_header_constant:[0-9]+]] asm_header_constant = const<i32>(7);
 // IR-NEXT:     } [size=4, align=4];
-// IR-NEXT:     extern %[[VALUE_asm_header_constant]] asm_header_global: i32 [storage=static] [linkage=external];
+// IR-NEXT:     extern %[[VALUE_asm_header_global:[0-9]+]] asm_header_global: i32 [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_operands:[0-9]+]] @operands() -> i64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_out:[0-9]+]] out: i64 [storage=automatic];
 // IR-NEXT:         asm volatile "" [dialect=att] [options=nostack] {
 // IR-NEXT:             lateout 0 "r" [reg] width 64 place<i64>(%[[VALUE_out]]);
-// IR-NEXT:             in 1 "r" [reg] width 32 read<i32>(%[[VALUE_asm_header_constant]]);
+// IR-NEXT:             in 1 "r" [reg] width 32 read<i32>(%[[VALUE_asm_header_global]]);
 // IR-NEXT:             in 2 "i" [imm | sym] -> imm width 32 const<i32>(7);
 // IR-NEXT:             in 3 "r" [reg] width 64 reinterpret<i64, reason=explicit, fits=always>(size_of<u64, i64>(8) [c="__size_t"]) [c="asm_header_word"];
 // IR-NEXT:         }

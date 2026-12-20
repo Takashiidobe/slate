@@ -44,18 +44,18 @@ enum e5 { e5a = __INT_MAX__, e5b }; /* { dg-warning "ISO C restricts enumerator 
 // DEFAULT-NEXT:         %[[VALUE_e1a:[0-9]+]] e1a = const<i64>(-9223372036854775808);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_e2:[0-9]+]] e2 = enum : u64 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e2a = const<u64>(9223372036854775807);
+// DEFAULT-NEXT:         %[[VALUE_e2a:[0-9]+]] e2a = const<u64>(9223372036854775807);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_e3:[0-9]+]] e3 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e3a = const<u32>(4294967295);
+// DEFAULT-NEXT:         %[[VALUE_e3a:[0-9]+]] e3a = const<u32>(4294967295);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_e4:[0-9]+]] e4 = enum : i32 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e4a = const<i32>(-2147483648);
+// DEFAULT-NEXT:         %[[VALUE_e4a:[0-9]+]] e4a = const<i32>(-2147483648);
 // DEFAULT-NEXT:         %[[VALUE_e4b:[0-9]+]] e4b = const<i32>(2147483647);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_e5:[0-9]+]] e5 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_e1a]] e5a = const<u32>(2147483647);
-// DEFAULT-NEXT:         %[[VALUE_e4b]] e5b = const<u32>(2147483648);
+// DEFAULT-NEXT:         %[[VALUE_e5a:[0-9]+]] e5a = const<u32>(2147483647);
+// DEFAULT-NEXT:         %[[VALUE_e5b:[0-9]+]] e5b = const<u32>(2147483648);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

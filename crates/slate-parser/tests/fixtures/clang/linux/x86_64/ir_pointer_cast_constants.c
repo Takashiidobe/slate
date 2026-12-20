@@ -74,8 +74,8 @@ int values(void) {
 // IR-NEXT:         field0 width: u32 : 3;
 // IR-NEXT:     } [size=4, align=4, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];
 // IR-NEXT:     global %[[VALUE_slots:[0-9]+]] slots: array<i32, 4> [storage=static] [align=16] [linkage=internal];
-// IR-NEXT:     fn %[[VALUE_NARROWED]] @classify(%[[VALUE_TRUTH]] info: ptr<@type[[TYPE_siginfo]]>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         switch %[[VALUE0:[0-9]+]] ptr_to_int<u64, reason=explicit>(read<ptr<@type[[TYPE_siginfo]]>>(%[[VALUE_TRUTH]]))
+// IR-NEXT:     fn %[[VALUE_classify:[0-9]+]] @classify(%[[VALUE_info:[0-9]+]] info: ptr<@type[[TYPE_siginfo]]>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// IR-NEXT:         switch %[[VALUE0:[0-9]+]] ptr_to_int<u64, reason=explicit>(read<ptr<@type[[TYPE_siginfo]]>>(%[[VALUE_info]]))
 // IR-NEXT:             {
 // IR-NEXT:                 case %[[VALUE0]] const<u64>(0):
 // IR-NEXT:                     return const<i32>(1);

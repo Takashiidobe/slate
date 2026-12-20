@@ -54,7 +54,7 @@ unsigned long bound(void) {
 // IR-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // IR-NEXT:         field0 b: i32 : 1;
 // IR-NEXT:     } [size=4, align=4, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];
-// IR-NEXT:     global %[[VALUE_E]] x: i32 [storage=static] [linkage=external];
+// IR-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_arr:[0-9]+]] arr: array<i32, 4> [storage=static] [align=16] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_label:[0-9]+]] @label(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         switch %[[VALUE0:[0-9]+]] read<i32>(%[[VALUE_n]])
@@ -65,7 +65,7 @@ unsigned long bound(void) {
 // IR-NEXT:         return const<i32>(0);
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_bound:[0-9]+]] @bound() -> u64 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE1:[0-9]+]]: bool [synthetic] = logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_E]]), const<i32>(0)), ne<i32>(const<i32>(1), const<i32>(0)));
+// IR-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = from_bool<u64, reason=assign>(logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0)), ne<i32>(const<i32>(1), const<i32>(0)))) [c="__size_t"];
 // IR-NEXT:         let %[[VALUE_a:[0-9]+]] a: vla<i8, %[[VALUE1]]> [storage=automatic];
 // IR-NEXT:         return reinterpret<u64, reason=return>(mul<u64, overflow=wrap>(read<u64>(%[[VALUE1]]) [c="__size_t"], const<u64>(1) [c="__size_t"]) [c="__size_t"]);
 // IR-NEXT:     }

@@ -165,7 +165,7 @@ gfc_trans_omp_parallel_workshare (gfc_code * code)
 // DEFAULT-NEXT:         field0 reduction_code: @type[[TYPE_tree_code]];
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];
 // DEFAULT-NEXT:     type @type[[TYPE_tree_index:[0-9]+]] tree_index = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_MINUS_EXPR]] TI_ERROR_MARK = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_TI_ERROR_MARK:[0-9]+]] TI_ERROR_MARK = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = struct {
 // DEFAULT-NEXT:         field0 allocatable: u32 : 1;
@@ -198,8 +198,8 @@ gfc_trans_omp_parallel_workshare (gfc_code * code)
 // DEFAULT-NEXT:     type @type[[TYPE_gfc_namelist]] gfc_namelist = struct incomplete;
 // DEFAULT-NEXT:     type @type[[TYPE_gfc_namelist_2:[0-9]+]] gfc_namelist = @type[[TYPE2]];
 // DEFAULT-NEXT:     type @type[[TYPE3:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_MINUS_EXPR]] OMP_LIST_PLUS = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_MULT_EXPR]] OMP_LIST_REDUCTION_FIRST = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_OMP_LIST_PLUS:[0-9]+]] OMP_LIST_PLUS = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_OMP_LIST_REDUCTION_FIRST:[0-9]+]] OMP_LIST_REDUCTION_FIRST = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_OMP_LIST_MULT:[0-9]+]] OMP_LIST_MULT = const<i32>(1);
 // DEFAULT-NEXT:         %[[VALUE_OMP_LIST_SUB:[0-9]+]] OMP_LIST_SUB = const<i32>(2);
 // DEFAULT-NEXT:         %[[VALUE_OMP_LIST_NUM:[0-9]+]] OMP_LIST_NUM = const<i32>(3);

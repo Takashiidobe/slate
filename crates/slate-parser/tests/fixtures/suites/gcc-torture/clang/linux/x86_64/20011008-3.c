@@ -184,8 +184,8 @@ int main(void) {
 // DEFAULT-NEXT:         field4 pgno_array: ptr<void>;
 // DEFAULT-NEXT:         field5 uid: array<u8, 20> [c="u_int8_t[20]"];
 // DEFAULT-NEXT:     } [size=56, align=8, offsets=[0, 4, 8, 16, 24, 32]];
-// DEFAULT-NEXT:     fn %[[VALUE_TXNLIST_DELETE]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
-// DEFAULT-NEXT:     fn %[[VALUE_TXNLIST_LSN]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_log_compare:[0-9]+]] @log_compare(%[[VALUE_a:[0-9]+]] a: ptr<const @type[[TYPE___db_lsn]]> [c="const DB_LSN *"], %[[VALUE_b:[0-9]+]] b: ptr<const @type[[TYPE___db_lsn]]> [c="const DB_LSN *"]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(const DB_LSN *, const DB_LSN *)"] {
 // DEFAULT-NEXT:         return const<i32>(1);
 // DEFAULT-NEXT:     }
@@ -230,10 +230,10 @@ int main(void) {
 // DEFAULT-NEXT:         write<i32>(field0(field2(field2(%[[VALUE_el]]))), reinterpret<i32, reason=assign>(sub<i32, overflow=ub>(const<i32>(1235), const<i32>(1))) [c="int32_t"]) [c="int32_t"];
 // DEFAULT-NEXT:         write<ptr<@type[[TYPE___db_lsn]]>>(field2(field2(field2(%[[VALUE_el]]))), array_decay<ptr<@type[[TYPE___db_lsn]]>, length=Some(1235)>(%[[VALUE_lsn_a]]) [c="DB_LSN *"]) [c="DB_LSN *"];
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32, ptr<@type[[TYPE___db_txnlist]]>, ptr<@type[[TYPE___db_lsn]]>, u32) -> i32>(%[[VALUE___db_txnlist_lsnadd]], const<i32>(0), addr_of<ptr<@type[[TYPE___db_txnlist]]>>(%[[VALUE_el]]) [c="DB_TXNLIST *"], addr_of<ptr<@type[[TYPE___db_lsn]]>>(%[[VALUE_lsn]]) [c="DB_LSN *"], reinterpret<u32, reason=arg, fits=always>(const<i32>(0)) [c="u_int32_t"]), const<i32>(1))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_TXNLIST_LSN]]);
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32, ptr<@type[[TYPE___db_txnlist]]>, ptr<@type[[TYPE___db_lsn]]>, u32) -> i32>(%[[VALUE___db_txnlist_lsnadd]], const<i32>(0), addr_of<ptr<@type[[TYPE___db_txnlist]]>>(%[[VALUE_el]]) [c="DB_TXNLIST *"], addr_of<ptr<@type[[TYPE___db_lsn]]>>(%[[VALUE_lsn]]) [c="DB_LSN *"], reinterpret<u32, reason=arg, fits=always>(const<i32>(1)) [c="u_int32_t"]), sub<i32, overflow=ub>(const<i32>(1235), const<i32>(1)))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_TXNLIST_LSN]]);
-// DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_TXNLIST_DELETE]], const<i32>(0));
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

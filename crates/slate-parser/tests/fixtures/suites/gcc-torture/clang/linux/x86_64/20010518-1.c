@@ -248,14 +248,14 @@ emit_reload_insns (chain)
 // DEFAULT-NEXT:         field10 fld: array<@type[[TYPE_rtunion_def:[0-9]+]], 1> [c="rtunion[1]"];
 // DEFAULT-NEXT:     } [size=16, align=8, offsets=[0, 2, 3, 3, 3, 3, 3, 3, 3, 3, 8], bit_offsets=[Some(0), Some(16), Some(24), Some(25), Some(26), Some(27), Some(28), Some(29), Some(30), Some(31), None], bit_units=[(0, 4)], field_units=[Some(0), Some(0), Some(0), Some(0), Some(0), Some(0), Some(0), Some(0), Some(0), Some(0), None]];
 // DEFAULT-NEXT:     type @type[[TYPE_machine_mode]] machine_mode = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_CODE_FOR_extendqidi2]] VOIDmode = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_CODE_FOR_nothing]] MAX_MACHINE_MODE = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_VOIDmode:[0-9]+]] VOIDmode = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_MAX_MACHINE_MODE:[0-9]+]] MAX_MACHINE_MODE = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_HARD_REG_ELT_TYPE:[0-9]+]] HARD_REG_ELT_TYPE = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_HARD_REG_SET:[0-9]+]] HARD_REG_SET = array<u64, 2> [c="HARD_REG_ELT_TYPE[2]"];
 // DEFAULT-NEXT:     type @type[[TYPE_rtx_code]] rtx_code = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_CODE_FOR_extendqidi2]] UNKNOWN = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_CODE_FOR_nothing]] NIL = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_UNKNOWN:[0-9]+]] UNKNOWN = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_NIL:[0-9]+]] NIL = const<i32>(1);
 // DEFAULT-NEXT:         %[[VALUE_REG:[0-9]+]] REG = const<i32>(2);
 // DEFAULT-NEXT:         %[[VALUE_LAST_AND_UNUSED_RTX_CODE:[0-9]+]] LAST_AND_UNUSED_RTX_CODE = const<i32>(256);
 // DEFAULT-NEXT:     } [size=4, align=4];
@@ -293,10 +293,10 @@ emit_reload_insns (chain)
 // DEFAULT-NEXT:     type @type[[TYPE_rtunion:[0-9]+]] rtunion = @type[[TYPE_rtunion_def]];
 // DEFAULT-NEXT:     type @type[[TYPE_rtx:[0-9]+]] rtx = ptr<@type[[TYPE_rtx_def]]>;
 // DEFAULT-NEXT:     type @type[[TYPE_reload_type:[0-9]+]] reload_type = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_CODE_FOR_extendqidi2]] RELOAD_FOR_INPUT = const<i32>(0);
-// DEFAULT-NEXT:         %[[VALUE_CODE_FOR_nothing]] RELOAD_FOR_OUTPUT = const<i32>(1);
-// DEFAULT-NEXT:         %[[VALUE_REG]] RELOAD_FOR_INSN = const<i32>(2);
-// DEFAULT-NEXT:         %[[VALUE_LAST_AND_UNUSED_RTX_CODE]] RELOAD_FOR_INPUT_ADDRESS = const<i32>(3);
+// DEFAULT-NEXT:         %[[VALUE_RELOAD_FOR_INPUT:[0-9]+]] RELOAD_FOR_INPUT = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_RELOAD_FOR_OUTPUT:[0-9]+]] RELOAD_FOR_OUTPUT = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_RELOAD_FOR_INSN:[0-9]+]] RELOAD_FOR_INSN = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_RELOAD_FOR_INPUT_ADDRESS:[0-9]+]] RELOAD_FOR_INPUT_ADDRESS = const<i32>(3);
 // DEFAULT-NEXT:         %[[VALUE_RELOAD_FOR_INPADDR_ADDRESS:[0-9]+]] RELOAD_FOR_INPADDR_ADDRESS = const<i32>(4);
 // DEFAULT-NEXT:         %[[VALUE_RELOAD_FOR_OUTPUT_ADDRESS:[0-9]+]] RELOAD_FOR_OUTPUT_ADDRESS = const<i32>(5);
 // DEFAULT-NEXT:         %[[VALUE_RELOAD_FOR_OUTADDR_ADDRESS:[0-9]+]] RELOAD_FOR_OUTADDR_ADDRESS = const<i32>(6);

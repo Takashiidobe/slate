@@ -88,7 +88,7 @@ fn4 (void)
 // DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_E2:[0-9]+]] E2 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_A]] B = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_e:[0-9]+]] e: @type[[TYPE_E1]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo_E:[0-9]+]] @foo_E(%[[VALUE0:[0-9]+]] <unnamed>: @type[[TYPE_E1]]) -> void [linkage=external];

@@ -509,8 +509,8 @@ int main(void) {
 // CHECK-NEXT:     EARLY_LIST!(slate_support::stdout(), c"early list\n".as_ptr() as *mut c_char, count);
 // CHECK-NEXT:     TWICE!(count + 1);
 // CHECK-NEXT:     DROPS!(count);
-// CHECK-NEXT:     STORE!(cursor, b'x' as i32);
-// CHECK-NEXT:     STORE!(cursor, b'y' as i32);
+// CHECK-NEXT:     STORE!(cursor, b'x' as i32, cursor);
+// CHECK-NEXT:     STORE!(cursor, b'y' as i32, cursor);
 // CHECK-NEXT:     LOCALS!(count);
 // CHECK-NEXT:     SHADOWS!(count);
 // CHECK-NEXT:     let t: i32 = 5;
@@ -779,8 +779,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! STORE {
-// CHECK-NEXT:     ($p:expr, $v:expr) => {
-// CHECK-NEXT:         let __v: *mut c_char = $p;
+// CHECK-NEXT:     ($p:expr, $v:expr, $cursor:expr) => {
+// CHECK-NEXT:         let __v: *mut c_char = $cursor;
 // CHECK-NEXT:         $p = unsafe { __v.add(1) };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *__v = ($v) as c_char;

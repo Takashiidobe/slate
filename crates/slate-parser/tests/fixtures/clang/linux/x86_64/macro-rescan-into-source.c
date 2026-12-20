@@ -59,23 +59,23 @@ int blue_paint[] = { recursive, recursive };
 // DEFAULT-NEXT:         %[[VALUE_open_paren_from_macro:[0-9]+]] open_paren_from_macro = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_open_paren_from_macro]] name_from_macro = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_name_from_macro:[0-9]+]] name_from_macro = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE2:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_open_paren_from_macro]] name_through_two_macros = const<i32>(3);
+// DEFAULT-NEXT:         %[[VALUE_name_through_two_macros:[0-9]+]] name_through_two_macros = const<i32>(3);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE3:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_open_paren_from_macro]] paste_then_rescan = const<i32>(0);
+// DEFAULT-NEXT:         %[[VALUE_paste_then_rescan:[0-9]+]] paste_then_rescan = const<i32>(0);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE4:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_open_paren_from_macro]] first_of_two = const<i32>(10);
+// DEFAULT-NEXT:         %[[VALUE_first_of_two:[0-9]+]] first_of_two = const<i32>(10);
 // DEFAULT-NEXT:         %[[VALUE_second_of_two:[0-9]+]] second_of_two = const<i32>(20);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE5:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_open_paren_from_macro]] arguments_split_across_expansion = const<i32>(3);
+// DEFAULT-NEXT:         %[[VALUE_arguments_split_across_expansion:[0-9]+]] arguments_split_across_expansion = const<i32>(3);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE6:[0-9]+]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_open_paren_from_macro]] recursive = const<i32>(5);
+// DEFAULT-NEXT:         %[[VALUE_recursive:[0-9]+]] recursive = const<i32>(5);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_blue_paint:[0-9]+]] blue_paint: array<i32, 2> [storage=static] = aggregate<array<i32, 2>, zero_fill=false>(index0 = const<i32>(5), index1 = const<i32>(5)) [linkage=external];
 // DEFAULT-NEXT: }

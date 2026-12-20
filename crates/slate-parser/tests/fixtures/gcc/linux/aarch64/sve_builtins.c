@@ -49,18 +49,18 @@ void clear(void) { svzero_za(); }
 // SVE-NEXT:         %[[VALUE_SV_ALL:[0-9]+]] SV_ALL = const<i32>(31);
 // SVE-NEXT:     } [size=4, align=4];
 // SVE-NEXT:     type @type[[TYPE_svprfop:[0-9]+]] svprfop = enum : u32 {
-// SVE-NEXT:         %[[VALUE_SV_POW2]] SV_PLDL1KEEP = const<i32>(0);
-// SVE-NEXT:         %[[VALUE_SV_VL1]] SV_PLDL1STRM = const<i32>(1);
-// SVE-NEXT:         %[[VALUE_SV_VL2]] SV_PLDL2KEEP = const<i32>(2);
-// SVE-NEXT:         %[[VALUE_SV_VL3]] SV_PLDL2STRM = const<i32>(3);
-// SVE-NEXT:         %[[VALUE_SV_VL4]] SV_PLDL3KEEP = const<i32>(4);
-// SVE-NEXT:         %[[VALUE_SV_VL5]] SV_PLDL3STRM = const<i32>(5);
-// SVE-NEXT:         %[[VALUE_SV_VL6]] SV_PSTL1KEEP = const<i32>(8);
-// SVE-NEXT:         %[[VALUE_SV_VL7]] SV_PSTL1STRM = const<i32>(9);
-// SVE-NEXT:         %[[VALUE_SV_VL8]] SV_PSTL2KEEP = const<i32>(10);
-// SVE-NEXT:         %[[VALUE_SV_VL16]] SV_PSTL2STRM = const<i32>(11);
-// SVE-NEXT:         %[[VALUE_SV_VL32]] SV_PSTL3KEEP = const<i32>(12);
-// SVE-NEXT:         %[[VALUE_SV_VL64]] SV_PSTL3STRM = const<i32>(13);
+// SVE-NEXT:         %[[VALUE_SV_PLDL1KEEP:[0-9]+]] SV_PLDL1KEEP = const<i32>(0);
+// SVE-NEXT:         %[[VALUE_SV_PLDL1STRM:[0-9]+]] SV_PLDL1STRM = const<i32>(1);
+// SVE-NEXT:         %[[VALUE_SV_PLDL2KEEP:[0-9]+]] SV_PLDL2KEEP = const<i32>(2);
+// SVE-NEXT:         %[[VALUE_SV_PLDL2STRM:[0-9]+]] SV_PLDL2STRM = const<i32>(3);
+// SVE-NEXT:         %[[VALUE_SV_PLDL3KEEP:[0-9]+]] SV_PLDL3KEEP = const<i32>(4);
+// SVE-NEXT:         %[[VALUE_SV_PLDL3STRM:[0-9]+]] SV_PLDL3STRM = const<i32>(5);
+// SVE-NEXT:         %[[VALUE_SV_PSTL1KEEP:[0-9]+]] SV_PSTL1KEEP = const<i32>(8);
+// SVE-NEXT:         %[[VALUE_SV_PSTL1STRM:[0-9]+]] SV_PSTL1STRM = const<i32>(9);
+// SVE-NEXT:         %[[VALUE_SV_PSTL2KEEP:[0-9]+]] SV_PSTL2KEEP = const<i32>(10);
+// SVE-NEXT:         %[[VALUE_SV_PSTL2STRM:[0-9]+]] SV_PSTL2STRM = const<i32>(11);
+// SVE-NEXT:         %[[VALUE_SV_PSTL3KEEP:[0-9]+]] SV_PSTL3KEEP = const<i32>(12);
+// SVE-NEXT:         %[[VALUE_SV_PSTL3STRM:[0-9]+]] SV_PSTL3STRM = const<i32>(13);
 // SVE-NEXT:     } [size=4, align=4];
 // SVE-NEXT:     fn %[[VALUE_svadd_s32_x:[0-9]+]] @svadd_s32_x(%[[VALUE0:[0-9]+]] <unnamed>: sizeless<svbool_t>, %[[VALUE1:[0-9]+]] <unnamed>: sizeless<svint32_t>, %[[VALUE2:[0-9]+]] <unnamed>: sizeless<svint32_t>) -> sizeless<svint32_t> [linkage=external] [memory=none];
 // SVE-NEXT:     fn %[[VALUE_add:[0-9]+]] @add(%[[VALUE_predicate:[0-9]+]] predicate: sizeless<svbool_t>, %[[VALUE_left:[0-9]+]] left: sizeless<svint32_t>, %[[VALUE_right:[0-9]+]] right: sizeless<svint32_t>) -> sizeless<svint32_t> [linkage=external] [fallthrough=ub_if_used] {

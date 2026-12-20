@@ -109,7 +109,7 @@ int main(void) {
 // CHECK-NEXT:             1 => {
 // CHECK-NEXT:                 check = UPDATE_CHECK!(check, i);
 // CHECK-NEXT:                 SWAP_LOCAL!(hold, check);
-// CHECK-NEXT:                 let mut [[V_0:__v[0-9]+]]: i32 = i + 1;
+// CHECK-NEXT:                 let [[V_0:__v[0-9]+]]: i32 = i + 1;
 // CHECK-NEXT:                 i = [[V_0]];
 // CHECK-NEXT:                 if [[V_0]] < k {
 // CHECK-NEXT:                     __slate_state = 2;

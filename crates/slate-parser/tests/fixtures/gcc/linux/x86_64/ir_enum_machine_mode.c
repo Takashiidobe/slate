@@ -49,22 +49,22 @@ enum leading next(enum leading value) {
 // IR-NEXT:         %[[VALUE_BYTE_A:[0-9]+]] BYTE_A = const<i32>(0);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_leading:[0-9]+]] leading = enum : u16 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] LEADING_A = const<i32>(200);
+// IR-NEXT:         %[[VALUE_LEADING_A:[0-9]+]] LEADING_A = const<i32>(200);
 // IR-NEXT:     } [size=2, align=2];
 // IR-NEXT:     type @type[[TYPE_negative:[0-9]+]] negative = enum : i8 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] NEGATIVE_A = const<i32>(-1);
+// IR-NEXT:         %[[VALUE_NEGATIVE_A:[0-9]+]] NEGATIVE_A = const<i32>(-1);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     type @type[[TYPE_word:[0-9]+]] word = enum : u64 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] WORD_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_WORD_A:[0-9]+]] WORD_A = const<i32>(0);
 // IR-NEXT:     } [size=8, align=8];
 // IR-NEXT:     type @type[[TYPE_packed_mode:[0-9]+]] packed_mode = enum : u32 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] PACKED_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_PACKED_A:[0-9]+]] PACKED_A = const<i32>(0);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE_fixed:[0-9]+]] fixed = enum : i32 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] FIXED_A = const<@type[[TYPE_fixed]]>(0);
+// IR-NEXT:         %[[VALUE_FIXED_A:[0-9]+]] FIXED_A = const<@type[[TYPE_fixed]]>(0);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u16 {
-// IR-NEXT:         %[[VALUE_BYTE_A]] TYPEDEF_A = const<i32>(0);
+// IR-NEXT:         %[[VALUE_TYPEDEF_A:[0-9]+]] TYPEDEF_A = const<i32>(0);
 // IR-NEXT:     } [size=2, align=2];
 // IR-NEXT:     type @type[[TYPE_mode_t:[0-9]+]] mode_t = @type[[TYPE0]];
 // IR-NEXT:     fn %[[VALUE_next:[0-9]+]] @next(%[[VALUE_value:[0-9]+]] value: @type[[TYPE_leading]]) -> @type[[TYPE_leading]] [linkage=external] [fallthrough=ub_if_used] {

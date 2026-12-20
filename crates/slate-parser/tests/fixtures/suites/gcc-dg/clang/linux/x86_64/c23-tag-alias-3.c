@@ -60,8 +60,8 @@ int main()
 // DEFAULT-NEXT:         %[[VALUE_B:[0-9]+]] B = const<@type[[TYPE_bar]]>(3);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     type @type[[TYPE_foo:[0-9]+]] foo = enum : i64 {
-// DEFAULT-NEXT:         %[[VALUE_A]] C = const<@type[[TYPE_foo]]>(2);
-// DEFAULT-NEXT:         %[[VALUE_B]] D = const<@type[[TYPE_foo]]>(4);
+// DEFAULT-NEXT:         %[[VALUE_C:[0-9]+]] C = const<@type[[TYPE_foo]]>(2);
+// DEFAULT-NEXT:         %[[VALUE_D:[0-9]+]] D = const<@type[[TYPE_foo]]>(4);
 // DEFAULT-NEXT:     } [size=8, align=8];
 // DEFAULT-NEXT:     fn %[[VALUE_test_bar:[0-9]+]] @test_bar(%[[VALUE_a:[0-9]+]] a: ptr<@type[[TYPE_bar]]>, %[[VALUE_b:[0-9]+]] b: ptr<void>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         write<@type[[TYPE_bar]]>(deref(read<ptr<@type[[TYPE_bar]]>>(%[[VALUE_a]])), const<@type[[TYPE_bar]]>(1));

@@ -37,12 +37,12 @@ int fixed_value(enum Fixed f) { return f + F1; }
 // IR-NEXT:         %[[VALUE_S1:[0-9]+]] S1 = const<i32>(1);
 // IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     type @type[[TYPE_Wide:[0-9]+]] Wide = enum : i64 {
-// IR-NEXT:         %[[VALUE_S0]] W0 = const<@type[[TYPE_Wide]]>(-1);
-// IR-NEXT:         %[[VALUE_S1]] W1 = const<@type[[TYPE_Wide]]>(2147483648);
+// IR-NEXT:         %[[VALUE_W0:[0-9]+]] W0 = const<@type[[TYPE_Wide]]>(-1);
+// IR-NEXT:         %[[VALUE_W1:[0-9]+]] W1 = const<@type[[TYPE_Wide]]>(2147483648);
 // IR-NEXT:     } [size=8, align=8];
 // IR-NEXT:     type @type[[TYPE_Fixed:[0-9]+]] Fixed = enum : u8 {
-// IR-NEXT:         %[[VALUE_S0]] F0 = const<@type[[TYPE_Fixed]]>(1);
-// IR-NEXT:         %[[VALUE_S1]] F1 = const<@type[[TYPE_Fixed]]>(2);
+// IR-NEXT:         %[[VALUE_F0:[0-9]+]] F0 = const<@type[[TYPE_Fixed]]>(1);
+// IR-NEXT:         %[[VALUE_F1:[0-9]+]] F1 = const<@type[[TYPE_Fixed]]>(2);
 // IR-NEXT:     } [size=1, align=1];
 // IR-NEXT:     fn %[[VALUE_wide_sum:[0-9]+]] @wide_sum() -> i64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return add<i64, overflow=ub>(enum_to_int<i64, reason=promotion>(const<@type[[TYPE_Wide]]>(2147483648)), widen<i64, reason=usual_arith>(const<i32>(1)));

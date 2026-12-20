@@ -56,7 +56,7 @@ unsigned iso_enum(void) { return _Alignof(enum wide); }
 // IR-NEXT:         %[[VALUE_WIDE:[0-9]+]] WIDE = const<u64>(4294967296);
 // IR-NEXT:     } [size=8, align=4];
 // IR-NEXT:     type @type[[TYPE_wide_negative:[0-9]+]] wide_negative = enum : i64 {
-// IR-NEXT:         %[[VALUE_WIDE]] WIDE_NEGATIVE = const<i64>(-4294967296);
+// IR-NEXT:         %[[VALUE_WIDE_NEGATIVE:[0-9]+]] WIDE_NEGATIVE = const<i64>(-4294967296);
 // IR-NEXT:     } [size=8, align=4];
 // IR-NEXT:     global %[[VALUE_pair:[0-9]+]] pair: array<i64, 2> [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_gnu_type:[0-9]+]] @gnu_type() -> u32 [linkage=external] [fallthrough=ub_if_used] {

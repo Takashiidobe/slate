@@ -130,49 +130,49 @@ int main()
 // DEFAULT-NEXT:         field1 f: @type[[TYPE_A1_2:[0-9]+]];
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE_A1_2]] A1 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_X1]] X1 = const<i32>(2);
+// DEFAULT-NEXT:         %[[VALUE_X1_2:[0-9]+]] X1 = const<i32>(2);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_bar2:[0-9]+]] bar2 = struct {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:         field1 f: @type[[TYPE_A2:[0-9]+]];
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE_A2]] A2 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_X1]] X2 = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_X2:[0-9]+]] X2 = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_bar2_2:[0-9]+]] bar2 = struct {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:         field1 f: @type[[TYPE_B2:[0-9]+]];
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE_B2]] B2 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_X1]] X2 = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_X2_2:[0-9]+]] X2 = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_bar3:[0-9]+]] bar3 = struct {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:         field1 f: @type[[TYPE_A3:[0-9]+]];
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE_A3]] A3 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_X1]] X3 = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_X3:[0-9]+]] X3 = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_bar3_2:[0-9]+]] bar3 = struct {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:         field1 f: @type[[TYPE_A3_2:[0-9]+]];
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE_A3_2]] A3 = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_X1]] Y3 = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_Y3:[0-9]+]] Y3 = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_bar4:[0-9]+]] bar4 = struct {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:         field1 f: @type[[TYPE0:[0-9]+]];
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE0]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_X1]] Z4 = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_Z4:[0-9]+]] Z4 = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_bar4_2:[0-9]+]] bar4 = struct {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:         field1 f: @type[[TYPE1:[0-9]+]];
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE1]] = enum : u32 {
-// DEFAULT-NEXT:         %[[VALUE_X1]] Z4 = const<i32>(1);
+// DEFAULT-NEXT:         %[[VALUE_Z4_2:[0-9]+]] Z4 = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     fn %[[VALUE_test_bar1:[0-9]+]] @test_bar1(%[[VALUE_a:[0-9]+]] a: ptr<@type[[TYPE_bar1]]>, %[[VALUE_b:[0-9]+]] b: ptr<void>) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         write<i32>(field0(deref(read<ptr<@type[[TYPE_bar1]]>>(%[[VALUE_a]]))), const<i32>(1));

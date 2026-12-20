@@ -82,7 +82,7 @@ int main(void) {
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_once_total:[0-9]+]] once_total: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 19> [storage=static] = code_units<array<i8, 19>>([37, 100, 32, 37, 100, 32, 37, 100, 32, 37, 100, 32, 37, 100, 32, 37, 100, 10, 0]) [linkage=internal];
-// DEFAULT-NEXT:     fn %[[VALUE_thrd_busy]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
+// DEFAULT-NEXT:     fn %[[VALUE_printf:[0-9]+]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
 // DEFAULT-NEXT:     fn %[[VALUE_at_quick_exit:[0-9]+]] @at_quick_exit(%[[VALUE___func:[0-9]+]] __func: ptr<fn() -> void>) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_thrd_create:[0-9]+]] @thrd_create(%[[VALUE___thr:[0-9]+]] __thr: ptr<u64> [c="thrd_t *"], %[[VALUE___func_2:[0-9]+]] __func: ptr<fn(ptr<void>) -> i32> [c="thrd_start_t"], %[[VALUE___arg:[0-9]+]] __arg: ptr<void>) -> i32 [linkage=external] [c="int(thrd_t *, thrd_start_t, void *)"];
 // DEFAULT-NEXT:     fn %[[VALUE_thrd_join:[0-9]+]] @thrd_join(%[[VALUE___thr_2:[0-9]+]] __thr: u64 [c="thrd_t"], %[[VALUE___res:[0-9]+]] __res: ptr<i32>) -> i32 [linkage=external] [c="int(thrd_t, int *)"];
@@ -123,7 +123,7 @@ int main(void) {
 // DEFAULT-NEXT:                 call<void, signature=fn(u32) -> void>(%[[VALUE_tss_delete]], read<u32>(%[[VALUE_key]]) [c="tss_t"]);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         let %[[VALUE_quick_registered:[0-9]+]] quick_registered: i32 [storage=automatic] = call<i32, signature=fn(ptr<fn() -> void>) -> i32>(%[[VALUE_at_quick_exit]], function_decay<ptr<fn() -> void>>(%[[VALUE_quick_handler]]));
-// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_thrd_busy]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(19)>(%[[VALUE_str]])), read<i32>(%[[VALUE_thread_created]]), read<i32>(%[[VALUE_thread_joined]]), read<i32>(%[[VALUE_thread_result]]), read<i32>(%[[VALUE_once_total]]), read<i32>(%[[VALUE_key_created]]), read<i32>(%[[VALUE_quick_registered]]));
+// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(19)>(%[[VALUE_str]])), read<i32>(%[[VALUE_thread_created]]), read<i32>(%[[VALUE_thread_joined]]), read<i32>(%[[VALUE_thread_result]]), read<i32>(%[[VALUE_once_total]]), read<i32>(%[[VALUE_key_created]]), read<i32>(%[[VALUE_quick_registered]]));
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
