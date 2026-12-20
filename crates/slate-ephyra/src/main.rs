@@ -1,5 +1,6 @@
 mod config;
 mod expr;
+mod interp;
 mod native;
 mod run;
 mod slate;
@@ -16,7 +17,8 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz [--flavor clang,gcc,msvc] [--target T,..] [--std S,..] [--configs N]
                     [--cases N] [--checks N] [--depth N] [--max-flags N] [--pairs]
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
-  slate-ephyra repro FIXTURE.c";
+  slate-ephyra repro FIXTURE.c
+  slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]";
 
 pub fn workspace() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -229,6 +231,52 @@ fn fuzz(args: Args, raw: Vec<String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn interp(path: &Path, args: &[String]) -> ExitCode {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            eprintln!("{}: {error}", path.display());
+            return ExitCode::FAILURE;
+        }
+    };
+    let module = if path.extension().is_some_and(|extension| extension == "ir") {
+        slate_ir::parse::parse_module(&text)
+            .map(|module| (module, None))
+            .map_err(|error| error.to_string())
+    } else {
+        slate::lower(args, path)
+    };
+    let (module, main_file) = match module {
+        Ok(module) => module,
+        Err(error) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    for function in &module.functions {
+        if function.body.is_none() || !interp::takes_no_arguments(function) {
+            continue;
+        }
+        let outcome = match interp::run(&module, function) {
+            Ok(Some(value)) => format!("return {value}"),
+            Ok(None) => "return void".to_owned(),
+            Err(stop) => {
+                let line = match &stop {
+                    interp::Stop::Ub { at, .. } | interp::Stop::Trap { at } => at
+                        .loc
+                        .filter(|loc| Some(loc.file.0) == main_file)
+                        .and_then(|loc| text.get(..loc.offset))
+                        .map(|before| format!(" at line {}", before.matches('\n').count() + 1)),
+                    interp::Stop::Unsupported(_) | interp::Stop::OutOfFuel => None,
+                };
+                format!("{stop}{}", line.unwrap_or_default())
+            }
+        };
+        println!("@{}: {outcome}", function.name);
+    }
+    ExitCode::SUCCESS
+}
+
 fn main() -> ExitCode {
     let handle = std::thread::Builder::new()
         .stack_size(STACK_SIZE)
@@ -246,6 +294,13 @@ fn main() -> ExitCode {
                         }
                     }
                 }
+                Some("interp") => match raw.next() {
+                    Some(path) => interp(Path::new(&path), &raw.collect::<Vec<_>>()),
+                    None => {
+                        eprintln!("{USAGE}");
+                        ExitCode::FAILURE
+                    }
+                },
                 Some("repro") => match raw.next() {
                     Some(path) => match run::repro(Path::new(&path)) {
                         Ok(()) => ExitCode::SUCCESS,

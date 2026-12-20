@@ -80,6 +80,32 @@ pub fn evaluate(args: &[String], source: &str) -> Outcome {
     }
 }
 
+pub fn lower(args: &[String], path: &Path) -> Result<(slate_ir::Module, Option<u32>), String> {
+    let compiler_args = CompilerArgParser::parse(args.to_vec()).map_err(|e| e.to_string())?;
+    let search = compiler_args.search_paths().map_err(|e| e.to_string())?;
+    let dialect = Dialect::new(
+        compiler_args.flavor,
+        compiler_args.standard,
+        compiler_args.target,
+        compiler_args.options,
+    );
+    let mut parser =
+        Parser::new(search, dialect).with_preprocessor_inputs(compiler_args.preprocessor_inputs);
+    let (ast, files) = parser.parse_file(path).map_err(|e| e.to_string())?;
+    let mut sema = Sema::new(&ast);
+    sema.analyze(&files)
+        .map_err(|errors| format!("{:?}", miette::Report::new(errors)))?;
+    let canonical = path.canonicalize().ok();
+    let main_file = files
+        .paths()
+        .position(|file| file.canonicalize().ok() == canonical)
+        .map(|id| id as u32);
+    let (module, _) = sema
+        .lower(&files)
+        .map_err(|errors| format!("{:?}", miette::Report::new(errors)))?;
+    Ok((module, main_file))
+}
+
 fn check_index(name: &str) -> Option<usize> {
     name.get(2..)?.parse().ok()
 }

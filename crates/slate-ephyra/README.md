@@ -49,3 +49,18 @@ folds, slate says not constant), `ub-value`.
 - `SLATE_EPHYRA_DUMP=<dir>` keeps each native batch and its stderr.
 - `SLATE_EPHYRA_DEBUG=1` prints every mismatch and slate rejection.
 - Add flags to `WEIRD_FLAGS` and targets to `TARGETS` in `src/config.rs`.
+
+## IR interpreter
+
+`slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]` lowers the file to slate
+IR (or parses printed IR) and runs every defined zero-parameter function,
+printing one line each: `return <type> <value>`, `ub <kind> in <op>`, `trap in
+<op>`, `unsupported: <what>`, or `out of fuel`. It covers integers and bools in
+scalar locals, integer conversions, arithmetic per each node's `ArithSema`,
+structured control flow and direct calls. It follows the IR's semantics only:
+it does not detect unsequenced modifications.
+
+Fixtures live in `tests/fixtures/interp/` (`// INTERP-ARGS:` sets compiler
+arguments) and run under `cargo nextest r --release --profile ephyra`.
+Regenerate their CHECK lines with
+`python3 crates/slate-ephyra/tools/update_interp_checks.py [FIXTURE..]`.
