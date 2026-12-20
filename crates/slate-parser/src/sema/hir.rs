@@ -340,7 +340,7 @@ pub(super) enum ExprKind {
     },
     PendingCompoundLiteral {
         evaluations: Vec<TypeEvaluation>,
-        plan: Option<super::initializer::RecordedPlan>,
+        plan: super::initializer::RecordedPlan,
     },
     CompoundLiteral(Box<CompoundLiteral>),
     Layout {

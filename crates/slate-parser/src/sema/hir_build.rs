@@ -351,21 +351,12 @@ impl Elaborator<'_> {
                 },
             },
             ExprKind::CompoundLiteral { ty, initializer } => {
-                let plan = if ty.specifiers.is_constexpr
-                    || matches!(self.ir_type(typed.c), crate::ir::Type::Vector { .. })
-                {
-                    let source =
-                        super::initializer::InitializerSource::CompoundLiteral(initializer);
-                    Some(
-                        self.initializer_plan(typed.c, source)
-                            .map_err(|error| error.error),
-                    )
-                } else {
-                    None
-                };
+                let source = super::initializer::InitializerSource::CompoundLiteral(initializer);
                 HirKind::PendingCompoundLiteral {
                     evaluations: self.type_evaluations(ty)?,
-                    plan,
+                    plan: self
+                        .initializer_plan(typed.c, source)
+                        .map_err(|error| error.error),
                 }
             }
             ExprKind::StringLiteral(literal) => {

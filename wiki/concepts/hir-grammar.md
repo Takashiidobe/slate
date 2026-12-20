@@ -103,7 +103,7 @@ expr = Var | Function | Constant | Null | StringLiteral | PredefinedName
      | Deref(expr) | AddressOf(expr) | LvalueCast(expr read*) | Field(expr)
      | Offset(expr expr) | VectorElement(expr expr) | Swizzle(expr)
      | Cast(evaluation* expr) | UnionCast(evaluation* expr)
-     | PendingCompoundLiteral(evaluation* [plan]) | CompoundLiteral(evaluation* plan)
+     | PendingCompoundLiteral(evaluation* plan) | CompoundLiteral(evaluation* plan)
      | Layout | VlaSize(evaluation* [expr]) | OffsetOf(Index(expr)*)
      | VaArg(evaluation* expr) | BitCast(expr) | ConvertVector(expr) | LabelAddress
      | StatementExpression(Leading(stmt*) [stmt] [Result(expr)] Trailing(stmt*))

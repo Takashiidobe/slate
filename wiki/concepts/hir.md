@@ -395,11 +395,38 @@ element is a converted `ExprId`, so folding and emission share the plan and
 lookup are gone.
 
 Compound literals have two stages (slate-5exy.29.5.8 and slate-5exy.29.6.1).
-The typer builds `PendingCompoundLiteral` with type evaluations and an early
-plan for constexpr and vector folding. The checker completes the same
-`ExprId` as `CompoundLiteral` with evaluations, `register`, storage, requested
-alignment and a plan or its diagnostic. Only this form is a lowerable place.
-The constant-address rule reads the checked node's storage.
+The typer builds `PendingCompoundLiteral` with type evaluations and the
+initializer plan (or its error). The checker completes the same `ExprId` as
+`CompoundLiteral` with evaluations, `register`, storage, requested alignment
+and a plan or its diagnostic. Only this form is a lowerable place. The
+constant-address rule reads the checked node's storage.
+
+Completion invariant (slate-5exy.29.7.3): folding must not depend on whether
+the checker has reached a node yet, and lowering sees only completed nodes.
+
+- The plan is built with the node, so the folder gives the same answer before
+  and after completion. Integer constant expressions fold during type
+  resolution (enumerators, bit-field widths) before the checker walks them,
+  so a plan built only for constexpr and vector literals made
+  `enum { E = (int){3} }` fail in the clang flavor while `case (int){3}:`
+  (folded after completion) passed.
+- Storage, `register` and alignment stay pending: storage depends on the
+  checker's function scope, which `Elaborator` does not track. Folding never
+  reads them.
+- The checker leaves a node pending only after reporting an error: the
+  literal failed to type, or it has a variably modified type. Its expression
+  never lowers. Lowering reports `compound literal lowered before the checker
+  completed it` if that ever breaks.
+- `StatementExpression` is the other two-stage node. The typer stores an
+  `Internal` body that the checker replaces. The folder rejects statement
+  expressions in both states. Probes of unevaluated and constant contexts
+  (`sizeof`, `typeof`, `_Generic` arms, VLA bounds, case labels, static
+  locals, attributes, OpenMP clauses, asm operands) found no lowered
+  placeholder. `BlockLiteral` is built complete by the checker.
+
+Moving pending data off the arena onto `Elaborator` would not remove the
+two stages: enumerator folding needs a node, and the `ExprId` handed out
+during typing must stay stable for parents that already point at it.
 
 Done in slate-5exy.29.5.10: the checker leaves one `hir::Item` on each
 `ItemResolution` (`checked`). An item has its node, site, comment, the name it

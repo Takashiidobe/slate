@@ -337,9 +337,7 @@ impl Printer<'_> {
             PendingCompoundLiteral { evaluations, plan } => {
                 self.push(format_args!("pending_compound_literal<{ty}>"));
                 self.evaluations(evaluations);
-                if let Some(plan) = plan {
-                    self.recorded_plan(plan)
-                }
+                self.recorded_plan(plan)
             }
             CompoundLiteral(c) => {
                 self.push(format_args!("compound_literal<{ty}>"));

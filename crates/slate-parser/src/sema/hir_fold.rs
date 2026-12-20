@@ -79,9 +79,7 @@ impl TypeResolver {
                 let value = self.fold_initializer(context, &site, c, &plan)?;
                 Ok(Operand { c, value })
             }
-            HirKind::PendingCompoundLiteral {
-                plan: Some(plan), ..
-            } => {
+            HirKind::PendingCompoundLiteral { plan, .. } => {
                 let plan = plan.clone()?;
                 let value = self.fold_initializer(context, &site, c, &plan)?;
                 Ok(Operand { c, value })
@@ -89,7 +87,7 @@ impl TypeResolver {
             HirKind::PredefinedName(_) => {
                 Err(ResolveError::Rejected("nonconstant or unknown identifier"))
             }
-            HirKind::PendingCompoundLiteral { plan: None, .. } | HirKind::StringLiteral(_) => {
+            HirKind::StringLiteral(_) => {
                 Err(ResolveError::Rejected("nonliteral numeric expression"))
             }
             &HirKind::Convert { step, operand } => {
