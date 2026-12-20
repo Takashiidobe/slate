@@ -199,7 +199,7 @@ int main(void) {
 // CHECK-NEXT:         __slate_vla_1 = vec![0; [[V_2]] as usize];
 // CHECK-NEXT:         __slate_vla_1[round as usize] = round + 1;
 // CHECK-NEXT:         total += __slate_vla_1[round as usize];
-// CHECK-NEXT:         let mut [[V_0]]: i32 = round + 1;
+// CHECK-NEXT:         let [[V_0]]: i32 = round + 1;
 // CHECK-NEXT:         round = [[V_0]];
 // CHECK-NEXT:         if !([[V_0]] < 3) {
 // CHECK-NEXT:             break;

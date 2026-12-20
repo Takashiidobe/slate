@@ -1052,8 +1052,9 @@ impl Hoister {
                 return Ok(if postfix { old } else { assigned });
             }
             ValueKind::StatementExpression(evaluation) => {
-                let result = (ty != Type::Void).then(|| self.declare(&template, None, out));
                 let mut body = self.statements(evaluation.statements)?;
+                hoist_escaping_extents(&ty, &mut body, out);
+                let result = (ty != Type::Void).then(|| self.declare(&template, None, out));
                 match &result {
                     Some(place) => {
                         let value = self.value(evaluation.value, &mut body)?;
@@ -1613,5 +1614,42 @@ impl Visitor for Rekey<'_> {
         for statement in body {
             self.id(&mut statement.id);
         }
+    }
+}
+
+fn hoist_escaping_extents(ty: &Type, body: &mut [Span<Statement>], out: &mut Vec<Span<Statement>>) {
+    let mut escaping = Vec::new();
+    ty.captured_extents(&mut escaping);
+    for statement in body {
+        let Statement::Temporary {
+            id,
+            ty,
+            initializer: initializer @ Some(_),
+            unsequenced,
+        } = &mut statement.value
+        else {
+            continue;
+        };
+        if !escaping.contains(id) {
+            continue;
+        }
+        let (id, ty, unsequenced, value) = (*id, ty.clone(), *unsequenced, initializer.take());
+        let Some(value) = value else {
+            continue;
+        };
+        let mut declaration = statement.derive(Statement::Temporary {
+            id,
+            ty: ty.clone(),
+            initializer: None,
+            unsequenced,
+        });
+        std::mem::swap(&mut declaration.id, &mut statement.id);
+        statement.value = Statement::Write {
+            place: Place::new(ty, PlaceKind::Binding(id), Access::default()),
+            value,
+            ordering: None,
+            unsequenced,
+        };
+        out.push(declaration);
     }
 }

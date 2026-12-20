@@ -266,6 +266,42 @@ impl Type {
         }
     }
 
+    pub fn captured_extents(&self, out: &mut Vec<super::BindingId>) {
+        match self {
+            Self::VariableArray { element, extent } => {
+                if let VariableExtent::Captured(id) = extent {
+                    out.push(*id);
+                }
+                element.captured_extents(out);
+            }
+            Self::Array { element, .. } => element.captured_extents(out),
+            Self::Pointer { pointee, .. } => pointee.captured_extents(out),
+            Self::BlockPointer { function } => function.captured_extents(out),
+            Self::Function {
+                return_type,
+                parameters,
+                ..
+            } => {
+                if let Some(ty) = return_type {
+                    ty.captured_extents(out);
+                }
+                for ty in parameters {
+                    ty.captured_extents(out);
+                }
+            }
+            Self::Void
+            | Self::Bool
+            | Self::Numeric(_)
+            | Self::Complex(_)
+            | Self::Imaginary(_)
+            | Self::FixedPoint(_)
+            | Self::Vector { .. }
+            | Self::VaList
+            | Self::Sizeless(_)
+            | Self::Defined(_) => {}
+        }
+    }
+
     pub fn vector(element: NumericType, lanes: u32) -> Self {
         Self::Vector {
             element,

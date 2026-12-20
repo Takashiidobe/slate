@@ -105,6 +105,36 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     ((unsafe { word }) >> nr & 1) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: fn handler() {}
+// CHECK-EMPTY:
+// CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
+// CHECK-NEXT:     let h: *mut () = core::ptr::null_mut::<()>();
+// CHECK-NEXT:     println!("{} {}", hook(argc as u8, 1u32), hook(1u8, 2u32));
+// CHECK-NEXT:     println!("{} {} {}", test_bit((argc + 2) as i64), test_bit(3i64), test_bit(4i64));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         (rip_rel__const1((core::ptr::addr_of_mut!(page) as u64) as *mut ())
+// CHECK-NEXT:             == (core::ptr::addr_of_mut!(page) as *mut ())) as i32,
+// CHECK-NEXT:         (rip_rel__const2(
+// CHECK-NEXT:             unsafe { (core::ptr::addr_of_mut!(table.0) as *mut i8).add(3) as *mut () },
+// CHECK-NEXT:         ) == unsafe { (core::ptr::addr_of_mut!(table.0) as *mut i8).add(3) as *mut () })
+// CHECK-NEXT:             as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%td %d\n".as_ptr(),
+// CHECK-NEXT:             rip_rel_after__const3(
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(table.0) as *mut i8).add(1) as *mut (),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(table.0) as *mut i8) as *mut i8)
+// CHECK-NEXT:                 as i64,
+// CHECK-NEXT:             h.is_null() as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn rip_rel__const1(mut p: *mut ()) -> *mut () {
 // CHECK-NEXT:     unsafe {
@@ -143,36 +173,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { (p as *mut i8).offset(((original == p) as i32) as isize) }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: fn handler() {}
-// CHECK-EMPTY:
-// CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
-// CHECK-NEXT:     let h: *mut () = core::ptr::null_mut::<()>();
-// CHECK-NEXT:     println!("{} {}", hook(argc as u8, 1u32), hook(1u8, 2u32));
-// CHECK-NEXT:     println!("{} {} {}", test_bit((argc + 2) as i64), test_bit(3i64), test_bit(4i64));
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         (rip_rel__const1((core::ptr::addr_of_mut!(page) as u64) as *mut ())
-// CHECK-NEXT:             == (core::ptr::addr_of_mut!(page) as *mut ())) as i32,
-// CHECK-NEXT:         (rip_rel__const2(
-// CHECK-NEXT:             unsafe { (core::ptr::addr_of_mut!(table.0) as *mut i8).add(3) as *mut () },
-// CHECK-NEXT:         ) == unsafe { (core::ptr::addr_of_mut!(table.0) as *mut i8).add(3) as *mut () })
-// CHECK-NEXT:             as i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%td %d\n".as_ptr(),
-// CHECK-NEXT:             rip_rel_after__const3(
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(table.0) as *mut i8).add(1) as *mut (),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(table.0) as *mut i8) as *mut i8)
-// CHECK-NEXT:                 as i64,
-// CHECK-NEXT:             h.is_null() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

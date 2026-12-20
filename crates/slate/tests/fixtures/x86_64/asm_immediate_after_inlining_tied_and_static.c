@@ -33,6 +33,26 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-O2" }
+// CHECK-NEXT: static mut calls: i32 = unsafe { core::mem::zeroed() };
+// CHECK-EMPTY:
+// CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     let v: u32 = 7;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%u %u %d %d %d %u\n".as_ptr(),
+// CHECK-NEXT:             add_imm__const1(40u32, 2i32),
+// CHECK-NEXT:             add_inplace__const2(1u32, 5i32),
+// CHECK-NEXT:             counted__const3(3i32),
+// CHECK-NEXT:             counted__const3(3i32),
+// CHECK-NEXT:             counted__const4(4i32),
+// CHECK-NEXT:             load_g__const5(&v, 3i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn add_imm__const1(x: u32, n: i32) -> u32 {
 // CHECK-NEXT:     let mut out: u32 = 0;
@@ -90,8 +110,6 @@ int main(void) {
 // CHECK-NEXT:     out + unsafe { calls }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut calls: i32 = unsafe { core::mem::zeroed() };
-// CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn load_g__const5(p: &u32, n: i32) -> u32 {
 // CHECK-NEXT:     let mut out: u32 = 0;
@@ -105,24 +123,6 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     out
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let v: u32 = 7;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d %d %d %u\n".as_ptr(),
-// CHECK-NEXT:             add_imm__const1(40u32, 2i32),
-// CHECK-NEXT:             add_inplace__const2(1u32, 5i32),
-// CHECK-NEXT:             counted__const3(3i32),
-// CHECK-NEXT:             counted__const3(3i32),
-// CHECK-NEXT:             counted__const4(4i32),
-// CHECK-NEXT:             load_g__const5(&v, 3i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

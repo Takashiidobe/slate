@@ -129,56 +129,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     key: key,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn branch_jump__const1(key: *mut key, b: bool) -> bool {
-// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_clone_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
-// CHECK-NEXT:             sym inlined_read,
-// CHECK-NEXT:             const 1u8,
-// CHECK-NEXT:             label {
-// CHECK-NEXT:                 __slate_asm_target = true;
-// CHECK-NEXT:             },
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     if __slate_asm_target {
-// CHECK-NEXT:         return true;
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         return false;
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
+// CHECK-NEXT: static mut inlined_read: key_false = key_false {
+// CHECK-NEXT:     key: key { enabled: 1i32 },
+// CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn branch_jump__const2(key: *mut key, b: bool) -> bool {
-// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_clone_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
-// CHECK-NEXT:             sym inlined_read,
-// CHECK-NEXT:             const 1u8,
-// CHECK-NEXT:             label {
-// CHECK-NEXT:                 __slate_asm_target = true;
-// CHECK-NEXT:             },
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     if __slate_asm_target {
-// CHECK-NEXT:         return true;
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         return false;
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: static mut inlined_read: key_false = key_false {
-// CHECK-NEXT:     key: key { enabled: 1i32 },
-// CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
@@ -189,22 +147,6 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn add_one(value: i32) -> i32 {
 // CHECK-NEXT:     value + 1
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn source_read__const4(source: &source, mode: i32) -> i32 {
-// CHECK-NEXT:     if branch_likely!(core::ptr::addr_of_mut!(inlined_read)) != 0 {
-// CHECK-NEXT:         return add_one((*source).value);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { (*source).read.unwrap()((*source).value) }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn source_read__const5(source: &source, mode: i32) -> i32 {
-// CHECK-NEXT:     if branch_likely!(core::ptr::addr_of_mut!(inlined_read)) != 0 {
-// CHECK-NEXT:         return add_one((*source).value);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { (*source).read.unwrap()((*source).value) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.identity")]
@@ -225,21 +167,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         total += unsafe { *(*slots.add(i as usize)) };
 // CHECK-NEXT:         i = i.wrapping_add(1);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     total > 0
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn fill__const3(size: u64, slots: *mut *mut i32, mode: i32) -> bool {
-// CHECK-NEXT:     let mut total: i32 = branch_jump__const2(
-// CHECK-NEXT:         unsafe { core::ptr::addr_of_mut!(inlined_read.key) },
-// CHECK-NEXT:         true,
-// CHECK-NEXT:     ) as i32;
-// CHECK-NEXT:     for i in 0..size {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *(*slots.add(i as usize)) += 1;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         total += unsafe { *(*slots.add(i as usize)) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total > 0
 // CHECK-NEXT: }
@@ -286,6 +213,79 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
 // CHECK-NEXT:     println!("{} {}", a, b);
 // CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn branch_jump__const1(key: *mut key, b: bool) -> bool {
+// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_clone_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
+// CHECK-NEXT:             sym inlined_read,
+// CHECK-NEXT:             const 1u8,
+// CHECK-NEXT:             label {
+// CHECK-NEXT:                 __slate_asm_target = true;
+// CHECK-NEXT:             },
+// CHECK-NEXT:             options(nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     if __slate_asm_target {
+// CHECK-NEXT:         return true;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         return false;
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn branch_jump__const2(key: *mut key, b: bool) -> bool {
+// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_clone_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
+// CHECK-NEXT:             sym inlined_read,
+// CHECK-NEXT:             const 1u8,
+// CHECK-NEXT:             label {
+// CHECK-NEXT:                 __slate_asm_target = true;
+// CHECK-NEXT:             },
+// CHECK-NEXT:             options(nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     if __slate_asm_target {
+// CHECK-NEXT:         return true;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         return false;
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn fill__const3(size: u64, slots: *mut *mut i32, mode: i32) -> bool {
+// CHECK-NEXT:     let mut total: i32 = branch_jump__const2(
+// CHECK-NEXT:         unsafe { core::ptr::addr_of_mut!(inlined_read.key) },
+// CHECK-NEXT:         true,
+// CHECK-NEXT:     ) as i32;
+// CHECK-NEXT:     for i in 0..size {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *(*slots.add(i as usize)) += 1;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         total += unsafe { *(*slots.add(i as usize)) };
+// CHECK-NEXT:     }
+// CHECK-NEXT:     total > 0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn source_read__const4(source: &source, mode: i32) -> i32 {
+// CHECK-NEXT:     if branch_likely!(core::ptr::addr_of_mut!(inlined_read)) != 0 {
+// CHECK-NEXT:         return add_one((*source).value);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe { (*source).read.unwrap()((*source).value) }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn source_read__const5(source: &source, mode: i32) -> i32 {
+// CHECK-NEXT:     if branch_likely!(core::ptr::addr_of_mut!(inlined_read)) != 0 {
+// CHECK-NEXT:         return add_one((*source).value);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe { (*source).read.unwrap()((*source).value) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

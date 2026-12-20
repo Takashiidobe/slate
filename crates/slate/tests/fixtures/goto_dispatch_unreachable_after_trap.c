@@ -93,7 +93,7 @@ int main(void) {
 // CHECK-NEXT:             trace!(c"consider %d\n".as_ptr() as *mut i8, level);
 // CHECK-NEXT:         }
 // CHECK-NEXT:         '__slate_loop_7: loop {
-// CHECK-NEXT:             let mut [[V_0:__v[0-9]+]]: i32 = steps + 1;
+// CHECK-NEXT:             let [[V_0:__v[0-9]+]]: i32 = steps + 1;
 // CHECK-NEXT:             steps = [[V_0]];
 // CHECK-NEXT:             if [[V_0]] > count {
 // CHECK-NEXT:                 return level;

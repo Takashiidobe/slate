@@ -84,130 +84,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut k2: key = key { enabled: 2i32 };
 // CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn key_address__const1(key: *mut key, next: bool) -> *const i8 {
-// CHECK-NEXT:     let mut address: *const i8 = core::ptr::null();
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "leaq {1}+1(%rip), {0:r}",
-// CHECK-NEXT:             lateout(reg) address,
-// CHECK-NEXT:             sym k1,
-// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     address
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn key_address__const2(key: *mut key, next: bool) -> *const i8 {
-// CHECK-NEXT:     let mut address: *const i8 = core::ptr::null();
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "leaq {1}(%rip), {0:r}",
-// CHECK-NEXT:             lateout(reg) address,
-// CHECK-NEXT:             sym k2,
-// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     address
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn branch__const4(key: *mut key, likely: bool) -> i32 {
-// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
-// CHECK-NEXT:             sym k1,
-// CHECK-NEXT:             const 1u8,
-// CHECK-NEXT:             label {
-// CHECK-NEXT:                 __slate_asm_target = true;
-// CHECK-NEXT:             },
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     if __slate_asm_target {
-// CHECK-NEXT:         return 1;
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         return 0;
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn branch__const5(key: *mut key, likely: bool) -> i32 {
-// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
-// CHECK-NEXT:             sym k2,
-// CHECK-NEXT:             const 0u8,
-// CHECK-NEXT:             label {
-// CHECK-NEXT:                 __slate_asm_target = true;
-// CHECK-NEXT:             },
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     if __slate_asm_target {
-// CHECK-NEXT:         return 1;
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         return 0;
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn branch__const8(key: *mut key, likely: bool) -> i32 {
-// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
-// CHECK-NEXT:             sym holder,
-// CHECK-NEXT:             const 1u8,
-// CHECK-NEXT:             label {
-// CHECK-NEXT:                 __slate_asm_target = true;
-// CHECK-NEXT:             },
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     if __slate_asm_target {
-// CHECK-NEXT:         return 1;
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         return 0;
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn bit__const6(nr: i32) -> i32 {
-// CHECK-NEXT:     let mut out: i32 = 0;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "movl ${1}, {0:e}",
-// CHECK-NEXT:             lateout(reg) out,
-// CHECK-NEXT:             const 2i32,
-// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     out
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn bit__const7(nr: i32) -> i32 {
-// CHECK-NEXT:     let mut out: i32 = 0;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "movl ${1}, {0:e}",
-// CHECK-NEXT:             lateout(reg) out,
-// CHECK-NEXT:             const 8i32,
-// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     out
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn outer__const3(key: *mut key) -> *const i8 {
-// CHECK-NEXT:     key_address__const2(key, false)
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct holder {
@@ -273,6 +149,130 @@ int main(void) {
 // CHECK-NEXT:         KEY_BRANCH!(core::ptr::addr_of_mut!(k2))
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn key_address__const1(key: *mut key, next: bool) -> *const i8 {
+// CHECK-NEXT:     let mut address: *const i8 = core::ptr::null();
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "leaq {1}+1(%rip), {0:r}",
+// CHECK-NEXT:             lateout(reg) address,
+// CHECK-NEXT:             sym k1,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     address
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn key_address__const2(key: *mut key, next: bool) -> *const i8 {
+// CHECK-NEXT:     let mut address: *const i8 = core::ptr::null();
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "leaq {1}(%rip), {0:r}",
+// CHECK-NEXT:             lateout(reg) address,
+// CHECK-NEXT:             sym k2,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     address
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn outer__const3(key: *mut key) -> *const i8 {
+// CHECK-NEXT:     key_address__const2(key, false)
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn branch__const4(key: *mut key, likely: bool) -> i32 {
+// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
+// CHECK-NEXT:             sym k1,
+// CHECK-NEXT:             const 1u8,
+// CHECK-NEXT:             label {
+// CHECK-NEXT:                 __slate_asm_target = true;
+// CHECK-NEXT:             },
+// CHECK-NEXT:             options(nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     if __slate_asm_target {
+// CHECK-NEXT:         return 1;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn branch__const5(key: *mut key, likely: bool) -> i32 {
+// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
+// CHECK-NEXT:             sym k2,
+// CHECK-NEXT:             const 0u8,
+// CHECK-NEXT:             label {
+// CHECK-NEXT:                 __slate_asm_target = true;
+// CHECK-NEXT:             },
+// CHECK-NEXT:             options(nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     if __slate_asm_target {
+// CHECK-NEXT:         return 1;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn bit__const6(nr: i32) -> i32 {
+// CHECK-NEXT:     let mut out: i32 = 0;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "movl ${1}, {0:e}",
+// CHECK-NEXT:             lateout(reg) out,
+// CHECK-NEXT:             const 2i32,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     out
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn bit__const7(nr: i32) -> i32 {
+// CHECK-NEXT:     let mut out: i32 = 0;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "movl ${1}, {0:e}",
+// CHECK-NEXT:             lateout(reg) out,
+// CHECK-NEXT:             const 8i32,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     out
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn branch__const8(key: *mut key, likely: bool) -> i32 {
+// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "jmp {2}\n\t.pushsection .data.slate_keys,\"aw\"\n\t.quad {0} + {1}\n\t.popsection",
+// CHECK-NEXT:             sym holder,
+// CHECK-NEXT:             const 1u8,
+// CHECK-NEXT:             label {
+// CHECK-NEXT:                 __slate_asm_target = true;
+// CHECK-NEXT:             },
+// CHECK-NEXT:             options(nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     if __slate_asm_target {
+// CHECK-NEXT:         return 1;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

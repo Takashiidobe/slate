@@ -149,13 +149,6 @@ int main(void) {
 // CHECK-NEXT:     retry(LIKELY, slot, n)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn mark__const1(n: i32) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!("# mark ${0}", const 1i32, options(nostack, att_syntax));
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn drain(mut len: i32) -> u32 {
 // CHECK-NEXT:     let mut total: u32 = 0;
 // CHECK-NEXT:     while len > 0 {
@@ -192,6 +185,13 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn mark__const1(n: i32) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!("# mark ${0}", const 1i32, options(nostack, att_syntax));
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

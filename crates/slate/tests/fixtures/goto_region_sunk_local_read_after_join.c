@@ -127,26 +127,26 @@ int main(void) {
 // CHECK-NEXT:                 out = bufpt;
 // CHECK-NEXT:                 flag_dp = (((precision > 0) as i32) | alt) as u8;
 // CHECK-NEXT:                 if sign != 0 {
-// CHECK-NEXT:                     let mut [[V_0:__v[0-9]+]]: *mut i8 = bufpt;
+// CHECK-NEXT:                     let [[V_0:__v[0-9]+]]: *mut i8 = bufpt;
 // CHECK-NEXT:                     bufpt = unsafe { [[V_0]].add(1) };
 // CHECK-NEXT:                     unsafe {
 // CHECK-NEXT:                         *[[V_0]] = b'-' as i8;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
-// CHECK-NEXT:                 let mut [[V_1:__v[0-9]+]]: *mut i8 = bufpt;
+// CHECK-NEXT:                 let [[V_1:__v[0-9]+]]: *mut i8 = bufpt;
 // CHECK-NEXT:                 bufpt = unsafe { [[V_1]].add(1) };
 // CHECK-NEXT:                 unsafe {
 // CHECK-NEXT:                     *[[V_1]] = b'1' as i8;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 if flag_dp != 0 {
-// CHECK-NEXT:                     let mut [[V_2:__v[0-9]+]]: *mut i8 = bufpt;
+// CHECK-NEXT:                     let [[V_2:__v[0-9]+]]: *mut i8 = bufpt;
 // CHECK-NEXT:                     bufpt = unsafe { [[V_2]].add(1) };
 // CHECK-NEXT:                     unsafe {
 // CHECK-NEXT:                         *[[V_2]] = b'.' as i8;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 if flag_dp != 0 && alt != 0 {
-// CHECK-NEXT:                     let mut [[V_3:__v[0-9]+]]: *mut i8 = bufpt;
+// CHECK-NEXT:                     let [[V_3:__v[0-9]+]]: *mut i8 = bufpt;
 // CHECK-NEXT:                     bufpt = unsafe { [[V_3]].add(1) };
 // CHECK-NEXT:                     unsafe {
 // CHECK-NEXT:                         *[[V_3]] = b'0' as i8;

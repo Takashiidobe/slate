@@ -26,10 +26,7 @@ struct Stats {
 fn known_issue(path: &Path, error: &slate_ephyra::Violation) -> bool {
     let file = path.file_name().and_then(|s| s.to_str()).unwrap();
     match (file, error.function.as_str()) {
-        // slate-xw0x.22.23.17 and .18
-        ("vla-stexp-4.c" | "vla-stexp-6.c", "@foo3b")
-        | ("variably_modified_operands.c", "@statement_expression")
-        | ("c99-const-expr-11.c", "module") => error.rule.ends_with("is out of scope"),
+        ("c99-const-expr-11.c", "module") => error.rule.ends_with("is out of scope"),
         _ => false,
     }
 }

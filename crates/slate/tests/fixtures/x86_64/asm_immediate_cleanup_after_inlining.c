@@ -49,26 +49,6 @@ int main(void) {
 // CHECK-NEXT: static mut k1: key = key { enabled: 1i32 };
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn branch__const1(key: *mut key) -> i32 {
-// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "jmp {1}\n\t# {0}",
-// CHECK-NEXT:             sym k1,
-// CHECK-NEXT:             label {
-// CHECK-NEXT:                 __slate_asm_target = true;
-// CHECK-NEXT:             },
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     if __slate_asm_target {
-// CHECK-NEXT:         return 1;
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         return 0;
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn unlock(p: *mut i32) {
 // CHECK-NEXT:     if branch__const1(core::ptr::addr_of_mut!(k1)) != 0 {
 // CHECK-NEXT:         println!("unlock {}", unsafe { *p });
@@ -94,6 +74,26 @@ int main(void) {
 // CHECK-NEXT:     let mut value: i32 = 4;
 // CHECK-NEXT:     println!("{}", guarded(core::ptr::addr_of_mut!(value)));
 // CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn branch__const1(key: *mut key) -> i32 {
+// CHECK-NEXT:     let mut __slate_asm_target: bool = false;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "jmp {1}\n\t# {0}",
+// CHECK-NEXT:             sym k1,
+// CHECK-NEXT:             label {
+// CHECK-NEXT:                 __slate_asm_target = true;
+// CHECK-NEXT:             },
+// CHECK-NEXT:             options(nostack, att_syntax),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     if __slate_asm_target {
+// CHECK-NEXT:         return 1;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

@@ -105,16 +105,17 @@ unsigned long evaluated_row(int n, int i) {
 // IR-NEXT:         return reinterpret<u64, reason=return>(mul<u64, overflow=wrap>(read<u64>(%[[VALUE9]]) [c="__size_t"], const<u64>(4) [c="__size_t"]) [c="__size_t"]);
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_statement_expression:[0-9]+]] @statement_expression(%[[VALUE_n_3:[0-9]+]] n: i32, %[[VALUE_p_3:[0-9]+]] p: ptr<i32>) -> u64 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE10:[0-9]+]]: ptr<vla<i32, %[[VALUE11:[0-9]+]]>> [synthetic];
+// IR-NEXT:         let %[[VALUE10:[0-9]+]]: u64 [synthetic];
+// IR-NEXT:         let %[[VALUE11:[0-9]+]]: ptr<vla<i32, %[[VALUE10]]>> [synthetic];
 // IR-NEXT:         {
 // IR-NEXT:             write<i32>(%[[VALUE_n_3]], const<i32>(20));
-// IR-NEXT:             let %[[VALUE11]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_n_3]]))) [c="__size_t"];
-// IR-NEXT:             let %[[VALUE_r:[0-9]+]] r: ptr<vla<i32, %[[VALUE11]]>> [storage=automatic];
+// IR-NEXT:             write<u64>(%[[VALUE10]], reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_n_3]]))) [c="__size_t"]) [c="__size_t"];
+// IR-NEXT:             let %[[VALUE_r:[0-9]+]] r: ptr<vla<i32, %[[VALUE10]]>> [storage=automatic];
 // IR-NEXT:             let %[[VALUE12:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_n_3]]))) [c="__size_t"];
-// IR-NEXT:             write<ptr<vla<i32, %[[VALUE11]]>>>(%[[VALUE_r]], pointer_cast<ptr<vla<i32, %[[VALUE11]]>>, reason=assign>(pointer_cast<ptr<vla<i32, %[[VALUE12]]>>, reason=explicit>(read<ptr<i32>>(%[[VALUE_p_3]]))));
-// IR-NEXT:             write<ptr<vla<i32, %[[VALUE11]]>>>(%[[VALUE10]], read<ptr<vla<i32, %[[VALUE11]]>>>(%[[VALUE_r]]));
+// IR-NEXT:             write<ptr<vla<i32, %[[VALUE10]]>>>(%[[VALUE_r]], pointer_cast<ptr<vla<i32, %[[VALUE10]]>>, reason=assign>(pointer_cast<ptr<vla<i32, %[[VALUE12]]>>, reason=explicit>(read<ptr<i32>>(%[[VALUE_p_3]]))));
+// IR-NEXT:             write<ptr<vla<i32, %[[VALUE10]]>>>(%[[VALUE11]], read<ptr<vla<i32, %[[VALUE10]]>>>(%[[VALUE_r]]));
 // IR-NEXT:         }
-// IR-NEXT:         return reinterpret<u64, reason=return>(mul<u64, overflow=wrap>(read<u64>(%[[VALUE11]]) [c="__size_t"], const<u64>(4) [c="__size_t"]));
+// IR-NEXT:         return reinterpret<u64, reason=return>(mul<u64, overflow=wrap>(read<u64>(%[[VALUE10]]) [c="__size_t"], const<u64>(4) [c="__size_t"]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_evaluated_row:[0-9]+]] @evaluated_row(%[[VALUE_n_4:[0-9]+]] n: i32, %[[VALUE_i_3:[0-9]+]] i: i32) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE13:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_n_4]]))) [c="__size_t"];

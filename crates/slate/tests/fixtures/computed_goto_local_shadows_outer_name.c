@@ -67,7 +67,7 @@ int main(void) {
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     acc = acc.wrapping_add(lo.wrapping_mul(100));
-// CHECK-NEXT:                     let mut [[V_1:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let [[V_1:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_1]].add(1) };
 // CHECK-NEXT:                     __slate_state = unsafe { table.0[*[[V_1]] as usize] as usize };
 // CHECK-NEXT:                     match __slate_state {
@@ -78,11 +78,11 @@ int main(void) {
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 _ => {
-// CHECK-NEXT:                     let mut [[V_2:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let [[V_2:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_2]].add(1) };
 // CHECK-NEXT:                     idx = (2 * unsafe { *[[V_2]] as i32 }) as u32;
 // CHECK-NEXT:                     acc = acc.wrapping_add(idx);
-// CHECK-NEXT:                     let mut [[V_3:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let [[V_3:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_3]].add(1) };
 // CHECK-NEXT:                     __slate_state = unsafe { table.0[*[[V_3]] as usize] as usize };
 // CHECK-NEXT:                     match __slate_state {

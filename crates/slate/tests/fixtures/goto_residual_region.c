@@ -79,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             1 => {
 // CHECK-NEXT:                 total += 2;
-// CHECK-NEXT:                 let mut [[V_0:__v[0-9]+]]: i32 = n - 1;
+// CHECK-NEXT:                 let [[V_0:__v[0-9]+]]: i32 = n - 1;
 // CHECK-NEXT:                 n = [[V_0]];
 // CHECK-NEXT:                 if [[V_0]] > 0 {
 // CHECK-NEXT:                     __slate_state = 2;
@@ -183,7 +183,7 @@ int main(void) {
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             1 => {
 // CHECK-NEXT:                 seen = out + n;
-// CHECK-NEXT:                 let mut [[V_1:__v[0-9]+]]: i32 = n - 1;
+// CHECK-NEXT:                 let [[V_1:__v[0-9]+]]: i32 = n - 1;
 // CHECK-NEXT:                 n = [[V_1]];
 // CHECK-NEXT:                 if [[V_1]] > 0 {
 // CHECK-NEXT:                     __slate_state = 2;

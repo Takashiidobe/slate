@@ -312,7 +312,7 @@ again:
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe { _Block_release(inc as *const ()) };
-// CHECK-NEXT:         let mut [[V_0:__v[0-9]+]]: i32 = round + 1;
+// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = round + 1;
 // CHECK-NEXT:         round = [[V_0]];
 // CHECK-NEXT:         if !([[V_0]] < rounds) {
 // CHECK-NEXT:             break;
