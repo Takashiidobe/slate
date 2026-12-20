@@ -63,28 +63,65 @@ struct Native {
     undefined: bool,
 }
 
+fn lookup(values: &slate::Values, index: usize) -> Slate {
+    let value = |name: String| {
+        values
+            .get(&name)
+            .cloned()
+            .unwrap_or_else(|| Err("no value".to_owned()))
+    };
+    Slate {
+        v: value(format!("v_{index}")),
+        k: value(format!("k_{index}")),
+    }
+}
+
 fn per_check(args: &[String], prelude: &Prelude, checks: &[Expr]) -> Vec<Slate> {
+    if checks.is_empty() {
+        return Vec::new();
+    }
     let source = expr::render(prelude, checks);
     match slate::evaluate(args, &source) {
-        Outcome::Errors(_) if checks.len() > 1 => {
+        Outcome::Errors {
+            values,
+            failing: Some(failing),
+            complete: true,
+        } if checks.len() > 1 && !failing.is_empty() => (0..checks.len())
+            .flat_map(|index| {
+                if failing.contains(&index) {
+                    per_check(args, prelude, &checks[index..=index])
+                } else {
+                    vec![lookup(&values, index)]
+                }
+            })
+            .collect(),
+        Outcome::Errors {
+            failing: Some(failing),
+            ..
+        } if checks.len() > 1 && !failing.is_empty() => {
+            let clean: Vec<Expr> = (0..checks.len())
+                .filter(|index| !failing.contains(index))
+                .map(|index| checks[index].clone())
+                .collect();
+            let mut clean = per_check(args, prelude, &clean).into_iter();
+            (0..checks.len())
+                .flat_map(|index| {
+                    if failing.contains(&index) {
+                        per_check(args, prelude, &checks[index..=index])
+                    } else {
+                        clean.next().into_iter().collect()
+                    }
+                })
+                .collect()
+        }
+        Outcome::Errors { .. } if checks.len() > 1 => {
             let (left, right) = checks.split_at(checks.len() / 2);
             let mut out = per_check(args, prelude, left);
             out.extend(per_check(args, prelude, right));
             out
         }
-        Outcome::Values(values) | Outcome::Errors(values) => (0..checks.len())
-            .map(|index| {
-                let lookup = |name: String| {
-                    values
-                        .get(&name)
-                        .cloned()
-                        .unwrap_or_else(|| Err("no value".to_owned()))
-                };
-                Slate {
-                    v: lookup(format!("v_{index}")),
-                    k: lookup(format!("k_{index}")),
-                }
-            })
+        Outcome::Values(values) | Outcome::Errors { values, .. } => (0..checks.len())
+            .map(|index| lookup(&values, index))
             .collect(),
         Outcome::Rejected(reason) if checks.len() <= 1 => checks
             .iter()

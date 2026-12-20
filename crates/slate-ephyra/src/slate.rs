@@ -4,14 +4,18 @@ use slate_parser::compiler_args::CompilerArgParser;
 use slate_parser::dialect::Dialect;
 use slate_parser::parser::Parser;
 use slate_parser::sema::Sema;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 pub type Values = HashMap<String, Result<BigInt, String>>;
 
 pub enum Outcome {
     Values(Values),
-    Errors(Values),
+    Errors {
+        values: Values,
+        failing: Option<BTreeSet<usize>>,
+        complete: bool,
+    },
     Rejected(String),
 }
 
@@ -43,22 +47,42 @@ pub fn evaluate(args: &[String], source: &str) -> Outcome {
     };
     let mut values: Values = sema.file_scope_integer_constants().into_iter().collect();
     let failed = errors.iter().any(|error| error.severity == Severity::Error);
+    let mut failing = Some(BTreeSet::new());
+    // sema stops at its error limit with an unlocated error; lines past it look clean.
+    let complete = errors
+        .iter()
+        .all(|error| error.severity != Severity::Error || error.loc.is_some());
     for error in errors {
         if error.severity != Severity::Error {
             continue;
         }
-        let Some(before) = source.get(..error.span.offset()) else {
-            continue;
-        };
-        for name in names_on_line(source, before.matches('\n').count() + 1) {
+        let names = source
+            .get(..error.span.offset())
+            .map(|before| names_on_line(source, before.matches('\n').count() + 1))
+            .unwrap_or_default();
+        if names.is_empty() {
+            failing = None;
+        }
+        for name in names {
+            if let (Some(failing), Some(index)) = (&mut failing, check_index(&name)) {
+                failing.insert(index);
+            }
             values.insert(name, Err(format!("sema: {}", error.message)));
         }
     }
     if failed {
-        Outcome::Errors(values)
+        Outcome::Errors {
+            values,
+            failing,
+            complete,
+        }
     } else {
         Outcome::Values(values)
     }
+}
+
+fn check_index(name: &str) -> Option<usize> {
+    name.get(2..)?.parse().ok()
 }
 
 fn names_on_line(source: &str, line: usize) -> Vec<String> {
