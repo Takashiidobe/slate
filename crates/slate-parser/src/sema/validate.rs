@@ -692,7 +692,8 @@ pub(super) fn integer_candidates(
     if long_long {
         push(&mut candidates, LongLong);
     }
-    if signed_only && !features.widest_integer_literal_fallback {
+    let c90_unsigned_fallback = features.long_long_type != Availability::Standard;
+    if signed_only && (!features.widest_integer_literal_fallback || c90_unsigned_fallback) {
         candidates.push((if long_long { LongLong } else { Long }, false));
     }
     candidates
@@ -764,7 +765,7 @@ pub(super) struct IntegerLiteralSelection {
     pub signed: bool,
     pub value: crate::ir::Number,
     pub truncated: bool,
-    pub widest_fallback: bool,
+    pub exceeds_intmax: bool,
 }
 
 // gcc evaluates literals in intmax_t precision and warns; clang rejects, so the gcc value wins.
@@ -780,14 +781,19 @@ pub(super) fn select_integer_candidate(
     } else {
         literal.value.clone()
     };
+    let exceeds_intmax = features.widest_integer_literal_fallback
+        && !truncated
+        && !literal.suffix.unsigned
+        && literal.radix == Radix::Decimal
+        && !fits_rank(&value, intmax_width, true);
     let candidate = integer_candidates(literal, features)
         .into_iter()
         .find(|(rank, signed)| {
             let width = integer_rank_width(*rank, target);
             width > 0 && fits_rank(&value, width, *signed)
         });
-    let (rank, signed, value, widest_fallback) = match candidate {
-        Some((rank, signed)) => (rank, signed, crate::ir::Number::Integer(value), false),
+    let (rank, signed, value) = match candidate {
+        Some((rank, signed)) => (rank, signed, crate::ir::Number::Integer(value)),
         None if features.widest_integer_literal_fallback => {
             let rank = if target.pointer_width >= 64 {
                 IntegerRank::Int128
@@ -803,7 +809,7 @@ pub(super) fn select_integer_candidate(
                     num_bigint::BigInt::from(value) - (num_bigint::BigInt::from(1u32) << width),
                 )
             };
-            (rank, signed, value, true)
+            (rank, signed, value)
         }
         None => return None,
     };
@@ -812,7 +818,7 @@ pub(super) fn select_integer_candidate(
         signed,
         value,
         truncated,
-        widest_fallback,
+        exceeds_intmax,
     })
 }
 
@@ -825,7 +831,7 @@ fn integer_literal_warnings(
         rank,
         signed,
         truncated,
-        widest_fallback,
+        exceeds_intmax,
         ..
     } = *selection;
     let mut warnings = Vec::new();
@@ -834,7 +840,7 @@ fn integer_literal_warnings(
             Warning::IntegerLiteralTooLarge,
             "integer constant is too large for its type".to_string(),
         ));
-    } else if widest_fallback {
+    } else if exceeds_intmax {
         warnings.push((
             Warning::ImplicitlyUnsignedLiteral,
             "integer constant is so large that it is unsigned".to_string(),
@@ -847,7 +853,12 @@ fn integer_literal_warnings(
         ));
     }
     if !literal.suffix.unsigned && literal.radix == Radix::Decimal && !signed {
-        warnings.push(if rank == IntegerRank::Long {
+        warnings.push(if features.widest_integer_literal_fallback {
+            (
+                Warning::ImplicitlyUnsignedLiteral,
+                "this decimal constant is unsigned only in ISO C90".to_string(),
+            )
+        } else if rank == IntegerRank::Long {
             (
                 Warning::C99Compat,
                 "integer literal is too large to be represented in type 'long', interpreting as \
