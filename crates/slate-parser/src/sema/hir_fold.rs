@@ -193,7 +193,26 @@ impl TypeResolver {
                     (left, right)
                 };
                 let left = self.fold(context, left)?;
-                let right = self.fold(context, right)?;
+                let right = match self.fold(context, right) {
+                    Ok(right) => right,
+                    Err(error) if matches!(op, BinaryOp::And | BinaryOp::Or) => {
+                        let truth = context.condition(left.value);
+                        let short_circuit = matches!(op, BinaryOp::Or);
+                        return match super::fold::integer_constant(&truth, self.fold_target()) {
+                            Some(truth) if (truth.sign() != Sign::NoSign) == short_circuit => {
+                                Ok(self.operand(
+                                    &site,
+                                    c,
+                                    ValueKind::Constant(Number::Integer(
+                                        u8::from(short_circuit).into(),
+                                    )),
+                                ))
+                            }
+                            _ => Err(error),
+                        };
+                    }
+                    Err(error) => return Err(error),
+                };
                 let (ty, kind) = context.emit_binary(op, left.value, right.value)?;
                 Ok(Operand {
                     value: Value {
