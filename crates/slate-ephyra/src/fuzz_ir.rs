@@ -1,5 +1,5 @@
 use crate::edges::edges;
-use crate::interp::{Int, IntType, Interpreter, Stop};
+use crate::interp::{Int, IntType, Interpreter, Scalar, Stop};
 use ephyra::source::Source;
 use num_bigint::BigInt;
 use slate_ir::ast::{Loc, Span};
@@ -355,7 +355,10 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                     .join(", ")
             );
         }
-        let outcome = Interpreter::new(&module).run(&module.functions[0], inputs);
+        let outcome = Interpreter::new(&module).run(
+            &module.functions[0],
+            inputs.into_iter().map(Scalar::Int).collect(),
+        );
         if dump {
             eprintln!(
                 "outcome: {}",
@@ -420,8 +423,10 @@ mod tests {
             let parsed = slate_ir::parse::parse_module(&text)
                 .unwrap_or_else(|e| panic!("seed {seed}: {e}\n{text}"));
             slate_ephyra::validate(&parsed).unwrap();
-            let evaluate = |m: &Module| match Interpreter::new(m).run(&m.functions[0], args.clone())
-            {
+            let evaluate = |m: &Module| match Interpreter::new(m).run(
+                &m.functions[0],
+                args.iter().cloned().map(Scalar::Int).collect(),
+            ) {
                 Ok(Some(v)) => v.to_string(),
                 Err(stop @ (Stop::Trap { .. } | Stop::Ub { .. })) => stop.to_string(),
                 other => panic!("seed {seed}: {other:?}"),

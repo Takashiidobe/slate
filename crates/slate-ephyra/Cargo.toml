@@ -12,6 +12,7 @@ ephyra = { git = "https://github.com/datadog-labs/ephyra", rev = "3f40a09c0144d3
 miette.workspace = true
 num-bigint.workspace = true
 object = { version = "0.39", default-features = false, features = ["read", "std"] }
+rustc_apfloat.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 shlex.workspace = true

@@ -1903,6 +1903,7 @@ dependencies = [
  "num-bigint",
  "object 0.39.1",
  "rayon",
+ "rustc_apfloat",
  "serde",
  "serde_json",
  "shlex",

@@ -1,17 +1,20 @@
+mod float;
 mod memory;
 
+pub use float::{FloatVal, float_edges, float_type};
 use memory::{
     AllocId, Byte, GlobalSlot, Memory, Pointer, Provenance, Val, auto_init_bytes, encode_int,
     layout_of, pointer_width, read_bitfield, record_layout, resolve_type, wrap_unsigned_bits,
     write_bitfield,
 };
 use num_bigint::BigInt;
+pub use rustc_apfloat::Round;
 use slate_ir::ast::Loc;
 use slate_ir::{
-    AggregateTarget, ArithOp, ArithSema, BindingId, Callee, CompareOp, ConversionKind, Evaluation,
-    Fallthrough, Function, LogicalOp, Module, Number, NumericType, Overflow, Parameters, Place,
-    PlaceKind, ShiftFill, Statement, StorageDuration, Type, TypeDefinitionKind, UnaryArithOp,
-    Value, ValueKind,
+    AggregateTarget, ArithOp, ArithSema, BindingId, Callee, CompareOp, Contraction, ConversionKind,
+    ConversionSema, Evaluation, Fallthrough, FloatType, Function, LogicalOp, Module, Number,
+    NumericType, Overflow, Parameters, Place, PlaceKind, Rounding, ShiftFill, Statement,
+    StorageDuration, Type, TypeDefinitionKind, UnaryArithOp, Value, ValueKind,
 };
 use std::collections::HashMap;
 use std::fmt;
@@ -89,6 +92,37 @@ impl fmt::Display for Int {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScalarType {
+    Int(IntType),
+    Float(FloatType),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Scalar {
+    Int(Int),
+    Float(FloatVal),
+}
+
+impl Scalar {
+    pub fn same_for_refinement(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Int(a), Self::Int(b)) => a == b,
+            (Self::Float(a), Self::Float(b)) => a.same_for_refinement(*b),
+            _ => false,
+        }
+    }
+}
+
+impl fmt::Display for Scalar {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Int(int) => write!(f, "{int}"),
+            Self::Float(float) => write!(f, "{float}"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UbKind {
     SignedOverflow,
     DivisionByZero,
@@ -96,6 +130,7 @@ pub enum UbKind {
     ShiftAmount,
     NegativeShift,
     ShiftOverflow,
+    FloatToIntOverflow,
     UninitializedRead,
     MissingReturn,
     Unreachable,
@@ -117,6 +152,7 @@ impl fmt::Display for UbKind {
             Self::ShiftAmount => "shift-amount",
             Self::NegativeShift => "negative-shift",
             Self::ShiftOverflow => "shift-overflow",
+            Self::FloatToIntOverflow => "float-to-int-overflow",
             Self::UninitializedRead => "uninitialized-read",
             Self::MissingReturn => "missing-return",
             Self::Unreachable => "unreachable",
@@ -145,7 +181,7 @@ pub struct Site {
     pub loc: Option<Loc>,
 }
 
-pub type Outcome = Result<Option<Int>, Stop>;
+pub type Outcome = Result<Option<Scalar>, Stop>;
 
 type ValOutcome = Result<Option<Val>, Stop>;
 
@@ -212,6 +248,9 @@ pub struct Interpreter<'m> {
     frame: Frame,
     fuel: u64,
     depth: u32,
+    rounding_mode: Round,
+    fuse_contraction: bool,
+    saw_contractible: bool,
 }
 
 impl<'m> Interpreter<'m> {
@@ -227,17 +266,40 @@ impl<'m> Interpreter<'m> {
             frame: Frame::default(),
             fuel: FUEL,
             depth: 0,
+            rounding_mode: Round::NearestTiesToEven,
+            fuse_contraction: false,
+            saw_contractible: false,
         }
     }
 
-    pub fn parameter_types(&self, function: &Function) -> Result<Vec<IntType>, Stop> {
+    #[cfg(test)]
+    pub fn set_rounding_mode(&mut self, mode: Round) {
+        self.rounding_mode = mode;
+    }
+
+    pub fn set_fuse_contraction(&mut self, fuse: bool) {
+        self.fuse_contraction = fuse;
+    }
+
+    pub fn saw_contractible(&self) -> bool {
+        self.saw_contractible
+    }
+
+    fn effective_round(&self, rounding: Rounding) -> Round {
+        match rounding {
+            Rounding::NearestEven => Round::NearestTiesToEven,
+            Rounding::Environment => self.rounding_mode,
+        }
+    }
+
+    pub fn parameter_types(&self, function: &Function) -> Result<Vec<ScalarType>, Stop> {
         match &function.parameters {
             Parameters::Prototype {
                 fixed,
                 variadic: false,
             } => fixed
                 .iter()
-                .map(|parameter| self.int_type(&parameter.ty))
+                .map(|parameter| self.scalar_type(&parameter.ty))
                 .collect(),
             Parameters::Prototype { variadic: true, .. } | Parameters::Unprototyped => {
                 unsupported(format!("unprototyped or variadic @{}", function.name))
@@ -245,20 +307,27 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    pub fn return_type(&self, function: &Function) -> Result<Option<IntType>, Stop> {
+    pub fn return_type(&self, function: &Function) -> Result<Option<ScalarType>, Stop> {
         match &function.return_type {
             None | Some(Type::Void) => Ok(None),
-            Some(ty) => self.int_type(ty).map(Some),
+            Some(ty) => self.scalar_type(ty).map(Some),
         }
     }
 
-    pub fn run(&mut self, function: &'m Function, arguments: Vec<Int>) -> Outcome {
+    pub fn run(&mut self, function: &'m Function, arguments: Vec<Scalar>) -> Outcome {
         self.fuel = FUEL;
         self.depth = 0;
         self.frame = Frame::default();
         self.memory = Memory::new();
+        self.saw_contractible = false;
         self.init_globals();
-        let arguments = arguments.into_iter().map(Val::Int).collect();
+        let arguments = arguments
+            .into_iter()
+            .map(|arg| match arg {
+                Scalar::Int(int) => Val::Int(int),
+                Scalar::Float(float) => Val::Float(float),
+            })
+            .collect();
         let result = self.call(function, arguments)?;
         match result {
             None => {
@@ -273,7 +342,8 @@ impl<'m> Interpreter<'m> {
                 }
                 Ok(None)
             }
-            Some(Val::Int(int)) => Ok(Some(int)),
+            Some(Val::Int(int)) => Ok(Some(Scalar::Int(int))),
+            Some(Val::Float(float)) => Ok(Some(Scalar::Float(float))),
             Some(Val::Ptr(_)) => unsupported(format!("pointer return from @{}", function.name)),
             Some(Val::Bytes(_)) => unsupported(format!("aggregate return from @{}", function.name)),
         }
@@ -352,6 +422,36 @@ impl<'m> Interpreter<'m> {
                 alloc.readonly = true;
             }
         }
+    }
+}
+
+fn peel_contractible_mul(
+    value: &Value,
+    outer_rounding: Rounding,
+) -> Option<(&Value, &Value, bool)> {
+    match &value.node.value {
+        ValueKind::Copy { operand, .. } => peel_contractible_mul(operand, outer_rounding),
+        ValueKind::Unary {
+            op: UnaryArithOp::Neg,
+            operand,
+            semantics: ArithSema::Exact,
+        } => peel_contractible_mul(operand, outer_rounding).map(|(a, b, neg)| (a, b, !neg)),
+        ValueKind::Unary {
+            op: UnaryArithOp::Neg,
+            operand,
+            semantics: ArithSema::Floating { floating, .. },
+        } if floating.rounding == outer_rounding => {
+            peel_contractible_mul(operand, outer_rounding).map(|(a, b, neg)| (a, b, !neg))
+        }
+        ValueKind::Arith {
+            op: ArithOp::Mul,
+            left,
+            right,
+            semantics: ArithSema::Floating { floating, contract },
+        } if *contract != Contraction::Off && floating.rounding == outer_rounding => {
+            Some((left, right, false))
+        }
+        _ => None,
     }
 }
 
@@ -435,6 +535,20 @@ impl<'m> Interpreter<'m> {
         int_type(self.module, ty)
     }
 
+    fn float_type(&self, ty: &Type) -> Result<FloatType, Stop> {
+        float_type(self.module, ty)
+    }
+
+    fn scalar_type(&self, ty: &Type) -> Result<ScalarType, Stop> {
+        if let Ok(int_ty) = int_type(self.module, ty) {
+            return Ok(ScalarType::Int(int_ty));
+        }
+        if let Ok(format) = float_type(self.module, ty) {
+            return Ok(ScalarType::Float(format));
+        }
+        unsupported(format!("type {ty}"))
+    }
+
     fn burn(&mut self) -> Result<(), Stop> {
         self.fuel = self.fuel.checked_sub(1).ok_or(Stop::OutOfFuel)?;
         Ok(())
@@ -508,10 +622,12 @@ impl<'m> Interpreter<'m> {
             Flow::Return(value) => Ok(value),
             Flow::Next => match &function.fallthrough {
                 Some(Fallthrough::ReturnZero) => match &function.return_type {
-                    Some(ty) => Ok(Some(Val::Int(Int::new(
-                        BigInt::from(0),
-                        self.int_type(ty)?,
-                    )))),
+                    Some(ty) => match self.scalar_type(ty)? {
+                        ScalarType::Int(int_ty) => {
+                            Ok(Some(Val::Int(Int::new(BigInt::from(0), int_ty))))
+                        }
+                        ScalarType::Float(format) => Ok(Some(Val::Float(FloatVal::zero(format)))),
+                    },
                     None => Ok(None),
                 },
                 Some(Fallthrough::ReturnVoid | Fallthrough::UndefinedIfUsed) | None => Ok(None),
@@ -1209,8 +1325,18 @@ impl<'m> Interpreter<'m> {
     fn int(&mut self, value: &'m Value) -> Result<Int, Stop> {
         match self.require_val(value)? {
             Val::Int(int) => Ok(int),
+            Val::Float(_) => unsupported("float used as integer"),
             Val::Ptr(_) => unsupported("pointer used as integer"),
             Val::Bytes(_) => unsupported("aggregate used as integer"),
+        }
+    }
+
+    fn float(&mut self, value: &'m Value) -> Result<FloatVal, Stop> {
+        match self.require_val(value)? {
+            Val::Float(float) => Ok(float),
+            Val::Int(_) => unsupported("integer used as float"),
+            Val::Ptr(_) => unsupported("pointer used as float"),
+            Val::Bytes(_) => unsupported("aggregate used as float"),
         }
     }
 
@@ -1218,6 +1344,7 @@ impl<'m> Interpreter<'m> {
         match self.require_val(value)? {
             Val::Ptr(ptr) => Ok(ptr),
             Val::Int(_) => unsupported("integer used as pointer"),
+            Val::Float(_) => unsupported("float used as pointer"),
             Val::Bytes(_) => unsupported("aggregate used as pointer"),
         }
     }
@@ -1349,21 +1476,28 @@ impl<'m> Interpreter<'m> {
 
     fn eval_val(&mut self, value: &'m Value) -> ValOutcome {
         match &value.node.value {
-            ValueKind::Constant(number) => {
-                let ty = self.int_type(&value.ty)?;
-                let exact = match number {
-                    Number::Bool(flag) => BigInt::from(*flag as u8),
-                    Number::Integer(magnitude) => BigInt::from(magnitude.clone()),
-                    Number::SignedInteger(signed) => signed.clone(),
-                    Number::FloatBits(_) | Number::DecimalFloat(_) => {
-                        return unsupported("floating constant");
-                    }
-                };
-                if !ty.fits(&exact) {
-                    return unsupported(format!("constant {exact} does not fit {}", value.ty));
+            ValueKind::Constant(number) => match number {
+                Number::FloatBits(bits) => {
+                    let format = self.float_type(&value.ty)?;
+                    Ok(Some(Val::Float(FloatVal::new(format, *bits))))
                 }
-                Ok(Some(Val::Int(Int::new(exact, ty))))
-            }
+                Number::DecimalFloat(_) => unsupported("decimal float constant"),
+                Number::Bool(_) | Number::Integer(_) | Number::SignedInteger(_) => {
+                    let ty = self.int_type(&value.ty)?;
+                    let exact = match number {
+                        Number::Bool(flag) => BigInt::from(*flag as u8),
+                        Number::Integer(magnitude) => BigInt::from(magnitude.clone()),
+                        Number::SignedInteger(signed) => signed.clone(),
+                        Number::FloatBits(_) | Number::DecimalFloat(_) => {
+                            return unsupported("floating constant");
+                        }
+                    };
+                    if !ty.fits(&exact) {
+                        return unsupported(format!("constant {exact} does not fit {}", value.ty));
+                    }
+                    Ok(Some(Val::Int(Int::new(exact, ty))))
+                }
+            },
             ValueKind::LayoutQuery { amount, .. } => {
                 let ty = self.int_type(&value.ty)?;
                 let exact = BigInt::from(*amount);
@@ -1629,7 +1763,12 @@ impl<'m> Interpreter<'m> {
                 }
                 Ok(Some(Val::Int(Int::truth(!result_type.fits(&exact), ty))))
             }
-            ValueKind::Convert { kind, operand, .. } => self.convert(value, *kind, operand),
+            ValueKind::Convert {
+                kind,
+                operand,
+                semantics,
+                ..
+            } => self.convert(value, *kind, operand, *semantics),
             ValueKind::Arith {
                 op,
                 left,
@@ -1640,22 +1779,28 @@ impl<'m> Interpreter<'m> {
                 op,
                 operand,
                 semantics,
-            } => {
-                let ty = self.int_type(&value.ty)?;
-                let operand = self.typed(operand, ty)?;
-                match (op, semantics) {
-                    (UnaryArithOp::Neg, ArithSema::Integer { overflow }) => {
-                        Ok(Some(Val::Int(Int::new(
-                            overflowed(-operand.value, ty, *overflow, site(value, op))?,
-                            ty,
-                        ))))
-                    }
-                    (UnaryArithOp::Not, ArithSema::Exact) => {
-                        Ok(Some(Val::Int(Int::new(ty.wrap(&!operand.value), ty))))
-                    }
-                    _ => unsupported(format!("{op} with {semantics:?}")),
+            } => match (op, semantics) {
+                (UnaryArithOp::Neg, ArithSema::Exact | ArithSema::Floating { .. })
+                    if self.float_type(&value.ty).is_ok() =>
+                {
+                    let operand = self.float(operand)?;
+                    float::neg(operand).map(|val| Some(Val::Float(val)))
                 }
-            }
+                (UnaryArithOp::Neg, ArithSema::Integer { overflow }) => {
+                    let ty = self.int_type(&value.ty)?;
+                    let operand = self.typed(operand, ty)?;
+                    Ok(Some(Val::Int(Int::new(
+                        overflowed(-operand.value, ty, *overflow, site(value, op))?,
+                        ty,
+                    ))))
+                }
+                (UnaryArithOp::Not, ArithSema::Exact) => {
+                    let ty = self.int_type(&value.ty)?;
+                    let operand = self.typed(operand, ty)?;
+                    Ok(Some(Val::Int(Int::new(ty.wrap(&!operand.value), ty))))
+                }
+                _ => unsupported(format!("{op} with {semantics:?}")),
+            },
             ValueKind::Compare {
                 op, left, right, ..
             } => {
@@ -1677,6 +1822,7 @@ impl<'m> Interpreter<'m> {
                             CompareOp::Ge => l >= r,
                         }
                     }
+                    (Val::Float(left), Val::Float(right)) => float::compare(*op, left, right)?,
                     (Val::Ptr(left), Val::Ptr(right)) => {
                         let (l, r) = if left.prov == right.prov && left.prov.is_some() {
                             (left.offset, right.offset)
@@ -1697,6 +1843,12 @@ impl<'m> Interpreter<'m> {
                     }
                     _ => return unsupported("compare of mismatched value kinds"),
                 };
+                Ok(Some(Val::Int(Int::truth(truth, ty))))
+            }
+            ValueKind::FloatClass { test, operand } => {
+                let ty = self.int_type(&value.ty)?;
+                let operand = self.float(operand)?;
+                let truth = float::classify(*test, operand)?;
                 Ok(Some(Val::Int(Int::truth(truth, ty))))
             }
             ValueKind::Logical { op, left, right } => {
@@ -1721,7 +1873,6 @@ impl<'m> Interpreter<'m> {
             | ValueKind::VaEnd { .. }
             | ValueKind::VaCopy { .. } => unsupported("varargs"),
             ValueKind::Block(_) | ValueKind::Capture { .. } => unsupported("block"),
-            ValueKind::FloatClass { .. } => unsupported("float class"),
             ValueKind::Lane { .. } | ValueKind::Shuffle { .. } => unsupported("vector"),
             ValueKind::Intrinsic { name, .. } => unsupported(format!("intrinsic {name}")),
         }
@@ -1732,8 +1883,30 @@ impl<'m> Interpreter<'m> {
         value: &'m Value,
         kind: ConversionKind,
         operand: &'m Value,
+        semantics: ConversionSema,
     ) -> ValOutcome {
+        let sema_round = match semantics {
+            ConversionSema::Floating(floating) | ConversionSema::IntToFloat { floating, .. } => {
+                self.effective_round(floating.rounding)
+            }
+            _ => Round::NearestTiesToEven,
+        };
         match kind {
+            ConversionKind::FloatWiden | ConversionKind::FloatNarrow => {
+                let to = self.float_type(&value.ty)?;
+                let operand = self.float(operand)?;
+                float::convert_float(operand, to, sema_round).map(|val| Some(Val::Float(val)))
+            }
+            ConversionKind::IntToFloat => {
+                let to = self.float_type(&value.ty)?;
+                let operand = self.int(operand)?;
+                float::int_to_float(&operand, to, sema_round).map(|val| Some(Val::Float(val)))
+            }
+            ConversionKind::FloatToInt => {
+                let ty = self.int_type(&value.ty)?;
+                let operand = self.float(operand)?;
+                float::float_to_int(operand, ty, site(value, kind)).map(|val| Some(Val::Int(val)))
+            }
             ConversionKind::PointerCast | ConversionKind::AddressSpaceCast => {
                 let width = pointer_width(self.module, &value.ty)?;
                 let ptr = self.ptr(operand)?;
@@ -1807,6 +1980,50 @@ impl<'m> Interpreter<'m> {
         right: &'m Value,
         semantics: ArithSema,
     ) -> ValOutcome {
+        if let ArithSema::Floating { floating, contract } = semantics {
+            let round = self.effective_round(floating.rounding);
+            if matches!(op, ArithOp::Add | ArithOp::Sub) && contract != Contraction::Off {
+                if let Some((a, b, neg_mul)) = peel_contractible_mul(left, floating.rounding) {
+                    self.saw_contractible = true;
+                    let a = self.float(a)?;
+                    let b = self.float(b)?;
+                    let c = self.float(right)?;
+                    let out = if self.fuse_contraction {
+                        let a = if neg_mul { float::neg(a)? } else { a };
+                        let c = if op == ArithOp::Sub {
+                            float::neg(c)?
+                        } else {
+                            c
+                        };
+                        float::fma(a, b, c, round)?
+                    } else {
+                        let prod = float::arith(ArithOp::Mul, a, b, round)?;
+                        let prod = if neg_mul { float::neg(prod)? } else { prod };
+                        float::arith(op, prod, c, round)?
+                    };
+                    return Ok(Some(Val::Float(out)));
+                }
+                if let Some((a, b, neg_mul)) = peel_contractible_mul(right, floating.rounding) {
+                    self.saw_contractible = true;
+                    let c = self.float(left)?;
+                    let a = self.float(a)?;
+                    let b = self.float(b)?;
+                    let out = if self.fuse_contraction {
+                        let flip = (op == ArithOp::Sub) ^ neg_mul;
+                        let a = if flip { float::neg(a)? } else { a };
+                        float::fma(a, b, c, round)?
+                    } else {
+                        let prod = float::arith(ArithOp::Mul, a, b, round)?;
+                        let prod = if neg_mul { float::neg(prod)? } else { prod };
+                        float::arith(op, c, prod, round)?
+                    };
+                    return Ok(Some(Val::Float(out)));
+                }
+            }
+            let left = self.float(left)?;
+            let right = self.float(right)?;
+            return float::arith(op, left, right, round).map(|val| Some(Val::Float(val)));
+        }
         let ty = self.int_type(&value.ty)?;
         let shift = matches!(op, ArithOp::Shl | ArithOp::Shr);
         let left = self.typed(left, ty)?;
@@ -1972,10 +2189,10 @@ mod tests {
             interp
                 .run(&pass_stmt.functions[0].value, Vec::new())
                 .unwrap(),
-            Some(Int::new(
+            Some(Scalar::Int(Int::new(
                 BigInt::from(7),
                 int_type(&pass_stmt, &Type::integer(32, true)).unwrap()
-            ))
+            )))
         );
 
         let fail_stmt = single_fn(vec![
@@ -2008,5 +2225,179 @@ mod tests {
             interp.run(&fail_val.functions[0].value, Vec::new()),
             Err(Stop::Trap { at }) if at.op == "uncond"
         ));
+    }
+
+    fn f32_const(val: f32) -> Value {
+        Value {
+            ty: Type::Numeric(NumericType::Float(FloatType::F32)),
+            node: span(ValueKind::Constant(Number::FloatBits(u128::from(
+                val.to_bits(),
+            )))),
+        }
+    }
+
+    fn f32_fn(expr: Value) -> Module {
+        let mut module = Module::new(TargetInfo::default());
+        let id = module.fresh_binding();
+        module.functions.push(span(Function {
+            id,
+            name: "f".into(),
+            parameters: Parameters::Prototype {
+                fixed: Vec::new(),
+                variadic: false,
+            },
+            return_type: Some(Type::Numeric(NumericType::Float(FloatType::F32))),
+            abi: None,
+            linkage: Linkage::External,
+            symbol: Default::default(),
+            semantics: FunctionSemantics::default(),
+            body: Some(vec![span(Statement::Return(Some(expr)))]),
+            fallthrough: None,
+        }));
+        module
+    }
+
+    fn f32_arith(
+        op: ArithOp,
+        left: Value,
+        right: Value,
+        rounding: Rounding,
+        contract: Contraction,
+    ) -> Value {
+        Value {
+            ty: Type::Numeric(NumericType::Float(FloatType::F32)),
+            node: span(ValueKind::Arith {
+                op,
+                left: Box::new(left),
+                right: Box::new(right),
+                semantics: ArithSema::Floating {
+                    floating: slate_ir::FloatingSemantics {
+                        rounding,
+                        exceptions: slate_ir::Exceptions::Ignore,
+                    },
+                    contract,
+                },
+            }),
+        }
+    }
+
+    #[test]
+    fn rounding_environment_vs_nearest_even() {
+        let one = f32_const(1.0);
+        let three = f32_const(3.0);
+        let m_nearest = f32_fn(f32_arith(
+            ArithOp::Div,
+            one.clone(),
+            three.clone(),
+            Rounding::NearestEven,
+            Contraction::Off,
+        ));
+        let m_env = f32_fn(f32_arith(
+            ArithOp::Div,
+            one,
+            three,
+            Rounding::Environment,
+            Contraction::Off,
+        ));
+        let run_mode = |m: &Module, mode: Round| -> u32 {
+            let mut interp = Interpreter::new(m);
+            interp.set_rounding_mode(mode);
+            match interp.run(&m.functions[0].value, Vec::new()).unwrap() {
+                Some(Scalar::Float(f)) => f.bits as u32,
+                other => panic!("unexpected {other:?}"),
+            }
+        };
+        let near = (1.0f32 / 3.0f32).to_bits();
+        // NearestEven ignores runtime rounding_mode.
+        assert_eq!(run_mode(&m_nearest, Round::NearestTiesToEven), near);
+        assert_eq!(run_mode(&m_nearest, Round::TowardPositive), near);
+        assert_eq!(run_mode(&m_nearest, Round::TowardNegative), near);
+        // Environment follows runtime rounding_mode (1/3 rounds up in nearest-even).
+        assert_eq!(run_mode(&m_env, Round::NearestTiesToEven), near);
+        assert_eq!(run_mode(&m_env, Round::TowardPositive), near);
+        assert_eq!(run_mode(&m_env, Round::TowardNegative), near - 1);
+        assert_eq!(run_mode(&m_env, Round::TowardZero), near - 1);
+    }
+
+    #[test]
+    fn contraction_on_off_and_fast() {
+        // Choose a, b, c where unfused (a*b)+c != fma(a, b, c).
+        let a = f32::from_bits(0x3f80_0001); // 1 + 2^-23
+        let b = f32::from_bits(0x3f80_0001); // 1 + 2^-23
+        let c = -(f32::from_bits(0x3f80_0002)); // -(1 + 2^-22)
+        let unfused = (a * b) + c;
+        let fused = a.mul_add(b, c);
+        assert_ne!(unfused.to_bits(), fused.to_bits());
+
+        for contract in [Contraction::Off, Contraction::On, Contraction::Fast] {
+            let expr = f32_arith(
+                ArithOp::Add,
+                f32_arith(
+                    ArithOp::Mul,
+                    f32_const(a),
+                    f32_const(b),
+                    Rounding::NearestEven,
+                    contract,
+                ),
+                f32_const(c),
+                Rounding::NearestEven,
+                contract,
+            );
+            let module = f32_fn(expr);
+            let mut interp = Interpreter::new(&module);
+            interp.set_fuse_contraction(false);
+            let out_unfused = interp.run(&module.functions[0].value, Vec::new()).unwrap();
+            assert_eq!(
+                out_unfused,
+                Some(Scalar::Float(FloatVal::new(
+                    FloatType::F32,
+                    u128::from(unfused.to_bits())
+                )))
+            );
+            assert_eq!(interp.saw_contractible(), contract != Contraction::Off);
+
+            interp.set_fuse_contraction(true);
+            let out_fused = interp.run(&module.functions[0].value, Vec::new()).unwrap();
+            let expected = if contract == Contraction::Off {
+                unfused
+            } else {
+                fused
+            };
+            assert_eq!(
+                out_fused,
+                Some(Scalar::Float(FloatVal::new(
+                    FloatType::F32,
+                    u128::from(expected.to_bits())
+                )))
+            );
+        }
+
+        // Verify Sub and negated Mul contraction: c - (a * b) with c = 1 + 2^-22, a = b = 1 + 2^-23.
+        let sub_expr = f32_arith(
+            ArithOp::Sub,
+            f32_const(-c),
+            f32_arith(
+                ArithOp::Mul,
+                f32_const(a),
+                f32_const(b),
+                Rounding::NearestEven,
+                Contraction::On,
+            ),
+            Rounding::NearestEven,
+            Contraction::On,
+        );
+        let sub_module = f32_fn(sub_expr);
+        let mut interp = Interpreter::new(&sub_module);
+        interp.set_fuse_contraction(true);
+        let out = interp
+            .run(&sub_module.functions[0].value, Vec::new())
+            .unwrap();
+        assert_eq!(
+            out,
+            Some(Scalar::Float(FloatVal::new(
+                FloatType::F32,
+                u128::from((-a).mul_add(b, -c).to_bits())
+            )))
+        );
     }
 }

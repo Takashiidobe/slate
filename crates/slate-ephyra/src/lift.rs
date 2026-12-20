@@ -1,9 +1,9 @@
-use crate::interp::{Int, IntType, int_type};
+use crate::interp::{Int, IntType, Scalar, ScalarType, float_type, int_type};
 use num_bigint::BigInt;
 use slate_ir::{
-    ArithOp, ArithSema, BindingId, Callee, CompareOp, ConversionKind, Evaluation, Function,
-    LogicalOp, Module, Number, Overflow, Parameters, Place, PlaceKind, ShiftFill, Statement,
-    StorageDuration, Type, UnaryArithOp, Value, ValueKind, ast::Span,
+    ArithOp, ArithSema, BindingId, Callee, CompareOp, ConversionKind, Evaluation, FloatClassTest,
+    FloatType, Function, LogicalOp, Module, Number, Overflow, Parameters, Place, PlaceKind,
+    ShiftFill, Statement, StorageDuration, Type, UnaryArithOp, Value, ValueKind, ast::Span,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -11,11 +11,71 @@ type Lift<T> = Result<T, String>;
 
 pub struct Entry {
     pub function: String,
-    pub arguments: Vec<Int>,
+    pub arguments: Vec<Scalar>,
 }
 
 fn ty(module: &Module, ty: &Type) -> Lift<IntType> {
     int_type(module, ty).map_err(|stop| stop.to_string())
+}
+
+fn scalar_ty(module: &Module, t: &Type) -> Lift<ScalarType> {
+    if let Ok(int_ty) = int_type(module, t) {
+        return Ok(ScalarType::Int(int_ty));
+    }
+    if let Ok(format) = float_type(module, t) {
+        return Ok(ScalarType::Float(format));
+    }
+    Err(format!("type {t}"))
+}
+
+fn c_float_type(format: FloatType) -> Lift<String> {
+    Ok(match format {
+        FloatType::BF16 => "__bf16",
+        FloatType::F16 => "_Float16",
+        FloatType::F32 => "float",
+        FloatType::F64 => "double",
+        FloatType::F80 => "long double",
+        FloatType::F128 => "_Float128",
+        FloatType::D32 | FloatType::D64 | FloatType::D128 => {
+            return Err(format!("decimal float type {format}"));
+        }
+    }
+    .to_owned())
+}
+
+fn c_scalar_type(t: ScalarType) -> Lift<String> {
+    match t {
+        ScalarType::Int(int_ty) => c_type(int_ty),
+        ScalarType::Float(format) => c_float_type(format),
+    }
+}
+
+fn float_value_bytes(format: FloatType) -> usize {
+    match format {
+        FloatType::BF16 | FloatType::F16 => 2,
+        FloatType::F32 | FloatType::D32 => 4,
+        FloatType::F64 | FloatType::D64 => 8,
+        FloatType::F80 => 10,
+        FloatType::F128 | FloatType::D128 => 16,
+    }
+}
+
+fn float_from_bits_expr(format: FloatType, bits: u128) -> Lift<String> {
+    let ct = c_float_type(format)?;
+    let n = float_value_bytes(format);
+    let bytes = bits.to_le_bytes();
+    let elems: Vec<String> = bytes[..n].iter().map(|b| format!("0x{b:02x}")).collect();
+    Ok(format!(
+        "({{ union {{ uint8_t _b[{n}]; {ct} _f; }} _u = {{ ._b = {{ {} }} }}; _u._f; }})",
+        elems.join(", ")
+    ))
+}
+
+fn scalar_literal(value: &Scalar) -> Lift<String> {
+    match value {
+        Scalar::Int(int) => literal(int),
+        Scalar::Float(float) => float_from_bits_expr(float.format, float.bits),
+    }
 }
 
 fn c_type(t: IntType) -> Lift<String> {
@@ -95,18 +155,26 @@ impl<'m> Printer<'m> {
             .push(format!("{}{}", "    ".repeat(self.indent), text.as_ref()));
     }
 
-    fn declare(&mut self, t: IntType) -> Lift<String> {
+    fn declare_scalar(&mut self, t: ScalarType) -> Lift<String> {
         self.temps += 1;
         let name = format!("t{}", self.temps);
-        self.line(format!("{} {name};", c_type(t)?));
+        self.line(format!("{} {name};", c_scalar_type(t)?));
         Ok(name)
     }
 
-    fn temp(&mut self, t: IntType, expression: String) -> Lift<String> {
+    fn temp_scalar(&mut self, t: ScalarType, expression: String) -> Lift<String> {
         self.temps += 1;
         let name = format!("t{}", self.temps);
-        self.line(format!("{} {name} = {expression};", c_type(t)?));
+        self.line(format!("{} {name} = {expression};", c_scalar_type(t)?));
         Ok(name)
+    }
+
+    fn declare(&mut self, t: IntType) -> Lift<String> {
+        self.declare_scalar(ScalarType::Int(t))
+    }
+
+    fn temp(&mut self, t: IntType, expression: String) -> Lift<String> {
+        self.temp_scalar(ScalarType::Int(t), expression)
     }
 
     fn bind(&mut self, id: BindingId, name: Option<&str>) -> String {
@@ -152,11 +220,11 @@ impl<'m> Printer<'m> {
         };
         let returns = match &function.return_type {
             None | Some(Type::Void) => "void".to_owned(),
-            Some(t) => c_type(ty(self.module, t)?)?,
+            Some(t) => c_scalar_type(scalar_ty(self.module, t)?)?,
         };
         let mut parameters = Vec::new();
         for parameter in fixed {
-            let t = c_type(ty(self.module, &parameter.ty)?)?;
+            let t = c_scalar_type(scalar_ty(self.module, &parameter.ty)?)?;
             let name = self.bind(parameter.value.id, parameter.name.as_deref());
             parameters.push(format!("{t} {name}"));
         }
@@ -374,7 +442,7 @@ impl<'m> Printer<'m> {
         t: &Type,
         initializer: Option<&'m Value>,
     ) -> Lift<()> {
-        let t = c_type(ty(self.module, t)?)?;
+        let t = c_scalar_type(scalar_ty(self.module, t)?)?;
         let value = initializer.map(|value| self.int(value)).transpose()?;
         let name = self.bind(id, name);
         match value {
@@ -391,19 +459,27 @@ impl<'m> Printer<'m> {
 
     fn value(&mut self, value: &'m Value) -> Lift<Option<String>> {
         let t = || ty(self.module, &value.ty);
+        let st = || scalar_ty(self.module, &value.ty);
         Ok(Some(match &value.node.value {
-            ValueKind::Constant(number) => {
-                let t = t()?;
-                let exact = match number {
-                    Number::Bool(flag) => BigInt::from(*flag as u8),
-                    Number::Integer(magnitude) => BigInt::from(magnitude.clone()),
-                    Number::SignedInteger(signed) => signed.clone(),
-                    Number::FloatBits(_) | Number::DecimalFloat(_) => {
-                        return Err("floating constant".to_owned());
-                    }
-                };
-                literal(&Int::new(exact, t))?
-            }
+            ValueKind::Constant(number) => match number {
+                Number::FloatBits(bits) => {
+                    let format = float_type(self.module, &value.ty).map_err(|e| e.to_string())?;
+                    float_from_bits_expr(format, *bits)?
+                }
+                Number::DecimalFloat(_) => return Err("decimal float constant".to_owned()),
+                _ => {
+                    let t = t()?;
+                    let exact = match number {
+                        Number::Bool(flag) => BigInt::from(*flag as u8),
+                        Number::Integer(magnitude) => BigInt::from(magnitude.clone()),
+                        Number::SignedInteger(signed) => signed.clone(),
+                        Number::FloatBits(_) | Number::DecimalFloat(_) => {
+                            return Err("floating constant".to_owned());
+                        }
+                    };
+                    literal(&Int::new(exact, t))?
+                }
+            },
             ValueKind::Copy { operand, .. } => return self.value(operand),
             ValueKind::Void => return Ok(None),
             ValueKind::Read {
@@ -411,7 +487,7 @@ impl<'m> Printer<'m> {
                 ordering: None,
             } => {
                 let place = self.place(place)?;
-                self.temp(t()?, place)?
+                self.temp_scalar(st()?, place)?
             }
             ValueKind::Store {
                 place,
@@ -430,7 +506,7 @@ impl<'m> Printer<'m> {
                 ordering: None,
             } => {
                 let name = self.place(place)?;
-                let old = self.temp(t()?, name.clone())?;
+                let old = self.temp_scalar(st()?, name.clone())?;
                 self.old.push(old.clone());
                 let new = self.int(computation);
                 self.old.pop();
@@ -448,7 +524,7 @@ impl<'m> Printer<'m> {
                 then_value,
                 else_value,
             } => {
-                let result = self.declare(t()?)?;
+                let result = self.declare_scalar(st()?)?;
                 let condition = self.int(condition)?;
                 self.line(format!("if ({condition}) {{"));
                 self.branch(&result, then_value)?;
@@ -481,7 +557,7 @@ impl<'m> Printer<'m> {
             ValueKind::StatementExpression(evaluation) => {
                 let result = match &evaluation.value.ty {
                     Type::Void => None,
-                    _ => Some(self.declare(t()?)?),
+                    _ => Some(self.declare_scalar(st()?)?),
                 };
                 self.line("{");
                 self.indent += 1;
@@ -504,24 +580,35 @@ impl<'m> Printer<'m> {
                     self.line(format!("{call};"));
                     return Ok(None);
                 }
-                self.temp(t()?, call)?
+                self.temp_scalar(st()?, call)?
             }
             ValueKind::Convert { kind, operand, .. } => {
-                let t = t()?;
-                let operand_type = ty(self.module, &operand.ty)?;
-                let legal = match kind {
-                    ConversionKind::Widen => t.width >= operand_type.width,
-                    ConversionKind::Truncate => t.width <= operand_type.width,
-                    ConversionKind::Reinterpret => t.width == operand_type.width,
-                    ConversionKind::EnumToInt | ConversionKind::IntToEnum => true,
-                    ConversionKind::FromBool => operand_type.boolean,
+                let target = st()?;
+                let source = scalar_ty(self.module, &operand.ty)?;
+                let legal = match (kind, source, target) {
+                    (
+                        ConversionKind::FloatWiden | ConversionKind::FloatNarrow,
+                        ScalarType::Float(_),
+                        ScalarType::Float(_),
+                    ) => true,
+                    (ConversionKind::IntToFloat, ScalarType::Int(_), ScalarType::Float(_)) => true,
+                    (ConversionKind::FloatToInt, ScalarType::Float(_), ScalarType::Int(_)) => true,
+                    (kind, ScalarType::Int(from), ScalarType::Int(to)) if !to.boolean => match kind
+                    {
+                        ConversionKind::Widen => to.width >= from.width,
+                        ConversionKind::Truncate => to.width <= from.width,
+                        ConversionKind::Reinterpret => to.width == from.width,
+                        ConversionKind::EnumToInt | ConversionKind::IntToEnum => true,
+                        ConversionKind::FromBool => from.boolean,
+                        _ => false,
+                    },
                     _ => false,
                 };
-                if !legal || t.boolean {
-                    return Err(format!("conversion {kind}"));
+                if !legal {
+                    return Err(format!("conversion {kind} from {source:?} to {}", value.ty));
                 }
                 let operand = self.int(operand)?;
-                self.temp(t, format!("({}){operand}", c_type(t)?))?
+                self.temp_scalar(target, format!("({}){operand}", c_scalar_type(target)?))?
             }
             ValueKind::Arith {
                 op,
@@ -529,35 +616,76 @@ impl<'m> Printer<'m> {
                 right,
                 semantics,
             } => {
-                let t = t()?;
+                let target = st()?;
                 let left = self.int(left)?;
                 let right = self.int(right)?;
-                self.arith(t, *op, &left, &right, *semantics)?
+                match (target, semantics) {
+                    (ScalarType::Float(format), ArithSema::Floating { .. }) => {
+                        let ct = c_float_type(format)?;
+                        let expr = match op {
+                            ArithOp::Add => format!("({ct})({left} + {right})"),
+                            ArithOp::Sub => format!("({ct})({left} - {right})"),
+                            ArithOp::Mul => format!("({ct})({left} * {right})"),
+                            ArithOp::Div => format!("({ct})({left} / {right})"),
+                            _ => return Err(format!("float op {op}")),
+                        };
+                        self.temp_scalar(target, expr)?
+                    }
+                    (ScalarType::Int(t), _) => self.arith(t, *op, &left, &right, *semantics)?,
+                    _ => return Err(format!("{op} with {semantics:?}")),
+                }
             }
             ValueKind::Unary {
                 op,
                 operand,
                 semantics,
             } => {
-                let t = t()?;
+                let target = st()?;
                 let operand = self.int(operand)?;
-                let c = c_type(t)?;
-                match (op, semantics) {
-                    (UnaryArithOp::Not, ArithSema::Exact) => {
-                        self.temp(t, format!("({c})(~{operand})"))?
+                match (target, op, semantics) {
+                    (
+                        ScalarType::Float(format),
+                        UnaryArithOp::Neg,
+                        ArithSema::Exact | ArithSema::Floating { .. },
+                    ) => self
+                        .temp_scalar(target, format!("({})(-{operand})", c_float_type(format)?))?,
+                    (ScalarType::Int(t), UnaryArithOp::Not, ArithSema::Exact) => {
+                        self.temp(t, format!("({})(~{operand})", c_type(t)?))?
                     }
                     (
+                        ScalarType::Int(t),
                         UnaryArithOp::Neg,
                         ArithSema::Integer {
                             overflow: Overflow::Undefined,
                         },
-                    ) if t.signed && !promotes(t) => self.temp(t, format!("({c})(-{operand})"))?,
-                    (UnaryArithOp::Neg, ArithSema::Integer { overflow }) => {
-                        let zero = format!("({c})0");
+                    ) if t.signed && !promotes(t) => {
+                        self.temp(t, format!("({})(-{operand})", c_type(t)?))?
+                    }
+                    (ScalarType::Int(t), UnaryArithOp::Neg, ArithSema::Integer { overflow }) => {
+                        let zero = format!("({})0", c_type(t)?);
                         self.overflowing(t, ArithOp::Sub, &zero, &operand, *overflow)?
                     }
                     _ => return Err(format!("{op} with {semantics:?}")),
                 }
+            }
+            ValueKind::FloatClass { test, operand } => {
+                let t = t()?;
+                let operand = self.int(operand)?;
+                let expr = match test {
+                    FloatClassTest::Nan => format!("__builtin_isnan({operand})"),
+                    FloatClassTest::Infinite => format!("__builtin_isinf({operand}) != 0"),
+                    FloatClassTest::Finite => format!("__builtin_isfinite({operand})"),
+                    FloatClassTest::Normal => format!("__builtin_isnormal({operand})"),
+                    FloatClassTest::Subnormal => {
+                        format!("(__builtin_fpclassify(0, 1, 2, 3, 4, {operand}) == 3)")
+                    }
+                    FloatClassTest::Zero => {
+                        format!("(__builtin_fpclassify(0, 1, 2, 3, 4, {operand}) == 4)")
+                    }
+                    FloatClassTest::Signaling => return Err("signaling nan class".to_owned()),
+                    FloatClassTest::SignBit => format!("__builtin_signbit({operand}) != 0"),
+                };
+                self.temp(t, format!("({})({expr})", c_type(t)?))?
             }
             ValueKind::Compare {
                 op, left, right, ..
@@ -600,7 +728,6 @@ impl<'m> Printer<'m> {
             | ValueKind::VaEnd { .. }
             | ValueKind::VaCopy { .. } => return Err("varargs".to_owned()),
             ValueKind::Block(_) | ValueKind::Capture { .. } => return Err("block".to_owned()),
-            ValueKind::FloatClass { .. } => return Err("float class".to_owned()),
             ValueKind::Lane { .. } | ValueKind::Shuffle { .. } => {
                 return Err("vector".to_owned());
             }
@@ -744,7 +871,30 @@ fn print_result(module: &Module, function: &Function, call: &str) -> Lift<Vec<St
                 format!("printf(\"@{name}: return void\\n\");"),
             ]);
         }
-        Some(t) => ty(module, t)?,
+        Some(t) => scalar_ty(module, t)?,
+    };
+    let returns = match returns {
+        ScalarType::Int(int_ty) => int_ty,
+        ScalarType::Float(format) => {
+            let ct = c_float_type(format)?;
+            let n = float_value_bytes(format);
+            let helper = match format {
+                FloatType::BF16 => "bf16",
+                FloatType::F16 => "f16",
+                FloatType::F32 => "f32",
+                FloatType::F64 => "f64",
+                FloatType::F80 => "f80",
+                FloatType::F128 => "f128",
+                FloatType::D32 | FloatType::D64 | FloatType::D128 => {
+                    return Err(format!("decimal float {format}"));
+                }
+            };
+            return Ok(vec![
+                format!("{ct} _fr = {call};"),
+                format!("printf(\"@{name}: return {helper} \");"),
+                format!("ephyra_print_float(\"{helper}\", &_fr, {n}, _fr != _fr);"),
+            ]);
+        }
     };
     let label = if returns.boolean {
         "bool".to_owned()
@@ -786,6 +936,19 @@ const PRINT_128: &str = "static void ephyra_print_128(int is_signed, unsigned __
         v /= 10;
     } while (v);
     printf(\"%s\\n\", digits + i);
+}";
+
+const PRINT_FLOAT: &str =
+    "static void ephyra_print_float(const char *tag, const void *ptr, int n, int is_nan) {
+    (void)tag;
+    if (is_nan) {
+        printf(\"nan\\n\");
+        return;
+    }
+    const unsigned char *b = (const unsigned char *)ptr;
+    printf(\"0x\");
+    for (int i = n - 1; i >= 0; --i) printf(\"%02x\", b[i]);
+    putchar('\\n');
 }";
 
 pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
@@ -832,12 +995,14 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     }
     let mut main = Vec::new();
     let mut wide = false;
+    let mut floats = false;
     let calls: Vec<(&Function, String, bool)> = match entries {
         Some(entries) => entries
             .iter()
             .filter_map(|entry| {
                 let (function, ..) = lifted.iter().find(|(f, ..)| f.name == entry.function)?;
-                let arguments: Lift<Vec<String>> = entry.arguments.iter().map(literal).collect();
+                let arguments: Lift<Vec<String>> =
+                    entry.arguments.iter().map(scalar_literal).collect();
                 match arguments {
                     Ok(arguments) => Some((
                         *function,
@@ -863,6 +1028,7 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
         match print_result(module, function, &call) {
             Ok(lines) => {
                 wide |= lines.iter().any(|line| line.contains("ephyra_print_128"));
+                floats |= lines.iter().any(|line| line.contains("ephyra_print_float"));
                 if selectable {
                     main.push(format!(
                         "    if (!only || !strcmp(only, \"{}\")) {{",
@@ -881,6 +1047,7 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
         "#include <stdint.h>".to_owned(),
         "#include <stdio.h>".to_owned(),
         "#include <string.h>".to_owned(),
+        "#pragma STDC FP_CONTRACT OFF".to_owned(),
         String::new(),
     ];
     out.extend(
@@ -903,6 +1070,10 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     if wide {
         out.push(String::new());
         out.push(PRINT_128.to_owned());
+    }
+    if floats {
+        out.push(String::new());
+        out.push(PRINT_FLOAT.to_owned());
     }
     out.push(String::new());
     out.push("int main(int argc, char **argv) {".to_owned());

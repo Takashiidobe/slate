@@ -1,3 +1,4 @@
+use super::float::{FloatVal, decode_float, encode_float, float_type};
 use super::{Int, IntType, Site, Stop, UbKind, int_type, unsupported};
 use num_bigint::{BigInt, Sign};
 use slate_ir::target_info::Endian;
@@ -67,6 +68,7 @@ impl Byte {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Val {
     Int(Int),
+    Float(FloatVal),
     Ptr(Pointer),
     Bytes(Vec<Byte>),
 }
@@ -75,6 +77,7 @@ impl Val {
     pub(crate) fn is_true(&self) -> Result<bool, Stop> {
         match self {
             Self::Int(int) => Ok(int.is_true()),
+            Self::Float(float) => Ok(float.is_true()),
             Self::Ptr(ptr) => Ok(!ptr.is_null()),
             Self::Bytes(_) => unsupported("aggregate used as truth value"),
         }
@@ -481,6 +484,13 @@ impl Memory {
                 }
                 Ok(encode_int(int, size, module.target.endian))
             }
+            Val::Float(float) => {
+                let target_float = float_type(module, ty)?;
+                if target_float != float.format {
+                    return unsupported(format!("ill-typed store of {float} into {ty}"));
+                }
+                Ok(encode_float(*float, size, module.target.endian))
+            }
             Val::Ptr(ptr) => {
                 let width = pointer_width(module, ty)?;
                 if size * 8 != width as usize {
@@ -504,6 +514,9 @@ impl Memory {
         }
         if let Ok(int_ty) = int_type(module, ty) {
             return decode_int(self, bytes, int_ty, module.target.endian, at).map(Val::Int);
+        }
+        if let Ok(format) = float_type(module, ty) {
+            return decode_float(bytes, format, module.target.endian, at).map(Val::Float);
         }
         Ok(Val::Bytes(bytes.to_vec()))
     }

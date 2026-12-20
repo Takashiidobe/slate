@@ -1,7 +1,9 @@
 use crate::edges::{boundaries, edges};
-use crate::interp::{Int, IntType, Interpreter, Outcome, Stop};
+use crate::interp::{
+    FloatVal, Int, IntType, Interpreter, Outcome, Scalar, ScalarType, Stop, float_edges,
+};
 use num_bigint::BigInt;
-use slate_ir::{Function, Module};
+use slate_ir::{FloatType, Function, Module};
 
 const EXHAUSTIVE_BITS: u32 = 16;
 const EDGE_LIMIT: usize = 4096;
@@ -17,7 +19,7 @@ pub enum Verdict {
         inconclusive: usize,
     },
     Violation {
-        input: Vec<Int>,
+        input: Vec<Scalar>,
         source: Outcome,
         target: Outcome,
     },
@@ -29,6 +31,14 @@ enum Judgement {
     Refines,
     Inconclusive(String),
     Violation,
+}
+
+fn outcome_matches(expected: &Option<Scalar>, actual: &Option<Scalar>) -> bool {
+    match (expected, actual) {
+        (None, None) => true,
+        (Some(a), Some(b)) => a.same_for_refinement(b),
+        _ => false,
+    }
 }
 
 fn judge(source: &Outcome, target: &Outcome) -> Judgement {
@@ -51,7 +61,7 @@ fn judge(source: &Outcome, target: &Outcome) -> Judgement {
         return Judgement::Inconclusive(reason);
     }
     match (source, target) {
-        (Ok(expected), Ok(actual)) if expected == actual => Judgement::Refines,
+        (Ok(expected), Ok(actual)) if outcome_matches(expected, actual) => Judgement::Refines,
         (Err(Stop::Trap { .. }), Err(Stop::Trap { .. })) => Judgement::Refines,
         _ => Judgement::Violation,
     }
@@ -72,92 +82,125 @@ impl Rng {
         (self.next() % bound as u64) as usize
     }
 
-    fn value(&mut self, ty: IntType) -> BigInt {
+    fn int_value(&mut self, ty: IntType) -> BigInt {
         let mut bits = BigInt::from(0);
         for _ in 0..ty.width.div_ceil(64) {
             bits = (bits << 64) | BigInt::from(self.next());
         }
         ty.wrap(&bits)
     }
+
+    fn float_value(&mut self, format: FloatType) -> FloatVal {
+        let lo = u128::from(self.next());
+        let hi = u128::from(self.next());
+        FloatVal::new(format, (hi << 64) | lo)
+    }
+
+    fn scalar_value(&mut self, ty: ScalarType) -> Scalar {
+        match ty {
+            ScalarType::Int(ty) => Scalar::Int(Int::new(self.int_value(ty), ty)),
+            ScalarType::Float(format) => Scalar::Float(self.float_value(format)),
+        }
+    }
 }
 
-fn inputs(types: &[IntType], options: &Options) -> Vec<Vec<Int>> {
-    let tuple = |values: Vec<BigInt>| -> Vec<Int> {
-        values
+fn scalar_edges(ty: ScalarType) -> Vec<Scalar> {
+    match ty {
+        ScalarType::Int(ty) => edges(ty)
             .into_iter()
-            .zip(types)
-            .map(|(value, ty)| Int::new(value, *ty))
-            .collect()
-    };
-    let bits: u32 = types.iter().map(|ty| ty.width).sum();
-    if bits <= EXHAUSTIVE_BITS {
-        return (0u64..1 << bits)
-            .map(|mut index| {
-                tuple(
-                    types
+            .map(|value| Scalar::Int(Int::new(value, ty)))
+            .collect(),
+        ScalarType::Float(format) => float_edges(format).into_iter().map(Scalar::Float).collect(),
+    }
+}
+
+fn scalar_boundaries(ty: ScalarType) -> Vec<Scalar> {
+    match ty {
+        ScalarType::Int(ty) => boundaries(ty)
+            .into_iter()
+            .map(|value| Scalar::Int(Int::new(value, ty)))
+            .collect(),
+        ScalarType::Float(format) => float_edges(format).into_iter().map(Scalar::Float).collect(),
+    }
+}
+
+fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
+    let all_int: Option<Vec<IntType>> = types
+        .iter()
+        .map(|ty| match ty {
+            ScalarType::Int(ty) => Some(*ty),
+            ScalarType::Float(_) => None,
+        })
+        .collect();
+    if let Some(int_types) = all_int {
+        let bits: u32 = int_types.iter().map(|ty| ty.width).sum();
+        if bits <= EXHAUSTIVE_BITS {
+            return (0u64..1 << bits)
+                .map(|mut index| {
+                    int_types
                         .iter()
                         .map(|ty| {
                             let digit = index & ((1 << ty.width) - 1);
                             index >>= ty.width;
-                            ty.wrap(&BigInt::from(digit))
+                            Scalar::Int(Int::new(ty.wrap(&BigInt::from(digit)), *ty))
                         })
-                        .collect(),
-                )
-            })
-            .collect();
+                        .collect()
+                })
+                .collect();
+        }
     }
     let mut rng = Rng(options.seed);
-    let edges: Vec<Vec<BigInt>> = types.iter().map(|ty| edges(*ty)).collect();
-    let product = |sets: &[Vec<BigInt>]| {
+    let edge_sets: Vec<Vec<Scalar>> = types.iter().copied().map(scalar_edges).collect();
+    let product = |sets: &[Vec<Scalar>]| {
         sets.iter()
             .try_fold(1usize, |total, values| total.checked_mul(values.len()))
             .filter(|total| *total <= EDGE_LIMIT)
     };
-    let full = product(&edges);
+    let full = product(&edge_sets);
     // keep the original boundary tuples when the expanded product exceeds the budget
     let compact;
     let sets = if full.is_some() {
-        &edges
+        &edge_sets
     } else {
-        compact = types.iter().copied().map(boundaries).collect::<Vec<_>>();
+        compact = types
+            .iter()
+            .copied()
+            .map(scalar_boundaries)
+            .collect::<Vec<_>>();
         &compact
     };
-    let mut out: Vec<Vec<Int>> = (0..product(sets).unwrap_or(0))
+    let mut out: Vec<Vec<Scalar>> = (0..product(sets).unwrap_or(0))
         .map(|mut index| {
-            tuple(
-                sets.iter()
-                    .map(|values| {
-                        let value = values[index % values.len()].clone();
-                        index /= values.len();
-                        value
-                    })
-                    .collect(),
-            )
+            sets.iter()
+                .map(|values| {
+                    let value = values[index % values.len()].clone();
+                    index /= values.len();
+                    value
+                })
+                .collect()
         })
         .collect();
-    if full.is_none() {
+    if full.is_none() && edge_sets.iter().all(|s| !s.is_empty()) {
         out.extend((out.len()..EDGE_LIMIT).map(|_| {
-            tuple(
-                edges
-                    .iter()
-                    .map(|values| values[rng.below(values.len())].clone())
-                    .collect(),
-            )
+            edge_sets
+                .iter()
+                .map(|values| values[rng.below(values.len())].clone())
+                .collect()
         }));
     }
     for _ in 0..options.random {
         let values = types
             .iter()
-            .zip(&edges)
+            .zip(&edge_sets)
             .map(|(ty, values)| {
-                if rng.below(4) == 0 {
+                if !values.is_empty() && rng.below(4) == 0 {
                     values[rng.below(values.len())].clone()
                 } else {
-                    rng.value(*ty)
+                    rng.scalar_value(*ty)
                 }
             })
             .collect();
-        out.push(tuple(values));
+        out.push(values);
     }
     out
 }
@@ -195,12 +238,23 @@ fn check_function<'m>(
     let inputs = inputs(&parameters, options);
     let mut inconclusive = Vec::new();
     for input in &inputs {
+        source.set_fuse_contraction(false);
         let expected = source.run(source_function, input.clone());
+        let contractible = source.saw_contractible();
+        target.set_fuse_contraction(false);
         let actual = target.run(target_function, input.clone());
         match judge(&expected, &actual) {
             Judgement::Refines => {}
             Judgement::Inconclusive(reason) => inconclusive.push(reason),
             Judgement::Violation => {
+                if contractible {
+                    source.set_fuse_contraction(true);
+                    let fused = source.run(source_function, input.clone());
+                    source.set_fuse_contraction(false);
+                    if matches!(judge(&fused, &actual), Judgement::Refines) {
+                        continue;
+                    }
+                }
                 return Verdict::Violation {
                     input: input.clone(),
                     source: expected,
