@@ -918,7 +918,7 @@ impl Elaborator<'_> {
                     }
                     _ => return Err(ResolveError::Internal("integer type limit representation")),
                 };
-                let value = self.operand(e, c, ValueKind::Constant(value));
+                let value = self.operand(&super::hir::Site::new(e), c, ValueKind::Constant(value));
                 self.pend_constant(value);
                 Typed::rvalue(c)
             }

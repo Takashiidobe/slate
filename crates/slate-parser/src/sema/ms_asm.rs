@@ -43,7 +43,7 @@ enum MsAsmSymbol {
     Object {
         name: String,
         lvalue: Lvalue,
-        anchor: Span<()>,
+        place: super::hir::ExprId,
     },
     Function(BindingId),
     Label(String),
@@ -340,7 +340,7 @@ impl Lowerer {
             Some(MsAsmSymbol::Object {
                 name,
                 lvalue,
-                anchor,
+                place,
             }) if reference.offset => {
                 if registers {
                     return Err(ResolveError::Unimplemented(
@@ -348,7 +348,11 @@ impl Lowerer {
                     ));
                 }
                 let pointer = self.types.ctypes.pointer(lvalue.c);
-                let address = self.operand(&anchor, pointer, ValueKind::AddressOf(lvalue.place));
+                let address = self.operand(
+                    &self.site(place),
+                    pointer,
+                    ValueKind::AddressOf(lvalue.place),
+                );
                 let index = lowered.operand(Some(name), AsmOperandKind::In(address.value));
                 lowered.pieces.push(AsmPiece::Operand {
                     index,
@@ -596,7 +600,7 @@ impl Lowerer {
                     symbol: Some(MsAsmSymbol::Object {
                         name: name.to_owned(),
                         lvalue,
-                        anchor: expr.derive(()),
+                        place,
                     }),
                     ..Value::default()
                 }

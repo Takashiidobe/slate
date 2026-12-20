@@ -2,19 +2,14 @@ use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
     Assert, BuiltinCallee, BuiltinFacts, Callee as HirCallee, Category, ExprId,
-    ExprKind as HirKind, Extent, Macros, Measure, TypeEvaluation, UnaryArith, Update,
+    ExprKind as HirKind, Extent, Macros, Measure, Site, TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
 use super::numeric::ResolveError;
 use super::operand::{Lvalue, Operand};
 use super::typer::{Step, Typed};
-use crate::ast::Span;
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
-pub(super) struct BuiltinArg {
-    id: ExprId,
-    pub site: Span<()>,
-}
 
 fn arith_op(op: UnaryArith) -> UnaryOp {
     match op {
@@ -121,7 +116,7 @@ impl Lowerer {
             .collect()
     }
 
-    fn site(&self, id: ExprId) -> Span<()> {
+    pub(super) fn site(&self, id: ExprId) -> Site {
         self.types.hir[id].site.clone()
     }
 
@@ -725,7 +720,7 @@ impl Lowerer {
         }
     }
 
-    fn library_assert(&mut self, site: &Span<()>, assert: Assert) -> Result<Operand, ResolveError> {
+    fn library_assert(&mut self, site: &Site, assert: Assert) -> Result<Operand, ResolveError> {
         let void = self.types.ctypes.qual(CTypeKind::Void);
         let kind = match assert.condition {
             Some(condition) => {
@@ -778,7 +773,7 @@ impl Lowerer {
     fn unary(
         &mut self,
         id: ExprId,
-        site: &Span<()>,
+        site: &Site,
         op: UnaryArith,
         operand: ExprId,
     ) -> Result<Operand, ResolveError> {
@@ -930,7 +925,7 @@ impl Lowerer {
 
     fn update(
         &mut self,
-        site: &Span<()>,
+        site: &Site,
         update: Update,
         mut rhs: Operand,
     ) -> Result<Operand, ResolveError> {
@@ -998,7 +993,7 @@ impl Lowerer {
     fn conditional(
         &mut self,
         id: ExprId,
-        site: &Span<()>,
+        site: &Site,
         condition: ExprId,
         then_value: Option<ExprId>,
         shared_steps: Vec<Step>,
@@ -1121,7 +1116,7 @@ impl Lowerer {
     fn vector_select(
         &mut self,
         id: ExprId,
-        site: &Span<()>,
+        site: &Site,
         condition: ExprId,
         then_value: ExprId,
         else_value: ExprId,
@@ -1190,7 +1185,7 @@ impl Lowerer {
 
     fn call_node(
         &mut self,
-        site: &Span<()>,
+        site: &Site,
         callee: HirCallee,
         arguments: &[ExprId],
         signature: QualType,
@@ -1249,23 +1244,16 @@ impl Lowerer {
     fn builtin_node(
         &mut self,
         id: ExprId,
-        site: &Span<()>,
+        site: &Site,
         builtin: BuiltinCallee,
         arguments: &[ExprId],
         signature: Option<QualType>,
         facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         let c = self.types.hir[id].ty;
-        let arguments: Vec<_> = arguments
-            .iter()
-            .map(|&argument| BuiltinArg {
-                id: argument,
-                site: self.site(argument),
-            })
-            .collect();
         match (builtin, facts) {
             (BuiltinCallee::Custom { custom, name }, _) => {
-                let value = self.custom_builtin(site, c, custom, &arguments, facts)?;
+                let value = self.custom_builtin(site, c, custom, arguments, facts)?;
                 self.module
                     .annotate(&value.value.node, [("c_builtin".into(), name.to_owned())]);
                 Ok(value)
@@ -1280,27 +1268,26 @@ impl Lowerer {
             ) => {
                 let signature = signature
                     .ok_or_else(|| ResolveError::UnsupportedBuiltin(builtin.name.to_owned()))?;
-                let arguments: Vec<_> = arguments.iter().map(|argument| argument.id).collect();
                 self.clang_builtin(
                     site,
                     builtin,
                     signature,
-                    &arguments,
+                    arguments,
                     *declaration,
                     literal.as_ref(),
                 )
             }
             (BuiltinCallee::Atomic(atomic), BuiltinFacts::Atomic(metadata)) => {
-                self.atomic_builtin(site, atomic, &arguments, metadata.clone())
+                self.atomic_builtin(site, atomic, arguments, metadata.clone())
             }
             (BuiltinCallee::Va { builtin, microsoft }, _) => {
-                self.va_builtin(site, builtin, microsoft, &arguments)
+                self.va_builtin(site, builtin, microsoft, arguments)
             }
             (BuiltinCallee::SourceLocation(builtin), BuiltinFacts::SourceLocation(callee)) => {
                 self.source_location(site, callee, builtin)
             }
             (BuiltinCallee::ConstantP, &BuiltinFacts::ConstantP { comma, constant }) => {
-                let [operand] = &arguments[..] else {
+                let [operand] = arguments else {
                     return Err(ResolveError::Internal("__builtin_constant_p arity"));
                 };
                 let lowered = self.arg(operand)?.value;
@@ -1313,30 +1300,30 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn arg(&mut self, argument: &BuiltinArg) -> Result<Operand, ResolveError> {
-        let (id, _) = self.unconverted(argument.id);
+    pub(super) fn arg(&mut self, argument: &ExprId) -> Result<Operand, ResolveError> {
+        let (id, _) = self.unconverted(*argument);
         self.expr(id)
     }
 
     pub(super) fn arg_converted(
         &mut self,
-        argument: &BuiltinArg,
+        argument: &ExprId,
         value: Operand,
     ) -> Result<Operand, ResolveError> {
-        let (_, steps) = self.unconverted(argument.id);
+        let (_, steps) = self.unconverted(*argument);
         self.apply_steps(value, &steps)
     }
 
-    pub(super) fn arg_place(&mut self, argument: &BuiltinArg) -> Result<Lvalue, ResolveError> {
-        let (mut id, _) = self.unconverted(argument.id);
+    pub(super) fn arg_place(&mut self, argument: &ExprId) -> Result<Lvalue, ResolveError> {
+        let (mut id, _) = self.unconverted(*argument);
         if let HirKind::Load(operand) | HirKind::Decay(operand) = self.types.hir[id].kind {
             id = operand;
         }
         self.place(id)
     }
 
-    pub(super) fn arg_type(&self, argument: &BuiltinArg) -> Result<QualType, ResolveError> {
-        Ok(self.types.hir[argument.id].ty)
+    pub(super) fn arg_type(&self, argument: &ExprId) -> Result<QualType, ResolveError> {
+        Ok(self.types.hir[*argument].ty)
     }
 
     pub(super) fn counter_place(
@@ -1390,7 +1377,7 @@ impl Lowerer {
 
     fn vla_size(
         &mut self,
-        site: &Span<()>,
+        site: &Site,
         of: QualType,
         measure: Measure,
         operand: Option<ExprId>,

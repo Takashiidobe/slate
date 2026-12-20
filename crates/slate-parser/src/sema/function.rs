@@ -2,6 +2,7 @@ use super::builtins::BuiltinAttribute;
 use super::builtins::ClangBuiltin;
 use super::ctype::QualType;
 use super::expression::Lowerer;
+use super::hir::Site;
 use super::hir::{Deallocated, FunctionAttribute, FunctionFacts};
 use super::numeric::ResolveError;
 use super::types::Elaborator;
@@ -138,7 +139,7 @@ impl Elaborator<'_> {
             let (deallocated, ty) = match builtin_deallocator(self, function) {
                 Some((builtin, signature)) => (
                     Deallocated::Builtin {
-                        site: function.derive(()),
+                        site: Site::new(function),
                         builtin,
                         signature,
                     },

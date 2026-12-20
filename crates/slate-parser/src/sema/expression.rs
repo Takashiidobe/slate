@@ -1,8 +1,7 @@
 use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
-use super::hir::{BuiltinFacts, CountedArgument, ExprId};
-use super::lower_hir::BuiltinArg;
+use super::hir::{BuiltinFacts, CountedArgument, ExprId, Site};
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
 use super::typer::{Step, StepKind};
@@ -48,9 +47,9 @@ pub(super) struct Lowerer {
 }
 
 impl Lowerer {
-    pub(super) fn lowered_call<T>(
+    pub(super) fn lowered_call(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         callee: Callee,
         signature: QualType,
         (returned, ty, lowered): (QualType, Type, Vec<Value>),
@@ -79,9 +78,9 @@ impl Lowerer {
         ))
     }
 
-    pub(super) fn builtin_declaration<T>(
+    pub(super) fn builtin_declaration(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         builtin: &'static ClangBuiltin,
         signature: QualType,
     ) -> Result<BindingId, ResolveError> {
@@ -158,7 +157,7 @@ impl Lowerer {
 
     pub(super) fn clang_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         builtin: &'static ClangBuiltin,
         signature: QualType,
         arguments: &[ExprId],
@@ -216,7 +215,7 @@ impl Lowerer {
 
     fn folded_special_float(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         builtin: &ClangBuiltin,
         signature: QualType,
         arity: usize,
@@ -252,10 +251,10 @@ impl Lowerer {
 
     pub(super) fn custom_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         c: QualType,
         custom: CustomBuiltin,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
         facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         match custom {
@@ -517,9 +516,9 @@ impl Lowerer {
 
     fn cf_string(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         c: QualType,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
         facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         let ([argument], BuiltinFacts::CfString(literal)) = (arguments, facts) else {
@@ -621,7 +620,7 @@ impl Lowerer {
         Ok(self.operand(e, c, ValueKind::AddressOf(place)))
     }
 
-    fn cf_class_reference(&mut self, e: &Span<()>) -> BindingId {
+    fn cf_class_reference(&mut self, e: &Site) -> BindingId {
         const NAME: &str = "__CFConstantStringClassReference";
         if let Some(global) = self
             .module
@@ -664,8 +663,8 @@ impl Lowerer {
 
     pub(super) fn source_location(
         &mut self,
-        e: &Span<()>,
-        callee: &Span<()>,
+        e: &Site,
+        callee: &Site,
         builtin: SourceLocationBuiltin,
     ) -> Result<Operand, ResolveError> {
         let file = callee.spelling.file;
@@ -723,7 +722,7 @@ impl Lowerer {
         }
     }
 
-    fn string_global<T>(&mut self, e: &Span<T>, text: &str) -> Result<Lvalue, ResolveError> {
+    fn string_global(&mut self, e: &Site, text: &str) -> Result<Lvalue, ResolveError> {
         let mut units: Vec<u32> = text.bytes().map(u32::from).collect();
         units.push(0);
         let char_type = self.types.ctypes.qual(CTypeKind::Char);
@@ -734,12 +733,7 @@ impl Lowerer {
         Ok(self.code_unit_global(e, c, units))
     }
 
-    pub(super) fn code_unit_global<T>(
-        &mut self,
-        e: &Span<T>,
-        c: QualType,
-        units: Vec<u32>,
-    ) -> Lvalue {
+    pub(super) fn code_unit_global(&mut self, e: &Site, c: QualType, units: Vec<u32>) -> Lvalue {
         let ty = self.types.ir_type(c);
         let id = self.fresh();
         let initializer = self.value(e, ty.clone(), ValueKind::CodeUnits(units));
@@ -773,9 +767,9 @@ impl Lowerer {
 
     fn overflow_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         op: ArithOp,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         let [left, right, result] = arguments else {
             return Err(ResolveError::Internal("overflow builtin argument count"));
@@ -805,9 +799,9 @@ impl Lowerer {
 
     fn overflow_discard_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         op: ArithOp,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         let [left, right, result] = arguments else {
             return Err(ResolveError::Internal("overflow builtin argument count"));
@@ -853,10 +847,10 @@ impl Lowerer {
 
     fn object_size_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         c: QualType,
         dynamic: bool,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
         facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         let ([argument, _], &BuiltinFacts::ObjectSize { kind, ref counted }) = (arguments, facts)
@@ -909,7 +903,7 @@ impl Lowerer {
 
     fn counted_object_size(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         c: QualType,
         counted: &CountedArgument,
     ) -> Result<Option<Operand>, ResolveError> {
@@ -1010,9 +1004,9 @@ impl Lowerer {
 
     fn align_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         kind: AlignBuiltin,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         let [value, alignment] = arguments else {
             return Err(ResolveError::Internal("alignment builtin arity"));
@@ -1171,7 +1165,7 @@ impl Lowerer {
 
     fn float_class_int(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         test: FloatClassTest,
         operand: Value,
     ) -> Result<Value, ResolveError> {
@@ -1188,7 +1182,7 @@ impl Lowerer {
 
     fn quiet_compare_int(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         op: CompareOp,
         left: &Operand,
         right: &Operand,
@@ -1213,7 +1207,7 @@ impl Lowerer {
             .emit_arithmetic_conversion(value, int, ConversionReason::Promotion)
     }
 
-    fn either(&mut self, e: &Span<()>, left: Value, right: Value) -> Operand {
+    fn either(&mut self, e: &Site, left: Value, right: Value) -> Operand {
         let c = self.types.ctypes.int();
         self.operand(
             e,
@@ -1227,14 +1221,14 @@ impl Lowerer {
         )
     }
 
-    fn real_floating_operand(&mut self, argument: &BuiltinArg) -> Result<Operand, ResolveError> {
+    fn real_floating_operand(&mut self, argument: &ExprId) -> Result<Operand, ResolveError> {
         let operand = self.arg(argument)?;
         self.arg_converted(argument, operand)
     }
 
     fn real_floating_pair(
         &mut self,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<(Operand, Operand), ResolveError> {
         let [left, right] = arguments else {
             return Err(ResolveError::Internal("float class builtin arity"));
@@ -1244,16 +1238,16 @@ impl Lowerer {
         Ok((left, right))
     }
 
-    pub(super) fn builtin_operand<T>(
+    pub(super) fn builtin_operand(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         kind: CTypeKind,
         value: ValueKind,
     ) -> Operand {
         let c = self.types.ctypes.qual(kind);
         self.operand(e, c, value)
     }
-    pub(super) fn operand<T>(&mut self, e: &Span<T>, c: QualType, kind: ValueKind) -> Operand {
+    pub(super) fn operand(&mut self, e: &Site, c: QualType, kind: ValueKind) -> Operand {
         let value = self.value(e, self.types.ir_type(c), kind);
         self.types.record_c_type(&value.node, c);
         Operand { value, c }
@@ -1279,7 +1273,7 @@ impl Lowerer {
             && !super::effects::has_effects(operand)
     }
 
-    pub(super) fn truth<T>(&mut self, e: &Span<T>, kind: ValueKind) -> Operand {
+    pub(super) fn truth(&mut self, e: &Site, kind: ValueKind) -> Operand {
         Operand {
             value: self.value(e, Type::Bool, kind),
             c: self.types.ctypes.int(),
@@ -1353,7 +1347,7 @@ impl Lowerer {
         match kind {
             CastKind::Identity => self.emit_convert_to(value, to, reason),
             CastKind::RecordCopy => {
-                let node = value.node.clone();
+                let node = Site::new(&value.node);
                 Ok(self.value(
                     &node,
                     ty,
@@ -1386,7 +1380,7 @@ impl Lowerer {
                 let underlying_type = self.types.ir_type(underlying);
                 let value = match value.ty {
                     Type::Pointer { .. } if underlying_type != Type::Bool => {
-                        let node = value.node.clone();
+                        let node = Site::new(&value.node);
                         self.value(
                             &node,
                             underlying_type,
@@ -1400,7 +1394,7 @@ impl Lowerer {
                     }
                     _ => self.emit_convert_to(value, underlying, reason)?,
                 };
-                let node = value.node.clone();
+                let node = Site::new(&value.node);
                 Ok(self.value(
                     &node,
                     ty,
@@ -1412,7 +1406,7 @@ impl Lowerer {
                     },
                 ))
             }
-            CastKind::NullPointer => Ok(self.value(&value.node, ty, ValueKind::Null)),
+            CastKind::NullPointer => Ok(self.value(&Site::new(&value.node), ty, ValueKind::Null)),
             CastKind::PtrToBool => self.condition(value, Some(reason)),
             CastKind::Pointer if value.ty == ty && self.types.ctypes.is_variably_modified(to) => {
                 Ok(value)
@@ -1428,7 +1422,7 @@ impl Lowerer {
                     }
                     _ => ConversionKind::PointerCast,
                 };
-                let node = value.node.clone();
+                let node = Site::new(&value.node);
                 Ok(self.value(
                     &node,
                     ty,
@@ -1460,8 +1454,9 @@ impl Lowerer {
         self.types.enum_operand(operand)
     }
 
-    pub(super) fn warn<T>(&mut self, warning: Warning, message: &str, node: &Span<T>) {
-        self.types.warn(warning, message, node);
+    pub(super) fn warn(&mut self, warning: Warning, message: &str, node: &Site) {
+        self.types
+            .warn_at(warning, message, node.provenance, node.expansion);
     }
 
     pub fn fresh(&mut self) -> BindingId {
@@ -1507,7 +1502,7 @@ impl Lowerer {
         })
     }
 
-    pub fn value<T>(&self, e: &Span<T>, ty: Type, kind: ValueKind) -> Value {
+    pub fn value(&self, e: &Site, ty: Type, kind: ValueKind) -> Value {
         Value {
             ty,
             node: e.derive(kind),
@@ -1529,8 +1524,9 @@ impl Lowerer {
             }
             Type::Complex(component) => {
                 let component = *component;
+                let node = Site::new(&value.node);
                 let zero = self.value(
-                    &value.node,
+                    &node,
                     Type::Numeric(component),
                     ValueKind::Constant(match component {
                         NumericType::Integer { .. } => Number::Integer(0u32.into()),
@@ -1542,7 +1538,6 @@ impl Lowerer {
                     value.ty.clone(),
                     ConversionReason::UsualArith,
                 )?;
-                let node = value.node.clone();
                 self.value(
                     &node,
                     Type::Bool,
@@ -1557,8 +1552,8 @@ impl Lowerer {
                 )
             }
             ty @ (Type::Pointer { .. } | Type::BlockPointer { .. }) => {
-                let zero = self.value(&value.node, ty.clone(), ValueKind::Null);
-                let node = value.node.clone();
+                let node = Site::new(&value.node);
+                let zero = self.value(&node, ty.clone(), ValueKind::Null);
                 self.value(
                     &node,
                     Type::Bool,
@@ -1579,7 +1574,7 @@ impl Lowerer {
         Ok(result)
     }
 
-    pub(super) fn voided<T>(&mut self, e: &Span<T>, value: Operand) -> Operand {
+    pub(super) fn voided(&mut self, e: &Site, value: Operand) -> Operand {
         if self.types.ctypes.is_void(value.c) {
             return value;
         }
@@ -1605,7 +1600,7 @@ impl Lowerer {
 
     pub fn enum_integer(&self, value: Value) -> Value {
         if let Some(ty) = self.enum_underlying(&value.ty) {
-            let node = value.node.clone();
+            let node = Site::new(&value.node);
             return self.value(
                 &node,
                 ty,
@@ -1647,7 +1642,7 @@ impl Lowerer {
 
     pub(super) fn compound_literal(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         c: QualType,
         literal: &super::hir::CompoundLiteral,
     ) -> Result<Lvalue, ResolveError> {
@@ -1655,7 +1650,7 @@ impl Lowerer {
         let access = self.types.access_of(c);
         let _declared = self.types.object_type(c, "void compound literal")?;
         let plan = literal.plan.clone().map_err(ResolveError::checked)?;
-        let value = self.initializer_value(&plan, &e.derive(()))?;
+        let value = self.initializer_value(&plan, e)?;
         let value = self.captured(e, extents, value);
         let object = self.fresh();
         let ty = value.ty.clone();
@@ -1700,8 +1695,8 @@ impl Lowerer {
 
     fn shuffle_builtin(
         &mut self,
-        e: &Span<()>,
-        arguments: &[BuiltinArg],
+        e: &Site,
+        arguments: &[ExprId],
         facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         let ([left, right, ..], BuiltinFacts::Shuffle { ty, lanes }) = (arguments, facts) else {
@@ -1727,8 +1722,8 @@ impl Lowerer {
 
     fn gcc_shuffle_builtin(
         &mut self,
-        e: &Span<()>,
-        arguments: &[BuiltinArg],
+        e: &Site,
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         let (left, right, mask) = match arguments {
             [left, mask] => (left, None, mask),
@@ -1864,16 +1859,16 @@ impl Lowerer {
 
     pub(super) fn read_at(
         &mut self,
-        site: &Span<()>,
+        site: &Site,
         lvalue: Lvalue,
         promoted: QualType,
     ) -> Result<Operand, ResolveError> {
         self.read_with(site, lvalue, |_| Ok(promoted))
     }
 
-    fn read_with<T>(
+    fn read_with(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         lvalue: Lvalue,
         promoted: impl FnOnce(&mut Self) -> Result<QualType, ResolveError>,
     ) -> Result<Operand, ResolveError> {
@@ -1929,7 +1924,7 @@ impl Lowerer {
 
     pub(super) fn binary(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         c: QualType,
         op: BinaryOp,
         left: Operand,
@@ -1967,9 +1962,9 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn vector_lanes_compare<T>(
+    pub(super) fn vector_lanes_compare(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         op: BinaryOp,
         value: Value,
     ) -> Result<Value, ResolveError> {
@@ -1977,9 +1972,9 @@ impl Lowerer {
         self.vector_bitwise(e, op, value, zero)
     }
 
-    pub(super) fn vector_bitwise<T>(
+    pub(super) fn vector_bitwise(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         op: BinaryOp,
         left: Value,
         right: Value,
@@ -1988,9 +1983,9 @@ impl Lowerer {
         Ok(self.value(e, ty, kind))
     }
 
-    pub(super) fn pointer_offset<T>(
+    pub(super) fn pointer_offset(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         c: QualType,
         pointer: Operand,
         amount: Operand,
@@ -2019,9 +2014,9 @@ impl Lowerer {
         ))
     }
 
-    pub(super) fn with_extents<T>(
+    pub(super) fn with_extents(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         extents: Vec<(BindingId, Value)>,
         value: Operand,
     ) -> Operand {
@@ -2031,9 +2026,9 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn captured<T>(
+    pub(super) fn captured(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         extents: Vec<(BindingId, Value)>,
         value: Value,
     ) -> Value {
@@ -2054,11 +2049,7 @@ impl Lowerer {
             })
     }
 
-    pub(super) fn runtime_size<T>(
-        &mut self,
-        e: &Span<T>,
-        ty: &Type,
-    ) -> Result<Operand, ResolveError> {
+    pub(super) fn runtime_size(&mut self, e: &Site, ty: &Type) -> Result<Operand, ResolveError> {
         let c = self.types.ctypes.size_type(&self.context.target);
         let (element, extent) = match ty {
             Type::VariableArray { element, extent } => (element, extent),
@@ -2098,9 +2089,9 @@ impl Lowerer {
         })
     }
 
-    pub(super) fn record_runtime_size<T>(
+    pub(super) fn record_runtime_size(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         id: TypeId,
     ) -> Result<Operand, ResolveError> {
         let TypeDefinitionKind::Record {
@@ -2130,14 +2121,14 @@ impl Lowerer {
         self.size_arithmetic(e, BinaryOp::Mul, units, multiplier)
     }
 
-    pub(super) fn size_constant<T>(&mut self, e: &Span<T>, amount: u64) -> Operand {
+    pub(super) fn size_constant(&mut self, e: &Site, amount: u64) -> Operand {
         let c = self.types.ctypes.size_type(&self.context.target);
         self.operand(e, c, ValueKind::Constant(Number::Integer(amount.into())))
     }
 
-    pub(super) fn size_arithmetic<T>(
+    pub(super) fn size_arithmetic(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         op: BinaryOp,
         left: Operand,
         right: Operand,
@@ -2149,9 +2140,9 @@ impl Lowerer {
         })
     }
 
-    pub(super) fn after_operand<T>(
+    pub(super) fn after_operand(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         evaluated: Option<Value>,
         result: Operand,
     ) -> Operand {
@@ -2170,7 +2161,7 @@ impl Lowerer {
         Operand { value, c: result.c }
     }
 
-    pub(super) fn extent_length<T>(&mut self, e: &Span<T>, extent: BindingId) -> Operand {
+    pub(super) fn extent_length(&mut self, e: &Site, extent: BindingId) -> Operand {
         let c = self.types.ctypes.size_type(&self.context.target);
         let place = Place::new(
             self.types.ir_type(c),
@@ -2187,11 +2178,7 @@ impl Lowerer {
         )
     }
 
-    pub(super) fn element_count<T>(
-        &mut self,
-        e: &Span<T>,
-        c: QualType,
-    ) -> Result<Operand, ResolveError> {
+    pub(super) fn element_count(&mut self, e: &Site, c: QualType) -> Result<Operand, ResolveError> {
         match self.types.count_extent(c)? {
             Extent::Fixed(count) => {
                 let detail = self.types.ir_type(c).to_string();
@@ -2204,9 +2191,9 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn layout_constant<T>(
+    pub(super) fn layout_constant(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         amount: u64,
         key: &str,
         detail: String,
@@ -2219,7 +2206,7 @@ impl Lowerer {
 
     pub(super) fn constant_p(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         c: QualType,
         constant: bool,
         lowered: Value,
@@ -2395,16 +2382,16 @@ pub(super) fn va_builtin(callee: &Expr) -> Option<(VaBuiltin, bool)> {
 }
 
 impl Lowerer {
-    fn va_list_place(&mut self, argument: &BuiltinArg) -> Result<Place, ResolveError> {
+    fn va_list_place(&mut self, argument: &ExprId) -> Result<Place, ResolveError> {
         Ok(self.arg_place(argument)?.place)
     }
 
     pub(super) fn va_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         builtin: VaBuiltin,
         microsoft: bool,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         let convention = if microsoft {
             self.types.ms_va_convention()
@@ -2432,7 +2419,7 @@ impl Lowerer {
     }
 }
 
-pub(super) fn locate_conversions_at_cast<T>(value: &mut Value, source: NodeId, cast: &Span<T>) {
+pub(super) fn locate_conversions_at_cast(value: &mut Value, source: NodeId, cast: &Site) {
     let mut current = value;
     while current.node.id != source {
         current.node.spelling = cast.spelling;

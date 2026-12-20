@@ -2,10 +2,10 @@ use super::builtins::Expansion;
 use super::ctype::QualType;
 use super::effects::repeatable;
 use super::expression::Lowerer;
+use super::hir::Site;
 use super::numeric::{ResolveError, conversion};
 use super::operand::Operand;
 use super::vector_builtins::LoweredCall;
-use crate::ast::Span;
 use crate::ir::*;
 use num_bigint::{BigInt, BigUint};
 
@@ -14,7 +14,7 @@ type Captures = Vec<(BindingId, Value)>;
 impl Lowerer {
     pub(super) fn expand_x86_vector(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         expansion: Expansion,
         signature: QualType,
         (returned, ty, arguments): LoweredCall,
@@ -133,7 +133,7 @@ impl Lowerer {
 
     fn integer_predicate_mask(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         predicate: u32,
         left: &Place,
         right: &Place,
@@ -186,7 +186,7 @@ impl Lowerer {
         ))
     }
 
-    fn splat_constant(&mut self, e: &Span<()>, ty: &Type, value: BigUint) -> Value {
+    fn splat_constant(&mut self, e: &Site, ty: &Type, value: BigUint) -> Value {
         let Type::Vector {
             element,
             scalable: _,
@@ -205,7 +205,7 @@ impl Lowerer {
         )
     }
 
-    pub(super) fn read_place(&mut self, e: &Span<()>, place: &Place) -> Value {
+    pub(super) fn read_place(&mut self, e: &Site, place: &Place) -> Value {
         self.value(
             e,
             place.ty.clone(),
@@ -216,7 +216,7 @@ impl Lowerer {
         )
     }
 
-    fn not(&mut self, e: &Span<()>, operand: Value) -> Value {
+    fn not(&mut self, e: &Site, operand: Value) -> Value {
         let ty = operand.ty.clone();
         self.value(
             e,
@@ -231,7 +231,7 @@ impl Lowerer {
 
     pub(super) fn shuffle(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         ty: Type,
         left: Value,
         right: Option<Value>,
@@ -248,15 +248,11 @@ impl Lowerer {
         )
     }
 
-    fn mask_constant(&mut self, e: &Span<()>, ty: &Type, value: BigUint) -> Value {
+    fn mask_constant(&mut self, e: &Site, ty: &Type, value: BigUint) -> Value {
         self.value(e, ty.clone(), ValueKind::Constant(Number::Integer(value)))
     }
 
-    pub(super) fn zero<T>(
-        &mut self,
-        e: &crate::ast::Span<T>,
-        ty: &Type,
-    ) -> Result<Value, ResolveError> {
+    pub(super) fn zero(&mut self, e: &Site, ty: &Type) -> Result<Value, ResolveError> {
         let scalar = |element: NumericType| match element {
             NumericType::Float(_) => Number::FloatBits(0),
             NumericType::Integer { .. } => Number::Integer(0u32.into()),

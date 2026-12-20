@@ -1,3 +1,4 @@
+use super::hir::Site;
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 
 use crate::ast::{
@@ -598,13 +599,19 @@ impl Elaborator<'_> {
 
 impl TypeResolver {
     pub(super) fn warn<T>(&mut self, warning: Warning, message: &str, node: &Span<T>) {
+        self.warn_at(warning, message, node.provenance, node.expansion);
+    }
+
+    pub(super) fn warn_at(
+        &mut self,
+        warning: Warning,
+        message: &str,
+        provenance: crate::ast::Provenance,
+        expansion: crate::ast::Loc,
+    ) {
         let severity = self.diagnostic_context().severity(warning);
-        self.diagnostics.extend(warning.diagnose_with(
-            severity,
-            message,
-            node.provenance,
-            node.expansion,
-        ));
+        self.diagnostics
+            .extend(warning.diagnose_with(severity, message, provenance, expansion));
     }
 
     pub(super) fn warn_error_by_default<T>(
@@ -1125,7 +1132,7 @@ impl Elaborator<'_> {
 impl TypeResolver {
     pub(super) fn fold_overflow(
         &self,
-        anchor: &crate::ast::Span<impl Sized>,
+        anchor: &Site,
         op: crate::ir::ArithOp,
         left: Operand,
         right: Operand,
@@ -1151,7 +1158,7 @@ impl TypeResolver {
         context: &super::numeric::Context,
         operand: Operand,
         c: QualType,
-        anchor: &crate::ast::Span<impl Sized>,
+        anchor: &Site,
     ) -> Result<ValueKind, ResolveError> {
         let (Some(from), Some(to)) = (self.vector_element(operand.c), self.vector_element(c))
         else {
@@ -1188,7 +1195,7 @@ impl TypeResolver {
         left: Operand,
         right: Operand,
         mask: &[Option<u32>],
-        anchor: &crate::ast::Span<impl Sized>,
+        anchor: &Site,
     ) -> Result<ValueKind, ResolveError> {
         let mut lanes = self.constant_lanes(&left.value, anchor)?;
         lanes.extend(self.constant_lanes(&right.value, anchor)?);
@@ -1401,7 +1408,7 @@ impl TypeResolver {
         Ok(self.storage(self.ir_type(pointee))?.size_bytes.into())
     }
 
-    fn constant_truth(&mut self, site: &crate::ast::Span<impl Sized>, truth: bool) -> Operand {
+    fn constant_truth(&mut self, site: &Site, truth: bool) -> Operand {
         let int = self.ctypes.int();
         self.operand(
             site,
@@ -1412,7 +1419,7 @@ impl TypeResolver {
 
     pub(super) fn constant_pointer(
         &mut self,
-        site: &crate::ast::Span<impl Sized>,
+        site: &Site,
         c: QualType,
         address: BigInt,
     ) -> Result<Operand, ResolveError> {
@@ -1438,7 +1445,7 @@ impl TypeResolver {
 
     pub(super) fn constant_pointer_binary(
         &mut self,
-        site: &crate::ast::Span<impl Sized>,
+        site: &Site,
         c: QualType,
         op: crate::const_expr::BinaryOp,
         left: Operand,
@@ -4597,11 +4604,11 @@ impl TypeResolver {
         }
     }
 
-    pub(super) fn tag_span(&self, tag: TagId) -> Option<Span<()>> {
+    pub(super) fn tag_site(&self, tag: TagId) -> Option<Site> {
         self.tags
             .iter()
             .find(|definition| definition.value.id == tag)
-            .map(|definition| definition.derive(()))
+            .map(Site::new)
     }
 
     fn variable_record_tag(&self, tag: TagId) -> Option<TypeId> {

@@ -6,7 +6,7 @@ use super::hir::{AsmInput, AsmInputOperand, AsmOutput, AsmStatement};
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
 use super::types::Elaborator;
-use crate::ast::{self, Span};
+use crate::ast;
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::{Optimization, Pic};
 use crate::ir::*;
@@ -109,8 +109,11 @@ impl Lowerer {
                     ..
                 } if memory && tie.is_none() => AsmOperandKind::InPlace(lvalue.place),
                 Candidate::Lvalue {
-                    site, read, lvalue, ..
-                } => AsmOperandKind::In(self.read_at(&site, lvalue, read)?.value),
+                    place,
+                    read,
+                    lvalue,
+                    ..
+                } => AsmOperandKind::In(self.read_at(&self.site(place), lvalue, read)?.value),
                 Candidate::Value(value) => AsmOperandKind::In(value),
             };
             if let (Some(AsmOperandClass::Immediate), Some(constant), AsmOperandKind::In(value)) =
@@ -447,7 +450,7 @@ impl Lowerer {
         };
         let addressable = self.memory_place(&lvalue.place, memory_only)?;
         Ok(Candidate::Lvalue {
-            site: self.types.hir[place].site.clone(),
+            place,
             read,
             lvalue,
             addressable,
@@ -672,7 +675,7 @@ enum Candidate {
     Output(AsmOperandKind),
     Value(Value),
     Lvalue {
-        site: Span<()>,
+        place: super::hir::ExprId,
         read: QualType,
         lvalue: Lvalue,
         addressable: bool,

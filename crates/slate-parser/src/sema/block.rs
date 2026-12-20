@@ -1,5 +1,6 @@
 use super::ctype::QualType;
 use super::expression::Lowerer;
+use super::hir::Site;
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use crate::ast::{BlockLiteral as AstBlock, Expr, ExprKind, NodeId};
@@ -43,7 +44,7 @@ pub(super) fn outer_references(
 impl Lowerer {
     pub(super) fn block_literal(
         &mut self,
-        e: &crate::ast::Span<()>,
+        e: &Site,
         signature: QualType,
         body: &super::hir::BlockBody,
         outer: Vec<BindingId>,

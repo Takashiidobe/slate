@@ -2,7 +2,7 @@ use super::builtins::{BitTest, MsIntrinsic, MsOrdering};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, IntRank, QualType};
 use super::expression::Lowerer;
-use super::lower_hir::BuiltinArg;
+use super::hir::{ExprId, Site};
 use super::numeric::ResolveError;
 use super::operand::{Lvalue, Operand};
 use crate::ast::{Expr, ExprKind, Span};
@@ -487,9 +487,9 @@ impl SyncBuiltin {
 impl Lowerer {
     pub(super) fn atomic_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         builtin: AtomicBuiltin,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
         metadata: Vec<(String, String)>,
     ) -> Result<Operand, ResolveError> {
         let value = self.atomic_operation(e, builtin, arguments)?;
@@ -503,9 +503,9 @@ impl Lowerer {
 
     fn atomic_operation(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         builtin: AtomicBuiltin,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         let (arguments, scope) = match arguments.split_last() {
             Some((scope, rest)) if builtin.scoped => (rest, self.sync_scope(scope)?),
@@ -529,7 +529,7 @@ impl Lowerer {
                 let value = self.atomic_read(e, place, Some(ordering));
                 let target = self.atomic_object(result)?;
                 let ordering = target.implicit_ordering();
-                let store = self.store(&result.site, target, value, ordering);
+                let store = self.store(&self.site(*result), target, value, ordering);
                 Ok(self.discarded(e, store))
             }
             (AtomicOperation::Store { generic }, [object, desired, order]) => {
@@ -552,7 +552,7 @@ impl Lowerer {
                 let old = self.atomic_update(e, place, value, true, ordering);
                 let target = self.atomic_object(result)?;
                 let ordering = target.implicit_ordering();
-                let store = self.store(&result.site, target, old, ordering);
+                let store = self.store(&self.site(*result), target, old, ordering);
                 Ok(self.discarded(e, store))
             }
             (
@@ -624,13 +624,13 @@ impl Lowerer {
             (AtomicOperation::LockFree(query), arguments) => self.lock_free(e, query, arguments),
             (AtomicOperation::TestAndSet, [object, order]) => {
                 let place = self.flag_object(object)?;
-                let set = self.flag_constant(&object.site, place.c, 1);
+                let set = self.flag_constant(&self.site(*object), place.c, 1);
                 let ordering = self.atomicity(order, &scope)?;
                 let old = self.atomic_update(e, place, set, true, ordering);
                 if old.ty == Type::Bool {
                     return Ok(old);
                 }
-                let zero = self.flag_constant(&object.site, old.c, 0);
+                let zero = self.flag_constant(&self.site(*object), old.c, 0);
                 Ok(self.builtin_operand(
                     e,
                     CTypeKind::Bool,
@@ -645,7 +645,7 @@ impl Lowerer {
             }
             (AtomicOperation::Clear, [object, order]) => {
                 let place = self.flag_object(object)?;
-                let clear = self.flag_constant(&object.site, place.c, 0);
+                let clear = self.flag_constant(&self.site(*object), place.c, 0);
                 let ordering = self.atomicity(order, &scope)?;
                 let store = self.store(e, place, clear, Some(ordering));
                 Ok(self.discarded(e, store))
@@ -665,7 +665,7 @@ impl Lowerer {
         }
     }
 
-    fn atomic_object(&mut self, object: &BuiltinArg) -> Result<Lvalue, ResolveError> {
+    fn atomic_object(&mut self, object: &ExprId) -> Result<Lvalue, ResolveError> {
         let pointer = self.arg(object)?;
         let place = self.deref(pointer)?;
         if place.ty.is_void_or_function() {
@@ -678,7 +678,7 @@ impl Lowerer {
 
     // clang computes a `_Bool` fetch in the object's storage byte (`atomicrmw
     // add ptr, i8`), which is the only way a byte outside {0, 1} can be stored
-    fn arithmetic_object(&mut self, object: &BuiltinArg) -> Result<FetchObject, ResolveError> {
+    fn arithmetic_object(&mut self, object: &ExprId) -> Result<FetchObject, ResolveError> {
         let mut place = self.atomic_object(object)?;
         if place.ty != Type::Bool {
             return Ok(FetchObject {
@@ -706,7 +706,7 @@ impl Lowerer {
         }
     }
 
-    fn flag_object(&mut self, object: &BuiltinArg) -> Result<Lvalue, ResolveError> {
+    fn flag_object(&mut self, object: &ExprId) -> Result<Lvalue, ResolveError> {
         let pointer = self.arg(object)?;
         let mut place = self.deref(pointer)?;
         if place.ty == Type::Void {
@@ -716,7 +716,7 @@ impl Lowerer {
         Ok(place)
     }
 
-    pub(super) fn flag_constant<T>(&mut self, e: &Span<T>, ty: QualType, value: u8) -> Operand {
+    pub(super) fn flag_constant(&mut self, e: &Site, ty: QualType, value: u8) -> Operand {
         let number = if matches!(self.types.ctypes.canonical_kind(ty), CTypeKind::Bool) {
             Number::Bool(value != 0)
         } else {
@@ -725,26 +725,21 @@ impl Lowerer {
         self.operand(e, ty, ValueKind::Constant(number))
     }
 
-    fn atomic_operand(&mut self, operand: &BuiltinArg) -> Result<Operand, ResolveError> {
+    fn atomic_operand(&mut self, operand: &ExprId) -> Result<Operand, ResolveError> {
         let value = self.arg(operand)?;
         self.arg_converted(operand, value)
     }
 
-    fn desired(&mut self, desired: &BuiltinArg, generic: bool) -> Result<Operand, ResolveError> {
+    fn desired(&mut self, desired: &ExprId, generic: bool) -> Result<Operand, ResolveError> {
         if !generic {
             return self.atomic_operand(desired);
         }
         let source = self.atomic_object(desired)?;
         let ordering = source.implicit_ordering();
-        Ok(self.atomic_read(&desired.site, source, ordering))
+        Ok(self.atomic_read(&self.site(*desired), source, ordering))
     }
 
-    fn atomic_read<T>(
-        &mut self,
-        e: &Span<T>,
-        place: Lvalue,
-        ordering: Option<Atomicity>,
-    ) -> Operand {
+    fn atomic_read(&mut self, e: &Site, place: Lvalue, ordering: Option<Atomicity>) -> Operand {
         self.operand(
             e,
             place.c,
@@ -755,9 +750,9 @@ impl Lowerer {
         )
     }
 
-    fn store<T>(
+    fn store(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         place: Lvalue,
         value: Operand,
         ordering: Option<Atomicity>,
@@ -773,7 +768,7 @@ impl Lowerer {
         )
     }
 
-    fn discarded<T>(&mut self, e: &Span<T>, value: Operand) -> Operand {
+    fn discarded(&mut self, e: &Site, value: Operand) -> Operand {
         let void = self.builtin_operand(e, CTypeKind::Void, ValueKind::Void);
         self.builtin_operand(
             e,
@@ -785,9 +780,9 @@ impl Lowerer {
         )
     }
 
-    fn atomic_update<T>(
+    fn atomic_update(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         place: Lvalue,
         computation: Operand,
         postfix: bool,
@@ -807,10 +802,10 @@ impl Lowerer {
 
     fn compare_exchange(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         place: Lvalue,
         [expected, desired]: [Operand; 2],
-        [success, failure]: [&BuiltinArg; 2],
+        [success, failure]: [&ExprId; 2],
         exchange: Exchange,
     ) -> Result<Operand, ResolveError> {
         let success = self.memory_order(success)?;
@@ -818,9 +813,9 @@ impl Lowerer {
         Ok(self.exchange_node(e, place, [expected, desired], [success, failure], exchange))
     }
 
-    fn exchange_node<T>(
+    fn exchange_node(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         place: Lvalue,
         [expected, desired]: [Operand; 2],
         [success, failure]: [MemoryOrder; 2],
@@ -850,9 +845,9 @@ impl Lowerer {
 
     fn sync_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         builtin: SyncBuiltin,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         match (builtin, arguments) {
             (SyncBuiltin::Fetch { op, postfix }, [object, operand, ..]) => {
@@ -896,7 +891,7 @@ impl Lowerer {
             }
             (SyncBuiltin::LockRelease, [object, ..]) => {
                 let place = self.atomic_object(object)?;
-                let zero = self.flag_constant(&object.site, place.c, 0);
+                let zero = self.flag_constant(&self.site(*object), place.c, 0);
                 let store = self.store(e, place, zero, Some(MemoryOrder::Release.into()));
                 Ok(self.discarded(e, store))
             }
@@ -912,9 +907,9 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn ms_intrinsic<T>(
+    pub(super) fn ms_intrinsic(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         intrinsic: MsIntrinsic,
         ordering: MsOrdering,
         operands: Vec<Operand>,
@@ -987,9 +982,9 @@ impl Lowerer {
         }
     }
 
-    fn compare_exchange_128<T>(
+    fn compare_exchange_128(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         order: MemoryOrder,
         destination: Operand,
         rest: Vec<Operand>,
@@ -1081,9 +1076,9 @@ impl Lowerer {
         )
     }
 
-    pub(super) fn wrapping_arith<T>(
+    pub(super) fn wrapping_arith(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         c: QualType,
         op: ArithOp,
         left: Value,
@@ -1107,9 +1102,9 @@ impl Lowerer {
         )
     }
 
-    fn bit_test<T>(
+    fn bit_test(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         test: BitTest,
         order: Option<MemoryOrder>,
         base: Operand,
@@ -1249,9 +1244,9 @@ impl Lowerer {
     // mirrors clang's constant evaluator; undecidable queries fall back to libatomic
     fn lock_free(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         query: LockFreeQuery,
-        arguments: &[BuiltinArg],
+        arguments: &[ExprId],
     ) -> Result<Operand, ResolveError> {
         let (size_argument, pointer_argument) = match (query, arguments) {
             (LockFreeQuery::C11, [size]) => (size, None),
@@ -1326,9 +1321,9 @@ impl Lowerer {
             .is_ok_and(|layout| u64::from(layout.alignment_bytes) >= size)
     }
 
-    fn libatomic_is_lock_free<T>(
+    fn libatomic_is_lock_free(
         &mut self,
-        e: &Span<T>,
+        e: &Site,
         signature: &Type,
     ) -> Result<BindingId, ResolveError> {
         const NAME: &str = "__atomic_is_lock_free";
@@ -1391,10 +1386,10 @@ impl Lowerer {
         &mut self,
         FetchObject { place, .. }: &FetchObject,
         op: FetchOp,
-        argument: &BuiltinArg,
+        argument: &ExprId,
         byte_offsets: bool,
     ) -> Result<Operand, ResolveError> {
-        let e = &argument.site;
+        let e = &self.site(*argument);
         let operand = self.arg(argument)?;
         fetch_rule(&place.ty, op, &operand.ty, self.types.flavor())
             .map_err(ResolveError::checked)?;
@@ -1616,7 +1611,7 @@ impl Lowerer {
         ))
     }
 
-    fn compare<T>(&mut self, e: &Span<T>, op: CompareOp, left: Operand, right: Operand) -> Operand {
+    fn compare(&mut self, e: &Site, op: CompareOp, left: Operand, right: Operand) -> Operand {
         self.builtin_operand(
             e,
             CTypeKind::Bool,
@@ -1630,18 +1625,14 @@ impl Lowerer {
         )
     }
 
-    fn atomicity(
-        &mut self,
-        order: &BuiltinArg,
-        scope: &SyncScope,
-    ) -> Result<Atomicity, ResolveError> {
+    fn atomicity(&mut self, order: &ExprId, scope: &SyncScope) -> Result<Atomicity, ResolveError> {
         Ok(Atomicity {
             order: self.memory_order(order)?,
             scope: scope.clone(),
         })
     }
 
-    fn sync_scope(&mut self, scope: &BuiltinArg) -> Result<SyncScope, ResolveError> {
+    fn sync_scope(&mut self, scope: &ExprId) -> Result<SyncScope, ResolveError> {
         let value = self.arg(scope)?;
         if let Some(scope) = constant_integer(&value)
             .and_then(|value| u64::try_from(value).ok())
@@ -1652,7 +1643,7 @@ impl Lowerer {
         Ok(SyncScope::Dynamic(Box::new(self.enum_integer(value.value))))
     }
 
-    fn memory_order(&mut self, order: &BuiltinArg) -> Result<MemoryOrder, ResolveError> {
+    fn memory_order(&mut self, order: &ExprId) -> Result<MemoryOrder, ResolveError> {
         let value = self.arg(order)?;
         if let Some(ordering) = constant_integer(&value)
             .and_then(|value| u64::try_from(value).ok())

@@ -2,7 +2,7 @@ use super::builtins::{BitBuiltin, CustomBuiltin};
 use super::ctype::QualType;
 use super::hir::{
     BuiltinCallee, BuiltinFacts, BuiltinFold, Callee, Category, CountedArgument, Expr as HirExpr,
-    ExprId, ExprKind as HirKind, Macros, UnaryArith, Update,
+    ExprId, ExprKind as HirKind, Macros, Site, UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
@@ -164,7 +164,7 @@ impl Elaborator<'_> {
         self.hir.add_expr(HirExpr {
             ty,
             category,
-            site: owner.derive(()),
+            site: Site::new(owner),
             macros: Macros::default(),
             kind,
         })
@@ -252,14 +252,14 @@ impl Elaborator<'_> {
             ExprKind::CharLiteral(literal) => {
                 let (c, number) = self.character_constant(literal)?;
                 HirKind::Constant {
-                    value: self.operand(e, c, ValueKind::Constant(number)),
+                    value: self.operand(&Site::new(e), c, ValueKind::Constant(number)),
                     spelling: Some(LiteralSpelling::character(literal)),
                     x87_extended: None,
                 }
             }
             ExprKind::NullPtrLiteral => HirKind::Null,
             ExprKind::StaticAssert(_) => {
-                let value = self.operand(e, typed.c, ValueKind::Void);
+                let value = self.operand(&Site::new(e), typed.c, ValueKind::Void);
                 self.constant_hir(e, value)
             }
             ExprKind::Identifier(name) if super::expression::predefined_function_name(name) => {
@@ -689,7 +689,7 @@ impl Elaborator<'_> {
                 BuiltinFacts::Atomic(metadata)
             }
             (BuiltinCallee::SourceLocation(_), _) => {
-                BuiltinFacts::SourceLocation(callee.derive(()))
+                BuiltinFacts::SourceLocation(Site::new(callee))
             }
             _ => BuiltinFacts::None,
         })
@@ -819,7 +819,7 @@ impl Elaborator<'_> {
     }
 
     fn constant_hir(&mut self, e: &Expr, value: Operand) -> HirKind {
-        let value = self.operand(e, value.c, value.value.node.value);
+        let value = self.operand(&Site::new(e), value.c, value.value.node.value);
         HirKind::Constant {
             value,
             spelling: None,
@@ -948,7 +948,7 @@ impl Elaborator<'_> {
     }
 }
 
-pub(super) fn rederived<T>(e: &crate::ast::Span<T>, value: &Value) -> Value {
+pub(super) fn rederived(e: &Site, value: &Value) -> Value {
     let kind = match &value.node.value {
         ValueKind::Aggregate { members, zero_fill } => ValueKind::Aggregate {
             members: members

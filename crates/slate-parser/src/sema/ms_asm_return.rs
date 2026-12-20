@@ -1,5 +1,6 @@
 use super::asm::register;
 use super::expression::Lowerer;
+use super::hir::Site;
 use super::numeric::ResolveError;
 use crate::ast::Span;
 use crate::const_expr::BinaryOp;
@@ -70,7 +71,7 @@ impl Lowerer {
 
     pub(super) fn finish_ms_asm_return(
         &mut self,
-        anchor: &Span<()>,
+        anchor: &Site,
         returned: Option<&Type>,
         body: &mut Vec<Span<Statement>>,
     ) -> Result<Option<Value>, ResolveError> {

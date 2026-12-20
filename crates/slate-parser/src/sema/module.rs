@@ -4,7 +4,7 @@ use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::hir::{
     DeclKind as HirDeclKind, ExprId, ItemKind, OmpLoopNest, OmpLoopStart, OmpShape, OmpStatement,
-    SehHandler as HirSehHandler, StmtId, StmtKind as HirStmtKind,
+    SehHandler as HirSehHandler, Site, StmtId, StmtKind as HirStmtKind,
 };
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
@@ -366,7 +366,7 @@ fn attach_declaration_comments(
         .collect();
 }
 
-fn item_error(error: &ResolveError, item: &Span<()>) -> SemaError {
+fn item_error(error: &ResolveError, item: &Site) -> SemaError {
     super::validate::error(
         item.provenance,
         error.loc().unwrap_or(item.expansion),
@@ -482,7 +482,7 @@ impl Lowerer {
 
 fn lower_item(
     lower: &mut Lowerer,
-    site: &Span<()>,
+    site: &Site,
     kind: ItemKind,
     features: StandardFeatures,
 ) -> Result<(), ResolveError> {
@@ -521,7 +521,7 @@ fn lower_item(
 impl Lowerer {
     pub(super) fn function_definition(
         &mut self,
-        declaration: &Span<()>,
+        declaration: &Site,
         header: &super::hir::FunctionHeader,
         statements: &super::hir::CheckedStatements,
         main_returns_zero: bool,
@@ -579,8 +579,7 @@ impl Lowerer {
         self.types.function_names = None;
         self.return_type = None;
         let (parameters, mut body) = body?;
-        let asm_return =
-            self.finish_ms_asm_return(&declaration.derive(()), return_type.as_ref(), &mut body)?;
+        let asm_return = self.finish_ms_asm_return(declaration, return_type.as_ref(), &mut body)?;
         let fallthrough = if let Some(value) = asm_return {
             Fallthrough::Return(Box::new(value))
         } else if name == "main"
@@ -1289,7 +1288,7 @@ impl Lowerer {
     fn object_declaration(
         &mut self,
         decl: &super::hir::ObjectDecl,
-        declarator: &Span<()>,
+        declarator: &Site,
         name: &str,
     ) -> Result<Option<Span<Statement>>, ResolveError> {
         let id = decl.binding;
@@ -1332,7 +1331,7 @@ impl Lowerer {
                     self.context.x87 = x87.map(X87Excess::in_constant_initializer);
                     self.in_constant_initializer = true;
                 }
-                let value = self.initializer_value(&plan, &declarator.derive(()));
+                let value = self.initializer_value(&plan, declarator);
                 self.context.region = region;
                 self.context.x87 = x87;
                 self.in_constant_initializer = in_constant_initializer;
@@ -1433,7 +1432,7 @@ impl Lowerer {
     fn capture_extents(
         &mut self,
         evaluations: &[super::hir::TypeEvaluation],
-        anchor: &Span<()>,
+        anchor: &Site,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<(), ResolveError> {
         let extents = self.type_evaluations(evaluations)?;
@@ -1488,7 +1487,7 @@ impl Lowerer {
 
     fn omp(
         &mut self,
-        site: &Span<()>,
+        site: &Site,
         omp: &OmpStatement,
         return_type: Option<QualType>,
     ) -> Result<Statement, ResolveError> {

@@ -1,3 +1,4 @@
+use super::hir::Site;
 use super::pragmas::FloatingRegion;
 use super::validate::{
     bit_int_literal_width, fits_rank, integer_rank_width, microsoft_literal,
@@ -430,12 +431,7 @@ impl Context {
         Some(ValueKind::Constant(Number::FloatBits(bits)))
     }
 
-    pub(super) fn x87_literal<T>(
-        &self,
-        expression: &crate::ast::Span<T>,
-        bits: u128,
-        ty: &Type,
-    ) -> Option<Value> {
+    pub(super) fn x87_literal(&self, expression: &Site, bits: u128, ty: &Type) -> Option<Value> {
         if self.x87_rounding() != Some(X87Rounding::Standard)
             || !self.excess_type(ty).as_ref().is_some_and(is_x87_wide)
         {
@@ -707,7 +703,7 @@ impl Context {
                     let ty = Type::Numeric(NumericType::Float(format));
                     if self.x87.is_some()
                         && let Some(bits) = x87_extended(literal)
-                        && let Some(wide) = self.x87_literal(expression, bits, &ty)
+                        && let Some(wide) = self.x87_literal(&Site::new(expression), bits, &ty)
                     {
                         return Ok(wide);
                     }

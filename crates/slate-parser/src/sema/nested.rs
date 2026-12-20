@@ -1,8 +1,8 @@
 use super::expression::Lowerer;
+use super::hir::Site;
 use super::hir::{CheckedStatements, NestedScope};
 use super::names::ItemResolution;
 use super::numeric::ResolveError;
-use crate::ast::Span;
 use crate::ir::*;
 use foldhash::{HashMap, HashSet};
 
@@ -79,7 +79,7 @@ impl Lowerer {
 
     pub(super) fn nested_function(
         &mut self,
-        site: &Span<()>,
+        site: &Site,
         body: &CheckedStatements,
         header: &super::hir::FunctionHeader,
     ) -> Result<NestedFunction, ResolveError> {

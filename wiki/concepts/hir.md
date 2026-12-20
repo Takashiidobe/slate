@@ -152,14 +152,13 @@ Every `ExprNode` has a header and a kind:
 | ------------ | ----------------------------------------------------------------------------------------- |
 | `ty`         | `QualType` of the result (an lvalue's object type, an rvalue's unqualified type)          |
 | `category`   | `RValue` or `LValue`                                                                      |
-| `site`       | `Span<()>` made with `derive` (fresh `NodeId`): spelling, expansion, provenance, macro origin |
+| `site`       | `Site` with spelling, expansion, provenance, macro origin and nesting                       |
 | `macros`     | macro value expansions and holes opened at this node, from `MacroStructure`               |
 
-The `site` is an AST `Span<()>` only for now. Its `NodeId` is never read, and
-it carries lexer flags HIR does not need. slate-5exy.29.6 replaces it with a
-`Site` (locations, provenance, macro origin) converted to an IR span when
-lowering derives an IR node. A node is not itself a `Span<Expr>`, because the
-`ExprId` is its identity.
+`Site::new` copies source information from an AST span without allocating a
+`NodeId` or retaining lexer flags. HIR nodes have their own arena IDs. Lowering
+keeps the `ExprId` for builtin arguments and asm operands and reads the site
+from the arena when needed. `Site::derive` allocates a fresh ID for the IR span.
 
 HIR has no AST back-pointer, and lowering never sees an AST `NodeId`. The
 pre-sema syntactic analyses are applied by the elaborator as it builds each
@@ -715,14 +714,14 @@ enter through `Lowerer::root` until phase 5.
   (`Lowerer::next_id` is gone), because the typer still mints during lowering.
 - 3.5.6.2: builtins lower from `HirKind::Builtin`. Every argument has a node
   (one the checker never typed, such as an atomic order, is elaborated plainly),
-  and lowering reads it through `BuiltinArg`: `arg` is the value before the slot
+  and lowering reads it by `ExprId`. `arg` is the value before the slot
   conversion, `arg_converted` applies the recorded `Convert` steps, `arg_place`
   takes the place under a `Load`/`Decay`. What the arms read from argument
   shapes is in `BuiltinFacts`, decided at elaboration: the `nan` string literal
   and declaration binding (`Clang`), the CFString literal, the object-size kind
   and `counted_by` member, the shuffle result type and lanes, the
   `__builtin_constant_p` comma and constant answers, the atomic builtin's
-  `c_builtin`/`c_macro` metadata, and the source-location callee span. A
+  `c_builtin`/`c_macro` metadata, and the source-location callee site. A
   recognized builtin without a signature is a `Builtin` with `signature: None`
   and lowers to `UnsupportedBuiltin`, so `call_node` never falls back to the AST;
   its prototype warning names the callee binding.

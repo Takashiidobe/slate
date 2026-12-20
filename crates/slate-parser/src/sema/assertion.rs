@@ -1,3 +1,4 @@
+use super::hir::Site;
 use super::names::ItemResolution;
 use crate::ast::*;
 use crate::compiler_args::CompilerFlavor;
@@ -119,7 +120,7 @@ pub(super) fn validate(
             }
             DeclKind::Asm(asm) => ItemKind::Asm(checker.types.asm_node(asm, Vec::new())),
             DeclKind::Declaration(inner) => {
-                ItemKind::Declaration(checker.declaration(&declaration.derive(()), inner, true))
+                ItemKind::Declaration(checker.declaration(declaration, inner, true))
             }
             DeclKind::Function(function) => {
                 let (statements, header) =
@@ -144,7 +145,7 @@ pub(super) fn validate(
         }
         item.checked = Some(HirItem {
             node: declaration.id,
-            site: declaration.derive(()),
+            site: Site::new(declaration),
             kind,
             comment: match &declaration.value {
                 DeclKind::Comment(group) => Some(group.into()),
@@ -959,7 +960,7 @@ impl Checker<'_, '_> {
             return Err(ResolveError::Internal("named parameter without a binding"));
         }
         Ok(super::hir::ParameterDecl {
-            site: parameter.derive(()),
+            site: Site::new(parameter),
             comments: parameter.comments.clone(),
             evaluations,
             binding,
@@ -973,14 +974,14 @@ impl Checker<'_, '_> {
         })
     }
 
-    fn declaration(
+    fn declaration<T>(
         &mut self,
-        at: &Span<()>,
+        at: &Span<T>,
         declaration: &Declaration,
         global: bool,
     ) -> super::hir::CheckedGroup {
         let mut group = super::hir::DeclGroup {
-            site: at.clone(),
+            site: Site::new(at),
             storage: declaration.specifiers.storage,
             tag: None,
             tag_definition: None,
@@ -1013,7 +1014,7 @@ impl Checker<'_, '_> {
             }
             group.tag = self.types.defined_tag_type(&declaration.specifiers);
             if let TypeSpecifier::Tag(TagSpecifier::Definition(tag)) = &declaration.specifiers.ty {
-                group.tag_definition = self.types.tag_span(*tag);
+                group.tag_definition = self.types.tag_site(*tag);
             }
             if !global
                 && let TypeSpecifier::Tag(TagSpecifier::Definition(_)) = &declaration.specifiers.ty
@@ -1067,7 +1068,7 @@ impl Checker<'_, '_> {
             group
                 .declarators
                 .push(self.types.hir.add_decl(super::hir::Decl {
-                    site: declarator.derive(()),
+                    site: Site::new(declarator),
                     name: declarator.declarator.name().map(str::to_owned),
                     evaluations,
                     kind,
@@ -1076,9 +1077,9 @@ impl Checker<'_, '_> {
         Ok(group.into())
     }
 
-    fn check_init_declarator(
+    fn check_init_declarator<T>(
         &mut self,
-        at: &Span<()>,
+        at: &Span<T>,
         declaration: &Declaration,
         declarator: &InitDeclarator,
         global: bool,
@@ -1221,7 +1222,9 @@ impl Checker<'_, '_> {
                         zero_fill: true,
                     }),
                 };
-                if let Ok(value) = self.types.constant_zero(empty, completed, declarator)
+                if let Ok(value) =
+                    self.types
+                        .constant_zero(empty, completed, &Site::new(declarator))
                     && super::types::is_folded(&value)
                 {
                     self.types.declare_constant(
@@ -2235,7 +2238,7 @@ impl Checker<'_, '_> {
 
     fn add_statement(&mut self, stmt: &Stmt, kind: HirStmtKind) -> Result<StmtId, ResolveError> {
         self.types.hir.add_stmt(HirStmt {
-            site: stmt.derive(()),
+            site: Site::new(stmt),
             kind,
         })
     }
@@ -2278,7 +2281,7 @@ impl Checker<'_, '_> {
                 Ok(Elaborated::Inline(Vec::new()))
             }
             StmtKind::Decl(declaration) => {
-                let group = self.declaration(&stmt.derive(()), declaration, false)?;
+                let group = self.declaration(stmt, declaration, false)?;
                 Ok(Elaborated::Node(HirStmtKind::Declaration(group)))
             }
             StmtKind::Block(body) => Ok(Elaborated::Node(HirStmtKind::Compound(
@@ -2338,7 +2341,7 @@ impl Checker<'_, '_> {
                 else_branch,
             } => {
                 let region = self.region;
-                let group = self.declaration(&stmt.derive(()), declaration, false)?;
+                let group = self.declaration(stmt, declaration, false)?;
                 let condition = condition
                     .as_ref()
                     .map(|condition| self.condition(condition));
@@ -2363,7 +2366,7 @@ impl Checker<'_, '_> {
                 body,
             } => {
                 let region = self.region;
-                let group = self.declaration(&stmt.derive(()), declaration, false)?;
+                let group = self.declaration(stmt, declaration, false)?;
                 let switch = discriminant
                     .as_ref()
                     .map(|discriminant| self.switch_statement(stmt, labels, discriminant, body));
@@ -3155,7 +3158,7 @@ impl Checker<'_, '_> {
             _ => OmpLoopStart::Assigned(self.recorded_operand(canonical.lower, ty)?),
         };
         Ok(OmpCanonicalLoop {
-            site: statement.derive(()),
+            site: Site::new(statement),
             variable: canonical.variable,
             name,
             ty,

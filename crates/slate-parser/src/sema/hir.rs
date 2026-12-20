@@ -6,7 +6,8 @@ use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::typer::{Lanes, Slot, Step};
 use crate::ast::{
-    MacroExpansionId, MsAsmInstruction, NodeId, OmpScheduleKind, OmpScheduleModifier, Span,
+    Loc, MacroExpansionId, MacroNesting, MacroOrigin, MsAsmInstruction, NodeId, OmpScheduleKind,
+    OmpScheduleModifier, Provenance, Span,
 };
 use crate::const_expr::{BinaryOp, StringLiteral};
 use crate::ir::MacroWrap;
@@ -16,6 +17,34 @@ use crate::ir::{
 };
 use foldhash::HashMap;
 use std::sync::Arc;
+
+#[derive(Debug, Clone)]
+pub(super) struct Site {
+    pub spelling: Loc,
+    pub expansion: Loc,
+    pub provenance: Provenance,
+    pub macro_origin: Option<Arc<MacroOrigin>>,
+    pub macro_nesting: Option<Arc<MacroNesting>>,
+}
+
+impl Site {
+    pub(super) fn new<T>(span: &Span<T>) -> Self {
+        Self {
+            spelling: span.spelling,
+            expansion: span.expansion,
+            provenance: span.provenance,
+            macro_origin: span.macro_origin.clone(),
+            macro_nesting: span.macro_nesting.clone(),
+        }
+    }
+
+    pub(super) fn derive<T>(&self, value: T) -> Span<T> {
+        Span::new(value, self.spelling, self.expansion)
+            .with_provenance(self.provenance)
+            .with_macro_origin(self.macro_origin.clone())
+            .with_macro_nesting(self.macro_nesting.clone())
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) struct ExprId(u32);
@@ -201,7 +230,7 @@ pub(super) enum Category {
 pub(super) struct Expr {
     pub ty: QualType,
     pub category: Category,
-    pub site: Span<()>,
+    pub site: Site,
     pub macros: Macros,
     pub kind: ExprKind,
 }
@@ -464,7 +493,7 @@ pub(super) enum BuiltinFacts {
         constant: bool,
     },
     Atomic(Vec<(String, String)>),
-    SourceLocation(Span<()>),
+    SourceLocation(Site),
 }
 
 #[derive(Clone)]
@@ -531,7 +560,7 @@ pub(super) struct NestedScope {
 }
 
 pub(super) struct Stmt {
-    pub site: Span<()>,
+    pub site: Site,
     pub kind: StmtKind,
 }
 
@@ -670,7 +699,7 @@ pub(super) struct OmpScheduleClause {
 
 #[derive(Clone)]
 pub(super) struct OmpCanonicalLoop {
-    pub site: Span<()>,
+    pub site: Site,
     pub variable: BindingId,
     pub name: String,
     pub ty: QualType,
@@ -744,7 +773,7 @@ pub(super) type CheckedGroup = Result<Arc<DeclGroup>, ResolveError>;
 
 pub(super) struct Item {
     pub node: NodeId,
-    pub site: Span<()>,
+    pub site: Site,
     pub kind: ItemKind,
     pub comment: Option<crate::ir::Comment>,
     pub defines: Option<String>,
@@ -761,16 +790,16 @@ pub(super) enum ItemKind {
 }
 
 pub(super) struct DeclGroup {
-    pub site: Span<()>,
+    pub site: Site,
     pub storage: crate::ast::StorageClass,
     pub tag: Option<crate::ir::TypeId>,
-    pub tag_definition: Option<Span<()>>,
+    pub tag_definition: Option<Site>,
     pub evaluations: Vec<TypeEvaluation>,
     pub declarators: Vec<DeclId>,
 }
 
 pub(super) struct Decl {
-    pub site: Span<()>,
+    pub site: Site,
     pub name: Option<String>,
     pub evaluations: Vec<TypeEvaluation>,
     pub kind: Result<DeclKind, ResolveError>,
@@ -864,7 +893,7 @@ pub(super) struct FunctionFacts {
 pub(super) enum Deallocated {
     Function(BindingId),
     Builtin {
-        site: Span<()>,
+        site: Site,
         builtin: &'static super::builtins::ClangBuiltin,
         signature: QualType,
     },
@@ -900,7 +929,7 @@ pub(super) struct ForwardParameter {
 }
 
 pub(super) struct ParameterDecl {
-    pub site: Span<()>,
+    pub site: Site,
     pub comments: Vec<Span<crate::ast::CommentGroup>>,
     pub evaluations: Vec<TypeEvaluation>,
     pub binding: Option<BindingId>,

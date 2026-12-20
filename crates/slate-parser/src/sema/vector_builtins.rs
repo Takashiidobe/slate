@@ -1,9 +1,9 @@
 use super::builtins::{Expansion, Reduction};
 use super::ctype::QualType;
 use super::expression::Lowerer;
+use super::hir::Site;
 use super::numeric::ResolveError;
 use super::operand::Operand;
-use crate::ast::Span;
 use crate::diagnostics::Warning;
 use crate::ir::*;
 
@@ -12,7 +12,7 @@ pub(super) type LoweredCall = (QualType, Type, Vec<Value>);
 impl Lowerer {
     pub(super) fn expand_builtin(
         &mut self,
-        e: &Span<()>,
+        e: &Site,
         expansion: Expansion,
         signature: QualType,
         (returned, ty, arguments): LoweredCall,

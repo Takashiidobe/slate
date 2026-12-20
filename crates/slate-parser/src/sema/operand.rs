@@ -1,5 +1,6 @@
 use super::ctype::QualType;
 use super::ctype::{CTypeKind, ComplexDomain, FixedKind, FixedRank, FixedType, FloatKind, IntRank};
+use super::hir::Site;
 use super::numeric::{Context, ResolveError, conversion};
 use super::types::TypeResolver;
 use super::validate::MicrosoftLiteralType;
@@ -103,12 +104,7 @@ impl TypeResolver {
         Ok((c, number))
     }
 
-    pub(super) fn operand(
-        &self,
-        e: &crate::ast::Span<impl Sized>,
-        c: QualType,
-        kind: ValueKind,
-    ) -> Operand {
+    pub(super) fn operand(&self, e: &Site, c: QualType, kind: ValueKind) -> Operand {
         Operand {
             value: Value {
                 ty: self.ir_type(c),

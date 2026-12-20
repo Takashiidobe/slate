@@ -1,3 +1,4 @@
+use super::hir::Site;
 use crate::ast::*;
 use crate::compiler_args::{CompilerFlavor, LanguageStandard};
 use crate::const_expr::{
@@ -185,7 +186,7 @@ fn contexts(unit: &TranslationUnit) -> (TypeContext<'_>, LiteralContext<'_>) {
 
 pub(super) fn check_file_declaration(
     unit: &TranslationUnit,
-    decl: &Span<()>,
+    decl: &Site,
     declaration: &Declaration,
     errors: &mut Vec<SemaError>,
 ) {
@@ -205,7 +206,7 @@ pub(super) fn check_file_declaration(
 
 pub(super) fn check_file_declarator(
     unit: &TranslationUnit,
-    decl: &Span<()>,
+    decl: &Site,
     specifiers: &DeclarationSpecifiers,
     init_declarator: &InitDeclarator,
     errors: &mut Vec<SemaError>,

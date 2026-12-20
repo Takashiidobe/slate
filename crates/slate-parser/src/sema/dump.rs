@@ -4,7 +4,6 @@ use super::hir::{self, DeclKind, ExprKind, ItemKind, StmtKind};
 use super::names::ItemResolution;
 use super::numeric::{Context, ResolveError};
 use super::types::TypeResolver;
-use crate::ast::Span;
 use crate::ir::{
     Access, BindingId, ConversionReason, Function, Linkage, Module, Parameter, Parameters, Value,
 };
@@ -153,7 +152,7 @@ impl TypeView<'_> {
 
     fn function(
         &mut self,
-        site: &Span<()>,
+        site: &hir::Site,
         name: &str,
         ty: QualType,
         params: &hir::Parameters,

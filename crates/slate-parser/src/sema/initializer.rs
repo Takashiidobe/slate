@@ -3,7 +3,7 @@ use std::rc::Rc;
 use super::ctype::convert::ConversionContext;
 use super::ctype::{CTypeKind, Extent, QualType};
 use super::expression::Lowerer;
-use super::hir::{ExprId, InitializerPlan, Planned, Write};
+use super::hir::{ExprId, InitializerPlan, Planned, Site, Write};
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::types::{Elaborator, TypeResolver};
@@ -315,7 +315,7 @@ impl Builder {
         Ok(())
     }
 
-    fn finish(mut self, anchor: &Span<()>) -> Result<Value, ResolveError> {
+    fn finish(mut self, anchor: &Site) -> Result<Value, ResolveError> {
         self.members.sort_by_key(|(target, _)| bounds(*target).0);
         let covered: u64 = self
             .members
@@ -1058,7 +1058,7 @@ impl TypeResolver {
     pub(super) fn constant_lanes(
         &self,
         vector: &Value,
-        anchor: &crate::ast::Span<impl Sized>,
+        anchor: &Site,
     ) -> Result<Vec<Value>, ResolveError> {
         let Type::Vector {
             element,
@@ -1083,7 +1083,7 @@ impl TypeResolver {
 
     pub(super) fn constant_component(
         &mut self,
-        site: &Span<impl Sized>,
+        site: &Site,
         operand: Operand,
         imaginary: bool,
     ) -> Result<Operand, ResolveError> {
@@ -1116,7 +1116,7 @@ impl TypeResolver {
         &self,
         mut value: Value,
         path: &[usize],
-        anchor: &Span<()>,
+        anchor: &Site,
     ) -> Result<Value, ResolveError> {
         for &index in path {
             let (ty, _) = self.fold_field(&value.ty, index)?;
@@ -1139,7 +1139,7 @@ impl TypeResolver {
     pub(super) fn fold_initializer(
         &mut self,
         context: &super::numeric::Context,
-        anchor: &Span<()>,
+        anchor: &Site,
         c: QualType,
         plan: &InitializerPlan,
     ) -> Result<Value, ResolveError> {
@@ -1174,11 +1174,11 @@ impl TypeResolver {
         self.constant_zero(value, c, anchor)
     }
 
-    pub(super) fn constant_zero<T: Clone>(
+    pub(super) fn constant_zero(
         &mut self,
         value: Value,
         c: QualType,
-        anchor: &Span<T>,
+        anchor: &Site,
     ) -> Result<Value, ResolveError> {
         if matches!(&value.node.value, ValueKind::Aggregate { members, zero_fill: true } if members.is_empty())
             && matches!(self.shape(&value.ty)?, Shape::Scalar)
@@ -1220,7 +1220,7 @@ impl TypeResolver {
 
     fn code_units(
         &mut self,
-        e: &Span<impl Sized>,
+        e: &Site,
         c: QualType,
         mut units: Vec<u32>,
     ) -> Result<Value, ResolveError> {
@@ -1252,7 +1252,7 @@ fn constant_projection(
     value: Value,
     target: AggregateTarget,
     ty: Type,
-    anchor: &crate::ast::Span<impl Sized>,
+    anchor: &Site,
 ) -> Result<Value, ResolveError> {
     let zero_kind = match types.shape(&ty)? {
         Shape::Scalar if matches!(ty, Type::Pointer { .. }) => ValueKind::Null,
@@ -1318,7 +1318,7 @@ fn place_entry(
     Ok(())
 }
 
-fn finish_entry(root: Option<Entry>, anchor: &Span<()>) -> Result<Value, ResolveError> {
+fn finish_entry(root: Option<Entry>, anchor: &Site) -> Result<Value, ResolveError> {
     match root {
         Some(Entry::Leaf(value)) => Ok(value),
         Some(Entry::Sub(builder)) => builder.finish(anchor),
@@ -1330,7 +1330,7 @@ impl Lowerer {
     pub(super) fn initializer_value(
         &mut self,
         plan: &InitializerPlan,
-        anchor: &Span<()>,
+        anchor: &Site,
     ) -> Result<Value, ResolveError> {
         let mut root: Option<Entry> = None;
         for write in &plan.writes {
