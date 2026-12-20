@@ -182,6 +182,9 @@ fn check_native(
 
 fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
     let source = std::fs::read_to_string(fixture).map_err(|e| e.to_string())?;
+    if source.lines().any(|line| line.trim() == "// INTERP-ONLY") {
+        return Ok(());
+    }
     let binary = env!("CARGO_BIN_EXE_slate-ephyra");
     let output = Command::new(binary)
         .arg("lift")

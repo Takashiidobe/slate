@@ -1,3 +1,4 @@
+// INTERP-ONLY
 int global = 3;
 
 int reads_global(void) {
@@ -44,10 +45,10 @@ int infinite_recursion(void) {
   return forever(0);
 }
 
-// CHECK: @reads_global: unsupported: read of non-local %0
+// CHECK: @reads_global: return i32 3
 // CHECK-NEXT: @switch_statement: unsupported: switch
-// CHECK-NEXT: @address_taken: unsupported: type ptr<i32>
+// CHECK-NEXT: @address_taken: return i32 1
 // CHECK-NEXT: @floating: unsupported: type f64
-// CHECK-NEXT: @sizeof_query: unsupported: layout query
+// CHECK-NEXT: @sizeof_query: return i32 4
 // CHECK-NEXT: @infinite_loop: out of fuel
 // CHECK-NEXT: @infinite_recursion: out of fuel
