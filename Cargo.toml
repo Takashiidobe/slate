@@ -49,6 +49,7 @@ slate-ir = { version = "0.12.0", path = "crates/slate-ir" }
 slate-cargo-toml = { version = "0.12.0", path = "crates/slate-cargo-toml" }
 slate-parser = { version = "0.12.0", path = "crates/slate-parser" }
 slate-sysroots = { version = "0.12.0", path = "crates/slate-sysroots" }
+strum = { version = "0.28", features = ["derive"] }
 syn = { version = "3", default-features = false }
 tar = "0.4"
 tempfile = "3"

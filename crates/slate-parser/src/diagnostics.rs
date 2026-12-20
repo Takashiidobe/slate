@@ -2,7 +2,7 @@ use crate::compiler_args::{CompilerFlavor, LanguageStandard};
 use miette::Severity;
 use std::collections::BTreeMap;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, strum::VariantArray)]
 pub enum Warning {
     LongLong,
     C99Compat,
@@ -63,49 +63,6 @@ impl From<crate::ir::ctype::ConversionWarning> for Warning {
 }
 
 impl Warning {
-    pub const ALL: &[Self] = &[
-        Self::LongLong,
-        Self::C99Compat,
-        Self::C11C23Compat,
-        Self::ImplicitlyUnsignedLiteral,
-        Self::IntegerLiteralTooLarge,
-        Self::BitIntExtension,
-        Self::C23Extensions,
-        Self::PointerSign,
-        Self::IncompatiblePointerTypesDiscardsQualifiers,
-        Self::IncompatiblePointerTypes,
-        Self::PointerTypeMismatch,
-        Self::IntConversion,
-        Self::PointerIntegerCompare,
-        Self::CompareDistinctPointerTypes,
-        Self::ConflictingTypes,
-        Self::ParameterAlignment,
-        Self::IgnoredAttributes,
-        Self::UnknownAttributes,
-        Self::DeprecatedNonPrototype,
-        Self::ImplicitFunctionDeclaration,
-        Self::BuiltinDeclarationMismatch,
-        Self::ImplicitInt,
-        Self::MacroRedefined,
-        Self::BuiltinMacroRedefined,
-        Self::Deprecated,
-        Self::Traditional,
-        Self::JumpSehFinally,
-        Self::ExtraTokens,
-        Self::ExtraSemi,
-        Self::ExtraTopLevelSemi,
-        Self::CastLvalue,
-        Self::BlockScopeFunction,
-        Self::UnrepresentableCharacter,
-        Self::HigherPrecisionForComplexDivision,
-        Self::UnderlyingCvQualifierIgnored,
-        Self::SpeculationBarrier,
-        Self::ShiftCountOverflow,
-        Self::ShiftCountNegative,
-        Self::Openmp,
-        Self::Cpp,
-    ];
-
     pub fn name(self) -> &'static str {
         match self {
             Self::Openmp => "openmp",
@@ -156,7 +113,7 @@ impl Warning {
     }
 
     pub fn from_name(name: &str) -> Option<Self> {
-        Self::ALL
+        <Self as strum::VariantArray>::VARIANTS
             .iter()
             .copied()
             .find(|warning| warning.name() == name)
