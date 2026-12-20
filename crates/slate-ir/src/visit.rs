@@ -617,6 +617,11 @@ impl<V: Visitor> Walker<'_, V> {
 }
 
 pub trait ReadVisitor {
+    fn leave_function(&mut self, _function: &Function) {}
+    fn enter_span(&mut self, _statement: &Span<Statement>) {}
+    fn leave_span(&mut self, _statement: &Span<Statement>) {}
+    fn leave_value(&mut self, _value: &Value) {}
+    fn leave_place(&mut self, _place: &Place) {}
     fn function(&mut self, _function: &Function, _captures: &[BlockCapture]) {}
     fn statement(&mut self, _statement: &Statement) {}
     fn value(&mut self, _value: &Value) {}
@@ -650,6 +655,15 @@ pub fn walk_statements_ref(body: &[Span<Statement>], visitor: &mut impl ReadVisi
         visitor,
         macro_values: None,
         inner_functions: InnerFunctions::Descend,
+    }
+    .statements(body);
+}
+
+pub fn walk_function_body_ref(body: &[Span<Statement>], visitor: &mut impl ReadVisitor) {
+    ReadWalker {
+        visitor,
+        macro_values: None,
+        inner_functions: InnerFunctions::Capture,
     }
     .statements(body);
 }
@@ -722,11 +736,14 @@ impl<V: ReadVisitor> ReadWalker<'_, V> {
         if let Some(body) = &function.body {
             self.statements(body);
         }
+        self.visitor.leave_function(function);
     }
 
     fn statements(&mut self, body: &[Span<Statement>]) {
         for statement in body {
+            self.visitor.enter_span(statement);
             self.statement(&statement.value);
+            self.visitor.leave_span(statement);
         }
     }
 
@@ -785,8 +802,12 @@ impl<V: ReadVisitor> ReadWalker<'_, V> {
     }
 
     fn leave_statement(&mut self, _: &Statement) {}
-    fn leave_place(&mut self, _: &Place) {}
-    fn leave_value(&mut self, _: &Value) {}
+    fn leave_place(&mut self, place: &Place) {
+        self.visitor.leave_place(place);
+    }
+    fn leave_value(&mut self, value: &Value) {
+        self.visitor.leave_value(value);
+    }
 
     fn nested_function(&mut self, nested: &NestedFunction) {
         match self.inner_functions {

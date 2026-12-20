@@ -1902,12 +1902,15 @@ dependencies = [
  "miette",
  "num-bigint",
  "object 0.39.1",
+ "rayon",
  "serde",
  "serde_json",
  "shlex",
+ "slate-analysis",
  "slate-ir",
  "slate-parser",
  "tempfile",
+ "thiserror",
 ]
 
 [[package]]

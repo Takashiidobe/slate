@@ -244,7 +244,15 @@ to keeping and ignoring macro structure.
 
 Use `for_each_function_ref` for read-only scope discovery. It visits top-level
 functions, GNU nested functions, and block bodies, including blocks in global
-initializers.
+initializers. Use `walk_function_body_ref` for a borrowed statement slice when
+nested functions should contribute only their captures. The read-only walker
+brackets each statement with `enter_span` and `leave_span` and calls the
+corresponding leave hooks for functions, values and places.
+
+`slate_ephyra::validate(&module)` checks static IR invariants without executing
+the module. The ephyra fixture gate checks both sides of each transform slot.
+`slate-ephyra validate FILE.c|FILE.ir` reports the first violation, and
+`refine` treats an invalid target as a violation even on unreachable paths.
 
 ## Dumps and CLI
 

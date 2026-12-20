@@ -22,6 +22,7 @@ const USAGE: &str = "usage:
                     [--cases N] [--checks N] [--depth N] [--max-flags N] [--pairs]
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
   slate-ephyra repro FIXTURE.c
+  slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]
   slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]
   slate-ephyra lift FILE.c|FILE.ir [COMPILER ARGS..]
   slate-ephyra refine SOURCE.c|.ir TARGET.c|.ir [--inputs N] [--seed N] [--emit-c DIR]
@@ -321,6 +322,14 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if let Err(error) = slate_ephyra::validate(&source.module) {
+        eprintln!("invalid source IR: {error}");
+        return ExitCode::FAILURE;
+    }
+    if let Err(error) = slate_ephyra::validate(&target.module) {
+        println!("violation: invalid target IR: {error}");
+        return ExitCode::FAILURE;
+    }
     let mut refines = true;
     for (name, verdict) in refine::check(&source.module, &target.module, &options) {
         let line = match verdict {
@@ -390,6 +399,28 @@ fn main() -> ExitCode {
                     let forwarded: Vec<String> = rest.clone();
                     match parse(rest.into_iter()) {
                         Ok(args) => fuzz(args, forwarded),
+                        Err(error) => {
+                            eprintln!("{error}");
+                            ExitCode::FAILURE
+                        }
+                    }
+                }
+                Some("validate") => {
+                    let Some(path) = raw.next() else {
+                        eprintln!("{USAGE}");
+                        return ExitCode::FAILURE;
+                    };
+                    match Program::load(Path::new(&path), &raw.collect::<Vec<_>>()) {
+                        Ok(program) => match slate_ephyra::validate(&program.module) {
+                            Ok(()) => {
+                                println!("valid");
+                                ExitCode::SUCCESS
+                            }
+                            Err(error) => {
+                                println!("invalid: {error}");
+                                ExitCode::FAILURE
+                            }
+                        },
                         Err(error) => {
                             eprintln!("{error}");
                             ExitCode::FAILURE

@@ -257,6 +257,11 @@ fn interp_filecheck() {
 }
 
 #[test]
+fn validate_filecheck() {
+    run_all("validate");
+}
+
+#[test]
 fn refine_filecheck() {
     run_all("refine");
 }

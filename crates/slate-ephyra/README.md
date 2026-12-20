@@ -50,6 +50,23 @@ folds, slate says not constant), `ub-value`.
 - `SLATE_EPHYRA_DEBUG=1` prints every mismatch and slate rejection.
 - Add flags to `WEIRD_FLAGS` and targets to `TARGETS` in `src/config.rs`.
 
+## Static IR validation
+
+`slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]` prints `valid` or
+the first violation and exits nonzero on failure. Use
+`slate_ephyra::validate(&module)` in-process before interpreting generated IR.
+The diagnostic identifies the function, node when available, and broken rule.
+The checks cover expression and place types, binding scope, node identity,
+macro regions and basic layout consistency. They do not prove that execution
+is free of undefined behavior.
+
+The ephyra profile checks fixture modules from both `slate-parser/tests/fixtures`
+and `slate/tests/fixtures` on either side of both transform slots. Parser jobs
+that expect errors or only check preprocessing or the AST are excluded.
+The gate caps existing duplicate-ID counts and recognizes specific producer
+bugs tracked under `slate-xw0x.22.23.16` through `.20`. The library and CLI
+apply every check, including on those inputs.
+
 ## IR interpreter
 
 `slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]` lowers the file to slate
@@ -65,8 +82,9 @@ it does not detect unsequenced modifications.
 `slate-ephyra refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`
 checks, per function defined in SOURCE, that TARGET's function of the same name
 refines it (Alive-tv style, but by running the interpreter, not by proof).
-Where the source is defined, the target must return the same value or trap
-too. Source UB allows anything. Target UB, a dropped trap or a different value
+Invalid source IR aborts the check. Invalid target IR is a violation even on
+an unexecuted path. Where the source is defined, the target must return the
+same value or trap too. Source UB allows anything. Target UB, a dropped trap or a different value
 is a `violation`, printed with the input and both outcomes; `refine` then exits
 nonzero. So `ub -> wrap` refines and `wrap -> ub` does not. Parameter spaces of
 at most 16 bits run exhaustively. Larger ones get the per-type edge values

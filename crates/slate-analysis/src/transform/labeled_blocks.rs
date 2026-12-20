@@ -1,7 +1,7 @@
 use foldhash::{HashMap, HashSet};
 use slate_ir::{
-    BindingId, Callee, CaptureKind, Function, MacroValues, Parameters, Statement, ValueKind,
-    Visitor, walk_function_body,
+    BindingId, Callee, CaptureKind, Function, MacroValues, Parameters, ReadVisitor, Statement,
+    ValueKind, Visitor, walk_function_body, walk_function_body_ref,
 };
 use slate_parser::ast::Span;
 
@@ -174,7 +174,7 @@ impl Pass<'_> {
             (_, Some(Statement::Break(id))) => (Exit::Break(*id), body.len() - 1),
             (_, _) => return false,
         };
-        if index + 1 >= end || !movable(&body[index + 1..end], &[]) {
+        if index + 1 >= end {
             return false;
         }
         let breaks =
@@ -201,7 +201,14 @@ impl Pass<'_> {
                 }
             }
         };
+        if !movable(&body[index + 1..end], &[]) {
+            return false;
+        }
         let rest: Body = body.drain(index + 1..end).collect();
+        // nested else arms would otherwise retain every suffix's capacity
+        if rest.len() > body.len() {
+            body.shrink_to_fit();
+        }
         let Statement::If {
             then_body,
             else_body,
@@ -581,7 +588,7 @@ fn retarget_cases(body: &mut Body, switch: BindingId, exit: BindingId) -> bool {
 
 fn movable(range: &[Span<Statement>], rest: &[Span<Statement>]) -> bool {
     let mut targets = Targets::default();
-    walk_function_body(&mut range.to_vec(), &mut targets);
+    walk_function_body_ref(range, &mut targets);
     if targets.found {
         return false;
     }
@@ -604,7 +611,7 @@ fn movable(range: &[Span<Statement>], rest: &[Span<Statement>]) -> bool {
         declared,
         found: false,
     };
-    walk_function_body(&mut rest.to_vec(), &mut reads);
+    walk_function_body_ref(rest, &mut reads);
     !reads.found
 }
 
@@ -613,7 +620,7 @@ struct Targets {
     found: bool,
 }
 
-impl Visitor for Targets {
+impl ReadVisitor for Targets {
     fn statement(&mut self, statement: &Statement) {
         self.found |= matches!(
             statement,
@@ -627,7 +634,7 @@ struct Reads {
     found: bool,
 }
 
-impl Visitor for Reads {
+impl ReadVisitor for Reads {
     fn binding(&mut self, binding: BindingId) {
         self.found |= self.declared.contains(&binding);
     }
