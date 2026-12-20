@@ -246,7 +246,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut pass_names: Option<String> = None;
     let mut inputs = 64usize;
     let mut slot_filter = SlotFilter::Both;
-    let mut mode = Mode::Locals;
+    let mut mode = Mode::ControlFlow;
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -340,6 +340,8 @@ fn fuzz_inner(
         let options = refine::Options {
             random: inputs,
             seed: current,
+            exhaustive_bits: 8,
+            edge_limit: 256,
         };
         let mut results = check_each(&module, selected, slot_filter, &options, false)?;
         if slot_filter == SlotFilter::Both {
@@ -449,11 +451,78 @@ mod tests {
                 "expected {pass} to fire and be checked in locals mode"
             );
         }
+        let cf_stats =
+            fuzz_inner(Mode::ControlFlow, 0, 40, 5, 16, SlotFilter::Both, &selected).unwrap();
+        for pass in ["do-while-zero", "block-flatten", "labeled-blocks"] {
+            for slot in ["before", "after"] {
+                assert!(
+                    cf_stats
+                        .per_pass
+                        .get(&(pass, slot))
+                        .is_some_and(|s| s.changed > 0 && s.checked > 0),
+                    "expected {pass}[{slot}] to fire and be checked in control-flow mode"
+                );
+            }
+        }
         assert!(
-            !local_stats
+            !cf_stats
                 .per_pass
                 .keys()
                 .any(|(pass, _)| *pass == "structure-goto")
+        );
+    }
+
+    #[test]
+    fn control_flow_hits_counted_loops_and_range_indices() {
+        use slate_analysis::{Program, UnitId, analyze};
+        use slate_ir::{BindingId, ReadVisitor, Statement, walk_module_ref};
+        use slate_parser::files::Files;
+
+        #[derive(Default)]
+        struct Collect {
+            loops: Vec<BindingId>,
+            lets: Vec<BindingId>,
+        }
+
+        impl ReadVisitor for Collect {
+            fn statement(&mut self, statement: &Statement) {
+                match statement {
+                    Statement::For { id, .. } => self.loops.push(*id),
+                    Statement::Let(var) => self.lets.push(var.id),
+                    _ => {}
+                }
+            }
+        }
+
+        let generator = Generator::new();
+        let files = Files::new();
+        let mut counted_loops = 0usize;
+        let mut range_indices = 0usize;
+        for seed in 0..80 {
+            let (module, _) = generator.generate_control_flow(seed, 5);
+            let mut collect = Collect::default();
+            walk_module_ref(&module, &mut collect);
+            let program = Program::new([(&module, &files)], |_, _| true, true);
+            let facts = analyze(&program);
+            let unit = facts.unit(UnitId(0));
+            counted_loops += collect
+                .loops
+                .iter()
+                .filter(|id| unit.counted_loop(**id).is_some())
+                .count();
+            range_indices += collect
+                .lets
+                .iter()
+                .filter(|id| unit.range_index(**id))
+                .count();
+        }
+        assert!(
+            counted_loops > 0,
+            "expected control-flow generator to produce recognized counted loops"
+        );
+        assert!(
+            range_indices > 0,
+            "expected control-flow generator to produce recognized range indices"
         );
     }
 }

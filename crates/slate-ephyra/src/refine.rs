@@ -11,6 +11,19 @@ const EDGE_LIMIT: usize = 4096;
 pub struct Options {
     pub random: usize,
     pub seed: u64,
+    pub exhaustive_bits: u32,
+    pub edge_limit: usize,
+}
+
+impl Options {
+    pub fn new(random: usize, seed: u64) -> Self {
+        Self {
+            random,
+            seed,
+            exhaustive_bits: EXHAUSTIVE_BITS,
+            edge_limit: EDGE_LIMIT,
+        }
+    }
 }
 
 pub enum Verdict {
@@ -134,7 +147,7 @@ fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
         .collect();
     if let Some(int_types) = all_int {
         let bits: u32 = int_types.iter().map(|ty| ty.width).sum();
-        if bits <= EXHAUSTIVE_BITS {
+        if bits <= options.exhaustive_bits {
             return (0u64..1 << bits)
                 .map(|mut index| {
                     int_types
@@ -154,7 +167,7 @@ fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
     let product = |sets: &[Vec<Scalar>]| {
         sets.iter()
             .try_fold(1usize, |total, values| total.checked_mul(values.len()))
-            .filter(|total| *total <= EDGE_LIMIT)
+            .filter(|total| *total <= options.edge_limit)
     };
     let full = product(&edge_sets);
     // keep the original boundary tuples when the expanded product exceeds the budget
@@ -181,7 +194,7 @@ fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
         })
         .collect();
     if full.is_none() && edge_sets.iter().all(|s| !s.is_empty()) {
-        out.extend((out.len()..EDGE_LIMIT).map(|_| {
+        out.extend((out.len()..options.edge_limit).map(|_| {
             edge_sets
                 .iter()
                 .map(|values| values[rng.below(values.len())].clone())

@@ -24,8 +24,8 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz [--flavor clang,gcc,msvc] [--target T,..] [--std S,..] [--configs N]
                     [--cases N] [--checks N] [--depth N] [--max-flags N] [--pairs]
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
-  slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals] [--dump]
-  slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals]
+  slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow] [--dump]
+  slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                            [--passes P,..|all] [--slot before|after|both] [--inputs N]
   slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
                       [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
@@ -284,10 +284,7 @@ fn lift_file(path: &Path, args: &[String]) -> ExitCode {
 }
 
 fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
-    let mut options = refine::Options {
-        random: 2000,
-        seed: 0,
-    };
+    let mut options = refine::Options::new(2000, 0);
     let mut args = Vec::new();
     let mut emit_c: Option<PathBuf> = None;
     let mut raw = raw.into_iter();
@@ -388,10 +385,7 @@ fn check_passes(path: &Path, raw: Vec<String>) -> ExitCode {
     let mut pipeline = false;
     let mut dump = false;
     let mut emit_c: Option<PathBuf> = None;
-    let mut options = refine::Options {
-        random: 2000,
-        seed: 0,
-    };
+    let mut options = refine::Options::new(2000, 0);
     let mut args = Vec::new();
     let mut raw = raw.into_iter();
     while let Some(arg) = raw.next() {

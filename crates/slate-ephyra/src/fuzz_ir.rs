@@ -52,6 +52,7 @@ pub(crate) enum Mode {
     Expr,
     Expressions,
     Locals,
+    ControlFlow,
 }
 
 impl Mode {
@@ -60,8 +61,9 @@ impl Mode {
             "expr" => Ok(Self::Expr),
             "expressions" => Ok(Self::Expressions),
             "locals" => Ok(Self::Locals),
+            "control-flow" => Ok(Self::ControlFlow),
             _ => Err(format!(
-                "unknown generator mode `{text}` (expected: expr, expressions, locals)"
+                "unknown generator mode `{text}` (expected: expr, expressions, locals, control-flow)"
             )),
         }
     }
@@ -71,6 +73,7 @@ impl Mode {
             Self::Expr => "expr",
             Self::Expressions => "expressions",
             Self::Locals => "locals",
+            Self::ControlFlow => "control-flow",
         }
     }
 }
@@ -111,7 +114,75 @@ impl Generator {
             Mode::Expr => self.generate(seed, depth),
             Mode::Expressions => self.generate_expressions(seed, depth),
             Mode::Locals => self.generate_locals(seed, depth),
+            Mode::ControlFlow => self.generate_control_flow(seed, depth),
         }
+    }
+
+    pub(crate) fn generate_control_flow(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
+        let mut source = Source::new(seed, 8);
+        let mut module = Module::new(self.target.clone());
+        let id = module.fresh_binding();
+        let width = *source.pick(&WIDTHS);
+        let signed = source.bool_with(0.5);
+        let ty = Type::integer(width, signed);
+        let mut fixed = Vec::new();
+        let mut inputs = Vec::new();
+        for name in &["x", "y"][..source.int(1usize..=2)] {
+            fixed.push(span(Parameter {
+                id: module.fresh_binding(),
+                name: Some((*name).into()),
+                ty: ty.clone(),
+                restrict: false,
+                is_const: false,
+                access: Access::default(),
+                array: None,
+            }));
+            let n = source.pick(&self.values[&(width, signed)]).clone();
+            inputs.push(Int::new(
+                n,
+                IntType {
+                    width,
+                    signed,
+                    boolean: false,
+                    bit_precise: false,
+                },
+            ));
+        }
+        let body = {
+            let mut builder = LocalsBuilder {
+                source,
+                generator: self,
+                module: &mut module,
+                params: &fixed,
+                ints: fixed.iter().map(|p| (p.value.id, p.ty.clone())).collect(),
+                acc: None,
+            };
+            builder.build_control_flow(depth)
+        };
+        let return_ty = ty;
+        module.functions.push(span(Function {
+            id,
+            name: "test".into(),
+            parameters: Parameters::Prototype {
+                fixed,
+                variadic: false,
+            },
+            return_type: Some(return_ty),
+            abi: Some(AbiSignature {
+                convention: AbiConvention::SysV64,
+                calling: CallConv::C,
+                regparm: 0,
+                sse_regparm: false,
+                arguments: vec![AbiPass::Scalar; inputs.len()],
+                result: AbiPass::Scalar,
+            }),
+            linkage: Linkage::External,
+            symbol: SymbolAttributes::default(),
+            semantics: FunctionSemantics::default(),
+            body: Some(body),
+            fallthrough: Some(Fallthrough::UndefinedIfUsed),
+        }));
+        (module, inputs)
     }
 
     pub(crate) fn generate_locals(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
@@ -694,6 +765,977 @@ impl LocalsBuilder<'_> {
             None => read_binding(self.params[0].value.id, self.ty(), Access::default()),
         };
         body.push(span(Statement::Return(Some(result))));
+        body
+    }
+
+    fn masked_param(&mut self, mask: u64) -> Value {
+        let p = self.source.pick(self.params);
+        let ty = p.ty.clone();
+        value(
+            ty.clone(),
+            ValueKind::Arith {
+                op: ArithOp::And,
+                left: Box::new(read_binding(p.value.id, ty.clone(), Access::default())),
+                right: Box::new(constant(ty, BigInt::from(mask))),
+                semantics: ArithSema::Exact,
+            },
+        )
+    }
+
+    fn false_condition(&mut self) -> Evaluation {
+        let expr = if self.source.bool_with(0.65) {
+            bool_const(false)
+        } else {
+            let ty = self.ty();
+            let (op, a, b) = match self.source.int(0u8..=2) {
+                0 => (CompareOp::Eq, 1, 0),
+                1 => (CompareOp::Lt, 2, 1),
+                _ => (CompareOp::Gt, 0, 3),
+            };
+            value(
+                Type::Bool,
+                ValueKind::Compare {
+                    op,
+                    left: Box::new(constant(ty.clone(), a.into())),
+                    right: Box::new(constant(ty, b.into())),
+                    exceptions: None,
+                    reason: None,
+                },
+            )
+        };
+        Evaluation {
+            statements: Vec::new(),
+            value: expr,
+        }
+    }
+
+    fn mix_expr(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        let val = self.with_tree(|tree| tree.expr_int(depth.min(1)));
+        let val = if val.ty == ty {
+            val
+        } else {
+            self.with_tree(|tree| tree.expr_cast_to(val, &ty))
+        };
+        self.mix_into_acc(body, val);
+    }
+
+    fn emit_do_while_zero(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let id = self.fresh();
+        let saved = self.ints.len();
+        let mut inner = Vec::new();
+        self.mix_expr(&mut inner, depth);
+        if self.source.bool_with(0.65) {
+            let cond = self.with_tree(|tree| tree.expr_bool(1));
+            let jump = if self.source.bool_with(0.5) {
+                Statement::Break(id)
+            } else {
+                Statement::Continue(id)
+            };
+            inner.push(span(Statement::If {
+                init: Vec::new(),
+                condition: cond,
+                then_body: vec![span(jump)],
+                else_body: None,
+                folded: None,
+            }));
+        }
+        if depth > 1 && self.source.bool_with(0.3) {
+            self.emit_do_while_zero(&mut inner, depth - 1);
+        } else if self.source.bool_with(0.5) {
+            self.emit_inline_temp(&mut inner, depth);
+        }
+        self.mix_expr(&mut inner, depth);
+        self.ints.truncate(saved);
+        let condition = self.false_condition();
+        body.push(span(Statement::DoWhile {
+            id,
+            body: inner,
+            condition,
+        }));
+    }
+
+    fn emit_block_flatten(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let saved = self.ints.len();
+        match self.source.int(0u8..=2) {
+            0 => {
+                // Plain block without top-level declarations (flattens)
+                let mut inner = Vec::new();
+                let count = self.source.int(1usize..=2);
+                for _ in 0..count {
+                    self.mix_expr(&mut inner, depth);
+                }
+                if self.source.bool_with(0.4) {
+                    inner.push(span(Statement::Null));
+                }
+                body.push(span(Statement::Block(inner)));
+            }
+            1 => {
+                // Nested blocks without declarations (multi-level flatten)
+                let mut leaf = Vec::new();
+                self.mix_expr(&mut leaf, depth);
+                let mut middle = vec![span(Statement::Block(leaf))];
+                if self.source.bool_with(0.5) {
+                    self.mix_expr(&mut middle, depth);
+                }
+                body.push(span(Statement::Block(middle)));
+            }
+            _ => {
+                // Block with a Let/Temporary at top level (must NOT flatten)
+                let mut inner = Vec::new();
+                if self.source.bool_with(0.5) {
+                    self.emit_decl_init(&mut inner, depth);
+                } else {
+                    self.emit_inline_temp(&mut inner, depth);
+                }
+                body.push(span(Statement::Block(inner)));
+            }
+        }
+        self.ints.truncate(saved);
+    }
+
+    fn emit_labeled_block(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let saved = self.ints.len();
+        match self.source.int(0u8..=5) {
+            0 => {
+                // dissolve: zero breaks to id
+                let id = self.fresh();
+                let mut inner = Vec::new();
+                if self.source.bool_with(0.5) {
+                    self.emit_inline_temp(&mut inner, depth);
+                } else {
+                    self.mix_expr(&mut inner, depth);
+                }
+                body.push(span(Statement::LabeledBlock { id, body: inner }));
+            }
+            1 => {
+                // multiple exits: must remain a LabeledBlock
+                let id = self.fresh();
+                let mut inner = Vec::new();
+                for _ in 0..2 {
+                    let cond = self.with_tree(|tree| tree.expr_bool(1));
+                    let mut then_body = Vec::new();
+                    self.mix_expr(&mut then_body, depth);
+                    then_body.push(span(Statement::Break(id)));
+                    inner.push(span(Statement::If {
+                        init: Vec::new(),
+                        condition: cond,
+                        then_body,
+                        else_body: None,
+                        folded: None,
+                    }));
+                }
+                self.mix_expr(&mut inner, depth);
+                body.push(span(Statement::LabeledBlock { id, body: inner }));
+            }
+            2 => {
+                // redundant trailing break
+                let id = self.fresh();
+                let mut inner = Vec::new();
+                self.mix_expr(&mut inner, depth);
+                let cond = self.with_tree(|tree| tree.expr_bool(1));
+                inner.push(span(Statement::If {
+                    init: Vec::new(),
+                    condition: cond,
+                    then_body: vec![span(Statement::Break(id))],
+                    else_body: None,
+                    folded: None,
+                }));
+                self.mix_expr(&mut inner, depth);
+                inner.push(span(Statement::Break(id)));
+                body.push(span(Statement::LabeledBlock { id, body: inner }));
+            }
+            3 => {
+                // else_arm: if arm breaks to outer exit with movable tail
+                let outer = self.fresh();
+                let mut outer_body = Vec::new();
+                let cond = self.with_tree(|tree| tree.expr_bool(1));
+                let break_then = self.source.bool_with(0.6);
+                let empty_arm = self.source.bool_with(0.5);
+                let (then_body, else_body) = if break_then {
+                    let mut t = Vec::new();
+                    if !empty_arm {
+                        self.mix_expr(&mut t, depth);
+                    }
+                    t.push(span(Statement::Break(outer)));
+                    let e = if self.source.bool_with(0.5) {
+                        let mut e = Vec::new();
+                        self.mix_expr(&mut e, depth);
+                        Some(e)
+                    } else {
+                        None
+                    };
+                    (t, e)
+                } else {
+                    let mut t = Vec::new();
+                    self.mix_expr(&mut t, depth);
+                    let mut e = Vec::new();
+                    self.mix_expr(&mut e, depth);
+                    e.push(span(Statement::Break(outer)));
+                    (t, Some(e))
+                };
+                outer_body.push(span(Statement::If {
+                    init: Vec::new(),
+                    condition: cond,
+                    then_body,
+                    else_body,
+                    folded: None,
+                }));
+                let tail_len = self.source.int(1usize..=2);
+                for _ in 0..tail_len {
+                    self.mix_expr(&mut outer_body, depth);
+                }
+                body.push(span(Statement::LabeledBlock {
+                    id: outer,
+                    body: outer_body,
+                }));
+            }
+            4 => {
+                // sink: inner labeled block ending in diverging if/else with 1 break to inner
+                let outer = self.fresh();
+                let inner = self.fresh();
+                let ty = self.ty();
+                let shadow_test = self.source.bool_with(0.35);
+                let mut inner_body = Vec::new();
+                if shadow_test {
+                    let v = self.fresh();
+                    let val = constant(ty.clone(), 5.into());
+                    inner_body.push(let_local(
+                        v,
+                        "x".into(),
+                        ty.clone(),
+                        Some(val),
+                        None,
+                        Access::default(),
+                    ));
+                    self.mix_into_acc(
+                        &mut inner_body,
+                        read_binding(v, ty.clone(), Access::default()),
+                    );
+                }
+                let cond = self.with_tree(|tree| tree.expr_bool(1));
+                let mut then_body = Vec::new();
+                self.mix_expr(&mut then_body, depth);
+                then_body.push(span(Statement::Break(inner)));
+                let mut else_body = Vec::new();
+                self.mix_expr(&mut else_body, depth);
+                else_body.push(span(Statement::Break(outer)));
+                inner_body.push(span(Statement::If {
+                    init: Vec::new(),
+                    condition: cond,
+                    then_body,
+                    else_body: Some(else_body),
+                    folded: None,
+                }));
+                let mut outer_body = vec![span(Statement::LabeledBlock {
+                    id: inner,
+                    body: inner_body,
+                })];
+                self.mix_expr(&mut outer_body, depth);
+                if shadow_test {
+                    // Read parameter x so shadowing check is exercised
+                    self.mix_into_acc(
+                        &mut outer_body,
+                        read_binding(self.params[0].value.id, ty, Access::default()),
+                    );
+                }
+                body.push(span(Statement::LabeledBlock {
+                    id: outer,
+                    body: outer_body,
+                }));
+            }
+            _ => {
+                // loop_block: labeled block wrapping a single bounded loop with break(outer)
+                let outer = self.fresh();
+                let mut inner = Vec::new();
+                self.emit_counted_for(&mut inner, depth, Some(outer));
+                body.push(span(Statement::LabeledBlock {
+                    id: outer,
+                    body: inner,
+                }));
+            }
+        }
+        self.ints.truncate(saved);
+    }
+
+    fn emit_counted_for(
+        &mut self,
+        body: &mut Vec<Span<Statement>>,
+        depth: u32,
+        outer_break: Option<BindingId>,
+    ) {
+        let loop_id = self.fresh();
+        let saved = self.ints.len();
+        let ty = self.ty();
+        let perturbation = self.source.int(0u8..=9);
+        let write_init = perturbation == 9 || self.source.bool_with(0.45);
+        let volatile = perturbation == 8;
+        let access = Access {
+            volatile,
+            atomic: false,
+            align: None,
+        };
+        let i = self.fresh();
+        let start = match self.source.int(0u8..=3) {
+            0 | 1 => constant(ty.clone(), 0.into()),
+            2 => constant(ty.clone(), 1.into()),
+            _ => self.masked_param(1),
+        };
+        let init = if write_init {
+            let pre_init = self
+                .source
+                .bool_with(0.5)
+                .then(|| constant(ty.clone(), 0.into()));
+            body.push(let_local(
+                i,
+                format!("i{}", i.0),
+                ty.clone(),
+                pre_init,
+                None,
+                access,
+            ));
+            vec![write_binding(i, ty.clone(), access, start)]
+        } else {
+            vec![let_local(
+                i,
+                format!("i{}", i.0),
+                ty.clone(),
+                Some(start),
+                None,
+                access,
+            )]
+        };
+
+        let mut end_local = None;
+        let end = match self.source.int(0u8..=3) {
+            0 | 1 => {
+                let bound = self.source.int(0u64..=6);
+                constant(ty.clone(), BigInt::from(bound))
+            }
+            2 => {
+                let n = self.fresh();
+                let masked = self.masked_param(7);
+                body.push(let_local(
+                    n,
+                    format!("n{}", n.0),
+                    ty.clone(),
+                    Some(masked),
+                    None,
+                    Access::default(),
+                ));
+                end_local = Some(n);
+                read_binding(n, ty.clone(), Access::default())
+            }
+            _ => {
+                let masked = self.masked_param(3);
+                value(
+                    ty.clone(),
+                    ValueKind::Arith {
+                        op: ArithOp::Add,
+                        left: Box::new(masked),
+                        right: Box::new(constant(ty.clone(), 1.into())),
+                        semantics: ArithSema::Integer {
+                            overflow: Overflow::Wrap,
+                        },
+                    },
+                )
+            }
+        };
+
+        let (op, left, right) = match self.source.int(0u8..=3) {
+            0 => (CompareOp::Lt, read_binding(i, ty.clone(), access), end),
+            1 => (CompareOp::Le, read_binding(i, ty.clone(), access), end),
+            2 => (CompareOp::Gt, end, read_binding(i, ty.clone(), access)),
+            _ => (CompareOp::Ge, end, read_binding(i, ty.clone(), access)),
+        };
+        let condition = Some(Evaluation {
+            statements: Vec::new(),
+            value: value(
+                Type::Bool,
+                ValueKind::Compare {
+                    op,
+                    left: Box::new(left),
+                    right: Box::new(right),
+                    exceptions: None,
+                    reason: None,
+                },
+            ),
+        });
+
+        let step = if perturbation == 7 { 2 } else { 1 };
+        let inc_overflow = if self.source.bool_with(0.5) {
+            Overflow::Wrap
+        } else {
+            Overflow::Undefined
+        };
+        let inc_stmts = match self.source.int(0u8..=2) {
+            0 => vec![write_binding(
+                i,
+                ty.clone(),
+                access,
+                value(
+                    ty.clone(),
+                    ValueKind::Arith {
+                        op: ArithOp::Add,
+                        left: Box::new(read_binding(i, ty.clone(), access)),
+                        right: Box::new(constant(ty.clone(), step.into())),
+                        semantics: ArithSema::Integer {
+                            overflow: inc_overflow,
+                        },
+                    },
+                ),
+            )],
+            1 => {
+                let t = self.fresh();
+                vec![
+                    span(Statement::Temporary {
+                        id: t,
+                        ty: ty.clone(),
+                        initializer: Some(read_binding(i, ty.clone(), access)),
+                        unsequenced: false,
+                    }),
+                    write_binding(
+                        i,
+                        ty.clone(),
+                        access,
+                        value(
+                            ty.clone(),
+                            ValueKind::Arith {
+                                op: ArithOp::Add,
+                                left: Box::new(read_binding(t, ty.clone(), Access::default())),
+                                right: Box::new(constant(ty.clone(), step.into())),
+                                semantics: ArithSema::Integer {
+                                    overflow: inc_overflow,
+                                },
+                            },
+                        ),
+                    ),
+                ]
+            }
+            _ => vec![span(Statement::Expression(value(
+                ty.clone(),
+                ValueKind::Update {
+                    place: Place::new(ty.clone(), PlaceKind::Binding(i), access),
+                    computation: Box::new(value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Add,
+                            left: Box::new(value(ty.clone(), ValueKind::OldValue)),
+                            right: Box::new(constant(ty.clone(), step.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: inc_overflow,
+                            },
+                        },
+                    )),
+                    postfix: self.source.bool_with(0.5),
+                    ordering: None,
+                },
+            )))],
+        };
+        let increment = Some(Evaluation {
+            statements: inc_stmts,
+            value: value(Type::Void, ValueKind::Void),
+        });
+
+        let mut loop_body = Vec::new();
+        self.mix_into_acc(&mut loop_body, read_binding(i, ty.clone(), access));
+        if let Some(outer) = outer_break {
+            let cond = self.with_tree(|tree| tree.expr_bool(0));
+            loop_body.push(span(Statement::If {
+                init: Vec::new(),
+                condition: cond,
+                then_body: vec![span(Statement::Break(outer))],
+                else_body: None,
+                folded: None,
+            }));
+        } else if self.source.bool_with(0.3) {
+            let cond = self.with_tree(|tree| tree.expr_bool(0));
+            let jump = if self.source.bool_with(0.5) {
+                Statement::Continue(loop_id)
+            } else {
+                Statement::Break(loop_id)
+            };
+            loop_body.push(span(Statement::If {
+                init: Vec::new(),
+                condition: cond,
+                then_body: vec![span(jump)],
+                else_body: None,
+                folded: None,
+            }));
+        }
+        if perturbation == 5 {
+            // Mutate index inside body (bounded so loop still terminates)
+            let cond = value(
+                Type::Bool,
+                ValueKind::Compare {
+                    op: CompareOp::Lt,
+                    left: Box::new(read_binding(i, ty.clone(), access)),
+                    right: Box::new(constant(ty.clone(), 2.into())),
+                    exceptions: None,
+                    reason: None,
+                },
+            );
+            loop_body.push(span(Statement::If {
+                init: Vec::new(),
+                condition: cond,
+                then_body: vec![write_binding(
+                    i,
+                    ty.clone(),
+                    access,
+                    value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Add,
+                            left: Box::new(read_binding(i, ty.clone(), access)),
+                            right: Box::new(constant(ty.clone(), 1.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: Overflow::Wrap,
+                            },
+                        },
+                    ),
+                )],
+                else_body: None,
+                folded: None,
+            }));
+        }
+        if perturbation == 6
+            && let Some(n) = end_local
+        {
+            // Mutate bound local inside body (breaks invariance)
+            let cond = value(
+                Type::Bool,
+                ValueKind::Compare {
+                    op: CompareOp::Gt,
+                    left: Box::new(read_binding(n, ty.clone(), Access::default())),
+                    right: Box::new(constant(ty.clone(), 0.into())),
+                    exceptions: None,
+                    reason: None,
+                },
+            );
+            loop_body.push(span(Statement::If {
+                init: Vec::new(),
+                condition: cond,
+                then_body: vec![write_binding(
+                    n,
+                    ty.clone(),
+                    Access::default(),
+                    value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Sub,
+                            left: Box::new(read_binding(n, ty.clone(), Access::default())),
+                            right: Box::new(constant(ty.clone(), 1.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: Overflow::Wrap,
+                            },
+                        },
+                    ),
+                )],
+                else_body: None,
+                folded: None,
+            }));
+        }
+        if depth > 1 && self.source.bool_with(0.35) {
+            match self.source.int(0u8..=2) {
+                0 => self.emit_do_while_zero(&mut loop_body, depth - 1),
+                1 => self.emit_block_flatten(&mut loop_body, depth - 1),
+                _ => self.emit_inline_temp(&mut loop_body, depth - 1),
+            }
+        }
+        body.push(span(Statement::For {
+            id: loop_id,
+            init,
+            condition,
+            increment,
+            body: loop_body,
+        }));
+        if perturbation == 9 && write_init {
+            // Read index after loop so range_index rejects it
+            self.mix_into_acc(body, read_binding(i, ty, access));
+        }
+        self.ints.truncate(saved);
+    }
+
+    fn emit_while_loop(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let loop_id = self.fresh();
+        let saved = self.ints.len();
+        let ty = self.ty();
+        match self.source.int(0u8..=2) {
+            0 => {
+                // while (false)
+                let mut loop_body = Vec::new();
+                self.mix_expr(&mut loop_body, depth);
+                body.push(span(Statement::While {
+                    id: loop_id,
+                    condition: self.false_condition(),
+                    body: loop_body,
+                }));
+            }
+            1 => {
+                // Bounded countdown: k = x & 7; while (k > 0) { k -= 1; ... }
+                let k = self.fresh();
+                let start = self.masked_param(7);
+                body.push(let_local(
+                    k,
+                    format!("k{}", k.0),
+                    ty.clone(),
+                    Some(start),
+                    None,
+                    Access::default(),
+                ));
+                let mut loop_body = vec![write_binding(
+                    k,
+                    ty.clone(),
+                    Access::default(),
+                    value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Sub,
+                            left: Box::new(read_binding(k, ty.clone(), Access::default())),
+                            right: Box::new(constant(ty.clone(), 1.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: Overflow::Wrap,
+                            },
+                        },
+                    ),
+                )];
+                self.mix_into_acc(
+                    &mut loop_body,
+                    read_binding(k, ty.clone(), Access::default()),
+                );
+                if self.source.bool_with(0.3) {
+                    let cond = self.with_tree(|tree| tree.expr_bool(0));
+                    let jump = if self.source.bool_with(0.5) {
+                        Statement::Continue(loop_id)
+                    } else {
+                        Statement::Break(loop_id)
+                    };
+                    loop_body.push(span(Statement::If {
+                        init: Vec::new(),
+                        condition: cond,
+                        then_body: vec![span(jump)],
+                        else_body: None,
+                        folded: None,
+                    }));
+                }
+                let condition = Evaluation {
+                    statements: Vec::new(),
+                    value: value(
+                        Type::Bool,
+                        ValueKind::Compare {
+                            op: CompareOp::Gt,
+                            left: Box::new(read_binding(k, ty.clone(), Access::default())),
+                            right: Box::new(constant(ty, 0.into())),
+                            exceptions: None,
+                            reason: None,
+                        },
+                    ),
+                };
+                body.push(span(Statement::While {
+                    id: loop_id,
+                    condition,
+                    body: loop_body,
+                }));
+            }
+            _ => {
+                // Bounded count-up: k = 0; bound = x & 7; while (k < bound) { k += 1; ... }
+                let k = self.fresh();
+                let bound = self.fresh();
+                body.push(let_local(
+                    k,
+                    format!("k{}", k.0),
+                    ty.clone(),
+                    Some(constant(ty.clone(), 0.into())),
+                    None,
+                    Access::default(),
+                ));
+                let mask = self.masked_param(7);
+                body.push(let_local(
+                    bound,
+                    format!("b{}", bound.0),
+                    ty.clone(),
+                    Some(mask),
+                    None,
+                    Access::default(),
+                ));
+                let mut loop_body = vec![write_binding(
+                    k,
+                    ty.clone(),
+                    Access::default(),
+                    value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Add,
+                            left: Box::new(read_binding(k, ty.clone(), Access::default())),
+                            right: Box::new(constant(ty.clone(), 1.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: Overflow::Wrap,
+                            },
+                        },
+                    ),
+                )];
+                self.mix_into_acc(
+                    &mut loop_body,
+                    read_binding(k, ty.clone(), Access::default()),
+                );
+                let condition = Evaluation {
+                    statements: Vec::new(),
+                    value: value(
+                        Type::Bool,
+                        ValueKind::Compare {
+                            op: CompareOp::Lt,
+                            left: Box::new(read_binding(k, ty.clone(), Access::default())),
+                            right: Box::new(read_binding(bound, ty, Access::default())),
+                            exceptions: None,
+                            reason: None,
+                        },
+                    ),
+                };
+                body.push(span(Statement::While {
+                    id: loop_id,
+                    condition,
+                    body: loop_body,
+                }));
+            }
+        }
+        self.ints.truncate(saved);
+    }
+
+    fn emit_do_while_bounded(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let loop_id = self.fresh();
+        let saved = self.ints.len();
+        let ty = self.ty();
+        let k = self.fresh();
+        let bound = self.fresh();
+        body.push(let_local(
+            k,
+            format!("k{}", k.0),
+            ty.clone(),
+            Some(constant(ty.clone(), 0.into())),
+            None,
+            Access::default(),
+        ));
+        let mask = self.masked_param(7);
+        body.push(let_local(
+            bound,
+            format!("b{}", bound.0),
+            ty.clone(),
+            Some(mask),
+            None,
+            Access::default(),
+        ));
+        let mut loop_body = vec![write_binding(
+            k,
+            ty.clone(),
+            Access::default(),
+            value(
+                ty.clone(),
+                ValueKind::Arith {
+                    op: ArithOp::Add,
+                    left: Box::new(read_binding(k, ty.clone(), Access::default())),
+                    right: Box::new(constant(ty.clone(), 1.into())),
+                    semantics: ArithSema::Integer {
+                        overflow: Overflow::Wrap,
+                    },
+                },
+            ),
+        )];
+        self.mix_into_acc(
+            &mut loop_body,
+            read_binding(k, ty.clone(), Access::default()),
+        );
+        if self.source.bool_with(0.35) {
+            let cond = self.with_tree(|tree| tree.expr_bool(0));
+            let jump = if self.source.bool_with(0.5) {
+                Statement::Continue(loop_id)
+            } else {
+                Statement::Break(loop_id)
+            };
+            loop_body.push(span(Statement::If {
+                init: Vec::new(),
+                condition: cond,
+                then_body: vec![span(jump)],
+                else_body: None,
+                folded: None,
+            }));
+        }
+        if depth > 1 && self.source.bool_with(0.3) {
+            self.emit_block_flatten(&mut loop_body, depth - 1);
+        }
+        let condition = Evaluation {
+            statements: Vec::new(),
+            value: value(
+                Type::Bool,
+                ValueKind::Compare {
+                    op: CompareOp::Lt,
+                    left: Box::new(read_binding(k, ty.clone(), Access::default())),
+                    right: Box::new(read_binding(bound, ty, Access::default())),
+                    exceptions: None,
+                    reason: None,
+                },
+            ),
+        };
+        body.push(span(Statement::DoWhile {
+            id: loop_id,
+            body: loop_body,
+            condition,
+        }));
+        self.ints.truncate(saved);
+    }
+
+    fn emit_nested_loops(&mut self, body: &mut Vec<Span<Statement>>) {
+        let ty = self.ty();
+        let outer = self.fresh();
+        let inner = self.fresh();
+        let i = self.fresh();
+        let j = self.fresh();
+        let outer_end = self.masked_param(3);
+        let inner_end = self.masked_param(3);
+        let pair = value(
+            ty.clone(),
+            ValueKind::Arith {
+                op: ArithOp::Xor,
+                left: Box::new(read_binding(i, ty.clone(), Access::default())),
+                right: Box::new(read_binding(j, ty.clone(), Access::default())),
+                semantics: ArithSema::Exact,
+            },
+        );
+        let mut inner_body = Vec::new();
+        self.mix_into_acc(&mut inner_body, pair);
+        let inner_loop = span(Statement::For {
+            id: inner,
+            init: vec![let_local(
+                j,
+                format!("j{}", j.0),
+                ty.clone(),
+                Some(constant(ty.clone(), 0.into())),
+                None,
+                Access::default(),
+            )],
+            condition: Some(Evaluation {
+                statements: Vec::new(),
+                value: value(
+                    Type::Bool,
+                    ValueKind::Compare {
+                        op: CompareOp::Lt,
+                        left: Box::new(read_binding(j, ty.clone(), Access::default())),
+                        right: Box::new(inner_end),
+                        exceptions: None,
+                        reason: None,
+                    },
+                ),
+            }),
+            increment: Some(Evaluation {
+                statements: vec![write_binding(
+                    j,
+                    ty.clone(),
+                    Access::default(),
+                    value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Add,
+                            left: Box::new(read_binding(j, ty.clone(), Access::default())),
+                            right: Box::new(constant(ty.clone(), 1.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: Overflow::Wrap,
+                            },
+                        },
+                    ),
+                )],
+                value: value(Type::Void, ValueKind::Void),
+            }),
+            body: inner_body,
+        });
+        body.push(span(Statement::For {
+            id: outer,
+            init: vec![let_local(
+                i,
+                format!("i{}", i.0),
+                ty.clone(),
+                Some(constant(ty.clone(), 0.into())),
+                None,
+                Access::default(),
+            )],
+            condition: Some(Evaluation {
+                statements: Vec::new(),
+                value: value(
+                    Type::Bool,
+                    ValueKind::Compare {
+                        op: CompareOp::Lt,
+                        left: Box::new(read_binding(i, ty.clone(), Access::default())),
+                        right: Box::new(outer_end),
+                        exceptions: None,
+                        reason: None,
+                    },
+                ),
+            }),
+            increment: Some(Evaluation {
+                statements: vec![write_binding(
+                    i,
+                    ty.clone(),
+                    Access::default(),
+                    value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Add,
+                            left: Box::new(read_binding(i, ty.clone(), Access::default())),
+                            right: Box::new(constant(ty, 1.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: Overflow::Wrap,
+                            },
+                        },
+                    ),
+                )],
+                value: value(Type::Void, ValueKind::Void),
+            }),
+            body: vec![inner_loop],
+        }));
+    }
+
+    fn build_control_flow(&mut self, depth: u32) -> Vec<Span<Statement>> {
+        let mut body = Vec::new();
+        let ty = self.ty();
+        let acc = self.fresh();
+        body.push(let_local(
+            acc,
+            "acc".into(),
+            ty.clone(),
+            Some(read_binding(
+                self.params[0].value.id,
+                ty.clone(),
+                Access::default(),
+            )),
+            None,
+            Access::default(),
+        ));
+        self.acc = Some(acc);
+        let count = 2 + self.source.int(0usize..=depth as usize);
+        for _ in 0..count {
+            match self.source.int(0u8..=8) {
+                0 => self.emit_do_while_zero(&mut body, depth),
+                1 => self.emit_block_flatten(&mut body, depth),
+                2 => self.emit_labeled_block(&mut body, depth),
+                3 => self.emit_counted_for(&mut body, depth, None),
+                4 => self.emit_while_loop(&mut body, depth),
+                5 => self.emit_do_while_bounded(&mut body, depth),
+                6 => self.emit_nested_loops(&mut body),
+                7 => match self.source.int(0u8..=2) {
+                    0 => self.emit_inline_temp(&mut body, depth),
+                    1 => self.emit_temp_copy(&mut body),
+                    _ => self.emit_dead_temp(&mut body, depth),
+                },
+                _ => match self.source.int(0u8..=2) {
+                    0 => self.emit_decl_init(&mut body, depth),
+                    1 => self.emit_truth_local(&mut body, depth),
+                    _ => self.emit_bool_temp_branch(&mut body),
+                },
+            }
+        }
+        body.push(span(Statement::Return(Some(read_binding(
+            acc,
+            ty,
+            Access::default(),
+        )))));
         body
     }
 }
@@ -1403,6 +2445,32 @@ mod tests {
             slate_ephyra::validate(&module).unwrap();
             let text = module.display(false).to_string();
             let (again, inputs) = generator.generate_locals(seed, depth);
+            assert_eq!(text, again.display(false).to_string());
+            assert_eq!(args, inputs);
+            let parsed = slate_ir::parse::parse_module(&text)
+                .unwrap_or_else(|e| panic!("seed {seed}: {e}\n{text}"));
+            slate_ephyra::validate(&parsed).unwrap();
+            let evaluate = |m: &Module| match Interpreter::new(m).run(
+                &m.functions[0],
+                args.iter().cloned().map(Scalar::Int).collect(),
+            ) {
+                Ok(Some(v)) => v.to_string(),
+                Err(stop @ (Stop::Trap { .. } | Stop::Ub { .. })) => stop.to_string(),
+                other => panic!("seed {seed}: {other:?}"),
+            };
+            assert_eq!(evaluate(&module), evaluate(&parsed), "seed {seed}");
+        }
+    }
+
+    #[test]
+    fn control_flow_cases_replay() {
+        let generator = Generator::new();
+        for seed in 0..256 {
+            let depth = 1 + (seed % 5) as u32;
+            let (module, args) = generator.generate_control_flow(seed, depth);
+            slate_ephyra::validate(&module).unwrap();
+            let text = module.display(false).to_string();
+            let (again, inputs) = generator.generate_control_flow(seed, depth);
             assert_eq!(text, again.display(false).to_string());
             assert_eq!(args, inputs);
             let parsed = slate_ir::parse::parse_module(&text)
