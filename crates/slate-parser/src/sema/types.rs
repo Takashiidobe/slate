@@ -1659,8 +1659,18 @@ impl Elaborator<'_> {
             return abi;
         }
         let mut scalar = ty;
-        while let Type::Array { element, .. } | Type::VariableArray { element, .. } = scalar {
-            scalar = element;
+        loop {
+            scalar = match scalar {
+                Type::Array { element, .. } | Type::VariableArray { element, .. } => element,
+                Type::Defined(id) => match &self.definitions[id.0 as usize].kind {
+                    crate::ir::TypeDefinitionKind::Enum {
+                        underlying: Some(underlying),
+                        ..
+                    } => underlying,
+                    _ => break,
+                },
+                _ => break,
+            };
         }
         match scalar {
             Type::Numeric(NumericType::Integer { width: 64, .. })

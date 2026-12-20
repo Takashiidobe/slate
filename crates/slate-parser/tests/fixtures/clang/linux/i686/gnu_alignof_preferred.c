@@ -17,6 +17,13 @@ unsigned iso_array(void) { return _Alignof(long long[2]); }
 unsigned gnu_member(struct holder *p) { return __alignof__(p->ll); }
 unsigned gnu_struct(void) { return __alignof__(struct holder); }
 
+enum wide { WIDE = 4294967296 };
+enum wide_negative { WIDE_NEGATIVE = -4294967296 };
+unsigned gnu_enum(void) { return __alignof__(enum wide); }
+unsigned gnu_enum_negative(void) { return __alignof__(enum wide_negative); }
+unsigned gnu_enum_array(void) { return __alignof__(enum wide[2]); }
+unsigned iso_enum(void) { return _Alignof(enum wide); }
+
 // SLATE-FILECHECK-BEGIN IR
 // IR: module {
 // IR-NEXT:     target "i686-unknown-linux-gnu" {
@@ -44,6 +51,12 @@ unsigned gnu_struct(void) { return __alignof__(struct holder); }
 // IR-NEXT:         field0 tag: i8;
 // IR-NEXT:         field1 ll: i64;
 // IR-NEXT:     } [size=12, align=4, offsets=[0, 4]];
+// IR-NEXT:     type @type[[TYPE_wide:[0-9]+]] wide = enum : u64 {
+// IR-NEXT:         %[[VALUE_WIDE:[0-9]+]] WIDE = const<u64>(4294967296);
+// IR-NEXT:     } [size=8, align=4];
+// IR-NEXT:     type @type[[TYPE_wide_negative:[0-9]+]] wide_negative = enum : i64 {
+// IR-NEXT:         %[[VALUE_WIDE]] WIDE_NEGATIVE = const<i64>(-4294967296);
+// IR-NEXT:     } [size=8, align=4];
 // IR-NEXT:     global %[[VALUE_pair:[0-9]+]] pair: array<i64, 2> [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_gnu_type:[0-9]+]] @gnu_type() -> u32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return reinterpret<u32>(const<u32>(8) [c="__size_t"]);
@@ -68,6 +81,18 @@ unsigned gnu_struct(void) { return __alignof__(struct holder); }
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_gnu_struct:[0-9]+]] @gnu_struct() -> u32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return reinterpret<u32>(align_of<u32, @type[[TYPE_holder]]>(4) [c="__size_t"]);
+// IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE_gnu_enum:[0-9]+]] @gnu_enum() -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// IR-NEXT:         return reinterpret<u32>(const<u32>(8) [c="__size_t"]);
+// IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE_gnu_enum_negative:[0-9]+]] @gnu_enum_negative() -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// IR-NEXT:         return reinterpret<u32>(const<u32>(8) [c="__size_t"]);
+// IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE_gnu_enum_array:[0-9]+]] @gnu_enum_array() -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// IR-NEXT:         return reinterpret<u32>(const<u32>(8) [c="__size_t"]);
+// IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE_iso_enum:[0-9]+]] @iso_enum() -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// IR-NEXT:         return reinterpret<u32>(align_of<u32, @type[[TYPE_wide]]>(4) [c="__size_t"]);
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR
