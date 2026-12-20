@@ -803,12 +803,27 @@ impl Lowerer {
 
     fn flag_object(&mut self, object: &ExprId) -> Result<Lvalue, ResolveError> {
         let pointer = self.arg(object)?;
-        let mut place = self.deref(pointer)?;
-        if place.ty == Type::Void {
-            place.c = self.types.ctypes.qual(CTypeKind::UChar);
-            place.place.ty = self.types.ir_type(place.c);
+        let pointee = self
+            .types
+            .ctypes
+            .pointee(pointer.c)
+            .ok_or(ResolveError::Internal("flag object is not a pointer"))?;
+        if matches!(
+            self.types.ctypes.canonical_kind(pointee),
+            CTypeKind::Bool | CTypeKind::UChar
+        ) {
+            return self.deref(pointer);
         }
-        Ok(place)
+        let quals = self.types.ctypes.quals(pointee);
+        let byte = self.types.ctypes.qual(CTypeKind::UChar);
+        let byte_pointer = self.types.ctypes.pointer(byte.with(quals));
+        let pointer = self.apply_conversion(
+            CastKind::Pointer,
+            pointer,
+            byte_pointer,
+            ConversionReason::Explicit,
+        )?;
+        self.deref(pointer)
     }
 
     pub(super) fn flag_constant(&mut self, e: &Site, ty: QualType, value: u8) -> Operand {

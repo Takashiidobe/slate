@@ -31,10 +31,6 @@ fn known_issue(path: &Path, error: &slate_ephyra::Violation) -> bool {
         ("vla-stexp-4.c" | "vla-stexp-6.c", "@foo3b")
         | ("variably_modified_operands.c", "@statement_expression")
         | ("c99-const-expr-11.c", "module") => error.rule.ends_with("is out of scope"),
-        // slate-xw0x.22.23.19
-        ("atomic__stdatomic-flag.c", "@main") => {
-            error.rule == "invalid comparison of @type2 and @type2 yielding bool"
-        }
         _ => false,
     }
 }

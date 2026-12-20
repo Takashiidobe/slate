@@ -75,7 +75,7 @@ compare-exchange and fences get their own.
 | `__atomic_OP_fetch(p, v, o)`                  | `update<T, result=new, atomic=o>(..)`                                                  |
 | `exchange(p, v, o)`                           | `update<T, result=old, atomic=o>(deref(p), v)`                                         |
 | nand / min / max                              | `not(and(old, v))` / `conditional(lt\|gt(old, v), old, v)`                             |
-| `__atomic_test_and_set` / `__atomic_clear`    | `update` to 1 / `write` of 0 (a `void *` pointee is `u8`)                              |
+| `__atomic_test_and_set` / `__atomic_clear`    | `update` to 1 / `write` of 0 on byte 0: `pointer_cast` to `ptr<u8>` unless `bool`     |
 | generic `__atomic_load/store/exchange`        | the same nodes through the pointer arguments                                           |
 | `__c11_atomic_init(p, v)`                     | non-atomic `write`                                                                     |
 | compare-exchange                              | `compare_exchange<T, weak=, success=, failure=>(place, expected, desired)`             |

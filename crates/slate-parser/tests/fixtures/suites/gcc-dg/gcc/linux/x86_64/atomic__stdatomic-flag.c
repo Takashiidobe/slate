@@ -83,27 +83,27 @@ main ()
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: i32 [storage=automatic];
 // DEFAULT-NEXT:         if not<bool>(const<bool>(true)) [folded=false]
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: @type[[TYPE1]] [synthetic] = update<@type[[TYPE1]], result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(1) [c="atomic_flag"]) [c="atomic_flag"] [c="atomic_flag"];
-// DEFAULT-NEXT:         if ne<@type[[TYPE1]]>(read<@type[[TYPE1]]>(%[[VALUE0]]) [c="atomic_flag"], const<@type[[TYPE1]]>(0) [c="atomic_flag"])
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u8 [synthetic] = update<u8, result=old, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(1));
+// DEFAULT-NEXT:         if ne<u8>(read<u8>(%[[VALUE0]]), const<u8>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         write<@type[[TYPE1]], atomic=relaxed>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(0) [c="atomic_flag"]) [c="atomic_flag"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: @type[[TYPE1]] [synthetic] = update<@type[[TYPE1]], result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(1) [c="atomic_flag"]) [c="atomic_flag"] [c="atomic_flag"];
-// DEFAULT-NEXT:         if ne<@type[[TYPE1]]>(read<@type[[TYPE1]]>(%[[VALUE1]]) [c="atomic_flag"], const<@type[[TYPE1]]>(0) [c="atomic_flag"])
+// DEFAULT-NEXT:         write<u8, atomic=relaxed>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(0));
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u8 [synthetic] = update<u8, result=old, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(1));
+// DEFAULT-NEXT:         if ne<u8>(read<u8>(%[[VALUE1]]), const<u8>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         write<@type[[TYPE1]], atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(0) [c="atomic_flag"]) [c="atomic_flag"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: @type[[TYPE1]] [synthetic] = update<@type[[TYPE1]], result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(1) [c="atomic_flag"]) [c="atomic_flag"] [c="atomic_flag"];
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_b]], from_bool<i32, reason=assign>(ne<@type[[TYPE1]]>(read<@type[[TYPE1]]>(%[[VALUE2]]) [c="atomic_flag"], const<@type[[TYPE1]]>(0) [c="atomic_flag"])));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: @type[[TYPE1]] [synthetic] = update<@type[[TYPE1]], result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(1) [c="atomic_flag"]) [c="atomic_flag"] [c="atomic_flag"];
-// DEFAULT-NEXT:         if logical_or<bool>(not<bool>(ne<@type[[TYPE1]]>(read<@type[[TYPE1]]>(%[[VALUE3]]) [c="atomic_flag"], const<@type[[TYPE1]]>(0) [c="atomic_flag"])), ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(0)))
+// DEFAULT-NEXT:         write<u8, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(0));
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u8 [synthetic] = update<u8, result=old, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(1));
+// DEFAULT-NEXT:         write<i32>(%[[VALUE_b]], from_bool<i32, reason=assign>(ne<u8>(read<u8>(%[[VALUE2]]), const<u8>(0))));
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u8 [synthetic] = update<u8, result=old, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(1));
+// DEFAULT-NEXT:         if logical_or<bool>(not<bool>(ne<u8>(read<u8>(%[[VALUE3]]), const<u8>(0))), ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: @type[[TYPE1]] [synthetic] = update<@type[[TYPE1]], result=old, atomic=acq_rel>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(1) [c="atomic_flag"]) [c="atomic_flag"] [c="atomic_flag"];
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_b]], from_bool<i32, reason=assign>(ne<@type[[TYPE1]]>(read<@type[[TYPE1]]>(%[[VALUE4]]) [c="atomic_flag"], const<@type[[TYPE1]]>(0) [c="atomic_flag"])));
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: @type[[TYPE1]] [synthetic] = update<@type[[TYPE1]], result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(1) [c="atomic_flag"]) [c="atomic_flag"] [c="atomic_flag"];
-// DEFAULT-NEXT:         if logical_or<bool>(not<bool>(ne<@type[[TYPE1]]>(read<@type[[TYPE1]]>(%[[VALUE5]]) [c="atomic_flag"], const<@type[[TYPE1]]>(0) [c="atomic_flag"])), ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(1)))
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u8 [synthetic] = update<u8, result=old, atomic=acq_rel>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(1));
+// DEFAULT-NEXT:         write<i32>(%[[VALUE_b]], from_bool<i32, reason=assign>(ne<u8>(read<u8>(%[[VALUE4]]), const<u8>(0))));
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: u8 [synthetic] = update<u8, result=old, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(1));
+// DEFAULT-NEXT:         if logical_or<bool>(not<bool>(ne<u8>(read<u8>(%[[VALUE5]]), const<u8>(0))), ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(1)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         write<@type[[TYPE1]], atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(0) [c="atomic_flag"]) [c="atomic_flag"];
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: @type[[TYPE1]] [synthetic] = update<@type[[TYPE1]], result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]])), const<@type[[TYPE1]]>(1) [c="atomic_flag"]) [c="atomic_flag"] [c="atomic_flag"];
-// DEFAULT-NEXT:         if ne<@type[[TYPE1]]>(read<@type[[TYPE1]]>(%[[VALUE6]]) [c="atomic_flag"], const<@type[[TYPE1]]>(0) [c="atomic_flag"])
+// DEFAULT-NEXT:         write<u8, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(0));
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: u8 [synthetic] = update<u8, result=old, atomic=seq_cst>(deref(pointer_cast<ptr<atomic u8>, reason=explicit>(addr_of<ptr<atomic @type[[TYPE1]]>>(%[[VALUE_a]]))), const<u8>(1));
+// DEFAULT-NEXT:         if ne<u8>(read<u8>(%[[VALUE6]]), const<u8>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
