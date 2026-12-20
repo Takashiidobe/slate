@@ -20,6 +20,7 @@ pub struct DisplayModule<'a> {
     show_spans: bool,
     show_macros: bool,
     show_literals: bool,
+    show_c_spellings: bool,
     compact: bool,
 }
 
@@ -32,6 +33,7 @@ impl Module {
             show_spans: false,
             show_macros: false,
             show_literals: false,
+            show_c_spellings: true,
             compact: false,
         }
     }
@@ -60,6 +62,11 @@ impl DisplayModule<'_> {
 
     pub fn with_literals(mut self, show_literals: bool) -> Self {
         self.show_literals = show_literals;
+        self
+    }
+
+    pub fn with_c_spellings(mut self, show_c_spellings: bool) -> Self {
+        self.show_c_spellings = show_c_spellings;
         self
     }
 }
@@ -291,7 +298,7 @@ impl DisplayModule<'_> {
             Metadata::default()
         };
         let c_types = &self.module.c_types;
-        for (id, c) in &c_types.nodes {
+        for (id, c) in c_types.nodes.iter().filter(|_| self.show_c_spellings) {
             let shown = table
                 .get(id)
                 .is_some_and(|entries| entries.iter().any(|(key, _)| key == "c"));
@@ -336,7 +343,7 @@ impl DisplayModule<'_> {
         Printer {
             metadata: Some(metadata),
             macros: self.show_macros.then_some(&self.module.macros),
-            c_types: Some(&self.module.c_types),
+            c_types: self.show_c_spellings.then_some(&self.module.c_types),
             comments: self.show_comments.then_some(&self.module.comments),
             show_comments: self.show_comments,
             compact: self.compact,

@@ -37,12 +37,56 @@ fn main() -> miette::Result<()> {
     run()
 }
 
+fn check_roundtrip(module: &slate_ir::Module) -> miette::Result<()> {
+    let printed = module.display(false).to_string();
+    let expected = module.display(false).with_c_spellings(false).to_string();
+    let parsed = match slate_ir::parse::parse_module(&printed) {
+        Ok(parsed) => parsed,
+        Err(error @ slate_ir::parse::ParseError::Unsupported { .. }) => {
+            if let Some(log) = std::env::var_os("SLATE_IR_ROUNDTRIP_LOG") {
+                use std::io::Write;
+                let _ = fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(log)
+                    .and_then(|mut file| writeln!(file, "{error}"));
+            }
+            return Ok(());
+        }
+        Err(error) => {
+            return Err(miette::Report::new(error)
+                .wrap_err("printed IR does not parse")
+                .with_source_code(printed));
+        }
+    };
+    let reprinted = parsed.to_string();
+    if let Some((line, (want, got))) = expected
+        .lines()
+        .zip(reprinted.lines())
+        .enumerate()
+        .find(|(_, (want, got))| want != got)
+    {
+        return Err(miette::miette!(
+            "IR changes when printed, parsed and printed again, at line {}:\n  printed:  {want}\n  reparsed: {got}",
+            line + 1
+        ));
+    }
+    if expected.lines().count() != reprinted.lines().count() {
+        return Err(miette::miette!(
+            "IR changes when printed, parsed and printed again: {} lines became {}",
+            expected.lines().count(),
+            reprinted.lines().count()
+        ));
+    }
+    Ok(())
+}
+
 fn run() -> miette::Result<()> {
     let mut args = env::args().skip(1);
     let command = args.next();
     if !matches!(command.as_deref(), Some("parse" | "ir" | "pp")) {
         return Err(miette::miette!(
-            "usage: slate-parser <parse|ir|pp> <source.c> [-DNAME] [-UNAME] [-include <file>] [-imacros <file>] [-target=<triple>|-target <triple>] [--flavor=gcc|clang|msvc] [-std=<C standard>] [-I<dir>] [-iquote <dir>] [-isystem <dir>] [-idirafter <dir>] [-nostdlibinc] [-isysroot <dir>|--sysroot=<dir>] [--trace] [--all-declarations] [--show-comments] [--show-ids] [--parse-only] [--sexpr] [--dump-hir] [--dump-ir] [--dump-ir-types] [--dump-ir-expressions] [--dump-ir-names] [--show-spans] [--show-macros] [--show-literals] [--show-metadata] [--compact-ir]"
+            "usage: slate-parser <parse|ir|pp> <source.c> (ir also takes printed IR, <file.ir>) [-DNAME] [-UNAME] [-include <file>] [-imacros <file>] [-target=<triple>|-target <triple>] [--flavor=gcc|clang|msvc] [-std=<C standard>] [-I<dir>] [-iquote <dir>] [-isystem <dir>] [-idirafter <dir>] [-nostdlibinc] [-isysroot <dir>|--sysroot=<dir>] [--trace] [--all-declarations] [--show-comments] [--show-ids] [--parse-only] [--sexpr] [--dump-hir] [--dump-ir] [--dump-ir-types] [--dump-ir-expressions] [--dump-ir-names] [--show-spans] [--show-macros] [--show-literals] [--show-metadata] [--compact-ir] [--check-ir-roundtrip]"
         ));
     }
     let path = args
@@ -63,6 +107,7 @@ fn run() -> miette::Result<()> {
     let mut show_spans = false;
     let mut show_metadata = false;
     let mut compact_ir = false;
+    let mut check_ir_roundtrip = false;
     let mut trace = false;
     let remaining: Vec<String> = args
         .filter(|arg| {
@@ -83,6 +128,9 @@ fn run() -> miette::Result<()> {
                 false
             } else if arg == "--compact-ir" {
                 compact_ir = true;
+                false
+            } else if arg == "--check-ir-roundtrip" {
+                check_ir_roundtrip = true;
                 false
             } else if arg == "--dump-hir" {
                 dump_hir = true;
@@ -173,6 +221,15 @@ fn run() -> miette::Result<()> {
         ));
     }
     fs::metadata(Path::new(&path)).map_err(|error| miette::miette!(error))?;
+    if command.as_deref() == Some("ir") && path.ends_with(".ir") {
+        let text = fs::read_to_string(&path).map_err(|error| miette::miette!(error))?;
+        let module = slate_ir::parse::parse_module(&text).map_err(|error| {
+            miette::Report::new(error)
+                .with_source_code(miette::NamedSource::new(&path, text.clone()))
+        })?;
+        print!("{module}");
+        return Ok(());
+    }
     let search = compiler_args.search_paths().map_err(miette::Report::new)?;
     let dialect = Dialect::new(
         compiler_args.flavor,
@@ -234,6 +291,9 @@ fn run() -> miette::Result<()> {
             let (module, diagnostics) = sema.lower(&files)?;
             for warning in diagnostics {
                 eprintln!("{:?}", miette::Report::new(warning));
+            }
+            if check_ir_roundtrip {
+                check_roundtrip(&module)?;
             }
             module
         };

@@ -183,7 +183,7 @@ pub struct ScalarLayouts {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum ScalarKey {
+pub(crate) enum ScalarKey {
     Bool,
     Integer { width: u32, signed: bool },
     Float(FloatType),
@@ -264,7 +264,7 @@ impl ScalarLayouts {
         layouts
     }
 
-    fn set(&mut self, key: ScalarKey, size_bytes: u64, alignment_bytes: u32) {
+    pub(crate) fn set(&mut self, key: ScalarKey, size_bytes: u64, alignment_bytes: u32) {
         self.entries.insert(
             key,
             StorageLayout {

@@ -16,6 +16,7 @@
   - [Operation policies](#operation-policies)
 - [Metadata](#metadata)
 - [Compact form](#compact-form)
+- [Parsing](#parsing)
 <!-- /toc -->
 
 EBNF of the IR printed by `slate-parser ir source.c` (also
@@ -77,6 +78,7 @@ linker_option = "linker" string ";" ;
 machine_fact = "code_model=" ( "tiny" | "small" | "kernel" | "medium" | "large" )
              | "pic=none" | "pic=" int | "pie=" int
              | "red_zone=" ( "on" | "off" )
+             | "frame_pointer=" ( "omit" | "keep" )
              | "cf_protection=" ( "none" | "branch" | "return" | "full" | "check" )
                [ "+check" ]
              | "indirect_branch_cs_prefix" | "retpoline"
@@ -904,3 +906,34 @@ range            = digits "+" digits ;
 - `, signature=...` on calls.
 
 Reading aid only; fixtures and consumers use the default form.
+
+## Parsing
+
+`slate_ir::parse::parse_module` reads the default form back into a `Module`;
+`slate-parser ir <file.ir>` parses a file and prints it again, which is how to
+check hand-written IR (validator fixtures, interpreter tests). It reads what the
+default form shows and nothing else:
+
+- NodeIds are fresh. Metadata, C types, macros, comments and literal spellings
+  are empty; `[c="..."]` and other `[key="..."]` metadata are accepted and
+  dropped. `zero_init_padding_bits` and `alloca` keep `Module::new` defaults
+  because the printer does not show them.
+- The target comes from `TargetInfo::for_triple` on the `target` string; the
+  printed facts override it, so a hand-written target block may omit the
+  `storage` lines.
+- Facts the print leaves out are derived: a nested place's type and access come
+  from the binding, pointee, record field or vector it names (only the outer
+  place of `read`, `write` and `compare_exchange` prints its type); an elided
+  ABI is the trivial one (all `scalar`, `void` for a void result) with the
+  target's convention; a constant is `SignedInteger` only when negative.
+- Not parsed yet (an `Unsupported` error): `asm`, `omp_*`, `seh_try`,
+  `nested_fn`, `macro_body` and comment statements, module `asm`,
+  `size_of`/`align_of`/`offset_of` (their C type is not printed), and
+  `statement_expression` and `block_literal` values (their bodies are not
+  printed in full).
+
+`slate-parser ... --dump-ir --check-ir-roundtrip` prints, parses and prints the
+module again and fails on any difference or parse error other than
+`Unsupported`; the slate-parser FileCheck harness passes it on every IR
+fixture. Set `SLATE_IR_ROUNDTRIP_LOG=<file>` to append each `Unsupported`
+reason to a file, to measure coverage.

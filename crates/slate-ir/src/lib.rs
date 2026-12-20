@@ -25,6 +25,7 @@ pub mod flavor;
 mod gnu_charsets;
 mod macro_strip;
 pub mod options;
+pub mod parse;
 pub mod target;
 pub mod target_info;
 pub mod target_registry;

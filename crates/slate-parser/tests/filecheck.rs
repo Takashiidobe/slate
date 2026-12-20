@@ -327,6 +327,9 @@ fn fixture_args(fixture: &Path, source: &str, prefix: &str, default_ir: bool) ->
     {
         args.push("--dump-ir".into());
     }
+    if args.iter().any(|arg| arg == "--dump-ir") {
+        args.push("--check-ir-roundtrip".into());
+    }
     args
 }
 
