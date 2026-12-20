@@ -6,7 +6,7 @@ use super::hir::{Deallocated, FunctionAttribute, FunctionFacts};
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{
-    Attribute, DeclarationSpecifiers, Expr, ExprKind, NodeId, SmeAttribute, Span, StorageClass,
+    Attribute, DeclarationSpecifiers, Expr, ExprKind, SmeAttribute, Span, StorageClass,
 };
 use crate::compiler_options::InlineSemantics;
 use crate::ir::{
@@ -193,6 +193,7 @@ impl TypeResolver {
             deallocators,
             attributes: effects,
             new_rendered_attributes,
+            gcc_target: None,
         })
     }
 }
@@ -208,7 +209,6 @@ impl Lowerer {
     pub(super) fn record_function(
         &mut self,
         id: BindingId,
-        declaration: NodeId,
         facts: &FunctionFacts,
         definition: bool,
         file_scope: bool,
@@ -235,11 +235,7 @@ impl Lowerer {
                 common: None,
             },
         );
-        let pragma_target = self
-            .types
-            .pragmas
-            .gcc_target(declaration)
-            .map(target_features);
+        let pragma_target = facts.gcc_target.as_deref().map(target_features);
         let state = self.function_declarations.entry(id).or_default();
         if let Some(features) = &pragma_target {
             state.target.clone_from(features);

@@ -709,20 +709,13 @@ impl Lowerer {
             }
             HirKind::LibraryCall {
                 function,
+                signature,
+                returned,
                 arguments,
                 ..
             } => {
-                let (function, arguments) = (*function, arguments.clone());
-                let signature = self
-                    .types
-                    .entities
-                    .ty(&function)
-                    .ok_or(ResolveError::Internal("library call without a declaration"))?;
-                let (returned, ..) = self
-                    .types
-                    .ctypes
-                    .function_parts(signature)
-                    .ok_or(ResolveError::Internal("library call to a non-function"))?;
+                let (function, signature, returned, arguments) =
+                    (*function, *signature, *returned, arguments.clone());
                 let mut lowered = Vec::with_capacity(arguments.len());
                 for argument in arguments {
                     lowered.push(self.expr(argument)?.value);
@@ -1369,14 +1362,9 @@ impl Lowerer {
 
     pub(super) fn counter_place(
         &mut self,
-        member: ExprId,
+        base: ExprId,
         counter: &[usize],
     ) -> Result<Lvalue, ResolveError> {
-        let HirKind::Field { base, .. } = self.types.hir[member].kind else {
-            return Err(ResolveError::Internal(
-                "counted_by member without a HIR field",
-            ));
-        };
         match self.member_object(base)? {
             Projection::Place(object) => self.project(object, counter),
             Projection::Value(_) => {

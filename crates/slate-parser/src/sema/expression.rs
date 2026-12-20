@@ -435,7 +435,7 @@ impl Lowerer {
                 let Some(counted) = counted else {
                     return Ok(self.operand(e, c, ValueKind::Null));
                 };
-                let counter = self.counter_place(counted.member, &counted.counter)?;
+                let counter = self.counter_place(counted.base, &counted.counter)?;
                 Ok(self.operand(e, c, ValueKind::AddressOf(counter.place)))
             }
             CustomBuiltin::ClassifyType => {
@@ -917,7 +917,7 @@ impl Lowerer {
         let Some((element_c, Extent::Incomplete)) = self.types.ctypes.element(member_c) else {
             return Ok(None);
         };
-        let counter = self.counter_place(counted.member, &counted.counter)?;
+        let counter = self.counter_place(counted.base, &counted.counter)?;
         let wide = self.types.ctypes.qual(CTypeKind::Int {
             rank: super::ctype::IntRank::LongLong,
             signed: true,

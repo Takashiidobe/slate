@@ -22,7 +22,7 @@ use super::function::{builtin_deallocator, deallocator_argument};
 use super::hir::{
     AsmStatement, CheckedStatements, DeclKind as HirDeclKind, ExprId, ExprKind as HirKind,
     Item as HirItem, ItemKind, OmpCanonicalLoop, OmpLoopNest, OmpLoopStart, OmpParallelClauses,
-    OmpPrivateVariable, OmpScheduleClause, OmpStatement, SehHandler as HirSehHandler,
+    OmpPrivateVariable, OmpScheduleClause, OmpShape, OmpStatement, SehHandler as HirSehHandler,
     StatementBody, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind,
 };
 use super::initializer::{ElementError, InitializerSource};
@@ -66,8 +66,10 @@ pub(super) fn validate(
         undiagnosed_implicit_functions: Vec::new(),
         declared_attributes: HashMap::new(),
         unprototyped_declarations: HashMap::new(),
+        declared_types: HashMap::new(),
+        unsupported_declarations: HashMap::new(),
     };
-    for (declaration, item) in unit.decls.iter().zip(items) {
+    for (declaration, item) in unit.decls.iter().zip(items.iter_mut()) {
         checker.item = Some(declaration.id);
         if item.errors.is_empty() {
             checker.undiagnosed_implicit_functions = item
@@ -132,6 +134,13 @@ pub(super) fn validate(
                 }))
             }
         };
+        for id in std::mem::take(&mut checker.undiagnosed_implicit_functions) {
+            checker.implicit_function(id);
+        }
+        let mut diagnostics = std::mem::take(&mut checker.types.diagnostics);
+        if diagnostics.iter().any(|d| d.severity == Severity::Error) {
+            checker.errors.append(&mut diagnostics);
+        }
         item.checked = Some(HirItem {
             node: declaration.id,
             site: declaration.derive(()),
@@ -142,19 +151,8 @@ pub(super) fn validate(
             },
             defines: defined_name(&declaration.value),
             forward_tag: forward_tag(&declaration.value),
+            diagnostics,
         });
-        for id in std::mem::take(&mut checker.undiagnosed_implicit_functions) {
-            checker.implicit_function(id);
-        }
-        let diagnostics = std::mem::take(&mut checker.types.diagnostics);
-        if diagnostics.iter().any(|d| d.severity == Severity::Error) {
-            checker.errors.extend(diagnostics);
-        } else if !diagnostics.is_empty() {
-            checker
-                .types
-                .item_diagnostics
-                .insert(declaration.id, diagnostics);
-        }
     }
     if let Some((item, at)) = checker.unpromoted_division.take() {
         let mut message = "excess precision is requested but the target does not support excess precision which may result in observable differences in complex division behavior".to_owned();
@@ -165,12 +163,13 @@ pub(super) fn validate(
             .types
             .warn(Warning::HigherPrecisionForComplexDivision, &message, &at);
         let diagnostics = std::mem::take(&mut checker.types.diagnostics);
-        checker
-            .types
-            .item_diagnostics
-            .entry(item)
-            .or_default()
-            .extend(diagnostics);
+        if let Some(checked) = items
+            .iter_mut()
+            .filter_map(|resolution| resolution.checked.as_mut())
+            .find(|checked| checked.node == item)
+        {
+            checked.diagnostics.extend(diagnostics);
+        }
     }
     checker.errors.extend(checker.structural_errors);
     checker.errors
@@ -246,6 +245,8 @@ struct Checker<'a> {
     undiagnosed_implicit_functions: Vec<BindingId>,
     declared_attributes: HashMap<BindingId, Vec<Attribute>>,
     unprototyped_declarations: HashMap<BindingId, Span<()>>,
+    declared_types: HashMap<NodeId, QualType>,
+    unsupported_declarations: HashMap<NodeId, ResolveError>,
 }
 
 #[derive(Default)]
@@ -398,7 +399,7 @@ impl Checker<'_> {
         if self.types.ctypes.is_function(ty)
             && let Some(declared) = self.types.entities.ty(&id)
         {
-            self.types.declared_types.insert(node, declared);
+            self.declared_types.insert(node, declared);
         }
         if let Some(linkage) = linkage {
             self.types.entities.merge_declaration(
@@ -434,7 +435,7 @@ impl Checker<'_> {
         }
         if self.types.dialect().target().environment == TargetEnvironment::Msvc {
             if definition {
-                self.types.unsupported_declarations.insert(
+                self.unsupported_declarations.insert(
                     node,
                     ResolveError::Unimplemented("definition of an extern overloadable function"),
                 );
@@ -453,7 +454,7 @@ impl Checker<'_> {
             variadic,
         );
         if mangled.is_none() {
-            self.types.unsupported_declarations.insert(
+            self.unsupported_declarations.insert(
                 node,
                 ResolveError::Unimplemented("Itanium mangling of an extern overloadable signature"),
             );
@@ -530,7 +531,7 @@ impl Checker<'_> {
             let declared = self.declare_object(&at, node, ty, None, linkage.flatten(), false);
             self.report(&at, declared);
             if let Some(id) = self.types.declarations.get(&node).copied() {
-                facts = self.function_facts(id, &function.specifiers, &attributes);
+                facts = self.function_facts(id, node, &function.specifiers, &attributes);
             }
             if let Some(id) = self.types.declarations.get(&node).copied()
                 && self.types.external_overloads.contains(&id)
@@ -607,6 +608,7 @@ impl Checker<'_> {
             Ok(std::sync::Arc::new(super::hir::FunctionHeader {
                 linkage,
                 declaration: node,
+                redeclared: self.redeclaration(node)?,
                 binding: binding.ok_or(ResolveError::Internal("missing declaration binding"))?,
                 name: name.to_owned(),
                 ty,
@@ -617,6 +619,17 @@ impl Checker<'_> {
             }))
         })();
         (body, header)
+    }
+
+    fn redeclaration(&mut self, node: NodeId) -> Result<QualType, ResolveError> {
+        if let Some(error) = self.unsupported_declarations.remove(&node) {
+            return Err(error);
+        }
+        self.declared_types
+            .remove(&node)
+            .ok_or(ResolveError::Internal(
+                "declaration type not recorded by the checker",
+            ))
     }
 
     fn implicit_function(&mut self, id: BindingId) {
@@ -936,12 +949,17 @@ impl Checker<'_> {
         } else {
             Vec::new()
         };
+        let name = parameter.declarator.name().map(str::to_owned);
+        let binding = self.types.declarations.get(&parameter.id).copied();
+        if name.is_some() && binding.is_none() {
+            return Err(ResolveError::Internal("named parameter without a binding"));
+        }
         Ok(super::hir::ParameterDecl {
             site: parameter.derive(()),
             comments: parameter.comments.clone(),
             evaluations,
-            binding: self.types.declarations.get(&parameter.id).copied(),
-            name: parameter.declarator.name().map(str::to_owned),
+            binding,
+            name,
             ty,
             array: parameter.declarator.array_parameter().unwrap_or_default(),
             register: parameter.specifiers.storage == StorageClass::Register,
@@ -1245,8 +1263,11 @@ impl Checker<'_> {
                     .types
                     .initializer_plan(to, InitializerSource::Initializer(initializer))
                 {
-                    Ok(recorded) => plan = Some(recorded),
-                    Err(error) => self.element(declarator, Err(error)),
+                    Ok(recorded) => plan = Some(Ok(recorded)),
+                    Err(error) => {
+                        plan = Some(Err(error.error.clone()));
+                        self.element(declarator, Err(error));
+                    }
                 }
             }
         }
@@ -1263,14 +1284,25 @@ impl Checker<'_> {
                 .entities
                 .ty(&binding)
                 .ok_or(ResolveError::Internal("untyped object"))?;
+            let initializer = match (&declarator.initializer, plan) {
+                (None, _) => super::hir::ObjectInitializer::None,
+                (Some(_), Some(plan)) => super::hir::ObjectInitializer::Plan(plan?),
+                (Some(_), None) if self.variable_array(ty) => {
+                    super::hir::ObjectInitializer::ZeroFill
+                }
+                (Some(_), None) => {
+                    return Err(ResolveError::Internal(
+                        "initializer on an object without an initializable type",
+                    ));
+                }
+            };
             Ok(HirDeclKind::Object(
                 super::hir::ObjectDecl {
                     binding,
                     ty,
                     merged,
                     properties,
-                    initialized: declarator.initializer.is_some(),
-                    initializer: plan,
+                    initializer,
                 }
                 .into(),
             ))
@@ -1343,12 +1375,13 @@ impl Checker<'_> {
                     .iter()
                     .copied()
                     .any(super::module::is_bare_weakref),
-                facts: self.function_facts(binding, specifiers, &attributes)?,
+                facts: self.function_facts(binding, declarator.id, specifiers, &attributes)?,
             })
         };
         Ok(HirDeclKind::Function(
             super::hir::FunctionDeclaration {
                 node: declarator.id,
+                redeclared: self.redeclaration(declarator.id)?,
                 binding,
                 ty,
                 parameters,
@@ -1916,6 +1949,7 @@ impl Checker<'_> {
     fn function_facts(
         &mut self,
         id: BindingId,
+        node: NodeId,
         specifiers: &DeclarationSpecifiers,
         attributes: &[&Span<Attribute>],
     ) -> Result<super::hir::FunctionFacts, ResolveError> {
@@ -1924,7 +1958,11 @@ impl Checker<'_> {
             .types
             .function_facts(&mut declared, specifiers, attributes);
         self.declared_attributes.insert(id, declared);
-        facts
+        let gcc_target = self.types.pragmas.gcc_target(node).map(str::to_owned);
+        facts.map(|facts| super::hir::FunctionFacts {
+            gcc_target,
+            ..facts
+        })
     }
 
     fn parameter_rules(&mut self, parameter: &ParameterDeclaration) -> Result<(), ResolveError> {
@@ -2882,14 +2920,16 @@ impl Checker<'_> {
             })
             .transpose()?;
         let mut private = private.into_iter().collect::<Result<Vec<_>, _>>()?;
-        if !kind.is_loop() {
-            return Ok(OmpStatement {
-                parallel,
-                private,
-                nest: None,
-                body: built?,
-            });
-        }
+        let parallel = match parallel {
+            Some(clauses) if !kind.is_loop() => {
+                return Ok(OmpStatement {
+                    shape: OmpShape::Parallel(clauses),
+                    private,
+                    body: built?,
+                });
+            }
+            parallel => parallel,
+        };
         if nest.len() < directive.value.associated_loops {
             return Err(ResolveError::Unimplemented(
                 "imperfectly nested OpenMP collapse loops",
@@ -2919,15 +2959,18 @@ impl Checker<'_> {
                 })
             })
             .transpose()?;
+        let nest = OmpLoopNest {
+            id,
+            schedule,
+            nowait,
+            loops,
+        };
         Ok(OmpStatement {
-            parallel,
+            shape: match parallel {
+                Some(clauses) => OmpShape::ParallelFor(clauses, nest),
+                None => OmpShape::For(nest),
+            },
             private,
-            nest: Some(OmpLoopNest {
-                id,
-                schedule,
-                nowait,
-                loops,
-            }),
             body,
         })
     }

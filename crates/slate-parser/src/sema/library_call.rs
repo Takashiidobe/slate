@@ -1,3 +1,4 @@
+use super::ctype::QualType;
 use super::ctype::convert::ConversionContext;
 use super::hir::ExprId;
 use super::numeric::ResolveError;
@@ -94,7 +95,7 @@ impl TypeResolver {
         &mut self,
         call: &LibraryCall,
         typed: Typed,
-    ) -> Result<Option<Vec<ExprId>>, ResolveError> {
+    ) -> Result<Option<(QualType, QualType, Vec<ExprId>)>, ResolveError> {
         let Some(signature) = self.entities.ty(&call.function) else {
             return Ok(None);
         };
@@ -129,6 +130,6 @@ impl TypeResolver {
         for (argument, step) in call.arguments.iter().zip(steps) {
             arguments.push(self.operand_id(argument, vec![step])?);
         }
-        Ok(Some(arguments))
+        Ok(Some((signature, returned, arguments)))
     }
 }

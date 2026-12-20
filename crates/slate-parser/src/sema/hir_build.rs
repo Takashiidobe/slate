@@ -193,10 +193,13 @@ impl TypeResolver {
             return Ok(Some(HirKind::DiscardedAssert { assert, expansion }));
         }
         if let Some(call) = self.library_calls.at(e.id)
-            && let Some(arguments) = self.library_call_arguments(&call, typed)?
+            && let Some((signature, returned, arguments)) =
+                self.library_call_arguments(&call, typed)?
         {
             return Ok(Some(HirKind::LibraryCall {
                 function: call.function(),
+                signature,
+                returned,
                 arguments,
                 expansion,
             }));
@@ -642,11 +645,15 @@ impl TypeResolver {
                 },
                 [argument],
             ) => BuiltinFacts::CountedByRef(match self.counted_by_ref(argument)? {
-                Some(counted) => Some(CountedArgument {
-                    member: self.recorded_expr(argument.id).ok_or(UNBUILT_OPERAND)?,
-                    index: None,
-                    counter: counted.counter,
-                }),
+                Some(counted) => {
+                    let member = self.recorded_expr(argument.id).ok_or(UNBUILT_OPERAND)?;
+                    Some(CountedArgument {
+                        member,
+                        base: self.counted_member_base(member)?,
+                        index: None,
+                        counter: counted.counter,
+                    })
+                }
                 None => None,
             }),
             (
@@ -711,11 +718,22 @@ impl TypeResolver {
             Some(index) => Some(self.recorded_expr(index.id).ok_or(UNBUILT_OPERAND)?),
             None => None,
         };
+        let member = self.recorded_expr(member.id).ok_or(UNBUILT_OPERAND)?;
         Ok(Some(CountedArgument {
-            member: self.recorded_expr(member.id).ok_or(UNBUILT_OPERAND)?,
+            member,
+            base: self.counted_member_base(member)?,
             index,
             counter: counted.counter,
         }))
+    }
+
+    fn counted_member_base(&self, member: ExprId) -> Result<ExprId, ResolveError> {
+        match self.hir[member].kind {
+            HirKind::Field { base, .. } => Ok(base),
+            _ => Err(ResolveError::Internal(
+                "counted_by member without a HIR field",
+            )),
+        }
     }
 
     fn builtin_arguments(

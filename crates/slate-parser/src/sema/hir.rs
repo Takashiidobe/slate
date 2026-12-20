@@ -356,6 +356,8 @@ pub(super) enum ExprKind {
     },
     LibraryCall {
         function: BindingId,
+        signature: QualType,
+        returned: QualType,
         arguments: Vec<ExprId>,
         expansion: ExprId,
     },
@@ -448,6 +450,7 @@ pub(super) enum BuiltinFacts {
 #[derive(Clone)]
 pub(super) struct CountedArgument {
     pub member: ExprId,
+    pub base: ExprId,
     pub index: Option<ExprId>,
     pub counter: Vec<usize>,
 }
@@ -595,10 +598,16 @@ pub(super) enum SehHandler {
 
 #[derive(Clone)]
 pub(super) struct OmpStatement {
-    pub parallel: Option<OmpParallelClauses>,
+    pub shape: OmpShape,
     pub private: Vec<OmpPrivateVariable>,
-    pub nest: Option<OmpLoopNest>,
     pub body: Vec<StmtId>,
+}
+
+#[derive(Clone)]
+pub(super) enum OmpShape {
+    Parallel(OmpParallelClauses),
+    For(OmpLoopNest),
+    ParallelFor(OmpParallelClauses, OmpLoopNest),
 }
 
 #[derive(Clone)]
@@ -719,6 +728,7 @@ pub(super) struct Item {
     pub comment: Option<crate::ir::Comment>,
     pub defines: Option<String>,
     pub forward_tag: Option<String>,
+    pub diagnostics: Vec<super::SemaError>,
 }
 
 pub(super) enum ItemKind {
@@ -750,8 +760,13 @@ pub(super) struct ObjectDecl {
     pub ty: QualType,
     pub merged: QualType,
     pub properties: ObjectProperties,
-    pub initialized: bool,
-    pub initializer: Option<std::rc::Rc<InitializerPlan>>,
+    pub initializer: ObjectInitializer,
+}
+
+pub(super) enum ObjectInitializer {
+    None,
+    ZeroFill,
+    Plan(std::rc::Rc<InitializerPlan>),
 }
 
 pub(super) struct ObjectProperties {
@@ -787,6 +802,7 @@ pub(super) struct BlockBody {
 
 pub(super) struct FunctionHeader {
     pub declaration: NodeId,
+    pub redeclared: QualType,
     pub binding: BindingId,
     pub name: String,
     pub ty: QualType,
@@ -799,6 +815,7 @@ pub(super) struct FunctionHeader {
 
 pub(super) struct FunctionDeclaration {
     pub node: NodeId,
+    pub redeclared: QualType,
     pub binding: BindingId,
     pub ty: QualType,
     pub parameters: Option<Arc<Parameters>>,
@@ -820,6 +837,7 @@ pub(super) struct FunctionFacts {
     pub deallocators: Vec<(Deallocated, u32)>,
     pub attributes: Vec<FunctionAttribute>,
     pub new_rendered_attributes: Vec<String>,
+    pub gcc_target: Option<String>,
 }
 
 pub(super) enum Deallocated {

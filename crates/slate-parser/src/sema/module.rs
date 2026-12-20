@@ -3,7 +3,7 @@ use super::ctype::{QualType, itanium_function_symbol};
 use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::hir::{
-    DeclKind as HirDeclKind, ExprId, ItemKind, OmpLoopNest, OmpLoopStart, OmpStatement,
+    DeclKind as HirDeclKind, ExprId, ItemKind, OmpLoopNest, OmpLoopStart, OmpShape, OmpStatement,
     SehHandler as HirSehHandler, StmtId, StmtKind as HirStmtKind,
 };
 use super::numeric::X87Excess;
@@ -94,9 +94,7 @@ fn resolve_module(
                 )],
             });
         };
-        if let Some(diagnostics) = lower.types.item_diagnostics.remove(&declaration.node) {
-            lower.types.diagnostics.extend(diagnostics);
-        }
+        lower.types.diagnostics.append(&mut declaration.diagnostics);
         let kind = std::mem::replace(&mut declaration.kind, ItemKind::Empty);
         let errors: Vec<ResolveError> = if item.errors.is_empty() {
             let mut marks = Marks::default();
@@ -520,10 +518,9 @@ impl Lowerer {
         statements: &super::hir::CheckedStatements,
         main_returns_zero: bool,
     ) -> Result<Span<Function>, ResolveError> {
-        let node = header.declaration;
         let name = header.name.as_str();
         let id = header.binding;
-        self.record_function(id, node, &header.facts, true, true)
+        self.record_function(id, &header.facts, true, true)
             .map_err(ResolveError::checked)?;
         let resolved = header.ty;
         let (return_c, ..) = self
@@ -545,7 +542,7 @@ impl Lowerer {
         let return_type = return_type.as_ref().map(|ty| (**ty).clone());
         let target = self.declared_target(id);
         let abi = Some(self.c_abi_signature(resolved, &ty, None, &target)?);
-        self.redeclared(node, id)?;
+        self.redeclared(header.redeclared, id);
         let mut metadata = vec![
             ("c_storage".into(), header.storage.as_str().into()),
             ("c_return".into(), c_return),
@@ -924,19 +921,8 @@ impl Lowerer {
         Ok(())
     }
 
-    fn redeclared(&mut self, node: ast::NodeId, id: BindingId) -> Result<(), ResolveError> {
-        if let Some(error) = self.types.unsupported_declarations.get(&node) {
-            return Err(error.clone());
-        }
-        let recorded = *self
-            .types
-            .declared_types
-            .get(&node)
-            .ok_or(ResolveError::Internal(
-                "declaration type not recorded by the checker",
-            ))?;
-        self.types.entities.declare(id, recorded, false);
-        Ok(())
+    fn redeclared(&mut self, ty: QualType, id: BindingId) {
+        self.types.entities.declare(id, ty, false);
     }
 
     fn declare_global(&mut self, global: Span<Global>) -> Result<(), ResolveError> {
@@ -1058,11 +1044,8 @@ impl Lowerer {
             let shape = self.types.parameter_shape(resolved, checked.array)?;
             let adjusted = shape.adjusted;
             let name = checked.name.as_deref();
-            let id = match (prologue.is_some(), name, checked.binding) {
-                (true, Some(_), Some(binding)) => binding,
-                (true, Some(_), None) => {
-                    return Err(ResolveError::Internal("missing declaration binding"));
-                }
+            let id = match (prologue.is_some(), checked.binding) {
+                (true, Some(binding)) => binding,
                 _ => self.fresh(),
             };
             self.types.entities.declare(id, adjusted, checked.register);
@@ -1236,13 +1219,13 @@ impl Lowerer {
             } = &ty
             {
                 let Some(declared) = &function.declared else {
-                    self.redeclared(function.node, id)?;
+                    self.redeclared(function.redeclared, id);
                     continue;
                 };
                 if declared.bare_weakref {
                     self.bare_weakrefs.insert(id);
                 }
-                self.record_function(id, function.node, &declared.facts, false, global)
+                self.record_function(id, &declared.facts, false, global)
                     .map_err(ResolveError::checked)?;
                 let parameters = match &function.parameters {
                     Some(params) => self.parameters(params, None)?,
@@ -1286,7 +1269,7 @@ impl Lowerer {
                 });
                 self.module.annotate(&lowered, c_entries);
                 self.types.record_c_type(&lowered, resolved);
-                self.redeclared(function.node, id)?;
+                self.redeclared(function.redeclared, id);
                 self.declare_function(lowered)?;
                 continue;
             }
@@ -1318,9 +1301,9 @@ impl Lowerer {
             self.bare_weakrefs.insert(id);
         }
         self.types.entities.merge_request(id, object.request)?;
-        let (ty, initializer) = match decl.initialized {
-            false => (ty, None),
-            true if matches!(ty, Type::VariableArray { .. }) => {
+        let (ty, initializer) = match &decl.initializer {
+            super::hir::ObjectInitializer::None => (ty, None),
+            super::hir::ObjectInitializer::ZeroFill => {
                 let value = Value {
                     ty: ty.clone(),
                     node: declarator.derive(ValueKind::Aggregate {
@@ -1330,10 +1313,8 @@ impl Lowerer {
                 };
                 (ty, Some(value))
             }
-            true => {
-                let plan = decl.initializer.clone().ok_or(ResolveError::Internal(
-                    "initializer plan not recorded by the checker",
-                ))?;
+            super::hir::ObjectInitializer::Plan(plan) => {
+                let plan = plan.clone();
                 let region = self.context.region;
                 let x87 = self.context.x87;
                 let in_constant_initializer = self.in_constant_initializer;
@@ -1511,11 +1492,10 @@ impl Lowerer {
                 firstprivate: private.firstprivate,
             })
             .collect::<Vec<_>>();
-        let Some(parallel) = &omp.parallel else {
-            let nest = omp.nest.as_ref().ok_or(ResolveError::Internal(
-                "OpenMP loop directive without a loop",
-            ))?;
-            return self.omp_for(nest, private, &omp.body, return_type);
+        let (parallel, nest) = match &omp.shape {
+            OmpShape::For(nest) => return self.omp_for(nest, private, &omp.body, return_type),
+            OmpShape::Parallel(parallel) => (parallel, None),
+            OmpShape::ParallelFor(parallel, nest) => (parallel, Some(nest)),
         };
         let num_threads = parallel
             .num_threads
@@ -1528,7 +1508,7 @@ impl Lowerer {
             }
             None => None,
         };
-        let body = match &omp.nest {
+        let body = match nest {
             Some(nest) => {
                 vec![site.derive(self.omp_for(nest, Vec::new(), &omp.body, return_type)?)]
             }
