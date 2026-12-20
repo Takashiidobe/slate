@@ -117,7 +117,7 @@ IR object construction sites:
 | `expression.rs` string-literal `Global`                      | synthetic `.strN`                                                                            |
 | `atomic.rs` trampoline `Parameter`s                          | synthetic                                                                                    |
 | `module.rs` unnamed prototype `Parameter`s                   | function _type_ prototypes have no parameter declarations                                    |
-| `types.rs::resolve_parameters`                               | `resolve_type_module` path: no entity table, counter-allocated ids; shares `parameter_shape` |
+| `dump.rs` type view                                          | checked parameters use `parameter_shape` and sequential display IDs                          |
 | `types.rs` record `Field`s                                   | no `BindingId`; qualifiers and requests live in the record definition                        |
 | `effects.rs` `PlaceKind::CompoundLiteral`                    | rebuilds an existing place                                                                   |
 | `module.rs`/`types.rs` `ArrayParameter`                      | grep false positive                                                                          |

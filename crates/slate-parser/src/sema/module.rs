@@ -32,6 +32,22 @@ impl super::Sema<'_> {
     }
 }
 
+impl TypeResolver {
+    pub(super) fn empty_module(&self) -> Module {
+        let mut module = Module::new(self.dialect().target().clone());
+        module.zero_init_padding_bits = self.dialect().options().codegen.zero_init_padding_bits;
+        module.alloca = crate::ir::AllocaLayout::for_dialect(self.dialect());
+        module.hosted = self.dialect().options().hosted;
+        module.nostdinc = self.dialect().options().nostdinc;
+        module.null_pointer_is_valid = !self.dialect().options().codegen.delete_null_pointer_checks;
+        module.machine = crate::ir::MachineCodegen::from_options(
+            &self.dialect().options().codegen,
+            &module.target,
+        );
+        module
+    }
+}
+
 fn resolve_module(
     unit: &TranslationUnit,
     names: NameResolution,
@@ -48,14 +64,7 @@ fn resolve_module(
         .unwrap_or(0)
         .max(types.next_binding);
     types.entities = super::entity::Entities::default();
-    let mut module = Module::new(context.target.clone());
-    module.zero_init_padding_bits = types.dialect().options().codegen.zero_init_padding_bits;
-    module.alloca = crate::ir::AllocaLayout::for_dialect(types.dialect());
-    module.hosted = types.dialect().options().hosted;
-    module.nostdinc = types.dialect().options().nostdinc;
-    module.null_pointer_is_valid = !types.dialect().options().codegen.delete_null_pointer_checks;
-    module.machine =
-        crate::ir::MachineCodegen::from_options(&types.dialect().options().codegen, &module.target);
+    let mut module = types.empty_module();
     module.linker_options = types.pragmas.linker_options().to_vec();
     let mut lower = Lowerer {
         types,

@@ -272,9 +272,8 @@ Other residues:
 
 ## Flavor-dependent rules
 
-`TypeResolver` holds the `Dialect`, cloned once in `with_names`, the only
-constructor for all four resolvers (module lowering, `resolve_type_module`,
-`Sema::lower`, `assertion.rs`), so they agree
+`Sema::new` constructs the unit's `TypeResolver` with `with_names`.
+Checking, both IR dump views and lowering share that resolver and its `Dialect`
 ([configuration-threading](configuration-threading.md)).
 
 - `atomic_layout` (via `qualified_storage`): clang rounds up to the next

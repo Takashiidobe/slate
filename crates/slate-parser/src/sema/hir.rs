@@ -513,6 +513,7 @@ pub(super) enum Planned {
 
 #[derive(Clone, Default)]
 pub(super) struct CheckedStatements {
+    pub local_types: std::ops::Range<usize>,
     pub ids: Vec<StmtId>,
     pub error: Option<Box<ResolveError>>,
 }

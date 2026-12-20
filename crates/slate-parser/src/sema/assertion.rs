@@ -566,7 +566,9 @@ impl Checker<'_> {
             },
         );
         let enclosing = std::mem::replace(&mut self.types.function_names, names);
+        let first_local = self.types.definitions.len();
         let mut body = self.compound(&function.body);
+        body.local_types = first_local..self.types.definitions.len();
         if let Some(error) = parameter_error {
             body.error = Some(Box::new(error));
         }

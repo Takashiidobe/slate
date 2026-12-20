@@ -10,6 +10,7 @@ pub(crate) use builtins::{
     gcc_aarch64_tuple_declarations, is_gcc_aarch64_tuple_name, is_gcc_target_type_name,
 };
 pub mod ctype;
+mod dump;
 mod effects;
 mod effects_statements;
 mod entity;
@@ -56,9 +57,8 @@ mod x86_vector_builtins;
 pub use ctype::compat::PointerMerge;
 pub use validate::{SemaError, SemaErrors};
 
-use crate::ast::{DeclKind, Expr, StmtKind, TranslationUnit};
-use crate::ir::{NameResolution, Value};
-use numeric::ResolveError;
+use crate::ast::TranslationUnit;
+use crate::ir::NameResolution;
 
 const STACK_RED_ZONE: usize = 512 << 10;
 const STACK_GROWTH: usize = 16 << 20;
@@ -106,49 +106,4 @@ impl<'u> Sema<'u> {
             None => Ok(&self.names),
         }
     }
-
-    pub fn type_module(&self) -> Result<crate::ir::Module, ResolveError> {
-        types::resolve_type_module(self.unit, &self.names)
-    }
-
-    pub fn expression_roots(&self) -> Result<Vec<Value>, ResolveError> {
-        resolve_expression_roots(self.unit, &self.names)
-    }
-}
-
-fn resolve_expression_roots(
-    unit: &TranslationUnit,
-    names: &NameResolution,
-) -> Result<Vec<Value>, ResolveError> {
-    let mut expressions: Vec<&Expr> = Vec::new();
-    let mut types = types::TypeResolver::with_names(unit, names);
-    for declaration in &unit.decls {
-        match &declaration.value {
-            DeclKind::Comment(_) => {}
-            DeclKind::Function(function) => {
-                for statement in &function.body {
-                    match &statement.value {
-                        StmtKind::Expr(expression) | StmtKind::Return(expression) => {
-                            expressions.push(expression);
-                        }
-                        StmtKind::Comment(_) | StmtKind::ReturnVoid => {}
-                        _ => {
-                            return Err(ResolveError::Unimplemented(
-                                "statement in expression dump",
-                            ));
-                        }
-                    }
-                }
-            }
-            _ => {
-                return Err(ResolveError::Unimplemented(
-                    "declaration in expression dump",
-                ));
-            }
-        }
-    }
-    expressions
-        .into_iter()
-        .map(|expr| types.constant_value(expr).map(|operand| operand.value))
-        .collect()
 }
