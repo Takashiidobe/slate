@@ -74,6 +74,30 @@ at most 16 bits run exhaustively. Larger ones get the per-type edge values
 tuples (default 2000). `inconclusive` means the interpreter could not run the
 source or target on any input. Only the return value is observed.
 
+## IR -> C
+
+`slate-ephyra lift FILE.c|FILE.ir [COMPILER ARGS..]` prints standalone C for
+the interpreter subset. Its `main` prints each zero-parameter function's result
+in `interp`'s format, or only the function named by `argv[1]`. The C is
+deliberately flattened: one typed temporary per value, in the interpreter's
+evaluation order, and a cast on every node. It spells the IR's semantics, so it
+needs only `-std=gnu23`:
+
+- `overflow=ub` uses the native operator on signed types of `int` rank or
+  wider.
+- `wrap` computes in an unsigned type.
+- `trap` uses `__builtin_*_overflow` and `__builtin_trap`.
+- Loop conditions are GNU statement expressions.
+
+Functions it cannot lift (and their callers) are listed at the top as
+`// @f: not lifted: ...`. clang and gcc only; MSVC is not supported.
+
+`refine ... --emit-c DIR` writes `DIR/<source>.<function>.c` for each violation
+where the source is defined. That file is the lifted source module, with a
+`main` that calls the function on the counterexample. It is a
+`crates/slate/tests/fixtures` differential fixture to check and promote by hand:
+`refine ... --emit-c target/ephyra/refine`.
+
 ## Fixtures
 
 `tests/fixtures/interp/*.c` (`// INTERP-ARGS:`) and `tests/fixtures/refine/*.c`
@@ -83,3 +107,8 @@ source and holds the CHECK lines, next to its target `NAME.tgt.c` or
 `NAME.tgt.ir`. The `.ir` targets are printed IR, edited by hand to get
 semantics C cannot spell, like `overflow=ub` under `-fwrapv`. Regenerate CHECK
 lines with `python3 crates/slate-ephyra/tools/update_checks.py [FIXTURE..]`.
+
+`lift_native` lifts every interp fixture and checks the C against the fixture's
+CHECK lines. It runs the C natively (clang and gcc, x86_64 and `-m32`, under
+`-fsanitize=undefined`; `-m32` skips files that need `__int128`), and through
+slate-parser and the interpreter again.

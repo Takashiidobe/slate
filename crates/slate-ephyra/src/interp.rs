@@ -17,6 +17,7 @@ pub struct IntType {
     pub width: u32,
     pub signed: bool,
     pub boolean: bool,
+    pub bit_precise: bool,
 }
 
 impl IntType {
@@ -90,6 +91,7 @@ pub enum UbKind {
     ShiftOverflow,
     UninitializedRead,
     MissingReturn,
+    Unreachable,
 }
 
 impl fmt::Display for UbKind {
@@ -103,6 +105,7 @@ impl fmt::Display for UbKind {
             Self::ShiftOverflow => "shift-overflow",
             Self::UninitializedRead => "uninitialized-read",
             Self::MissingReturn => "missing-return",
+            Self::Unreachable => "unreachable",
         })
     }
 }
@@ -224,53 +227,59 @@ fn overflowed(exact: BigInt, ty: IntType, overflow: Overflow, at: Site) -> Resul
     }
 }
 
+pub fn int_type(module: &Module, ty: &Type) -> Result<IntType, Stop> {
+    match ty {
+        Type::Bool => Ok(IntType {
+            width: 1,
+            signed: false,
+            boolean: true,
+            bit_precise: false,
+        }),
+        Type::Numeric(NumericType::Integer {
+            width,
+            signed,
+            bit_precise,
+        }) if *width > 0 => Ok(IntType {
+            width: *width,
+            signed: *signed,
+            boolean: false,
+            bit_precise: *bit_precise,
+        }),
+        Type::Defined(id) => {
+            let Some(definition) = module.types.iter().find(|t| t.value.id == *id) else {
+                return unsupported(format!("undefined type @type{}", id.0));
+            };
+            match &definition.kind {
+                TypeDefinitionKind::Alias(ty) => int_type(module, ty),
+                TypeDefinitionKind::Enum {
+                    underlying: Some(ty),
+                    ..
+                } => int_type(module, ty),
+                TypeDefinitionKind::Enum {
+                    underlying: None, ..
+                }
+                | TypeDefinitionKind::Record { .. } => unsupported(format!("type @type{}", id.0)),
+            }
+        }
+        Type::Void
+        | Type::Numeric(_)
+        | Type::Complex(_)
+        | Type::Imaginary(_)
+        | Type::FixedPoint(_)
+        | Type::Vector { .. }
+        | Type::VaList
+        | Type::Sizeless(_)
+        | Type::Pointer { .. }
+        | Type::BlockPointer { .. }
+        | Type::Array { .. }
+        | Type::VariableArray { .. }
+        | Type::Function { .. } => unsupported(format!("type {ty}")),
+    }
+}
+
 impl<'m> Interpreter<'m> {
     fn int_type(&self, ty: &Type) -> Result<IntType, Stop> {
-        match ty {
-            Type::Bool => Ok(IntType {
-                width: 1,
-                signed: false,
-                boolean: true,
-            }),
-            Type::Numeric(NumericType::Integer { width, signed, .. }) if *width > 0 => {
-                Ok(IntType {
-                    width: *width,
-                    signed: *signed,
-                    boolean: false,
-                })
-            }
-            Type::Defined(id) => {
-                let Some(definition) = self.module.types.iter().find(|t| t.value.id == *id) else {
-                    return unsupported(format!("undefined type @type{}", id.0));
-                };
-                match &definition.kind {
-                    TypeDefinitionKind::Alias(ty) => self.int_type(ty),
-                    TypeDefinitionKind::Enum {
-                        underlying: Some(ty),
-                        ..
-                    } => self.int_type(ty),
-                    TypeDefinitionKind::Enum {
-                        underlying: None, ..
-                    }
-                    | TypeDefinitionKind::Record { .. } => {
-                        unsupported(format!("type @type{}", id.0))
-                    }
-                }
-            }
-            Type::Void
-            | Type::Numeric(_)
-            | Type::Complex(_)
-            | Type::Imaginary(_)
-            | Type::FixedPoint(_)
-            | Type::Vector { .. }
-            | Type::VaList
-            | Type::Sizeless(_)
-            | Type::Pointer { .. }
-            | Type::BlockPointer { .. }
-            | Type::Array { .. }
-            | Type::VariableArray { .. }
-            | Type::Function { .. } => unsupported(format!("type {ty}")),
-        }
+        int_type(self.module, ty)
     }
 
     fn burn(&mut self) -> Result<(), Stop> {
@@ -533,8 +542,11 @@ impl<'m> Interpreter<'m> {
     fn binding(place: &Place) -> Result<BindingId, Stop> {
         match &place.kind {
             PlaceKind::Binding(id) => Ok(*id),
-            PlaceKind::Deref(_)
-            | PlaceKind::CompoundLiteral { .. }
+            PlaceKind::Deref(pointer) => match &pointer.node.value {
+                ValueKind::AddressOf(place) => Self::binding(place),
+                _ => unsupported("memory place"),
+            },
+            PlaceKind::CompoundLiteral { .. }
             | PlaceKind::Temporary { .. }
             | PlaceKind::ComplexPart { .. }
             | PlaceKind::Field { .. }
@@ -667,7 +679,37 @@ impl<'m> Interpreter<'m> {
                     .iter()
                     .map(|argument| self.int(argument))
                     .collect::<Result<Vec<_>, _>>()?;
-                self.call(function, arguments)
+                match (function.body.is_none(), function.name.as_str()) {
+                    (true, "__builtin_trap") => Err(Stop::Trap {
+                        at: site(value, "__builtin_trap"),
+                    }),
+                    (true, "__builtin_unreachable") => Err(Stop::Ub {
+                        kind: UbKind::Unreachable,
+                        at: site(value, "__builtin_unreachable"),
+                    }),
+                    _ => self.call(function, arguments),
+                }
+            }
+            ValueKind::Overflow {
+                op,
+                left,
+                right,
+                result,
+            } => {
+                let ty = self.int_type(&value.ty)?;
+                let result_type = self.int_type(result.ty())?;
+                let left = self.int(left)?.value;
+                let right = self.int(right)?.value;
+                let exact = match op {
+                    ArithOp::Add => left + right,
+                    ArithOp::Sub => left - right,
+                    ArithOp::Mul => left * right,
+                    _ => return unsupported(format!("overflow_{op}")),
+                };
+                if let Some(place) = result.place() {
+                    self.store(place, Int::new(result_type.wrap(&exact), result_type))?;
+                }
+                Ok(Some(Int::truth(!result_type.fits(&exact), ty)))
             }
             ValueKind::Convert { kind, operand, .. } => self.convert(value, *kind, operand),
             ValueKind::Arith {
@@ -742,7 +784,6 @@ impl<'m> Interpreter<'m> {
             ValueKind::Seh(_) => unsupported("seh"),
             ValueKind::CodeUnits(_) | ValueKind::Aggregate { .. } => unsupported("aggregate"),
             ValueKind::Assert { .. } => unsupported("assert"),
-            ValueKind::Overflow { .. } => unsupported("overflow builtin"),
             ValueKind::VaArg { .. }
             | ValueKind::VaStart { .. }
             | ValueKind::VaEnd { .. }
@@ -862,6 +903,7 @@ impl<'m> Interpreter<'m> {
                     width: ty.width,
                     signed: fill == ShiftFill::SignExtend,
                     boolean: false,
+                    bit_precise: ty.bit_precise,
                 };
                 ty.wrap(&(fill_type.wrap(&l) >> amount))
             }

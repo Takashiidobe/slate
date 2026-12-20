@@ -1,0 +1,915 @@
+use crate::interp::{Int, IntType, int_type};
+use num_bigint::BigInt;
+use slate_ir::{
+    ArithOp, ArithSema, BindingId, Callee, CompareOp, ConversionKind, Evaluation, Function,
+    LogicalOp, Module, Number, Overflow, Parameters, Place, PlaceKind, ShiftFill, Statement,
+    StorageDuration, Type, UnaryArithOp, Value, ValueKind, ast::Span,
+};
+use std::collections::{HashMap, HashSet};
+
+type Lift<T> = Result<T, String>;
+
+pub struct Entry {
+    pub function: String,
+    pub arguments: Vec<Int>,
+}
+
+fn ty(module: &Module, ty: &Type) -> Lift<IntType> {
+    int_type(module, ty).map_err(|stop| stop.to_string())
+}
+
+fn c_type(t: IntType) -> Lift<String> {
+    let sign = if t.signed { "" } else { "u" };
+    Ok(match (t.boolean, t.bit_precise, t.width) {
+        (true, _, _) => "_Bool".to_owned(),
+        (_, true, width) if t.signed => format!("_BitInt({width})"),
+        (_, true, width) => format!("unsigned _BitInt({width})"),
+        (_, _, 8 | 16 | 32 | 64) => format!("{sign}int{}_t", t.width),
+        (_, _, 128) if t.signed => "__int128".to_owned(),
+        (_, _, 128) => "unsigned __int128".to_owned(),
+        (_, _, width) => return Err(format!("no C type for a {width}-bit integer")),
+    })
+}
+
+fn promotes(t: IntType) -> bool {
+    !t.bit_precise && t.width < 32
+}
+
+fn unsigned_same(t: IntType) -> Lift<String> {
+    c_type(IntType {
+        signed: false,
+        boolean: false,
+        ..t
+    })
+}
+
+fn unsigned_wide(t: IntType) -> Lift<String> {
+    if promotes(t) {
+        Ok("uint32_t".to_owned())
+    } else {
+        unsigned_same(t)
+    }
+}
+
+fn literal(value: &Int) -> Lift<String> {
+    let t = c_type(value.ty)?;
+    let v = &value.value;
+    let i64_min = BigInt::from(i64::MIN);
+    Ok(if *v >= BigInt::from(0) && *v <= BigInt::from(i32::MAX) {
+        format!("(({t}){v})")
+    } else if *v == i64_min {
+        format!("(({t})(-9223372036854775807LL - 1))")
+    } else if *v > i64_min && *v <= BigInt::from(i64::MAX) {
+        format!("(({t}){v}LL)")
+    } else if *v > BigInt::from(0) && *v <= BigInt::from(u64::MAX) {
+        format!("(({t}){v}ULL)")
+    } else {
+        let bits = IntType {
+            width: 128,
+            signed: false,
+            boolean: false,
+            bit_precise: false,
+        }
+        .wrap(v);
+        let low: BigInt = &bits & BigInt::from(u64::MAX);
+        let high: BigInt = bits >> 64;
+        format!("(({t})(((unsigned __int128){high}ULL << 64) | {low}ULL))")
+    })
+}
+
+struct Printer<'m> {
+    module: &'m Module,
+    functions: &'m HashMap<BindingId, &'m Function>,
+    names: HashMap<BindingId, String>,
+    lines: Vec<String>,
+    indent: usize,
+    temps: u32,
+    old: Vec<String>,
+    loops: Vec<BindingId>,
+    callees: HashSet<BindingId>,
+}
+
+impl<'m> Printer<'m> {
+    fn line(&mut self, text: impl AsRef<str>) {
+        self.lines
+            .push(format!("{}{}", "    ".repeat(self.indent), text.as_ref()));
+    }
+
+    fn declare(&mut self, t: IntType) -> Lift<String> {
+        self.temps += 1;
+        let name = format!("t{}", self.temps);
+        self.line(format!("{} {name};", c_type(t)?));
+        Ok(name)
+    }
+
+    fn temp(&mut self, t: IntType, expression: String) -> Lift<String> {
+        self.temps += 1;
+        let name = format!("t{}", self.temps);
+        self.line(format!("{} {name} = {expression};", c_type(t)?));
+        Ok(name)
+    }
+
+    fn bind(&mut self, id: BindingId, name: Option<&str>) -> String {
+        let name = match name {
+            Some(name) if !name.is_empty() => format!("{name}_{}", id.0),
+            _ => format!("v_{}", id.0),
+        };
+        self.names.insert(id, name.clone());
+        name
+    }
+
+    fn place(&self, place: &Place) -> Lift<String> {
+        match &place.kind {
+            PlaceKind::Binding(id) => self
+                .names
+                .get(id)
+                .cloned()
+                .ok_or_else(|| format!("non-local %{}", id.0)),
+            PlaceKind::Deref(_)
+            | PlaceKind::CompoundLiteral { .. }
+            | PlaceKind::Temporary { .. }
+            | PlaceKind::ComplexPart { .. }
+            | PlaceKind::Field { .. }
+            | PlaceKind::Index { .. }
+            | PlaceKind::Lane { .. }
+            | PlaceKind::Swizzle { .. } => Err("memory place".to_owned()),
+        }
+    }
+
+    fn function(&mut self, function: &'m Function) -> Lift<(String, String)> {
+        if function.name == "main" {
+            return Err("named main".to_owned());
+        }
+        let Some(body) = &function.body else {
+            return Err("no body".to_owned());
+        };
+        let Parameters::Prototype {
+            fixed,
+            variadic: false,
+        } = &function.parameters
+        else {
+            return Err("unprototyped or variadic".to_owned());
+        };
+        let returns = match &function.return_type {
+            None | Some(Type::Void) => "void".to_owned(),
+            Some(t) => c_type(ty(self.module, t)?)?,
+        };
+        let mut parameters = Vec::new();
+        for parameter in fixed {
+            let t = c_type(ty(self.module, &parameter.ty)?)?;
+            let name = self.bind(parameter.value.id, parameter.name.as_deref());
+            parameters.push(format!("{t} {name}"));
+        }
+        let parameters = if parameters.is_empty() {
+            "void".to_owned()
+        } else {
+            parameters.join(", ")
+        };
+        let signature = format!("{returns} {}({parameters})", function.name);
+        self.line(format!("{signature} {{"));
+        self.indent += 1;
+        self.block(body)?;
+        self.indent -= 1;
+        self.line("}");
+        Ok((signature, std::mem::take(&mut self.lines).join("\n")))
+    }
+
+    fn block(&mut self, statements: &'m [Span<Statement>]) -> Lift<()> {
+        statements
+            .iter()
+            .try_for_each(|statement| self.statement(statement))
+    }
+
+    fn braced(&mut self, statements: &'m [Span<Statement>]) -> Lift<()> {
+        self.line("{");
+        self.indent += 1;
+        self.block(statements)?;
+        self.indent -= 1;
+        self.line("}");
+        Ok(())
+    }
+
+    fn evaluation(&mut self, evaluation: &'m Evaluation, head: &str, tail: &str) -> Lift<()> {
+        self.line(format!("{head}({{"));
+        self.indent += 1;
+        self.block(&evaluation.statements)?;
+        match self.value(&evaluation.value)? {
+            Some(value) => self.line(format!("{value};")),
+            None => self.line("(void)0;"),
+        }
+        self.indent -= 1;
+        self.line(format!("}}){tail}"));
+        Ok(())
+    }
+
+    fn jump(&mut self, id: BindingId, keyword: &str) -> Lift<()> {
+        if self.loops.last() != Some(&id) {
+            return Err(format!("{keyword} out of a non-innermost loop"));
+        }
+        self.line(format!("{keyword};"));
+        Ok(())
+    }
+
+    fn looped(&mut self, id: BindingId, body: &'m [Span<Statement>]) -> Lift<()> {
+        self.loops.push(id);
+        self.indent += 1;
+        let result = self.block(body);
+        self.indent -= 1;
+        self.loops.pop();
+        result
+    }
+
+    fn statement(&mut self, statement: &'m Statement) -> Lift<()> {
+        match statement {
+            Statement::Comment(_) | Statement::Null => Ok(()),
+            Statement::Temporary {
+                id,
+                ty: t,
+                initializer,
+                ..
+            } => self.local(*id, None, t, initializer.as_ref()),
+            Statement::Let(variable) => {
+                if variable.storage != StorageDuration::Automatic || variable.auto_init.is_some() {
+                    return Err(format!("non-automatic local {}", variable.name));
+                }
+                self.local(
+                    variable.id,
+                    Some(&variable.name),
+                    &variable.ty,
+                    variable.initializer.as_ref(),
+                )
+            }
+            Statement::Write {
+                place,
+                value,
+                ordering: None,
+                ..
+            } => {
+                let value = self.int(value)?;
+                let place = self.place(place)?;
+                self.line(format!("{place} = {value};"));
+                Ok(())
+            }
+            Statement::Expression(Value {
+                node:
+                    Span {
+                        value:
+                            ValueKind::Call {
+                                callee: Callee::Direct(id),
+                                arguments,
+                                ..
+                            },
+                        ..
+                    },
+                ..
+            }) => {
+                let call = self.call(*id, arguments)?;
+                self.line(format!("{call};"));
+                Ok(())
+            }
+            Statement::Expression(value) => self.value(value).map(|_| ()),
+            Statement::Return(Some(value)) => {
+                let value = self.int(value)?;
+                self.line(format!("return {value};"));
+                Ok(())
+            }
+            Statement::Return(None) => {
+                self.line("return;");
+                Ok(())
+            }
+            Statement::Block(body) | Statement::MacroExpansion { body, .. } => self.braced(body),
+            Statement::If {
+                init,
+                condition,
+                then_body,
+                else_body,
+                ..
+            } => {
+                self.line("{");
+                self.indent += 1;
+                self.block(init)?;
+                let condition = self.int(condition)?;
+                self.line(format!("if ({condition}) {{"));
+                self.indent += 1;
+                self.block(then_body)?;
+                self.indent -= 1;
+                if let Some(else_body) = else_body {
+                    self.line("} else {");
+                    self.indent += 1;
+                    self.block(else_body)?;
+                    self.indent -= 1;
+                }
+                self.line("}");
+                self.indent -= 1;
+                self.line("}");
+                Ok(())
+            }
+            Statement::While {
+                id,
+                condition,
+                body,
+            } => {
+                self.evaluation(condition, "while (", ") {")?;
+                self.looped(*id, body)?;
+                self.line("}");
+                Ok(())
+            }
+            Statement::DoWhile {
+                id,
+                body,
+                condition,
+            } => {
+                self.line("do {");
+                self.looped(*id, body)?;
+                self.evaluation(condition, "} while (", ");")
+            }
+            Statement::For {
+                id,
+                init,
+                condition,
+                increment,
+                body,
+            } => {
+                self.line("{");
+                self.indent += 1;
+                self.block(init)?;
+                match condition {
+                    Some(condition) => self.evaluation(condition, "for (; ", ";")?,
+                    None => self.line("for (;;"),
+                }
+                match increment {
+                    Some(increment) => self.evaluation(increment, "", ") {")?,
+                    None => self.line(") {"),
+                }
+                self.looped(*id, body)?;
+                self.line("}");
+                self.indent -= 1;
+                self.line("}");
+                Ok(())
+            }
+            Statement::Break(id) => self.jump(*id, "break"),
+            Statement::Continue(id) => self.jump(*id, "continue"),
+            Statement::LabeledBlock { .. } => Err("labeled block".to_owned()),
+            Statement::Write { .. } => Err("atomic write".to_owned()),
+            Statement::Fence { .. } => Err("fence".to_owned()),
+            Statement::Assert { .. } => Err("assert".to_owned()),
+            Statement::Switch { .. } | Statement::Case { .. } | Statement::Default { .. } => {
+                Err("switch".to_owned())
+            }
+            Statement::Goto(_) | Statement::ComputedGoto(_) | Statement::Label { .. } => {
+                Err("goto".to_owned())
+            }
+            Statement::Asm(_) => Err("asm".to_owned()),
+            Statement::SehTry { .. } | Statement::SehLeave(_) => Err("seh".to_owned()),
+            Statement::Defer(_) => Err("defer".to_owned()),
+            Statement::OmpParallel(_) | Statement::OmpFor(_) => Err("openmp".to_owned()),
+            Statement::NestedFunction(_) => Err("nested function".to_owned()),
+        }
+    }
+
+    fn local(
+        &mut self,
+        id: BindingId,
+        name: Option<&str>,
+        t: &Type,
+        initializer: Option<&'m Value>,
+    ) -> Lift<()> {
+        let t = c_type(ty(self.module, t)?)?;
+        let value = initializer.map(|value| self.int(value)).transpose()?;
+        let name = self.bind(id, name);
+        match value {
+            Some(value) => self.line(format!("{t} {name} = {value};")),
+            None => self.line(format!("{t} {name};")),
+        }
+        Ok(())
+    }
+
+    fn int(&mut self, value: &'m Value) -> Lift<String> {
+        self.value(value)?
+            .ok_or_else(|| "void value used".to_owned())
+    }
+
+    fn value(&mut self, value: &'m Value) -> Lift<Option<String>> {
+        let t = || ty(self.module, &value.ty);
+        Ok(Some(match &value.node.value {
+            ValueKind::Constant(number) => {
+                let t = t()?;
+                let exact = match number {
+                    Number::Bool(flag) => BigInt::from(*flag as u8),
+                    Number::Integer(magnitude) => BigInt::from(magnitude.clone()),
+                    Number::SignedInteger(signed) => signed.clone(),
+                    Number::FloatBits(_) | Number::DecimalFloat(_) => {
+                        return Err("floating constant".to_owned());
+                    }
+                };
+                literal(&Int::new(exact, t))?
+            }
+            ValueKind::Copy { operand, .. } => return self.value(operand),
+            ValueKind::Void => return Ok(None),
+            ValueKind::Read {
+                place,
+                ordering: None,
+            } => {
+                let place = self.place(place)?;
+                self.temp(t()?, place)?
+            }
+            ValueKind::Store {
+                place,
+                value: stored,
+                ordering: None,
+            } => {
+                let stored = self.int(stored)?;
+                let place = self.place(place)?;
+                self.line(format!("{place} = {stored};"));
+                stored
+            }
+            ValueKind::Update {
+                place,
+                computation,
+                postfix,
+                ordering: None,
+            } => {
+                let name = self.place(place)?;
+                let old = self.temp(t()?, name.clone())?;
+                self.old.push(old.clone());
+                let new = self.int(computation);
+                self.old.pop();
+                let new = new?;
+                self.line(format!("{name} = {new};"));
+                if *postfix { old } else { new }
+            }
+            ValueKind::OldValue => self
+                .old
+                .last()
+                .cloned()
+                .ok_or_else(|| "old value outside an update".to_owned())?,
+            ValueKind::Conditional {
+                condition,
+                then_value,
+                else_value,
+            } => {
+                let result = self.declare(t()?)?;
+                let condition = self.int(condition)?;
+                self.line(format!("if ({condition}) {{"));
+                self.branch(&result, then_value)?;
+                self.line("} else {");
+                self.branch(&result, else_value)?;
+                self.line("}");
+                result
+            }
+            ValueKind::Logical { op, left, right } => {
+                let result = self.declare(t()?)?;
+                let left = self.int(left)?;
+                let (taken, short) = match op {
+                    LogicalOp::And => (format!("if ({left}) {{"), "0"),
+                    LogicalOp::Or => (format!("if (!{left}) {{"), "1"),
+                };
+                self.line(taken);
+                self.indent += 1;
+                let right = self.int(right)?;
+                self.line(format!("{result} = {right} != 0;"));
+                self.indent -= 1;
+                self.line("} else {");
+                self.line(format!("    {result} = {short};"));
+                self.line("}");
+                result
+            }
+            ValueKind::Sequence { left, right } => {
+                self.value(left)?;
+                return self.value(right);
+            }
+            ValueKind::StatementExpression(evaluation) => {
+                let result = match &evaluation.value.ty {
+                    Type::Void => None,
+                    _ => Some(self.declare(t()?)?),
+                };
+                self.line("{");
+                self.indent += 1;
+                self.block(&evaluation.statements)?;
+                let value = self.value(&evaluation.value)?;
+                if let (Some(result), Some(value)) = (&result, value) {
+                    self.line(format!("{result} = {value};"));
+                }
+                self.indent -= 1;
+                self.line("}");
+                return Ok(result);
+            }
+            ValueKind::Call {
+                callee: Callee::Direct(id),
+                arguments,
+                ..
+            } => {
+                let call = self.call(*id, arguments)?;
+                if matches!(value.ty, Type::Void) {
+                    self.line(format!("{call};"));
+                    return Ok(None);
+                }
+                self.temp(t()?, call)?
+            }
+            ValueKind::Convert { kind, operand, .. } => {
+                let t = t()?;
+                let operand_type = ty(self.module, &operand.ty)?;
+                let legal = match kind {
+                    ConversionKind::Widen => t.width >= operand_type.width,
+                    ConversionKind::Truncate => t.width <= operand_type.width,
+                    ConversionKind::Reinterpret => t.width == operand_type.width,
+                    ConversionKind::EnumToInt | ConversionKind::IntToEnum => true,
+                    ConversionKind::FromBool => operand_type.boolean,
+                    _ => false,
+                };
+                if !legal || t.boolean {
+                    return Err(format!("conversion {kind}"));
+                }
+                let operand = self.int(operand)?;
+                self.temp(t, format!("({}){operand}", c_type(t)?))?
+            }
+            ValueKind::Arith {
+                op,
+                left,
+                right,
+                semantics,
+            } => {
+                let t = t()?;
+                let left = self.int(left)?;
+                let right = self.int(right)?;
+                self.arith(t, *op, &left, &right, *semantics)?
+            }
+            ValueKind::Unary {
+                op,
+                operand,
+                semantics,
+            } => {
+                let t = t()?;
+                let operand = self.int(operand)?;
+                let c = c_type(t)?;
+                match (op, semantics) {
+                    (UnaryArithOp::Not, ArithSema::Exact) => {
+                        self.temp(t, format!("({c})(~{operand})"))?
+                    }
+                    (
+                        UnaryArithOp::Neg,
+                        ArithSema::Integer {
+                            overflow: Overflow::Undefined,
+                        },
+                    ) if t.signed && !promotes(t) => self.temp(t, format!("({c})(-{operand})"))?,
+                    (UnaryArithOp::Neg, ArithSema::Integer { overflow }) => {
+                        let zero = format!("({c})0");
+                        self.overflowing(t, ArithOp::Sub, &zero, &operand, *overflow)?
+                    }
+                    _ => return Err(format!("{op} with {semantics:?}")),
+                }
+            }
+            ValueKind::Compare {
+                op, left, right, ..
+            } => {
+                let t = t()?;
+                let left = self.int(left)?;
+                let right = self.int(right)?;
+                let symbol = match op {
+                    CompareOp::Eq => "==",
+                    CompareOp::Ne => "!=",
+                    CompareOp::Lt => "<",
+                    CompareOp::Le => "<=",
+                    CompareOp::Gt => ">",
+                    CompareOp::Ge => ">=",
+                };
+                self.temp(t, format!("({})({left} {symbol} {right})", c_type(t)?))?
+            }
+            ValueKind::Store { .. }
+            | ValueKind::Update { .. }
+            | ValueKind::Read { .. }
+            | ValueKind::CompareExchange { .. }
+            | ValueKind::Fence { .. } => return Err("atomic access".to_owned()),
+            ValueKind::LayoutQuery { .. } => return Err("layout query".to_owned()),
+            ValueKind::Null
+            | ValueKind::LabelAddress(_)
+            | ValueKind::ArrayDecay { .. }
+            | ValueKind::FunctionDecay { .. }
+            | ValueKind::AddressOf(_)
+            | ValueKind::PointerOffset { .. }
+            | ValueKind::PointerDifference { .. } => return Err("pointer".to_owned()),
+            ValueKind::Call { .. } => return Err("indirect call".to_owned()),
+            ValueKind::Seh(_) => return Err("seh".to_owned()),
+            ValueKind::CodeUnits(_) | ValueKind::Aggregate { .. } => {
+                return Err("aggregate".to_owned());
+            }
+            ValueKind::Assert { .. } => return Err("assert".to_owned()),
+            ValueKind::Overflow { .. } => return Err("overflow builtin".to_owned()),
+            ValueKind::VaArg { .. }
+            | ValueKind::VaStart { .. }
+            | ValueKind::VaEnd { .. }
+            | ValueKind::VaCopy { .. } => return Err("varargs".to_owned()),
+            ValueKind::Block(_) | ValueKind::Capture { .. } => return Err("block".to_owned()),
+            ValueKind::FloatClass { .. } => return Err("float class".to_owned()),
+            ValueKind::Lane { .. } | ValueKind::Shuffle { .. } => {
+                return Err("vector".to_owned());
+            }
+            ValueKind::Intrinsic { name, .. } => return Err(format!("intrinsic {name}")),
+        }))
+    }
+
+    fn call(&mut self, id: BindingId, arguments: &'m [Value]) -> Lift<String> {
+        let Some(function) = self.functions.get(&id) else {
+            return Err(format!("call to non-function %{}", id.0));
+        };
+        self.callees.insert(id);
+        let arguments = arguments
+            .iter()
+            .map(|argument| self.int(argument))
+            .collect::<Lift<Vec<_>>>()?
+            .join(", ");
+        Ok(format!("{}({arguments})", function.name))
+    }
+
+    fn branch(&mut self, result: &str, value: &'m Value) -> Lift<()> {
+        self.indent += 1;
+        let value = self.int(value)?;
+        self.line(format!("{result} = {value};"));
+        self.indent -= 1;
+        Ok(())
+    }
+
+    fn overflowing(
+        &mut self,
+        t: IntType,
+        op: ArithOp,
+        left: &str,
+        right: &str,
+        overflow: Overflow,
+    ) -> Lift<String> {
+        let (symbol, builtin) = match op {
+            ArithOp::Add => ("+", "add"),
+            ArithOp::Sub => ("-", "sub"),
+            _ => ("*", "mul"),
+        };
+        let c = c_type(t)?;
+        match overflow {
+            Overflow::Wrap if !t.signed && !promotes(t) => {
+                self.temp(t, format!("({c})({left} {symbol} {right})"))
+            }
+            Overflow::Wrap => {
+                let wide = unsigned_wide(t)?;
+                self.temp(t, format!("({c})(({wide}){left} {symbol} ({wide}){right})"))
+            }
+            Overflow::Undefined if t.signed && !promotes(t) => {
+                self.temp(t, format!("({c})({left} {symbol} {right})"))
+            }
+            Overflow::Undefined => Err(format!("ub {op} on {c}")),
+            Overflow::Trap => {
+                let result = self.declare(t)?;
+                self.line(format!(
+                    "if (__builtin_{builtin}_overflow({left}, {right}, &{result})) __builtin_trap();"
+                ));
+                Ok(result)
+            }
+        }
+    }
+
+    fn arith(
+        &mut self,
+        t: IntType,
+        op: ArithOp,
+        left: &str,
+        right: &str,
+        semantics: ArithSema,
+    ) -> Lift<String> {
+        let c = c_type(t)?;
+        let narrow = || Err(format!("{op} on {c}, which c promotes"));
+        let expression = match (op, semantics) {
+            (ArithOp::Add | ArithOp::Sub | ArithOp::Mul, ArithSema::Integer { overflow }) => {
+                return self.overflowing(t, op, left, right, overflow);
+            }
+            (ArithOp::Div | ArithOp::Rem, ArithSema::Division { .. }) if promotes(t) => {
+                return narrow();
+            }
+            (
+                ArithOp::Div | ArithOp::Rem,
+                ArithSema::Division {
+                    min_by_neg_one: None,
+                    ..
+                },
+            ) if t.signed => {
+                let wide = unsigned_same(t)?;
+                if op == ArithOp::Div {
+                    format!("{right} == -1 ? ({c})(({wide})0 - ({wide}){left}) : {left} / {right}")
+                } else {
+                    format!("{right} == -1 ? ({c})0 : {left} % {right}")
+                }
+            }
+            (ArithOp::Div, ArithSema::Division { .. }) => format!("{left} / {right}"),
+            (ArithOp::Rem, ArithSema::Division { .. }) => format!("{left} % {right}"),
+            (ArithOp::And, ArithSema::Exact) => format!("{left} & {right}"),
+            (ArithOp::Or, ArithSema::Exact) => format!("{left} | {right}"),
+            (ArithOp::Xor, ArithSema::Exact) => format!("{left} ^ {right}"),
+            (ArithOp::Shl | ArithOp::Shr, _) if promotes(t) => return narrow(),
+            (
+                ArithOp::Shl,
+                ArithSema::ShiftLeft {
+                    overflow,
+                    negative_left,
+                    ..
+                },
+            ) => match (t.signed, overflow, negative_left) {
+                (false, Overflow::Wrap, _) | (true, Overflow::Undefined, Some(_)) => {
+                    format!("{left} << {right}")
+                }
+                (true, Overflow::Wrap, None) => {
+                    format!("({})({left}) << {right}", unsigned_same(t)?)
+                }
+                _ => return Err(format!("shl with {semantics:?}")),
+            },
+            (ArithOp::Shr, ArithSema::ShiftRight { fill, .. }) => match (t.signed, fill) {
+                (true, ShiftFill::SignExtend) | (false, ShiftFill::ZeroExtend) => {
+                    format!("{left} >> {right}")
+                }
+                (true, ShiftFill::ZeroExtend) => {
+                    format!("({})({left}) >> {right}", unsigned_same(t)?)
+                }
+                (false, ShiftFill::SignExtend) => {
+                    return Err("sign-extending shr on an unsigned type".to_owned());
+                }
+            },
+            _ => return Err(format!("{op} with {semantics:?}")),
+        };
+        self.temp(t, format!("({c})({expression})"))
+    }
+}
+
+fn print_result(module: &Module, function: &Function, call: &str) -> Lift<Vec<String>> {
+    let name = &function.name;
+    let returns = match &function.return_type {
+        None | Some(Type::Void) => {
+            return Ok(vec![
+                format!("{call};"),
+                format!("printf(\"@{name}: return void\\n\");"),
+            ]);
+        }
+        Some(t) => ty(module, t)?,
+    };
+    let label = if returns.boolean {
+        "bool".to_owned()
+    } else {
+        format!(
+            "{}{}",
+            if returns.signed { 'i' } else { 'u' },
+            returns.width
+        )
+    };
+    Ok(match (returns.boolean, returns.width, returns.signed) {
+        (true, _, _) => vec![format!(
+            "printf(\"@{name}: return {label} %d\\n\", (int){call});"
+        )],
+        (_, 0..=64, true) => vec![format!(
+            "printf(\"@{name}: return {label} %lld\\n\", (long long){call});"
+        )],
+        (_, 0..=64, false) => vec![format!(
+            "printf(\"@{name}: return {label} %llu\\n\", (unsigned long long){call});"
+        )],
+        (_, 65..=128, signed) => vec![
+            format!("printf(\"@{name}: return {label} \");"),
+            format!("ephyra_print_128({signed}, (unsigned __int128){call});"),
+        ],
+        (_, width, _) => return Err(format!("{width}-bit result")),
+    })
+}
+
+const PRINT_128: &str = "static void ephyra_print_128(int is_signed, unsigned __int128 v) {
+    char digits[48];
+    int i = 47;
+    digits[i] = 0;
+    if (is_signed && (__int128)v < 0) {
+        putchar('-');
+        v = -v;
+    }
+    do {
+        digits[--i] = (char)('0' + (int)(v % 10));
+        v /= 10;
+    } while (v);
+    printf(\"%s\\n\", digits + i);
+}";
+
+pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
+    let functions: HashMap<BindingId, &Function> = module
+        .functions
+        .iter()
+        .map(|function| (function.value.id, &function.value))
+        .collect();
+    let mut lifted: Vec<(&Function, String, String, HashSet<BindingId>)> = Vec::new();
+    let mut skipped: Vec<(String, String)> = Vec::new();
+    for function in module.functions.iter().map(|function| &function.value) {
+        if function.body.is_none() {
+            continue;
+        }
+        let mut printer = Printer {
+            module,
+            functions: &functions,
+            names: HashMap::new(),
+            lines: Vec::new(),
+            indent: 0,
+            temps: 0,
+            old: Vec::new(),
+            loops: Vec::new(),
+            callees: HashSet::new(),
+        };
+        match printer.function(function) {
+            Ok((signature, text)) => lifted.push((function, signature, text, printer.callees)),
+            Err(reason) => skipped.push((function.name.clone(), reason)),
+        }
+    }
+    loop {
+        let present: HashSet<BindingId> = lifted.iter().map(|(f, ..)| f.id).collect();
+        let Some(index) = lifted
+            .iter()
+            .position(|(_, _, _, callees)| !callees.is_subset(&present))
+        else {
+            break;
+        };
+        let (function, ..) = lifted.remove(index);
+        skipped.push((
+            function.name.clone(),
+            "calls a function that is not lifted".to_owned(),
+        ));
+    }
+    let mut main = Vec::new();
+    let mut wide = false;
+    let calls: Vec<(&Function, String, bool)> = match entries {
+        Some(entries) => entries
+            .iter()
+            .filter_map(|entry| {
+                let (function, ..) = lifted.iter().find(|(f, ..)| f.name == entry.function)?;
+                let arguments: Lift<Vec<String>> = entry.arguments.iter().map(literal).collect();
+                match arguments {
+                    Ok(arguments) => Some((
+                        *function,
+                        format!("{}({})", function.name, arguments.join(", ")),
+                        false,
+                    )),
+                    Err(reason) => {
+                        skipped.push((entry.function.clone(), reason));
+                        None
+                    }
+                }
+            })
+            .collect(),
+        None => lifted
+            .iter()
+            .filter(|(function, ..)| {
+                matches!(&function.parameters, Parameters::Prototype { fixed, .. } if fixed.is_empty())
+            })
+            .map(|(function, ..)| (*function, format!("{}()", function.name), true))
+            .collect(),
+    };
+    for (function, call, selectable) in calls {
+        match print_result(module, function, &call) {
+            Ok(lines) => {
+                wide |= lines.iter().any(|line| line.contains("ephyra_print_128"));
+                if selectable {
+                    main.push(format!(
+                        "    if (!only || !strcmp(only, \"{}\")) {{",
+                        function.name
+                    ));
+                    main.extend(lines.into_iter().map(|line| format!("        {line}")));
+                    main.push("    }".to_owned());
+                } else {
+                    main.extend(lines.into_iter().map(|line| format!("    {line}")));
+                }
+            }
+            Err(reason) => skipped.push((function.name.clone(), reason)),
+        }
+    }
+    let mut out = vec![
+        "#include <stdint.h>".to_owned(),
+        "#include <stdio.h>".to_owned(),
+        "#include <string.h>".to_owned(),
+        String::new(),
+    ];
+    out.extend(
+        skipped
+            .iter()
+            .map(|(name, reason)| format!("// @{name}: not lifted: {reason}")),
+    );
+    if !skipped.is_empty() {
+        out.push(String::new());
+    }
+    out.extend(
+        lifted
+            .iter()
+            .map(|(_, signature, ..)| format!("{signature};")),
+    );
+    for (_, _, text, _) in &lifted {
+        out.push(String::new());
+        out.push(text.clone());
+    }
+    if wide {
+        out.push(String::new());
+        out.push(PRINT_128.to_owned());
+    }
+    out.push(String::new());
+    out.push("int main(int argc, char **argv) {".to_owned());
+    out.push("    const char *only = argc > 1 ? argv[1] : 0;".to_owned());
+    out.push("    (void)only;".to_owned());
+    out.extend(main);
+    out.push("    return 0;".to_owned());
+    out.push("}".to_owned());
+    out.join("\n") + "\n"
+}

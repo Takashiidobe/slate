@@ -84,6 +84,173 @@ fn run_all(command: &str) {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+fn expected_outcomes(source: &str) -> Vec<(String, String)> {
+    source
+        .lines()
+        .filter_map(|line| {
+            let rest = line
+                .strip_prefix("// CHECK: @")
+                .or_else(|| line.strip_prefix("// CHECK-NEXT: @"))?;
+            let (name, outcome) = rest.split_once(": ")?;
+            Some((name.to_owned(), outcome.to_owned()))
+        })
+        .collect()
+}
+
+fn outcome_class(outcome: &str) -> String {
+    if outcome.starts_with("return") {
+        return outcome.to_owned();
+    }
+    outcome
+        .split_whitespace()
+        .take(2)
+        .collect::<Vec<_>>()
+        .join(" ")
+        .replace("trap in", "trap")
+}
+
+fn native_blind(outcome: &str) -> bool {
+    outcome.starts_with("ub uninitialized-read") || outcome.starts_with("ub missing-return")
+}
+
+fn check_native(
+    lifted: &Path,
+    compiler: &str,
+    flags: &[&str],
+    expected: &[(String, String)],
+) -> Result<(), String> {
+    let exe = lifted.with_extension(format!("{compiler}{}", flags.join("")));
+    let compile = Command::new(compiler)
+        .args([
+            "-std=gnu23",
+            "-O0",
+            "-w",
+            "-fsanitize=undefined",
+            "-fno-sanitize-recover=all",
+        ])
+        .args(flags)
+        .arg(lifted)
+        .arg("-o")
+        .arg(&exe)
+        .output()
+        .map_err(|e| format!("{compiler}: {e}"))?;
+    if !compile.status.success() {
+        let text = std::fs::read_to_string(lifted).unwrap_or_default();
+        if flags.contains(&"-m32") && text.contains("__int128") {
+            return Ok(());
+        }
+        return Err(format!(
+            "{compiler} {flags:?} failed:\n{}",
+            String::from_utf8_lossy(&compile.stderr)
+        ));
+    }
+    for (name, outcome) in expected {
+        if native_blind(outcome)
+            || !(outcome.starts_with("return")
+                || outcome.starts_with("ub")
+                || outcome.starts_with("trap"))
+        {
+            continue;
+        }
+        let run = Command::new(&exe)
+            .arg(name)
+            .output()
+            .map_err(|e| e.to_string())?;
+        let stdout = String::from_utf8_lossy(&run.stdout);
+        let stderr = String::from_utf8_lossy(&run.stderr);
+        let ok = if outcome.starts_with("return") {
+            run.status.success() && stdout.trim_end() == format!("@{name}: {outcome}")
+        } else if outcome.starts_with("ub") {
+            !run.status.success() && stderr.contains("runtime error")
+        } else {
+            run.status.code().is_none() && !stderr.contains("runtime error")
+        };
+        if !ok {
+            return Err(format!(
+                "{compiler} {flags:?} @{name}: interpreter says `{outcome}`, native gave status {:?}, stdout `{}`, stderr `{}`",
+                run.status.code(),
+                stdout.trim_end(),
+                stderr
+                    .lines()
+                    .find(|line| line.contains("runtime error"))
+                    .unwrap_or("")
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
+    let source = std::fs::read_to_string(fixture).map_err(|e| e.to_string())?;
+    let binary = env!("CARGO_BIN_EXE_slate-ephyra");
+    let output = Command::new(binary)
+        .arg("lift")
+        .arg(fixture)
+        .args(directive_args(&source, "// INTERP-ARGS:"))
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !output.status.success() || !output.stderr.is_empty() {
+        return Err(String::from_utf8_lossy(&output.stderr).into_owned());
+    }
+    let text = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stem = fixture.file_stem().unwrap_or_default().to_string_lossy();
+    let lifted = scratch.join(format!("{stem}.lifted.c"));
+    std::fs::write(&lifted, &text).map_err(|e| e.to_string())?;
+    let expected: Vec<(String, String)> = expected_outcomes(&source)
+        .into_iter()
+        .filter(|(_, outcome)| !outcome.starts_with("unsupported"))
+        .collect();
+    let missing: Vec<&str> = expected
+        .iter()
+        .filter(|(name, _)| !text.contains(&format!("{name}(")))
+        .map(|(name, _)| name.as_str())
+        .collect();
+    if !missing.is_empty() {
+        return Err(format!("not lifted: {missing:?}\n{text}"));
+    }
+    let reparsed = Command::new(binary)
+        .arg("interp")
+        .arg(&lifted)
+        .output()
+        .map_err(|e| e.to_string())?;
+    let reparsed = String::from_utf8_lossy(&reparsed.stdout).into_owned();
+    for (name, outcome) in &expected {
+        let line = reparsed
+            .lines()
+            .find_map(|line| line.strip_prefix(&format!("@{name}: ")));
+        if line.map(outcome_class) != Some(outcome_class(outcome)) {
+            return Err(format!(
+                "slate-parser on the lifted C: @{name} gave {line:?}, expected `{outcome}`"
+            ));
+        }
+    }
+    let zero_parameter: Vec<(String, String)> = expected
+        .into_iter()
+        .filter(|(name, _)| text.contains(&format!("strcmp(only, \"{name}\")")))
+        .collect();
+    for compiler in ["clang", "gcc"] {
+        for flags in [&[][..], &["-m32"][..]] {
+            check_native(&lifted, compiler, flags, &zero_parameter)?;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn lift_native() {
+    let fixtures = fixtures("interp");
+    let scratch = tempfile::tempdir().expect("scratch directory");
+    let failures: Vec<String> = fixtures
+        .iter()
+        .filter_map(|fixture| {
+            check_lift(fixture, scratch.path())
+                .err()
+                .map(|error| format!("{}:\n{error}", fixture.display()))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
 #[test]
 fn interp_filecheck() {
     run_all("interp");

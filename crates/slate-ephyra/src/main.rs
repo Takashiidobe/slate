@@ -1,6 +1,7 @@
 mod config;
 mod expr;
 mod interp;
+mod lift;
 mod native;
 mod program;
 mod refine;
@@ -22,7 +23,9 @@ const USAGE: &str = "usage:
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
   slate-ephyra repro FIXTURE.c
   slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]
-  slate-ephyra refine SOURCE.c|.ir TARGET.c|.ir [--inputs N] [--seed N] [COMPILER ARGS..]";
+  slate-ephyra lift FILE.c|FILE.ir [COMPILER ARGS..]
+  slate-ephyra refine SOURCE.c|.ir TARGET.c|.ir [--inputs N] [--seed N] [--emit-c DIR]
+                      [COMPILER ARGS..]";
 
 pub fn workspace() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -257,14 +260,36 @@ fn interp(path: &Path, args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn lift_file(path: &Path, args: &[String]) -> ExitCode {
+    match Program::load(path, args) {
+        Ok(program) => {
+            print!("{}", lift::lift(&program.module, None));
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
     let mut options = refine::Options {
         random: 2000,
         seed: 0,
     };
     let mut args = Vec::new();
+    let mut emit_c: Option<PathBuf> = None;
     let mut raw = raw.into_iter();
     while let Some(arg) = raw.next() {
+        if arg == "--emit-c" {
+            let Some(dir) = raw.next() else {
+                eprintln!("--emit-c needs a directory");
+                return ExitCode::FAILURE;
+            };
+            emit_c = Some(PathBuf::from(dir));
+            continue;
+        }
         if arg != "--inputs" && arg != "--seed" {
             args.push(arg);
             continue;
@@ -279,6 +304,16 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
             options.seed = value;
         }
     }
+    let command = format!(
+        "slate-ephyra refine {} {} {}",
+        source.display(),
+        target.display(),
+        args.join(" ")
+    );
+    let stem = source
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let (source, target) = match (Program::load(source, &args), Program::load(target, &args)) {
         (Ok(source), Ok(target)) => (source, target),
         (Err(error), _) | (_, Err(error)) => {
@@ -308,13 +343,31 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
                 target: actual,
             } => {
                 refines = false;
-                let input: Vec<String> = input.iter().map(ToString::to_string).collect();
-                format!(
+                let shown: Vec<String> = input.iter().map(ToString::to_string).collect();
+                let line = format!(
                     "violation at ({}): source {}, target {}",
-                    input.join(", "),
+                    shown.join(", "),
                     source.describe(&expected),
                     target.describe(&actual)
-                )
+                );
+                if let Some(dir) = &emit_c
+                    && expected.is_ok()
+                {
+                    let entry = lift::Entry {
+                        function: name.clone(),
+                        arguments: input,
+                    };
+                    let text = format!(
+                        "// {command}\n// @{name}: {line}\n{}",
+                        lift::lift(&source.module, Some(&[entry]))
+                    );
+                    let path = dir.join(format!("{stem}.{name}.c"));
+                    match std::fs::create_dir_all(dir).and_then(|()| std::fs::write(&path, text)) {
+                        Ok(()) => println!("@{name}: wrote {}", path.display()),
+                        Err(error) => eprintln!("{}: {error}", path.display()),
+                    }
+                }
+                line
             }
         };
         println!("@{name}: {line}");
@@ -345,6 +398,13 @@ fn main() -> ExitCode {
                 }
                 Some("interp") => match raw.next() {
                     Some(path) => interp(Path::new(&path), &raw.collect::<Vec<_>>()),
+                    None => {
+                        eprintln!("{USAGE}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("lift") => match raw.next() {
+                    Some(path) => lift_file(Path::new(&path), &raw.collect::<Vec<_>>()),
                     None => {
                         eprintln!("{USAGE}");
                         ExitCode::FAILURE
