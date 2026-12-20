@@ -20,6 +20,9 @@ pages.
 argv → Dialect → preprocess → parse → sema: names → check → lower → IR → ../slate → Rust
 ```
 
+- "Lowering" means two different steps. In `slate-parser` it is HIR → IR
+  (`sema/lower_hir.rs`, `sema/module.rs`); in `crates/slate` it is IR → Rust
+  (`frontend/lowerer.rs`), which reads only the IR, never the HIR or AST.
 - One run means one configuration: flavor, standard, target, and flags
   ([configuration-threading](configuration-threading.md)).
 - slate-parser emits the IR, and Slate (`../slate`) turns it into Rust. We own
