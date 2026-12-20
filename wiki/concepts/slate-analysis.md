@@ -163,7 +163,8 @@ runner iterates; a pass never loops over `module.functions` itself.
   (bindings a record field type, a typedef or a macro hidden argument names), `visible`
   (names visible from enclosing scopes: globals, function names, and for an
   inner function its enclosing functions' parameters and locals), and
-  `retire(nodes)` for side tables.
+  `retire(nodes)`, which drops removed nodes' entries from the remaining
+  `NodeId`-keyed maps (side-table debt, [IR rule 7](ir-spec.md#rules)).
 - Passes treat a capture conservatively: truth-locals keeps any captured local
   `int`, because `BlockCapture::ty` and the inner body keep its type.
   inline-temps rejects a captured temporary. Nested-function captures are
@@ -173,10 +174,12 @@ runner iterates; a pass never loops over `module.functions` itself.
 Fixtures: `fixtures.transforms/{truth-locals,decl-init,structure-goto}/block.c`.
 
 Invariants: a pass moves nodes and never clones or rebuilds them, so every
-surviving node keeps its `NodeId` (side tables such as `macro_written_casts`
-stay valid); a new node gets a fresh id; slate-parser's printed IR is
-unchanged, since the passes run in `crates/slate`'s pipeline only. Fact
-analyses read the transformed IR and never see a removed node.
+surviving node keeps its `NodeId`; a new node gets a fresh id. This exists only
+because facts such as `macro_written_casts` are still keyed by `NodeId`
+(side-table debt, [IR rule 7](ir-spec.md#rules)) and goes away with them.
+slate-parser's printed IR is unchanged, since the passes run in `crates/slate`'s
+pipeline only. Fact analyses read the transformed IR and never see a removed
+node.
 
 `slate emit-slate-ir --passes=<a,b|all> <file.c>` prints the IR after the named
 passes (no flag: none, which is sema's output after the macro strip). Fixtures

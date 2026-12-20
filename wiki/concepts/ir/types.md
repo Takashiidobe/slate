@@ -130,7 +130,8 @@ The shown type is concrete and target-resolved; the C type is metadata
 ### Literal spellings
 
 `Module::literal_spellings` maps a constant's `NodeId` to its
-`LiteralSpelling`: the source token (`text`) and its parsed `LiteralKind`
+`LiteralSpelling` (side-table debt, [rule 7](../ir-spec.md#rules)): the source
+token (`text`) and its parsed `LiteralKind`
 (integer radix and suffix, character encoding, float radix and suffix, or
 enumerator). It is source context, never semantics: the value is the constant's
 `Number`.

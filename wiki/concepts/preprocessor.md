@@ -264,8 +264,9 @@ could not separate because their tokens share the outer site's `expansion`.
 which is the call whose region a node belongs to.
 
 After parsing, `parser/macro_nodes.rs` fills `MacroExpansion.cover` and
-`argument_uses` (one entry per occurrence of an argument in the expansion), a
-side table keyed by `NodeId` that leaves the AST shape alone. It compares
+`argument_uses` (one entry per occurrence of an argument in the expansion).
+They name AST nodes by `NodeId` rather than marking the nodes themselves, which
+is side-table debt ([IR rule 7](ir-spec.md#rules)). It compares
 contiguous runs of labeled tokens with the token range of each node in the final
 tree, so it does not depend on source locations:
 

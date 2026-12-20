@@ -18,8 +18,9 @@ move it to the subpage for its area.
 
 ## Information ownership
 
-The rule that decides where a fact lives. A side table does not by itself make
-information optional.
+The rule that decides where a fact lives. Every fact is a field of the node it
+describes ([rule 7](../ir-spec.md#rules)); "optional" means the field may be
+empty, not that it lives somewhere else.
 
 | Information                                  | Owner                                     | Required?       |
 | -------------------------------------------- | ----------------------------------------- | --------------- |
@@ -31,7 +32,7 @@ information optional.
 | volatile/atomic access                       | the memory operation                      | yes             |
 | original C type, typedef chain               | metadata on the type use                  | no              |
 | spelling, radix, suffix, macro/header origin | node metadata                             | no              |
-| proven ranges, known bits, no-overflow       | analysis facts keyed by node              | no              |
+| proven ranges, known bits, no-overflow       | analysis facts on the node they prove     | no              |
 
 Optional context may improve Rust names and idioms but must never be needed to
 reconstruct arithmetic, storage, or calling semantics.

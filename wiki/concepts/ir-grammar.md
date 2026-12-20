@@ -894,9 +894,9 @@ range            = digits "+" digits ;
   its own. A `write` can too: its value's and its place's
   ([C type metadata](ir/pipeline.md#c-type-metadata)).
 
-- Metadata is source context keyed by node: C type (`c`, `c_canon`,
-  `typedef_chain`, `c_const`, …), storage class (`c_storage`), folded layout
-  queries (`size_of`, …). Never needed for semantics.
+- Metadata is source context printed on the node it describes: C type (`c`,
+  `c_canon`, `typedef_chain`, `c_const`, …), storage class (`c_storage`), folded
+  layout queries (`size_of`, …). Never needed for semantics.
 - Every other `[...]` (storage, linkage, symbol attributes, `restrict`,
   `synthetic`, ABI, fallthrough) is semantics and always printed.
 

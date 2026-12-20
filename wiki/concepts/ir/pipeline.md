@@ -54,8 +54,9 @@ prints `internal error: …`. Full policy:
   `Span::with_value`.
 - Nothing looks an IR node up by AST id. Enumerator references resolve through
   `TypeResolver.constants`, keyed by `BindingId`.
-- `Module.metadata` is keyed by IR node id and written with `Module::annotate`
-  on the node that owns the fact, so each key prints on exactly one node. A
+- `Module.metadata` is keyed by IR node id (side-table debt,
+  [rule 7](../ir-spec.md#rules)) and written with `Module::annotate` on the node
+  that owns the fact, so each key prints on exactly one node. A
   declarator's C type annotates the declared entity, not type definitions it
   happens to create (`ir_metadata_single_owner.c`).
 - Parentheses are transparent; the inner operation keeps its own span.
@@ -142,8 +143,9 @@ and the [cover table](../preprocessor.md#macro-invocations) before lowering:
 - `Statement::MacroExpansion { expansion, body }` wraps the statements an
   expansion covers. Nested expansions nest. It is not a scope: a `let` in `body`
   stays visible to later statements.
-- Holes and value expansions are not nodes. `Module::macro_values` maps a
-  value's or place's `NodeId` (`Place::new` gives each place its own) to its
+- Holes and value expansions are not nodes. `Module::macro_values` (side-table
+  debt, [rule 7](../ir-spec.md#rules)) maps a value's or place's `NodeId`
+  (`Place::new` gives each place its own) to its
   `MacroWrap`s, innermost first:
   `MacroWrap::Argument { expansion, argument }` marks one argument occurrence
   inside its open expansion, and `MacroWrap::Value(expansion)` marks an
@@ -168,7 +170,8 @@ and the [cover table](../preprocessor.md#macro-invocations) before lowering:
   `u8` has its `widen` outside. An explicit integer cast whose operand is a
   hole lowers as it would without macros (`widen`, `truncate`, `reinterpret`,
   or nothing for an identity cast). `Module::macro_written_casts` records it,
-  keyed by the cast's result node and naming the hole node, so that a template
+  keyed by the cast's result node and naming the hole node (side-table debt,
+  [rule 7](../ir-spec.md#rules)), so that a template
   writes one `$x as T` for every site (`--show-macros` prints
   `[macro_cast="T"]`). An identity cast names its own node, and the cast sits
   outside that node's wraps. When an argument is passed down to a nested macro
@@ -196,7 +199,8 @@ statements, or whose root value was replaced (`r += NEXT()` with `*cursor++`,
 records it in `Module::macro_rejections` as `hoist_split_region`, and
 `Module::macro_hoisted_runs` maps the root (or hole) node id to a
 `HoistedRun { statements, value }`: the ids of the statements hoisting emitted
-for it, in order, and the id of the value left in their place. Slate's
+for it, in order, and the id of the value left in their place. Both maps are
+side-table debt ([rule 7](../ir-spec.md#rules)). Slate's
 `frontend::macro_fold` folds a run back into a `StatementExpression` at that
 value when the run is contiguous, its declarations are used only there, the
 value is reached unconditionally, and nothing evaluated between them conflicts

@@ -20,9 +20,12 @@ translation to Rust, not optimization.
 1. **Shown types and ops are concrete and Rust-shaped.** `int` is `i32`,
    `long double` is `f80`, a conversion is `widen<i32>(x)`. The Rust lowering
    never needs C's conversion rules.
-2. **C-specific information is metadata.** Original C type, typedef chain,
-   conversion reason, header provenance: kept, optional to read, never needed to
-   reconstruct semantics.
+2. **C-specific information is metadata on the node.** Original C type, typedef
+   chain, conversion reason, header provenance: typed, optional fields of the
+   node they describe, printed under `--show-metadata`, never needed to
+   reconstruct semantics. A fact lowering needs to choose behavior (which
+   intrinsic or libc symbol a builtin binds to) is semantics, not metadata, and
+   is always printed.
 3. **No temporaries or storage beyond the source's**, except `[synthetic]` ones
    that side-effect hoisting needs.
 4. **Every semantic choice is explicit.** UB, rounding, flavor-specific layout,
@@ -34,6 +37,14 @@ translation to Rust, not optimization.
    attribute on the `Module` or on the node it affects (`Module::target`,
    `machine`, `alloca`, `zero_init_padding_bits`); the conversion from options
    to that attribute lives in `slate-parser` (`sema/ir_attributes.rs`).
+7. **No side tables.** Every fact lives on the node it describes, is printed
+   with it, and parses back, so `--check-ir-roundtrip --show-metadata` loses
+   nothing. A node may reference an entity in a module arena (`types`,
+   `c_types`, macro expansions, comments); nothing is keyed by `NodeId`, and
+   nothing refers to a node by its id. Passes may then rebuild nodes freely.
+   Rule 7 is not met yet: some `Module` and `CTypeTable` maps are still keyed
+   by `NodeId`, as are some `slate-analysis` facts and checker tables. They are
+   debt; new work puts its fact on the node instead of extending a map.
 
 ## Crate
 

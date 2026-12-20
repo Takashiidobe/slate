@@ -51,9 +51,14 @@ and blank lines. In the AST a comment stays a sibling item tagged
 so `ParameterDeclaration.comments` holds theirs. Rules:
 [ast-spec](ast-spec.md#comments).
 
-From the IR on, owned comments become fields of their node in the IR and the
-Rust AST, so reordering and rewriting move them for free. Only detached comments
-are placed by position, and they anchor to a node id, never to an offset search.
+From the IR on, comments are fields of their node in the IR and the Rust AST,
+so reordering and rewriting move them for free, and deleting a node deletes its
+attached comments. A detached comment is attached to the next sibling but
+marked floating, so it prints on its own and moves to the next surviving
+sibling when that node is deleted; nothing anchors to a node id or an offset
+search ([IR rule 7](ir-spec.md#rules)). Today `Module.comments` is still keyed
+by `NodeId` with detached comments placed by position, which is side-table
+debt.
 
 ## Taxonomy
 
