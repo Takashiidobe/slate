@@ -60,7 +60,26 @@ scalar locals, integer conversions, arithmetic per each node's `ArithSema`,
 structured control flow and direct calls. It follows the IR's semantics only:
 it does not detect unsequenced modifications.
 
-Fixtures live in `tests/fixtures/interp/` (`// INTERP-ARGS:` sets compiler
-arguments) and run under `cargo nextest r --release --profile ephyra`.
-Regenerate their CHECK lines with
-`python3 crates/slate-ephyra/tools/update_interp_checks.py [FIXTURE..]`.
+## Refinement checker
+
+`slate-ephyra refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`
+checks, per function defined in SOURCE, that TARGET's function of the same name
+refines it (Alive-tv style, but by running the interpreter, not by proof).
+Where the source is defined, the target must return the same value or trap
+too. Source UB allows anything. Target UB, a dropped trap or a different value
+is a `violation`, printed with the input and both outcomes; `refine` then exits
+nonzero. So `ub -> wrap` refines and `wrap -> ub` does not. Parameter spaces of
+at most 16 bits run exhaustively. Larger ones get the per-type edge values
+(0, ±1, ±2, 3, min, max, shift widths, powers of two) plus `--inputs` random
+tuples (default 2000). `inconclusive` means the interpreter could not run the
+source or target on any input. Only the return value is observed.
+
+## Fixtures
+
+`tests/fixtures/interp/*.c` (`// INTERP-ARGS:`) and `tests/fixtures/refine/*.c`
+(`// REFINE-ARGS:`) are run by `tests/filecheck.rs`, under
+`cargo nextest r --release --profile ephyra`. Each refine fixture is the
+source and holds the CHECK lines, next to its target `NAME.tgt.c` or
+`NAME.tgt.ir`. The `.ir` targets are printed IR, edited by hand to get
+semantics C cannot spell, like `overflow=ub` under `-fwrapv`. Regenerate CHECK
+lines with `python3 crates/slate-ephyra/tools/update_checks.py [FIXTURE..]`.

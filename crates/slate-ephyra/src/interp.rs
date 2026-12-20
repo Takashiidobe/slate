@@ -20,7 +20,7 @@ pub struct IntType {
 }
 
 impl IntType {
-    fn min(self) -> BigInt {
+    pub fn min(self) -> BigInt {
         if self.signed {
             -(BigInt::from(1) << (self.width - 1))
         } else {
@@ -28,15 +28,15 @@ impl IntType {
         }
     }
 
-    fn max(self) -> BigInt {
+    pub fn max(self) -> BigInt {
         (BigInt::from(1) << (self.width - self.signed as u32)) - 1
     }
 
-    fn fits(self, value: &BigInt) -> bool {
+    pub fn fits(self, value: &BigInt) -> bool {
         *value >= self.min() && *value <= self.max()
     }
 
-    fn wrap(self, value: &BigInt) -> BigInt {
+    pub fn wrap(self, value: &BigInt) -> BigInt {
         let modulus = BigInt::from(1) << self.width;
         let mut bits = value % &modulus;
         if bits < BigInt::from(0) {
@@ -57,7 +57,7 @@ pub struct Int {
 }
 
 impl Int {
-    fn new(value: BigInt, ty: IntType) -> Self {
+    pub fn new(value: BigInt, ty: IntType) -> Self {
         Self { value, ty }
     }
 
@@ -144,23 +144,59 @@ pub struct Interpreter<'m> {
     depth: u32,
 }
 
-pub fn takes_no_arguments(function: &Function) -> bool {
-    matches!(&function.parameters, Parameters::Prototype { fixed, variadic: false } if fixed.is_empty())
-}
+impl<'m> Interpreter<'m> {
+    pub fn new(module: &'m Module) -> Self {
+        Self {
+            module,
+            functions: module
+                .functions
+                .iter()
+                .map(|function| (function.value.id, &function.value))
+                .collect(),
+            frame: Frame::default(),
+            fuel: FUEL,
+            depth: 0,
+        }
+    }
 
-pub fn run(module: &Module, function: &Function) -> Outcome {
-    let mut interpreter = Interpreter {
-        module,
-        functions: module
-            .functions
-            .iter()
-            .map(|function| (function.value.id, &function.value))
-            .collect(),
-        frame: Frame::default(),
-        fuel: FUEL,
-        depth: 0,
-    };
-    interpreter.call(function, Vec::new())
+    pub fn parameter_types(&self, function: &Function) -> Result<Vec<IntType>, Stop> {
+        match &function.parameters {
+            Parameters::Prototype {
+                fixed,
+                variadic: false,
+            } => fixed
+                .iter()
+                .map(|parameter| self.int_type(&parameter.ty))
+                .collect(),
+            Parameters::Prototype { variadic: true, .. } | Parameters::Unprototyped => {
+                unsupported(format!("unprototyped or variadic @{}", function.name))
+            }
+        }
+    }
+
+    pub fn return_type(&self, function: &Function) -> Result<Option<IntType>, Stop> {
+        match &function.return_type {
+            None | Some(Type::Void) => Ok(None),
+            Some(ty) => self.int_type(ty).map(Some),
+        }
+    }
+
+    pub fn run(&mut self, function: &'m Function, arguments: Vec<Int>) -> Outcome {
+        self.fuel = FUEL;
+        self.depth = 0;
+        self.frame = Frame::default();
+        let result = self.call(function, arguments)?;
+        if result.is_none() && self.return_type(function)?.is_some() {
+            return Err(Stop::Ub {
+                kind: UbKind::MissingReturn,
+                at: Site {
+                    op: format!("@{}", function.name),
+                    loc: None,
+                },
+            });
+        }
+        Ok(result)
+    }
 }
 
 fn unsupported<T>(what: impl Into<String>) -> Result<T, Stop> {

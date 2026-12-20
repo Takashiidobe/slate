@@ -2,11 +2,14 @@ mod config;
 mod expr;
 mod interp;
 mod native;
+mod program;
+mod refine;
 mod run;
 mod slate;
 
 use config::{CaseConfig, Flavor, TARGETS};
 use ephyra::source::Source;
+use program::Program;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::Instant;
@@ -18,7 +21,8 @@ const USAGE: &str = "usage:
                     [--cases N] [--checks N] [--depth N] [--max-flags N] [--pairs]
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
   slate-ephyra repro FIXTURE.c
-  slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]";
+  slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]
+  slate-ephyra refine SOURCE.c|.ir TARGET.c|.ir [--inputs N] [--seed N] [COMPILER ARGS..]";
 
 pub fn workspace() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -232,49 +236,94 @@ fn fuzz(args: Args, raw: Vec<String>) -> ExitCode {
 }
 
 fn interp(path: &Path, args: &[String]) -> ExitCode {
-    let text = match std::fs::read_to_string(path) {
-        Ok(text) => text,
-        Err(error) => {
-            eprintln!("{}: {error}", path.display());
-            return ExitCode::FAILURE;
-        }
-    };
-    let module = if path.extension().is_some_and(|extension| extension == "ir") {
-        slate_ir::parse::parse_module(&text)
-            .map(|module| (module, None))
-            .map_err(|error| error.to_string())
-    } else {
-        slate::lower(args, path)
-    };
-    let (module, main_file) = match module {
-        Ok(module) => module,
+    let program = match Program::load(path, args) {
+        Ok(program) => program,
         Err(error) => {
             eprintln!("{error}");
             return ExitCode::FAILURE;
         }
     };
-    for function in &module.functions {
-        if function.body.is_none() || !interp::takes_no_arguments(function) {
+    let mut interpreter = interp::Interpreter::new(&program.module);
+    for function in &program.module.functions {
+        let no_parameters = interpreter
+            .parameter_types(function)
+            .is_ok_and(|parameters| parameters.is_empty());
+        if function.body.is_none() || !no_parameters {
             continue;
         }
-        let outcome = match interp::run(&module, function) {
-            Ok(Some(value)) => format!("return {value}"),
-            Ok(None) => "return void".to_owned(),
-            Err(stop) => {
-                let line = match &stop {
-                    interp::Stop::Ub { at, .. } | interp::Stop::Trap { at } => at
-                        .loc
-                        .filter(|loc| Some(loc.file.0) == main_file)
-                        .and_then(|loc| text.get(..loc.offset))
-                        .map(|before| format!(" at line {}", before.matches('\n').count() + 1)),
-                    interp::Stop::Unsupported(_) | interp::Stop::OutOfFuel => None,
-                };
-                format!("{stop}{}", line.unwrap_or_default())
-            }
-        };
-        println!("@{}: {outcome}", function.name);
+        let outcome = interpreter.run(function, Vec::new());
+        println!("@{}: {}", function.name, program.describe(&outcome));
     }
     ExitCode::SUCCESS
+}
+
+fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
+    let mut options = refine::Options {
+        random: 2000,
+        seed: 0,
+    };
+    let mut args = Vec::new();
+    let mut raw = raw.into_iter();
+    while let Some(arg) = raw.next() {
+        if arg != "--inputs" && arg != "--seed" {
+            args.push(arg);
+            continue;
+        }
+        let Some(value) = raw.next().and_then(|value| value.parse::<u64>().ok()) else {
+            eprintln!("{arg} needs a number");
+            return ExitCode::FAILURE;
+        };
+        if arg == "--inputs" {
+            options.random = value as usize;
+        } else {
+            options.seed = value;
+        }
+    }
+    let (source, target) = match (Program::load(source, &args), Program::load(target, &args)) {
+        (Ok(source), Ok(target)) => (source, target),
+        (Err(error), _) | (_, Err(error)) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut refines = true;
+    for (name, verdict) in refine::check(&source.module, &target.module, &options) {
+        let line = match verdict {
+            refine::Verdict::Refines {
+                inputs,
+                inconclusive: 0,
+            } => format!("refines ({inputs} inputs)"),
+            refine::Verdict::Refines {
+                inputs,
+                inconclusive,
+            } => format!("refines ({inputs} inputs, {inconclusive} inconclusive)"),
+            refine::Verdict::Inconclusive(reason) => format!("inconclusive: {reason}"),
+            refine::Verdict::Mismatch(reason) => {
+                refines = false;
+                format!("mismatch: {reason}")
+            }
+            refine::Verdict::Violation {
+                input,
+                source: expected,
+                target: actual,
+            } => {
+                refines = false;
+                let input: Vec<String> = input.iter().map(ToString::to_string).collect();
+                format!(
+                    "violation at ({}): source {}, target {}",
+                    input.join(", "),
+                    source.describe(&expected),
+                    target.describe(&actual)
+                )
+            }
+        };
+        println!("@{name}: {line}");
+    }
+    if refines {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
 }
 
 fn main() -> ExitCode {
@@ -297,6 +346,15 @@ fn main() -> ExitCode {
                 Some("interp") => match raw.next() {
                     Some(path) => interp(Path::new(&path), &raw.collect::<Vec<_>>()),
                     None => {
+                        eprintln!("{USAGE}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("refine") => match (raw.next(), raw.next()) {
+                    (Some(source), Some(target)) => {
+                        refine(Path::new(&source), Path::new(&target), raw.collect())
+                    }
+                    _ => {
                         eprintln!("{USAGE}");
                         ExitCode::FAILURE
                     }
