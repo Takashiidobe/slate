@@ -418,6 +418,9 @@ impl Walker<'_> {
             } => {
                 if self.types.is_some() {
                     self.def_use.locals.push(*id);
+                    if initializer.is_some() {
+                        self.record(*id, Access::Initialize);
+                    }
                 }
                 self.captures(ty);
                 if let Some(value) = initializer {

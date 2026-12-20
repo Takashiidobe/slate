@@ -11,7 +11,7 @@ use memory::{
 };
 use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
-use slate_ir::ast::Loc;
+use slate_ir::ast::{Loc, NodeId};
 use slate_ir::{
     AggregateTarget, ArithOp, ArithSema, AutoInit, BindingId, Callee, CaptureKind, CompareOp,
     Contraction, ConversionKind, ConversionSema, Evaluation, Fallthrough, FloatType, Function,
@@ -177,6 +177,41 @@ pub struct Site {
 }
 
 pub type Outcome = Result<Option<Scalar>, Stop>;
+
+/// Optional runtime observation hook for checking analysis facts against
+/// dynamic interpreter executions. Passing no observer via [`Interpreter::run`]
+/// incurs only a single branch check per hook site.
+pub trait Observer {
+    fn on_convert(
+        &mut self,
+        _node: NodeId,
+        _kind: ConversionKind,
+        _semantics: ConversionSema,
+        _value: &Int,
+        _to: IntType,
+    ) {
+    }
+    fn on_value_int(&mut self, _node: NodeId, _value: &Int) {}
+    fn on_loop_scope_enter(&mut self, _id: BindingId) {}
+    fn on_loop_enter(&mut self, _id: BindingId) {}
+    fn on_loop_cond_begin(&mut self, _id: BindingId) {}
+    fn on_loop_cond_end(&mut self, _id: BindingId) {}
+    fn on_loop_iter(&mut self, _id: BindingId) {}
+    fn on_loop_exit(&mut self, _id: BindingId, _normal: bool) {}
+    fn on_binding_init(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
+    fn on_binding_read(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
+    fn on_binding_write(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
+    fn on_binding_addr_taken(&mut self, _id: BindingId) {}
+    fn on_fallthrough(&mut self, _function: BindingId) {}
+}
+
+fn val_to_scalar(val: &Val) -> Option<Scalar> {
+    match val {
+        Val::Int(int) => Some(Scalar::Int(int.to_int())),
+        Val::Float(float) => Some(Scalar::Float(*float)),
+        Val::Ptr(_) | Val::Bytes(_) => None,
+    }
+}
 
 type ValOutcome = Result<Option<Val>, Stop>;
 
@@ -572,6 +607,26 @@ impl<'m> Interpreter<'m> {
     }
 
     pub fn run(&mut self, function: &'m Function, arguments: Vec<Scalar>) -> Outcome {
+        let mut obs = None;
+        self.run_inner(function, arguments, &mut obs)
+    }
+
+    pub fn run_observed(
+        &mut self,
+        function: &'m Function,
+        arguments: Vec<Scalar>,
+        observer: &mut dyn Observer,
+    ) -> Outcome {
+        let mut obs = Some(observer);
+        self.run_inner(function, arguments, &mut obs)
+    }
+
+    fn run_inner(
+        &mut self,
+        function: &'m Function,
+        arguments: Vec<Scalar>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Outcome {
         self.fuel = FUEL;
         self.depth = 0;
         self.frame.reset(None, 0);
@@ -591,7 +646,7 @@ impl<'m> Interpreter<'m> {
                 Scalar::Float(float) => Val::Float(float),
             })
             .collect();
-        let result = self.call(function, arguments)?;
+        let result = self.call(function, arguments, obs)?;
         match result {
             None => {
                 if self.return_type(function)?.is_some() {
@@ -654,7 +709,8 @@ impl<'m> Interpreter<'m> {
         }
         for (id, global) in pending {
             if let Some(init) = &global.variable.initializer {
-                match self.eval_val(init).and_then(|val| match val {
+                let mut no_obs = None;
+                match self.eval_val(init, &mut no_obs).and_then(|val| match val {
                     Some(val) => {
                         let bytes =
                             self.memory
@@ -841,7 +897,12 @@ impl<'m> Interpreter<'m> {
         Ok(())
     }
 
-    fn call(&mut self, function: &'m Function, arguments: Vec<Val>) -> ValOutcome {
+    fn call(
+        &mut self,
+        function: &'m Function,
+        arguments: Vec<Val>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
         let Some(body) = &function.body else {
             return unsupported(format!("call to undefined @{}", function.name));
         };
@@ -869,6 +930,10 @@ impl<'m> Interpreter<'m> {
         let caller = std::mem::replace(&mut self.frame, frame);
         let result = (|| {
             for (parameter, argument) in fixed.iter().zip(arguments) {
+                if let Some(o) = obs.as_deref_mut() {
+                    let s = val_to_scalar(&argument);
+                    o.on_binding_init(parameter.value.id, s.as_ref());
+                }
                 if let Some(slot) = self.slot_of(parameter.value.id) {
                     self.frame.slots[slot] = SlotState::Init(argument);
                     self.frame.slot_log.push(slot);
@@ -883,7 +948,7 @@ impl<'m> Interpreter<'m> {
                 self.init_alloc(alloc, &parameter.ty, &argument, at)?;
             }
             self.depth += 1;
-            let flow = self.block(body);
+            let flow = self.block(body, obs);
             self.depth -= 1;
             flow
         })();
@@ -892,26 +957,33 @@ impl<'m> Interpreter<'m> {
         self.frame_pool.push(frame);
         match result? {
             Flow::Return(value) => Ok(value),
-            Flow::Next => match &function.fallthrough {
-                Some(Fallthrough::ReturnZero) => match &function.return_type {
-                    Some(ty) => match self.scalar_type(ty)? {
-                        ScalarType::Int(int_ty) => Ok(Some(Val::Int(FastInt::zero(int_ty)))),
-                        ScalarType::Float(format) => Ok(Some(Val::Float(FloatVal::zero(format)))),
-                    },
-                    None => Ok(None),
-                },
-                Some(Fallthrough::ReturnVoid | Fallthrough::UndefinedIfUsed) | None => Ok(None),
-                Some(Fallthrough::Undefined) => Err(Stop::Ub {
-                    kind: UbKind::MissingReturn,
-                    at: Site {
-                        op: format!("@{}", function.name),
-                        loc: None,
-                    },
-                }),
-                Some(Fallthrough::Return(_)) => {
-                    unsupported(format!("fallthrough value of @{}", function.name))
+            Flow::Next => {
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_fallthrough(function.id);
                 }
-            },
+                match &function.fallthrough {
+                    Some(Fallthrough::ReturnZero) => match &function.return_type {
+                        Some(ty) => match self.scalar_type(ty)? {
+                            ScalarType::Int(int_ty) => Ok(Some(Val::Int(FastInt::zero(int_ty)))),
+                            ScalarType::Float(format) => {
+                                Ok(Some(Val::Float(FloatVal::zero(format))))
+                            }
+                        },
+                        None => Ok(None),
+                    },
+                    Some(Fallthrough::ReturnVoid | Fallthrough::UndefinedIfUsed) | None => Ok(None),
+                    Some(Fallthrough::Undefined) => Err(Stop::Ub {
+                        kind: UbKind::MissingReturn,
+                        at: Site {
+                            op: format!("@{}", function.name),
+                            loc: None,
+                        },
+                    }),
+                    Some(Fallthrough::Return(_)) => {
+                        unsupported(format!("fallthrough value of @{}", function.name))
+                    }
+                }
+            }
             Flow::Break(_) | Flow::Continue(_) => {
                 unsupported(format!("break or continue out of @{}", function.name))
             }
@@ -921,16 +993,21 @@ impl<'m> Interpreter<'m> {
     fn scoped_block(
         &mut self,
         statements: &'m [slate_ir::ast::Span<Statement>],
+        obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
         self.frame.push_scope();
-        let result = self.block(statements);
+        let result = self.block(statements, obs);
         self.frame.pop_scope(&mut self.memory);
         result
     }
 
-    fn block(&mut self, statements: &'m [slate_ir::ast::Span<Statement>]) -> Result<Flow, Stop> {
+    fn block(
+        &mut self,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
         for statement in statements {
-            match self.statement(statement)? {
+            match self.statement(statement, obs)? {
                 Flow::Next => {}
                 flow => return Ok(flow),
             }
@@ -938,16 +1015,24 @@ impl<'m> Interpreter<'m> {
         Ok(Flow::Next)
     }
 
-    fn condition(&mut self, evaluation: &'m Evaluation) -> Result<bool, Stop> {
-        match self.evaluation(evaluation)? {
+    fn condition(
+        &mut self,
+        evaluation: &'m Evaluation,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<bool, Stop> {
+        match self.evaluation(evaluation, obs)? {
             Some(value) => value.is_true(),
             None => unsupported("void loop condition"),
         }
     }
 
-    fn evaluation(&mut self, evaluation: &'m Evaluation) -> ValOutcome {
-        match self.block(&evaluation.statements)? {
-            Flow::Next => self.eval_val(&evaluation.value),
+    fn evaluation(
+        &mut self,
+        evaluation: &'m Evaluation,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        match self.block(&evaluation.statements, obs)? {
+            Flow::Next => self.eval_val(&evaluation.value, obs),
             Flow::Break(_) | Flow::Continue(_) | Flow::Return(_) => {
                 unsupported("control flow out of an evaluation")
             }
@@ -958,9 +1043,10 @@ impl<'m> Interpreter<'m> {
         &mut self,
         id: BindingId,
         body: &'m [slate_ir::ast::Span<Statement>],
+        obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Option<Flow>, Stop> {
         self.burn()?;
-        match self.scoped_block(body)? {
+        match self.scoped_block(body, obs)? {
             Flow::Break(target) if target == id => Ok(None),
             Flow::Next => Ok(Some(Flow::Next)),
             Flow::Continue(target) if target == id => Ok(Some(Flow::Next)),
@@ -968,7 +1054,11 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn statement(&mut self, statement: &'m Statement) -> Result<Flow, Stop> {
+    fn statement(
+        &mut self,
+        statement: &'m Statement,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
         match statement {
             Statement::Comment(_) | Statement::Null => Ok(Flow::Next),
             Statement::Temporary {
@@ -978,9 +1068,13 @@ impl<'m> Interpreter<'m> {
                 ..
             } => {
                 let init = match initializer {
-                    Some(value) => Some((self.require_val(value)?, site(value, "temp-init"))),
+                    Some(value) => Some((self.require_val(value, obs)?, site(value, "temp-init"))),
                     None => None,
                 };
+                if let Some(o) = obs.as_deref_mut() {
+                    let s = init.as_ref().and_then(|(val, _)| val_to_scalar(val));
+                    o.on_binding_init(*id, s.as_ref());
+                }
                 if let Some(slot) = self.slot_of(*id) {
                     self.frame.slots[slot] = match init {
                         Some((val, _)) => SlotState::Init(val),
@@ -998,24 +1092,36 @@ impl<'m> Interpreter<'m> {
             Statement::Let(variable) => match variable.storage {
                 StorageDuration::Automatic => {
                     let init = match &variable.initializer {
-                        Some(value) => Some((self.require_val(value)?, site(value, "init"))),
+                        Some(value) => Some((self.require_val(value, obs)?, site(value, "init"))),
                         None => None,
                     };
                     if let Some(slot) = self.slot_of(variable.id) {
-                        self.frame.slots[slot] = match init {
-                            Some((val, _)) => SlotState::Init(val),
+                        if let Some(o) = obs.as_deref_mut() {
+                            let s = init.as_ref().and_then(|(val, _)| val_to_scalar(val));
+                            o.on_binding_init(variable.id, s.as_ref());
+                        }
+                        let val = match init {
+                            Some((val, _)) => Some(val),
                             None if variable.auto_init == Some(AutoInit::Zero) => {
                                 if let Ok(int_ty) = self.int_type(&variable.ty) {
-                                    SlotState::Init(Val::Int(FastInt::zero(int_ty)))
+                                    Some(Val::Int(FastInt::zero(int_ty)))
                                 } else {
                                     let fmt = self.float_type(&variable.ty)?;
-                                    SlotState::Init(Val::Float(FloatVal::zero(fmt)))
+                                    Some(Val::Float(FloatVal::zero(fmt)))
                                 }
                             }
+                            None => None,
+                        };
+                        self.frame.slots[slot] = match val {
+                            Some(val) => SlotState::Init(val),
                             None => SlotState::Uninit,
                         };
                         self.frame.slot_log.push(slot);
                         return Ok(Flow::Next);
+                    }
+                    if let Some(o) = obs.as_deref_mut() {
+                        let s = init.as_ref().and_then(|(val, _)| val_to_scalar(val));
+                        o.on_binding_init(variable.id, s.as_ref());
                     }
                     let alloc = self.alloc_local(
                         variable.id,
@@ -1044,7 +1150,7 @@ impl<'m> Interpreter<'m> {
                         let alloc = self.memory.alloc(layout.size, align, Byte::zero(), false)?;
                         self.memory.statics.insert(variable.id, alloc);
                         if let Some(value) = &variable.initializer {
-                            let val = self.require_val(value)?;
+                            let val = self.require_val(value, obs)?;
                             self.init_alloc(alloc, &variable.ty, &val, site(value, "static-init"))?;
                         }
                         if variable.is_const
@@ -1066,12 +1172,20 @@ impl<'m> Interpreter<'m> {
                 if let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
-                    let val = self.require_val(value)?;
+                    let val = self.require_val(value, obs)?;
+                    if let Some(o) = obs.as_deref_mut() {
+                        let s = val_to_scalar(&val);
+                        o.on_binding_write(*id, s.as_ref());
+                    }
                     self.frame.slots[slot] = SlotState::Init(val);
                     return Ok(Flow::Next);
                 }
-                let target = self.resolve_place(place)?;
-                let val = self.require_val(value)?;
+                let target = self.resolve_place(place, obs)?;
+                let val = self.require_val(value, obs)?;
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    let s = val_to_scalar(&val);
+                    o.on_binding_write(*id, s.as_ref());
+                }
                 self.store_resolved(&target, &place.ty, &val, site(value, "store"))?;
                 Ok(Flow::Next)
             }
@@ -1079,7 +1193,7 @@ impl<'m> Interpreter<'m> {
                 condition, message, ..
             } => {
                 let ok = match condition {
-                    Some(cond) => self.require_val(cond)?.is_true()?,
+                    Some(cond) => self.require_val(cond, obs)?.is_true()?,
                     None => false,
                 };
                 if ok {
@@ -1094,16 +1208,16 @@ impl<'m> Interpreter<'m> {
                 }
             }
             Statement::Expression(value) => {
-                self.eval_val(value)?;
+                self.eval_val(value, obs)?;
                 Ok(Flow::Next)
             }
             Statement::Return(value) => Ok(Flow::Return(match value {
-                Some(value) => Some(self.require_val(value)?),
+                Some(value) => Some(self.require_val(value, obs)?),
                 None => None,
             })),
-            Statement::Block(body) => self.scoped_block(body),
-            Statement::MacroExpansion { body, .. } => self.block(body),
-            Statement::LabeledBlock { id, body } => match self.scoped_block(body)? {
+            Statement::Block(body) => self.scoped_block(body, obs),
+            Statement::MacroExpansion { body, .. } => self.block(body, obs),
+            Statement::LabeledBlock { id, body } => match self.scoped_block(body, obs)? {
                 Flow::Break(target) if target == *id => Ok(Flow::Next),
                 flow => Ok(flow),
             },
@@ -1117,14 +1231,14 @@ impl<'m> Interpreter<'m> {
                 self.frame.push_scope();
                 let result = (|| {
                     if let flow @ (Flow::Break(_) | Flow::Continue(_) | Flow::Return(_)) =
-                        self.block(init)?
+                        self.block(init, obs)?
                     {
                         return Ok(flow);
                     }
-                    if self.require_val(condition)?.is_true()? {
-                        self.scoped_block(then_body)
+                    if self.require_val(condition, obs)?.is_true()? {
+                        self.scoped_block(then_body, obs)
                     } else if let Some(else_body) = else_body {
-                        self.scoped_block(else_body)
+                        self.scoped_block(else_body, obs)
                     } else {
                         Ok(Flow::Next)
                     }
@@ -1137,12 +1251,40 @@ impl<'m> Interpreter<'m> {
                 condition,
                 body,
             } => {
-                while self.condition(condition)? {
-                    match self.looped(*id, body)? {
-                        None => break,
-                        Some(Flow::Next) => {}
-                        Some(flow) => return Ok(flow),
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_scope_enter(*id);
+                    o.on_loop_enter(*id);
+                }
+                let mut normal = true;
+                while {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_cond_begin(*id);
                     }
+                    let c = self.condition(condition, obs)?;
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_cond_end(*id);
+                    }
+                    c
+                } {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_iter(*id);
+                    }
+                    match self.looped(*id, body, obs)? {
+                        None => {
+                            normal = false;
+                            break;
+                        }
+                        Some(Flow::Next) => {}
+                        Some(flow) => {
+                            if let Some(o) = obs.as_deref_mut() {
+                                o.on_loop_exit(*id, false);
+                            }
+                            return Ok(flow);
+                        }
+                    }
+                }
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_exit(*id, normal);
                 }
                 Ok(Flow::Next)
             }
@@ -1151,15 +1293,41 @@ impl<'m> Interpreter<'m> {
                 body,
                 condition,
             } => {
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_scope_enter(*id);
+                    o.on_loop_enter(*id);
+                }
+                let mut normal = true;
                 loop {
-                    match self.looped(*id, body)? {
-                        None => break,
-                        Some(Flow::Next) => {}
-                        Some(flow) => return Ok(flow),
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_iter(*id);
                     }
-                    if !self.condition(condition)? {
+                    match self.looped(*id, body, obs)? {
+                        None => {
+                            normal = false;
+                            break;
+                        }
+                        Some(Flow::Next) => {}
+                        Some(flow) => {
+                            if let Some(o) = obs.as_deref_mut() {
+                                o.on_loop_exit(*id, false);
+                            }
+                            return Ok(flow);
+                        }
+                    }
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_cond_begin(*id);
+                    }
+                    let c = self.condition(condition, obs)?;
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_cond_end(*id);
+                    }
+                    if !c {
                         break;
                     }
+                }
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_exit(*id, normal);
                 }
                 Ok(Flow::Next)
             }
@@ -1171,26 +1339,57 @@ impl<'m> Interpreter<'m> {
                 body,
             } => {
                 self.frame.push_scope();
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_scope_enter(*id);
+                }
                 let result = (|| {
                     if let flow @ (Flow::Break(_) | Flow::Continue(_) | Flow::Return(_)) =
-                        self.block(init)?
+                        self.block(init, obs)?
                     {
+                        if let Some(o) = obs.as_deref_mut() {
+                            o.on_loop_exit(*id, false);
+                        }
                         return Ok(flow);
                     }
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_enter(*id);
+                    }
+                    let mut normal = true;
                     loop {
-                        if let Some(condition) = condition
-                            && !self.condition(condition)?
-                        {
-                            break;
+                        if let Some(condition) = condition {
+                            if let Some(o) = obs.as_deref_mut() {
+                                o.on_loop_cond_begin(*id);
+                            }
+                            let c = self.condition(condition, obs)?;
+                            if let Some(o) = obs.as_deref_mut() {
+                                o.on_loop_cond_end(*id);
+                            }
+                            if !c {
+                                break;
+                            }
                         }
-                        match self.looped(*id, body)? {
-                            None => break,
+                        if let Some(o) = obs.as_deref_mut() {
+                            o.on_loop_iter(*id);
+                        }
+                        match self.looped(*id, body, obs)? {
+                            None => {
+                                normal = false;
+                                break;
+                            }
                             Some(Flow::Next) => {}
-                            Some(flow) => return Ok(flow),
+                            Some(flow) => {
+                                if let Some(o) = obs.as_deref_mut() {
+                                    o.on_loop_exit(*id, false);
+                                }
+                                return Ok(flow);
+                            }
                         }
                         if let Some(increment) = increment {
-                            self.evaluation(increment)?;
+                            self.evaluation(increment, obs)?;
                         }
+                    }
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(*id, normal);
                     }
                     Ok(Flow::Next)
                 })();
@@ -1231,14 +1430,19 @@ impl<'m> Interpreter<'m> {
         unsupported(format!("read of non-local %{}", id.0))
     }
 
-    fn resolve_place(&mut self, place: &'m Place) -> Result<ResolvedPlace, Stop> {
-        self.resolve_place_inner(place, false)
+    fn resolve_place(
+        &mut self,
+        place: &'m Place,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<ResolvedPlace, Stop> {
+        self.resolve_place_inner(place, false, obs)
     }
 
     fn resolve_place_inner(
         &mut self,
         place: &'m Place,
         for_addr: bool,
+        obs: &mut Option<&mut dyn Observer>,
     ) -> Result<ResolvedPlace, Stop> {
         let at = Site {
             op: format!("place<{}>", place.ty),
@@ -1260,7 +1464,7 @@ impl<'m> Interpreter<'m> {
                 })
             }
             PlaceKind::Deref(pointer) => {
-                let ptr = self.ptr(pointer)?;
+                let ptr = self.ptr(pointer, obs)?;
                 if matches!(resolve_type(self.module, &place.ty)?, Type::Function { .. }) {
                     return match ptr.prov {
                         Some(Provenance::Function(id)) => Ok(ResolvedPlace::Function(id)),
@@ -1297,7 +1501,7 @@ impl<'m> Interpreter<'m> {
                     } else {
                         let alloc = self.memory.alloc(layout.size, align, Byte::zero(), false)?;
                         self.memory.statics.insert(*object, alloc);
-                        let val = self.require_val(initializer)?;
+                        let val = self.require_val(initializer, obs)?;
                         self.init_alloc(
                             alloc,
                             &initializer.ty,
@@ -1307,7 +1511,7 @@ impl<'m> Interpreter<'m> {
                         alloc
                     }
                 } else {
-                    let val = self.require_val(initializer)?;
+                    let val = self.require_val(initializer, obs)?;
                     let alloc =
                         self.alloc_local(*object, &initializer.ty, *alignment, Byte::UNINIT)?;
                     self.init_alloc(alloc, &initializer.ty, &val, site(initializer, "compound"))?;
@@ -1323,7 +1527,7 @@ impl<'m> Interpreter<'m> {
                 object,
                 initializer,
             } => {
-                let val = self.require_val(initializer)?;
+                let val = self.require_val(initializer, obs)?;
                 let alloc = self.alloc_local(*object, &initializer.ty, None, Byte::UNINIT)?;
                 self.init_alloc(alloc, &initializer.ty, &val, site(initializer, "temporary"))?;
                 let size = layout_of(self.module, &initializer.ty)?.size;
@@ -1334,7 +1538,7 @@ impl<'m> Interpreter<'m> {
                 })
             }
             PlaceKind::Field { base, index, bits } => {
-                let base_resolved = self.resolve_place(base)?;
+                let base_resolved = self.resolve_place(base, obs)?;
                 let ResolvedPlace::Memory {
                     alloc,
                     offset: base_offset,
@@ -1368,10 +1572,10 @@ impl<'m> Interpreter<'m> {
                 let base_ty = resolve_type(self.module, &base.ty)?;
                 let (ptr, elem_at) = match base_ty {
                     Type::Pointer { .. } | Type::BlockPointer { .. } => {
-                        (self.ptr(base)?, site(base, "index"))
+                        (self.ptr(base, obs)?, site(base, "index"))
                     }
                     Type::Array { .. } | Type::VariableArray { .. } => {
-                        let resolved = self.resolve_array_value(base)?;
+                        let resolved = self.resolve_array_value(base, obs)?;
                         let ResolvedPlace::Memory { alloc, offset, .. } = resolved else {
                             return unsupported("index of non-memory array");
                         };
@@ -1387,7 +1591,7 @@ impl<'m> Interpreter<'m> {
                     }
                     _ => return Err(Stop::Unsupported(format!("index into {}", base.ty))),
                 };
-                let idx = self.int(index)?.to_bigint();
+                let idx = self.int(index, obs)?.to_bigint();
                 let delta = idx * BigInt::from(elem_size);
                 let target_ptr =
                     self.offset_ptr(ptr, delta, Overflow::Undefined, elem_at.clone())?;
@@ -1409,16 +1613,20 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn resolve_array_value(&mut self, base: &'m Value) -> Result<ResolvedPlace, Stop> {
+    fn resolve_array_value(
+        &mut self,
+        base: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<ResolvedPlace, Stop> {
         match &base.node.value {
             ValueKind::ArrayDecay { place, .. }
             | ValueKind::Read {
                 place,
                 ordering: None,
-            } => self.resolve_place(place),
-            ValueKind::Copy { operand, .. } => self.resolve_array_value(operand),
+            } => self.resolve_place(place, obs),
+            ValueKind::Copy { operand, .. } => self.resolve_array_value(operand, obs),
             _ => {
-                let val = self.require_val(base)?;
+                let val = self.require_val(base, obs)?;
                 let layout = layout_of(self.module, &base.ty)?;
                 self.memory_dirty = true;
                 let alloc = self
@@ -1615,8 +1823,12 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn require_val(&mut self, value: &'m Value) -> Result<Val, Stop> {
-        match self.eval_val(value)? {
+    fn require_val(
+        &mut self,
+        value: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Val, Stop> {
+        match self.eval_val(value, obs)? {
             Some(val) => Ok(val),
             None if matches!(value.node.value, ValueKind::Call { .. }) => Err(Stop::Ub {
                 kind: UbKind::MissingReturn,
@@ -1626,8 +1838,12 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn int(&mut self, value: &'m Value) -> Result<FastInt, Stop> {
-        match self.require_val(value)? {
+    fn int(
+        &mut self,
+        value: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<FastInt, Stop> {
+        match self.require_val(value, obs)? {
             Val::Int(int) => Ok(int),
             Val::Float(_) => unsupported("float used as integer"),
             Val::Ptr(_) => unsupported("pointer used as integer"),
@@ -1635,8 +1851,12 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn float(&mut self, value: &'m Value) -> Result<FloatVal, Stop> {
-        match self.require_val(value)? {
+    fn float(
+        &mut self,
+        value: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<FloatVal, Stop> {
+        match self.require_val(value, obs)? {
             Val::Float(float) => Ok(float),
             Val::Int(_) => unsupported("integer used as float"),
             Val::Ptr(_) => unsupported("pointer used as float"),
@@ -1644,8 +1864,12 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn ptr(&mut self, value: &'m Value) -> Result<Pointer, Stop> {
-        match self.require_val(value)? {
+    fn ptr(
+        &mut self,
+        value: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Pointer, Stop> {
+        match self.require_val(value, obs)? {
             Val::Ptr(ptr) => Ok(ptr),
             Val::Int(_) => unsupported("integer used as pointer"),
             Val::Float(_) => unsupported("float used as pointer"),
@@ -1653,8 +1877,13 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn typed(&mut self, value: &'m Value, ty: IntType) -> Result<FastInt, Stop> {
-        let int = self.int(value)?;
+    fn typed(
+        &mut self,
+        value: &'m Value,
+        ty: IntType,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<FastInt, Stop> {
+        let int = self.int(value, obs)?;
         if int.ty != ty {
             return unsupported(format!(
                 "ill-typed {} where u/i{} expected",
@@ -1670,6 +1899,7 @@ impl<'m> Interpreter<'m> {
         value: &'m Value,
         members: &'m [slate_ir::AggregateMember],
         zero_fill: bool,
+        obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
         let layout = layout_of(self.module, &value.ty)?;
         let size = usize::try_from(layout.size)
@@ -1701,7 +1931,7 @@ impl<'m> Interpreter<'m> {
                     let Some(field) = fields.get(index) else {
                         return unsupported(format!("field index {index} out of range"));
                     };
-                    let val = self.require_val(&member.value)?;
+                    let val = self.require_val(&member.value, obs)?;
                     if let Some(width) = field.bit_width {
                         if width == 0 {
                             continue;
@@ -1750,7 +1980,7 @@ impl<'m> Interpreter<'m> {
                 let elem_layout = layout_of(self.module, element)?;
                 let elem_size = elem_layout.size as usize;
                 for member in members {
-                    let val = self.require_val(&member.value)?;
+                    let val = self.require_val(&member.value, obs)?;
                     let encoded = self.memory.encode_val(self.module, element, &val)?;
                     match member.target {
                         AggregateTarget::Index(index) => {
@@ -1782,7 +2012,19 @@ impl<'m> Interpreter<'m> {
         Ok(Some(Val::Bytes(bytes)))
     }
 
-    fn eval_val(&mut self, value: &'m Value) -> ValOutcome {
+    fn eval_val(&mut self, value: &'m Value, obs: &mut Option<&mut dyn Observer>) -> ValOutcome {
+        let out = self.eval_val_inner(value, obs)?;
+        if let (Some(Val::Int(int)), Some(o)) = (&out, obs.as_deref_mut()) {
+            o.on_value_int(value.node.id, &int.to_int());
+        }
+        Ok(out)
+    }
+
+    fn eval_val_inner(
+        &mut self,
+        value: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
         match &value.node.value {
             ValueKind::Constant(number) => match number {
                 Number::FloatBits(bits) => {
@@ -1810,8 +2052,11 @@ impl<'m> Interpreter<'m> {
                 Ok(Some(Val::Ptr(Pointer::null(width))))
             }
             ValueKind::AddressOf(place) => {
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    o.on_binding_addr_taken(*id);
+                }
                 let width = pointer_width(self.module, &value.ty)?;
-                match self.resolve_place_inner(place, true)? {
+                match self.resolve_place_inner(place, true, obs)? {
                     ResolvedPlace::Memory { alloc, offset, .. } => Ok(Some(Val::Ptr(Pointer {
                         prov: Some(Provenance::Alloc(alloc)),
                         offset: offset as i128,
@@ -1826,8 +2071,11 @@ impl<'m> Interpreter<'m> {
                 }
             }
             ValueKind::ArrayDecay { place, .. } => {
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    o.on_binding_addr_taken(*id);
+                }
                 let width = pointer_width(self.module, &value.ty)?;
-                match self.resolve_place_inner(place, true)? {
+                match self.resolve_place_inner(place, true, obs)? {
                     ResolvedPlace::Memory { alloc, offset, .. } => Ok(Some(Val::Ptr(Pointer {
                         prov: Some(Provenance::Alloc(alloc)),
                         offset: offset as i128,
@@ -1837,8 +2085,11 @@ impl<'m> Interpreter<'m> {
                 }
             }
             ValueKind::FunctionDecay { place } => {
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    o.on_binding_addr_taken(*id);
+                }
                 let width = pointer_width(self.module, &value.ty)?;
-                match self.resolve_place(place)? {
+                match self.resolve_place(place, obs)? {
                     ResolvedPlace::Function(id) => Ok(Some(Val::Ptr(Pointer {
                         prov: Some(Provenance::Function(id)),
                         offset: 0,
@@ -1854,8 +2105,8 @@ impl<'m> Interpreter<'m> {
                 element,
                 overflow,
             } => {
-                let ptr = self.ptr(pointer)?;
-                let count = self.int(amount)?.to_bigint();
+                let ptr = self.ptr(pointer, obs)?;
+                let count = self.int(amount, obs)?.to_bigint();
                 let elem_size = layout_of(self.module, element)?.size;
                 let scaled = count * BigInt::from(elem_size);
                 let delta = if *subtract { -scaled } else { scaled };
@@ -1868,8 +2119,8 @@ impl<'m> Interpreter<'m> {
                 element,
             } => {
                 let ty = self.int_type(&value.ty)?;
-                let left = self.ptr(left)?;
-                let right = self.ptr(right)?;
+                let left = self.ptr(left, obs)?;
+                let right = self.ptr(right, obs)?;
                 let elem_size = layout_of(self.module, element)?.size;
                 if elem_size == 0 {
                     return unsupported("pointer difference of zero-sized element");
@@ -1917,7 +2168,7 @@ impl<'m> Interpreter<'m> {
                 }
             }
             ValueKind::Aggregate { members, zero_fill } => {
-                self.eval_aggregate(value, members, *zero_fill)
+                self.eval_aggregate(value, members, *zero_fill, obs)
             }
             ValueKind::CodeUnits(units) => {
                 let layout = layout_of(self.module, &value.ty)?;
@@ -1947,7 +2198,7 @@ impl<'m> Interpreter<'m> {
                 condition, message, ..
             } => {
                 let ok = match condition {
-                    Some(cond) => self.require_val(cond)?.is_true()?,
+                    Some(cond) => self.require_val(cond, obs)?.is_true()?,
                     None => false,
                 };
                 if ok {
@@ -1961,7 +2212,7 @@ impl<'m> Interpreter<'m> {
                     })
                 }
             }
-            ValueKind::Copy { operand, .. } => self.eval_val(operand),
+            ValueKind::Copy { operand, .. } => self.eval_val(operand, obs),
             ValueKind::Void => Ok(None),
             ValueKind::Store {
                 place,
@@ -1971,12 +2222,20 @@ impl<'m> Interpreter<'m> {
                 if let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
-                    let val = self.require_val(stored)?;
+                    let val = self.require_val(stored, obs)?;
+                    if let Some(o) = obs.as_deref_mut() {
+                        let s = val_to_scalar(&val);
+                        o.on_binding_write(*id, s.as_ref());
+                    }
                     self.frame.slots[slot] = SlotState::Init(val.clone());
                     return Ok(Some(val));
                 }
-                let target = self.resolve_place(place)?;
-                let val = self.require_val(stored)?;
+                let target = self.resolve_place(place, obs)?;
+                let val = self.require_val(stored, obs)?;
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    let s = val_to_scalar(&val);
+                    o.on_binding_write(*id, s.as_ref());
+                }
                 self.store_resolved(&target, &place.ty, &val, site(value, "store"))?;
                 Ok(Some(val))
             }
@@ -1998,19 +2257,35 @@ impl<'m> Interpreter<'m> {
                             });
                         }
                     };
+                    if let Some(o) = obs.as_deref_mut() {
+                        let s = val_to_scalar(&old);
+                        o.on_binding_read(*id, s.as_ref());
+                    }
                     self.frame.old.push(old.clone());
-                    let new = self.require_val(computation);
+                    let new = self.require_val(computation, obs);
                     self.frame.old.pop();
                     let new = new?;
+                    if let Some(o) = obs.as_deref_mut() {
+                        let s = val_to_scalar(&new);
+                        o.on_binding_write(*id, s.as_ref());
+                    }
                     self.frame.slots[slot] = SlotState::Init(new.clone());
                     return Ok(Some(if *postfix { old } else { new }));
                 }
-                let target = self.resolve_place(place)?;
+                let target = self.resolve_place(place, obs)?;
                 let old = self.load_resolved(&target, &place.ty, site(value, "update"))?;
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    let s = val_to_scalar(&old);
+                    o.on_binding_read(*id, s.as_ref());
+                }
                 self.frame.old.push(old.clone());
-                let new = self.require_val(computation);
+                let new = self.require_val(computation, obs);
                 self.frame.old.pop();
                 let new = new?;
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    let s = val_to_scalar(&new);
+                    o.on_binding_write(*id, s.as_ref());
+                }
                 self.store_resolved(&target, &place.ty, &new, site(value, "update"))?;
                 Ok(Some(if *postfix { old } else { new }))
             }
@@ -2026,33 +2301,43 @@ impl<'m> Interpreter<'m> {
                     && let Some(slot) = self.slot_of(*id)
                 {
                     return match &self.frame.slots[slot] {
-                        SlotState::Init(val) => Ok(Some(val.clone())),
+                        SlotState::Init(val) => {
+                            if let Some(o) = obs.as_deref_mut() {
+                                let s = val_to_scalar(val);
+                                o.on_binding_read(*id, s.as_ref());
+                            }
+                            Ok(Some(val.clone()))
+                        }
                         SlotState::Uninit => Err(Stop::Ub {
                             kind: UbKind::UninitializedRead,
                             at: site(value, "read"),
                         }),
                     };
                 }
-                let target = self.resolve_place(place)?;
-                self.load_resolved(&target, &value.ty, site(value, "read"))
-                    .map(Some)
+                let target = self.resolve_place(place, obs)?;
+                let val = self.load_resolved(&target, &value.ty, site(value, "read"))?;
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    let s = val_to_scalar(&val);
+                    o.on_binding_read(*id, s.as_ref());
+                }
+                Ok(Some(val))
             }
             ValueKind::Conditional {
                 condition,
                 then_value,
                 else_value,
             } => {
-                if self.require_val(condition)?.is_true()? {
-                    self.eval_val(then_value)
+                if self.require_val(condition, obs)?.is_true()? {
+                    self.eval_val(then_value, obs)
                 } else {
-                    self.eval_val(else_value)
+                    self.eval_val(else_value, obs)
                 }
             }
             ValueKind::Sequence { left, right } => {
-                self.eval_val(left)?;
-                self.eval_val(right)
+                self.eval_val(left, obs)?;
+                self.eval_val(right, obs)
             }
-            ValueKind::StatementExpression(evaluation) => self.evaluation(evaluation),
+            ValueKind::StatementExpression(evaluation) => self.evaluation(evaluation, obs),
             ValueKind::Call {
                 callee: Callee::Direct(id),
                 arguments,
@@ -2063,7 +2348,7 @@ impl<'m> Interpreter<'m> {
                 };
                 let arguments = arguments
                     .iter()
-                    .map(|argument| self.require_val(argument))
+                    .map(|argument| self.require_val(argument, obs))
                     .collect::<Result<Vec<_>, _>>()?;
                 match (function.body.is_none(), function.name.as_str()) {
                     (true, "__builtin_trap") => Err(Stop::Trap {
@@ -2073,7 +2358,7 @@ impl<'m> Interpreter<'m> {
                         kind: UbKind::Unreachable,
                         at: site(value, "__builtin_unreachable"),
                     }),
-                    _ => self.call(function, arguments),
+                    _ => self.call(function, arguments, obs),
                 }
             }
             ValueKind::Overflow {
@@ -2084,8 +2369,8 @@ impl<'m> Interpreter<'m> {
             } => {
                 let ty = self.int_type(&value.ty)?;
                 let result_type = self.int_type(result.ty())?;
-                let left = self.int(left)?.to_bigint();
-                let right = self.int(right)?.to_bigint();
+                let left = self.int(left, obs)?.to_bigint();
+                let right = self.int(right, obs)?.to_bigint();
                 let exact = match op {
                     ArithOp::Add => left + right,
                     ArithOp::Sub => left - right,
@@ -2093,11 +2378,15 @@ impl<'m> Interpreter<'m> {
                     _ => return unsupported(format!("overflow_{op}")),
                 };
                 if let Some(place) = result.place() {
-                    let target = self.resolve_place(place)?;
+                    let target = self.resolve_place(place, obs)?;
                     let wrapped = Val::Int(FastInt::from_int(&Int::new(
                         result_type.wrap(&exact),
                         result_type,
                     )));
+                    if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                        let s = val_to_scalar(&wrapped);
+                        o.on_binding_write(*id, s.as_ref());
+                    }
                     self.store_resolved(&target, &place.ty, &wrapped, site(value, "overflow"))?;
                 }
                 Ok(Some(Val::Int(FastInt::truth(
@@ -2110,13 +2399,13 @@ impl<'m> Interpreter<'m> {
                 operand,
                 semantics,
                 ..
-            } => self.convert(value, *kind, operand, *semantics),
+            } => self.convert(value, *kind, operand, *semantics, obs),
             ValueKind::Arith {
                 op,
                 left,
                 right,
                 semantics,
-            } => self.arith(value, *op, left, right, *semantics),
+            } => self.arith(value, *op, left, right, *semantics, obs),
             ValueKind::Unary {
                 op,
                 operand,
@@ -2125,17 +2414,17 @@ impl<'m> Interpreter<'m> {
                 (UnaryArithOp::Neg, ArithSema::Exact | ArithSema::Floating { .. })
                     if self.float_type(&value.ty).is_ok() =>
                 {
-                    let operand = self.float(operand)?;
+                    let operand = self.float(operand, obs)?;
                     float::neg(operand).map(|val| Some(Val::Float(val)))
                 }
                 (UnaryArithOp::Neg, ArithSema::Integer { overflow }) => {
                     let ty = self.int_type(&value.ty)?;
-                    let operand = self.typed(operand, ty)?;
+                    let operand = self.typed(operand, ty, obs)?;
                     Ok(Some(Val::Int(operand.neg(*overflow, site(value, op))?)))
                 }
                 (UnaryArithOp::Not, ArithSema::Exact) => {
                     let ty = self.int_type(&value.ty)?;
-                    let operand = self.typed(operand, ty)?;
+                    let operand = self.typed(operand, ty, obs)?;
                     Ok(Some(Val::Int(operand.not())))
                 }
                 _ => unsupported(format!("{op} with {semantics:?}")),
@@ -2144,8 +2433,8 @@ impl<'m> Interpreter<'m> {
                 op, left, right, ..
             } => {
                 let ty = self.int_type(&value.ty)?;
-                let left = self.require_val(left)?;
-                let right = self.require_val(right)?;
+                let left = self.require_val(left, obs)?;
+                let right = self.require_val(right, obs)?;
                 let truth = match (left, right) {
                     (Val::Int(left), Val::Int(right)) => {
                         if left.ty != right.ty {
@@ -2182,16 +2471,16 @@ impl<'m> Interpreter<'m> {
             }
             ValueKind::FloatClass { test, operand } => {
                 let ty = self.int_type(&value.ty)?;
-                let operand = self.float(operand)?;
+                let operand = self.float(operand, obs)?;
                 let truth = float::classify(*test, operand)?;
                 Ok(Some(Val::Int(FastInt::truth(truth, ty))))
             }
             ValueKind::Logical { op, left, right } => {
                 let ty = self.int_type(&value.ty)?;
-                let left = self.require_val(left)?.is_true()?;
+                let left = self.require_val(left, obs)?.is_true()?;
                 let result = match op {
-                    LogicalOp::And => left && self.require_val(right)?.is_true()?,
-                    LogicalOp::Or => left || self.require_val(right)?.is_true()?,
+                    LogicalOp::And => left && self.require_val(right, obs)?.is_true()?,
+                    LogicalOp::Or => left || self.require_val(right, obs)?.is_true()?,
                 };
                 Ok(Some(Val::Int(FastInt::truth(result, ty))))
             }
@@ -2219,6 +2508,7 @@ impl<'m> Interpreter<'m> {
         kind: ConversionKind,
         operand: &'m Value,
         semantics: ConversionSema,
+        obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
         let sema_round = match semantics {
             ConversionSema::Floating(floating) | ConversionSema::IntToFloat { floating, .. } => {
@@ -2229,23 +2519,23 @@ impl<'m> Interpreter<'m> {
         match kind {
             ConversionKind::FloatWiden | ConversionKind::FloatNarrow => {
                 let to = self.float_type(&value.ty)?;
-                let operand = self.float(operand)?;
+                let operand = self.float(operand, obs)?;
                 float::convert_float(operand, to, sema_round).map(|val| Some(Val::Float(val)))
             }
             ConversionKind::IntToFloat => {
                 let to = self.float_type(&value.ty)?;
-                let operand = self.int(operand)?.to_int();
+                let operand = self.int(operand, obs)?.to_int();
                 float::int_to_float(&operand, to, sema_round).map(|val| Some(Val::Float(val)))
             }
             ConversionKind::FloatToInt => {
                 let ty = self.int_type(&value.ty)?;
-                let operand = self.float(operand)?;
+                let operand = self.float(operand, obs)?;
                 float::float_to_int(operand, ty, site(value, kind))
                     .map(|val| Some(Val::Int(FastInt::from_int(&val))))
             }
             ConversionKind::PointerCast | ConversionKind::AddressSpaceCast => {
                 let width = pointer_width(self.module, &value.ty)?;
-                let ptr = self.ptr(operand)?;
+                let ptr = self.ptr(operand, obs)?;
                 if width == ptr.width {
                     return Ok(Some(Val::Ptr(ptr)));
                 }
@@ -2259,13 +2549,13 @@ impl<'m> Interpreter<'m> {
             }
             ConversionKind::PtrToInt => {
                 let ty = self.int_type(&value.ty)?;
-                let ptr = self.ptr(operand)?;
+                let ptr = self.ptr(operand, obs)?;
                 let addr = self.memory.addr_of(ptr);
                 Ok(Some(Val::Int(FastInt::from_u64_wrapped(addr, ty))))
             }
             ConversionKind::IntToPtr => {
                 let width = pointer_width(self.module, &value.ty)?;
-                let int = self.int(operand)?;
+                let int = self.int(operand, obs)?;
                 let addr = i128::try_from(&int.to_bigint()).unwrap_or(0);
                 let wrapped = wrap_unsigned_bits(addr, width) as i128;
                 Ok(Some(Val::Ptr(Pointer {
@@ -2275,7 +2565,7 @@ impl<'m> Interpreter<'m> {
                 })))
             }
             ConversionKind::BitCast => {
-                let val = self.require_val(operand)?;
+                let val = self.require_val(operand, obs)?;
                 let bytes = self.memory.encode_val(self.module, &operand.ty, &val)?;
                 let target_size = layout_of(self.module, &value.ty)?.size as usize;
                 if bytes.len() != target_size {
@@ -2290,7 +2580,7 @@ impl<'m> Interpreter<'m> {
             }
             _ => {
                 let ty = self.int_type(&value.ty)?;
-                let operand = self.int(operand)?;
+                let operand = self.int(operand, obs)?;
                 let from = operand.ty;
                 let legal = match kind {
                     ConversionKind::Widen => ty.width >= from.width,
@@ -2302,6 +2592,9 @@ impl<'m> Interpreter<'m> {
                 };
                 if !legal || ty.boolean {
                     return unsupported(format!("{kind} from {from:?} to {}", value.ty));
+                }
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_convert(value.node.id, kind, semantics, &operand.to_int(), ty);
                 }
                 Ok(Some(Val::Int(operand.convert_to(ty))))
             }
@@ -2315,15 +2608,16 @@ impl<'m> Interpreter<'m> {
         left: &'m Value,
         right: &'m Value,
         semantics: ArithSema,
+        obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
         if let ArithSema::Floating { floating, contract } = semantics {
             let round = self.effective_round(floating.rounding);
             if matches!(op, ArithOp::Add | ArithOp::Sub) && contract != Contraction::Off {
                 if let Some((a, b, neg_mul)) = peel_contractible_mul(left, floating.rounding) {
                     self.saw_contractible = true;
-                    let a = self.float(a)?;
-                    let b = self.float(b)?;
-                    let c = self.float(right)?;
+                    let a = self.float(a, obs)?;
+                    let b = self.float(b, obs)?;
+                    let c = self.float(right, obs)?;
                     let out = if self.fuse_contraction {
                         let a = if neg_mul { float::neg(a)? } else { a };
                         let c = if op == ArithOp::Sub {
@@ -2341,9 +2635,9 @@ impl<'m> Interpreter<'m> {
                 }
                 if let Some((a, b, neg_mul)) = peel_contractible_mul(right, floating.rounding) {
                     self.saw_contractible = true;
-                    let c = self.float(left)?;
-                    let a = self.float(a)?;
-                    let b = self.float(b)?;
+                    let c = self.float(left, obs)?;
+                    let a = self.float(a, obs)?;
+                    let b = self.float(b, obs)?;
                     let out = if self.fuse_contraction {
                         let flip = (op == ArithOp::Sub) ^ neg_mul;
                         let a = if flip { float::neg(a)? } else { a };
@@ -2356,17 +2650,17 @@ impl<'m> Interpreter<'m> {
                     return Ok(Some(Val::Float(out)));
                 }
             }
-            let left = self.float(left)?;
-            let right = self.float(right)?;
+            let left = self.float(left, obs)?;
+            let right = self.float(right, obs)?;
             return float::arith(op, left, right, round).map(|val| Some(Val::Float(val)));
         }
         let ty = self.int_type(&value.ty)?;
         let shift = matches!(op, ArithOp::Shl | ArithOp::Shr);
-        let left = self.typed(left, ty)?;
+        let left = self.typed(left, ty, obs)?;
         let right = if shift {
-            self.int(right)?
+            self.int(right, obs)?
         } else {
-            self.typed(right, ty)?
+            self.typed(right, ty, obs)?
         };
         let at = site(value, op);
         let result = match (op, semantics) {

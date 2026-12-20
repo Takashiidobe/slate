@@ -176,7 +176,7 @@ fn scalar_corners(ty: ScalarType) -> Vec<Scalar> {
     }
 }
 
-fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
+pub(crate) fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
     let all_int: Option<Vec<IntType>> = types
         .iter()
         .map(|ty| match ty {

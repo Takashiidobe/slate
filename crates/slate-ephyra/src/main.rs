@@ -1,6 +1,7 @@
 mod config;
 mod edges;
 mod expr;
+mod facts;
 mod fuzz_ir;
 mod interp;
 mod lift;
@@ -28,6 +29,10 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                            [--passes P,..|all] [--slot before|after|both] [--inputs N]
                            [--edge-limit N] [--exhaustive-bits N] [--jobs N]
+  slate-ephyra fuzz-facts [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
+                          [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--jobs N]
+  slate-ephyra check-facts FILE.c|FILE.ir [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--seed N]
+                           [COMPILER ARGS..]
   slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
                       [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
                       [COMPILER ARGS..]
@@ -380,6 +385,62 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
     }
 }
 
+fn check_facts(path: &Path, raw: Vec<String>) -> ExitCode {
+    let mut options = refine::Options::new(64, 0);
+    let mut args = Vec::new();
+    let mut raw = raw.into_iter();
+    while let Some(arg) = raw.next() {
+        match arg.as_str() {
+            "--inputs" | "--seed" | "--edge-limit" | "--exhaustive-bits" => {
+                let Some(value) = raw.next().and_then(|value| value.parse::<u64>().ok()) else {
+                    eprintln!("{arg} needs a number");
+                    return ExitCode::FAILURE;
+                };
+                match arg.as_str() {
+                    "--inputs" => options.random = value as usize,
+                    "--seed" => options.seed = value,
+                    "--edge-limit" => options.edge_limit = value as usize,
+                    _ => options.exhaustive_bits = value as u32,
+                }
+            }
+            _ => args.push(arg),
+        }
+    }
+    let program = match Program::load(path, &args) {
+        Ok(program) => program,
+        Err(error) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    if let Err(error) = slate_ephyra::validate(&program.module) {
+        eprintln!("invalid source IR: {error}");
+        return ExitCode::FAILURE;
+    }
+    match facts::check_module(&program.module, &program.files, &options) {
+        Ok(stats) => {
+            println!(
+                "ok runs={} inconclusive={} checks[fits={} counted_loops={} range_indices={} mutability={} assigned_once={} branch_init={} single_read={} unreachable_end={}]",
+                stats.runs,
+                stats.inconclusive,
+                stats.fits_always_checked,
+                stats.counted_loops_checked,
+                stats.range_indices_checked,
+                stats.mutability_checked,
+                stats.assigned_once_checked,
+                stats.branch_init_checked,
+                stats.single_read_checked,
+                stats.unreachable_end_checked,
+            );
+            ExitCode::SUCCESS
+        }
+        Err(violation) => {
+            println!("{violation}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn check_passes(path: &Path, raw: Vec<String>) -> ExitCode {
     let mut pass_names = "all".to_owned();
     let mut slot_filter = passes::SlotFilter::Both;
@@ -554,6 +615,20 @@ fn main() -> ExitCode {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(error) => {
                         eprintln!("{error}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("fuzz-facts") => match facts::fuzz(raw) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("{error}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("check-facts") => match raw.next() {
+                    Some(path) => check_facts(Path::new(&path), raw.collect()),
+                    None => {
+                        eprintln!("{USAGE}");
                         ExitCode::FAILURE
                     }
                 },
