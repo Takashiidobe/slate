@@ -44,6 +44,8 @@ fn check(fixture: &Path, command: &str) -> Result<(), String> {
     if command == "refine" {
         run.arg(refine_target(fixture)?)
             .args(directive_args(&source, "// REFINE-ARGS:"));
+    } else if command == "passes" {
+        run.args(directive_args(&source, "// PASSES-ARGS:"));
     } else {
         run.args(directive_args(&source, "// INTERP-ARGS:"));
     }
@@ -267,4 +269,9 @@ fn validate_filecheck() {
 #[test]
 fn refine_filecheck() {
     run_all("refine");
+}
+
+#[test]
+fn passes_filecheck() {
+    run_all("passes");
 }

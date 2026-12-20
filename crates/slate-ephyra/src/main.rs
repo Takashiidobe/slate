@@ -5,6 +5,7 @@ mod fuzz_ir;
 mod interp;
 mod lift;
 mod native;
+mod passes;
 mod program;
 mod refine;
 mod run;
@@ -24,6 +25,11 @@ const USAGE: &str = "usage:
                     [--cases N] [--checks N] [--depth N] [--max-flags N] [--pairs]
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
   slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--dump]
+  slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--passes P,..|all]
+                           [--slot before|after|both] [--inputs N]
+  slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
+                      [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
+                      [COMPILER ARGS..]
   slate-ephyra repro FIXTURE.c
   slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]
   slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]
@@ -335,56 +341,201 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
     }
     let mut refines = true;
     for (name, verdict) in refine::check(&source.module, &target.module, &options) {
-        let line = match verdict {
-            refine::Verdict::Refines {
-                inputs,
-                inconclusive: 0,
-            } => format!("refines ({inputs} inputs)"),
-            refine::Verdict::Refines {
-                inputs,
-                inconclusive,
-            } => format!("refines ({inputs} inputs, {inconclusive} inconclusive)"),
-            refine::Verdict::Inconclusive(reason) => format!("inconclusive: {reason}"),
-            refine::Verdict::Mismatch(reason) => {
-                refines = false;
-                format!("mismatch: {reason}")
+        let line = passes::format_verdict(
+            &verdict,
+            |outcome| source.describe(outcome),
+            |outcome| target.describe(outcome),
+        );
+        if let refine::Verdict::Violation {
+            input,
+            source: expected,
+            ..
+        } = verdict
+        {
+            refines = false;
+            if let Some(dir) = &emit_c
+                && expected.is_ok()
+            {
+                let entry = lift::Entry {
+                    function: name.clone(),
+                    arguments: input,
+                };
+                let text = format!(
+                    "// {command}\n// @{name}: {line}\n{}",
+                    lift::lift(&source.module, Some(&[entry]))
+                );
+                let path = dir.join(format!("{stem}.{name}.c"));
+                match std::fs::create_dir_all(dir).and_then(|()| std::fs::write(&path, text)) {
+                    Ok(()) => println!("@{name}: wrote {}", path.display()),
+                    Err(error) => eprintln!("{}: {error}", path.display()),
+                }
             }
-            refine::Verdict::Violation {
+        } else if matches!(verdict, refine::Verdict::Mismatch(_)) {
+            refines = false;
+        }
+        println!("@{name}: {line}");
+    }
+    if refines {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
+fn check_passes(path: &Path, raw: Vec<String>) -> ExitCode {
+    let mut pass_names = "all".to_owned();
+    let mut slot_filter = passes::SlotFilter::Both;
+    let mut pipeline = false;
+    let mut dump = false;
+    let mut emit_c: Option<PathBuf> = None;
+    let mut options = refine::Options {
+        random: 2000,
+        seed: 0,
+    };
+    let mut args = Vec::new();
+    let mut raw = raw.into_iter();
+    while let Some(arg) = raw.next() {
+        match arg.as_str() {
+            "--passes" => {
+                let Some(value) = raw.next() else {
+                    eprintln!("--passes needs a value");
+                    return ExitCode::FAILURE;
+                };
+                pass_names = value;
+            }
+            "--slot" => {
+                let Some(value) = raw.next() else {
+                    eprintln!("--slot needs a value");
+                    return ExitCode::FAILURE;
+                };
+                match passes::SlotFilter::parse(&value) {
+                    Ok(filter) => slot_filter = filter,
+                    Err(error) => {
+                        eprintln!("{error}");
+                        return ExitCode::FAILURE;
+                    }
+                }
+            }
+            "--pipeline" => pipeline = true,
+            "--dump" => dump = true,
+            "--emit-c" => {
+                let Some(dir) = raw.next() else {
+                    eprintln!("--emit-c needs a directory");
+                    return ExitCode::FAILURE;
+                };
+                emit_c = Some(PathBuf::from(dir));
+            }
+            "--inputs" | "--seed" => {
+                let Some(value) = raw.next().and_then(|value| value.parse::<u64>().ok()) else {
+                    eprintln!("{arg} needs a number");
+                    return ExitCode::FAILURE;
+                };
+                if arg == "--inputs" {
+                    options.random = value as usize;
+                } else {
+                    options.seed = value;
+                }
+            }
+            _ => args.push(arg),
+        }
+    }
+    let selected = match passes::select_passes(&pass_names) {
+        Ok(selected) => selected,
+        Err(error) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let program = match Program::load(path, &args) {
+        Ok(program) => program,
+        Err(error) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    if let Err(error) = slate_ephyra::validate(&program.module) {
+        eprintln!("invalid source IR: {error}");
+        return ExitCode::FAILURE;
+    }
+    let results = if pipeline {
+        passes::check_pipeline(&program.module, &selected, &options, true)
+    } else {
+        passes::check_each(&program.module, &selected, slot_filter, &options, true)
+    };
+    let results = match results {
+        Ok(results) => results,
+        Err(error) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let stem = path
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let mut ok = true;
+    let mut prev: Option<slate_ir::Module> = None;
+    for step in results {
+        let slot = passes::slot_name(step.slot);
+        let state = if step.changed { "changed" } else { "unchanged" };
+        if let Some(error) = &step.invalid {
+            ok = false;
+            println!(
+                "{} [{slot}] ({state}): invalid target IR: {error}",
+                step.pass
+            );
+            break;
+        }
+        println!("{} [{slot}] ({state}):", step.pass);
+        let lift_source = if pipeline {
+            prev.as_ref().unwrap_or(&program.module)
+        } else {
+            &program.module
+        };
+        for (name, verdict) in &step.verdicts {
+            let line = passes::format_verdict(
+                verdict,
+                |outcome| program.describe(outcome),
+                passes::describe_outcome,
+            );
+            if let refine::Verdict::Violation {
                 input,
                 source: expected,
-                target: actual,
-            } => {
-                refines = false;
-                let shown: Vec<String> = input.iter().map(ToString::to_string).collect();
-                let line = format!(
-                    "violation at ({}): source {}, target {}",
-                    shown.join(", "),
-                    source.describe(&expected),
-                    target.describe(&actual)
-                );
+                ..
+            } = verdict
+            {
+                ok = false;
                 if let Some(dir) = &emit_c
                     && expected.is_ok()
                 {
                     let entry = lift::Entry {
                         function: name.clone(),
-                        arguments: input,
+                        arguments: input.clone(),
                     };
                     let text = format!(
-                        "// {command}\n// @{name}: {line}\n{}",
-                        lift::lift(&source.module, Some(&[entry]))
+                        "// pass {} [{slot}] @{name}: {line}\n{}",
+                        step.pass,
+                        lift::lift(lift_source, Some(&[entry]))
                     );
-                    let path = dir.join(format!("{stem}.{name}.c"));
-                    match std::fs::create_dir_all(dir).and_then(|()| std::fs::write(&path, text)) {
-                        Ok(()) => println!("@{name}: wrote {}", path.display()),
-                        Err(error) => eprintln!("{}: {error}", path.display()),
+                    let out = dir.join(format!("{stem}.{}.{slot}.{name}.c", step.pass));
+                    match std::fs::create_dir_all(dir).and_then(|()| std::fs::write(&out, text)) {
+                        Ok(()) => println!("  @{name}: wrote {}", out.display()),
+                        Err(error) => eprintln!("{}: {error}", out.display()),
                     }
                 }
-                line
+            } else if matches!(verdict, refine::Verdict::Mismatch(_)) {
+                ok = false;
             }
-        };
-        println!("@{name}: {line}");
+            println!("  @{name}: {line}");
+        }
+        if dump {
+            println!("{}", step.target.display(false));
+        }
+        if pipeline {
+            prev = Some(step.target);
+        }
     }
-    if refines {
+    if ok {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE
@@ -401,6 +552,20 @@ fn main() -> ExitCode {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(error) => {
                         eprintln!("{error}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("fuzz-passes") => match passes::fuzz(raw) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("{error}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("passes") => match raw.next() {
+                    Some(path) => check_passes(Path::new(&path), raw.collect()),
+                    None => {
+                        eprintln!("{USAGE}");
                         ExitCode::FAILURE
                     }
                 },

@@ -80,7 +80,10 @@ pub fn evaluate(args: &[String], source: &str) -> Outcome {
     }
 }
 
-pub fn lower(args: &[String], path: &Path) -> Result<(slate_ir::Module, Option<u32>), String> {
+pub fn lower(
+    args: &[String],
+    path: &Path,
+) -> Result<(slate_ir::Module, slate_parser::files::Files, Option<u32>), String> {
     let compiler_args = CompilerArgParser::parse(args.to_vec()).map_err(|e| e.to_string())?;
     let search = compiler_args.search_paths().map_err(|e| e.to_string())?;
     let dialect = Dialect::new(
@@ -103,7 +106,7 @@ pub fn lower(args: &[String], path: &Path) -> Result<(slate_ir::Module, Option<u
     let (module, _) = sema
         .lower(&files)
         .map_err(|errors| format!("{:?}", miette::Report::new(errors)))?;
-    Ok((module, main_file))
+    Ok((module, files, main_file))
 }
 
 fn check_index(name: &str) -> Option<usize> {

@@ -31,7 +31,7 @@ fn constant(ty: Type, n: BigInt) -> Value {
     value(ty, ValueKind::Constant(number))
 }
 
-struct Generator {
+pub(crate) struct Generator {
     target: TargetInfo,
     values: HashMap<(u32, bool), Vec<BigInt>>,
 }
@@ -43,7 +43,7 @@ struct Tree<'a> {
 }
 
 impl Generator {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let mut values = HashMap::new();
         for width in WIDTHS {
             for signed in [false, true] {
@@ -62,7 +62,7 @@ impl Generator {
         }
     }
 
-    fn generate(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
+    pub(crate) fn generate(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
         let mut source = Source::new(seed, 8);
         let mut module = Module::new(self.target.clone());
         let id = module.fresh_binding();
