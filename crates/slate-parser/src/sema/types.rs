@@ -1675,6 +1675,14 @@ impl Elaborator<'_> {
             };
         }
         match scalar {
+            Type::Numeric(NumericType::Integer {
+                width: 33..=64,
+                bit_precise: true,
+                ..
+            }) if self.flavor().is_gcc() => abi.max(8),
+            Type::Numeric(NumericType::Integer {
+                bit_precise: true, ..
+            }) => abi,
             Type::Numeric(NumericType::Integer { width: 64, .. })
             | Type::Numeric(NumericType::Float(crate::ir::FloatType::F64)) => abi.max(8),
             _ => abi,

@@ -57,6 +57,7 @@ int extended_align = _Alignof(struct extended);
 // ON-NEXT:         endian = little;
 // ON-NEXT:         pointer [size=4, align=4];
 // ON-NEXT:         stack_alignment = 16;
+// ON-NEXT:         bit_precise_align = 8;
 // ON-NEXT:         long_double = f80;
 // ON-NEXT:         storage bool [size=1, align=1];
 // ON-NEXT:         storage i8, u8 [size=1, align=1];

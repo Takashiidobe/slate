@@ -767,7 +767,21 @@ impl TargetInfo {
         self
     }
 
-    pub fn with_align_double(mut self, long_double: bool) -> Self {
+    pub(crate) fn nondefault_bit_precise_alignment(&self) -> Option<u32> {
+        let alignment = self.scalars.bit_precise_max_alignment;
+        (alignment != ScalarLayouts::for_family(self.family).bit_precise_max_alignment)
+            .then_some(alignment)
+    }
+
+    pub(crate) fn set_bit_precise_alignment(&mut self, alignment: u32) {
+        self.scalars.bit_precise_max_alignment = alignment;
+    }
+
+    pub fn with_align_double(mut self, long_double: bool, bit_precise: bool) -> Self {
+        if bit_precise {
+            let alignment = self.scalars.bit_precise_max_alignment.max(8);
+            self.set_bit_precise_alignment(alignment);
+        }
         let mut keys = vec![
             ScalarKey::Integer {
                 width: 64,

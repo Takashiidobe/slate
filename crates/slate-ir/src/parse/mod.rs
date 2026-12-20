@@ -233,6 +233,10 @@ impl<'a> Parser<'a> {
                     target.abi.preferred_stack_alignment = self.cur.number()?;
                 }
                 "code16" => target.code16 = true,
+                "bit_precise_align" => {
+                    self.cur.expect("=")?;
+                    target.set_bit_precise_alignment(self.cur.number()?);
+                }
                 "long_double" => {
                     self.cur.expect("=")?;
                     target.long_double = match self.float()? {

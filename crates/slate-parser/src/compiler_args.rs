@@ -1819,6 +1819,7 @@ impl CompilerArgParser {
             ms_bitfields: raw.ms_bitfields.unwrap_or(false),
             align_double: raw.align_double == Some(true),
             align_long_double: flavor.is_clang() && raw.align_double == Some(true),
+            align_bit_precise: flavor.is_clang() && raw.align_double == Some(true),
             unsigned_bitfields: flavor.is_gcc() && raw.unsigned_bitfields == Some(true),
         };
         let mut math = MathOptions::resolve(flavor, &raw.math);

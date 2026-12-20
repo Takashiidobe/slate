@@ -160,7 +160,12 @@ enumerator). It is source context, never semantics: the value is the constant's
   layout that holds it. N > 64 has clang's `BitIntMaxAlign`: 8 on x86-64 and
   arm32, 4 on i686, 16 on AArch64. Its size is the bytes rounded up to that
   alignment (`_BitInt(129)` is 24/8, 20/4, 32/16). clang caps AArch64 at 128
-  bits; gcc does not.
+  bits; gcc does not. On i686 `-malign-double` makes 33..64 bits 8/8 (the `i64`
+  layout) in both compilers; clang also raises the N > 64 alignment to 8
+  (`_BitInt(65)` is 16/8, target fact `bit_precise_align = 8`), gcc keeps 4.
+- GNU `__alignof__` on i686: gcc gives `_BitInt(33..64)` 8 like `long long`;
+  clang never raises a bit-precise type above `_Alignof`
+  (`clang|gcc/linux/i686/bitint_layout.c`).
 - Rules apply in every standard mode: clang and gcc accept `_BitInt` as an
   extension before C23 with identical results.
 - `wb`/`uwb` literals take the narrowest fitting width (`1wb` is `i2b`, `0uwb`

@@ -1265,6 +1265,9 @@ impl fmt::Display for DisplayModule<'_> {
         if target.code16 {
             writeln!(f, "        code16;")?;
         }
+        if let Some(alignment) = target.nondefault_bit_precise_alignment() {
+            writeln!(f, "        bit_precise_align = {alignment};")?;
+        }
         writeln!(
             f,
             "        long_double = {};",

@@ -96,6 +96,7 @@ target     = "target" string "{"
                "pointer" "[size=" int ", align=" int "]" ";"
                "stack_alignment" "=" int ";"
                [ "code16" ";" ]
+               [ "bit_precise_align" "=" int ";" ]
                "long_double" "=" float_type ";"
                { "storage" storage_of "[size=" int ", align=" int "]" ";" }
              "}" ;
@@ -107,6 +108,9 @@ storage_of = "bool" | "i8, u8" | "i16, u16" | "i32, u32" | "i64, u64"
 
 - `code16` marks an `-m16` unit: C semantics and layout are the i686 target's,
   but code must be encoded for 16-bit real mode (gcc's `.code16gcc`).
+- `bit_precise_align` is the alignment (and size granule) of `_BitInt(N > 64)`,
+  printed only when it differs from the triple's default (clang
+  `-malign-double` on i686 raises 4 to 8).
 - `freestanding` marks a unit compiled with `-ffreestanding` or `-fno-hosted`
   (`Module.hosted` false, `__STDC_HOSTED__` 0). `nostdinc` marks a unit compiled
   with `-nostdinc` (`Module.nostdinc`): no system include directories, so no

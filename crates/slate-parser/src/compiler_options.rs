@@ -518,6 +518,7 @@ pub struct LayoutOptions {
     pub ms_bitfields: bool,
     pub align_double: bool,
     pub align_long_double: bool,
+    pub align_bit_precise: bool,
     pub unsigned_bitfields: bool,
 }
 
@@ -622,7 +623,8 @@ impl CompilerOptions {
             target = target.with_x87_long_double_bytes(bytes);
         }
         if self.layout.align_double {
-            target = target.with_align_double(self.layout.align_long_double);
+            target = target
+                .with_align_double(self.layout.align_long_double, self.layout.align_bit_precise);
         }
         if let Some(alignment) = self.layout.preferred_stack_alignment {
             target = target.with_preferred_stack_alignment(alignment);
