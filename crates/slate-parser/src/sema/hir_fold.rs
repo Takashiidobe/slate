@@ -141,18 +141,21 @@ impl TypeResolver {
             }
             &HirKind::Not(operand) => {
                 let operand = self.fold(context, operand)?;
-                let int = self.ctypes.int();
                 if self.ctypes.is_pointer(operand.c) {
                     let null = self.pointer_address(&operand)?.sign() == Sign::NoSign;
-                    let truth = ValueKind::Constant(Number::SignedInteger(u8::from(null).into()));
-                    return Ok(self.operand(&site, int, truth));
+                    let number = if self.ir_type(c) == Type::Bool {
+                        Number::Bool(null)
+                    } else {
+                        Number::SignedInteger(u8::from(null).into())
+                    };
+                    return Ok(self.operand(&site, c, ValueKind::Constant(number)));
                 }
                 let kind = ValueKind::Unary {
                     op: UnaryArithOp::Not,
                     operand: Box::new(context.condition(operand.value)),
                     semantics: ArithSema::Exact,
                 };
-                let mut operand = self.operand(&site, int, kind);
+                let mut operand = self.operand(&site, c, kind);
                 operand.value.ty = Type::Bool;
                 Ok(operand)
             }

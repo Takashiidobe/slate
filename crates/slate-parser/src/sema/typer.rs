@@ -598,6 +598,8 @@ impl Elaborator<'_> {
                     Typed::rvalue(self.binary_types(BinaryOp::Equal, c, c)?.result)
                 } else if !self.ctypes.is_scalar(c) {
                     return Err(NON_SCALAR_CONDITION);
+                } else if self.flavor().is_msvc() {
+                    Typed::rvalue(self.ctypes.qual(CTypeKind::Bool))
                 } else {
                     Typed::rvalue(self.ctypes.int())
                 }

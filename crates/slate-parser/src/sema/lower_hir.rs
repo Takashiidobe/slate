@@ -353,14 +353,16 @@ impl Lowerer {
                 }
                 let value = self.enum_operand(value);
                 let value = self.condition(value.value, None)?;
-                Ok(self.truth(
+                let mut truth = self.truth(
                     &site,
                     ValueKind::Unary {
                         op: UnaryArithOp::Not,
                         operand: Box::new(value),
                         semantics: ArithSema::Exact,
                     },
-                ))
+                );
+                truth.c = self.rvalue_c(id);
+                Ok(truth)
             }
             &HirKind::Binary { op, left, right } => {
                 let (left, left_steps) = self.expr_unconverted(left)?;
