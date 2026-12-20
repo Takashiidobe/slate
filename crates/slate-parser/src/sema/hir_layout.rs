@@ -55,7 +55,13 @@ impl Elaborator<'_> {
                 let ArraySize::Expression(size) = size else {
                     return Ok(());
                 };
-                if self.extents.contains_key(&size.id) || self.constant_integer(size).is_ok() {
+                if self.extents.contains_key(&size.id) {
+                    return Ok(());
+                }
+                let array_bound = std::mem::replace(&mut self.array_bound, true);
+                let constant = self.constant_integer(size).is_ok();
+                self.array_bound = array_bound;
+                if constant {
                     return Ok(());
                 }
                 self.record_extent(size)?;

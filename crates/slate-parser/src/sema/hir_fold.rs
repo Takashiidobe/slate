@@ -192,25 +192,36 @@ impl TypeResolver {
                 } else {
                     (left, right)
                 };
-                let left = self.fold(context, left)?;
-                let right = match self.fold(context, right) {
-                    Ok(right) => right,
-                    Err(error) if matches!(op, BinaryOp::And | BinaryOp::Or) => {
-                        let truth = context.condition(left.value);
-                        let short_circuit = matches!(op, BinaryOp::Or);
-                        return match super::fold::integer_constant(&truth, self.fold_target()) {
-                            Some(truth) if (truth.sign() != Sign::NoSign) == short_circuit => {
-                                Ok(self.operand(
-                                    &site,
-                                    c,
-                                    ValueKind::Constant(Number::Integer(
-                                        u8::from(short_circuit).into(),
-                                    )),
-                                ))
+                let (left_id, right_id) = (left, right);
+                let logical = matches!(op, BinaryOp::And | BinaryOp::Or);
+                let short_circuit = matches!(op, BinaryOp::Or);
+                let decides = |this: &Self, operand: &Operand| {
+                    let truth = context.condition(operand.value.clone());
+                    super::fold::integer_constant(&truth, this.fold_target())
+                        .is_some_and(|truth| (truth.sign() != Sign::NoSign) == short_circuit)
+                };
+                let decided = |this: &mut Self| {
+                    Ok(this.operand(
+                        &site,
+                        c,
+                        ValueKind::Constant(Number::Integer(u8::from(short_circuit).into())),
+                    ))
+                };
+                let left = match self.fold(context, left_id) {
+                    Ok(left) => left,
+                    Err(error) if logical && self.flavor().is_gcc() && !self.array_bound => {
+                        return match self.fold(context, right_id) {
+                            Ok(right) if decides(self, &right) && self.gcc_discardable(left_id) => {
+                                decided(self)
                             }
                             _ => Err(error),
                         };
                     }
+                    Err(error) => return Err(error),
+                };
+                let right = match self.fold(context, right_id) {
+                    Ok(right) => right,
+                    Err(_) if logical && decides(self, &left) => return decided(self),
                     Err(error) => return Err(error),
                 };
                 let (ty, kind) = context.emit_binary(op, left.value, right.value)?;
@@ -521,5 +532,89 @@ impl TypeResolver {
 
     fn unconverted_type(&self, id: ExprId) -> super::ctype::QualType {
         self.hir[self.unconverted(id)].ty
+    }
+
+    fn gcc_discardable(&self, id: ExprId) -> bool {
+        self.integer_operands(id) == Some(false)
+    }
+
+    /// `None` when the expression has side effects, otherwise whether every leaf is a constant.
+    fn integer_operands(&self, id: ExprId) -> Option<bool> {
+        let all = |ids: &mut dyn Iterator<Item = ExprId>| {
+            let mut constant = true;
+            for id in ids {
+                constant &= self.integer_operands(id)?;
+            }
+            Some(constant)
+        };
+        match &self.hir[id].kind {
+            HirKind::Constant { .. } | HirKind::Layout { .. } => Some(true),
+            HirKind::OffsetOf {
+                runtime_indices, ..
+            } => all(&mut runtime_indices.iter().map(|&(index, _)| index)),
+            HirKind::Var(_)
+            | HirKind::Function(_)
+            | HirKind::Null
+            | HirKind::StringLiteral(_)
+            | HirKind::PredefinedName(_)
+            | HirKind::LabelAddress(_) => Some(false),
+            &HirKind::Load(operand) => {
+                (!self.ctypes.quals(self.hir[operand].ty).is_volatile).then_some(false)?;
+                self.integer_operands(operand).map(|_| false)
+            }
+            &HirKind::Decay(operand)
+            | &HirKind::Deref(operand)
+            | &HirKind::AddressOf(operand)
+            | &HirKind::Field { base: operand, .. } => {
+                self.integer_operands(operand).map(|_| false)
+            }
+            &HirKind::Convert { operand, .. }
+            | &HirKind::Unary { operand, .. }
+            | &HirKind::Not(operand)
+            | &HirKind::BitCast(operand)
+            | &HirKind::ConvertVector { operand }
+            | &HirKind::LvalueCast {
+                source: operand, ..
+            }
+            | &HirKind::Swizzle {
+                vector: operand, ..
+            } => self.integer_operands(operand),
+            HirKind::Cast {
+                operand,
+                evaluations,
+            } if evaluations.is_empty() => self.integer_operands(*operand),
+            &HirKind::Binary { left, right, .. }
+            | &HirKind::Comma { left, right }
+            | &HirKind::Offset {
+                pointer: left,
+                index: right,
+                ..
+            }
+            | &HirKind::VectorElement {
+                vector: left,
+                lane: right,
+            } => all(&mut [left, right].into_iter()),
+            HirKind::Conditional {
+                condition,
+                then_value,
+                else_value,
+                ..
+            } => all(&mut [Some(*condition), *then_value, Some(*else_value)]
+                .into_iter()
+                .flatten()),
+            HirKind::Builtin {
+                builtin:
+                    Builtin::Clang {
+                        fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
+                        ..
+                    },
+                arguments,
+            } => all(&mut arguments.iter().copied()).map(|_| false),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "every remaining kind calls, stores, reads va_list state, or evaluates a type or statement"
+            )]
+            _ => None,
+        }
     }
 }
