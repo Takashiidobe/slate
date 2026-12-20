@@ -63,16 +63,25 @@ struct Native {
     undefined: bool,
 }
 
-fn lookup(values: &slate::Values, index: usize) -> Slate {
-    let value = |name: String| {
-        values
-            .get(&name)
-            .cloned()
-            .unwrap_or_else(|| Err("no value".to_owned()))
-    };
-    Slate {
-        v: value(format!("v_{index}")),
-        k: value(format!("k_{index}")),
+fn lookup(values: &mut slate::Values, index: usize) -> Slate {
+    match values.remove(&format!("v_{index}")) {
+        Some(Ok(fact)) => {
+            let promoted_signed = fact.signed || fact.width < 32;
+            Slate {
+                v: Ok(fact.value & BigInt::from(u64::MAX)),
+                k: Ok(BigInt::from(
+                    fact.size_bytes * 2 + u64::from(promoted_signed),
+                )),
+            }
+        }
+        Some(Err(reason)) => Slate {
+            v: Err(reason.clone()),
+            k: Err(reason),
+        },
+        None => Slate {
+            v: Err("no value".to_owned()),
+            k: Err("no value".to_owned()),
+        },
     }
 }
 
@@ -80,10 +89,10 @@ fn per_check(args: &[String], prelude: &Prelude, checks: &[Expr]) -> Vec<Slate> 
     if checks.is_empty() {
         return Vec::new();
     }
-    let source = expr::render(prelude, checks);
+    let source = expr::render_slate(prelude, checks);
     match slate::evaluate(args, &source) {
         Outcome::Errors {
-            values,
+            mut values,
             failing: Some(failing),
             complete: true,
         } if checks.len() > 1 && !failing.is_empty() => (0..checks.len())
@@ -91,7 +100,7 @@ fn per_check(args: &[String], prelude: &Prelude, checks: &[Expr]) -> Vec<Slate> 
                 if failing.contains(&index) {
                     per_check(args, prelude, &checks[index..=index])
                 } else {
-                    vec![lookup(&values, index)]
+                    vec![lookup(&mut values, index)]
                 }
             })
             .collect(),
@@ -120,8 +129,8 @@ fn per_check(args: &[String], prelude: &Prelude, checks: &[Expr]) -> Vec<Slate> 
             out.extend(per_check(args, prelude, right));
             out
         }
-        Outcome::Values(values) | Outcome::Errors { values, .. } => (0..checks.len())
-            .map(|index| lookup(&values, index))
+        Outcome::Values(mut values) | Outcome::Errors { mut values, .. } => (0..checks.len())
+            .map(|index| lookup(&mut values, index))
             .collect(),
         Outcome::Rejected(reason) if checks.len() <= 1 => checks
             .iter()

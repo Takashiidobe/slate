@@ -49,6 +49,8 @@ mod seh_scopes;
 mod sequencing;
 #[cfg(feature = "test-hooks")]
 mod test_hooks;
+#[cfg(feature = "test-hooks")]
+pub use test_hooks::IntegerConstantFact;
 mod type_of;
 mod typer;
 pub mod types;

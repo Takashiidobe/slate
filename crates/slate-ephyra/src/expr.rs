@@ -776,11 +776,15 @@ pub fn check_line(index: usize, expr: &Expr, out: &mut String) {
     );
 }
 
-pub fn render(prelude: &Prelude, checks: &[Expr]) -> String {
+pub fn render_slate(prelude: &Prelude, checks: &[Expr]) -> String {
     let mut source = String::new();
     render_prelude(prelude, None, &mut source);
     for (index, expr) in checks.iter().enumerate() {
-        check_line(index, expr, &mut source);
+        let _ = writeln!(
+            source,
+            "const unsigned long long v_{index} = ({});",
+            expr.text()
+        );
     }
     source
 }

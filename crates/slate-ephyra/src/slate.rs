@@ -1,13 +1,12 @@
 use miette::Severity;
-use num_bigint::BigInt;
 use slate_parser::compiler_args::CompilerArgParser;
 use slate_parser::dialect::Dialect;
 use slate_parser::parser::Parser;
-use slate_parser::sema::Sema;
+use slate_parser::sema::{IntegerConstantFact, Sema};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
-pub type Values = HashMap<String, Result<BigInt, String>>;
+pub type Values = HashMap<String, Result<IntegerConstantFact, String>>;
 
 pub enum Outcome {
     Values(Values),
@@ -90,7 +89,7 @@ fn names_on_line(source: &str, line: usize) -> Vec<String> {
         return Vec::new();
     };
     text.split_whitespace()
-        .filter(|word| word.starts_with("v_") || word.starts_with("k_"))
+        .filter(|word| word.starts_with("v_"))
         .map(str::to_owned)
         .collect()
 }

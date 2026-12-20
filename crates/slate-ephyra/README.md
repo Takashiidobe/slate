@@ -18,9 +18,11 @@ target/test-cache/release/slate-ephyra repro target/ephyra/findings/<hash>/fixtu
 
 1. Per config, ephyra draws batches of checks. Each check is one line:
    `v_N = (unsigned long long)(e)` and `k_N = sizeof(e) * 2 + signedness`.
-   slate-parser evaluates each initializer in-process through
-   `Sema::file_scope_integer_constants` (feature `test-hooks`, the same evaluator
-   `_Static_assert` uses).
+   slate gets only `v_N = (e)`: `Sema::file_scope_integer_constants` (feature
+   `test-hooks`, the same evaluator `_Static_assert` uses) returns its value and
+   C type, and ephyra derives `v` and `k` from them, so each expression is
+   parsed once. A batch with sema errors keeps the values of its clean lines,
+   unless sema hit its error limit.
 2. All checks of a config go to the native compiler in one `-c` compile. Values
    are read from the object file, so no target code runs.
 3. A native error drops its check. A native UB diagnostic marks the check as UB:
