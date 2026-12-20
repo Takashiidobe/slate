@@ -4,6 +4,7 @@ use crate::interp::{
 };
 use num_bigint::BigInt;
 use slate_ir::{FloatType, Function, Module};
+use std::collections::HashMap;
 
 const EXHAUSTIVE_BITS: u32 = 16;
 const EDGE_LIMIT: usize = 4096;
@@ -137,6 +138,44 @@ fn scalar_boundaries(ty: ScalarType) -> Vec<Scalar> {
     }
 }
 
+pub struct CachedFunction {
+    parameters: Vec<ScalarType>,
+    returns: Option<ScalarType>,
+    inputs: Vec<Vec<Scalar>>,
+    outcomes: Vec<Outcome>,
+    contractible: Vec<bool>,
+}
+
+#[derive(Default)]
+pub struct CachedModule {
+    functions: HashMap<String, CachedFunction>,
+}
+
+fn scalar_corners(ty: ScalarType) -> Vec<Scalar> {
+    match ty {
+        ScalarType::Int(ty) => {
+            let mut vals = vec![
+                ty.min(),
+                BigInt::from(-1),
+                BigInt::from(0),
+                BigInt::from(1),
+                ty.max(),
+            ];
+            vals.retain(|v| ty.fits(v));
+            vals.sort();
+            vals.dedup();
+            vals.into_iter()
+                .map(|value| Scalar::Int(Int::new(value, ty)))
+                .collect()
+        }
+        ScalarType::Float(format) => float_edges(format)
+            .into_iter()
+            .take(5)
+            .map(Scalar::Float)
+            .collect(),
+    }
+}
+
 fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
     let all_int: Option<Vec<IntType>> = types
         .iter()
@@ -194,6 +233,20 @@ fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
         })
         .collect();
     if full.is_none() && edge_sets.iter().all(|s| !s.is_empty()) {
+        // When even the compact boundary product exceeds edge_limit, seed deterministic
+        // diagonal corners (min, -1, 0, 1, max) before random edge pairs.
+        if out.is_empty() && !types.is_empty() && options.edge_limit > 0 {
+            let corner_sets: Vec<Vec<Scalar>> = types.iter().copied().map(scalar_corners).collect();
+            let count = corner_sets.iter().map(Vec::len).max().unwrap_or(0);
+            for i in 0..count.min(options.edge_limit) {
+                out.push(
+                    corner_sets
+                        .iter()
+                        .map(|set| set[i % set.len()].clone())
+                        .collect(),
+                );
+            }
+        }
         out.extend((out.len()..options.edge_limit).map(|_| {
             edge_sets
                 .iter()
@@ -226,11 +279,40 @@ fn defined<'m>(module: &'m Module, name: &str) -> Option<&'m Function> {
         .find(|function| function.name == name && function.body.is_some())
 }
 
-fn check_function<'m>(
+fn run_function<'m>(
+    interpreter: &mut Interpreter<'m>,
+    function: &'m Function,
+    options: &Options,
+) -> Result<CachedFunction, String> {
+    let parameters = interpreter
+        .parameter_types(function)
+        .map_err(|stop| stop.to_string())?;
+    let returns = interpreter
+        .return_type(function)
+        .map_err(|stop| stop.to_string())?;
+    let inputs = inputs(&parameters, options);
+    let mut outcomes = Vec::with_capacity(inputs.len());
+    let mut contractible = Vec::with_capacity(inputs.len());
+    for input in &inputs {
+        interpreter.set_fuse_contraction(false);
+        outcomes.push(interpreter.run(function, input.clone()));
+        contractible.push(interpreter.saw_contractible());
+    }
+    Ok(CachedFunction {
+        parameters,
+        returns,
+        inputs,
+        outcomes,
+        contractible,
+    })
+}
+
+fn check_function_cached<'m>(
     source: (&mut Interpreter<'m>, &'m Function),
+    source_cached: Option<&CachedFunction>,
     target: (&mut Interpreter<'m>, &'m Function),
     options: &Options,
-) -> Verdict {
+) -> (Verdict, Option<CachedFunction>, Option<CachedFunction>) {
     let ((source, source_function), (target, target_function)) = (source, target);
     let signature = |interpreter: &Interpreter<'m>, function| {
         Ok::<_, Stop>((
@@ -238,25 +320,46 @@ fn check_function<'m>(
             interpreter.return_type(function)?,
         ))
     };
-    let (parameters, returns) = match signature(source, source_function) {
-        Ok(signature) => signature,
-        Err(stop) => return Verdict::Inconclusive(stop.to_string()),
+    let owned_source_cache = match source_cached {
+        Some(_) => None,
+        None => match run_function(source, source_function, options) {
+            Ok(cached) => Some(cached),
+            Err(reason) => return (Verdict::Inconclusive(reason), None, None),
+        },
     };
+    let source_data = owned_source_cache
+        .as_ref()
+        .or(source_cached)
+        .expect("source cache populated");
     match signature(target, target_function) {
         Ok((target_parameters, target_returns))
-            if target_parameters == parameters && target_returns == returns => {}
-        Ok(_) => return Verdict::Mismatch("signature differs".to_owned()),
-        Err(stop) => return Verdict::Inconclusive(stop.to_string()),
+            if target_parameters == source_data.parameters
+                && target_returns == source_data.returns => {}
+        Ok(_) => {
+            return (
+                Verdict::Mismatch("signature differs".to_owned()),
+                owned_source_cache,
+                None,
+            );
+        }
+        Err(stop) => {
+            return (
+                Verdict::Inconclusive(stop.to_string()),
+                owned_source_cache,
+                None,
+            );
+        }
     }
-    let inputs = inputs(&parameters, options);
     let mut inconclusive = Vec::new();
-    for input in &inputs {
-        source.set_fuse_contraction(false);
-        let expected = source.run(source_function, input.clone());
-        let contractible = source.saw_contractible();
+    let mut target_outcomes = Vec::with_capacity(source_data.inputs.len());
+    let mut target_contractible = Vec::with_capacity(source_data.inputs.len());
+    for (idx, input) in source_data.inputs.iter().enumerate() {
+        let expected = &source_data.outcomes[idx];
+        let contractible = source_data.contractible[idx];
         target.set_fuse_contraction(false);
         let actual = target.run(target_function, input.clone());
-        match judge(&expected, &actual) {
+        let actual_contractible = target.saw_contractible();
+        match judge(expected, &actual) {
             Judgement::Refines => {}
             Judgement::Inconclusive(reason) => inconclusive.push(reason),
             Judgement::Violation => {
@@ -265,47 +368,98 @@ fn check_function<'m>(
                     let fused = source.run(source_function, input.clone());
                     source.set_fuse_contraction(false);
                     if matches!(judge(&fused, &actual), Judgement::Refines) {
+                        target_outcomes.push(actual);
+                        target_contractible.push(actual_contractible);
                         continue;
                     }
                 }
-                return Verdict::Violation {
-                    input: input.clone(),
-                    source: expected,
-                    target: actual,
-                };
+                return (
+                    Verdict::Violation {
+                        input: input.clone(),
+                        source: expected.clone(),
+                        target: actual,
+                    },
+                    owned_source_cache,
+                    None,
+                );
             }
         }
+        target_outcomes.push(actual);
+        target_contractible.push(actual_contractible);
     }
     let count = inconclusive.len();
-    if count == inputs.len()
+    let total = source_data.inputs.len();
+    let target_cache = Some(CachedFunction {
+        parameters: source_data.parameters.clone(),
+        returns: source_data.returns,
+        inputs: source_data.inputs.clone(),
+        outcomes: target_outcomes,
+        contractible: target_contractible,
+    });
+    if count == total
         && let Some(reason) = inconclusive.into_iter().next()
     {
-        return Verdict::Inconclusive(reason);
+        return (
+            Verdict::Inconclusive(reason),
+            owned_source_cache,
+            target_cache,
+        );
     }
-    Verdict::Refines {
-        inputs: inputs.len(),
-        inconclusive: count,
-    }
+    (
+        Verdict::Refines {
+            inputs: total,
+            inconclusive: count,
+        },
+        owned_source_cache,
+        target_cache,
+    )
 }
 
-pub fn check(source: &Module, target: &Module, options: &Options) -> Vec<(String, Verdict)> {
+pub fn check_cached(
+    source: &Module,
+    source_cache: Option<&mut CachedModule>,
+    target: &Module,
+    options: &Options,
+) -> (Vec<(String, Verdict)>, CachedModule) {
     let mut source_interpreter = Interpreter::new(source);
     let mut target_interpreter = Interpreter::new(target);
-    source
+    let mut next_cache = CachedModule::default();
+    let mut source_cache = source_cache;
+    let verdicts = source
         .functions
         .iter()
         .map(|function| &function.value)
         .filter(|function| function.body.is_some())
         .map(|function| {
+            let existing = source_cache
+                .as_deref()
+                .and_then(|cache| cache.functions.get(&function.name));
             let verdict = match defined(target, &function.name) {
-                Some(target_function) => check_function(
-                    (&mut source_interpreter, function),
-                    (&mut target_interpreter, target_function),
-                    options,
-                ),
+                Some(target_function) => {
+                    let (verdict, computed_source, computed_target) = check_function_cached(
+                        (&mut source_interpreter, function),
+                        existing,
+                        (&mut target_interpreter, target_function),
+                        options,
+                    );
+                    if let (Some(cache), Some(data)) =
+                        (source_cache.as_deref_mut(), computed_source)
+                    {
+                        cache.functions.insert(function.name.clone(), data);
+                    }
+                    if let Some(data) = computed_target {
+                        next_cache.functions.insert(function.name.clone(), data);
+                    }
+                    verdict
+                }
                 None => Verdict::Mismatch("not defined in target".to_owned()),
             };
             (function.name.clone(), verdict)
         })
-        .collect()
+        .collect();
+    (verdicts, next_cache)
+}
+
+pub fn check(source: &Module, target: &Module, options: &Options) -> Vec<(String, Verdict)> {
+    check_cached(source, None, target, options).0
 }

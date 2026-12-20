@@ -1,3 +1,4 @@
+use super::fast_int::FastInt;
 use super::float::{FloatVal, decode_float, encode_float, float_type};
 use super::{Int, IntType, Site, Stop, UbKind, int_type, unsupported};
 use num_bigint::{BigInt, Sign};
@@ -67,7 +68,7 @@ impl Byte {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Val {
-    Int(Int),
+    Int(FastInt),
     Float(FloatVal),
     Ptr(Pointer),
     Bytes(Vec<Byte>),
@@ -480,9 +481,9 @@ impl Memory {
             Val::Int(int) => {
                 let target_int = int_type(module, ty)?;
                 if target_int != int.ty {
-                    return unsupported(format!("ill-typed store of {int} into {ty}"));
+                    return unsupported(format!("ill-typed store of {} into {ty}", int.to_int()));
                 }
-                Ok(encode_int(int, size, module.target.endian))
+                Ok(encode_int(&int.to_int(), size, module.target.endian))
             }
             Val::Float(float) => {
                 let target_float = float_type(module, ty)?;
@@ -513,7 +514,8 @@ impl Memory {
             return decode_ptr(self, bytes, width, module.target.endian, at).map(Val::Ptr);
         }
         if let Ok(int_ty) = int_type(module, ty) {
-            return decode_int(self, bytes, int_ty, module.target.endian, at).map(Val::Int);
+            return decode_int(self, bytes, int_ty, module.target.endian, at)
+                .map(|int| Val::Int(FastInt::from_int(&int)));
         }
         if let Ok(format) = float_type(module, ty) {
             return decode_float(bytes, format, module.target.endian, at).map(Val::Float);

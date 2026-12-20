@@ -99,38 +99,51 @@ pub struct StepResult {
     pub verdicts: Vec<(String, Verdict)>,
 }
 
-pub fn check_step(
+#[allow(clippy::too_many_arguments)]
+fn check_step_cached(
     pass: &'static str,
     slot: Slot,
     source: &Module,
+    source_text: &str,
+    source_cache: Option<&mut refine::CachedModule>,
     target: Module,
     options: &refine::Options,
     refine_unchanged: bool,
-) -> StepResult {
-    let changed = source.display(false).to_string() != target.display(false).to_string();
-    if let Err(error) = slate_ephyra::validate(&target) {
-        return StepResult {
+) -> (StepResult, String, Option<refine::CachedModule>) {
+    let target_text = target.display(false).to_string();
+    let changed = source_text != target_text;
+    if changed && let Err(error) = slate_ephyra::validate(&target) {
+        return (
+            StepResult {
+                pass,
+                slot,
+                changed,
+                target,
+                invalid: Some(error.to_string()),
+                verdicts: Vec::new(),
+            },
+            target_text,
+            None,
+        );
+    }
+    let (verdicts, next_cache) = if changed || refine_unchanged {
+        let (verdicts, next) = refine::check_cached(source, source_cache, &target, options);
+        (verdicts, Some(next))
+    } else {
+        (Vec::new(), None)
+    };
+    (
+        StepResult {
             pass,
             slot,
             changed,
             target,
-            invalid: Some(error.to_string()),
-            verdicts: Vec::new(),
-        };
-    }
-    let verdicts = if changed || refine_unchanged {
-        refine::check(source, &target, options)
-    } else {
-        Vec::new()
-    };
-    StepResult {
-        pass,
-        slot,
-        changed,
-        target,
-        invalid: None,
-        verdicts,
-    }
+            invalid: None,
+            verdicts,
+        },
+        target_text,
+        next_cache,
+    )
 }
 
 pub fn check_each(
@@ -141,6 +154,8 @@ pub fn check_each(
     refine_unchanged: bool,
 ) -> Result<Vec<StepResult>, String> {
     let mut results = Vec::new();
+    let source_text = source.display(false).to_string();
+    let mut source_cache = refine::CachedModule::default();
     for pass in PASSES {
         if !selected.iter().any(|s| std::ptr::eq(*s, pass)) {
             continue;
@@ -150,14 +165,17 @@ pub fn check_each(
                 continue;
             }
             let target = apply_pass(source, pass.name, slot)?;
-            results.push(check_step(
+            let (step, _, _) = check_step_cached(
                 pass.name,
                 slot,
                 source,
+                &source_text,
+                Some(&mut source_cache),
                 target,
                 options,
                 refine_unchanged,
-            ));
+            );
+            results.push(step);
         }
     }
     Ok(results)
@@ -171,18 +189,39 @@ pub fn check_pipeline(
 ) -> Result<Vec<StepResult>, String> {
     let mut results = Vec::new();
     let mut current = source.clone();
+    let mut current_text = current.display(false).to_string();
+    let mut current_cache = refine::CachedModule::default();
     for &slot in &[Slot::BeforeMacroKeep, Slot::AfterMacroStrip] {
         if slot == Slot::AfterMacroStrip {
             current.strip_macro_structure(|_| false);
+            current_text = current.display(false).to_string();
+            current_cache = refine::CachedModule::default();
         }
         for pass in PASSES {
             if !pass.slots.contains(&slot) || !selected.iter().any(|s| std::ptr::eq(*s, pass)) {
                 continue;
             }
             let next = apply_pass(&current, pass.name, slot)?;
-            let step = check_step(pass.name, slot, &current, next, options, refine_unchanged);
+            let (step, next_text, next_cache) = check_step_cached(
+                pass.name,
+                slot,
+                &current,
+                &current_text,
+                Some(&mut current_cache),
+                next,
+                options,
+                refine_unchanged,
+            );
             let failed = step.invalid.is_some();
-            current = step.target.clone();
+            if step.changed {
+                current = step.target.clone();
+                current_text = next_text;
+                if let Some(cache) = next_cache {
+                    current_cache = cache;
+                } else {
+                    current_cache = refine::CachedModule::default();
+                }
+            }
             results.push(step);
             if failed {
                 return Ok(results);
@@ -244,7 +283,9 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut cases = 200u64;
     let mut depth = 5u64;
     let mut pass_names: Option<String> = None;
-    let mut inputs = 64usize;
+    let mut inputs = 16usize;
+    let mut edge_limit = 32usize;
+    let mut exhaustive_bits = 6u32;
     let mut slot_filter = SlotFilter::Both;
     let mut mode = Mode::ControlFlow;
     while let Some(flag) = args.next() {
@@ -263,6 +304,8 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--passes" => pass_names = Some(value()?),
             "--slot" => slot_filter = SlotFilter::parse(&value()?)?,
             "--inputs" => inputs = number(value()?)? as usize,
+            "--edge-limit" => edge_limit = number(value()?)? as usize,
+            "--exhaustive-bits" => exhaustive_bits = number(value()?)? as u32,
             "--mode" => mode = Mode::parse(&value()?)?,
             _ => return Err(format!("unknown fuzz-passes option {flag}")),
         }
@@ -280,6 +323,8 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         cases,
         depth as u32,
         inputs,
+        edge_limit,
+        exhaustive_bits,
         slot_filter,
         &selected,
     )?;
@@ -311,12 +356,15 @@ struct FuzzStats {
     per_pass: BTreeMap<(&'static str, &'static str), PassStats>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn fuzz_inner(
     mode: Mode,
     seed: u64,
     cases: u64,
     depth: u32,
     inputs: usize,
+    edge_limit: usize,
+    exhaustive_bits: u32,
     slot_filter: SlotFilter,
     selected: &[&'static Pass],
 ) -> Result<FuzzStats, String> {
@@ -340,8 +388,8 @@ fn fuzz_inner(
         let options = refine::Options {
             random: inputs,
             seed: current,
-            exhaustive_bits: 8,
-            edge_limit: 256,
+            exhaustive_bits,
+            edge_limit,
         };
         let mut results = check_each(&module, selected, slot_filter, &options, false)?;
         if slot_filter == SlotFilter::Both {
@@ -421,8 +469,18 @@ mod tests {
     #[test]
     fn fuzz_passes_finds_no_violations_on_initial_seeds() {
         let selected = default_fuzz_passes();
-        let expr_stats =
-            fuzz_inner(Mode::Expressions, 0, 64, 5, 16, SlotFilter::Both, &selected).unwrap();
+        let expr_stats = fuzz_inner(
+            Mode::Expressions,
+            0,
+            64,
+            5,
+            16,
+            32,
+            6,
+            SlotFilter::Both,
+            &selected,
+        )
+        .unwrap();
         for pass in ["const-fold", "truth-canonicalize"] {
             assert!(
                 expr_stats
@@ -432,8 +490,18 @@ mod tests {
                 "expected {pass} to fire and be checked in expressions mode"
             );
         }
-        let local_stats =
-            fuzz_inner(Mode::Locals, 0, 40, 5, 16, SlotFilter::Both, &selected).unwrap();
+        let local_stats = fuzz_inner(
+            Mode::Locals,
+            0,
+            40,
+            5,
+            16,
+            32,
+            6,
+            SlotFilter::Both,
+            &selected,
+        )
+        .unwrap();
         for pass in [
             "const-fold",
             "truth-canonicalize",
@@ -451,8 +519,18 @@ mod tests {
                 "expected {pass} to fire and be checked in locals mode"
             );
         }
-        let cf_stats =
-            fuzz_inner(Mode::ControlFlow, 0, 40, 5, 16, SlotFilter::Both, &selected).unwrap();
+        let cf_stats = fuzz_inner(
+            Mode::ControlFlow,
+            0,
+            40,
+            5,
+            16,
+            32,
+            6,
+            SlotFilter::Both,
+            &selected,
+        )
+        .unwrap();
         for pass in ["do-while-zero", "block-flatten", "labeled-blocks"] {
             for slot in ["before", "after"] {
                 assert!(

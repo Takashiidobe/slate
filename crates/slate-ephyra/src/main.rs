@@ -27,6 +27,7 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow] [--dump]
   slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                            [--passes P,..|all] [--slot before|after|both] [--inputs N]
+                           [--edge-limit N] [--exhaustive-bits N]
   slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
                       [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
                       [COMPILER ARGS..]
