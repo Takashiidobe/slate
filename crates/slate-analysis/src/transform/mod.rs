@@ -14,8 +14,8 @@ mod unused_extents;
 
 use crate::def_use::captured;
 use foldhash::{HashMap, HashSet, HashSetExt};
+use slate_ir::*;
 use slate_parser::ast::{NodeId, Span};
-use slate_parser::ir::*;
 pub use truth_canonicalize::negation;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

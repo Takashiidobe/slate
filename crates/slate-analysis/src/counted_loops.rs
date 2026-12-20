@@ -2,8 +2,8 @@ use crate::def_use::{self, DefUse, deep};
 use crate::loop_elements::{self, Elements};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use num_bigint::BigInt;
+use slate_ir::*;
 use slate_parser::ast::Span;
-use slate_parser::ir::*;
 
 #[derive(Debug, Clone)]
 pub struct CountedLoop {

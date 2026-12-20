@@ -1,11 +1,11 @@
 use crate::counted_loops::{for_each_let, plain_access, plain_local};
 use crate::def_use::{Access, DefUse};
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::Span;
-use slate_parser::ir::{
+use slate_ir::{
     BindingId, Function, Place, PlaceKind, ReadVisitor, Statement, Value, ValueKind,
     walk_statements_ref, walk_value_ref,
 };
+use slate_parser::ast::Span;
 
 pub(crate) fn analyze(function: &Function, uses: &DefUse, sunk: &mut HashSet<BindingId>) {
     let Some(body) = &function.body else {

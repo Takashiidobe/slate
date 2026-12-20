@@ -2,9 +2,9 @@ pub(crate) mod representation;
 mod table;
 
 use foldhash::{HashMap, HashMapExt};
+use slate_ir as ir;
+use slate_ir::target_info::TargetFamily;
 use slate_parser::ast::Span;
-use slate_parser::ir;
-use slate_parser::target_info::TargetFamily;
 use std::sync::LazyLock;
 
 #[derive(Debug)]

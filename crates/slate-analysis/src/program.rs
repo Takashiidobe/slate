@@ -1,8 +1,8 @@
 use crate::path_calls;
 use foldhash::{HashMap, HashMapExt};
+use slate_ir::{self as ir, BindingId, Callee, Linkage};
 use slate_parser::ast::Span;
 use slate_parser::files::Files;
-use slate_parser::ir::{self, BindingId, Callee, Linkage};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct UnitId(pub u32);

@@ -1,5 +1,5 @@
 use super::{CTypeKind, CTypes, Extent, FloatKind, IntRank, IntegerKind, QualType, Qualifiers};
-use crate::ir::PointerSpace;
+use crate::PointerSpace;
 
 impl CTypes {
     pub fn compatible(&self, a: QualType, b: QualType) -> bool {

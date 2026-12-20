@@ -9,8 +9,8 @@ use crate::heap_ir::{
 };
 use crate::identity::Known;
 use foldhash::{HashMap, HashMapExt, HashSet};
+use slate_ir::{self as ir, BindingId, Callee, PlaceKind, Statement, Value, ValueKind};
 use slate_parser::ast::{NodeId, Span};
-use slate_parser::ir::{self, BindingId, Callee, PlaceKind, Statement, Value, ValueKind};
 
 pub(super) struct Release {
     pub(super) binding: BindingId,

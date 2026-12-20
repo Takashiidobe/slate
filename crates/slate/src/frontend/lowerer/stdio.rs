@@ -1,4 +1,4 @@
-use slate_parser::target_info::TargetOs;
+use slate_ir::target_info::TargetOs;
 
 use super::*;
 use crate::backend::engine::shadow::visit_names;

@@ -4,11 +4,11 @@ use super::{
     tracked_pointer,
 };
 use foldhash::HashMap;
-use slate_parser::ast::Span;
-use slate_parser::ir::{
-    self, BindingId, Callee, MacroWrap, Place, PlaceKind, SehHandler, Statement, StorageDuration,
-    Type, Value, ValueKind, Visitor,
+use slate_ir::{
+    self as ir, BindingId, Callee, MacroWrap, Place, PlaceKind, SehHandler, Statement,
+    StorageDuration, Type, Value, ValueKind, Visitor,
 };
+use slate_parser::ast::Span;
 
 impl Walker<'_, '_> {
     pub(super) fn value(&mut self, value: &Value) {

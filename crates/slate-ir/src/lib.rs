@@ -1,10 +1,33 @@
+#![feature(register_tool)]
+#![register_tool(slate)]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unreachable,
+    clippy::todo,
+    clippy::unimplemented,
+    clippy::disallowed_macros
+)]
+
 mod abi;
 mod asm;
+pub mod ast;
 mod atomic;
 mod c_types;
+pub mod charset;
+mod code_pages;
 mod comments;
+pub mod const_expr;
+pub mod ctype;
 mod declarations;
+pub mod flavor;
+mod gnu_charsets;
 mod macro_strip;
+pub mod options;
+pub mod target;
+pub mod target_info;
+pub mod target_registry;
 pub use macro_strip::{strip_all_macro_structure, strip_all_macro_structure_in_value};
 mod visit;
 pub use visit::{
@@ -46,7 +69,7 @@ pub use module::{
     SymbolAttributes, TargetFeature, TlsModel, Visibility, WrittenCast,
 };
 
-pub use names::{Binding, BindingId, BindingKind, NameResolution, Reference};
+pub use names::{Binding, BindingId, BindingKind, Reference};
 
 use crate::ast::{MacroInvocations, Span};
 pub use numeric::{
@@ -299,15 +322,15 @@ pub enum ValueKind {
 pub enum LayoutQuery {
     SizeOf {
         ty: Type,
-        c: crate::sema::ctype::QualType,
+        c: crate::ctype::QualType,
     },
     AlignOf {
         ty: Type,
-        c: crate::sema::ctype::QualType,
+        c: crate::ctype::QualType,
     },
     OffsetOf {
         ty: Type,
-        c: crate::sema::ctype::QualType,
+        c: crate::ctype::QualType,
         members: Vec<String>,
     },
 }
@@ -1134,4 +1157,11 @@ fn va_convention_marker(convention: VaConvention) -> &'static str {
         VaConvention::Target => "",
         VaConvention::Win64 => "<win64>",
     }
+}
+
+const STACK_RED_ZONE: usize = 512 << 10;
+const STACK_GROWTH: usize = 16 << 20;
+
+pub fn deep<T>(recurse: impl FnOnce() -> T) -> T {
+    stacker::maybe_grow(STACK_RED_ZONE, STACK_GROWTH, recurse)
 }

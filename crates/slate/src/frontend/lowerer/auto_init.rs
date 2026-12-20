@@ -1,5 +1,5 @@
 use super::*;
-use slate_parser::ir::{FloatType, NumericType, PatternFill};
+use slate_ir::{FloatType, NumericType, PatternFill};
 
 const X87_VALUE_BYTES: u64 = 10;
 const MAX_WRITES: usize = 512;

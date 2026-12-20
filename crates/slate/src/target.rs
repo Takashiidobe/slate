@@ -1,5 +1,5 @@
+use slate_ir::target_info::TargetInfo;
 use slate_parser::compiler_args::{CompilerArgError, CompilerArgParser, CompilerArgs};
-use slate_parser::target_info::TargetInfo;
 
 pub fn active_target() -> String {
     std::env::var("SLATE_TARGET")

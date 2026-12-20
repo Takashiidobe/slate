@@ -1,10 +1,10 @@
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 
-use slate_parser::ast::{MacroCover, MacroDefinition, MacroExpansionId, MacroInvocations, NodeId};
-use slate_parser::ir::{
+use slate_ir::{
     BindingId, MacroWrap, Module, Place, PlaceKind, Statement, Type, Value, ValueKind, Visitor,
     walk_body_with_macros,
 };
+use slate_parser::ast::{MacroCover, MacroDefinition, MacroExpansionId, MacroInvocations, NodeId};
 
 use crate::backend::rust_ast::is_valid_macro_template_base;
 

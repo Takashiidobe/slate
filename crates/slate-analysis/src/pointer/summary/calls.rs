@@ -7,8 +7,8 @@ use super::{CallSite, ESCAPE, NodeKind, Reason, Shape, Walker, tracked_pointer};
 use crate::heap_ir::{peel_conversions, read_binding, touches};
 use crate::identity::{FunctionIdentity, Known};
 use crate::program::ProgramBinding;
-use slate_parser::ir::{
-    self, BindingId, Callee, ConversionKind, Place, PlaceKind, Type, Value, ValueKind,
+use slate_ir::{
+    self as ir, BindingId, Callee, ConversionKind, Place, PlaceKind, Type, Value, ValueKind,
 };
 
 impl Walker<'_, '_> {

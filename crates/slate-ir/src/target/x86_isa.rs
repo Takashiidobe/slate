@@ -1,8 +1,8 @@
 use super::x86_isa_gcc_tables::{GCC_CPUS, GCC_X86_64};
 pub use super::x86_isa_tables::X86Feature;
 use super::x86_isa_tables::{ALL_FEATURES, CPUS, PENTIUM4, X86_64, X86Cpu};
-use crate::compiler_args::CompilerFlavor;
-use crate::ir::TargetFeature;
+use crate::TargetFeature;
+use crate::flavor::CompilerFlavor;
 use crate::target_info::TargetFamily;
 use std::str::FromStr;
 

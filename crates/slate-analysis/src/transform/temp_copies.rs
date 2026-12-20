@@ -1,8 +1,8 @@
 use super::PassContext;
 use crate::def_use::DefUse;
 use foldhash::{HashMap, HashSet};
+use slate_ir::*;
 use slate_parser::ast::{MacroExpansionId, Span};
-use slate_parser::ir::*;
 
 const MAX_DISTANCE: usize = 32;
 

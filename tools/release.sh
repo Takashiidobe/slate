@@ -22,6 +22,7 @@ from pathlib import Path
 root = Path(sys.argv[1])
 bump = sys.argv[2]
 dependencies = {
+    "slate-ir": root / "crates/slate-ir/Cargo.toml",
     "slate-parser": root / "crates/slate-parser/Cargo.toml",
     "slate-sysroots": root / "crates/slate-sysroots/Cargo.toml",
     "slate-cargo-toml": root / "crates/slate-cargo-toml/Cargo.toml",

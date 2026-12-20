@@ -1,9 +1,9 @@
+use super::CTypeError;
 use super::{
     CTypeKind, CTypes, FixedType, FloatKind, IntRank, IntegerKind, QualType,
     layout::{float_type, rank_width},
 };
-use crate::ir::FloatType;
-use crate::sema::numeric::ResolveError;
+use crate::FloatType;
 use crate::target_info::{TargetInfo, VaListKind};
 
 #[derive(Clone, Copy)]
@@ -135,7 +135,7 @@ impl CTypes {
         }
     }
 
-    pub fn unsigned_counterpart(&mut self, q: QualType) -> Result<QualType, ResolveError> {
+    pub fn unsigned_counterpart(&mut self, q: QualType) -> Result<QualType, CTypeError> {
         self.integer_signedness(q, false)
     }
 
@@ -143,7 +143,7 @@ impl CTypes {
         &mut self,
         q: QualType,
         signed: bool,
-    ) -> Result<QualType, ResolveError> {
+    ) -> Result<QualType, CTypeError> {
         let kind = match self.canonical_kind(q) {
             CTypeKind::Char | CTypeKind::SChar | CTypeKind::UChar => {
                 if signed {
@@ -165,7 +165,7 @@ impl CTypes {
                 signed,
             },
             _ => {
-                return Err(ResolveError::Internal("unsigned counterpart of noninteger"));
+                return Err(CTypeError::Internal("unsigned counterpart of noninteger"));
             }
         };
         Ok(self.qual(kind))
@@ -181,7 +181,7 @@ impl CTypes {
     // N1169 6.3.1.x: a fixed-point operand absorbs an integer operand, yields to
     // a floating one, and against another fixed-point type takes the wider kind
     // and rank, signed if either is, saturating if either is
-    pub fn usual_fixed_type(&mut self, a: QualType, b: QualType) -> Result<QualType, ResolveError> {
+    pub fn usual_fixed_type(&mut self, a: QualType, b: QualType) -> Result<QualType, CTypeError> {
         let (left, right) = (self.fixed(a), self.fixed(b));
         if let (Some(left), Some(right)) = (left, right) {
             return Ok(self.qual(CTypeKind::FixedPoint(FixedType {
@@ -194,14 +194,14 @@ impl CTypes {
         let (fixed, other) = if left.is_some() { (a, b) } else { (b, a) };
         if self.is_floating(other) {
             if !matches!(self.canonical_kind(other), CTypeKind::Float(_)) {
-                return Err(ResolveError::Rejected(
+                return Err(CTypeError::Rejected(
                     "complex or imaginary operand with a fixed-point operand",
                 ));
             }
             return Ok(self.unqualified(other));
         }
         if !self.is_integer(other) {
-            return Err(ResolveError::Rejected(
+            return Err(CTypeError::Rejected(
                 "operand of a fixed-point operator must be arithmetic",
             ));
         }
@@ -225,7 +225,7 @@ impl CTypes {
         a: QualType,
         b: QualType,
         target: &TargetInfo,
-    ) -> Result<QualType, ResolveError> {
+    ) -> Result<QualType, CTypeError> {
         let a = self.arithmetic_component(a);
         let b = self.arithmetic_component(b);
         let af = match self.canonical_kind(a) {
@@ -239,7 +239,7 @@ impl CTypes {
         if let (Some(a), Some(b)) = (af, bf)
             && a.is_decimal() != b.is_decimal()
         {
-            return Err(ResolveError::Rejected(
+            return Err(CTypeError::Rejected(
                 "mixing decimal and binary floating operands",
             ));
         }
@@ -260,10 +260,10 @@ impl CTypes {
         let b = self.integer_promotion(b, None, target);
         let ai = self
             .integer(a, target)
-            .ok_or(ResolveError::Rejected("non-arithmetic operand"))?;
+            .ok_or(CTypeError::Rejected("non-arithmetic operand"))?;
         let bi = self
             .integer(b, target)
-            .ok_or(ResolveError::Rejected("non-arithmetic operand"))?;
+            .ok_or(CTypeError::Rejected("non-arithmetic operand"))?;
         let order = if ai.standard && bi.standard {
             ai.rank.cmp(&bi.rank)
         } else {

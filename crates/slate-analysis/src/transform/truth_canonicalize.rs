@@ -2,8 +2,8 @@ use super::PassContext;
 use super::const_fold::constant_comparison;
 use super::inline_temporaries::{children, evaluations};
 use foldhash::HashSet;
+use slate_ir::*;
 use slate_parser::ast::{MacroExpansionId, Span};
-use slate_parser::ir::*;
 
 pub(super) fn globals(module: &mut Module) {
     let Module {

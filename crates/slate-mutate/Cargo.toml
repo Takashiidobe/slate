@@ -9,4 +9,5 @@ include = ["/src"]
 
 [dependencies]
 slate-analysis.workspace = true
+slate-ir.workspace = true
 slate-parser.workspace = true

@@ -5,7 +5,7 @@ use super::{
 use crate::counted_loops::integer_constant;
 use crate::heap_ir::{plain_read, read_binding};
 use crate::program::ProgramBinding;
-use slate_parser::ir::{self, ConversionKind, Place, PlaceKind, Type, Value, ValueKind, Visitor};
+use slate_ir::{self as ir, ConversionKind, Place, PlaceKind, Type, Value, ValueKind, Visitor};
 
 struct Effects(bool);
 

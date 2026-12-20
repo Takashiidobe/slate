@@ -2,6 +2,7 @@ use super::expression::Lowerer;
 use super::hir::Site;
 use super::hir::{CheckedStatements, NestedScope};
 use super::names::ItemResolution;
+use super::names::NameResolution;
 use super::numeric::ResolveError;
 use crate::ir::*;
 use foldhash::{HashMap, HashSet};

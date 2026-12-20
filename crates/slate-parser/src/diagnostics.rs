@@ -46,6 +46,20 @@ pub enum Warning {
     Cpp,
 }
 
+impl From<crate::ir::ctype::ConversionWarning> for Warning {
+    fn from(warning: crate::ir::ctype::ConversionWarning) -> Self {
+        use crate::ir::ctype::ConversionWarning as Source;
+        match warning {
+            Source::IntConversion => Self::IntConversion,
+            Source::IncompatiblePointerTypes => Self::IncompatiblePointerTypes,
+            Source::IncompatiblePointerTypesDiscardsQualifiers => {
+                Self::IncompatiblePointerTypesDiscardsQualifiers
+            }
+            Source::PointerSign => Self::PointerSign,
+        }
+    }
+}
+
 impl Warning {
     pub const ALL: &[Self] = &[
         Self::LongLong,

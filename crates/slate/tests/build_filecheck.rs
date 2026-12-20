@@ -63,8 +63,8 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
     } else {
         clang.arg(format!("--sysroot={}", sysroot.display()));
     }
-    let info = slate_parser::target_info::TargetInfo::for_triple(target)
-        .map_err(|error| error.to_string())?;
+    let info =
+        slate_ir::target_info::TargetInfo::for_triple(target).map_err(|error| error.to_string())?;
     for include in slate_parser::sysroot::include_paths(
         &info,
         slate_parser::compiler_args::CompilerFlavor::Clang,

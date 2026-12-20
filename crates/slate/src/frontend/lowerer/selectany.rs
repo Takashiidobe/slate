@@ -1,6 +1,6 @@
 use super::*;
 use asm_out::directive::{ComdatKind, DataValue, DataWidth, Section};
-use slate_parser::target_info::{TargetFamily, TargetOs};
+use slate_ir::target_info::{TargetFamily, TargetOs};
 
 #[derive(Default)]
 struct ComdatData {

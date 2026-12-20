@@ -1,5 +1,5 @@
 use super::*;
-use slate_parser::target_info::{LARGE_ARRAY_BYTES, TargetFamily, TargetOs};
+use slate_ir::target_info::{LARGE_ARRAY_BYTES, TargetFamily, TargetOs};
 
 pub(super) fn lower_string_global(global: &ir::Global) -> Option<Result<Vec<u8>>> {
     if !global.variable.name.starts_with('.') {

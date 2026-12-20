@@ -1,5 +1,5 @@
-use crate::compiler_args::CompilerFlavor;
-use crate::ir::TargetFeature;
+use crate::TargetFeature;
+use crate::flavor::CompilerFlavor;
 use crate::target::aarch64_isa::{
     AArch64Isa, ArmFeature, ArmMarch, ArmVersion, BranchProtection, SveVectorBits,
 };

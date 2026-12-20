@@ -1,4 +1,5 @@
 use super::hir;
+use super::names::NameResolution;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
 use super::types::{Elaborator, TypeResolver};
@@ -6,7 +7,6 @@ use crate::ast::{
     Expr, ExprKind, MacroCover, MacroExpansion, MacroInvocations, NodeId, TranslationUnit,
 };
 use crate::const_expr::{BinaryOp, StringLiteral, UnaryOp};
-use crate::ir::NameResolution;
 use crate::visit::{self, Visitor};
 use foldhash::{HashMap, HashMapExt, HashSet};
 use std::convert::Infallible;

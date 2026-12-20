@@ -5,7 +5,7 @@ use super::summary::{NodeKind, Shape, Summaries, Summary};
 use super::{Borrow, Length, Origin, Owner, PointerFact, PointerFacts, PointerRole};
 use crate::program::{FunctionId, Program, ProgramBinding};
 use foldhash::{HashMap, HashMapExt, HashSet};
-use slate_parser::ir::{Callee, Parameters};
+use slate_ir::{Callee, Parameters};
 
 pub(super) fn facts(
     program: &Program<'_>,

@@ -1,5 +1,5 @@
 use super::*;
-use slate_parser::target_info::TargetEnvironment;
+use slate_ir::target_info::TargetEnvironment;
 
 impl FunctionLowerer<'_, '_> {
     fn shared_pointer(&self, id: BindingId) -> String {

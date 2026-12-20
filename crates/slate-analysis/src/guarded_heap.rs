@@ -7,8 +7,8 @@ use crate::heap_ir::{
 use crate::identity::{FunctionIdentity, Known};
 use crate::program::{Program, ProgramBinding, UnitId};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
+use slate_ir::*;
 use slate_parser::ast::{NodeId, Span};
-use slate_parser::ir::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GuardedHeapStatement {

@@ -1,6 +1,6 @@
 use foldhash::{HashMap, HashSet};
+use slate_ir::{Module, Place, ReadVisitor, Statement, Value, walk_module_ref};
 use slate_parser::ast::{MacroExpansionId, NodeId};
-use slate_parser::ir::{Module, Place, ReadVisitor, Statement, Value, walk_module_ref};
 
 #[derive(Default)]
 struct Sites {

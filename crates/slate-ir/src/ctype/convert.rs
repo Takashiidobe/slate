@@ -1,6 +1,5 @@
+use super::{CTypeError, ConversionWarning};
 use super::{CTypeKind, CTypes, IntRank, IntegerKind, QualType};
-use crate::diagnostics::Warning;
-use crate::sema::numeric::ResolveError;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ConversionContext {
@@ -55,7 +54,7 @@ impl EnumTail {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Conversion {
     pub kind: CastKind,
-    pub warning: Option<(Warning, &'static str)>,
+    pub warning: Option<(ConversionWarning, &'static str)>,
 }
 
 impl Conversion {
@@ -66,7 +65,7 @@ impl Conversion {
         }
     }
 
-    fn warned(kind: CastKind, warning: Warning, message: &'static str) -> Self {
+    fn warned(kind: CastKind, warning: ConversionWarning, message: &'static str) -> Self {
         Self {
             kind,
             warning: Some((warning, message)),
@@ -81,18 +80,18 @@ impl CTypes {
         to: QualType,
         context: ConversionContext,
         is_null_pointer_constant: bool,
-    ) -> Result<Conversion, ResolveError> {
+    ) -> Result<Conversion, CTypeError> {
         if self.is_void(to) {
-            return Err(ResolveError::Rejected("conversion to void"));
+            return Err(CTypeError::Rejected("conversion to void"));
         }
         if self.is_void(from) {
-            return Err(ResolveError::Rejected("conversion from void"));
+            return Err(CTypeError::Rejected("conversion from void"));
         }
         if self.is_function(to) || self.is_array(to) {
-            return Err(ResolveError::Rejected("conversion to a function or array"));
+            return Err(CTypeError::Rejected("conversion to a function or array"));
         }
         if self.is_incomplete_enum(from) || self.is_incomplete_enum(to) {
-            return Err(ResolveError::Rejected(
+            return Err(CTypeError::Rejected(
                 "conversion involving an incomplete enum type",
             ));
         }
@@ -111,7 +110,7 @@ impl CTypes {
             }));
         }
         if self.is_record(from) || self.is_record(to) {
-            return Err(ResolveError::Rejected(
+            return Err(CTypeError::Rejected(
                 "conversion between a struct or union and an unrelated type",
             ));
         }
@@ -119,7 +118,7 @@ impl CTypes {
             if is_null_pointer_constant {
                 return Ok(Conversion::plain(CastKind::NullPointer));
             }
-            return Err(ResolveError::Rejected(
+            return Err(CTypeError::Rejected(
                 "conversion to nullptr_t from a type other than nullptr_t",
             ));
         }
@@ -139,7 +138,7 @@ impl CTypes {
             }) {
                 return Ok(Conversion::plain(CastKind::IntToEnum));
             }
-            return Err(ResolveError::Rejected(
+            return Err(CTypeError::Rejected(
                 "conversion from nullptr_t to a type other than bool or a pointer",
             ));
         }
@@ -159,7 +158,7 @@ impl CTypes {
                 CTypeKind::Sizeless(sizeless),
             ) if sizeless == fixed => return Ok(Conversion::plain(CastKind::Vector)),
             (CTypeKind::Sizeless(_), _) | (_, CTypeKind::Sizeless(_)) => {
-                return Err(ResolveError::Rejected("incompatible SVE types"));
+                return Err(CTypeError::Rejected("incompatible SVE types"));
             }
             #[expect(
                 slate::sensitive_wildcard,
@@ -173,7 +172,7 @@ impl CTypes {
         if (self.is_fixed_point(from) || self.is_fixed_point(to))
             && (self.is_complex_domain(from) || self.is_complex_domain(to))
         {
-            return Err(ResolveError::Rejected(
+            return Err(CTypeError::Rejected(
                 "conversion between a fixed-point type and a complex or imaginary type",
             ));
         }
@@ -189,7 +188,7 @@ impl CTypes {
                 CastKind::IntToEnum => EnumTail::IntToEnum,
                 CastKind::IntToPtr => EnumTail::IntToPtr,
                 _ => {
-                    return Err(ResolveError::Rejected(
+                    return Err(CTypeError::Rejected(
                         "incompatible or unsupported conversion",
                     ));
                 }
@@ -206,7 +205,7 @@ impl CTypes {
             {
                 return Ok(Conversion::warned(
                     CastKind::IntToEnum,
-                    Warning::IntConversion,
+                    ConversionWarning::IntConversion,
                     "incompatible pointer to integer conversion",
                 ));
             }
@@ -217,12 +216,12 @@ impl CTypes {
         }
         if self.is_pointer_like(from) {
             if self.is_floating(to) {
-                return Err(ResolveError::Rejected(
+                return Err(CTypeError::Rejected(
                     "conversion between pointer and floating type",
                 ));
             }
             if !self.is_arithmetic(to) {
-                return Err(ResolveError::Rejected("unsupported pointer conversion"));
+                return Err(CTypeError::Rejected("unsupported pointer conversion"));
             }
             if matches!(self.canonical_kind(to), CTypeKind::Bool) {
                 return Ok(Conversion::plain(CastKind::PtrToBool));
@@ -230,7 +229,7 @@ impl CTypes {
             if context.is_assignment() {
                 return Ok(Conversion::warned(
                     CastKind::PtrToInt,
-                    Warning::IntConversion,
+                    ConversionWarning::IntConversion,
                     "incompatible pointer to integer conversion",
                 ));
             }
@@ -239,7 +238,7 @@ impl CTypes {
         if self.is_arithmetic(from) && self.is_arithmetic(to) {
             return Ok(Conversion::plain(CastKind::Arithmetic));
         }
-        Err(ResolveError::Rejected(
+        Err(CTypeError::Rejected(
             "incompatible or unsupported conversion",
         ))
     }
@@ -250,23 +249,23 @@ impl CTypes {
         to: QualType,
         context: ConversionContext,
         is_null_pointer_constant: bool,
-    ) -> Result<Conversion, ResolveError> {
+    ) -> Result<Conversion, CTypeError> {
         if is_null_pointer_constant {
             return Ok(Conversion::plain(CastKind::NullPointer));
         }
         if !self.is_pointer_like(from) {
             if self.is_floating(from) {
-                return Err(ResolveError::Rejected(
+                return Err(CTypeError::Rejected(
                     "conversion between pointer and floating type",
                 ));
             }
             if !self.is_arithmetic(from) {
-                return Err(ResolveError::Rejected("unsupported conversion to pointer"));
+                return Err(CTypeError::Rejected("unsupported conversion to pointer"));
             }
             if context.is_assignment() {
                 return Ok(Conversion::warned(
                     CastKind::IntToPtr,
-                    Warning::IntConversion,
+                    ConversionWarning::IntConversion,
                     "incompatible integer to pointer conversion",
                 ));
             }
@@ -280,10 +279,10 @@ impl CTypes {
         }
         let from_pointee = self
             .pointee(from)
-            .ok_or(ResolveError::Internal("pointer without a pointee"))?;
+            .ok_or(CTypeError::Internal("pointer without a pointee"))?;
         let to_pointee = self
             .pointee(to)
-            .ok_or(ResolveError::Internal("pointer without a pointee"))?;
+            .ok_or(CTypeError::Internal("pointer without a pointee"))?;
         let void = self.is_void(from_pointee) || self.is_void(to_pointee);
         let dropped = self
             .quals(from_pointee)
@@ -303,33 +302,33 @@ impl CTypes {
             if dropped.is_atomic {
                 return Ok(Conversion::warned(
                     CastKind::Pointer,
-                    Warning::IncompatiblePointerTypes,
+                    ConversionWarning::IncompatiblePointerTypes,
                     "pointer conversion drops _Atomic from the pointee",
                 ));
             }
             return Ok(Conversion::warned(
                 CastKind::Pointer,
-                Warning::IncompatiblePointerTypesDiscardsQualifiers,
+                ConversionWarning::IncompatiblePointerTypesDiscardsQualifiers,
                 "pointer conversion discards qualifiers",
             ));
         }
         if self.differ_only_in_sign(unqualified_from, unqualified_to) {
             return Ok(Conversion::warned(
                 CastKind::Pointer,
-                Warning::PointerSign,
+                ConversionWarning::PointerSign,
                 "conversion between pointers to integer types with different sign",
             ));
         }
         if self.compatible_ignoring_qualifiers(unqualified_from, unqualified_to) {
             return Ok(Conversion::warned(
                 CastKind::Pointer,
-                Warning::IncompatiblePointerTypesDiscardsQualifiers,
+                ConversionWarning::IncompatiblePointerTypesDiscardsQualifiers,
                 "pointer conversion discards qualifiers in nested pointer types",
             ));
         }
         Ok(Conversion::warned(
             CastKind::Pointer,
-            Warning::IncompatiblePointerTypes,
+            ConversionWarning::IncompatiblePointerTypes,
             "incompatible pointer types",
         ))
     }
@@ -338,23 +337,23 @@ impl CTypes {
         &mut self,
         from: QualType,
         to: QualType,
-    ) -> Result<Conversion, ResolveError> {
+    ) -> Result<Conversion, CTypeError> {
         let (from_block, to_block) = (self.is_block_pointer(from), self.is_block_pointer(to));
         if from_block && to_block {
             let (Some(from_function), Some(to_function)) =
                 (self.block_pointee(from), self.block_pointee(to))
             else {
-                return Err(ResolveError::Internal("block pointer without a pointee"));
+                return Err(CTypeError::Internal("block pointer without a pointee"));
             };
             if self.compatible_unqualified(from_function, to_function) {
                 return Ok(Conversion::plain(CastKind::Pointer));
             }
-            return Err(ResolveError::Rejected("incompatible block pointer types"));
+            return Err(CTypeError::Rejected("incompatible block pointer types"));
         }
         let other = if from_block { to } else { from };
         match self.pointee(other) {
             Some(pointee) if self.is_void(pointee) => Ok(Conversion::plain(CastKind::Pointer)),
-            _ => Err(ResolveError::Rejected(
+            _ => Err(CTypeError::Rejected(
                 "incompatible block pointer and pointer types",
             )),
         }

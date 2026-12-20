@@ -13,8 +13,8 @@ use crate::counted_loops::CountedLoop;
 use crate::identity::FunctionIdentity;
 use crate::program::{Program, ProgramBinding, UnitId};
 use foldhash::{HashMap, HashSet};
+use slate_ir::BindingId;
 use slate_parser::ast::NodeId;
-use slate_parser::ir::BindingId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct PointerCapability {

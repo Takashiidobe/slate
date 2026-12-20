@@ -2,8 +2,8 @@ use crate::counted_loops::{for_each_let, plain_access, plain_local};
 use crate::identity::{FunctionIdentity, Known};
 use crate::program::{FunctionId, Program, ProgramBinding, UnitId};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
+use slate_ir::*;
 use slate_parser::ast::NodeId;
-use slate_parser::ir::*;
 
 pub(crate) fn unobserved_objects(
     program: &Program<'_>,

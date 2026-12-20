@@ -120,7 +120,7 @@ impl<'a> Elaborator<'a> {
     pub(super) fn new(
         resolver: &'a mut TypeResolver,
         unit: &TranslationUnit,
-        names: &crate::ir::NameResolution,
+        names: &super::names::NameResolution,
     ) -> Self {
         Self {
             resolver,
@@ -545,7 +545,7 @@ impl TypeResolver {
         id
     }
 
-    pub(super) fn with_names(unit: &TranslationUnit, names: &crate::ir::NameResolution) -> Self {
+    pub(super) fn with_names(unit: &TranslationUnit, names: &super::names::NameResolution) -> Self {
         let mut resolver = Self::new(unit.dialect.clone());
         resolver.next_binding = names
             .bindings
@@ -598,8 +598,8 @@ impl Elaborator<'_> {
 }
 
 impl TypeResolver {
-    pub(super) fn warn<T>(&mut self, warning: Warning, message: &str, node: &Span<T>) {
-        self.warn_at(warning, message, node.provenance, node.expansion);
+    pub(super) fn warn<T>(&mut self, warning: impl Into<Warning>, message: &str, node: &Span<T>) {
+        self.warn_at(warning.into(), message, node.provenance, node.expansion);
     }
 
     pub(super) fn warn_at(

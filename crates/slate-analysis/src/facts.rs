@@ -17,8 +17,8 @@ use crate::sunk_declarations;
 use crate::vla_elements;
 use foldhash::{HashMap, HashMapExt, HashSet};
 use rayon::prelude::*;
+use slate_ir::{BindingId, for_each_function_ref};
 use slate_parser::ast::NodeId;
-use slate_parser::ir::{BindingId, for_each_function_ref};
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct BindingFacts {
@@ -391,10 +391,8 @@ fn analyze_unit(
         .functions
         .iter()
         .filter_map(|function| match &function.value.parameters {
-            slate_parser::ir::Parameters::Prototype { fixed, .. } => {
-                Some((function.value.id, fixed))
-            }
-            slate_parser::ir::Parameters::Unprototyped => None,
+            slate_ir::Parameters::Prototype { fixed, .. } => Some((function.value.id, fixed)),
+            slate_ir::Parameters::Unprototyped => None,
         })
         .flat_map(|(function, fixed)| {
             fixed

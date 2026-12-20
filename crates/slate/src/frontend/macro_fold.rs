@@ -1,6 +1,6 @@
 use foldhash::{HashMap, HashSet};
+use slate_ir::*;
 use slate_parser::ast::{MacroExpansionId, NodeId, Span};
-use slate_parser::ir::*;
 
 pub(super) struct Folded {
     block: NodeId,

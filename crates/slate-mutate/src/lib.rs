@@ -3,12 +3,12 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use slate_analysis::{
     FunctionIdentity, Known, UnitFacts, integer_constant, single_read_initializers,
 };
-use slate_parser::ast::{FileId, Loc, NodeId};
-use slate_parser::ir::{
-    self, ArithOp, ArithSema, BindingId, CompareOp, ConversionSema, Fits, Module, Number, Overflow,
-    PlaceKind, Statement, StorageDuration, Type, Value, ValueKind,
+use slate_ir::ctype::{CTypeKind, IntRank};
+use slate_ir::{
+    self as ir, ArithOp, ArithSema, BindingId, CompareOp, ConversionSema, Fits, Module, Number,
+    Overflow, PlaceKind, Statement, StorageDuration, Type, Value, ValueKind,
 };
-use slate_parser::sema::ctype::{CTypeKind, IntRank};
+use slate_parser::ast::{FileId, Loc, NodeId};
 
 mod strategies;
 use strategies::{binding_uses, literal_global, source_token};

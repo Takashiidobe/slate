@@ -2,12 +2,12 @@ use std::collections::HashMap;
 use std::fmt::Write;
 
 use super::{Collector, Edit, Mutation, Rule, constant};
-use slate_parser::ast::{Loc, NodeId, Span};
-use slate_parser::ir::{
-    self, ArithOp, ArithSema, BindingId, CompareOp, FloatType, Global, Module, Number, NumericType,
-    Overflow, Place, PlaceKind, Statement, Type, Value, ValueKind,
+use slate_ir::ctype::{CTypeKind, Extent, IntRank};
+use slate_ir::{
+    self as ir, ArithOp, ArithSema, BindingId, CompareOp, FloatType, Global, Module, Number,
+    NumericType, Overflow, Place, PlaceKind, Statement, Type, Value, ValueKind,
 };
-use slate_parser::sema::ctype::{CTypeKind, Extent, IntRank};
+use slate_parser::ast::{Loc, NodeId, Span};
 
 impl Collector<'_> {
     pub(super) fn editable_location(&self, value: &Value) -> Option<Loc> {
@@ -557,8 +557,8 @@ pub(super) fn apply_string(
 }
 
 fn resize_c_type(
-    types: &mut slate_parser::sema::ctype::CTypes,
-    ty: &mut slate_parser::sema::ctype::QualType,
+    types: &mut slate_ir::ctype::CTypes,
+    ty: &mut slate_ir::ctype::QualType,
     length: u64,
 ) {
     if let CTypeKind::Array { element, .. } = *types.canonical_kind(*ty) {

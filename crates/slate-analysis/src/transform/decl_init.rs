@@ -1,10 +1,10 @@
 use crate::def_use::{DefUse, captured, mentions_in_statements, mentions_in_value};
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::{MacroExpansionId, Span};
-use slate_parser::ir::{
+use slate_ir::{
     BindingId, Evaluation, Function, PlaceKind, Statement, StorageDuration, Type, Value, ValueKind,
     Variable, Visitor, walk_function_body_with_macros,
 };
+use slate_parser::ast::{MacroExpansionId, Span};
 
 use super::PassContext;
 

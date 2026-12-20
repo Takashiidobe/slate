@@ -1456,7 +1456,10 @@ impl Checker<'_, '_> {
                 reason.to_string(),
             )),
             Ok(conversion) => match conversion.warning {
-                Some((Warning::IncompatiblePointerTypesDiscardsQualifiers, _)) if clang => {}
+                Some((
+                    crate::ir::ctype::ConversionWarning::IncompatiblePointerTypesDiscardsQualifiers,
+                    _,
+                )) if clang => {}
                 Some(_) if clang => self.reject(
                     function,
                     "'cleanup' function parameter type is incompatible with the variable's address",

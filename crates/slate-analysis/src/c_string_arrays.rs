@@ -2,8 +2,8 @@ use crate::byte_buffers::byte_array;
 use crate::counted_loops::{for_each_let, integer_constant, plain_local};
 use crate::identity::Known;
 use foldhash::{HashMap, HashMapExt, HashSet};
+use slate_ir::*;
 use slate_parser::ast::MacroExpansionId;
-use slate_parser::ir::*;
 
 fn modeled_argument(known: Known, index: usize) -> bool {
     if let Some((strings, _)) = known.string_arguments()

@@ -2,6 +2,7 @@ use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
 use super::hir::{CountedArgument, ExprId, FactCall, Site};
+use super::names::NameResolution;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
 use super::typer::{Lanes, Step, StepKind};

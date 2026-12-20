@@ -1,10 +1,10 @@
 use foldhash::HashSet;
 use slate_analysis::transform::{Passes, Slot};
+use slate_ir::{BindingId, Module};
 use slate_parser::ast::TranslationUnit;
 use slate_parser::compiler_args::CompilerArgs;
 use slate_parser::dialect::Dialect;
 use slate_parser::files::Files;
-use slate_parser::ir::{BindingId, Module};
 use slate_parser::parser::{Parser, Preprocessed};
 use slate_parser::pp::{DirectiveDiagnostic, PPNode, PreprocessTrace};
 use slate_parser::sema::Sema;
@@ -242,8 +242,8 @@ pub fn lower_module(
     }
 }
 
-fn reject_float_abi_mismatch(target: &slate_parser::target_info::TargetInfo) -> Result<(), Error> {
-    use slate_parser::target_info::{TargetEnvironment, TargetFamily};
+fn reject_float_abi_mismatch(target: &slate_ir::target_info::TargetInfo) -> Result<(), Error> {
+    use slate_ir::target_info::{TargetEnvironment, TargetFamily};
     if target.family != TargetFamily::Arm32 {
         return Ok(());
     }

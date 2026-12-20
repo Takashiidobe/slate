@@ -1,7 +1,7 @@
-use crate::ir::{FloatType, NumericType, ShiftFill, Type};
 use crate::target::isa::TargetIsa;
 use crate::target::x86_isa::X86Feature;
 use crate::target_registry::TargetProfile;
+use crate::{FloatType, NumericType, ShiftFill, Type};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -83,7 +83,7 @@ pub enum TargetError {
     #[error("the {flavor:?} flavor is not supported on {triple}")]
     UnsupportedFlavor {
         triple: String,
-        flavor: crate::compiler_args::CompilerFlavor,
+        flavor: crate::flavor::CompilerFlavor,
     },
 }
 
@@ -156,7 +156,7 @@ pub struct TargetAbi {
     pub preferred_stack_alignment: u32,
     pub zero_width_bitfield_aligns_record: bool,
     pub default_regparm: u8,
-    pub default_convention: crate::ir::CallConv,
+    pub default_convention: crate::CallConv,
     pub main_takes_default_convention: bool,
     pub struct_return: Option<StructReturn>,
     pub sse_regparm: bool,
@@ -168,7 +168,7 @@ impl Default for TargetAbi {
             preferred_stack_alignment: 16,
             zero_width_bitfield_aligns_record: false,
             default_regparm: 0,
-            default_convention: crate::ir::CallConv::C,
+            default_convention: crate::CallConv::C,
             main_takes_default_convention: false,
             struct_return: None,
             sse_regparm: false,
@@ -337,7 +337,7 @@ impl TargetInfo {
 
     pub fn for_triple_and_flavor(
         triple: &str,
-        flavor: crate::compiler_args::CompilerFlavor,
+        flavor: crate::flavor::CompilerFlavor,
     ) -> Result<Self, TargetError> {
         let target = Self::for_triple(triple)?;
         match target.profile.predefines(flavor) {
@@ -666,7 +666,7 @@ impl TargetInfo {
         }
     }
 
-    pub fn pointer_storage(&self, space: crate::ir::PointerSpace) -> StorageLayout {
+    pub fn pointer_storage(&self, space: crate::PointerSpace) -> StorageLayout {
         let width = space.width(self.pointer_width);
         if width == self.pointer_width {
             return self.pointer;
@@ -733,7 +733,7 @@ impl TargetInfo {
             }
             Type::Pointer { space, .. } => return Ok(self.pointer_storage(space)),
             Type::BlockPointer { .. } => {
-                return Ok(self.pointer_storage(crate::ir::PointerSpace::Default));
+                return Ok(self.pointer_storage(crate::PointerSpace::Default));
             }
             Type::VaList => return Ok(self.va_list_storage()),
             Type::Complex(_)

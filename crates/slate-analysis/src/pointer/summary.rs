@@ -14,11 +14,11 @@ use crate::identity::FunctionIdentity;
 use crate::program::{ExportPin, FunctionId, Program, ProgramBinding, UnitId, has_known_body};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use heap::Ownership;
-use slate_parser::ast::{NodeId, Span};
-use slate_parser::ir::{
-    self, BindingId, Callee, Evaluation, MacroValues, MacroWrap, NumericType, Parameters, Place,
-    PlaceKind, Statement, Type, Value, ValueKind, Visitor,
+use slate_ir::{
+    self as ir, BindingId, Callee, Evaluation, MacroValues, MacroWrap, NumericType, Parameters,
+    Place, PlaceKind, Statement, Type, Value, ValueKind, Visitor,
 };
+use slate_parser::ast::{NodeId, Span};
 pub use sources::fixed_array_position;
 use sources::pointee;
 use std::cell::OnceCell;

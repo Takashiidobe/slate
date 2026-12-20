@@ -1,5 +1,5 @@
-use crate::compiler_args::CompilerFlavor;
-use crate::ir::AbiConvention;
+use crate::AbiConvention;
+use crate::flavor::CompilerFlavor;
 use crate::target_info::{TargetError, TargetInfo, VaListKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

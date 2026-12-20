@@ -1,6 +1,6 @@
 use foldhash::HashMap;
+use slate_ir::*;
 use slate_parser::ast::{MacroExpansionId, Span};
-use slate_parser::ir::*;
 use std::ops::Range;
 
 const STACK_RED_ZONE: usize = 512 << 10;

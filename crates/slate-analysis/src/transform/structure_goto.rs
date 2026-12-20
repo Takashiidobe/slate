@@ -1,12 +1,12 @@
 use std::ops::Range;
 
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::Span;
-use slate_parser::ir::{
+use slate_ir::{
     AsmPiece, BindingId, CaptureKind, Evaluation, Function, Module, Place, PlaceKind, Statement,
     StorageDuration, Type, Value, ValueKind, Variable, Visitor, walk_function_body,
     walk_function_value,
 };
+use slate_parser::ast::Span;
 
 use super::PassContext;
 use super::inline_temporaries::{children, evaluations};

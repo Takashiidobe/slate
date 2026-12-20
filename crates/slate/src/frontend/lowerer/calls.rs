@@ -408,7 +408,7 @@ impl FunctionLowerer<'_, '_> {
                     let c = if let ir::Callee::Direct(id) = callee {
                         self.tables.c_types.bindings.get(id).and_then(|c| {
                             match self.tables.c_types.types.canonical_kind(*c) {
-                                slate_parser::sema::ctype::CTypeKind::Function {
+                                slate_ir::ctype::CTypeKind::Function {
                                     ret,
                                     variadic: _,
                                     convention: _,

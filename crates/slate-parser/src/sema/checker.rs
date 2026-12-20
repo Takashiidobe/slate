@@ -3,6 +3,7 @@ mod declarations;
 mod expressions;
 mod statements;
 
+use super::names::NameResolution;
 pub(super) use constant::static_assertion_error;
 #[cfg(feature = "test-hooks")]
 pub(super) use constant::{IntegerConstant, integer_constant_expression};
@@ -19,8 +20,8 @@ use crate::compiler_options::{ComplexMethod, InlineSemantics};
 use crate::const_expr::{AssignOp, BinaryOp, UnaryOp};
 use crate::diagnostics::Warning;
 use crate::ir::{
-    BindingId, BindingKind, ConversionReason, FloatType, Linkage, NameResolution, Number,
-    NumericDomain, NumericType, StorageDuration, SymbolAttributes, Type, Value, ValueKind,
+    BindingId, BindingKind, ConversionReason, FloatType, Linkage, Number, NumericDomain,
+    NumericType, StorageDuration, SymbolAttributes, Type, Value, ValueKind,
 };
 use crate::target_info::TargetEnvironment;
 use crate::visit::{self, Visitor};

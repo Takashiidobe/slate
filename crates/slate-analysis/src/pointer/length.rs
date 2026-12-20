@@ -9,10 +9,10 @@ use crate::effects::{Effects, FunctionEffects};
 use crate::heap_ir::read_binding;
 use crate::program::{FunctionId, Program, ProgramBinding};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
-use slate_parser::ast::NodeId;
-use slate_parser::ir::{
-    self, BindingId, Function, Place, PlaceKind, Statement, Type, Value, ValueKind, Visitor,
+use slate_ir::{
+    self as ir, BindingId, Function, Place, PlaceKind, Statement, Type, Value, ValueKind, Visitor,
 };
+use slate_parser::ast::NodeId;
 
 pub(super) type Lengths = HashMap<(usize, usize), usize>;
 

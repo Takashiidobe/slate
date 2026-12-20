@@ -51,6 +51,7 @@ rustc_apfloat.workspace = true
 miette.workspace = true
 rayon.workspace = true
 slate-analysis.workspace = true
+slate-ir.workspace = true
 slate-parser.workspace = true
 slate-sysroots = { workspace = true, optional = true }
 stacker = "0.1.25"

@@ -1,5 +1,5 @@
 use slate_analysis::PrintfFormat;
-use slate_parser::target_info::TargetOs;
+use slate_ir::target_info::TargetOs;
 
 use super::*;
 use crate::backend::rust_ast::{Ident, LocalOrigin, Path, Unsafe};

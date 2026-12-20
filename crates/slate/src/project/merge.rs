@@ -14,9 +14,9 @@ use crate::frontend::distinct_functions::{self, SectionCandidates};
 use crate::frontend::{self, lowerer};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use rayon::prelude::*;
+use slate_ir::target_info::TargetInfo;
+use slate_ir::{Linkage, Module};
 use slate_parser::files::Files;
-use slate_parser::ir::{Linkage, Module};
-use slate_parser::target_info::TargetInfo;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -974,7 +974,7 @@ fn codegen_facts(module: &Module) -> Program {
         sanitize: machine.sanitize,
         reg_struct_return: machine.reg_struct_return,
         regparm: machine.regparm,
-        linux: module.target.os == slate_parser::target_info::TargetOs::Linux,
+        linux: module.target.os == slate_ir::target_info::TargetOs::Linux,
         ..Default::default()
     }
 }

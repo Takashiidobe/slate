@@ -1,11 +1,11 @@
 use crate::identity::Known;
 use crate::program::{FunctionEntry, FunctionId, ProgramBinding, ProgramUnit, UnitId};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
-use slate_parser::ast::Span;
-use slate_parser::ir::{
-    self, FloatType, Function, NumericType, Parameters, Type, TypeDefinition, TypeDefinitionKind,
-    TypeId,
+use slate_ir::{
+    self as ir, FloatType, Function, NumericType, Parameters, Type, TypeDefinition,
+    TypeDefinitionKind, TypeId,
 };
+use slate_parser::ast::Span;
 use std::fmt::Write;
 
 const RUNTIME_SYMBOLS: &[&str] = &["bcmp", "open", "read", "write", "close"];

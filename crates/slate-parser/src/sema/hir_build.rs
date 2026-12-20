@@ -13,7 +13,7 @@ use super::typer::{Slot, Step, Typed, TypedExpr};
 use super::types::{Elaborator, TypeResolver};
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
-use crate::ir::{AggregateMember, LiteralSpelling, MacroWrap, VaConvention, Value, ValueKind};
+use crate::ir::{AggregateMember, MacroWrap, VaConvention, Value, ValueKind};
 
 #[derive(Default)]
 pub(super) struct Pending {
@@ -275,7 +275,7 @@ impl Elaborator<'_> {
                 let (c, number) = self.character_constant(literal)?;
                 HirKind::Constant {
                     value: self.operand(&Site::new(e), c, ValueKind::Constant(number)),
-                    spelling: Some(LiteralSpelling::character(literal)),
+                    spelling: Some(super::ir_attributes::character(literal)),
                     x87_extended: None,
                 }
             }

@@ -1,9 +1,9 @@
 use super::{StdarchFn, StdarchType};
 use crate::program::{FunctionId, Program, ProgramBinding, UnitId, has_known_body};
 use foldhash::{HashMap, HashMapExt};
-use slate_parser::ir::{
-    self, BindingId, Callee, Parameters, Place, PlaceKind, ReadVisitor, Statement, StorageDuration,
-    Value, ValueKind,
+use slate_ir::{
+    self as ir, BindingId, Callee, Parameters, Place, PlaceKind, ReadVisitor, Statement,
+    StorageDuration, Value, ValueKind,
 };
 
 #[derive(Clone, Copy)]

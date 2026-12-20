@@ -6,10 +6,11 @@ mod attributes;
 mod block;
 mod builtins;
 mod checker;
+mod ir_attributes;
 pub(crate) use builtins::{
     gcc_aarch64_tuple_declarations, is_gcc_aarch64_tuple_name, is_gcc_target_type_name,
 };
-pub mod ctype;
+pub use slate_ir::ctype;
 mod dump;
 mod effects;
 mod effects_statements;
@@ -70,18 +71,13 @@ pub(crate) fn integer_literal_is_signed(
 }
 
 use crate::ast::TranslationUnit;
-use crate::ir::NameResolution;
-
-const STACK_RED_ZONE: usize = 512 << 10;
-const STACK_GROWTH: usize = 16 << 20;
+use names::NameResolution;
 
 pub fn fold_integer(value: &crate::ir::Value) -> Option<num_bigint::BigInt> {
     fold::integer(value)
 }
 
-pub(crate) fn deep<T>(recurse: impl FnOnce() -> T) -> T {
-    stacker::maybe_grow(STACK_RED_ZONE, STACK_GROWTH, recurse)
-}
+pub(crate) use slate_ir::deep;
 
 pub struct Sema<'u> {
     unit: &'u TranslationUnit,

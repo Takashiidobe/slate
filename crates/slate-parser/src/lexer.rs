@@ -392,8 +392,8 @@ impl Token {
         if Lexer::is_imaginary_integer(spelling) {
             return None;
         }
-        let digits = Lexer::integer_digits(spelling).replace('\'', "");
-        let (radix, digits) = Lexer::integer_radix(&digits);
+        let digits = crate::const_expr::integer_digits(spelling).replace('\'', "");
+        let (radix, digits) = crate::const_expr::integer_radix(&digits);
         u128::from_str_radix(digits, radix)
             .ok()
             .and_then(|value| i128::try_from(value).ok())
@@ -406,8 +406,8 @@ impl Token {
         if Lexer::is_imaginary_integer(spelling) {
             return None;
         }
-        let digits = Lexer::integer_digits(spelling).replace('\'', "");
-        let (radix, digits) = Lexer::integer_radix(&digits);
+        let digits = crate::const_expr::integer_digits(spelling).replace('\'', "");
+        let (radix, digits) = crate::const_expr::integer_radix(&digits);
         u64::from_str_radix(digits, radix)
             .ok()
             .map(|value| value as i64)
@@ -873,11 +873,11 @@ impl Lexer {
             if spelling.contains('.') || spelling.contains(exponent) {
                 self.emit(Token::FloatLit(spelling.into()));
             } else {
-                let digits = Self::integer_digits(&spelling).replace('\'', "");
+                let digits = crate::const_expr::integer_digits(&spelling).replace('\'', "");
                 let octal_prefix = digits
                     .get(..2)
                     .is_some_and(|p| p.eq_ignore_ascii_case("0o"));
-                let (radix, digits) = Self::integer_radix(&digits);
+                let (radix, digits) = crate::const_expr::integer_radix(&digits);
                 if !digits.is_empty()
                     && digits.chars().all(|digit| digit.is_digit(radix))
                     && (self.features.octal_prefix || !octal_prefix)
@@ -1165,42 +1165,6 @@ impl Lexer {
             }
             (Some(_), _) => true,
         }
-    }
-
-    pub(crate) fn integer_radix(digits: &str) -> (u32, &str) {
-        match digits.get(..2).map(str::to_ascii_lowercase).as_deref() {
-            Some("0x") => (16, &digits[2..]),
-            Some("0b") => (2, &digits[2..]),
-            Some("0o") => (8, &digits[2..]),
-            _ if digits.len() > 1 && digits.starts_with('0') => (8, &digits[1..]),
-            _ => (10, digits),
-        }
-    }
-
-    pub(crate) fn integer_digits(spelling: &str) -> String {
-        if let Some((_, start)) = MicrosoftIntegerSuffix::from_spelling(spelling) {
-            return spelling[..start].to_string();
-        }
-        let mut end = spelling.len();
-        let bytes = spelling.as_bytes();
-        loop {
-            let previous = end;
-            if end >= 2 && bytes[end - 2..end].eq_ignore_ascii_case(b"wb") {
-                end -= 2;
-            }
-            while end > 0
-                && matches!(
-                    bytes[end - 1],
-                    b'u' | b'U' | b'l' | b'L' | b'w' | b'W' | b'i' | b'I' | b'j' | b'J'
-                )
-            {
-                end -= 1;
-            }
-            if end == previous {
-                break;
-            }
-        }
-        spelling[..end].to_string()
     }
 
     pub(crate) fn decode_escapes(chars: &[char], start: usize, end: usize) -> Vec<u32> {

@@ -1,6 +1,6 @@
+use slate_ir::{BindingId, TypeId};
 use slate_parser::ast::{Loc, NodeId, Span};
 use slate_parser::files::Files;
-use slate_parser::ir::{BindingId, TypeId};
 use thiserror::Error;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

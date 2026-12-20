@@ -8,7 +8,8 @@ command from the workspace root.** `.cargo/config.toml` sends all builds to
 | Crate                        | What it is                                           | Crate instructions                     |
 | ---------------------------- | ---------------------------------------------------- | -------------------------------------- |
 | `crates/slate`               | C -> Rust translator; lowers slate-parser IR to Rust | `crates/slate/CLAUDE.md`               |
-| `crates/slate-parser`        | C preprocessor, parser, sema, and typed IR           | `crates/slate-parser/AGENTS.md`        |
+| `crates/slate-ir`            | The typed IR, C type table, and target description   | `wiki/concepts/ir-spec.md`             |
+| `crates/slate-parser`        | C preprocessor, parser, and sema; produces the IR    | `crates/slate-parser/AGENTS.md`        |
 | `crates/slate-analysis`      | Whole-program IR analyses; facts lowering reads      | `wiki/concepts/slate-analysis.md`      |
 | `crates/slate-intrinsic-gen` | Generates the frontend intrinsic catalog from LLVM   | `crates/slate-intrinsic-gen/README.md` |
 | `crates/slate-stdarch-gen`   | Generates slate-analysis's stdarch tables (`syn`)    | `crates/slate-stdarch-gen/README.md`   |

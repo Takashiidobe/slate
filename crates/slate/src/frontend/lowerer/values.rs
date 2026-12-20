@@ -3,8 +3,8 @@ use rustc_apfloat::{
     Float,
     ieee::{Half, Quad},
 };
+use slate_ir::target_info::TargetFamily;
 use slate_parser::const_expr::{Encoding, Radix};
-use slate_parser::target_info::TargetFamily;
 
 const MAX_ZERO_PADDED_ELEMENTS: u64 = 16;
 

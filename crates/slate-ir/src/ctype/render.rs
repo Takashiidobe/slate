@@ -2,7 +2,7 @@ use super::{
     CTypeKind, CTypes, Extent, FixedKind, FixedRank, FixedType, FloatKind, IntRank, QualType,
     Qualifiers,
 };
-use crate::ir::{CallConv, PointerSpace, TypeDefinition};
+use crate::{CallConv, PointerSpace, TypeDefinition};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CTypeMetadata {
@@ -322,7 +322,7 @@ impl Printer<'_> {
         }
     }
 
-    fn tag(&self, id: crate::ir::TypeId) -> Option<&str> {
+    fn tag(&self, id: crate::TypeId) -> Option<&str> {
         self.definitions
             .get(id.0 as usize)
             .and_then(|definition| definition.name.as_deref())

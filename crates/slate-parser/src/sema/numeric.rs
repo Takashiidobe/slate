@@ -62,6 +62,15 @@ pub enum ResolveError {
     Located { loc: Loc, error: Box<ResolveError> },
 }
 
+impl From<slate_ir::ctype::CTypeError> for ResolveError {
+    fn from(error: slate_ir::ctype::CTypeError) -> Self {
+        match error {
+            slate_ir::ctype::CTypeError::Rejected(reason) => Self::Rejected(reason),
+            slate_ir::ctype::CTypeError::Internal(reason) => Self::Internal(reason),
+        }
+    }
+}
+
 impl ResolveError {
     pub fn loc(&self) -> Option<Loc> {
         match self {

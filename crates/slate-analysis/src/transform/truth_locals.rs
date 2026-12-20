@@ -1,7 +1,7 @@
 use super::PassContext;
 use foldhash::{HashMap, HashSet};
+use slate_ir::*;
 use slate_parser::ast::MacroExpansionId;
-use slate_parser::ir::*;
 
 pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     let Some(body) = &mut function.body else {

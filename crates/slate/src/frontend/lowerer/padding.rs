@@ -1,7 +1,7 @@
 use super::*;
+use slate_ir::target_info::Endian;
+use slate_ir::{FloatType, NumericType};
 use slate_parser::compiler_options::ZeroInitPaddingBits;
-use slate_parser::ir::{FloatType, NumericType};
-use slate_parser::target_info::Endian;
 
 impl Tables<'_> {
     pub(super) fn padding_keep(&self, ty: &ir::Type) -> Option<Vec<u8>> {

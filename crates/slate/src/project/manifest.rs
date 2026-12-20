@@ -4,8 +4,8 @@ use crate::project::matrix::{
     read_manifest_target, validate_target,
 };
 use serde::{Deserialize, Serialize};
+use slate_ir::target_registry;
 use slate_parser::compiler_args::CompilerFlavor;
-use slate_parser::target_registry;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use thiserror::Error;

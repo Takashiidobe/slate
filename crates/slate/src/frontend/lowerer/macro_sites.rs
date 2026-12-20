@@ -1,7 +1,7 @@
 use foldhash::{HashMap, HashSet};
 
+use slate_ir as ir;
 use slate_parser::ast::{MacroCover, MacroExpansionId, MacroInvocations, NodeId, Span};
-use slate_parser::ir;
 
 use super::*;
 use crate::backend::codegen;

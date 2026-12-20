@@ -6,9 +6,9 @@ use super::{
     TypeDefinitionKind, Variable, Visibility,
 };
 use crate::{
+    Fallthrough,
     ast::{CommentAttach, Loc, MacroInvocations, NodeId, SmeKind, Span},
-    compiler_options::StackProtector,
-    ir::Fallthrough,
+    options::StackProtector,
 };
 use std::cell::RefCell;
 use std::fmt;

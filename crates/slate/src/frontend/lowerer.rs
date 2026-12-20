@@ -5,10 +5,10 @@ use crate::backend::rust_ast::{self as rust, Attr, BinOp, Expr, FnDef, FnParam, 
 use crate::function_identity::{CallBinding, FunctionIdentity};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use slate_analysis::UnitFacts;
+use slate_ir::target_info::{TargetFamily, TargetInfo, TargetOs};
+use slate_ir::{self as ir, BindingId, Number, PlaceKind, TypeId, ValueKind};
 use slate_parser::ast::Span;
 use slate_parser::files::Files;
-use slate_parser::ir::{self, BindingId, Number, PlaceKind, TypeId, ValueKind};
-use slate_parser::target_info::{TargetFamily, TargetInfo, TargetOs};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod arithmetic;
@@ -505,12 +505,12 @@ fn asm_global_symbols(
         .collect()
 }
 
-fn elf_alias_target(target: &slate_parser::target_info::TargetInfo) -> bool {
+fn elf_alias_target(target: &slate_ir::target_info::TargetInfo) -> bool {
     matches!(
         target.os,
-        slate_parser::target_info::TargetOs::Linux
-            | slate_parser::target_info::TargetOs::Android
-            | slate_parser::target_info::TargetOs::FreeBsd
+        slate_ir::target_info::TargetOs::Linux
+            | slate_ir::target_info::TargetOs::Android
+            | slate_ir::target_info::TargetOs::FreeBsd
     )
 }
 
@@ -701,9 +701,9 @@ impl<'m> ModuleLowerer<'m> {
         };
         if !matches!(
             self.tables.target.os,
-            slate_parser::target_info::TargetOs::Linux
-                | slate_parser::target_info::TargetOs::Android
-                | slate_parser::target_info::TargetOs::FreeBsd
+            slate_ir::target_info::TargetOs::Linux
+                | slate_ir::target_info::TargetOs::Android
+                | slate_ir::target_info::TargetOs::FreeBsd
         ) {
             return Err(Construct::Function {
                 name: function.name.clone(),
@@ -823,7 +823,7 @@ impl<'m> ModuleLowerer<'m> {
     }
 
     fn lower_init_hooks(&mut self, function: &ir::Function) -> Result<()> {
-        use slate_parser::target_info::TargetOs;
+        use slate_ir::target_info::TargetOs;
         let os = self.tables.target.os;
         let hooks = [
             (function.semantics.constructor, "init"),
@@ -1205,9 +1205,9 @@ impl<'m> ModuleLowerer<'m> {
                         && !matches!(global.variable.storage, ir::StorageDuration::Thread)
                         && matches!(
                             module.target.os,
-                            slate_parser::target_info::TargetOs::Linux
-                                | slate_parser::target_info::TargetOs::Android
-                                | slate_parser::target_info::TargetOs::FreeBsd
+                            slate_ir::target_info::TargetOs::Linux
+                                | slate_ir::target_info::TargetOs::Android
+                                | slate_ir::target_info::TargetOs::FreeBsd
                         )
                 })
                 .map(|global| global.variable.id)
@@ -1995,7 +1995,7 @@ impl<'m> ModuleLowerer<'m> {
                 rust::Feature::StdarchArmNeonIntrinsics,
             ));
         }
-        if tables.target.environment == slate_parser::target_info::TargetEnvironment::Msvc {
+        if tables.target.environment == slate_ir::target_info::TargetEnvironment::Msvc {
             items.insert(
                 0,
                 Item::SupportModule(rust::SupportModule {
@@ -2250,7 +2250,7 @@ impl<'m> ModuleLowerer<'m> {
                 sanitize: self.module.machine.sanitize,
                 reg_struct_return: self.module.machine.reg_struct_return,
                 regparm: self.module.machine.regparm,
-                linux: self.module.target.os == slate_parser::target_info::TargetOs::Linux,
+                linux: self.module.target.os == slate_ir::target_info::TargetOs::Linux,
                 shadowed: tables.shadowed.clone(),
             },
             barriers,

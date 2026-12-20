@@ -1,5 +1,5 @@
 use super::*;
-use slate_parser::target_info::TargetFamily;
+use slate_ir::target_info::TargetFamily;
 
 pub(super) fn long_double_literal(bits: u128) -> Expr {
     Expr::TupleStructLit {

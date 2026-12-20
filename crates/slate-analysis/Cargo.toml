@@ -11,6 +11,7 @@ include = ["/src"]
 foldhash.workspace = true
 num-bigint.workspace = true
 rayon.workspace = true
+slate-ir.workspace = true
 slate-parser.workspace = true
 stacker = "0.1.25"
 

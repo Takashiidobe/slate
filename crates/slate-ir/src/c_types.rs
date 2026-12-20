@@ -1,6 +1,6 @@
 use super::{BindingId, Place, PlaceKind, TypeDefinition, TypeId, Value};
 use crate::ast::NodeId;
-use crate::sema::ctype::{CTypeKind, CTypes, QualType};
+use crate::ctype::{CTypeKind, CTypes, QualType};
 use foldhash::HashMap;
 
 #[derive(Debug, Clone, Default)]
@@ -11,7 +11,7 @@ pub struct CTypeTable {
     pub bindings: HashMap<BindingId, QualType>,
     pub record_fields: HashMap<TypeId, Vec<QualType>>,
     pub macro_type_arguments:
-        HashMap<(crate::ast::MacroExpansionId, usize), (crate::ir::Type, QualType)>,
+        HashMap<(crate::ast::MacroExpansionId, usize), (crate::Type, QualType)>,
 }
 
 impl CTypeTable {

@@ -38,7 +38,7 @@ impl Inventory {
         } else {
             let mut inventory = Self::default();
             if target.contains("-linux-gnu")
-                && slate_parser::target_info::TargetInfo::for_triple(target)
+                && slate_ir::target_info::TargetInfo::for_triple(target)
                     .is_ok_and(|info| info.pointer_width == 32)
             {
                 inventory.support_functions = GLIBC32_FILE_OFFSET_FUNCTIONS

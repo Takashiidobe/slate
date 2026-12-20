@@ -1,0 +1,27 @@
+[package]
+name = "slate-ir"
+version = "0.12.0"
+edition = "2024"
+description = "Typed C IR shared by slate-parser, slate-analysis and slate"
+license.workspace = true
+repository.workspace = true
+keywords = ["c", "ir", "compiler"]
+categories = ["compilers"]
+include = ["/src", "/build.rs", "/README.md", "/LICENSE-*"]
+
+[dependencies]
+custom_debug.workspace = true
+foldhash.workspace = true
+num-bigint.workspace = true
+rustc_apfloat.workspace = true
+stacker = "0.1.25"
+miette.workspace = true
+thiserror.workspace = true
+
+[lints.clippy]
+large_enum_variant = "allow"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+unneeded_wildcard_pattern = "allow"
+result_large_err = "allow"
+disallowed_macros = "allow"

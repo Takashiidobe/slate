@@ -1,6 +1,6 @@
+use slate_ir as ir;
 use slate_parser::ast::Span;
 use slate_parser::files::Files;
-use slate_parser::ir;
 
 macro_rules! known_function_catalog {
     ($entry:ident) => {

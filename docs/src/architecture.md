@@ -12,6 +12,13 @@ Lowering reads the IR and the facts and writes Rust.
 
 </figure>
 
+### `slate-ir`
+
+`slate-ir` owns the IR: the module and its printer, the C type table, and the
+target description. It builds without the parser, so `slate-parser`,
+`slate-analysis`, and `slate` share it and tools can read IR without the
+frontend.
+
 ### `slate-parser`
 
 `slate-parser` owns the meaning of the C source and produces IR. See

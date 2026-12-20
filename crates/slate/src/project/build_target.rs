@@ -4,13 +4,13 @@ use super::target_spec::{
 };
 use crate::backend::rust_ast::Runtime;
 use slate_cargo_toml::{BuildConfig, CargoConfig, StdCrate, UnstableConfig};
+use slate_ir::target::aarch64_isa::{AArch64Isa, ArmFeature, ArmVersion};
+use slate_ir::target::arm_isa::ArmIsa;
+use slate_ir::target::isa::TargetIsa;
+use slate_ir::target::x86_isa::{X86Feature, X86Isa};
+use slate_ir::target_info::TargetFamily;
+use slate_ir::{MachineCodegen, Module};
 use slate_parser::compiler_options::CodeModel;
-use slate_parser::ir::{MachineCodegen, Module};
-use slate_parser::target::aarch64_isa::{AArch64Isa, ArmFeature, ArmVersion};
-use slate_parser::target::arm_isa::ArmIsa;
-use slate_parser::target::isa::TargetIsa;
-use slate_parser::target::x86_isa::{X86Feature, X86Isa};
-use slate_parser::target_info::TargetFamily;
 use std::path::Path;
 
 pub const I386_SPEC_FILE: &str = "i386-unknown-none.json";

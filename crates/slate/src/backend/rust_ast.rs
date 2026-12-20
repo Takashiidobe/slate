@@ -34,7 +34,7 @@ pub enum Runtime {
 }
 
 impl Runtime {
-    pub fn for_module(module: &slate_parser::ir::Module) -> Self {
+    pub fn for_module(module: &slate_ir::Module) -> Self {
         if module.hosted && !module.nostdinc {
             Self::Std
         } else {

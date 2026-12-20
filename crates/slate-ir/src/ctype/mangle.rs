@@ -1,5 +1,5 @@
 use super::{CTypeKind, CTypes, Extent, FloatKind, IntRank, QualType};
-use crate::ir::{PointerSpace, TypeDefinition};
+use crate::{PointerSpace, TypeDefinition};
 
 pub fn itanium_function_symbol(
     types: &mut CTypes,

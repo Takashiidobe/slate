@@ -11,9 +11,9 @@
 )]
 
 pub mod ast;
+pub use slate_ir as ir;
+pub use slate_ir::{charset, target, target_info, target_registry};
 pub mod attribute_support;
-pub mod charset;
-mod code_pages;
 pub mod compiler_args;
 pub mod compiler_headers;
 pub mod compiler_options;
@@ -22,8 +22,6 @@ pub mod diagnostics;
 pub mod dialect;
 pub mod error;
 pub mod files;
-mod gnu_charsets;
-pub mod ir;
 pub mod lexer;
 pub mod native_headers;
 pub mod parser;
@@ -35,7 +33,4 @@ pub mod sanitizers;
 pub mod sema;
 pub mod standard_features;
 pub mod sysroot;
-pub mod target;
-pub mod target_info;
-pub mod target_registry;
 pub mod visit;

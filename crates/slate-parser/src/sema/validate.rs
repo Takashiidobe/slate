@@ -72,7 +72,7 @@ impl super::Sema<'_> {
 fn analyze(
     unit: &TranslationUnit,
     resolver: &mut super::types::TypeResolver,
-    names: &crate::ir::NameResolution,
+    names: &super::names::NameResolution,
     items: &mut [ItemResolution],
     files: &Files,
 ) -> Result<Vec<SemaError>, SemaErrors> {

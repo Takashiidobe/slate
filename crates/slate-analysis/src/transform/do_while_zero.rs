@@ -1,5 +1,5 @@
+use slate_ir::{BindingId, Function, MacroValues, Number, Statement, Value, ValueKind};
 use slate_parser::ast::Span;
-use slate_parser::ir::{BindingId, Function, MacroValues, Number, Statement, Value, ValueKind};
 
 use super::PassContext;
 use super::const_fold::constant_comparison;

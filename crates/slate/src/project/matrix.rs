@@ -3,8 +3,8 @@ use crate::compile_commands::{
 };
 use crate::project::manifest::{Manifest, ManifestTarget};
 use serde::de::DeserializeOwned;
+use slate_ir::target_registry;
 use slate_parser::compiler_args::{CompilerArgError, CompilerArgParser, CompilerFlavor};
-use slate_parser::target_registry;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use thiserror::Error;

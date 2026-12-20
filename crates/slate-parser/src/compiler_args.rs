@@ -20,55 +20,11 @@ use crate::target_info::{
 };
 use crate::target_registry::{ArchMode, arch_variant};
 use crate::{compiler_headers, native_headers, sysroot};
+pub use slate_ir::flavor::CompilerFlavor;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::{LazyLock, Mutex};
-
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum CompilerFlavor {
-    Gcc,
-    #[default]
-    Clang,
-    Msvc,
-}
-
-impl FromStr for CompilerFlavor {
-    type Err = String;
-
-    fn from_str(name: &str) -> Result<Self, Self::Err> {
-        match name {
-            "gcc" => Ok(Self::Gcc),
-            "clang" => Ok(Self::Clang),
-            "msvc" => Ok(Self::Msvc),
-            _ => Err(format!("unknown compiler flavor: {name}")),
-        }
-    }
-}
-
-impl CompilerFlavor {
-    pub const fn is_gcc(self) -> bool {
-        matches!(self, Self::Gcc)
-    }
-
-    pub const fn is_clang(self) -> bool {
-        matches!(self, Self::Clang)
-    }
-
-    pub const fn is_msvc(self) -> bool {
-        matches!(self, Self::Msvc)
-    }
-}
-
-impl std::fmt::Display for CompilerFlavor {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(match self {
-            Self::Gcc => "gcc",
-            Self::Clang => "clang",
-            Self::Msvc => "msvc",
-        })
-    }
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LanguageStandard {

@@ -1,6 +1,6 @@
 use foldhash::HashSet;
+use slate_ir::{self as ir, BindingId, Callee, PlaceKind, Statement, Value, ValueKind};
 use slate_parser::ast::NodeId;
-use slate_parser::ir::{self, BindingId, Callee, PlaceKind, Statement, Value, ValueKind};
 
 use crate::identity::{FunctionIdentity, Known};
 

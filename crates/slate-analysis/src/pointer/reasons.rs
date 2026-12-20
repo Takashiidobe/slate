@@ -5,7 +5,7 @@ use super::{Borrow, ESCAPE, FREE, Origin, PointerFacts, Reason, SHARED, STRING, 
 use crate::counted_loops::CountedLoop;
 use crate::program::{FunctionEntry, FunctionId, Program, ProgramBinding};
 use foldhash::{HashMap, HashMapExt};
-use slate_parser::ir::{BindingId, Parameters};
+use slate_ir::{BindingId, Parameters};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 enum Outcome {

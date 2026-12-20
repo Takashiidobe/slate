@@ -2,7 +2,7 @@
 mod support;
 use support::{cargo_toml, filecheck, fresh_tree, manifest};
 
-use slate_parser::target_info::TargetInfo;
+use slate_ir::target_info::TargetInfo;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;

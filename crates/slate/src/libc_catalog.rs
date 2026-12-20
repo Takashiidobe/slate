@@ -1,5 +1,5 @@
-use slate_parser::ir::{self, Type, TypeDefinitionKind};
-use slate_parser::sema::ctype::{CTypeKind, QualType};
+use slate_ir::ctype::{CTypeKind, QualType};
+use slate_ir::{self as ir, Type, TypeDefinitionKind};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {

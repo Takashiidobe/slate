@@ -2,6 +2,7 @@
 
 <!-- toc -->
 - [Rules](#rules)
+- [Crate](#crate)
 - [Subpages](#subpages)
 - [Worked example](#worked-example)
 <!-- /toc -->
@@ -28,6 +29,30 @@ translation to Rust, not optimization.
    and evaluation order are printed on the node they affect.
 5. **Prune what isn't useful.** C bookkeeping with no translation signal is
    dropped once resolved.
+6. **The IR is self-describing.** No stage after parsing reads `CompilerOptions`
+   or `Dialect`. A flag or target fact a later stage needs becomes an explicit
+   attribute on the `Module` or on the node it affects (`Module::target`,
+   `machine`, `alloca`, `zero_init_padding_bits`); the conversion from options
+   to that attribute lives in `slate-parser` (`sema/ir_attributes.rs`).
+
+## Crate
+
+The IR lives in `crates/slate-ir`, which builds without `slate-parser`. It holds
+`Module` and its printer, the C type table (`ctype`), the target description
+(`target`, `target_info`, `target_registry`), the leaf types the IR carries
+(`ast::{Span, Loc, NodeId, ...}`, literal enums in `const_expr`, `CompilerFlavor`
+in `flavor`, codegen enums in `options`), and the charset tables.
+`slate-parser`, `slate-analysis` and `slate` depend on it; `slate-parser`
+re-exports the moved paths (`slate_parser::ir`, `ast`, `const_expr`, `charset`,
+`target_info`) so existing imports keep working. The crate is published before
+`slate-parser`.
+
+Audit (slate-xw0x.22.23.1): `crates/slate`, `slate-analysis`, `slate-mutate` and
+`slate-libc-gen` read no `CompilerOptions` or `Dialect` after parsing. The one
+`CompilerFlavor` read in lowering code is `stdarch::macro_declarations`, which
+`frontend.rs` calls before parsing to seed macro declarations, so it is parser
+input, not a later stage. `zero_init_padding_bits` and `StackProtector` reach
+lowering through `Module`.
 
 ## Subpages
 

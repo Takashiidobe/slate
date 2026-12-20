@@ -45,7 +45,7 @@ pub use identity::{FunctionIdentity, Known};
 pub use pointer::{
     Borrow, HeapAction, Length, Owner, PointerFact, PointerRole, fixed_array_position,
 };
-pub fn nonnegative_integer_constant(value: &slate_parser::ir::Value) -> Option<u64> {
+pub fn nonnegative_integer_constant(value: &slate_ir::Value) -> Option<u64> {
     u64::try_from(counted_loops::integer_constant(value)?).ok()
 }
 pub use printf::PrintfFormat;

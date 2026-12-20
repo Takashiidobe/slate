@@ -3,7 +3,7 @@ pub mod arm;
 pub mod directive;
 pub mod x86;
 
-use slate_parser::target_info::TargetFamily;
+use slate_ir::target_info::TargetFamily;
 use std::fmt;
 
 pub use directive::Directive;

@@ -2360,8 +2360,9 @@ impl Elaborator<'_> {
         let current = self.promoted(current);
         let op = super::expression::assignment_operator(op)?;
         let (computed, _) = self.binary_type(op, current, value)?;
-        self.ctypes
-            .classify_conversion(computed, updated, ConversionContext::Assign, false)
+        Ok(self
+            .ctypes
+            .classify_conversion(computed, updated, ConversionContext::Assign, false)?)
     }
 
     fn modifiable_target(&mut self, target: &Expr) -> Result<Typed, ResolveError> {

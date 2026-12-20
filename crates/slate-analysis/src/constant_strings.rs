@@ -2,8 +2,8 @@ use crate::counted_loops::{for_each_let, plain_local};
 use crate::def_use::DefUse;
 use crate::identity::Known;
 use foldhash::{HashMap, HashMapExt, HashSet};
+use slate_ir::*;
 use slate_parser::ast::MacroExpansionId;
-use slate_parser::ir::*;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConstantString {
@@ -44,7 +44,7 @@ pub(crate) fn literals(module: &Module) -> HashMap<BindingId, Vec<u8>> {
         .collect()
 }
 
-pub(crate) fn literal_code_units(variable: &slate_parser::ir::Variable) -> Option<&[u32]> {
+pub(crate) fn literal_code_units(variable: &slate_ir::Variable) -> Option<&[u32]> {
     let ValueKind::CodeUnits(units) = &variable.initializer.as_ref()?.node.value else {
         return None;
     };
@@ -87,7 +87,7 @@ fn c_string_global(module: &Module, global: &Global) -> Option<Vec<u8>> {
     let (element, _) = types.element(c)?;
     if !matches!(
         types.canonical_kind(element),
-        slate_parser::sema::ctype::CTypeKind::Char
+        slate_ir::ctype::CTypeKind::Char
     ) {
         return None;
     }

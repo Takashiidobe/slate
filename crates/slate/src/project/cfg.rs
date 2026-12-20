@@ -1,6 +1,6 @@
 use crate::backend::rust_ast::Cfg;
 use foldhash::{HashMap, HashMapExt};
-use slate_parser::target_info::{Endian, TargetEnvironment, TargetFamily, TargetInfo, TargetOs};
+use slate_ir::target_info::{Endian, TargetEnvironment, TargetFamily, TargetInfo, TargetOs};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 

@@ -1,11 +1,12 @@
 use super::ctype::QualType;
 use super::ctype::convert::ConversionContext;
 use super::hir::ExprId;
+use super::names::NameResolution;
 use super::numeric::ResolveError;
 use super::typer::{Step, StepKind, Typed};
 use super::types::Elaborator;
 use crate::ast::{Expr, NodeId, TranslationUnit};
-use crate::ir::{BindingId, ConversionReason, NameResolution};
+use crate::ir::{BindingId, ConversionReason};
 use crate::visit::{self, Visitor};
 use foldhash::{HashMap, HashMapExt};
 use std::convert::Infallible;

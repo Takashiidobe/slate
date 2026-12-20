@@ -1,6 +1,6 @@
+use slate_ir::target_info::TargetInfo;
 use slate_parser::compiler_args::CompilerFlavor;
 use slate_parser::native_headers;
-use slate_parser::target_info::TargetInfo;
 use slate_sysroots::{CompilerHeaders, GccFamily, Paths, Target};
 use std::path::Path;
 use std::process::ExitCode;
@@ -170,7 +170,7 @@ fn native(command: Option<&str>, flavor: Option<String>, extra: bool) -> std::io
         .unwrap_or("clang")
         .parse::<CompilerFlavor>()
         .map_err(invalid)?;
-    let host = slate_parser::target_registry::host()
+    let host = slate_ir::target_registry::host()
         .ok_or_else(|| invalid("Slate does not support this host as a target".into()))?;
     let target = TargetInfo::for_triple(host.triple).map_err(|error| invalid(error.to_string()))?;
     let headers = native_headers::discover(&target, flavor, None).map_err(std::io::Error::other)?;

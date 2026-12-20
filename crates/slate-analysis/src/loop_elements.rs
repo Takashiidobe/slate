@@ -1,8 +1,8 @@
 use crate::counted_loops::{CountedLoop, integer_constant, plain_access, plain_local};
 use crate::def_use::{Access, DefUse};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
+use slate_ir::*;
 use slate_parser::ast::{NodeId, Span};
-use slate_parser::ir::*;
 use std::ops::Range;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

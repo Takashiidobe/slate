@@ -1,17 +1,33 @@
-pub(super) mod arith;
-pub(super) mod compat;
-pub(super) mod convert;
+pub mod arith;
+pub mod compat;
+pub mod convert;
 mod layout;
 mod mangle;
 mod render;
 
 use foldhash::{HashMap, HashSet};
 
-pub(super) use layout::rank_width;
+pub use layout::rank_width;
 
-use crate::ir::{BindingId, CallConv, PointerSpace, TypeId};
+use crate::{BindingId, CallConv, PointerSpace, TypeId};
 
 pub use mangle::itanium_function_symbol;
+
+#[derive(Debug, Clone, thiserror::Error)]
+pub enum CTypeError {
+    #[error("{0}")]
+    Rejected(&'static str),
+    #[error("internal error: {0}")]
+    Internal(&'static str),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConversionWarning {
+    IntConversion,
+    IncompatiblePointerTypes,
+    IncompatiblePointerTypesDiscardsQualifiers,
+    PointerSign,
+}
 pub use render::CTypeMetadata;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

@@ -5,7 +5,7 @@ use super::{
 };
 use crate::program::{FunctionId, Program, ProgramBinding};
 use foldhash::{HashSet, HashSetExt};
-use slate_parser::ir::BindingId;
+use slate_ir::BindingId;
 
 pub(super) struct Flow {
     class_of: Vec<u32>,

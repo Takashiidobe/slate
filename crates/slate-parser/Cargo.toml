@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 keywords = ["c", "parser", "compiler", "preprocessor"]
 categories = ["compilers", "parser-implementations"]
-include = ["/src", "/build.rs", "/README.md", "/LICENSE-*"]
+include = ["/src", "/README.md", "/LICENSE-*"]
 
 [package.metadata.binstall]
 pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }-v{ version }.tar.gz"
@@ -20,6 +20,7 @@ test-hooks = []
 
 [dependencies]
 custom_debug.workspace = true
+slate-ir.workspace = true
 directories.workspace = true
 find-msvc-tools.workspace = true
 foldhash.workspace = true

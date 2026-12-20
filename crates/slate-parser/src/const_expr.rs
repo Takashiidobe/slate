@@ -11,6 +11,7 @@ use crate::standard_features::StandardFeatures;
 use crate::target_info::TargetInfo;
 use miette::Diagnostic;
 use num_bigint::{BigInt, BigUint};
+pub use slate_ir::const_expr::*;
 use std::cell::Cell;
 use thiserror::Error;
 
@@ -321,66 +322,6 @@ pub enum ConstExprError {
     NestingTooDeep,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Radix {
-    Decimal,
-    Hex,
-    Octal,
-    Binary,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IntegerSizeSuffix {
-    None,
-    Long,
-    LongLong,
-    BitInt,
-    Microsoft(MicrosoftIntegerSuffix),
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MicrosoftIntegerSuffix {
-    Int8,
-    Int16,
-    Int32,
-    Int64,
-    Int128,
-}
-
-impl MicrosoftIntegerSuffix {
-    pub fn width(self) -> u32 {
-        match self {
-            Self::Int8 => 8,
-            Self::Int16 => 16,
-            Self::Int32 => 32,
-            Self::Int64 => 64,
-            Self::Int128 => 128,
-        }
-    }
-
-    pub(crate) fn from_spelling(spelling: &str) -> Option<(Self, usize)> {
-        let lower = spelling.to_ascii_lowercase();
-        let (suffix, digits) = [
-            (Self::Int8, "i8"),
-            (Self::Int16, "i16"),
-            (Self::Int32, "i32"),
-            (Self::Int64, "i64"),
-            (Self::Int128, "i128"),
-        ]
-        .into_iter()
-        .find(|(_, digits)| lower.ends_with(digits))?;
-        let start = lower.len() - digits.len();
-        let start = start - usize::from(lower[..start].ends_with('u'));
-        Some((suffix, start))
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct IntegerSuffix {
-    pub unsigned: bool,
-    pub size: IntegerSizeSuffix,
-}
-
 #[derive(custom_debug::Debug, Clone, PartialEq, Eq)]
 pub struct IntegerLiteral {
     #[debug(format = "{}")]
@@ -423,32 +364,6 @@ impl IntegerLiteral {
         let signed = value.signed || value.width < 32;
         Some(WideInt::wrap(value.value, width.max(value.width), signed))
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FloatRadix {
-    Decimal,
-    Hex,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FloatSuffix {
-    None,
-    F,
-    L,
-    BF16,
-    F16,
-    F32,
-    F64,
-    F128,
-    F32x,
-    F64x,
-    Q,
-    W,
-    DecimalF32,
-    DecimalF64,
-    DecimalF64x,
-    DecimalF128,
 }
 
 #[derive(custom_debug::Debug, Clone, PartialEq)]
@@ -652,15 +567,6 @@ pub fn resolve_float(literal: &FloatLiteral) -> Result<ResolvedFloat, ConstExprE
     })
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Encoding {
-    Plain,
-    Utf8,
-    Utf16,
-    Utf32,
-    Wide,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CharLiteral {
     pub encoding: Encoding,
@@ -673,17 +579,6 @@ pub struct StringLiteral {
     pub encoding: Encoding,
     pub code_units: Vec<u32>,
     pub pieces: Vec<Span<String>>,
-}
-
-impl Encoding {
-    pub fn unit_width(self, wchar_width: u32) -> u32 {
-        match self {
-            Encoding::Plain | Encoding::Utf8 => 8,
-            Encoding::Utf16 => 16,
-            Encoding::Utf32 => 32,
-            Encoding::Wide => wchar_width,
-        }
-    }
 }
 
 impl CharLiteral {
@@ -941,10 +836,10 @@ fn parse_integer_suffix(spelling: &str, digits_len: usize) -> IntegerSuffix {
 }
 
 fn parse_integer_literal(spelling: &str) -> IntegerLiteral {
-    let digits = Lexer::integer_digits(spelling);
+    let digits = integer_digits(spelling);
     let suffix = parse_integer_suffix(spelling, digits.len());
     let cleaned = digits.replace('\'', "");
-    let (radix_num, digits) = Lexer::integer_radix(&cleaned);
+    let (radix_num, digits) = integer_radix(&cleaned);
     let radix = match radix_num {
         16 => Radix::Hex,
         2 => Radix::Binary,

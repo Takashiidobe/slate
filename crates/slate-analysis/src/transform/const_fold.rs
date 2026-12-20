@@ -1,7 +1,7 @@
 use super::PassContext;
 use num_bigint::{BigInt, Sign};
+use slate_ir::*;
 use slate_parser::ast::MacroExpansionId;
-use slate_parser::ir::*;
 
 pub(super) fn globals(module: &mut Module) {
     let Module {

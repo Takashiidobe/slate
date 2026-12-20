@@ -146,8 +146,8 @@ impl TypeResolver {
         let c = self.literal_type(&context.target, context.features, e)?;
         let value = context.resolve_literal(e)?;
         let spelling = match &e.value {
-            ExprKind::IntegerLiteral(literal) => LiteralSpelling::integer(literal),
-            ExprKind::FloatLiteral(literal) => Some(LiteralSpelling::float(literal)),
+            ExprKind::IntegerLiteral(literal) => super::ir_attributes::integer(literal),
+            ExprKind::FloatLiteral(literal) => Some(super::ir_attributes::float(literal)),
             _ => None,
         }
         .filter(|_| matches!(value.node.value, ValueKind::Constant(_)));
@@ -341,7 +341,7 @@ impl TypeResolver {
         right: QualType,
     ) -> Result<QualType, ResolveError> {
         if self.ctypes.is_fixed_point(left) || self.ctypes.is_fixed_point(right) {
-            return self.ctypes.usual_fixed_type(left, right);
+            return Ok(self.ctypes.usual_fixed_type(left, right)?);
         }
         let target = self.target_info().clone();
         let component = self.ctypes.usual_real_type(left, right, &target)?;

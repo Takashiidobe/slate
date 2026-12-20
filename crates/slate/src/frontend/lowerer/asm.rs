@@ -4,10 +4,10 @@ use crate::backend::asm::arm as arm_out;
 use crate::backend::asm::{
     Arch, AsmLine, Condition, Fragment, Modifier, Operand, Passthrough, x86,
 };
-use slate_parser::target::aarch64_isa::ArmFeature;
-use slate_parser::target::arm;
-use slate_parser::target::isa::TargetIsa;
-use slate_parser::target_info::TargetFamily;
+use slate_ir::target::aarch64_isa::ArmFeature;
+use slate_ir::target::arm;
+use slate_ir::target::isa::TargetIsa;
+use slate_ir::target_info::TargetFamily;
 use std::borrow::Cow;
 
 #[derive(Default)]
@@ -692,7 +692,7 @@ fn intel_register(word: &str) -> bool {
         word.as_str(),
         "cs" | "ds" | "es" | "fs" | "gs" | "ss" | "rip" | "eip" | "ip"
     ) || matches!(
-        slate_parser::target::x86::decode_register(&word),
+        slate_ir::target::x86::decode_register(&word),
         slate_parser::ast::Register::X86(info) if !(16..=21).contains(&info.number)
     )
 }

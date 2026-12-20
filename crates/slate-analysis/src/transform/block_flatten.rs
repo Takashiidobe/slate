@@ -1,5 +1,5 @@
+use slate_ir::{Function, Statement};
 use slate_parser::ast::Span;
-use slate_parser::ir::{Function, Statement};
 
 use super::PassContext;
 use super::inline_temporaries::{children_and_expansions, evaluations};

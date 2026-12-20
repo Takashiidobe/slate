@@ -7,7 +7,7 @@ use object::{Object, ObjectSection, ObjectSymbol, RelocationTarget};
 use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
 use slate::libc_catalog::{self, Kind};
-use slate_parser::ir::{self, TypeDefinitionKind};
+use slate_ir::{self as ir, TypeDefinitionKind};
 use slate_parser::lexer::Token;
 use slate_parser::pp::PPNodeKind;
 use std::{

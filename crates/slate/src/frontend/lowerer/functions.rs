@@ -1,7 +1,7 @@
 use super::borrows::c_string_type;
 use super::*;
-use slate_parser::sema::ctype::{CTypeKind, QualType};
-use slate_parser::target_info::{TargetEnvironment, TargetFamily, TargetOs};
+use slate_ir::ctype::{CTypeKind, QualType};
+use slate_ir::target_info::{TargetEnvironment, TargetFamily, TargetOs};
 
 pub(super) fn codegen_builtin(metadata: &[(String, String)]) -> bool {
     let entry = |name: &str| {
@@ -344,7 +344,7 @@ impl Tables<'_> {
         &self,
         parameters: impl IntoIterator<Item = &'a ir::Type>,
     ) -> bool {
-        let msvc = self.target.environment == slate_parser::target_info::TargetEnvironment::Msvc;
+        let msvc = self.target.environment == slate_ir::target_info::TargetEnvironment::Msvc;
         let mut free_registers = 2;
         let mut wide_holds_registers = false;
         for ty in parameters {

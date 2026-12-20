@@ -1,7 +1,7 @@
 use crate::program::has_known_body;
 use foldhash::{HashMap, HashSet};
+use slate_ir::*;
 use slate_parser::ast::{MacroExpansionId, NodeId, Span};
-use slate_parser::ir::*;
 
 pub(super) fn transform(module: &mut Module) {
     let mut present = DebugAsserts(false);

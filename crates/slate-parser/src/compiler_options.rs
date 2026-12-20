@@ -2,6 +2,7 @@ use crate::compiler_args::CompilerFlavor;
 use crate::diagnostics::DiagnosticOptions;
 use crate::ir::{AsmDialect, Contraction, Exceptions, FloatingSemantics, Overflow, Rounding};
 use crate::target_info::{LongDoubleFormat, TargetInfo};
+pub use slate_ir::options::{CodeModel, Pic, StackProtector, ZeroInitPaddingBits};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CompilerOptions {
@@ -66,38 +67,6 @@ pub struct CodegenOptions {
     pub sanitizers: crate::sanitizers::Sanitizers,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum CodeModel {
-    Tiny,
-    Small,
-    Kernel,
-    Medium,
-    Large,
-}
-
-impl CodeModel {
-    pub fn parse(spelling: &str) -> Option<Self> {
-        Some(match spelling {
-            "tiny" => Self::Tiny,
-            "small" => Self::Small,
-            "kernel" => Self::Kernel,
-            "medium" => Self::Medium,
-            "large" => Self::Large,
-            _ => return None,
-        })
-    }
-
-    pub fn spelling(self) -> &'static str {
-        match self {
-            Self::Tiny => "tiny",
-            Self::Small => "small",
-            Self::Kernel => "kernel",
-            Self::Medium => "medium",
-            Self::Large => "large",
-        }
-    }
-}
-
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum Optimization {
     #[default]
@@ -141,27 +110,6 @@ impl Default for CodegenOptions {
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub enum ZeroInitPaddingBits {
-    #[default]
-    Standard,
-    Unions,
-    All,
-}
-
-impl std::str::FromStr for ZeroInitPaddingBits {
-    type Err = String;
-
-    fn from_str(value: &str) -> Result<Self, Self::Err> {
-        match value {
-            "standard" => Ok(Self::Standard),
-            "unions" => Ok(Self::Unions),
-            "all" => Ok(Self::All),
-            _ => Err("expected standard, unions, or all".into()),
-        }
-    }
-}
-
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum TrivialAutoVarInit {
     #[default]
     Uninitialized,
@@ -180,28 +128,6 @@ impl std::str::FromStr for TrivialAutoVarInit {
             _ => Err("expected uninitialized, zero, or pattern".into()),
         }
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct Pic {
-    pub level: u8,
-    pub executable: bool,
-}
-
-impl Pic {
-    pub const OFF: Self = Self {
-        level: 0,
-        executable: false,
-    };
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum StackProtector {
-    Off,
-    On,
-    Strong,
-    All,
-    Explicit,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]

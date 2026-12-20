@@ -1,6 +1,6 @@
 use super::*;
 use intrinsics_table::{IntrinsicSignature, StdarchOverride};
-use slate_parser::target_info::{LongDoubleFormat, TargetFamily};
+use slate_ir::target_info::{LongDoubleFormat, TargetFamily};
 use std::hash::{Hash, Hasher};
 
 pub(super) fn builtin_intrinsic(

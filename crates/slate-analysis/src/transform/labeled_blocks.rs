@@ -1,9 +1,9 @@
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::Span;
-use slate_parser::ir::{
+use slate_ir::{
     BindingId, Callee, CaptureKind, Function, MacroValues, Parameters, Statement, ValueKind,
     Visitor, walk_function_body,
 };
+use slate_parser::ast::Span;
 
 use super::PassContext;
 use super::inline_temporaries::{children, children_and_expansions, evaluations};

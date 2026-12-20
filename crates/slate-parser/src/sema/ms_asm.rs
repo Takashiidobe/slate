@@ -2,6 +2,7 @@ use super::asm::register;
 use super::expression::Lowerer;
 use super::hir::{MsAsmName, MsAsmStatement};
 use super::ms_asm_effects::{X87_STACK, clobbered, effects, union, writes};
+use super::names::NameResolution;
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
 use super::types::Elaborator;
@@ -11,7 +12,7 @@ use crate::ast::{
 use crate::ir::{
     AsmAccess, AsmClobber, AsmConstraint, AsmDialect, AsmMemory, AsmOperand, AsmOperandClass,
     AsmOperandKind, AsmOptions, AsmPiece, AsmRegisterClass, AsmSymbol, BindingId, BindingKind,
-    InlineAsm, NameResolution, PlaceKind, Type, TypeDefinitionKind, ValueKind,
+    InlineAsm, PlaceKind, Type, TypeDefinitionKind, ValueKind,
 };
 use crate::lexer::Keyword;
 use crate::target::x86::decode_register;

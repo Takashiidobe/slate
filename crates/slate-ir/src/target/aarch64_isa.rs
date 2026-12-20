@@ -1,4 +1,4 @@
-use crate::compiler_args::CompilerFlavor;
+use crate::flavor::CompilerFlavor;
 use std::str::FromStr;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

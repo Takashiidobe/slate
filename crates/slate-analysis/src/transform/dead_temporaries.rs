@@ -1,10 +1,10 @@
 use crate::def_use::DefUse;
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::{MacroExpansionId, Span};
-use slate_parser::ir::{
+use slate_ir::{
     BindingId, Function, MacroValues, PlaceKind, Statement, Type, Value, ValueKind, Visitor,
     walk_function_body_with_macros,
 };
+use slate_parser::ast::{MacroExpansionId, Span};
 
 use super::PassContext;
 use super::truth_canonicalize::invert_emptied_then;

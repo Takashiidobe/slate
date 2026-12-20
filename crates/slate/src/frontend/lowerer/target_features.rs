@@ -1,5 +1,5 @@
 use super::*;
-use slate_parser::target_info::TargetFamily;
+use slate_ir::target_info::TargetFamily;
 
 const X86_FEATURES: &[(&str, &str, Option<rust::Feature>)] = &[
     ("adx", "adx", None),
@@ -289,16 +289,14 @@ fn feature_gate(family: TargetFamily, rustc: &str) -> Option<rust::Feature> {
 
 pub(super) fn unit_target_features(target: &TargetInfo) -> Vec<&'static str> {
     let spellings: Vec<&'static str> = match target.isa {
-        slate_parser::target::isa::TargetIsa::X86(isa) => isa
-            .enabled_beyond(slate_parser::target::x86_isa::X86Isa::baseline(
-                target.family,
-            ))
+        slate_ir::target::isa::TargetIsa::X86(isa) => isa
+            .enabled_beyond(slate_ir::target::x86_isa::X86Isa::baseline(target.family))
             .collect(),
-        slate_parser::target::isa::TargetIsa::AArch64(isa) => {
-            isa.enabled_beyond(slate_parser::target::aarch64_isa::AArch64Isa::baseline())
+        slate_ir::target::isa::TargetIsa::AArch64(isa) => {
+            isa.enabled_beyond(slate_ir::target::aarch64_isa::AArch64Isa::baseline())
         }
-        slate_parser::target::isa::TargetIsa::Arm(isa) => isa.enabled_beyond(
-            slate_parser::target::arm_isa::ArmIsa::baseline(target.environment),
+        slate_ir::target::isa::TargetIsa::Arm(isa) => isa.enabled_beyond(
+            slate_ir::target::arm_isa::ArmIsa::baseline(target.environment),
         ),
     };
     let mut features = Vec::new();

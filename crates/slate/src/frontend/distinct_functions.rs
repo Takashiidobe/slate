@@ -1,6 +1,6 @@
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
-use slate_parser::ir::{self, BindingId, FloatType, NumericType, Type, TypeDefinitionKind, TypeId};
-use slate_parser::target_info::TargetOs;
+use slate_ir::target_info::TargetOs;
+use slate_ir::{self as ir, BindingId, FloatType, NumericType, Type, TypeDefinitionKind, TypeId};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Unit<'a> {

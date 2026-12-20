@@ -1,6 +1,7 @@
 use crate::compiler_args::{CompilerArgError, CompilerFlavor, parse_clang_integer};
 use crate::compiler_options::Optimization;
 use crate::target_info::{TargetFamily, TargetOs};
+pub use slate_ir::options::Instrumentation;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Sanitizer {
@@ -421,23 +422,6 @@ const FUZZER_COVERAGE: u32 = coverage_mask(&[
     Coverage::PcTable,
 ]);
 const COVERAGE_UNSUPPORTED: u64 = mask(&[Scudo, Realtime]);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Instrumentation {
-    Address,
-    KernelAddress,
-    Thread,
-}
-
-impl Instrumentation {
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Address => "address",
-            Self::KernelAddress => "kernel-address",
-            Self::Thread => "thread",
-        }
-    }
-}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct Sanitizers {

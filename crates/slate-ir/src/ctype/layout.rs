@@ -1,10 +1,8 @@
 use super::{
     CTypeKind, CTypes, Extent, FixedKind, FixedRank, FixedType, FloatKind, IntRank, QualType,
 };
-use crate::ir::{
-    Access, FixedPointType, FloatType, NumericType, PointerSpace, Type, VariableExtent,
-};
 use crate::target_info::{LongDoubleFormat, TargetInfo};
+use crate::{Access, FixedPointType, FloatType, NumericType, PointerSpace, Type, VariableExtent};
 
 impl CTypes {
     pub fn ir_type(&self, q: QualType, target: &TargetInfo) -> Type {

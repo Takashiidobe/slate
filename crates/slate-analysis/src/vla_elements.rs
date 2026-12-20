@@ -1,7 +1,7 @@
 use crate::counted_loops::{for_each_let, plain_local};
 use foldhash::{HashMap, HashMapExt, HashSet};
+use slate_ir::*;
 use slate_parser::ast::MacroExpansionId;
-use slate_parser::ir::*;
 
 fn primitive(ty: &Type) -> bool {
     match ty {

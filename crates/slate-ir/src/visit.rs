@@ -529,7 +529,7 @@ impl<V: Visitor> Walker<'_, V> {
                 }
             }
         }
-        crate::sema::deep(|| self.place_kind(place));
+        crate::deep(|| self.place_kind(place));
         for wrap in wraps {
             match *wrap {
                 MacroWrap::Value(expansion) => self.visitor.leave_expansion(expansion),
@@ -550,7 +550,7 @@ impl<V: Visitor> Walker<'_, V> {
                 MacroWrap::Argument { expansion, .. } => self.visitor.enter_value_hole(expansion),
             }
         }
-        crate::sema::deep(|| self.value_kind(value));
+        crate::deep(|| self.value_kind(value));
         for wrap in wraps {
             match *wrap {
                 MacroWrap::Value(expansion) => self.visitor.leave_expansion(expansion),
@@ -743,7 +743,7 @@ impl<V: ReadVisitor> ReadWalker<'_, V> {
                 }
             }
         }
-        crate::sema::deep(|| self.place_kind(place));
+        crate::deep(|| self.place_kind(place));
         for wrap in wraps {
             match *wrap {
                 MacroWrap::Value(expansion) => self.visitor.leave_expansion(expansion),
@@ -763,7 +763,7 @@ impl<V: ReadVisitor> ReadWalker<'_, V> {
                 MacroWrap::Argument { expansion, .. } => self.visitor.enter_value_hole(expansion),
             }
         }
-        crate::sema::deep(|| self.value_kind(value));
+        crate::deep(|| self.value_kind(value));
         for wrap in wraps {
             match *wrap {
                 MacroWrap::Value(expansion) => self.visitor.leave_expansion(expansion),

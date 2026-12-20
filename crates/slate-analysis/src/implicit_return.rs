@@ -1,10 +1,10 @@
 use crate::def_use::deep;
 use foldhash::HashSet;
-use slate_parser::ast::Span;
-use slate_parser::ir::{
+use slate_ir::{
     AsmPiece, BindingId, Fallthrough, Function, Statement, Visitor, walk_function_body,
     walk_function_value,
 };
+use slate_parser::ast::Span;
 
 pub(crate) fn unread_captures(function: &Function) -> Option<HashSet<BindingId>> {
     let (Some(body), Some(Fallthrough::Return(value))) = (&function.body, &function.fallthrough)

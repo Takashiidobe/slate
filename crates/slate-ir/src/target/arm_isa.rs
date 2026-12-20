@@ -1,4 +1,4 @@
-use crate::compiler_args::CompilerFlavor;
+use crate::flavor::CompilerFlavor;
 use crate::target::aarch64_isa::{ArmFeature, ArmFeatures, ArmMarch, ArmVersion, Rules};
 use crate::target_info::TargetEnvironment;
 use std::str::FromStr;

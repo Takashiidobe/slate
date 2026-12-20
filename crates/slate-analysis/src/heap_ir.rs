@@ -1,9 +1,9 @@
 use crate::counted_loops::plain_access;
-use slate_parser::ast::Span;
-use slate_parser::ir::{
-    self, BindingId, Callee, ConversionKind, Place, PlaceKind, PointerSpace, ReadVisitor,
+use slate_ir::{
+    self as ir, BindingId, Callee, ConversionKind, Place, PlaceKind, PointerSpace, ReadVisitor,
     Statement, Type, Value, ValueKind,
 };
+use slate_parser::ast::Span;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum Ending {

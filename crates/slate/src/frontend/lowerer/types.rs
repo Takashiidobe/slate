@@ -1,6 +1,6 @@
 use super::*;
-use slate_parser::sema::ctype::{CTypeKind, CTypes, FloatKind, IntRank, QualType};
-use slate_parser::target_info::{Endian, TargetEnvironment, TargetFamily, TargetOs};
+use slate_ir::ctype::{CTypeKind, CTypes, FloatKind, IntRank, QualType};
+use slate_ir::target_info::{Endian, TargetEnvironment, TargetFamily, TargetOs};
 
 #[derive(PartialEq, Eq)]
 enum LayoutClass {

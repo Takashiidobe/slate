@@ -2,8 +2,8 @@ use crate::counted_loops::{for_each_let, integer_constant, plain_local};
 use crate::def_use::DefUse;
 use crate::identity::Known;
 use foldhash::{HashMap, HashMapExt};
+use slate_ir::*;
 use slate_parser::ast::MacroExpansionId;
-use slate_parser::ir::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ArrayAlias {

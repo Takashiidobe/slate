@@ -6,6 +6,7 @@ use super::hir::{
     DeclKind as HirDeclKind, ExprId, ItemKind, OmpLoopNest, OmpLoopStart, OmpShape, OmpStatement,
     SehHandler as HirSehHandler, Site, StmtId, StmtKind as HirStmtKind,
 };
+use super::names::NameResolution;
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
@@ -36,11 +37,11 @@ impl TypeResolver {
     pub(super) fn empty_module(&self) -> Module {
         let mut module = Module::new(self.dialect().target().clone());
         module.zero_init_padding_bits = self.dialect().options().codegen.zero_init_padding_bits;
-        module.alloca = crate::ir::AllocaLayout::for_dialect(self.dialect());
+        module.alloca = super::ir_attributes::alloca_layout(self.dialect());
         module.hosted = self.dialect().options().hosted;
         module.nostdinc = self.dialect().options().nostdinc;
         module.null_pointer_is_valid = !self.dialect().options().codegen.delete_null_pointer_checks;
-        module.machine = crate::ir::MachineCodegen::from_options(
+        module.machine = super::ir_attributes::machine_codegen(
             &self.dialect().options().codegen,
             &module.target,
         );

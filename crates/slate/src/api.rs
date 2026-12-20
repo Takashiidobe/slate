@@ -24,7 +24,7 @@ pub enum Error {
 pub fn slate_ir_with_args(
     path: &Path,
     compiler_args: &[String],
-) -> Result<(slate_parser::ir::Module, slate_parser::files::Files), Error> {
+) -> Result<(slate_ir::Module, slate_parser::files::Files), Error> {
     frontend::parse_module_with_args(path, compiler_args).map_err(Error::from)
 }
 
@@ -32,7 +32,7 @@ pub fn slate_ir_with_passes(
     path: &Path,
     compiler_args: &[String],
     passes: &slate_analysis::transform::Passes,
-) -> Result<(slate_parser::ir::Module, slate_parser::files::Files), Error> {
+) -> Result<(slate_ir::Module, slate_parser::files::Files), Error> {
     frontend::parse_module_with_passes(path, compiler_args, passes).map_err(Error::from)
 }
 
@@ -49,7 +49,7 @@ fn single_file_options(path: &Path) -> frontend::lowerer::LowerOptions {
 
 /// Lower an already parsed module with the single-file translation pipeline.
 pub fn translate_ir(
-    module: &slate_parser::ir::Module,
+    module: &slate_ir::Module,
     files: &slate_parser::files::Files,
     path: &Path,
 ) -> Result<String, Error> {
