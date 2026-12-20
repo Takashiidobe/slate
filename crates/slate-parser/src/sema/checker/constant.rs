@@ -90,6 +90,14 @@ impl Visitor for InvalidConstantArithmetic<'_, '_> {
                 }
                 Ok(())
             }
+            ExprKind::SizeOfExpr(_)
+            | ExprKind::SizeOfType { .. }
+            | ExprKind::CountOfExpr(_)
+            | ExprKind::CountOfType { .. }
+                if self.types.constant_integer(expr).is_err() =>
+            {
+                Err((expr.clone(), "size of a variable length array"))
+            }
             ExprKind::SizeOfExpr(_) | ExprKind::AlignOfExpr(..) | ExprKind::CountOfExpr(_) => {
                 Ok(())
             }
@@ -120,7 +128,7 @@ impl Visitor for InvalidConstantArithmetic<'_, '_> {
             }
             ExprKind::Cast { value, .. } => {
                 self.operand(value)?;
-                visit::walk_expr(self, expr)
+                self.visit_expr(value)
             }
             _ => visit::walk_expr(self, expr),
         }

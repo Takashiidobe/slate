@@ -23,14 +23,6 @@ struct Stats {
     known: usize,
 }
 
-fn known_issue(path: &Path, error: &slate_ephyra::Violation) -> bool {
-    let file = path.file_name().and_then(|s| s.to_str()).unwrap();
-    match (file, error.function.as_str()) {
-        ("c99-const-expr-11.c", "module") => error.rule.ends_with("is out of scope"),
-        _ => false,
-    }
-}
-
 fn check(path: &Path, source: String, args: Vec<String>, stats: &mut Stats) -> Result<(), String> {
     let macros = args.iter().any(|a| a == "--show-macros");
     let all_declarations = args.iter().any(|a| a == "--all-declarations");
@@ -61,10 +53,6 @@ fn check(path: &Path, source: String, args: Vec<String>, stats: &mut Stats) -> R
                     && e.function == "@nested_functions"
                     && e.rule == "callee %18 is out of scope" =>
             {
-                known = true;
-                Ok(())
-            }
-            Err(e) if known_issue(path, &e) && (stage == "input" || known) => {
                 known = true;
                 Ok(())
             }
@@ -221,7 +209,7 @@ fn gate(root: PathBuf, parser: bool) {
         failures.len(),
         failures.join("\n")
     );
-    assert!(totals.known <= if parser { 9 } else { 0 });
+    assert!(totals.known <= if parser { 1 } else { 0 });
 }
 
 #[test]

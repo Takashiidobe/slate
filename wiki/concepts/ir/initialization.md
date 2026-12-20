@@ -190,6 +190,11 @@ initializer, not the type.
   runs only in its arm. `sizeof` captures only when the named type is itself a
   VLA (`sizeof(int (*)[n])` is constant). Casts capture every bound before the
   operand. `_Alignof` evaluates nothing (`variable_length_array_type_names.c`).
+  A static-storage initializer captures nothing: gcc and clang never run its
+  type-name bounds, so `(int (*)[n])sa` there is a bare `pointer_cast` whose
+  type names an extent no statement binds, and a runtime `sizeof` or
+  `_Countof` in it is rejected (gcc-dg `c99-const-expr-11.c`,
+  `error/clang/linux/x86_64/static_initializer_vla_size.c`).
   `_Countof` is a constant unless the outermost bound is variable; only then
   does it capture the type name's bounds or evaluate its operand, and the count
   reads the outer extent (`int [7][n]` is 7, `*p++` on `int (*)[n]` increments

@@ -748,11 +748,13 @@ impl Lowerer {
                 TypeEvaluation::Extent(Extent { binding, size }) => {
                     let count = self.expr(size)?;
                     self.types.entities.declare(binding, count.c, false);
-                    extents.push((binding, count.value));
+                    if !self.in_constant_initializer {
+                        extents.push((binding, count.value));
+                    }
                 }
                 TypeEvaluation::Operand(operand) => {
                     let value = self.expr(operand)?;
-                    if !super::effects::has_effects(&value.value) {
+                    if self.in_constant_initializer || !super::effects::has_effects(&value.value) {
                         continue;
                     }
                     let binding = self.fresh();
