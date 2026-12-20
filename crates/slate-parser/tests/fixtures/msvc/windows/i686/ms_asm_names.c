@@ -72,7 +72,7 @@ int names(int param, struct outer *pointer) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
+// DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : i32 {
 // DEFAULT-NEXT:         %[[VALUE_HEADER_ENUM:[0-9]+]] HEADER_ENUM = const<i32>(3);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_inner:[0-9]+]] inner = struct {
@@ -85,7 +85,7 @@ int names(int param, struct outer *pointer) {
 // DEFAULT-NEXT:         field2 arr: array<i32, 4>;
 // DEFAULT-NEXT:     } [size=28, align=4, offsets=[0, 4, 12]];
 // DEFAULT-NEXT:     type @type[[TYPE_outer_t:[0-9]+]] outer_t = @type[[TYPE_outer]];
-// DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : u32 {
+// DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = enum : i32 {
 // DEFAULT-NEXT:         %[[VALUE_SEVEN:[0-9]+]] SEVEN = const<i32>(7);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     global %[[VALUE_header_global:[0-9]+]] header_global: i32 [storage=static] [linkage=external];

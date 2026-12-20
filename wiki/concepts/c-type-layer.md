@@ -287,6 +287,10 @@ Checking, both IR dump views and lowering share that resolver and its `Dialect`
   aggregates, so `AbiOperand` carries the qualifier: clang passes atomic records
   in MEMORY, gcc as the unqualified record, MSVC by `win64` size rules on the
   lock-word layout. `win_arm64` rejects it.
+- Enums without a fixed type (`define_new_tag`): clang and gcc pick the first of
+  `int`, `unsigned int`, `long`, ... that holds every value. MSVC always uses
+  `int` and wraps each enumerator to `int` as it is declared, so a later
+  initializer sees the wrapped value (`msvc/.../enum_int_truncation.c`).
 - Layout does not branch on flavor in `sema/module.rs`.
 
 ## Adding a rule

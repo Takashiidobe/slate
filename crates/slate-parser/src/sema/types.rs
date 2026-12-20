@@ -3652,6 +3652,7 @@ impl Elaborator<'_> {
                     None => None,
                 };
                 let int_ty = self.ctypes.int();
+                let int_only = fixed_member.is_none() && self.flavor().is_msvc();
                 let mut values = Vec::new();
                 let mut previous: Option<(BigInt, QualType)> = None;
                 for item in enumerators {
@@ -3675,6 +3676,11 @@ impl Elaborator<'_> {
                         }
                         (None, Some((previous, own))) => (previous + 1, own),
                         (None, None) => (BigInt::ZERO, int_ty),
+                    };
+                    let value = if int_only {
+                        crate::const_expr::WideInt::wrap(value, 32, true).value
+                    } else {
+                        value
                     };
                     let redeclared = redefines
                         .and_then(|_| self.declarations.get(&item.id))
@@ -3721,6 +3727,8 @@ impl Elaborator<'_> {
                     .all(|(_, _, value)| self.integer_fits(value, int_ty));
                 let underlying_c = if let Some(fixed_underlying) = fixed_underlying {
                     fixed_underlying
+                } else if int_only {
+                    int_ty
                 } else {
                     let signed = values
                         .iter()

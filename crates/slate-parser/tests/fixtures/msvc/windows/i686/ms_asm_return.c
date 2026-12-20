@@ -27,7 +27,7 @@
 // DEFAULT-NEXT:     type @type[[TYPE_ULONGLONG:[0-9]+]] ULONGLONG = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_LONGLONG:[0-9]+]] LONGLONG = i64;
 // DEFAULT-NEXT:     type @type[[TYPE_DWORD:[0-9]+]] DWORD = u32;
-// DEFAULT-NEXT:     type @type[[TYPE_Result:[0-9]+]] Result = enum : u32 {
+// DEFAULT-NEXT:     type @type[[TYPE_Result:[0-9]+]] Result = enum : i32 {
 // DEFAULT-NEXT:         %[[VALUE_First:[0-9]+]] First = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_Second:[0-9]+]] Second = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];
@@ -107,7 +107,7 @@
 // DEFAULT-NEXT:             out 0 "{eax}" [{ax}] width 32 place<u32>(%[[VALUE10]]);
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_enumeration:[0-9]+]] @enumeration() -> @type[[TYPE_Result]] [linkage=external] [fallthrough=ret(int_to_enum<@type[[TYPE_Result]], reason=return>(read<u32>(%[[VALUE11:[0-9]+]])))] {
+// DEFAULT-NEXT:     fn %[[VALUE_enumeration:[0-9]+]] @enumeration() -> @type[[TYPE_Result]] [linkage=external] [fallthrough=ret(int_to_enum<@type[[TYPE_Result]], reason=return>(reinterpret<i32, reason=return, fits=unknown>(read<u32>(%[[VALUE11:[0-9]+]]))))] {
 // DEFAULT-NEXT:         let %[[VALUE11]]: u32 [synthetic] = const<u32>(0);
 // DEFAULT-NEXT:         asm volatile "mov eax, 1" [dialect=intel] {
 // DEFAULT-NEXT:             template: "mov eax, 1";

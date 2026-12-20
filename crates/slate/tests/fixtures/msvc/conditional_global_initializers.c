@@ -145,7 +145,7 @@ int main(void) {
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct op {
 // CHECK-NEXT:     text: ptrlen,
-// CHECK-NEXT:     r#type: u32,
+// CHECK-NEXT:     r#type: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: static operators: __SlateAlign16<[op; 5]> = __SlateAlign16(
@@ -285,15 +285,15 @@ int main(void) {
 // CHECK-NEXT:     ],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: const TOK_LPAR: u32 = 0;
+// CHECK-NEXT: const TOK_LPAR: i32 = 0;
 // CHECK-EMPTY:
-// CHECK-NEXT: const TOK_RPAR: u32 = 1;
+// CHECK-NEXT: const TOK_RPAR: i32 = 1;
 // CHECK-EMPTY:
-// CHECK-NEXT: const TOK_AND: u32 = 2;
+// CHECK-NEXT: const TOK_AND: i32 = 2;
 // CHECK-EMPTY:
-// CHECK-NEXT: const TOK_OR: u32 = 3;
+// CHECK-NEXT: const TOK_OR: i32 = 3;
 // CHECK-EMPTY:
-// CHECK-NEXT: const TOK_NOT: u32 = 4;
+// CHECK-NEXT: const TOK_NOT: i32 = 4;
 // X86_64-PC-WINDOWS-MSVC-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: #[repr(C, align(16))]
 // X86_64-PC-WINDOWS-MSVC-NEXT: struct __SlateAlign16<T>(T);
@@ -367,9 +367,9 @@ int main(void) {
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     core::ptr::addr_of_mut!(buffer_a) as *mut i8,
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// X86_64-PC-WINDOWS-MSVC-NEXT: static picks: __SlateAlign16<[*const u32; 2]> = __SlateAlign16(
-// I686-PC-WINDOWS-MSVC-NEXT: static picks: __SlateConst<[*const u32; 2]> = __SlateConst(
-// AARCH64-PC-WINDOWS-MSVC-NEXT: static picks: __SlateConst<[*const u32; 2]> = __SlateConst(
+// X86_64-PC-WINDOWS-MSVC-NEXT: static picks: __SlateAlign16<[*const i32; 2]> = __SlateAlign16(
+// I686-PC-WINDOWS-MSVC-NEXT: static picks: __SlateConst<[*const i32; 2]> = __SlateConst(
+// AARCH64-PC-WINDOWS-MSVC-NEXT: static picks: __SlateConst<[*const i32; 2]> = __SlateConst(
 // CHECK-NEXT:     [
 // CHECK-NEXT:         core::ptr::addr_of!(operators.0[3].r#type),
 // CHECK-NEXT:         core::ptr::addr_of!(operators.0[1].r#type),
@@ -435,13 +435,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     for i in 0..((core::mem::size_of::<[op; 5]>() as u64)
 // X86_64-PC-WINDOWS-MSVC-NEXT:         / (core::mem::size_of::<op>() as u64)) {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         CHECK!(operators.0[i as usize].r#type == ((i as u32) as u32));
 // I686-PC-WINDOWS-MSVC-NEXT:     for i in 0..((core::mem::size_of::<[op; 5]>() as u32)
 // I686-PC-WINDOWS-MSVC-NEXT:         / (core::mem::size_of::<op>() as u32)) {
-// I686-PC-WINDOWS-MSVC-NEXT:         CHECK!(operators.0[i as usize].r#type == (i as u32));
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     for i in 0..((core::mem::size_of::<[op; 5]>() as u64)
 // AARCH64-PC-WINDOWS-MSVC-NEXT:         / (core::mem::size_of::<op>() as u64)) {
-// AARCH64-PC-WINDOWS-MSVC-NEXT:         CHECK!(operators.0[i as usize].r#type == ((i as u32) as u32));
+// CHECK-NEXT:         CHECK!(operators.0[i as usize].r#type == ((i as i32) as i32));
 // CHECK-NEXT:         CHECK__2!(same(operators.0[i as usize].text, texts.0[i as usize]));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     CHECK!(

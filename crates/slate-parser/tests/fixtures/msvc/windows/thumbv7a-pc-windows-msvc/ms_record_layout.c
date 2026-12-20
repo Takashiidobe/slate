@@ -246,7 +246,7 @@ _Static_assert(_Alignof(struct G8) == 4, "G8 align");
 // TARGET-NEXT:         field1 b: i8 : 2;
 // TARGET-NEXT:         field2 c: u16 : 9;
 // TARGET-NEXT:     } [size=4, align=2, offsets=[0, 0, 2], bit_offsets=[Some(0), Some(1), Some(16)], bit_units=[(0, 1), (2, 2)], field_units=[Some(0), Some(0), Some(1)]];
-// TARGET-NEXT:     type @type[[TYPE_E:[0-9]+]] E = enum : u32 {
+// TARGET-NEXT:     type @type[[TYPE_E:[0-9]+]] E = enum : i32 {
 // TARGET-NEXT:         %[[VALUE_EA:[0-9]+]] EA = const<i32>(0);
 // TARGET-NEXT:         %[[VALUE_EB:[0-9]+]] EB = const<i32>(1);
 // TARGET-NEXT:     } [size=4, align=4];
