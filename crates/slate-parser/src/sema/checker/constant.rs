@@ -256,13 +256,16 @@ pub(in crate::sema) fn integer_constant_expression<'e>(
         Shape::NotConstant(call) => return IntegerConstant::NotConstant(call),
     }
     let target = types.fold_target();
-    let result = types.constant_value(expr).and_then(|value| match value.ty {
-        Type::Bool | Type::Numeric(NumericType::Integer { .. }) => {
-            crate::sema::fold::integer_constant(&value, target).ok_or(ResolveError::Rejected(
-                "nonconstant or undefined integer expression",
-            ))
+    let result = types.constant_value(expr).and_then(|value| {
+        let enumerated = types.ctypes.enum_underlying(value.c).is_some();
+        match value.ty {
+            Type::Bool | Type::Numeric(NumericType::Integer { .. }) => {}
+            Type::Defined(_) if enumerated => {}
+            _ => return Err(ResolveError::Rejected("non-integer constant expression")),
         }
-        _ => Err(ResolveError::Rejected("non-integer constant expression")),
+        crate::sema::fold::integer_constant(&value, target).ok_or(ResolveError::Rejected(
+            "nonconstant or undefined integer expression",
+        ))
     });
     match result {
         Ok(value) => IntegerConstant::Value(value),
