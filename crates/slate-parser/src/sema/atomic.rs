@@ -10,13 +10,13 @@ use crate::compiler_args::CompilerFlavor;
 use crate::ir::*;
 use num_bigint::BigInt;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub(super) struct AtomicBuiltin {
     operation: AtomicOperation,
     scoped: bool,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 enum AtomicOperation {
     Init,
     Load {
@@ -52,14 +52,14 @@ struct Exchange {
     scope: SyncScope,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub(super) enum CompareExchangeSource {
     C11 { weak: bool },
     Gnu { generic: bool },
 }
 
 // the legacy __sync builtins take no ordering argument and ignore any trailing ones
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub(super) enum SyncBuiltin {
     Fetch { op: FetchOp, postfix: bool },
     CompareAndSwap(CompareExchangeForm),
@@ -69,14 +69,14 @@ pub(super) enum SyncBuiltin {
     Synchronize,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub(super) enum LockFreeQuery {
     C11,
     Always,
     Runtime,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub(super) enum FetchOp {
     Add,
     Sub,
@@ -89,6 +89,101 @@ pub(super) enum FetchOp {
     FloatExtremum(ArithOp),
     UIncWrap,
     UDecWrap,
+}
+
+impl std::fmt::Display for AtomicBuiltin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use AtomicOperation::*;
+        if self.scoped {
+            f.write_str("scoped.")?
+        }
+        f.write_str("atomic.")?;
+        match self.operation {
+            Init => f.write_str("init"),
+            Load { generic } => f.write_str(if generic { "load.generic" } else { "load" }),
+            Store { generic } => f.write_str(if generic { "store.generic" } else { "store" }),
+            Exchange { generic } => f.write_str(if generic {
+                "exchange.generic"
+            } else {
+                "exchange"
+            }),
+            CompareExchange(CompareExchangeSource::C11 { weak }) => f.write_str(if weak {
+                "compare_exchange.weak"
+            } else {
+                "compare_exchange.strong"
+            }),
+            CompareExchange(CompareExchangeSource::Gnu { generic }) => f.write_str(if generic {
+                "compare_exchange.generic"
+            } else {
+                "compare_exchange"
+            }),
+            Fetch {
+                op,
+                postfix,
+                byte_offsets,
+            } => {
+                op.print_fetch(f, postfix)?;
+                if byte_offsets {
+                    f.write_str(".bytes")?
+                }
+                Ok(())
+            }
+            TestAndSet => f.write_str("test_and_set"),
+            Clear => f.write_str("clear"),
+            Fence(scope) => write!(f, "fence.{scope}"),
+            Sync(s) => {
+                f.write_str("sync.")?;
+                match s {
+                    SyncBuiltin::Fetch { op, postfix } => op.print_fetch(f, postfix),
+                    SyncBuiltin::CompareAndSwap(form) => write!(f, "compare_and_swap.{form}"),
+                    SyncBuiltin::LockTestAndSet => f.write_str("lock_test_and_set"),
+                    SyncBuiltin::LockRelease => f.write_str("lock_release"),
+                    SyncBuiltin::Swap => f.write_str("swap"),
+                    SyncBuiltin::Synchronize => f.write_str("synchronize"),
+                }
+            }
+            LockFree(q) => f.write_str(match q {
+                LockFreeQuery::C11 => "lock_free.c11",
+                LockFreeQuery::Always => "lock_free.always",
+                LockFreeQuery::Runtime => "lock_free.runtime",
+            }),
+        }
+    }
+}
+
+impl FetchOp {
+    fn print_fetch(self, f: &mut std::fmt::Formatter<'_>, postfix: bool) -> std::fmt::Result {
+        if postfix {
+            f.write_str("fetch_")?
+        }
+        match self {
+            Self::FloatExtremum(op) => write!(f, "f{op}")?,
+            Self::Min { signed } | Self::Max { signed } => {
+                f.write_str(match signed {
+                    Some(true) => "s",
+                    Some(false) => "u",
+                    None => "",
+                })?;
+                f.write_str(if matches!(self, Self::Min { .. }) {
+                    "min"
+                } else {
+                    "max"
+                })?
+            }
+            Self::Add => f.write_str("add")?,
+            Self::Sub => f.write_str("sub")?,
+            Self::And => f.write_str("and")?,
+            Self::Or => f.write_str("or")?,
+            Self::Xor => f.write_str("xor")?,
+            Self::Nand => f.write_str("nand")?,
+            Self::UIncWrap => f.write_str("uinc")?,
+            Self::UDecWrap => f.write_str("udec")?,
+        }
+        if !postfix {
+            f.write_str("_fetch")?
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

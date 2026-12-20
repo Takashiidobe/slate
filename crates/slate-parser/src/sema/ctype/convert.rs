@@ -16,7 +16,7 @@ impl ConversionContext {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CastKind {
     Identity,
     RecordCopy,
@@ -31,7 +31,7 @@ pub enum CastKind {
     NullPointer,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum EnumTail {
     Identity,
     Arithmetic,

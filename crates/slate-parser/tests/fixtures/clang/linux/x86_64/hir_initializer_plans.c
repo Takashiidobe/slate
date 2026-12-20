@@ -58,125 +58,78 @@ int locals(long wide, float f) {
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR
 // SLATE-FILECHECK-BEGIN HIR
-// HIR: hir
-// HIR-NEXT:   Declaration
-// HIR-NEXT:     DeclGroup None tag=0 definition=true
-// HIR-NEXT:   Declaration
-// HIR-NEXT:     DeclGroup None tag=1 definition=true
-// HIR-NEXT:   Declaration
-// HIR-NEXT:     DeclGroup None
-// HIR-NEXT:       Decl next
-// HIR-NEXT:         Function %2 "int(void)" redeclared="int(void)"
-// HIR-NEXT:           Declared External
-// HIR-NEXT:             Facts inline=false noreturn=false extern=false align=None attributes=[]
-// HIR-NEXT:           Prototype variadic=false
-// HIR-NEXT:   Function
-// HIR-NEXT:     Header %3 locals "int(long, float)" redeclared="int(long, float)" None External
-// HIR-NEXT:       Facts inline=false noreturn=false extern=false align=None attributes=[]
-// HIR-NEXT:       Prototype variadic=false
-// HIR-NEXT:         Parameter %4 wide "long" register=false
-// HIR-NEXT:         Parameter %5 f "float" register=false
-// HIR-NEXT:     Body local_types=2..2
-// HIR-NEXT:       Declaration
-// HIR-NEXT:         DeclGroup None
-// HIR-NEXT:           Decl range
-// HIR-NEXT:             Object %6 "int[4]" merged="int[4]" Automatic linkage=None definition=true constexpr=false register=false
-// HIR-NEXT:               InitializerPlan
-// HIR-NEXT:                 Write $
-// HIR-NEXT:                   Braced "int[4]"
-// HIR-NEXT:                 Write $.index0..=2:"int"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Call %2 "int(void)" : "int" RValue
-// HIR-NEXT:       Declaration
-// HIR-NEXT:         DeclGroup None
-// HIR-NEXT:           Decl q
-// HIR-NEXT:             Object %7 "struct Q" merged="struct Q" Automatic linkage=None definition=true constexpr=false register=false
-// HIR-NEXT:               InitializerPlan
-// HIR-NEXT:                 Write $
-// HIR-NEXT:                   Braced "struct Q"
-// HIR-NEXT:                 Write $.field0:"struct P[2]".index0:"struct P".field0:"int"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Constant const<i32>(1) : "int" RValue
-// HIR-NEXT:                 Write $.field0:"struct P[2]".index0:"struct P".field1:"short"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Arithmetic) Assign -> "short" : "short" RValue
-// HIR-NEXT:                       Load : "long" RValue
-// HIR-NEXT:                         Var %4 : "long" LValue
-// HIR-NEXT:                 Write $.field0:"struct P[2]".index1:"struct P"
-// HIR-NEXT:                   Braced "struct P"
-// HIR-NEXT:                 Write $.field0:"struct P[2]".index1:"struct P".field0:"int"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Arithmetic) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Load : "float" RValue
-// HIR-NEXT:                         Var %5 : "float" LValue
-// HIR-NEXT:                 Write $.field1:"char[4]"
-// HIR-NEXT:                   CodeUnits "char[4]"
-// HIR-NEXT:                     StringLiteral [97, 98, 0] : "char[3]" LValue
-// HIR-NEXT:                 Write $.field2:"_Complex double"
-// HIR-NEXT:                   Complex "_Complex double"
-// HIR-NEXT:                     Convert Cast(Arithmetic) Assign -> "double" : "double" RValue
-// HIR-NEXT:                       Constant const<f32>(1.0) : "float" RValue
-// HIR-NEXT:                     Convert Cast(Arithmetic) Assign -> "double" : "double" RValue
-// HIR-NEXT:                       Load : "float" RValue
-// HIR-NEXT:                         Var %5 : "float" LValue
-// HIR-NEXT:       Declaration
-// HIR-NEXT:         DeclGroup None
-// HIR-NEXT:           Decl s
-// HIR-NEXT:             Object %8 "short *" merged="short *" Automatic linkage=None definition=true constexpr=false register=false
-// HIR-NEXT:               InitializerPlan
-// HIR-NEXT:                 Write $
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "short *" : "short *" RValue
-// HIR-NEXT:                       Decay : "short *" RValue
-// HIR-NEXT:                         CompoundLiteral Automatic register=false align=None : "short[2]" LValue
-// HIR-NEXT:                           InitializerPlan
-// HIR-NEXT:                             Write $
-// HIR-NEXT:                               Braced "short[2]"
-// HIR-NEXT:                             Write $.index0:"short"
-// HIR-NEXT:                               Element
-// HIR-NEXT:                                 Convert Cast(Arithmetic) Assign -> "short" : "short" RValue
-// HIR-NEXT:                                   Load : "long" RValue
-// HIR-NEXT:                                     Var %4 : "long" LValue
-// HIR-NEXT:                             Write $.index1:"short"
-// HIR-NEXT:                               Element
-// HIR-NEXT:                                 Convert Cast(Arithmetic) Assign -> "short" : "short" RValue
-// HIR-NEXT:                                   Load : "float" RValue
-// HIR-NEXT:                                     Var %5 : "float" LValue
-// HIR-NEXT:       Return
-// HIR-NEXT:         Convert Cast(Identity) Return -> "int" : "int" RValue
-// HIR-NEXT:           Binary Add : "int" RValue
-// HIR-NEXT:             Convert Arithmetic UsualArith -> "int" : "int" RValue
-// HIR-NEXT:               Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                 Binary Add : "int" RValue
-// HIR-NEXT:                   Convert Arithmetic UsualArith -> "int" : "int" RValue
-// HIR-NEXT:                     Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                       Load : "int" RValue
-// HIR-NEXT:                         Deref : "int" LValue
-// HIR-NEXT:                           Offset index_first=false negate=false subscript=true : "int *" RValue
-// HIR-NEXT:                             Decay : "int *" RValue
-// HIR-NEXT:                               Var %6 : "int[4]" LValue
-// HIR-NEXT:                             Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                               Constant const<i32>(3) : "int" RValue
-// HIR-NEXT:                   Convert Arithmetic UsualArith -> "int" : "int" RValue
-// HIR-NEXT:                     Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                       Load : "short" RValue
-// HIR-NEXT:                         Field [1] width=None : "short" LValue
-// HIR-NEXT:                           Deref : "struct P" LValue
-// HIR-NEXT:                             Offset index_first=false negate=false subscript=true : "struct P *" RValue
-// HIR-NEXT:                               Decay : "struct P *" RValue
-// HIR-NEXT:                                 Field [0] width=None : "struct P[2]" LValue
-// HIR-NEXT:                                   Var %7 : "struct Q" LValue
-// HIR-NEXT:                               Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                                 Constant const<i32>(1) : "int" RValue
-// HIR-NEXT:             Convert Arithmetic UsualArith -> "int" : "int" RValue
-// HIR-NEXT:               Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                 Load : "short" RValue
-// HIR-NEXT:                   Deref : "short" LValue
-// HIR-NEXT:                     Offset index_first=false negate=false subscript=true : "short *" RValue
-// HIR-NEXT:                       Load : "short *" RValue
-// HIR-NEXT:                         Var %8 : "short *" LValue
-// HIR-NEXT:                       Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                         Constant const<i32>(1) : "int" RValue
+// HIR: hir {
+// HIR-NEXT:     decl [tag=!0] [definition];
+// HIR-NEXT:     decl [tag=!1] [definition];
+// HIR-NEXT:     decl {
+// HIR-NEXT:         fn %2 @next(): "int(void)" [linkage=external];
+// HIR-NEXT:     };
+// HIR-NEXT:     fn %3 @locals(%4 wide: "long", %5 f: "float"): "int(long, float)" [linkage=external] {
+// HIR-NEXT:         decl {
+// HIR-NEXT:             object %6 range: "int[4]" [storage=automatic] [definition] = init {
+// HIR-NEXT:                 write $ = braced<"int[4]">;
+// HIR-NEXT:                 write $.index0..=2<"int"> = convert<"int", kind=cast.identity, reason=assign>(call<"int", signature="int(void)">(%2));
+// HIR-NEXT:             };
+// HIR-NEXT:         };
+// HIR-NEXT:         decl {
+// HIR-NEXT:             object %7 q: "struct Q" [storage=automatic] [definition] = init {
+// HIR-NEXT:                 write $ = braced<"struct Q">;
+// HIR-NEXT:                 write $.field0<"struct P[2]">.index0<"struct P">.field0<"int"> = convert<"int", kind=cast.identity, reason=assign>(
+// HIR-NEXT:                     const<"int">(1)
+// HIR-NEXT:                 );
+// HIR-NEXT:                 write $.field0<"struct P[2]">.index0<"struct P">.field1<"short"> = convert<"short", kind=cast.arithmetic, reason=assign>(
+// HIR-NEXT:                     load<"long">(var<"long", lvalue>(%4))
+// HIR-NEXT:                 );
+// HIR-NEXT:                 write $.field0<"struct P[2]">.index1<"struct P"> = braced<"struct P">;
+// HIR-NEXT:                 write $.field0<"struct P[2]">.index1<"struct P">.field0<"int"> = convert<"int", kind=cast.arithmetic, reason=assign>(
+// HIR-NEXT:                     load<"float">(var<"float", lvalue>(%5))
+// HIR-NEXT:                 );
+// HIR-NEXT:                 write $.field1<"char[4]"> = code_units<"char[4]">(string<"char[3]", lvalue>([97, 98, 0]));
+// HIR-NEXT:                 write $.field2<"_Complex double"> = complex<"_Complex double">(
+// HIR-NEXT:                     convert<"double", kind=cast.arithmetic, reason=assign>(const<"float">(bits=0x3f800000)),
+// HIR-NEXT:                     convert<"double", kind=cast.arithmetic, reason=assign>(load<"float">(var<"float", lvalue>(%5)))
+// HIR-NEXT:                 );
+// HIR-NEXT:             };
+// HIR-NEXT:         };
+// HIR-NEXT:         decl {
+// HIR-NEXT:             object %8 s: "short *" [storage=automatic] [definition] = init {
+// HIR-NEXT:                 write $ = convert<"short *", kind=cast.identity, reason=assign>(decay<"short *">(
+// HIR-NEXT:                     compound_literal<"short[2]", lvalue> [storage=automatic] init {
+// HIR-NEXT:                         write $ = braced<"short[2]">;
+// HIR-NEXT:                         write $.index0<"short"> = convert<"short", kind=cast.arithmetic, reason=assign>(load<"long">(
+// HIR-NEXT:                             var<"long", lvalue>(%4)
+// HIR-NEXT:                         ));
+// HIR-NEXT:                         write $.index1<"short"> = convert<"short", kind=cast.arithmetic, reason=assign>(load<"float">(
+// HIR-NEXT:                             var<"float", lvalue>(%5)
+// HIR-NEXT:                         ));
+// HIR-NEXT:                     }
+// HIR-NEXT:                 ));
+// HIR-NEXT:             };
+// HIR-NEXT:         };
+// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(binary<"int", op="+">(
+// HIR-NEXT:             convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                 binary<"int", op="+">(
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         load<"int">(deref<"int", lvalue>(offset<"int *">(
+// HIR-NEXT:                             decay<"int *">(var<"int[4]", lvalue>(%6)),
+// HIR-NEXT:                             convert<"int", kind=arithmetic, reason=promotion>(const<"int">(3))
+// HIR-NEXT:                         ) [subscript]))
+// HIR-NEXT:                     )),
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         load<"short">(field<"short", lvalue, path=[1]>(deref<"struct P", lvalue>(offset<"struct P *">(
+// HIR-NEXT:                             decay<"struct P *">(field<"struct P[2]", lvalue, path=[0]>(var<"struct Q", lvalue>(%7))),
+// HIR-NEXT:                             convert<"int", kind=arithmetic, reason=promotion>(const<"int">(1))
+// HIR-NEXT:                         ) [subscript])))
+// HIR-NEXT:                     ))
+// HIR-NEXT:                 )
+// HIR-NEXT:             )),
+// HIR-NEXT:             convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                 load<"short">(deref<"short", lvalue>(offset<"short *">(
+// HIR-NEXT:                     load<"short *">(var<"short *", lvalue>(%8)),
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=promotion>(const<"int">(1))
+// HIR-NEXT:                 ) [subscript]))
+// HIR-NEXT:             ))
+// HIR-NEXT:         ));
+// HIR-NEXT:     }
+// HIR-NEXT: }
 // SLATE-FILECHECK-END HIR

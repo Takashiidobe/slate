@@ -61,125 +61,62 @@ int outer(int n) {
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR
 // SLATE-FILECHECK-BEGIN HIR
-// HIR: hir
-// HIR-NEXT:   Function
-// HIR-NEXT:     Header %0 outer "int(int)" redeclared="int(int)" None External
-// HIR-NEXT:       Facts inline=false noreturn=false extern=false align=None attributes=[]
-// HIR-NEXT:       Prototype variadic=false
-// HIR-NEXT:         Parameter %1 n "int" register=false
-// HIR-NEXT:     Body local_types=0..0
-// HIR-NEXT:       Declaration
-// HIR-NEXT:         DeclGroup None
-// HIR-NEXT:           Decl bias
-// HIR-NEXT:             Object %2 "int" merged="int" Automatic linkage=None definition=true constexpr=false register=false
-// HIR-NEXT:               InitializerPlan
-// HIR-NEXT:                 Write $
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Constant const<i32>(3) : "int" RValue
-// HIR-NEXT:       NestedFunction
-// HIR-NEXT:         Header %3 sum "int(int[*], int)"="int(int *, int)" redeclared="int(int[*], int)"="int(int *, int)" None Internal
-// HIR-NEXT:           Facts inline=false noreturn=false extern=false align=None attributes=[]
-// HIR-NEXT:           Prototype variadic=false
-// HIR-NEXT:             Forward %4 "int"
-// HIR-NEXT:             Parameter %5 values "int[*]" register=false
-// HIR-NEXT:               Extent %9
-// HIR-NEXT:                 Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
-// HIR-NEXT:                   Load : "int" RValue
-// HIR-NEXT:                     Var %4 : "int" LValue
-// HIR-NEXT:             Parameter %4 len "int" register=false
-// HIR-NEXT:         Body local_types=0..0
-// HIR-NEXT:           Declaration
-// HIR-NEXT:             DeclGroup None
-// HIR-NEXT:               Decl total
-// HIR-NEXT:                 Object %6 "int" merged="int" Automatic linkage=None definition=true constexpr=false register=false
-// HIR-NEXT:                   InitializerPlan
-// HIR-NEXT:                     Write $
-// HIR-NEXT:                       Element
-// HIR-NEXT:                         Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                           Load : "int" RValue
-// HIR-NEXT:                             Var %2 : "int" LValue
-// HIR-NEXT:           For %10
-// HIR-NEXT:             Init
-// HIR-NEXT:               Declaration
-// HIR-NEXT:                 DeclGroup None
-// HIR-NEXT:                   Decl i
-// HIR-NEXT:                     Object %7 "int" merged="int" Automatic linkage=None definition=true constexpr=false register=false
-// HIR-NEXT:                       InitializerPlan
-// HIR-NEXT:                         Write $
-// HIR-NEXT:                           Element
-// HIR-NEXT:                             Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                               Constant const<i32>(0) : "int" RValue
-// HIR-NEXT:             Condition
-// HIR-NEXT:               Binary Less : "int" RValue
-// HIR-NEXT:                 Convert Arithmetic UsualArith -> "int" : "int" RValue
-// HIR-NEXT:                   Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                     Load : "int" RValue
-// HIR-NEXT:                       Var %7 : "int" LValue
-// HIR-NEXT:                 Convert Arithmetic UsualArith -> "int" : "int" RValue
-// HIR-NEXT:                   Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                     Load : "int" RValue
-// HIR-NEXT:                       Var %4 : "int" LValue
-// HIR-NEXT:             Increment
-// HIR-NEXT:               Update Add postfix=true computation="int" stored_bits=None : "int" RValue
-// HIR-NEXT:                 Var %7 : "int" LValue
-// HIR-NEXT:                 old Arithmetic Promotion -> "int"
-// HIR-NEXT:                 old Arithmetic UsualArith -> "int"
-// HIR-NEXT:                 right Arithmetic Promotion -> "int"
-// HIR-NEXT:                 right Arithmetic UsualArith -> "int"
-// HIR-NEXT:                 back Cast(Identity) Assign -> "int"
-// HIR-NEXT:             Body
-// HIR-NEXT:               Expr
-// HIR-NEXT:                 Update Add postfix=false computation="int" stored_bits=None : "int" RValue
-// HIR-NEXT:                   Var %6 : "int" LValue
-// HIR-NEXT:                   old Arithmetic Promotion -> "int"
-// HIR-NEXT:                   old Arithmetic UsualArith -> "int"
-// HIR-NEXT:                   Load : "int" RValue
-// HIR-NEXT:                     Deref : "int" LValue
-// HIR-NEXT:                       Offset index_first=false negate=false subscript=true : "int *" RValue
-// HIR-NEXT:                         Load : "int *" RValue
-// HIR-NEXT:                           Var %5 : "int *" LValue
-// HIR-NEXT:                         Convert Arithmetic Promotion -> "int" : "int" RValue
-// HIR-NEXT:                           Load : "int" RValue
-// HIR-NEXT:                             Var %7 : "int" LValue
-// HIR-NEXT:                   right Arithmetic Promotion -> "int"
-// HIR-NEXT:                   right Arithmetic UsualArith -> "int"
-// HIR-NEXT:                   back Cast(Identity) Assign -> "int"
-// HIR-NEXT:           Return
-// HIR-NEXT:             Convert Cast(Identity) Return -> "int" : "int" RValue
-// HIR-NEXT:               Load : "int" RValue
-// HIR-NEXT:                 Var %6 : "int" LValue
-// HIR-NEXT:       Declaration
-// HIR-NEXT:         DeclGroup None
-// HIR-NEXT:           Decl values
-// HIR-NEXT:             Object %8 "int[4]" merged="int[4]" Automatic linkage=None definition=true constexpr=false register=false
-// HIR-NEXT:               InitializerPlan
-// HIR-NEXT:                 Write $
-// HIR-NEXT:                   Braced "int[4]"
-// HIR-NEXT:                 Write $.index0:"int"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Constant const<i32>(1) : "int" RValue
-// HIR-NEXT:                 Write $.index1:"int"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Constant const<i32>(2) : "int" RValue
-// HIR-NEXT:                 Write $.index2:"int"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Constant const<i32>(3) : "int" RValue
-// HIR-NEXT:                 Write $.index3:"int"
-// HIR-NEXT:                   Element
-// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
-// HIR-NEXT:                       Load : "int" RValue
-// HIR-NEXT:                         Var %1 : "int" LValue
-// HIR-NEXT:       Return
-// HIR-NEXT:         Convert Cast(Identity) Return -> "int" : "int" RValue
-// HIR-NEXT:           Call %3 "int(int[*], int)"="int(int *, int)" : "int" RValue
-// HIR-NEXT:             Convert Cast(Identity) Arg -> "int *" : "int *" RValue
-// HIR-NEXT:               Decay : "int *" RValue
-// HIR-NEXT:                 Var %8 : "int[4]" LValue
-// HIR-NEXT:             Convert Cast(Identity) Arg -> "int" : "int" RValue
-// HIR-NEXT:               Constant const<i32>(4) : "int" RValue
-// HIR-NEXT:     NestedScope %3 3..8 references=[BindingId(4), BindingId(2), BindingId(7), BindingId(6), BindingId(5)]
+// HIR: hir {
+// HIR-NEXT:     fn %0 @outer(%1 n: "int"): "int(int)" [linkage=external] {
+// HIR-NEXT:         scope %3 = %3..%8 [references=%4, %2, %7, %6, %5];
+// HIR-NEXT:         decl {
+// HIR-NEXT:             object %2 bias: "int" [storage=automatic] [definition] = init {
+// HIR-NEXT:                 write $ = convert<"int", kind=cast.identity, reason=assign>(const<"int">(3));
+// HIR-NEXT:             };
+// HIR-NEXT:         };
+// HIR-NEXT:         nested fn %3 @sum(forward %4: "int"; %5 values: "int[*]" [extent %9 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
+// HIR-NEXT:             load<"int">(var<"int", lvalue>(%4))
+// HIR-NEXT:         )], %4 len: "int"): "int(int[*], int)" aka "int(int *, int)" [linkage=internal] {
+// HIR-NEXT:             decl {
+// HIR-NEXT:                 object %6 total: "int" [storage=automatic] [definition] = init {
+// HIR-NEXT:                     write $ = convert<"int", kind=cast.identity, reason=assign>(load<"int">(var<"int", lvalue>(%2)));
+// HIR-NEXT:                 };
+// HIR-NEXT:             };
+// HIR-NEXT:             for %10 {
+// HIR-NEXT:                 decl {
+// HIR-NEXT:                     object %7 i: "int" [storage=automatic] [definition] = init {
+// HIR-NEXT:                         write $ = convert<"int", kind=cast.identity, reason=assign>(const<"int">(0));
+// HIR-NEXT:                     };
+// HIR-NEXT:                 };
+// HIR-NEXT:                 condition binary<"int", op="<">(
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         load<"int">(var<"int", lvalue>(%7))
+// HIR-NEXT:                     )),
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         load<"int">(var<"int", lvalue>(%4))
+// HIR-NEXT:                     ))
+// HIR-NEXT:                 );
+// HIR-NEXT:                 increment update<"int", op="+", computation="int">(var<"int", lvalue>(%7)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>];
+// HIR-NEXT:                 body {
+// HIR-NEXT:                     update<"int", op="+", computation="int">(var<"int", lvalue>(%6), load<"int">(deref<"int", lvalue>(
+// HIR-NEXT:                         offset<"int *">(
+// HIR-NEXT:                             load<"int *">(var<"int *", lvalue>(%5)),
+// HIR-NEXT:                             convert<"int", kind=arithmetic, reason=promotion>(load<"int">(var<"int", lvalue>(%7)))
+// HIR-NEXT:                         ) [subscript]
+// HIR-NEXT:                     ))) [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>];
+// HIR-NEXT:                 }
+// HIR-NEXT:             };
+// HIR-NEXT:             return convert<"int", kind=cast.identity, reason=return>(load<"int">(var<"int", lvalue>(%6)));
+// HIR-NEXT:         }
+// HIR-NEXT:         decl {
+// HIR-NEXT:             object %8 values: "int[4]" [storage=automatic] [definition] = init {
+// HIR-NEXT:                 write $ = braced<"int[4]">;
+// HIR-NEXT:                 write $.index0<"int"> = convert<"int", kind=cast.identity, reason=assign>(const<"int">(1));
+// HIR-NEXT:                 write $.index1<"int"> = convert<"int", kind=cast.identity, reason=assign>(const<"int">(2));
+// HIR-NEXT:                 write $.index2<"int"> = convert<"int", kind=cast.identity, reason=assign>(const<"int">(3));
+// HIR-NEXT:                 write $.index3<"int"> = convert<"int", kind=cast.identity, reason=assign>(load<"int">(
+// HIR-NEXT:                     var<"int", lvalue>(%1)
+// HIR-NEXT:                 ));
+// HIR-NEXT:             };
+// HIR-NEXT:         };
+// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(call<"int", signature="int(int[*], int)" aka "int(int *, int)">(%3, convert<"int *", kind=cast.identity, reason=arg>(
+// HIR-NEXT:             decay<"int *">(var<"int[4]", lvalue>(%8))
+// HIR-NEXT:         ), convert<"int", kind=cast.identity, reason=arg>(const<"int">(4))));
+// HIR-NEXT:     }
+// HIR-NEXT: }
 // SLATE-FILECHECK-END HIR
