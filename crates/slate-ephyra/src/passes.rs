@@ -286,6 +286,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut inputs = 16usize;
     let mut edge_limit = 32usize;
     let mut exhaustive_bits = 6u32;
+    let mut jobs = 8usize;
     let mut slot_filter = SlotFilter::Both;
     let mut mode = Mode::ControlFlow;
     while let Some(flag) = args.next() {
@@ -306,6 +307,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--inputs" => inputs = number(value()?)? as usize,
             "--edge-limit" => edge_limit = number(value()?)? as usize,
             "--exhaustive-bits" => exhaustive_bits = number(value()?)? as u32,
+            "--jobs" => jobs = number(value()?)?.max(1) as usize,
             "--mode" => mode = Mode::parse(&value()?)?,
             _ => return Err(format!("unknown fuzz-passes option {flag}")),
         }
@@ -317,17 +319,77 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         Some(names) => select_passes(&names)?,
         None => default_fuzz_passes(),
     };
-    let stats = fuzz_inner(
-        mode,
-        seed,
-        cases,
-        depth as u32,
-        inputs,
-        edge_limit,
-        exhaustive_bits,
-        slot_filter,
-        &selected,
-    )?;
+    let workers = jobs.min(cases as usize);
+    let stats = if workers <= 1 {
+        fuzz_inner(
+            mode,
+            seed,
+            cases,
+            depth as u32,
+            inputs,
+            edge_limit,
+            exhaustive_bits,
+            slot_filter,
+            &selected,
+        )?
+    } else {
+        let started = Instant::now();
+        let selected_ref = &selected;
+        let base = cases / workers as u64;
+        let rem = cases % workers as u64;
+        let results: Vec<Result<FuzzStats, String>> = std::thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(workers);
+            let mut offset = 0u64;
+            for i in 0..workers {
+                let count = base + u64::from((i as u64) < rem);
+                let chunk_seed = seed.wrapping_add(offset);
+                offset += count;
+                handles.push(
+                    std::thread::Builder::new()
+                        .stack_size(crate::STACK_SIZE)
+                        .spawn_scoped(scope, move || {
+                            fuzz_inner(
+                                mode,
+                                chunk_seed,
+                                count,
+                                depth as u32,
+                                inputs,
+                                edge_limit,
+                                exhaustive_bits,
+                                slot_filter,
+                                selected_ref,
+                            )
+                        })
+                        .map_err(|e| format!("failed to spawn worker thread: {e}")),
+                );
+            }
+            handles
+                .into_iter()
+                .map(|handle| {
+                    handle?
+                        .join()
+                        .map_err(|_| "fuzz-passes worker panicked".to_owned())?
+                })
+                .collect()
+        });
+        let mut merged = FuzzStats {
+            steps: 0,
+            rate: 0.0,
+            per_pass: BTreeMap::new(),
+        };
+        for result in results {
+            let part = result?;
+            merged.steps += part.steps;
+            for (key, s) in part.per_pass {
+                let entry = merged.per_pass.entry(key).or_default();
+                entry.changed += s.changed;
+                entry.checked += s.checked;
+                entry.inconclusive += s.inconclusive;
+            }
+        }
+        merged.rate = cases as f64 / started.elapsed().as_secs_f64();
+        merged
+    };
     let summary: Vec<String> = stats
         .per_pass
         .into_iter()
@@ -340,7 +402,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         })
         .collect();
     println!(
-        "mode={} seed={seed} cases={cases} passes={} steps={} violations=0 modules/s={:.1} stats(changed/checked/inconclusive)=[{}]",
+        "mode={} seed={seed} cases={cases} jobs={workers} passes={} steps={} violations=0 modules/s={:.1} stats(changed/checked/inconclusive)=[{}]",
         mode.name(),
         selected.len(),
         stats.steps,

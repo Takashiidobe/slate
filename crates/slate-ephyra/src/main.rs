@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::Instant;
 
-const STACK_SIZE: usize = 256 << 20;
+pub(crate) const STACK_SIZE: usize = 256 << 20;
 
 const USAGE: &str = "usage:
   slate-ephyra fuzz [--flavor clang,gcc,msvc] [--target T,..] [--std S,..] [--configs N]
@@ -27,7 +27,7 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow] [--dump]
   slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                            [--passes P,..|all] [--slot before|after|both] [--inputs N]
-                           [--edge-limit N] [--exhaustive-bits N]
+                           [--edge-limit N] [--exhaustive-bits N] [--jobs N]
   slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
                       [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
                       [COMPILER ARGS..]
