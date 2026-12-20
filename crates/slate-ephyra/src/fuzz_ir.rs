@@ -50,16 +50,18 @@ fn from_bool(operand: Value, ty: Type, reason: ConversionReason) -> Value {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
     Expr,
-    TierA,
+    Expressions,
+    Locals,
 }
 
 impl Mode {
     pub(crate) fn parse(text: &str) -> Result<Self, String> {
         match text {
             "expr" => Ok(Self::Expr),
-            "tier-a" => Ok(Self::TierA),
+            "expressions" => Ok(Self::Expressions),
+            "locals" => Ok(Self::Locals),
             _ => Err(format!(
-                "unknown generator mode `{text}` (expected: expr, tier-a)"
+                "unknown generator mode `{text}` (expected: expr, expressions, locals)"
             )),
         }
     }
@@ -67,7 +69,8 @@ impl Mode {
     pub(crate) fn name(self) -> &'static str {
         match self {
             Self::Expr => "expr",
-            Self::TierA => "tier-a",
+            Self::Expressions => "expressions",
+            Self::Locals => "locals",
         }
     }
 }
@@ -106,11 +109,79 @@ impl Generator {
     pub(crate) fn generate_mode(&self, mode: Mode, seed: u64, depth: u32) -> (Module, Vec<Int>) {
         match mode {
             Mode::Expr => self.generate(seed, depth),
-            Mode::TierA => self.generate_tier_a(seed, depth),
+            Mode::Expressions => self.generate_expressions(seed, depth),
+            Mode::Locals => self.generate_locals(seed, depth),
         }
     }
 
-    pub(crate) fn generate_tier_a(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
+    pub(crate) fn generate_locals(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
+        let mut source = Source::new(seed, 8);
+        let mut module = Module::new(self.target.clone());
+        let id = module.fresh_binding();
+        let width = *source.pick(&WIDTHS);
+        let signed = source.bool_with(0.5);
+        let ty = Type::integer(width, signed);
+        let mut fixed = Vec::new();
+        let mut inputs = Vec::new();
+        for name in &["x", "y"][..source.int(1usize..=2)] {
+            fixed.push(span(Parameter {
+                id: module.fresh_binding(),
+                name: Some((*name).into()),
+                ty: ty.clone(),
+                restrict: false,
+                is_const: false,
+                access: Access::default(),
+                array: None,
+            }));
+            let n = source.pick(&self.values[&(width, signed)]).clone();
+            inputs.push(Int::new(
+                n,
+                IntType {
+                    width,
+                    signed,
+                    boolean: false,
+                    bit_precise: false,
+                },
+            ));
+        }
+        let body = {
+            let mut locals = LocalsBuilder {
+                source,
+                generator: self,
+                module: &mut module,
+                params: &fixed,
+                ints: fixed.iter().map(|p| (p.value.id, p.ty.clone())).collect(),
+                acc: None,
+            };
+            locals.build(depth)
+        };
+        let return_ty = ty;
+        module.functions.push(span(Function {
+            id,
+            name: "test".into(),
+            parameters: Parameters::Prototype {
+                fixed,
+                variadic: false,
+            },
+            return_type: Some(return_ty),
+            abi: Some(AbiSignature {
+                convention: AbiConvention::SysV64,
+                calling: CallConv::C,
+                regparm: 0,
+                sse_regparm: false,
+                arguments: vec![AbiPass::Scalar; inputs.len()],
+                result: AbiPass::Scalar,
+            }),
+            linkage: Linkage::External,
+            symbol: SymbolAttributes::default(),
+            semantics: FunctionSemantics::default(),
+            body: Some(body),
+            fallthrough: Some(Fallthrough::UndefinedIfUsed),
+        }));
+        (module, inputs)
+    }
+
+    pub(crate) fn generate_expressions(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
         let mut source = Source::new(seed, 8);
         let mut module = Module::new(self.target.clone());
         let id = module.fresh_binding();
@@ -145,7 +216,7 @@ impl Generator {
             generator: self,
             params: &fixed,
         };
-        let result = tree.tier_a_int(depth);
+        let result = tree.expr_int(depth);
         module.functions.push(span(Function {
             id,
             name: "test".into(),
@@ -233,7 +304,437 @@ impl Generator {
     }
 }
 
+fn read_binding(id: BindingId, ty: Type, access: Access) -> Value {
+    value(
+        ty.clone(),
+        ValueKind::Read {
+            place: Place::new(ty, PlaceKind::Binding(id), access),
+            ordering: None,
+        },
+    )
+}
+
+fn write_binding(id: BindingId, ty: Type, access: Access, val: Value) -> Span<Statement> {
+    span(Statement::Write {
+        place: Place::new(ty, PlaceKind::Binding(id), access),
+        value: val,
+        ordering: None,
+        unsequenced: false,
+    })
+}
+
+fn let_local(
+    id: BindingId,
+    name: String,
+    ty: Type,
+    initializer: Option<Value>,
+    auto_init: Option<AutoInit>,
+    access: Access,
+) -> Span<Statement> {
+    span(Statement::Let(Variable {
+        id,
+        name,
+        ty,
+        storage: StorageDuration::Automatic,
+        initializer,
+        auto_init,
+        is_const: false,
+        constexpr: false,
+        restrict: false,
+        register: None,
+        alignment: None,
+        access,
+        cleanup: None,
+        byref: false,
+    }))
+}
+
+struct LocalsBuilder<'a> {
+    source: Source,
+    generator: &'a Generator,
+    module: &'a mut Module,
+    params: &'a [Span<Parameter>],
+    ints: Vec<(BindingId, Type)>,
+    acc: Option<BindingId>,
+}
+
+impl LocalsBuilder<'_> {
+    fn ty(&self) -> Type {
+        self.params[0].ty.clone()
+    }
+
+    fn fresh(&mut self) -> BindingId {
+        self.module.fresh_binding()
+    }
+
+    fn with_tree<T>(&mut self, f: impl FnOnce(&mut Tree<'_>) -> T) -> T {
+        let seed = self.source.int(0u64..u64::MAX);
+        let mut tree = Tree {
+            source: Source::new(seed, 8),
+            generator: self.generator,
+            params: self.params,
+        };
+        f(&mut tree)
+    }
+
+    fn mix_into_acc(&mut self, body: &mut Vec<Span<Statement>>, val: Value) {
+        let ty = self.ty();
+        let Some(acc) = self.acc else {
+            let acc = self.fresh();
+            body.push(let_local(
+                acc,
+                "acc".into(),
+                ty,
+                Some(val),
+                None,
+                Access::default(),
+            ));
+            self.acc = Some(acc);
+            return;
+        };
+        let prev = read_binding(acc, ty.clone(), Access::default());
+        let combined = value(
+            ty.clone(),
+            ValueKind::Arith {
+                op: ArithOp::Xor,
+                left: Box::new(prev),
+                right: Box::new(val),
+                semantics: ArithSema::Exact,
+            },
+        );
+        body.push(write_binding(acc, ty, Access::default(), combined));
+    }
+
+    fn emit_inline_temp(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        let t = self.fresh();
+        let init = self.with_tree(|tree| tree.expr_int(depth.min(2)));
+        let init = if init.ty == ty {
+            init
+        } else {
+            self.with_tree(|tree| tree.expr_cast_to(init, &ty))
+        };
+        body.push(span(Statement::Temporary {
+            id: t,
+            ty: ty.clone(),
+            initializer: Some(init),
+            unsequenced: false,
+        }));
+        let use_val = read_binding(t, ty.clone(), Access::default());
+        if self.source.bool_with(0.35) {
+            // multi-use case
+            let other = read_binding(t, ty.clone(), Access::default());
+            let sum = value(
+                ty.clone(),
+                ValueKind::Arith {
+                    op: ArithOp::Add,
+                    left: Box::new(use_val),
+                    right: Box::new(other),
+                    semantics: ArithSema::Integer {
+                        overflow: Overflow::Wrap,
+                    },
+                },
+            );
+            self.mix_into_acc(body, sum);
+        } else {
+            self.mix_into_acc(body, use_val);
+        }
+    }
+
+    fn emit_temp_copy(&mut self, body: &mut Vec<Span<Statement>>) {
+        let (src_id, src_ty) = self.source.pick(&self.ints).clone();
+        let copy = self.fresh();
+        body.push(span(Statement::Temporary {
+            id: copy,
+            ty: src_ty.clone(),
+            initializer: Some(read_binding(src_id, src_ty.clone(), Access::default())),
+            unsequenced: false,
+        }));
+        // Sometimes mutate source between copy and use to stress Select::stable
+        if self.source.bool_with(0.35) {
+            let one = constant(src_ty.clone(), 1.into());
+            let updated = value(
+                src_ty.clone(),
+                ValueKind::Arith {
+                    op: ArithOp::Add,
+                    left: Box::new(read_binding(src_id, src_ty.clone(), Access::default())),
+                    right: Box::new(one),
+                    semantics: ArithSema::Integer {
+                        overflow: Overflow::Wrap,
+                    },
+                },
+            );
+            body.push(write_binding(
+                src_id,
+                src_ty.clone(),
+                Access::default(),
+                updated,
+            ));
+        }
+        let val = read_binding(copy, src_ty.clone(), Access::default());
+        let target = self.ty();
+        let val = if src_ty == target {
+            val
+        } else {
+            self.with_tree(|tree| tree.expr_cast_to(val, &target))
+        };
+        self.mix_into_acc(body, val);
+    }
+
+    fn emit_dead_temp(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        let t = self.fresh();
+        let init = self.with_tree(|tree| tree.expr_int(depth.min(2)));
+        let init = if init.ty == ty {
+            init
+        } else {
+            self.with_tree(|tree| tree.expr_cast_to(init, &ty))
+        };
+        let has_init = self.source.bool_with(0.65);
+        body.push(span(Statement::Temporary {
+            id: t,
+            ty: ty.clone(),
+            initializer: has_init.then_some(init),
+            unsequenced: false,
+        }));
+        if !has_init || self.source.bool_with(0.5) {
+            let dead_val = self.with_tree(|tree| tree.expr_int(depth.min(1)));
+            let dead_val = if dead_val.ty == ty {
+                dead_val
+            } else {
+                self.with_tree(|tree| tree.expr_cast_to(dead_val, &ty))
+            };
+            if self.source.bool_with(0.5) {
+                let cond = self.with_tree(|tree| tree.expr_bool(1));
+                body.push(span(Statement::If {
+                    init: Vec::new(),
+                    condition: cond,
+                    then_body: vec![write_binding(t, ty, Access::default(), dead_val)],
+                    else_body: self
+                        .source
+                        .bool_with(0.5)
+                        .then(|| vec![span(Statement::Null)]),
+                    folded: None,
+                }));
+            } else {
+                body.push(write_binding(t, ty, Access::default(), dead_val));
+            }
+        }
+    }
+
+    fn emit_decl_init(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        let v = self.fresh();
+        let name = format!("v{}", v.0);
+        let auto_init = if self.source.bool_with(0.2) {
+            Some(AutoInit::Zero)
+        } else {
+            None
+        };
+        body.push(let_local(
+            v,
+            name,
+            ty.clone(),
+            None,
+            auto_init,
+            Access::default(),
+        ));
+        // Occasionally add a benign null or unrelated temp between decl and write
+        if self.source.bool_with(0.4) {
+            body.push(span(Statement::Null));
+        }
+        let val = self.with_tree(|tree| tree.expr_int(depth.min(2)));
+        let val = if val.ty == ty {
+            val
+        } else {
+            self.with_tree(|tree| tree.expr_cast_to(val, &ty))
+        };
+        if self.source.bool_with(0.4) && auto_init.is_none() {
+            let cond = self.with_tree(|tree| tree.expr_bool(1));
+            let other = self.with_tree(|tree| tree.expr_int(1));
+            let other = if other.ty == ty {
+                other
+            } else {
+                self.with_tree(|tree| tree.expr_cast_to(other, &ty))
+            };
+            body.push(span(Statement::If {
+                init: Vec::new(),
+                condition: cond,
+                then_body: vec![write_binding(v, ty.clone(), Access::default(), val)],
+                else_body: Some(vec![write_binding(v, ty.clone(), Access::default(), other)]),
+                folded: None,
+            }));
+        } else {
+            body.push(write_binding(v, ty.clone(), Access::default(), val));
+        }
+        self.ints.push((v, ty.clone()));
+        self.mix_into_acc(body, read_binding(v, ty, Access::default()));
+    }
+
+    fn emit_truth_local(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        let flag = self.fresh();
+        let name = format!("f{}", flag.0);
+        let init = match self.source.int(0u8..=2) {
+            0 => constant(ty.clone(), 0.into()),
+            1 => constant(ty.clone(), 1.into()),
+            _ => {
+                let b = self.with_tree(|tree| tree.expr_bool(depth.min(1)));
+                from_bool(b, ty.clone(), ConversionReason::Promotion)
+            }
+        };
+        let volatile = self.source.bool_with(0.1);
+        let access = Access {
+            volatile,
+            atomic: false,
+            align: None,
+        };
+        body.push(let_local(flag, name, ty.clone(), Some(init), None, access));
+        let cond = self.with_tree(|tree| tree.expr_bool(1));
+        let update_val = match self.source.int(0u8..=3) {
+            0 => constant(ty.clone(), 1.into()),
+            1 => constant(ty.clone(), 0.into()),
+            2 => {
+                let b = self.with_tree(|tree| tree.expr_bool(0));
+                from_bool(b, ty.clone(), ConversionReason::Promotion)
+            }
+            // Occasionally store 2 to stress truth-locals rejection
+            _ => constant(ty.clone(), 2.into()),
+        };
+        body.push(span(Statement::If {
+            init: Vec::new(),
+            condition: cond,
+            then_body: vec![write_binding(flag, ty.clone(), access, update_val)],
+            else_body: None,
+            folded: None,
+        }));
+        // Two truth uses to strictly outnumber any integer read
+        let c1 = value(
+            Type::Bool,
+            ValueKind::Compare {
+                op: CompareOp::Ne,
+                left: Box::new(read_binding(flag, ty.clone(), access)),
+                right: Box::new(constant(ty.clone(), 0.into())),
+                exceptions: None,
+                reason: None,
+            },
+        );
+        let c2 = value(
+            Type::Bool,
+            ValueKind::Compare {
+                op: CompareOp::Eq,
+                left: Box::new(read_binding(flag, ty.clone(), access)),
+                right: Box::new(constant(ty.clone(), 0.into())),
+                exceptions: None,
+                reason: None,
+            },
+        );
+        let combined = value(
+            Type::Bool,
+            ValueKind::Logical {
+                op: LogicalOp::Or,
+                left: Box::new(c1),
+                right: Box::new(c2),
+            },
+        );
+        let as_int = from_bool(combined, ty, ConversionReason::Promotion);
+        self.mix_into_acc(body, as_int);
+    }
+
+    fn emit_bool_temp_branch(&mut self, body: &mut Vec<Span<Statement>>) {
+        let t = self.fresh();
+        body.push(span(Statement::Temporary {
+            id: t,
+            ty: Type::Bool,
+            initializer: None,
+            unsequenced: false,
+        }));
+        let cond = self.with_tree(|tree| tree.expr_bool(1));
+        let rhs = self.with_tree(|tree| tree.expr_bool(1));
+        let (then_val, else_val) = if self.source.bool_with(0.5) {
+            (bool_const(true), rhs)
+        } else {
+            (rhs, bool_const(false))
+        };
+        body.push(span(Statement::If {
+            init: Vec::new(),
+            condition: cond,
+            then_body: vec![write_binding(t, Type::Bool, Access::default(), then_val)],
+            else_body: Some(vec![write_binding(
+                t,
+                Type::Bool,
+                Access::default(),
+                else_val,
+            )]),
+            folded: None,
+        }));
+        let as_int = from_bool(
+            read_binding(t, Type::Bool, Access::default()),
+            self.ty(),
+            ConversionReason::Promotion,
+        );
+        self.mix_into_acc(body, as_int);
+    }
+
+    fn build(&mut self, depth: u32) -> Vec<Span<Statement>> {
+        let mut body = Vec::new();
+        let count = 2 + self.source.int(0usize..=depth as usize);
+        for _ in 0..count {
+            match self.source.int(0u8..=5) {
+                0 => self.emit_inline_temp(&mut body, depth),
+                1 => self.emit_temp_copy(&mut body),
+                2 => self.emit_dead_temp(&mut body, depth),
+                3 => self.emit_decl_init(&mut body, depth),
+                4 => self.emit_truth_local(&mut body, depth),
+                _ => self.emit_bool_temp_branch(&mut body),
+            }
+        }
+        let result = match self.acc {
+            Some(acc) => read_binding(acc, self.ty(), Access::default()),
+            None => read_binding(self.params[0].value.id, self.ty(), Access::default()),
+        };
+        body.push(span(Statement::Return(Some(result))));
+        body
+    }
+}
+
 impl Tree<'_> {
+    fn expr_cast_to(&mut self, operand: Value, target: &Type) -> Value {
+        let (width, signed) = operand.ty.integer_bits().unwrap();
+        let (to, to_signed) = target.integer_bits().unwrap();
+        let reason = self.int_reason();
+        let operand = if signed != to_signed {
+            value(
+                Type::integer(width, to_signed),
+                ValueKind::Convert {
+                    kind: ConversionKind::Reinterpret,
+                    operand: Box::new(operand),
+                    reason,
+                    semantics: ConversionSema::Fits(Fits::Unknown),
+                },
+            )
+        } else {
+            operand
+        };
+        let (kind, semantics) = match to.cmp(&width) {
+            std::cmp::Ordering::Less => (
+                ConversionKind::Truncate,
+                ConversionSema::Fits(self.value_fits(&operand, to, to_signed)),
+            ),
+            std::cmp::Ordering::Equal => return operand,
+            std::cmp::Ordering::Greater => (ConversionKind::Widen, ConversionSema::Exact),
+        };
+        value(
+            target.clone(),
+            ValueKind::Convert {
+                kind,
+                operand: Box::new(operand),
+                reason,
+                semantics,
+            },
+        )
+    }
+
     fn read(&mut self) -> Value {
         let p = self.source.pick(self.params);
         value(
@@ -449,7 +950,7 @@ impl Tree<'_> {
         if always { Fits::Always } else { Fits::Unknown }
     }
 
-    fn tier_a_cast(&mut self, operand: Value) -> Value {
+    fn expr_cast(&mut self, operand: Value) -> Value {
         let (width, signed) = operand.ty.integer_bits().unwrap();
         let to = *self.source.pick(&WIDTHS);
         let to_signed = if to == width { !signed } else { signed };
@@ -476,7 +977,7 @@ impl Tree<'_> {
         )
     }
 
-    fn tier_a_bool(&mut self, depth: u32) -> Value {
+    fn expr_bool(&mut self, depth: u32) -> Value {
         use CompareOp::*;
         if depth == 0 {
             let op = *self.source.pick(&[Eq, Ne, Lt, Le, Gt, Ge]);
@@ -519,11 +1020,11 @@ impl Tree<'_> {
         }
         match self.source.int(0u8..=7) {
             0..=1 => {
-                let inner = self.tier_a_bool(depth - 1);
+                let inner = self.expr_bool(depth - 1);
                 self.not_bool(inner)
             }
             2 => {
-                let inner = self.tier_a_bool(depth - 1);
+                let inner = self.expr_bool(depth - 1);
                 let ty = self.params[0].ty.clone();
                 let promoted = from_bool(inner, ty.clone(), ConversionReason::Promotion);
                 let op = if self.source.bool_with(0.5) { Eq } else { Ne };
@@ -543,8 +1044,8 @@ impl Tree<'_> {
                 )
             }
             3 => {
-                let left = self.tier_a_bool(depth - 1);
-                let right = self.tier_a_bool(0);
+                let left = self.expr_bool(depth - 1);
+                let right = self.expr_bool(0);
                 let op = if self.source.bool_with(0.5) {
                     LogicalOp::And
                 } else {
@@ -560,12 +1061,12 @@ impl Tree<'_> {
                 )
             }
             4 => {
-                let cond = self.tier_a_bool(depth - 1);
+                let cond = self.expr_bool(depth - 1);
                 let (then_value, else_value) = match self.source.int(0u8..=3) {
                     0 => (bool_const(true), bool_const(false)),
                     1 => (bool_const(false), bool_const(true)),
-                    2 => (bool_const(true), self.tier_a_bool(0)),
-                    _ => (self.tier_a_bool(0), bool_const(false)),
+                    2 => (bool_const(true), self.expr_bool(0)),
+                    _ => (self.expr_bool(0), bool_const(false)),
                 };
                 value(
                     Type::Bool,
@@ -577,7 +1078,7 @@ impl Tree<'_> {
                 )
             }
             _ => {
-                let left = self.tier_a_int(depth - 1);
+                let left = self.expr_int(depth - 1);
                 let right = self.leaf(&left.ty);
                 let op = *self.source.pick(&[Eq, Ne, Lt, Le, Gt, Ge]);
                 value(
@@ -594,7 +1095,7 @@ impl Tree<'_> {
         }
     }
 
-    fn tier_a_int(&mut self, depth: u32) -> Value {
+    fn expr_int(&mut self, depth: u32) -> Value {
         if depth == 0 {
             if self.source.bool_with(0.3) {
                 let width = *self.source.pick(&WIDTHS);
@@ -615,17 +1116,17 @@ impl Tree<'_> {
                         },
                     );
                 }
-                return self.tier_a_cast(c);
+                return self.expr_cast(c);
             }
             return self.read();
         }
         match self.source.int(0u8..=9) {
             0..=2 => {
-                let inner = self.tier_a_int(depth - 1);
-                self.tier_a_cast(inner)
+                let inner = self.expr_int(depth - 1);
+                self.expr_cast(inner)
             }
             3..=5 => {
-                let cond = self.tier_a_bool(depth - 1);
+                let cond = self.expr_bool(depth - 1);
                 let ty = self.params[0].ty.clone();
                 if self.source.bool_with(0.65) {
                     let (then_value, else_value) = match self.source.int(0u8..=3) {
@@ -638,14 +1139,14 @@ impl Tree<'_> {
                             constant(ty.clone(), 1.into()),
                         ),
                         2 => {
-                            let other = self.tier_a_bool(0);
+                            let other = self.expr_bool(0);
                             (
                                 constant(ty.clone(), 1.into()),
                                 from_bool(other, ty.clone(), ConversionReason::Promotion),
                             )
                         }
                         _ => {
-                            let other = self.tier_a_bool(0);
+                            let other = self.expr_bool(0);
                             (
                                 from_bool(other, ty.clone(), ConversionReason::Promotion),
                                 constant(ty.clone(), 0.into()),
@@ -666,7 +1167,7 @@ impl Tree<'_> {
                 }
             }
             6 => {
-                let left = self.tier_a_int(depth - 1);
+                let left = self.expr_int(depth - 1);
                 let (width, signed) = left.ty.integer_bits().unwrap();
                 if signed {
                     let overflow =
@@ -694,11 +1195,11 @@ impl Tree<'_> {
                             },
                         },
                     );
-                    self.tier_a_cast(neg)
+                    self.expr_cast(neg)
                 }
             }
             _ => {
-                let left = self.tier_a_int(depth - 1);
+                let left = self.expr_int(depth - 1);
                 self.arith(left)
             }
         }
@@ -868,14 +1369,40 @@ mod tests {
     }
 
     #[test]
-    fn tier_a_cases_replay() {
+    fn expressions_cases_replay() {
         let generator = Generator::new();
         for seed in 0..256 {
             let depth = 1 + (seed % 5) as u32;
-            let (module, args) = generator.generate_tier_a(seed, depth);
+            let (module, args) = generator.generate_expressions(seed, depth);
             slate_ephyra::validate(&module).unwrap();
             let text = module.display(false).to_string();
-            let (again, inputs) = generator.generate_tier_a(seed, depth);
+            let (again, inputs) = generator.generate_expressions(seed, depth);
+            assert_eq!(text, again.display(false).to_string());
+            assert_eq!(args, inputs);
+            let parsed = slate_ir::parse::parse_module(&text)
+                .unwrap_or_else(|e| panic!("seed {seed}: {e}\n{text}"));
+            slate_ephyra::validate(&parsed).unwrap();
+            let evaluate = |m: &Module| match Interpreter::new(m).run(
+                &m.functions[0],
+                args.iter().cloned().map(Scalar::Int).collect(),
+            ) {
+                Ok(Some(v)) => v.to_string(),
+                Err(stop @ (Stop::Trap { .. } | Stop::Ub { .. })) => stop.to_string(),
+                other => panic!("seed {seed}: {other:?}"),
+            };
+            assert_eq!(evaluate(&module), evaluate(&parsed), "seed {seed}");
+        }
+    }
+
+    #[test]
+    fn locals_cases_replay() {
+        let generator = Generator::new();
+        for seed in 0..256 {
+            let depth = 1 + (seed % 5) as u32;
+            let (module, args) = generator.generate_locals(seed, depth);
+            slate_ephyra::validate(&module).unwrap();
+            let text = module.display(false).to_string();
+            let (again, inputs) = generator.generate_locals(seed, depth);
             assert_eq!(text, again.display(false).to_string());
             assert_eq!(args, inputs);
             let parsed = slate_ir::parse::parse_module(&text)

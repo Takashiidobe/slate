@@ -246,7 +246,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut pass_names: Option<String> = None;
     let mut inputs = 64usize;
     let mut slot_filter = SlotFilter::Both;
-    let mut mode = Mode::TierA;
+    let mut mode = Mode::Locals;
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -419,19 +419,38 @@ mod tests {
     #[test]
     fn fuzz_passes_finds_no_violations_on_initial_seeds() {
         let selected = default_fuzz_passes();
-        let stats = fuzz_inner(Mode::TierA, 0, 64, 5, 16, SlotFilter::Both, &selected).unwrap();
-        let const_fold = stats.per_pass.get(&("const-fold", "after"));
-        let truth = stats.per_pass.get(&("truth-canonicalize", "after"));
+        let expr_stats =
+            fuzz_inner(Mode::Expressions, 0, 64, 5, 16, SlotFilter::Both, &selected).unwrap();
+        for pass in ["const-fold", "truth-canonicalize"] {
+            assert!(
+                expr_stats
+                    .per_pass
+                    .get(&(pass, "after"))
+                    .is_some_and(|s| s.changed > 0 && s.checked > 0),
+                "expected {pass} to fire and be checked in expressions mode"
+            );
+        }
+        let local_stats =
+            fuzz_inner(Mode::Locals, 0, 40, 5, 16, SlotFilter::Both, &selected).unwrap();
+        for pass in [
+            "const-fold",
+            "truth-canonicalize",
+            "inline-temps",
+            "temp-copies",
+            "dead-temporaries",
+            "decl-init",
+            "truth-locals",
+        ] {
+            assert!(
+                local_stats
+                    .per_pass
+                    .get(&(pass, "after"))
+                    .is_some_and(|s| s.changed > 0 && s.checked > 0),
+                "expected {pass} to fire and be checked in locals mode"
+            );
+        }
         assert!(
-            const_fold.is_some_and(|s| s.changed > 0 && s.checked > 0),
-            "expected const-fold to fire and be checked"
-        );
-        assert!(
-            truth.is_some_and(|s| s.changed > 0 && s.checked > 0),
-            "expected truth-canonicalize to fire and be checked"
-        );
-        assert!(
-            !stats
+            !local_stats
                 .per_pass
                 .keys()
                 .any(|(pass, _)| *pass == "structure-goto")
