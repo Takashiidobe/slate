@@ -1,6 +1,8 @@
 mod expr;
 mod stmt;
 
+use expr::{Arg, exprs};
+
 use super::super::hir::*;
 use super::super::typer::{Step, StepKind};
 use super::{QualType, ResolveError, TypeResolver};
@@ -15,6 +17,7 @@ impl super::super::Sema<'_> {
             show_spans,
             output: String::new(),
             depth: 0,
+            flat: false,
         };
         p.push("hir");
         p.open();
@@ -32,6 +35,7 @@ struct Printer<'a> {
     show_spans: bool,
     output: String,
     depth: usize,
+    flat: bool,
 }
 
 fn quoted(text: &str) -> String {
@@ -69,6 +73,10 @@ impl Printer<'_> {
         self.push(";\n");
     }
 
+    fn finish(&mut self, block: bool) {
+        self.push(if block { "\n" } else { ";\n" })
+    }
+
     fn flag(&mut self, name: &str, enabled: bool) {
         if enabled {
             self.push(format_args!(" [{name}]"))
@@ -103,14 +111,25 @@ impl Printer<'_> {
         }
     }
 
+    fn site_text(site: &Site) -> String {
+        let s = site.spelling;
+        let e = site.expansion;
+        let mut text = format!("@{}:{}+{}", s.file.0, s.offset, s.length);
+        if s != e {
+            let _ = write!(text, " expanded@{}:{}+{}", e.file.0, e.offset, e.length);
+        }
+        text
+    }
+
     fn site(&mut self, site: &Site) {
         if self.show_spans {
-            let s = site.spelling;
-            let e = site.expansion;
-            self.push(format_args!(
-                " [spelling={}:{}+{}, expansion={}:{}+{}]",
-                s.file.0, s.offset, s.length, e.file.0, e.offset, e.length
-            ));
+            self.push(format_args!(" {}", Self::site_text(site)));
+        }
+    }
+
+    fn other_site(&mut self, site: &Site, shown: &Site) {
+        if site.spelling != shown.spelling || site.expansion != shown.expansion {
+            self.site(site)
         }
     }
 
@@ -123,9 +142,21 @@ impl Printer<'_> {
         }
     }
 
+    fn attr_ty(&mut self, name: &str, ty: QualType) {
+        let t = self.types.render(ty);
+        if t.spelling == t.canonical {
+            self.attr(name, quoted(&t.spelling))
+        } else {
+            self.attr(
+                name,
+                format_args!("({} aka {})", quoted(&t.spelling), quoted(&t.canonical)),
+            )
+        }
+    }
+
     fn distinct_type(&mut self, name: &str, ty: QualType, other: QualType) {
         if ty != other {
-            self.attr(name, self.ty(other))
+            self.attr_ty(name, other)
         }
     }
 
@@ -135,25 +166,30 @@ impl Printer<'_> {
 
     fn item(&mut self, item: &Item) {
         self.start("");
-        match &item.kind {
-            ItemKind::Empty => self.push("empty"),
-            ItemKind::Pragma(p) => self.pragma(p),
-            ItemKind::Asm(Ok(a)) => self.asm(a),
-            ItemKind::Declaration(Ok(g)) => self.group(g),
+        let block = match &item.kind {
+            ItemKind::Empty => {
+                self.push("empty");
+                self.site(&item.site);
+                false
+            }
+            ItemKind::Pragma(p) => {
+                self.pragma(p);
+                self.site(&item.site);
+                false
+            }
+            ItemKind::Asm(Ok(a)) => self.asm(a, &item.site),
+            ItemKind::Declaration(Ok(g)) => self.group(g, &item.site),
             ItemKind::Function(Ok(b)) => {
                 self.function(&b.header, &b.statements, &b.nested, &item.site);
-                self.push("\n");
-                return;
+                true
             }
             ItemKind::Asm(Err(e)) | ItemKind::Declaration(Err(e)) | ItemKind::Function(Err(e)) => {
-                self.error(e)
+                self.error(e);
+                self.site(&item.site);
+                false
             }
-        }
-        if !matches!(&item.kind,ItemKind::Declaration(Ok(g)) if g.site.spelling==item.site.spelling && g.site.expansion==item.site.expansion)
-        {
-            self.site(&item.site)
-        }
-        self.end();
+        };
+        self.finish(block);
     }
 
     fn class(&mut self, class: StorageClass) {
@@ -186,7 +222,7 @@ impl Printer<'_> {
         self.open();
         for scope in nested {
             self.start(format_args!(
-                "scope %{} = %{}..%{}",
+                "nested_scope %{} = %{}..%{}",
                 scope.id.0, scope.range.start, scope.range.end
             ));
             self.ids("references", &scope.references);
@@ -242,7 +278,7 @@ impl Printer<'_> {
             self.flag("register", p.register);
             self.optional("align", p.alignment);
             if let Some(p) = &p.promoted {
-                self.attr("promoted", self.ty(p.ty));
+                self.attr_ty("promoted", p.ty);
                 self.steps("steps", &p.steps);
             }
             self.evaluations(&p.evaluations);
@@ -255,7 +291,7 @@ impl Printer<'_> {
         self.push(")");
     }
 
-    fn group(&mut self, g: &DeclGroup) {
+    fn group(&mut self, g: &DeclGroup, outer: &Site) -> bool {
         self.push("decl");
         self.class(g.storage);
         if let Some(id) = g.tag {
@@ -264,8 +300,9 @@ impl Printer<'_> {
         }
         self.evaluations(&g.evaluations);
         self.site(&g.site);
+        self.other_site(outer, &g.site);
         if g.declarators.is_empty() {
-            return;
+            return false;
         }
         self.open();
         for &id in &g.declarators {
@@ -323,6 +360,7 @@ impl Printer<'_> {
             self.end();
         }
         self.close();
+        true
     }
 
     fn evaluations(&mut self, evals: &[TypeEvaluation]) {
@@ -343,6 +381,10 @@ impl Printer<'_> {
 
     fn plan(&mut self, plan: &InitializerPlan) {
         self.push("init");
+        if plan.writes.is_empty() {
+            self.push(" {}");
+            return;
+        }
         self.open();
         for write in &plan.writes {
             self.start("write $");
@@ -353,11 +395,13 @@ impl Printer<'_> {
             match &write.value {
                 Planned::Element(id) => self.expr(*id),
                 Planned::CodeUnits { literal, c } => {
-                    self.operation("code_units", &self.ty(*c), &[*literal])
+                    self.operation("code_units", &self.ty(*c), &[Arg::Expr(*literal)])
                 }
                 Planned::Braced(c) => self.push(format_args!("braced<{}>", self.ty(*c))),
                 Planned::Open(c) => self.push(format_args!("open<{}>", self.ty(*c))),
-                Planned::Complex { c, parts } => self.operation("complex", &self.ty(*c), parts),
+                Planned::Complex { c, parts } => {
+                    self.operation("complex", &self.ty(*c), &exprs(parts))
+                }
             }
             self.end();
         }

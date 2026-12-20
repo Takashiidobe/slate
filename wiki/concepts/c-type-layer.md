@@ -190,7 +190,7 @@ level), `compatible_unqualified`, `composite`.
   `emit_cast`. An empty list means no conversion; a missing key is `Internal`.
   The computation type (what an arithmetic operation or compound assignment is
   performed at) goes to `Elaborator::pending` and onto the HIR node; there is
-  no AST-keyed table for it (removed in slate-5exy.29.3.5.6.4.8). The typer
+  no AST-keyed table for it. The typer
   records steps in `binary_type`,
   `record_update`, `record_pointer_comparison`, the `?:`, unary and `Index`
   arms; the checker records `switch` / `case` (`record_switch`, `record_case`).

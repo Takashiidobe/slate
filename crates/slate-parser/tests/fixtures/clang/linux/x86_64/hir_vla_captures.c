@@ -97,20 +97,32 @@ int locals(int n) {
 // HIR: hir {
 // HIR-NEXT:     decl {
 // HIR-NEXT:         fn %2 @unevaluated(%0 n: "int", %1 a: "int (*)[*]"): "int(int, int (*)[*])" [linkage=external];
-// HIR-NEXT:     };
+// HIR-NEXT:     }
 // HIR-NEXT:     fn %3 @evaluated(%4 n: "int", %5 a: "int (*)[*]" [extent %17 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
 // HIR-NEXT:         update<"int", op="+", computation="int">(var<"int", lvalue>(%4)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
 // HIR-NEXT:     )]): "int(int, int (*)[*])" [linkage=external] {
-// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(binary<"int", op="+">(
-// HIR-NEXT:             convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                 load<"int">(var<"int", lvalue>(%4))
-// HIR-NEXT:             )),
-// HIR-NEXT:             convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                 cast<"int">(convert<"int", kind=cast.arithmetic, reason=explicit>(vla_size<"__size_t" aka "unsigned long", of="int[*]">(
-// HIR-NEXT:                     deref<"int[*]", lvalue>(load<"int (*)[*]">(var<"int (*)[*]", lvalue>(%5)))
-// HIR-NEXT:                 )))
-// HIR-NEXT:             ))
-// HIR-NEXT:         ));
+// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(
+// HIR-NEXT:             binary<"int", op="+">(
+// HIR-NEXT:                 convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         load<"int">(var<"int", lvalue>(%4))
+// HIR-NEXT:                     )
+// HIR-NEXT:                 ),
+// HIR-NEXT:                 convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         cast<"int">(
+// HIR-NEXT:                             convert<"int", kind=cast.arithmetic, reason=explicit>(
+// HIR-NEXT:                                 vla_size<"__size_t" aka "unsigned long", of="int[*]">(
+// HIR-NEXT:                                     deref<"int[*]", lvalue>(
+// HIR-NEXT:                                         load<"int (*)[*]">(var<"int (*)[*]", lvalue>(%5))
+// HIR-NEXT:                                     )
+// HIR-NEXT:                                 )
+// HIR-NEXT:                             )
+// HIR-NEXT:                         )
+// HIR-NEXT:                     )
+// HIR-NEXT:                 )
+// HIR-NEXT:             )
+// HIR-NEXT:         );
 // HIR-NEXT:     }
 // HIR-NEXT:     fn %6 @locals(%7 n: "int"): "int(int)" [linkage=external] [local_types=0..1] {
 // HIR-NEXT:         decl {
@@ -120,18 +132,18 @@ int locals(int n) {
 // HIR-NEXT:             object %9 second: "int[*]" [storage=automatic] [definition] [extent %19 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
 // HIR-NEXT:                 update<"int", op="+", computation="int">(var<"int", lvalue>(%7)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
 // HIR-NEXT:             )];
-// HIR-NEXT:         };
+// HIR-NEXT:         }
 // HIR-NEXT:         decl [class=typedef] {
 // HIR-NEXT:             typedef !0 row = "int[*]" [extent %20 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
 // HIR-NEXT:                 update<"int", op="+", computation="int">(var<"int", lvalue>(%7)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
 // HIR-NEXT:             )];
-// HIR-NEXT:         };
+// HIR-NEXT:         }
 // HIR-NEXT:         decl {
 // HIR-NEXT:             object %11 r: "row" aka "int[*]" [storage=automatic] [definition];
-// HIR-NEXT:         };
-// HIR-NEXT:         decl [evaluate cast<"int (*)[*]">(convert<"int (*)[*]", kind=cast.null_pointer, reason=explicit>(
-// HIR-NEXT:             const<"int">(0)
-// HIR-NEXT:         )) [extent %21 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
+// HIR-NEXT:         }
+// HIR-NEXT:         decl [evaluate cast<"int (*)[*]">(
+// HIR-NEXT:             convert<"int (*)[*]", kind=cast.null_pointer, reason=explicit>(const<"int">(0))
+// HIR-NEXT:         ) [extent %21 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
 // HIR-NEXT:             update<"int", op="+", computation="int">(var<"int", lvalue>(%7)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
 // HIR-NEXT:         )]] {
 // HIR-NEXT:             object %12 p: "typeof((cast)0)" aka "int (*)[*]" [storage=automatic] [definition] = init {
@@ -139,65 +151,113 @@ int locals(int n) {
 // HIR-NEXT:                     const<"int">(0)
 // HIR-NEXT:                 );
 // HIR-NEXT:             };
-// HIR-NEXT:         };
+// HIR-NEXT:         }
 // HIR-NEXT:         decl {
 // HIR-NEXT:             object %13 q: "int (*)[*]" [storage=automatic] [definition] [extent %22 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
 // HIR-NEXT:                 load<"int">(var<"int", lvalue>(%7))
 // HIR-NEXT:             )] = init {
-// HIR-NEXT:                 write $ = convert<"int (*)[*]", kind=cast.pointer, reason=assign>(load<"int (*)[*]">(
-// HIR-NEXT:                     compound_literal<"int (*)[*]", lvalue> [storage=automatic] [extent %23 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
-// HIR-NEXT:                         update<"int", op="+", computation="int">(var<"int", lvalue>(%7)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
-// HIR-NEXT:                     )] init {
-// HIR-NEXT:                         write $ = convert<"int (*)[*]", kind=cast.null_pointer, reason=assign>(const<"int">(0));
-// HIR-NEXT:                     }
-// HIR-NEXT:                 ));
+// HIR-NEXT:                 write $ = convert<"int (*)[*]", kind=cast.pointer, reason=assign>(
+// HIR-NEXT:                     load<"int (*)[*]">(
+// HIR-NEXT:                         compound_literal<"int (*)[*]", lvalue> [storage=automatic] [extent %23 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
+// HIR-NEXT:                             update<"int", op="+", computation="int">(var<"int", lvalue>(%7)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
+// HIR-NEXT:                         )] init {
+// HIR-NEXT:                             write $ = convert<"int (*)[*]", kind=cast.null_pointer, reason=assign>(
+// HIR-NEXT:                                 const<"int">(0)
+// HIR-NEXT:                             );
+// HIR-NEXT:                         }
+// HIR-NEXT:                     )
+// HIR-NEXT:                 );
 // HIR-NEXT:             };
-// HIR-NEXT:         };
+// HIR-NEXT:         }
 // HIR-NEXT:         decl {
 // HIR-NEXT:             object %14 block: "int (^)(int, int (*)[])" [storage=automatic] [definition] = init {
-// HIR-NEXT:                 write $ = convert<"int (^)(int, int (*)[])", kind=cast.pointer, reason=assign>(block<"int (^)(int, int (*)[*])", signature="int(int, int (*)[*])">(%15 m: "int", %16 b: "int (*)[*]" [extent %24 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
-// HIR-NEXT:                     update<"int", op="+", computation="int">(var<"int", lvalue>(%15)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
-// HIR-NEXT:                 )]) {
-// HIR-NEXT:                     return convert<"int", kind=cast.identity, reason=return>(load<"int">(var<"int", lvalue>(%15)));
-// HIR-NEXT:                 });
+// HIR-NEXT:                 write $ = convert<"int (^)(int, int (*)[])", kind=cast.pointer, reason=assign>(
+// HIR-NEXT:                     block<"int (^)(int, int (*)[*])", signature="int(int, int (*)[*])">(%15 m: "int", %16 b: "int (*)[*]" [extent %24 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
+// HIR-NEXT:                         update<"int", op="+", computation="int">(var<"int", lvalue>(%15)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>]
+// HIR-NEXT:                     )]) {
+// HIR-NEXT:                         return convert<"int", kind=cast.identity, reason=return>(
+// HIR-NEXT:                             load<"int">(var<"int", lvalue>(%15))
+// HIR-NEXT:                         );
+// HIR-NEXT:                     }
+// HIR-NEXT:                 );
 // HIR-NEXT:             };
-// HIR-NEXT:         };
-// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(binary<"int", op="+">(
-// HIR-NEXT:             convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                 binary<"int", op="+">(
-// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                         cast<"int">(convert<"int", kind=cast.arithmetic, reason=explicit>(binary<"__size_t" aka "unsigned long", op="+">(
-// HIR-NEXT:                             convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                                 binary<"__size_t" aka "unsigned long", op="+">(
-// HIR-NEXT:                                     convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                                         vla_size<"__size_t" aka "unsigned long", of="int[*]">(var<"int[*]", lvalue>(%8))
-// HIR-NEXT:                                     )),
-// HIR-NEXT:                                     convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                                         vla_size<"__size_t" aka "unsigned long", of="int[*]">(var<"int[*]", lvalue>(%9))
-// HIR-NEXT:                                     ))
+// HIR-NEXT:         }
+// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(
+// HIR-NEXT:             binary<"int", op="+">(
+// HIR-NEXT:                 convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         binary<"int", op="+">(
+// HIR-NEXT:                             convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                                 convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                                     cast<"int">(
+// HIR-NEXT:                                         convert<"int", kind=cast.arithmetic, reason=explicit>(
+// HIR-NEXT:                                             binary<"__size_t" aka "unsigned long", op="+">(
+// HIR-NEXT:                                                 convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                                                     convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                                                         binary<"__size_t" aka "unsigned long", op="+">(
+// HIR-NEXT:                                                             convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                                                                 convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                                                                     vla_size<"__size_t" aka "unsigned long", of="int[*]">(
+// HIR-NEXT:                                                                         var<"int[*]", lvalue>(%8)
+// HIR-NEXT:                                                                     )
+// HIR-NEXT:                                                                 )
+// HIR-NEXT:                                                             ),
+// HIR-NEXT:                                                             convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                                                                 convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                                                                     vla_size<"__size_t" aka "unsigned long", of="int[*]">(
+// HIR-NEXT:                                                                         var<"int[*]", lvalue>(%9)
+// HIR-NEXT:                                                                     )
+// HIR-NEXT:                                                                 )
+// HIR-NEXT:                                                             )
+// HIR-NEXT:                                                         )
+// HIR-NEXT:                                                     )
+// HIR-NEXT:                                                 ),
+// HIR-NEXT:                                                 convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                                                     convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                                                         vla_size<"__size_t" aka "unsigned long", of="row" aka "int[*]">(
+// HIR-NEXT:                                                             var<"row" aka "int[*]", lvalue>(%11)
+// HIR-NEXT:                                                         )
+// HIR-NEXT:                                                     )
+// HIR-NEXT:                                                 )
+// HIR-NEXT:                                             )
+// HIR-NEXT:                                         )
+// HIR-NEXT:                                     )
 // HIR-NEXT:                                 )
-// HIR-NEXT:                             )),
-// HIR-NEXT:                             convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=usual_arith>(convert<"__size_t" aka "unsigned long", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                                 vla_size<"__size_t" aka "unsigned long", of="row" aka "int[*]">(var<"row" aka "int[*]", lvalue>(%11))
-// HIR-NEXT:                             ))
-// HIR-NEXT:                         )))
-// HIR-NEXT:                     )),
-// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                         call<"int", signature="int(int, int (*)[])">(load<"int (^)(int, int (*)[])">(var<"int (^)(int, int (*)[])", lvalue>(%14)), convert<"int", kind=cast.identity, reason=arg>(
-// HIR-NEXT:                             load<"int">(var<"int", lvalue>(%7))
-// HIR-NEXT:                         ), convert<"int (*)[]", kind=cast.pointer, reason=arg>(load<"typeof((cast)0)" aka "int (*)[*]">(
-// HIR-NEXT:                             var<"typeof((cast)0)" aka "int (*)[*]", lvalue>(%12)
-// HIR-NEXT:                         )))
-// HIR-NEXT:                     ))
+// HIR-NEXT:                             ),
+// HIR-NEXT:                             convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                                 convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                                     call<"int", signature="int(int, int (*)[])">(
+// HIR-NEXT:                                         load<"int (^)(int, int (*)[])">(
+// HIR-NEXT:                                             var<"int (^)(int, int (*)[])", lvalue>(%14)
+// HIR-NEXT:                                         ),
+// HIR-NEXT:                                         convert<"int", kind=cast.identity, reason=arg>(
+// HIR-NEXT:                                             load<"int">(var<"int", lvalue>(%7))
+// HIR-NEXT:                                         ),
+// HIR-NEXT:                                         convert<"int (*)[]", kind=cast.pointer, reason=arg>(
+// HIR-NEXT:                                             load<"typeof((cast)0)" aka "int (*)[*]">(
+// HIR-NEXT:                                                 var<"typeof((cast)0)" aka "int (*)[*]", lvalue>(%12)
+// HIR-NEXT:                                             )
+// HIR-NEXT:                                         )
+// HIR-NEXT:                                     )
+// HIR-NEXT:                                 )
+// HIR-NEXT:                             )
+// HIR-NEXT:                         )
+// HIR-NEXT:                     )
+// HIR-NEXT:                 ),
+// HIR-NEXT:                 convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                         binary<"int", op="!=">(
+// HIR-NEXT:                             convert<"int (*)[*]", kind=cast.pointer, reason=usual_arith>(
+// HIR-NEXT:                                 load<"int (*)[*]">(var<"int (*)[*]", lvalue>(%13))
+// HIR-NEXT:                             ),
+// HIR-NEXT:                             convert<"int (*)[*]", kind=cast.null_pointer, reason=usual_arith>(
+// HIR-NEXT:                                 const<"int">(0)
+// HIR-NEXT:                             )
+// HIR-NEXT:                         )
+// HIR-NEXT:                     )
 // HIR-NEXT:                 )
-// HIR-NEXT:             )),
-// HIR-NEXT:             convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                 binary<"int", op="!=">(
-// HIR-NEXT:                     convert<"int (*)[*]", kind=cast.pointer, reason=usual_arith>(load<"int (*)[*]">(var<"int (*)[*]", lvalue>(%13))),
-// HIR-NEXT:                     convert<"int (*)[*]", kind=cast.null_pointer, reason=usual_arith>(const<"int">(0))
-// HIR-NEXT:                 )
-// HIR-NEXT:             ))
-// HIR-NEXT:         ));
+// HIR-NEXT:             )
+// HIR-NEXT:         );
 // HIR-NEXT:     }
 // HIR-NEXT: }
 // SLATE-FILECHECK-END HIR

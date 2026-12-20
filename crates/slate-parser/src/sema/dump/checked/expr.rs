@@ -42,6 +42,30 @@ fn list(values: impl IntoIterator<Item = impl Display>) -> String {
     out
 }
 
+const WIDTH: usize = 100;
+
+pub(super) enum Arg<'a> {
+    Expr(ExprId),
+    Text(String),
+    Scaled(ExprId, u64),
+    Shared(&'a [Step]),
+}
+
+pub(super) fn exprs(ids: &[ExprId]) -> Vec<Arg<'static>> {
+    ids.iter().copied().map(Arg::Expr).collect()
+}
+
+fn code_units(units: &[u32]) -> String {
+    match units
+        .iter()
+        .map(|&u| char::from_u32(u).filter(char::is_ascii))
+        .collect::<Option<String>>()
+    {
+        Some(text) => quoted(&text),
+        None => list(units),
+    }
+}
+
 fn lanes(values: &[Option<u32>]) -> String {
     list(
         values
@@ -68,35 +92,46 @@ impl Printer<'_> {
         self.push("]");
     }
 
-    pub(super) fn operation(&mut self, name: &str, ty: &str, args: &[ExprId]) {
+    pub(super) fn operation(&mut self, name: &str, ty: &str, args: &[Arg]) {
+        let start = self.output.len();
+        let line = self.output[..start].rfind('\n').map_or(0, |n| n + 1);
+        let flat = self.flat;
+        self.flat = true;
         self.push(format_args!("{name}<{ty}>("));
-        let multiline = args.len() > 1
-            || (args.len() == 1
-                && self
-                    .output
-                    .rsplit('\n')
-                    .next()
-                    .is_some_and(|line| line.len() > self.depth * 4 + 80));
-        if multiline {
-            self.depth += 1;
-            for (i, &id) in args.iter().enumerate() {
-                self.push(if i == 0 { "\n" } else { ",\n" });
-                self.start("");
-                self.expr(id);
-            }
-            self.depth -= 1;
-            self.push("\n");
-            self.start(")");
-        } else {
-            self.arguments(args);
-            self.push(")");
+        for (i, arg) in args.iter().enumerate() {
+            self.separator(i);
+            self.arg(arg);
         }
+        self.push(")");
+        self.flat = flat;
+        if flat || (!self.output[start..].contains('\n') && self.output.len() - line <= WIDTH) {
+            return;
+        }
+        self.output.truncate(start);
+        self.push(format_args!("{name}<{ty}>("));
+        self.depth += 1;
+        for (i, arg) in args.iter().enumerate() {
+            self.push(if i == 0 { "\n" } else { ",\n" });
+            self.start("");
+            self.arg(arg);
+        }
+        self.depth -= 1;
+        self.push("\n");
+        self.start(")");
     }
 
-    fn arguments(&mut self, args: &[ExprId]) {
-        for (i, id) in args.iter().enumerate() {
-            self.separator(i);
-            self.expr(*id);
+    fn arg(&mut self, arg: &Arg) {
+        match arg {
+            Arg::Expr(id) => self.expr(*id),
+            Arg::Text(text) => self.push(text),
+            Arg::Scaled(id, stride) => {
+                self.expr(*id);
+                self.push(format_args!(" * {stride}"))
+            }
+            Arg::Shared(steps) => {
+                self.push("shared");
+                self.steps("steps", steps)
+            }
         }
     }
 
@@ -121,34 +156,26 @@ impl Printer<'_> {
                 x87_extended,
                 ..
             } => {
-                match &value.value.node.value {
-                    ValueKind::Constant(Number::Integer(n)) => {
-                        self.push(format_args!("const<{ty}>({n})"))
-                    }
-                    ValueKind::Constant(Number::SignedInteger(n)) => {
-                        self.push(format_args!("const<{ty}>({n})"))
-                    }
-                    ValueKind::Constant(Number::Bool(b)) => {
-                        self.push(format_args!("const<{ty}>({b})"))
-                    }
+                let text = match &value.value.node.value {
+                    ValueKind::Constant(Number::Integer(n)) => n.to_string(),
+                    ValueKind::Constant(Number::SignedInteger(n)) => n.to_string(),
+                    ValueKind::Constant(Number::Bool(b)) => b.to_string(),
                     ValueKind::Constant(Number::FloatBits(bits)) => {
-                        self.push(format_args!("const<{ty}>(bits={bits:#x})"))
+                        crate::ir::float_text(&value.value.ty, *bits)
                     }
-                    ValueKind::Constant(Number::DecimalFloat(s)) => {
-                        self.push(format_args!("const<{ty}>({s})"))
-                    }
-                    _ => self.push(format_args!(
-                        "constant<{ty}>({})",
-                        value.value.display(false)
-                    )),
-                }
+                    ValueKind::Constant(Number::DecimalFloat(s)) => s.clone(),
+                    _ => value.value.display(false).to_string(),
+                };
+                self.push(format_args!("const<{ty}>({text})"));
                 if let Some(bits) = x87_extended {
                     self.attr("x87", format_args!("{bits:#x}"))
                 }
             }
             Null => self.push(format_args!("null<{ty}>")),
-            StringLiteral(s) => self.push(format_args!("string<{ty}>({})", list(s))),
-            PredefinedName(s) => self.push(format_args!("predefined_name<{ty}>({})", list(s))),
+            StringLiteral(s) => self.push(format_args!("string<{ty}>({})", code_units(s))),
+            PredefinedName(s) => {
+                self.push(format_args!("predefined_name<{ty}>({})", code_units(s)))
+            }
             Convert { step, operand } => {
                 self.operation(
                     "convert",
@@ -157,12 +184,12 @@ impl Printer<'_> {
                         step_kind(step.kind),
                         step.reason
                     ),
-                    &[*operand],
+                    &[Arg::Expr(*operand)],
                 );
                 self.distinct_type("to", e.ty, step.to);
             }
-            Load(x) => self.operation("load", &ty, &[*x]),
-            Decay(x) => self.operation("decay", &ty, &[*x]),
+            Load(x) => self.operation("load", &ty, &[Arg::Expr(*x)]),
+            Decay(x) => self.operation("decay", &ty, &[Arg::Expr(*x)]),
             Unary { op, operand } => {
                 let name = match op {
                     UnaryArith::Plus => "plus",
@@ -171,34 +198,34 @@ impl Printer<'_> {
                     UnaryArith::Real => "real",
                     UnaryArith::Imag => "imag",
                 };
-                self.operation(name, &ty, &[*operand]);
+                self.operation(name, &ty, &[Arg::Expr(*operand)]);
             }
-            Not(x) => self.operation("not", &ty, &[*x]),
+            Not(x) => self.operation("not", &ty, &[Arg::Expr(*x)]),
             Binary { op, left, right } => self.operation(
                 "binary",
                 &format!("{ty}, op=\"{}\"", <&str>::from(*op)),
-                &[*left, *right],
+                &[Arg::Expr(*left), Arg::Expr(*right)],
             ),
             Assign {
                 target,
                 value,
                 stored_bits,
             } => {
-                self.operation("assign", &ty, &[*target, *value]);
+                self.operation("assign", &ty, &[Arg::Expr(*target), Arg::Expr(*value)]);
                 self.optional("stored_bits", *stored_bits)
             }
             Update(u) => {
-                self.push(format_args!(
-                    "update<{ty}, op=\"{}\", computation={}>(",
-                    <&str>::from(u.op),
-                    self.ty(u.computation)
-                ));
-                self.expr(u.target);
-                if let Some(x) = u.value {
-                    self.push(", ");
-                    self.expr(x)
-                }
-                self.push(")");
+                let mut args = vec![Arg::Expr(u.target)];
+                args.extend(u.value.map(Arg::Expr));
+                self.operation(
+                    "update",
+                    &format!(
+                        "{ty}, op=\"{}\", computation={}",
+                        <&str>::from(u.op),
+                        self.ty(u.computation)
+                    ),
+                    &args,
+                );
                 self.flag("postfix", u.postfix);
                 self.optional("stored_bits", u.stored_bits);
                 self.steps("old", &u.old);
@@ -211,84 +238,52 @@ impl Printer<'_> {
                 shared,
                 else_value,
             } => {
-                self.push(format_args!("select<{ty}>("));
-                self.expr(*condition);
-                self.push(", ");
-                if let Some(x) = then_value {
-                    self.expr(*x)
-                } else {
-                    self.push("shared");
-                    self.steps("steps", shared)
-                }
-                self.push(", ");
-                self.expr(*else_value);
-                self.push(")");
+                let then = match then_value {
+                    Some(x) => Arg::Expr(*x),
+                    None => Arg::Shared(shared),
+                };
+                self.operation(
+                    "select",
+                    &ty,
+                    &[Arg::Expr(*condition), then, Arg::Expr(*else_value)],
+                )
             }
-            Comma { left, right } => self.operation("comma", &ty, &[*left, *right]),
+            Comma { left, right } => {
+                self.operation("comma", &ty, &[Arg::Expr(*left), Arg::Expr(*right)])
+            }
             Call {
                 callee,
                 arguments,
                 signature,
             } => {
-                self.push(format_args!(
-                    "call<{ty}, signature={}>(",
-                    self.ty(*signature)
-                ));
-                match callee {
-                    Callee::Direct(b) => self.push(format_args!("%{}", b.0)),
-                    Callee::Indirect(x) => self.expr(*x),
-                }
-                if !arguments.is_empty() {
-                    self.push(", ");
-                    self.arguments(arguments)
-                }
-                self.push(")");
+                let mut args = vec![match callee {
+                    Callee::Direct(b) => Arg::Text(format!("%{}", b.0)),
+                    Callee::Indirect(x) => Arg::Expr(*x),
+                }];
+                args.extend(exprs(arguments));
+                self.operation(
+                    "call",
+                    &format!("{ty}, signature={}", self.ty(*signature)),
+                    &args,
+                )
             }
             Builtin { builtin, arguments } => {
-                self.push(format_args!("builtin<{ty}"));
+                let mut header = ty.clone();
                 if let CheckedBuiltin::Clang {
                     signature: Some(t), ..
                 } = builtin
                 {
-                    self.push(format_args!(", signature={}", self.ty(*t)))
+                    let _ = write!(header, ", signature={}", self.ty(*t));
                 }
-                self.push(">(@");
-                match builtin {
-                    CheckedBuiltin::Clang { builtin, .. } => self.push(builtin.name),
-                    CheckedBuiltin::Custom { name, .. } | CheckedBuiltin::Fact { name, .. } => {
-                        self.push(name)
-                    }
-                    CheckedBuiltin::Atomic { builtin, .. } => self.push(builtin),
-                    CheckedBuiltin::Va { builtin, microsoft } => {
-                        if *microsoft {
-                            self.push("ms_")
-                        }
-                        self.push(match builtin {
-                            VaBuiltin::Start => "va_start",
-                            VaBuiltin::End => "va_end",
-                            VaBuiltin::Copy => "va_copy",
-                        });
-                    }
-                    CheckedBuiltin::SourceLocation { builtin, .. } => self.push(match builtin {
-                        SourceLocationBuiltin::File => "file",
-                        SourceLocationBuiltin::FileName => "file_name",
-                        SourceLocationBuiltin::Function => "function",
-                        SourceLocationBuiltin::Line => "line",
-                        SourceLocationBuiltin::Column => "column",
-                    }),
-                    CheckedBuiltin::ConstantP { .. } => self.push("__builtin_constant_p"),
-                }
-                if !arguments.is_empty() {
-                    self.push(", ");
-                    self.arguments(arguments)
-                }
-                self.push(")");
+                let mut args = vec![Arg::Text(format!("@{}", builtin_name(builtin)))];
+                args.extend(exprs(arguments));
+                self.operation("builtin", &header, &args);
                 self.builtin_facts(builtin);
             }
-            Deref(x) => self.operation("deref", &ty, &[*x]),
-            AddressOf(x) => self.operation("address_of", &ty, &[*x]),
+            Deref(x) => self.operation("deref", &ty, &[Arg::Expr(*x)]),
+            AddressOf(x) => self.operation("address_of", &ty, &[Arg::Expr(*x)]),
             LvalueCast { source, read } => {
-                self.operation("lvalue_cast", &ty, &[*source]);
+                self.operation("lvalue_cast", &ty, &[Arg::Expr(*source)]);
                 self.steps("read", read)
             }
             Field {
@@ -296,7 +291,11 @@ impl Printer<'_> {
                 path,
                 bit_width,
             } => {
-                self.operation("field", &format!("{ty}, path={}", list(path)), &[*base]);
+                self.operation(
+                    "field",
+                    &format!("{ty}, path={}", list(path)),
+                    &[Arg::Expr(*base)],
+                );
                 self.optional("width", *bit_width)
             }
             Offset {
@@ -306,24 +305,26 @@ impl Printer<'_> {
                 negate,
                 subscript,
             } => {
-                self.operation("offset", &ty, &[*pointer, *index]);
+                self.operation("offset", &ty, &[Arg::Expr(*pointer), Arg::Expr(*index)]);
                 self.flag("index_first", *index_first);
                 self.flag("negate", *negate);
                 self.flag("subscript", *subscript);
             }
-            VectorElement { vector, lane } => {
-                self.operation("vector_element", &ty, &[*vector, *lane])
-            }
+            VectorElement { vector, lane } => self.operation(
+                "vector_element",
+                &ty,
+                &[Arg::Expr(*vector), Arg::Expr(*lane)],
+            ),
             Swizzle { vector, lanes: map } => self.operation(
                 "swizzle",
                 &format!("{ty}, lanes={}", lanes(map)),
-                &[*vector],
+                &[Arg::Expr(*vector)],
             ),
             Cast {
                 operand,
                 evaluations,
             } => {
-                self.operation("cast", &ty, &[*operand]);
+                self.operation("cast", &ty, &[Arg::Expr(*operand)]);
                 self.evaluations(evaluations)
             }
             UnionCast {
@@ -331,7 +332,11 @@ impl Printer<'_> {
                 operand,
                 evaluations,
             } => {
-                self.operation("union_cast", &format!("{ty}, member={member}"), &[*operand]);
+                self.operation(
+                    "union_cast",
+                    &format!("{ty}, member={member}"),
+                    &[Arg::Expr(*operand)],
+                );
                 self.evaluations(evaluations)
             }
             PendingCompoundLiteral { evaluations, plan } => {
@@ -387,7 +392,7 @@ impl Printer<'_> {
                 self.operation(
                     op,
                     &format!("{ty}, of={}", self.ty(*of)),
-                    operand.as_slice(),
+                    &exprs(operand.as_slice()),
                 );
                 self.evaluations(evaluations);
             }
@@ -396,13 +401,13 @@ impl Printer<'_> {
                 detail,
                 runtime_indices,
             } => {
-                self.push(format_args!("offsetof<{ty}>({}, {offset}", quoted(detail)));
-                for (index, stride) in runtime_indices {
-                    self.push(", ");
-                    self.expr(*index);
-                    self.push(format_args!(" * {stride}"))
-                }
-                self.push(")");
+                let mut args = vec![Arg::Text(quoted(detail)), Arg::Text(offset.to_string())];
+                args.extend(
+                    runtime_indices
+                        .iter()
+                        .map(|(index, stride)| Arg::Scaled(*index, *stride)),
+                );
+                self.operation("offsetof", &ty, &args)
             }
             VaArg {
                 list,
@@ -413,11 +418,13 @@ impl Printer<'_> {
                     VaConvention::Target => "target",
                     VaConvention::Win64 => "win64",
                 };
-                self.operation("va_arg", &format!("{ty}, abi={abi}"), &[*list]);
+                self.operation("va_arg", &format!("{ty}, abi={abi}"), &[Arg::Expr(*list)]);
                 self.evaluations(evaluations)
             }
-            BitCast(x) => self.operation("bit_cast", &ty, &[*x]),
-            ConvertVector { operand } => self.operation("convert_vector", &ty, &[*operand]),
+            BitCast(x) => self.operation("bit_cast", &ty, &[Arg::Expr(*x)]),
+            ConvertVector { operand } => {
+                self.operation("convert_vector", &ty, &[Arg::Expr(*operand)])
+            }
             LabelAddress(b) => self.push(format_args!("label_address<{ty}>(%{})", b.0)),
             StatementExpression { body, result } => {
                 self.push(format_args!("statement_expr<{ty}>"));
@@ -462,11 +469,11 @@ impl Printer<'_> {
                 }
             }
             LibraryAssert { assert, expansion } => {
-                self.operation("library_assert", &ty, &[*expansion]);
+                self.operation("library_assert", &ty, &[Arg::Expr(*expansion)]);
                 self.assertion(assert)
             }
             DiscardedAssert { assert, expansion } => {
-                self.operation("discarded_assert", &ty, &[*expansion]);
+                self.operation("discarded_assert", &ty, &[Arg::Expr(*expansion)]);
                 if let Some(a) = assert {
                     self.assertion(a)
                 }
@@ -486,7 +493,7 @@ impl Printer<'_> {
                         self.ty(*signature),
                         self.ty(*returned)
                     ),
-                    arguments,
+                    &exprs(arguments),
                 );
                 self.named("expansion", *expansion)
             }
@@ -552,7 +559,7 @@ impl Printer<'_> {
                     }
                 }
                 FactCall::Shuffle { ty, lanes: map } => {
-                    self.attr("shuffle", self.ty(*ty));
+                    self.attr_ty("shuffle", *ty);
                     if let Some(l) = map {
                         self.attr("lanes", lanes(l))
                     }
@@ -568,8 +575,9 @@ impl Printer<'_> {
                 }
             }
             CheckedBuiltin::SourceLocation { callee, .. } => {
-                self.push(" [source_location]");
-                self.site(callee)
+                if self.show_spans {
+                    self.push(format_args!(" [callee{}]", Self::site_text(callee)))
+                }
             }
         }
     }
@@ -581,5 +589,31 @@ impl Printer<'_> {
         if let Some(i) = c.index {
             self.named("index", i)
         }
+    }
+}
+
+fn builtin_name(builtin: &CheckedBuiltin) -> String {
+    match builtin {
+        CheckedBuiltin::Clang { builtin, .. } => builtin.name.to_string(),
+        CheckedBuiltin::Custom { name, .. } | CheckedBuiltin::Fact { name, .. } => name.to_string(),
+        CheckedBuiltin::Atomic { builtin, .. } => builtin.to_string(),
+        CheckedBuiltin::Va { builtin, microsoft } => format!(
+            "__builtin_{}va_{}",
+            if *microsoft { "ms_" } else { "" },
+            match builtin {
+                VaBuiltin::Start => "start",
+                VaBuiltin::End => "end",
+                VaBuiltin::Copy => "copy",
+            }
+        ),
+        CheckedBuiltin::SourceLocation { builtin, .. } => match builtin {
+            SourceLocationBuiltin::File => "__builtin_FILE",
+            SourceLocationBuiltin::FileName => "__builtin_FILE_NAME",
+            SourceLocationBuiltin::Function => "__builtin_FUNCTION",
+            SourceLocationBuiltin::Line => "__builtin_LINE",
+            SourceLocationBuiltin::Column => "__builtin_COLUMN",
+        }
+        .to_string(),
+        CheckedBuiltin::ConstantP { .. } => "__builtin_constant_p".to_string(),
     }
 }

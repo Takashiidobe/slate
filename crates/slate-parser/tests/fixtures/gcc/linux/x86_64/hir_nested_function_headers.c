@@ -63,60 +63,91 @@ int outer(int n) {
 // SLATE-FILECHECK-BEGIN HIR
 // HIR: hir {
 // HIR-NEXT:     fn %0 @outer(%1 n: "int"): "int(int)" [linkage=external] {
-// HIR-NEXT:         scope %3 = %3..%8 [references=%4, %2, %7, %6, %5];
+// HIR-NEXT:         nested_scope %3 = %3..%8 [references=%4, %2, %7, %6, %5];
 // HIR-NEXT:         decl {
 // HIR-NEXT:             object %2 bias: "int" [storage=automatic] [definition] = init {
 // HIR-NEXT:                 write $ = convert<"int", kind=cast.identity, reason=assign>(const<"int">(3));
 // HIR-NEXT:             };
-// HIR-NEXT:         };
+// HIR-NEXT:         }
 // HIR-NEXT:         nested fn %3 @sum(forward %4: "int"; %5 values: "int[*]" [extent %9 = convert<"__size_t" aka "unsigned long", kind=cast.arithmetic, reason=assign>(
 // HIR-NEXT:             load<"int">(var<"int", lvalue>(%4))
 // HIR-NEXT:         )], %4 len: "int"): "int(int[*], int)" aka "int(int *, int)" [linkage=internal] {
 // HIR-NEXT:             decl {
 // HIR-NEXT:                 object %6 total: "int" [storage=automatic] [definition] = init {
-// HIR-NEXT:                     write $ = convert<"int", kind=cast.identity, reason=assign>(load<"int">(var<"int", lvalue>(%2)));
+// HIR-NEXT:                     write $ = convert<"int", kind=cast.identity, reason=assign>(
+// HIR-NEXT:                         load<"int">(var<"int", lvalue>(%2))
+// HIR-NEXT:                     );
 // HIR-NEXT:                 };
-// HIR-NEXT:             };
+// HIR-NEXT:             }
 // HIR-NEXT:             for %10 {
-// HIR-NEXT:                 decl {
-// HIR-NEXT:                     object %7 i: "int" [storage=automatic] [definition] = init {
-// HIR-NEXT:                         write $ = convert<"int", kind=cast.identity, reason=assign>(const<"int">(0));
-// HIR-NEXT:                     };
-// HIR-NEXT:                 };
+// HIR-NEXT:                 init {
+// HIR-NEXT:                     decl {
+// HIR-NEXT:                         object %7 i: "int" [storage=automatic] [definition] = init {
+// HIR-NEXT:                             write $ = convert<"int", kind=cast.identity, reason=assign>(
+// HIR-NEXT:                                 const<"int">(0)
+// HIR-NEXT:                             );
+// HIR-NEXT:                         };
+// HIR-NEXT:                     }
+// HIR-NEXT:                 }
 // HIR-NEXT:                 condition binary<"int", op="<">(
-// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                         load<"int">(var<"int", lvalue>(%7))
-// HIR-NEXT:                     )),
-// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(convert<"int", kind=arithmetic, reason=promotion>(
-// HIR-NEXT:                         load<"int">(var<"int", lvalue>(%4))
-// HIR-NEXT:                     ))
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                         convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                             load<"int">(var<"int", lvalue>(%7))
+// HIR-NEXT:                         )
+// HIR-NEXT:                     ),
+// HIR-NEXT:                     convert<"int", kind=arithmetic, reason=usual_arith>(
+// HIR-NEXT:                         convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                             load<"int">(var<"int", lvalue>(%4))
+// HIR-NEXT:                         )
+// HIR-NEXT:                     )
 // HIR-NEXT:                 );
 // HIR-NEXT:                 increment update<"int", op="+", computation="int">(var<"int", lvalue>(%7)) [postfix] [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>];
 // HIR-NEXT:                 body {
-// HIR-NEXT:                     update<"int", op="+", computation="int">(var<"int", lvalue>(%6), load<"int">(deref<"int", lvalue>(
-// HIR-NEXT:                         offset<"int *">(
-// HIR-NEXT:                             load<"int *">(var<"int *", lvalue>(%5)),
-// HIR-NEXT:                             convert<"int", kind=arithmetic, reason=promotion>(load<"int">(var<"int", lvalue>(%7)))
-// HIR-NEXT:                         ) [subscript]
-// HIR-NEXT:                     ))) [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>];
+// HIR-NEXT:                     update<"int", op="+", computation="int">(
+// HIR-NEXT:                         var<"int", lvalue>(%6),
+// HIR-NEXT:                         load<"int">(
+// HIR-NEXT:                             deref<"int", lvalue>(
+// HIR-NEXT:                                 offset<"int *">(
+// HIR-NEXT:                                     load<"int *">(var<"int *", lvalue>(%5)),
+// HIR-NEXT:                                     convert<"int", kind=arithmetic, reason=promotion>(
+// HIR-NEXT:                                         load<"int">(var<"int", lvalue>(%7))
+// HIR-NEXT:                                     )
+// HIR-NEXT:                                 ) [subscript]
+// HIR-NEXT:                             )
+// HIR-NEXT:                         )
+// HIR-NEXT:                     ) [old=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [right=arithmetic<"int", reason=promotion>, arithmetic<"int", reason=usual_arith>] [back=cast.identity<"int", reason=assign>];
 // HIR-NEXT:                 }
-// HIR-NEXT:             };
-// HIR-NEXT:             return convert<"int", kind=cast.identity, reason=return>(load<"int">(var<"int", lvalue>(%6)));
+// HIR-NEXT:             }
+// HIR-NEXT:             return convert<"int", kind=cast.identity, reason=return>(
+// HIR-NEXT:                 load<"int">(var<"int", lvalue>(%6))
+// HIR-NEXT:             );
 // HIR-NEXT:         }
 // HIR-NEXT:         decl {
 // HIR-NEXT:             object %8 values: "int[4]" [storage=automatic] [definition] = init {
 // HIR-NEXT:                 write $ = braced<"int[4]">;
-// HIR-NEXT:                 write $.index0<"int"> = convert<"int", kind=cast.identity, reason=assign>(const<"int">(1));
-// HIR-NEXT:                 write $.index1<"int"> = convert<"int", kind=cast.identity, reason=assign>(const<"int">(2));
-// HIR-NEXT:                 write $.index2<"int"> = convert<"int", kind=cast.identity, reason=assign>(const<"int">(3));
-// HIR-NEXT:                 write $.index3<"int"> = convert<"int", kind=cast.identity, reason=assign>(load<"int">(
-// HIR-NEXT:                     var<"int", lvalue>(%1)
-// HIR-NEXT:                 ));
+// HIR-NEXT:                 write $.index0<"int"> = convert<"int", kind=cast.identity, reason=assign>(
+// HIR-NEXT:                     const<"int">(1)
+// HIR-NEXT:                 );
+// HIR-NEXT:                 write $.index1<"int"> = convert<"int", kind=cast.identity, reason=assign>(
+// HIR-NEXT:                     const<"int">(2)
+// HIR-NEXT:                 );
+// HIR-NEXT:                 write $.index2<"int"> = convert<"int", kind=cast.identity, reason=assign>(
+// HIR-NEXT:                     const<"int">(3)
+// HIR-NEXT:                 );
+// HIR-NEXT:                 write $.index3<"int"> = convert<"int", kind=cast.identity, reason=assign>(
+// HIR-NEXT:                     load<"int">(var<"int", lvalue>(%1))
+// HIR-NEXT:                 );
 // HIR-NEXT:             };
-// HIR-NEXT:         };
-// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(call<"int", signature="int(int[*], int)" aka "int(int *, int)">(%3, convert<"int *", kind=cast.identity, reason=arg>(
-// HIR-NEXT:             decay<"int *">(var<"int[4]", lvalue>(%8))
-// HIR-NEXT:         ), convert<"int", kind=cast.identity, reason=arg>(const<"int">(4))));
+// HIR-NEXT:         }
+// HIR-NEXT:         return convert<"int", kind=cast.identity, reason=return>(
+// HIR-NEXT:             call<"int", signature="int(int[*], int)" aka "int(int *, int)">(
+// HIR-NEXT:                 %3,
+// HIR-NEXT:                 convert<"int *", kind=cast.identity, reason=arg>(
+// HIR-NEXT:                     decay<"int *">(var<"int[4]", lvalue>(%8))
+// HIR-NEXT:                 ),
+// HIR-NEXT:                 convert<"int", kind=cast.identity, reason=arg>(const<"int">(4))
+// HIR-NEXT:             )
+// HIR-NEXT:         );
 // HIR-NEXT:     }
 // HIR-NEXT: }
 // SLATE-FILECHECK-END HIR

@@ -13,24 +13,48 @@ impl Printer<'_> {
     }
 
     pub(super) fn body(&mut self, ids: &[StmtId]) {
+        if ids.is_empty() {
+            self.push(" {}");
+            return;
+        }
         self.open();
         self.stmts(ids);
         self.close();
     }
 
+    fn block(&mut self, site: &Site, ids: &[StmtId]) -> bool {
+        self.site(site);
+        self.body(ids);
+        true
+    }
+
+    fn leaf(&mut self, site: &Site) -> bool {
+        self.site(site);
+        false
+    }
+
+    fn labelled(&mut self, label: &str, ids: &[StmtId]) {
+        self.start(label);
+        self.body(ids);
+        self.push("\n");
+    }
+
     fn stmt(&mut self, id: StmtId) {
         use StmtKind::*;
         let stmt = &self.types.hir[id];
+        let site = &stmt.site;
         self.start("");
-        match &stmt.kind {
-            Declaration(g) => self.group(g),
+        let block = match &stmt.kind {
+            Declaration(g) => self.group(g, site),
             NestedFunction { header, body } => {
                 self.push("nested ");
-                self.function(header, body, &[], &stmt.site);
-                self.push("\n");
-                return;
+                self.function(header, body, &[], site);
+                true
             }
-            Comment(c) => self.push(format_args!("comment {c}")),
+            Comment(c) => {
+                self.push(format_args!("comment {c}"));
+                self.leaf(site)
+            }
             Pragma(p, placement) => {
                 self.pragma(p);
                 self.attr(
@@ -41,27 +65,38 @@ impl Printer<'_> {
                         PragmaPlacement::Misplaced => "misplaced",
                     },
                 );
+                self.leaf(site)
             }
-            Fallthrough => self.push("fallthrough"),
-            Null => self.push("nop"),
-            Expr(e) => self.expr(*e),
+            Fallthrough => {
+                self.push("fallthrough");
+                self.leaf(site)
+            }
+            Null => {
+                self.push("nop");
+                self.leaf(site)
+            }
+            Expr(e) => {
+                self.expr(*e);
+                self.leaf(site)
+            }
             Return(e) => {
                 self.push("return");
                 if let Some(e) = e {
                     self.push(" ");
                     self.expr(*e)
                 }
+                self.leaf(site)
             }
             Compound(body) => {
                 self.push("scope");
-                self.body(body)
+                self.block(site, body)
             }
             MacroRegion {
                 expansion,
                 statements,
             } => {
                 self.push(format_args!("macro #{}", expansion.0));
-                self.body(statements)
+                self.block(site, statements)
             }
             If {
                 condition,
@@ -70,11 +105,12 @@ impl Printer<'_> {
             } => {
                 self.push("if ");
                 self.expr(*condition);
-                self.body(then_branch);
+                self.block(site, then_branch);
                 if let Some(other) = else_branch {
                     self.push(" else");
                     self.body(other)
                 }
+                true
             }
             While {
                 id,
@@ -83,7 +119,7 @@ impl Printer<'_> {
             } => {
                 self.push(format_args!("while %{} ", id.0));
                 self.expr(*condition);
-                self.body(body)
+                self.block(site, body)
             }
             DoWhile {
                 id,
@@ -91,9 +127,10 @@ impl Printer<'_> {
                 body,
             } => {
                 self.push(format_args!("do %{}", id.0));
-                self.body(body);
+                self.block(site, body);
                 self.push(" while ");
-                self.expr(*condition)
+                self.expr(*condition);
+                false
             }
             For {
                 id,
@@ -103,8 +140,9 @@ impl Printer<'_> {
                 body,
             } => {
                 self.push(format_args!("for %{}", id.0));
+                self.site(site);
                 self.open();
-                self.stmts(init);
+                self.labelled("init", init);
                 if let Some(e) = condition {
                     self.start("condition ");
                     self.expr(*e);
@@ -115,10 +153,9 @@ impl Printer<'_> {
                     self.expr(*e);
                     self.end()
                 }
-                self.start("body");
-                self.body(body);
-                self.push("\n");
+                self.labelled("body", body);
                 self.close();
+                true
             }
             Switch {
                 id,
@@ -127,7 +164,7 @@ impl Printer<'_> {
             } => {
                 self.push(format_args!("switch %{} ", id.0));
                 self.expr(*discriminant);
-                self.body(body)
+                self.block(site, body)
             }
             Case {
                 switch,
@@ -141,43 +178,59 @@ impl Printer<'_> {
                     self.push(" ..= ");
                     self.expr(*e)
                 }
-                self.body(body)
+                self.block(site, body)
             }
             Default { switch, body } => {
                 self.push(format_args!("default %{}", switch.0));
-                self.body(body)
+                self.block(site, body)
             }
-            Break(b) => self.push(format_args!("break %{}", b.0)),
-            Continue(b) => self.push(format_args!("continue %{}", b.0)),
+            Break(b) => {
+                self.push(format_args!("break %{}", b.0));
+                self.leaf(site)
+            }
+            Continue(b) => {
+                self.push(format_args!("continue %{}", b.0));
+                self.leaf(site)
+            }
             Label { label, name, body } => {
                 self.push(format_args!("label %{} {name}", label.0));
-                self.body(body)
+                self.block(site, body)
             }
-            Goto(b) => self.push(format_args!("goto %{}", b.0)),
+            Goto(b) => {
+                self.push(format_args!("goto %{}", b.0));
+                self.leaf(site)
+            }
             ComputedGoto(e) => {
                 self.push("goto *");
-                self.expr(*e)
+                self.expr(*e);
+                self.leaf(site)
             }
-            Asm(a) => self.asm(a),
+            Asm(a) => self.asm(a, site),
             MsAsm(a) => {
                 self.push("ms_asm");
                 self.attr("instructions", a.instructions.len());
-                self.open();
-                let mut names: Vec<_> = a.names.iter().collect();
-                names.sort_by_key(|(id, _)| id.0);
-                for (id, name) in names {
-                    self.start(format_args!("name #{} = ", id.0));
-                    match name {
-                        Err(e) => self.error(e),
-                        Ok(MsAsmName::Object(e)) => self.expr(*e),
-                        Ok(MsAsmName::CLabel(b)) => self.push(format_args!("label %{}", b.0)),
-                        Ok(MsAsmName::Function(b)) => self.push(format_args!("fn %{}", b.0)),
-                        Ok(MsAsmName::Constant(c)) => self.push(c),
-                        Ok(MsAsmName::Type(t)) => self.push(self.ty(*t)),
+                self.site(site);
+                if a.names.is_empty() {
+                    false
+                } else {
+                    self.open();
+                    let mut names: Vec<_> = a.names.iter().collect();
+                    names.sort_by_key(|(id, _)| id.0);
+                    for (id, name) in names {
+                        self.start(format_args!("name #{} = ", id.0));
+                        match name {
+                            Err(e) => self.error(e),
+                            Ok(MsAsmName::Object(e)) => self.expr(*e),
+                            Ok(MsAsmName::CLabel(b)) => self.push(format_args!("label %{}", b.0)),
+                            Ok(MsAsmName::Function(b)) => self.push(format_args!("fn %{}", b.0)),
+                            Ok(MsAsmName::Constant(c)) => self.push(c),
+                            Ok(MsAsmName::Type(t)) => self.push(self.ty(*t)),
+                        }
+                        self.end();
                     }
-                    self.end();
+                    self.close();
+                    true
                 }
-                self.close();
             }
             SehTry {
                 leave,
@@ -185,7 +238,7 @@ impl Printer<'_> {
                 handler,
             } => {
                 self.push(format_args!("seh_try %{}", leave.0));
-                self.body(body);
+                self.block(site, body);
                 match handler {
                     SehHandler::Except { filter, body } => {
                         self.push(" except ");
@@ -197,35 +250,36 @@ impl Printer<'_> {
                         self.body(body)
                     }
                 }
+                true
             }
-            SehLeave(b) => self.push(format_args!("seh_leave %{}", b.0)),
+            SehLeave(b) => {
+                self.push(format_args!("seh_leave %{}", b.0));
+                self.leaf(site)
+            }
             Defer(body) => {
                 self.push("defer");
-                self.body(body)
+                self.block(site, body)
             }
-            Omp(omp) => self.omp(omp),
-        }
-        if !matches!(&stmt.kind,Declaration(g) if g.site.spelling==stmt.site.spelling && g.site.expansion==stmt.site.expansion)
-        {
-            self.site(&stmt.site)
-        }
-        self.end();
+            Omp(omp) => self.omp(omp, site),
+        };
+        self.finish(block);
     }
 
-    pub(super) fn asm(&mut self, a: &AsmStatement) {
+    pub(super) fn asm(&mut self, a: &AsmStatement, site: &Site) -> bool {
         self.push(format_args!("asm {}", quoted(&a.template)));
         self.flag("volatile", a.volatile);
         self.flag("inline", a.inline);
         self.flag("goto", a.goto);
         self.flag("basic", a.basic);
         self.ids("labels", &a.labels);
+        self.site(site);
         if a.outputs.is_empty() && a.inputs.is_empty() && a.clobbers.is_empty() {
-            return;
+            return false;
         }
         self.open();
         for out in &a.outputs {
             self.start(format_args!("out {}", out.constraint));
-            self.optional("name", out.name.as_deref());
+            self.optional("name", out.name.as_deref().map(quoted));
             self.flag("read_write", out.read_write);
             self.flag("early_clobber", out.early_clobber);
             self.push(" = ");
@@ -234,7 +288,7 @@ impl Printer<'_> {
         }
         for input in &a.inputs {
             self.start(format_args!("in {}", input.constraint));
-            self.optional("name", input.name.as_deref());
+            self.optional("name", input.name.as_deref().map(quoted));
             self.optional("tied", input.tied_output);
             self.push(" = ");
             match &input.operand {
@@ -257,9 +311,10 @@ impl Printer<'_> {
             self.end()
         }
         self.close();
+        true
     }
 
-    fn omp(&mut self, o: &OmpStatement) {
+    fn omp(&mut self, o: &OmpStatement, site: &Site) -> bool {
         let (parallel, nest) = match &o.shape {
             OmpShape::Parallel(p) => (Some(p), None),
             OmpShape::For(n) => (None, Some(n)),
@@ -289,6 +344,7 @@ impl Printer<'_> {
                 }
             }
         }
+        self.site(site);
         self.open();
         for v in &o.private {
             let kind = if v.firstprivate {
@@ -338,8 +394,9 @@ impl Printer<'_> {
                 self.push("\n");
             }
         }
-        self.stmts(&o.body);
+        self.labelled("body", &o.body);
         self.close();
+        true
     }
 
     pub(super) fn pragma(&mut self, p: &PragmaKind) {
@@ -357,7 +414,7 @@ impl Printer<'_> {
                 alignment,
             } => {
                 self.push(format_args!("pack {}", action(a)));
-                self.optional("label", label.as_deref());
+                self.optional("label", label.as_deref().map(quoted));
                 if let Some(e) = alignment {
                     match crate::const_expr::Parser::evaluate_ast(e) {
                         Ok(n) => self.attr("align", n),
@@ -366,15 +423,15 @@ impl Printer<'_> {
                 }
             }
             PragmaKind::Weak { name, alias } => {
-                self.push(format_args!("weak {name}"));
-                self.optional("alias", alias.as_deref())
+                self.push(format_args!("weak {}", quoted(name)));
+                self.optional("alias", alias.as_deref().map(quoted))
             }
             PragmaKind::Visibility {
                 action: a,
                 visibility,
             } => {
                 self.push(format_args!("visibility {}", action(a)));
-                self.optional("value", visibility.as_deref())
+                self.optional("value", visibility.as_deref().map(quoted))
             }
             PragmaKind::Stdc { option, value } => {
                 self.push("STDC ");

@@ -750,29 +750,9 @@ impl Value {
             ValueKind::Constant(Number::DecimalFloat(digits)) => {
                 write!(f, "const<{}>({digits})", self.ty)
             }
-            ValueKind::Constant(Number::FloatBits(bits)) => match self.ty {
-                Type::Numeric(NumericType::Float(format)) | Type::Imaginary(format) => match format
-                {
-                    FloatType::F32 if !f32::from_bits(*bits as u32).is_nan() => {
-                        write!(f, "const<{}>({:?})", self.ty, f32::from_bits(*bits as u32))
-                    }
-                    FloatType::F64 if !f64::from_bits(*bits as u64).is_nan() => {
-                        write!(f, "const<{}>({:?})", self.ty, f64::from_bits(*bits as u64))
-                    }
-                    FloatType::BF16 => format_apfloat::<BFloat>(f, self.ty.clone(), *bits),
-                    FloatType::F16 => format_apfloat::<Half>(f, self.ty.clone(), *bits),
-                    FloatType::F80 => {
-                        format_apfloat::<X87DoubleExtended>(f, self.ty.clone(), *bits)
-                    }
-                    FloatType::F128 => format_apfloat::<Quad>(f, self.ty.clone(), *bits),
-                    _ => write!(f, "const<{}>(bits=0x{bits:x})", self.ty),
-                },
-                #[expect(
-                    slate::sensitive_wildcard,
-                    reason = "printing raw bits is correct for any type; the arm above only decodes real and imaginary formats"
-                )]
-                _ => write!(f, "const<{}>(bits=0x{bits:x})", self.ty),
-            },
+            ValueKind::Constant(Number::FloatBits(bits)) => {
+                write!(f, "const<{}>({})", self.ty, float_text(&self.ty, *bits))
+            }
             ValueKind::Convert {
                 kind,
                 operand,
@@ -1106,13 +1086,28 @@ fn exceptions_name(exceptions: Exceptions) -> &'static str {
     }
 }
 
-fn format_apfloat<T: Float>(f: &mut fmt::Formatter<'_>, ty: Type, bits: u128) -> fmt::Result {
-    let value = T::from_bits(bits);
-    if value.is_nan() {
-        write!(f, "const<{ty}>(bits=0x{bits:x})")
-    } else {
-        write!(f, "const<{ty}>({value})")
+pub fn float_text(ty: &Type, bits: u128) -> String {
+    fn decode<T: Float>(bits: u128) -> Option<String> {
+        let value = T::from_bits(bits);
+        (!value.is_nan()).then(|| value.to_string())
     }
+    let (Type::Numeric(NumericType::Float(format)) | Type::Imaginary(format)) = ty else {
+        return format!("bits=0x{bits:x}");
+    };
+    let decoded = match format {
+        FloatType::F32 => Some(f32::from_bits(bits as u32))
+            .filter(|v| !v.is_nan())
+            .map(|v| format!("{v:?}")),
+        FloatType::F64 => Some(f64::from_bits(bits as u64))
+            .filter(|v| !v.is_nan())
+            .map(|v| format!("{v:?}")),
+        FloatType::BF16 => decode::<BFloat>(bits),
+        FloatType::F16 => decode::<Half>(bits),
+        FloatType::F80 => decode::<X87DoubleExtended>(bits),
+        FloatType::F128 => decode::<Quad>(bits),
+        _ => None,
+    };
+    decoded.unwrap_or_else(|| format!("bits=0x{bits:x}"))
 }
 
 fn format_floating(f: &mut fmt::Formatter<'_>, floating: FloatingSemantics) -> fmt::Result {
