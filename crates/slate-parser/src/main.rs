@@ -42,7 +42,7 @@ fn run() -> miette::Result<()> {
     let command = args.next();
     if !matches!(command.as_deref(), Some("parse" | "ir" | "pp")) {
         return Err(miette::miette!(
-            "usage: slate-parser <parse|ir|pp> <source.c> [-DNAME] [-UNAME] [-include <file>] [-imacros <file>] [-target=<triple>|-target <triple>] [--flavor=gcc|clang|msvc] [-std=<C standard>] [-I<dir>] [-iquote <dir>] [-isystem <dir>] [-idirafter <dir>] [-nostdlibinc] [-isysroot <dir>|--sysroot=<dir>] [--trace] [--all-declarations] [--show-comments] [--show-ids] [--parse-only] [--sexpr] [--dump-ir] [--dump-ir-types] [--dump-ir-expressions] [--dump-ir-names] [--show-spans] [--show-macros] [--show-literals] [--show-metadata] [--compact-ir]"
+            "usage: slate-parser <parse|ir|pp> <source.c> [-DNAME] [-UNAME] [-include <file>] [-imacros <file>] [-target=<triple>|-target <triple>] [--flavor=gcc|clang|msvc] [-std=<C standard>] [-I<dir>] [-iquote <dir>] [-isystem <dir>] [-idirafter <dir>] [-nostdlibinc] [-isysroot <dir>|--sysroot=<dir>] [--trace] [--all-declarations] [--show-comments] [--show-ids] [--parse-only] [--sexpr] [--dump-hir] [--dump-ir] [--dump-ir-types] [--dump-ir-expressions] [--dump-ir-names] [--show-spans] [--show-macros] [--show-literals] [--show-metadata] [--compact-ir]"
         ));
     }
     let path = args
@@ -55,6 +55,7 @@ fn run() -> miette::Result<()> {
     let mut show_macros = false;
     let mut show_literals = false;
     let mut show_ids = false;
+    let mut dump_hir = false;
     let mut dump_ir_expressions = false;
     let mut dump_ir_names = false;
     let mut dump_ir_types = false;
@@ -82,6 +83,9 @@ fn run() -> miette::Result<()> {
                 false
             } else if arg == "--compact-ir" {
                 compact_ir = true;
+                false
+            } else if arg == "--dump-hir" {
+                dump_hir = true;
                 false
             } else if arg == "--dump-ir" {
                 dump_ir = true;
@@ -116,7 +120,8 @@ fn run() -> miette::Result<()> {
         })
         .collect();
     let compiler_args = CompilerArgParser::parse(remaining).map_err(miette::Report::new)?;
-    if u8::from(dump_ir)
+    if u8::from(dump_hir)
+        + u8::from(dump_ir)
         + u8::from(dump_ir_types)
         + u8::from(dump_ir_names)
         + u8::from(dump_ir_expressions)
@@ -124,8 +129,12 @@ fn run() -> miette::Result<()> {
     {
         return Err(miette::miette!("IR dump modes are mutually exclusive"));
     }
+    if dump_hir && command.as_deref() != Some("parse") {
+        return Err(miette::miette!("--dump-hir requires parse"));
+    }
     if parse_only
         && (command.as_deref() != Some("parse")
+            || dump_hir
             || dump_ir
             || dump_ir_types
             || dump_ir_names
@@ -137,6 +146,7 @@ fn run() -> miette::Result<()> {
     }
     if sexpr
         && (command.as_deref() != Some("parse")
+            || dump_hir
             || dump_ir
             || dump_ir_types
             || dump_ir_names
@@ -144,9 +154,9 @@ fn run() -> miette::Result<()> {
     {
         return Err(miette::miette!("--sexpr requires parse with AST output"));
     }
-    if show_spans && !(dump_ir || dump_ir_expressions) {
+    if show_spans && !(dump_hir || dump_ir || dump_ir_expressions) {
         return Err(miette::miette!(
-            "--show-spans requires ir, --dump-ir, or --dump-ir-expressions"
+            "--show-spans requires ir, --dump-hir, --dump-ir, or --dump-ir-expressions"
         ));
     }
     if show_metadata && !(dump_ir || dump_ir_types) {
@@ -208,6 +218,13 @@ fn run() -> miette::Result<()> {
         for warning in sema.analyze(&files)? {
             eprintln!("{:?}", miette::Report::new(warning));
         }
+    }
+    if dump_hir {
+        let hir = sema
+            .dump_hir(show_spans)
+            .map_err(|error| miette::miette!("{error}"))?;
+        print!("{hir}");
+        return Ok(());
     }
     if dump_ir || dump_ir_types {
         let module = if dump_ir_types {

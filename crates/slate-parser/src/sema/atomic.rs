@@ -10,13 +10,13 @@ use crate::compiler_args::CompilerFlavor;
 use crate::ir::*;
 use num_bigint::BigInt;
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub(super) struct AtomicBuiltin {
     operation: AtomicOperation,
     scoped: bool,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 enum AtomicOperation {
     Init,
     Load {
@@ -52,14 +52,14 @@ struct Exchange {
     scope: SyncScope,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub(super) enum CompareExchangeSource {
     C11 { weak: bool },
     Gnu { generic: bool },
 }
 
 // the legacy __sync builtins take no ordering argument and ignore any trailing ones
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub(super) enum SyncBuiltin {
     Fetch { op: FetchOp, postfix: bool },
     CompareAndSwap(CompareExchangeForm),
@@ -69,14 +69,14 @@ pub(super) enum SyncBuiltin {
     Synchronize,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub(super) enum LockFreeQuery {
     C11,
     Always,
     Runtime,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub(super) enum FetchOp {
     Add,
     Sub,

@@ -23,7 +23,8 @@
 
 The HIR rewrite is tracked by slate-5exy.29. The migration notes below
 describe individual phases. [Sema passes](sema-passes.md) describes the
-current pipeline.
+current pipeline. See the [HIR grammar](hir-grammar.md) for the checked tree printed by
+`slate-parser parse source.c --dump-hir`.
 
 The typed HIR is the tree sema's checker builds and lowering consumes. It
 replaces the untyped AST plus the `NodeId`-keyed `TypeResolver` side tables as

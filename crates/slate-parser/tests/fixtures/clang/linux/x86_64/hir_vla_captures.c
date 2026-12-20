@@ -15,7 +15,10 @@ int locals(int n) {
 }
 
 // SLATE-FILECHECK-DEFINES IR
-// SLATE-FILECHECK-ARGS -fblocks -std=gnu17 --dump-ir --compact-ir
+// SLATE-FILECHECK-ARGS -fblocks -std=gnu17
+// SLATE-FILECHECK-DEFINES HIR
+// SLATE-FILECHECK-PREFIX-ARGS IR --dump-ir --compact-ir
+// SLATE-FILECHECK-PREFIX-ARGS HIR --dump-hir
 
 // SLATE-FILECHECK-BEGIN IR
 // IR: module {
@@ -90,3 +93,218 @@ int locals(int n) {
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR
+// SLATE-FILECHECK-BEGIN HIR
+// HIR: hir
+// HIR-NEXT:   Declaration
+// HIR-NEXT:     DeclGroup None
+// HIR-NEXT:       Decl unevaluated
+// HIR-NEXT:         Function %2 "int(int, int (*)[*])" redeclared="int(int, int (*)[*])"
+// HIR-NEXT:           Declared External
+// HIR-NEXT:             Facts inline=false noreturn=false extern=false align=None attributes=[]
+// HIR-NEXT:           Prototype variadic=false
+// HIR-NEXT:             Parameter %0 n "int" register=false
+// HIR-NEXT:             Parameter %1 a "int (*)[*]" register=false
+// HIR-NEXT:   Function
+// HIR-NEXT:     Header %3 evaluated "int(int, int (*)[*])" redeclared="int(int, int (*)[*])" None External
+// HIR-NEXT:       Facts inline=false noreturn=false extern=false align=None attributes=[]
+// HIR-NEXT:       Prototype variadic=false
+// HIR-NEXT:         Parameter %4 n "int" register=false
+// HIR-NEXT:         Parameter %5 a "int (*)[*]" register=false
+// HIR-NEXT:           Extent %17
+// HIR-NEXT:             Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:               Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                 Var %4 : "int" LValue
+// HIR-NEXT:                 old Arithmetic Promotion -> "int"
+// HIR-NEXT:                 old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                 right Arithmetic Promotion -> "int"
+// HIR-NEXT:                 right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                 back Cast(Identity) Assign -> "int"
+// HIR-NEXT:     Body local_types=0..0
+// HIR-NEXT:       Return
+// HIR-NEXT:         Convert Cast(Identity) Return -> "int" : "int" RValue
+// HIR-NEXT:           Binary Add : "int" RValue
+// HIR-NEXT:             Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:               Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                 Load : "int" RValue
+// HIR-NEXT:                   Var %4 : "int" LValue
+// HIR-NEXT:             Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:               Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                 Cast : "int" RValue
+// HIR-NEXT:                   Convert Cast(Arithmetic) Explicit -> "int" : "int" RValue
+// HIR-NEXT:                     VlaSize Size "int[*]" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                       Deref : "int[*]" LValue
+// HIR-NEXT:                         Load : "int (*)[*]" RValue
+// HIR-NEXT:                           Var %5 : "int (*)[*]" LValue
+// HIR-NEXT:   Function
+// HIR-NEXT:     Header %6 locals "int(int)" redeclared="int(int)" None External
+// HIR-NEXT:       Facts inline=false noreturn=false extern=false align=None attributes=[]
+// HIR-NEXT:       Prototype variadic=false
+// HIR-NEXT:         Parameter %7 n "int" register=false
+// HIR-NEXT:     Body local_types=0..1
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup None
+// HIR-NEXT:           Decl first
+// HIR-NEXT:             Extent %18
+// HIR-NEXT:               Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                 Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                   Var %7 : "int" LValue
+// HIR-NEXT:                   old Arithmetic Promotion -> "int"
+// HIR-NEXT:                   old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   right Arithmetic Promotion -> "int"
+// HIR-NEXT:                   right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   back Cast(Identity) Assign -> "int"
+// HIR-NEXT:             Object %8 "int[*]" merged="int[*]" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               NoInitializer
+// HIR-NEXT:           Decl second
+// HIR-NEXT:             Extent %19
+// HIR-NEXT:               Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                 Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                   Var %7 : "int" LValue
+// HIR-NEXT:                   old Arithmetic Promotion -> "int"
+// HIR-NEXT:                   old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   right Arithmetic Promotion -> "int"
+// HIR-NEXT:                   right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   back Cast(Identity) Assign -> "int"
+// HIR-NEXT:             Object %9 "int[*]" merged="int[*]" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               NoInitializer
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup Typedef
+// HIR-NEXT:           Decl row
+// HIR-NEXT:             Extent %20
+// HIR-NEXT:               Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                 Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                   Var %7 : "int" LValue
+// HIR-NEXT:                   old Arithmetic Promotion -> "int"
+// HIR-NEXT:                   old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   right Arithmetic Promotion -> "int"
+// HIR-NEXT:                   right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   back Cast(Identity) Assign -> "int"
+// HIR-NEXT:             Typedef 0 "int[*]"
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup None
+// HIR-NEXT:           Decl r
+// HIR-NEXT:             Object %11 "row"="int[*]" merged="row"="int[*]" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               NoInitializer
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup None
+// HIR-NEXT:           Operand
+// HIR-NEXT:             Cast : "int (*)[*]" RValue
+// HIR-NEXT:               Extent %21
+// HIR-NEXT:                 Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                   Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                     Var %7 : "int" LValue
+// HIR-NEXT:                     old Arithmetic Promotion -> "int"
+// HIR-NEXT:                     old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                     right Arithmetic Promotion -> "int"
+// HIR-NEXT:                     right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                     back Cast(Identity) Assign -> "int"
+// HIR-NEXT:               Convert Cast(NullPointer) Explicit -> "int (*)[*]" : "int (*)[*]" RValue
+// HIR-NEXT:                 Constant const<i32>(0) : "int" RValue
+// HIR-NEXT:           Decl p
+// HIR-NEXT:             Object %12 "typeof((cast)0)"="int (*)[*]" merged="typeof((cast)0)"="int (*)[*]" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               InitializerPlan
+// HIR-NEXT:                 Write $
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(NullPointer) Assign -> "typeof((cast)0)"="int (*)[*]" : "typeof((cast)0)"="int (*)[*]" RValue
+// HIR-NEXT:                       Constant const<i32>(0) : "int" RValue
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup None
+// HIR-NEXT:           Decl q
+// HIR-NEXT:             Extent %22
+// HIR-NEXT:               Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                 Load : "int" RValue
+// HIR-NEXT:                   Var %7 : "int" LValue
+// HIR-NEXT:             Object %13 "int (*)[*]" merged="int (*)[*]" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               InitializerPlan
+// HIR-NEXT:                 Write $
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(Pointer) Assign -> "int (*)[*]" : "int (*)[*]" RValue
+// HIR-NEXT:                       Load : "int (*)[*]" RValue
+// HIR-NEXT:                         CompoundLiteral Automatic register=false align=None : "int (*)[*]" LValue
+// HIR-NEXT:                           Extent %23
+// HIR-NEXT:                             Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                               Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                                 Var %7 : "int" LValue
+// HIR-NEXT:                                 old Arithmetic Promotion -> "int"
+// HIR-NEXT:                                 old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                                 right Arithmetic Promotion -> "int"
+// HIR-NEXT:                                 right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                                 back Cast(Identity) Assign -> "int"
+// HIR-NEXT:                           InitializerPlan
+// HIR-NEXT:                             Write $
+// HIR-NEXT:                               Element
+// HIR-NEXT:                                 Convert Cast(NullPointer) Assign -> "int (*)[*]" : "int (*)[*]" RValue
+// HIR-NEXT:                                   Constant const<i32>(0) : "int" RValue
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup None
+// HIR-NEXT:           Decl block
+// HIR-NEXT:             Object %14 "int (^)(int, int (*)[])" merged="int (^)(int, int (*)[])" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               InitializerPlan
+// HIR-NEXT:                 Write $
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(Pointer) Assign -> "int (^)(int, int (*)[])" : "int (^)(int, int (*)[])" RValue
+// HIR-NEXT:                       BlockLiteral "int(int, int (*)[*])" outer=[] : "int (^)(int, int (*)[*])" RValue
+// HIR-NEXT:                         Prototype variadic=false
+// HIR-NEXT:                           Parameter %15 m "int" register=false
+// HIR-NEXT:                           Parameter %16 b "int (*)[*]" register=false
+// HIR-NEXT:                             Extent %24
+// HIR-NEXT:                               Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                 Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                                   Var %15 : "int" LValue
+// HIR-NEXT:                                   old Arithmetic Promotion -> "int"
+// HIR-NEXT:                                   old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                                   right Arithmetic Promotion -> "int"
+// HIR-NEXT:                                   right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                                   back Cast(Identity) Assign -> "int"
+// HIR-NEXT:                         Body
+// HIR-NEXT:                           Return
+// HIR-NEXT:                             Convert Cast(Identity) Return -> "int" : "int" RValue
+// HIR-NEXT:                               Load : "int" RValue
+// HIR-NEXT:                                 Var %15 : "int" LValue
+// HIR-NEXT:       Return
+// HIR-NEXT:         Convert Cast(Identity) Return -> "int" : "int" RValue
+// HIR-NEXT:           Binary Add : "int" RValue
+// HIR-NEXT:             Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:               Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                 Binary Add : "int" RValue
+// HIR-NEXT:                   Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:                     Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                       Cast : "int" RValue
+// HIR-NEXT:                         Convert Cast(Arithmetic) Explicit -> "int" : "int" RValue
+// HIR-NEXT:                           Binary Add : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                             Convert Arithmetic UsualArith -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                               Convert Arithmetic Promotion -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                 Binary Add : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                   Convert Arithmetic UsualArith -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                     Convert Arithmetic Promotion -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                       VlaSize Size "int[*]" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                         Var %8 : "int[*]" LValue
+// HIR-NEXT:                                   Convert Arithmetic UsualArith -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                     Convert Arithmetic Promotion -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                       VlaSize Size "int[*]" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                         Var %9 : "int[*]" LValue
+// HIR-NEXT:                             Convert Arithmetic UsualArith -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                               Convert Arithmetic Promotion -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                 VlaSize Size "row"="int[*]" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                                   Var %11 : "row"="int[*]" LValue
+// HIR-NEXT:                   Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:                     Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                       Call indirect "int(int, int (*)[])" : "int" RValue
+// HIR-NEXT:                         Callee
+// HIR-NEXT:                           Load : "int (^)(int, int (*)[])" RValue
+// HIR-NEXT:                             Var %14 : "int (^)(int, int (*)[])" LValue
+// HIR-NEXT:                         Convert Cast(Identity) Arg -> "int" : "int" RValue
+// HIR-NEXT:                           Load : "int" RValue
+// HIR-NEXT:                             Var %7 : "int" LValue
+// HIR-NEXT:                         Convert Cast(Pointer) Arg -> "int (*)[]" : "int (*)[]" RValue
+// HIR-NEXT:                           Load : "typeof((cast)0)"="int (*)[*]" RValue
+// HIR-NEXT:                             Var %12 : "typeof((cast)0)"="int (*)[*]" LValue
+// HIR-NEXT:             Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:               Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                 Binary NotEqual : "int" RValue
+// HIR-NEXT:                   Convert Cast(Pointer) UsualArith -> "int (*)[*]" : "int (*)[*]" RValue
+// HIR-NEXT:                     Load : "int (*)[*]" RValue
+// HIR-NEXT:                       Var %13 : "int (*)[*]" LValue
+// HIR-NEXT:                   Convert Cast(NullPointer) UsualArith -> "int (*)[*]" : "int (*)[*]" RValue
+// HIR-NEXT:                     Constant const<i32>(0) : "int" RValue
+// SLATE-FILECHECK-END HIR

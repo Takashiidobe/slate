@@ -36,7 +36,9 @@ Driven by `src/main.rs`.
 - `analyze` returns `SemaErrors` on any error and `main` stops, so lowering only
   runs on a checker-clean unit.
 - `parse` stops after step 4; `ir` / `--dump-ir` runs 5–6.
-- Both dump views in `sema/dump.rs` reuse step 4. `Sema::type_module` reads
+- [`--dump-hir`](hir-grammar.md) walks the checked items from step 4, including
+  function bodies and implicit conversions.
+- The resolver views in `sema/dump.rs` also reuse step 4. `Sema::type_module` reads
   checked declarations and function headers. `Sema::expression_roots` folds
   expression and return statement operands from the HIR arena, skipping the
   implicit return conversion. Neither view lowers function bodies.

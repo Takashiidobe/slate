@@ -68,6 +68,9 @@ Common starting points:
 - Error fixture (`error/<flavor>/<os>/<arch>/`): the source, then a blank line
   and `// SLATE-FILECHECK-ERROR PARSE`. Nothing else
   (`error/clang/linux/x86_64/embed-missing-resource.c`).
+- [HIR fixture](hir-grammar.md) uses `DEFINES HIR` and `ARGS --dump-hir`.
+  To keep IR checks too, put each dump mode in its own `PREFIX-ARGS` directive.
+  See `clang/linux/x86_64/hir_initializer_plans.c` for an example.
 - IR fixture: `DEFINES DEFAULT` and `ARGS --dump-ir`, plus `STD DEFAULT <std>`
   if the standard matters.
 - AST fixture: `AST`, `DEFINES DEFAULT`, and `PREFIX-ARGS DEFAULT --parse-only`

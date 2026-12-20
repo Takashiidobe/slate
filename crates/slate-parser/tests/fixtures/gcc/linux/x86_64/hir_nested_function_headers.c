@@ -11,7 +11,9 @@ int outer(int n) {
 }
 
 // SLATE-FILECHECK-DEFINES IR
-// SLATE-FILECHECK-ARGS --dump-ir --compact-ir
+// SLATE-FILECHECK-DEFINES HIR
+// SLATE-FILECHECK-PREFIX-ARGS IR --dump-ir --compact-ir
+// SLATE-FILECHECK-PREFIX-ARGS HIR --dump-hir
 
 // SLATE-FILECHECK-BEGIN IR
 // IR: module {
@@ -58,3 +60,126 @@ int outer(int n) {
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR
+// SLATE-FILECHECK-BEGIN HIR
+// HIR: hir
+// HIR-NEXT:   Function
+// HIR-NEXT:     Header %0 outer "int(int)" redeclared="int(int)" None External
+// HIR-NEXT:       Facts inline=false noreturn=false extern=false align=None attributes=[]
+// HIR-NEXT:       Prototype variadic=false
+// HIR-NEXT:         Parameter %1 n "int" register=false
+// HIR-NEXT:     Body local_types=0..0
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup None
+// HIR-NEXT:           Decl bias
+// HIR-NEXT:             Object %2 "int" merged="int" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               InitializerPlan
+// HIR-NEXT:                 Write $
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
+// HIR-NEXT:                       Constant const<i32>(3) : "int" RValue
+// HIR-NEXT:       NestedFunction
+// HIR-NEXT:         Header %3 sum "int(int[*], int)"="int(int *, int)" redeclared="int(int[*], int)"="int(int *, int)" None Internal
+// HIR-NEXT:           Facts inline=false noreturn=false extern=false align=None attributes=[]
+// HIR-NEXT:           Prototype variadic=false
+// HIR-NEXT:             Forward %4 "int"
+// HIR-NEXT:             Parameter %5 values "int[*]" register=false
+// HIR-NEXT:               Extent %9
+// HIR-NEXT:                 Convert Cast(Arithmetic) Assign -> "__size_t"="unsigned long" : "__size_t"="unsigned long" RValue
+// HIR-NEXT:                   Load : "int" RValue
+// HIR-NEXT:                     Var %4 : "int" LValue
+// HIR-NEXT:             Parameter %4 len "int" register=false
+// HIR-NEXT:         Body local_types=0..0
+// HIR-NEXT:           Declaration
+// HIR-NEXT:             DeclGroup None
+// HIR-NEXT:               Decl total
+// HIR-NEXT:                 Object %6 "int" merged="int" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:                   InitializerPlan
+// HIR-NEXT:                     Write $
+// HIR-NEXT:                       Element
+// HIR-NEXT:                         Convert Cast(Identity) Assign -> "int" : "int" RValue
+// HIR-NEXT:                           Load : "int" RValue
+// HIR-NEXT:                             Var %2 : "int" LValue
+// HIR-NEXT:           For %10
+// HIR-NEXT:             Init
+// HIR-NEXT:               Declaration
+// HIR-NEXT:                 DeclGroup None
+// HIR-NEXT:                   Decl i
+// HIR-NEXT:                     Object %7 "int" merged="int" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:                       InitializerPlan
+// HIR-NEXT:                         Write $
+// HIR-NEXT:                           Element
+// HIR-NEXT:                             Convert Cast(Identity) Assign -> "int" : "int" RValue
+// HIR-NEXT:                               Constant const<i32>(0) : "int" RValue
+// HIR-NEXT:             Condition
+// HIR-NEXT:               Binary Less : "int" RValue
+// HIR-NEXT:                 Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:                   Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                     Load : "int" RValue
+// HIR-NEXT:                       Var %7 : "int" LValue
+// HIR-NEXT:                 Convert Arithmetic UsualArith -> "int" : "int" RValue
+// HIR-NEXT:                   Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                     Load : "int" RValue
+// HIR-NEXT:                       Var %4 : "int" LValue
+// HIR-NEXT:             Increment
+// HIR-NEXT:               Update Add postfix=true computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                 Var %7 : "int" LValue
+// HIR-NEXT:                 old Arithmetic Promotion -> "int"
+// HIR-NEXT:                 old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                 right Arithmetic Promotion -> "int"
+// HIR-NEXT:                 right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                 back Cast(Identity) Assign -> "int"
+// HIR-NEXT:             Body
+// HIR-NEXT:               Expr
+// HIR-NEXT:                 Update Add postfix=false computation="int" stored_bits=None : "int" RValue
+// HIR-NEXT:                   Var %6 : "int" LValue
+// HIR-NEXT:                   old Arithmetic Promotion -> "int"
+// HIR-NEXT:                   old Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   Load : "int" RValue
+// HIR-NEXT:                     Deref : "int" LValue
+// HIR-NEXT:                       Offset index_first=false negate=false subscript=true : "int *" RValue
+// HIR-NEXT:                         Load : "int *" RValue
+// HIR-NEXT:                           Var %5 : "int *" LValue
+// HIR-NEXT:                         Convert Arithmetic Promotion -> "int" : "int" RValue
+// HIR-NEXT:                           Load : "int" RValue
+// HIR-NEXT:                             Var %7 : "int" LValue
+// HIR-NEXT:                   right Arithmetic Promotion -> "int"
+// HIR-NEXT:                   right Arithmetic UsualArith -> "int"
+// HIR-NEXT:                   back Cast(Identity) Assign -> "int"
+// HIR-NEXT:           Return
+// HIR-NEXT:             Convert Cast(Identity) Return -> "int" : "int" RValue
+// HIR-NEXT:               Load : "int" RValue
+// HIR-NEXT:                 Var %6 : "int" LValue
+// HIR-NEXT:       Declaration
+// HIR-NEXT:         DeclGroup None
+// HIR-NEXT:           Decl values
+// HIR-NEXT:             Object %8 "int[4]" merged="int[4]" Automatic linkage=None definition=true constexpr=false register=false
+// HIR-NEXT:               InitializerPlan
+// HIR-NEXT:                 Write $
+// HIR-NEXT:                   Braced "int[4]"
+// HIR-NEXT:                 Write $.index0:"int"
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
+// HIR-NEXT:                       Constant const<i32>(1) : "int" RValue
+// HIR-NEXT:                 Write $.index1:"int"
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
+// HIR-NEXT:                       Constant const<i32>(2) : "int" RValue
+// HIR-NEXT:                 Write $.index2:"int"
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
+// HIR-NEXT:                       Constant const<i32>(3) : "int" RValue
+// HIR-NEXT:                 Write $.index3:"int"
+// HIR-NEXT:                   Element
+// HIR-NEXT:                     Convert Cast(Identity) Assign -> "int" : "int" RValue
+// HIR-NEXT:                       Load : "int" RValue
+// HIR-NEXT:                         Var %1 : "int" LValue
+// HIR-NEXT:       Return
+// HIR-NEXT:         Convert Cast(Identity) Return -> "int" : "int" RValue
+// HIR-NEXT:           Call %3 "int(int[*], int)"="int(int *, int)" : "int" RValue
+// HIR-NEXT:             Convert Cast(Identity) Arg -> "int *" : "int *" RValue
+// HIR-NEXT:               Decay : "int *" RValue
+// HIR-NEXT:                 Var %8 : "int[4]" LValue
+// HIR-NEXT:             Convert Cast(Identity) Arg -> "int" : "int" RValue
+// HIR-NEXT:               Constant const<i32>(4) : "int" RValue
+// HIR-NEXT:     NestedScope %3 3..8 references=[BindingId(4), BindingId(2), BindingId(7), BindingId(6), BindingId(5)]
+// SLATE-FILECHECK-END HIR

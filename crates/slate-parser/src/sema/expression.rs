@@ -2288,7 +2288,7 @@ pub(super) fn statement_expression_parts(
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub(super) enum VaBuiltin {
     Start,
     End,

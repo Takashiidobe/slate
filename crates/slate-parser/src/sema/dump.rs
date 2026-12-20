@@ -1,3 +1,5 @@
+mod checked;
+
 use super::abi::{AbiClassifier, AbiOperand};
 use super::ctype::QualType;
 use super::hir::{self, DeclKind, ExprKind, ItemKind, StmtKind};

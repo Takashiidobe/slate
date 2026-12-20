@@ -305,19 +305,28 @@ fn check_directive_placement(fixture: &Path, source: &str, placement: &Placement
     }
 }
 
-fn fixture_args(fixture: &Path) -> Vec<String> {
+fn fixture_args(fixture: &Path, source: &str, prefix: &str, default_ir: bool) -> Vec<String> {
     let placement = fixture_placement(fixture);
     let mut args = vec![
         format!("--flavor={}", placement.flavor),
         format!("--target={}", placement.triple),
     ];
     args.extend(
-        decode_source_bytes(&std::fs::read(fixture).expect("read fixture arguments"))
+        source
             .lines()
             .filter_map(|line| line.trim().strip_prefix("// SLATE-FILECHECK-ARGS "))
             .flat_map(str::split_whitespace)
             .map(str::to_string),
     );
+    args.extend(prefix_args(source, prefix));
+    if default_ir
+        && !source.lines().any(|line| line == "// SLATE-FILECHECK-AST")
+        && !args
+            .iter()
+            .any(|arg| arg == "--dump-hir" || arg.starts_with("--dump-ir"))
+    {
+        args.push("--dump-ir".into());
+    }
     args
 }
 
@@ -512,12 +521,7 @@ fn run_fixture(job: &FixtureJob) {
     if job.show_ids {
         command.arg("--show-ids");
     }
-    command.args(if job.preprocess {
-        fixture_args(fixture)
-    } else {
-        fixture_ir_args(fixture)
-    });
-    command.args(prefix_args(&original, prefix));
+    command.args(fixture_args(fixture, &original, prefix, !job.preprocess));
     let rendered = command
         .output()
         .expect("run slate-parser filecheck renderer");
@@ -583,16 +587,6 @@ fn fixture_source(fixture: &Path) -> String {
     result
 }
 
-fn fixture_ir_args(fixture: &Path) -> Vec<String> {
-    let mut args = fixture_args(fixture);
-    let source = decode_source_bytes(&std::fs::read(fixture).expect("read fixture"));
-    let ast_only = source.lines().any(|line| line == "// SLATE-FILECHECK-AST");
-    if !ast_only && !args.iter().any(|arg| arg.starts_with("--dump-ir")) {
-        args.push("--dump-ir".into());
-    }
-    args
-}
-
 fn run_error_fixture(
     fixture: &Path,
     prefix: &str,
@@ -640,15 +634,9 @@ fn run_expected_failure_fixture(
     if show_ids {
         command.arg("--show-ids");
     }
-    let args = if ir {
-        fixture_ir_args(fixture)
-    } else {
-        fixture_args(fixture)
-    };
     let original = decode_source_bytes(&std::fs::read(fixture).expect("read failing fixture"));
     let output = command
-        .args(args)
-        .args(prefix_args(&original, prefix))
+        .args(fixture_args(fixture, &original, prefix, ir))
         .env_remove("FORCE_COLOR")
         .env_remove("CLICOLOR_FORCE")
         .env("NO_COLOR", "1")

@@ -160,6 +160,14 @@ def fixture_args(source: str) -> list[str]:
     ]
 
 
+def renderer_args(source: str, extra_args: list[str], default_ir: bool = True) -> list[str]:
+    args = [*fixture_args(source), *extra_args]
+    if (default_ir and "// SLATE-FILECHECK-AST" not in source.splitlines()
+            and not any(arg == "--dump-hir" or arg.startswith("--dump-ir") for arg in args)):
+        args.append("--dump-ir")
+    return args
+
+
 def error_configurations(source: str) -> list[str]:
     return [match.group(1) for line in source.splitlines() if (match := ERROR_RE.match(line))]
 
@@ -224,15 +232,8 @@ def render(
         command.extend(f"-D{define.removeprefix('-D')}" for define in defines)
         command.extend(f"-isystem{path}" for path in isystem)
         command.extend(std_args)
-        command.extend(extra_args)
         command.extend(placement_args(fixture))
-        filecheck_args = fixture_args(source)
-        if (not preprocess and "// SLATE-FILECHECK-AST" not in source.splitlines()
-                and not any(arg.startswith("--dump-ir") for arg in filecheck_args)):
-            command.append("--dump-ir")
-        for line in source.splitlines():
-            if line.strip().startswith("// SLATE-FILECHECK-ARGS "):
-                command.extend(line.strip().removeprefix("// SLATE-FILECHECK-ARGS ").split())
+        command.extend(renderer_args(source, extra_args, default_ir=not preprocess))
         result = subprocess.run(command, cwd=repo, capture_output=True, env=_no_color_env())
     stdout = render_preprocessed(result.stdout) if preprocess else result.stdout.decode()
     if result.returncode:
@@ -257,14 +258,8 @@ def render_warnings(
         command.extend(f"-D{define.removeprefix('-D')}" for define in defines)
         command.extend(f"-isystem{path}" for path in isystem)
         command.extend(std_args)
-        command.extend(extra_args)
         command.extend(placement_args(fixture))
-        filecheck_args = fixture_args(source)
-        if "// SLATE-FILECHECK-AST" not in source.splitlines() and not any(arg.startswith("--dump-ir") for arg in filecheck_args):
-            command.append("--dump-ir")
-        for line in source.splitlines():
-            if line.strip().startswith("// SLATE-FILECHECK-ARGS "):
-                command.extend(line.strip().removeprefix("// SLATE-FILECHECK-ARGS ").split())
+        command.extend(renderer_args(source, extra_args))
         result = subprocess.run(command, cwd=repo, text=True, capture_output=True, env=_no_color_env())
     finally:
         parsed_fixture.unlink()
@@ -294,11 +289,8 @@ def render_error(
         command.extend(f"-D{define.removeprefix('-D')}" for define in defines)
         command.extend(f"-isystem{path}" for path in isystem)
         command.extend(std_args)
-        command.extend(extra_args)
         command.extend(placement_args(fixture))
-        for line in source.splitlines():
-            if line.strip().startswith("// SLATE-FILECHECK-ARGS "):
-                command.extend(line.strip().removeprefix("// SLATE-FILECHECK-ARGS ").split())
+        command.extend(renderer_args(source, extra_args, default_ir=False))
         result = subprocess.run(command, cwd=repo, text=True, capture_output=True, env=_no_color_env())
     finally:
         parsed_fixture.unlink()
