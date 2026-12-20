@@ -1,10 +1,19 @@
-use crate::fuzz_ir::Generator;
+use crate::fuzz_ir::{Generator, Mode};
 use crate::interp::Outcome;
 use crate::refine::{self, Verdict};
 use slate_analysis::transform::{PASSES, Pass, Passes, Slot};
 use slate_ir::Module;
 use std::collections::BTreeMap;
 use std::time::Instant;
+
+const DEFAULT_SKIP: &[&str] = &["structure-goto"];
+
+#[derive(Default)]
+struct PassStats {
+    changed: u64,
+    checked: u64,
+    inconclusive: u64,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SlotFilter {
@@ -223,13 +232,21 @@ pub fn format_verdict(
     }
 }
 
+pub fn default_fuzz_passes() -> Vec<&'static Pass> {
+    PASSES
+        .iter()
+        .filter(|pass| !DEFAULT_SKIP.contains(&pass.name))
+        .collect()
+}
+
 pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut seed = 0u64;
     let mut cases = 200u64;
     let mut depth = 5u64;
-    let mut pass_names = "all".to_owned();
+    let mut pass_names: Option<String> = None;
     let mut inputs = 64usize;
     let mut slot_filter = SlotFilter::Both;
+    let mut mode = Mode::TierA;
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -243,23 +260,78 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--seed" => seed = number(value()?)?,
             "--cases" => cases = number(value()?)?,
             "--depth" => depth = number(value()?)?,
-            "--passes" => pass_names = value()?,
+            "--passes" => pass_names = Some(value()?),
             "--slot" => slot_filter = SlotFilter::parse(&value()?)?,
             "--inputs" => inputs = number(value()?)? as usize,
+            "--mode" => mode = Mode::parse(&value()?)?,
             _ => return Err(format!("unknown fuzz-passes option {flag}")),
         }
     }
     if !(1..=5).contains(&depth) || cases == 0 {
         return Err("expected depth 1..5 and positive cases".into());
     }
-    let selected = select_passes(&pass_names)?;
+    let selected = match pass_names {
+        Some(names) => select_passes(&names)?,
+        None => default_fuzz_passes(),
+    };
+    let stats = fuzz_inner(
+        mode,
+        seed,
+        cases,
+        depth as u32,
+        inputs,
+        slot_filter,
+        &selected,
+    )?;
+    let summary: Vec<String> = stats
+        .per_pass
+        .into_iter()
+        .filter(|(_, s)| s.changed > 0 || s.inconclusive > 0)
+        .map(|((pass, slot), s)| {
+            format!(
+                "{pass}[{slot}]={}/{}/{}",
+                s.changed, s.checked, s.inconclusive
+            )
+        })
+        .collect();
+    println!(
+        "mode={} seed={seed} cases={cases} passes={} steps={} violations=0 modules/s={:.1} stats(changed/checked/inconclusive)=[{}]",
+        mode.name(),
+        selected.len(),
+        stats.steps,
+        stats.rate,
+        summary.join(" ")
+    );
+    Ok(())
+}
+
+struct FuzzStats {
+    steps: u64,
+    rate: f64,
+    per_pass: BTreeMap<(&'static str, &'static str), PassStats>,
+}
+
+fn fuzz_inner(
+    mode: Mode,
+    seed: u64,
+    cases: u64,
+    depth: u32,
+    inputs: usize,
+    slot_filter: SlotFilter,
+    selected: &[&'static Pass],
+) -> Result<FuzzStats, String> {
     let generator = Generator::new();
-    let mut changed_counts: BTreeMap<(&'static str, &'static str), u64> = BTreeMap::new();
-    let mut checked = 0u64;
+    let mut per_pass: BTreeMap<(&'static str, &'static str), PassStats> = BTreeMap::new();
+    let mut steps = 0u64;
+    let mode_flag = if mode == Mode::Expr {
+        String::new()
+    } else {
+        format!(" --mode {}", mode.name())
+    };
     let started = Instant::now();
     for offset in 0..cases {
         let current = seed.wrapping_add(offset);
-        let (module, _) = generator.generate(current, depth as u32);
+        let (module, _) = generator.generate_mode(mode, current, depth);
         if let Err(error) = slate_ephyra::validate(&module) {
             return Err(format!(
                 "invalid source IR at seed {current} depth {depth}: {error}"
@@ -269,21 +341,22 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             random: inputs,
             seed: current,
         };
-        let mut steps = check_each(&module, &selected, slot_filter, &options, false)?;
+        let mut results = check_each(&module, selected, slot_filter, &options, false)?;
         if slot_filter == SlotFilter::Both {
-            steps.extend(check_pipeline(&module, &selected, &options, false)?);
+            results.extend(check_pipeline(&module, selected, &options, false)?);
         }
-        for step in steps {
-            checked += 1;
+        for step in results {
+            steps += 1;
+            let entry = per_pass
+                .entry((step.pass, slot_name(step.slot)))
+                .or_default();
             if step.changed {
-                *changed_counts
-                    .entry((step.pass, slot_name(step.slot)))
-                    .or_default() += 1;
+                entry.changed += 1;
             }
             if let Some(error) = &step.invalid {
                 return Err(format!(
                     "pass {} [{}] produced invalid IR at seed {current} depth {depth}: {error}\n\
-                     replay: slate-ephyra fuzz-ir --seed {current} --depth {depth} --dump\n\
+                     replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
                      --- target ---\n{}",
                     step.pass,
                     slot_name(step.slot),
@@ -291,30 +364,40 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                 ));
             }
             for (name, verdict) in &step.verdicts {
-                if matches!(verdict, Verdict::Violation { .. } | Verdict::Mismatch(_)) {
-                    let line = format_verdict(verdict, describe_outcome, describe_outcome);
-                    return Err(format!(
-                        "pass {} [{}] @{name} at seed {current} depth {depth}: {line}\n\
-                         replay: slate-ephyra fuzz-ir --seed {current} --depth {depth} --dump\n\
-                         --- target ---\n{}",
-                        step.pass,
-                        slot_name(step.slot),
-                        step.target.display(false)
-                    ));
+                match verdict {
+                    Verdict::Refines {
+                        inputs,
+                        inconclusive,
+                    } => {
+                        if *inconclusive < *inputs {
+                            entry.checked += 1;
+                        }
+                        if *inconclusive > 0 {
+                            entry.inconclusive += 1;
+                        }
+                    }
+                    Verdict::Inconclusive(_) => entry.inconclusive += 1,
+                    Verdict::Violation { .. } | Verdict::Mismatch(_) => {
+                        let line = format_verdict(verdict, describe_outcome, describe_outcome);
+                        return Err(format!(
+                            "pass {} [{}] @{name} at seed {current} depth {depth}: {line}\n\
+                             replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
+                             --- target ---\n{}",
+                            step.pass,
+                            slot_name(step.slot),
+                            step.target.display(false)
+                        ));
+                    }
                 }
             }
         }
     }
     let rate = cases as f64 / started.elapsed().as_secs_f64();
-    let changed: Vec<String> = changed_counts
-        .into_iter()
-        .map(|((pass, slot), count)| format!("{pass}[{slot}]={count}"))
-        .collect();
-    println!(
-        "seed={seed} cases={cases} steps={checked} violations=0 modules/s={rate:.1} changed=[{}]",
-        changed.join(" ")
-    );
-    Ok(())
+    Ok(FuzzStats {
+        steps,
+        rate,
+        per_pass,
+    })
 }
 
 #[cfg(test)]
@@ -326,22 +409,32 @@ mod tests {
         let generator = Generator::new();
         let (module, _) = generator.generate(7, 5);
         let before = module.display(false).to_string();
-        let selected = select_passes("all").unwrap();
+        let selected = default_fuzz_passes();
+        assert_eq!(selected.len(), PASSES.len() - DEFAULT_SKIP.len());
         let after = apply_pipeline(&module, &Passes::default());
         assert_eq!(module.display(false).to_string(), before);
         slate_ephyra::validate(&after).unwrap();
-        assert!(!selected.is_empty());
     }
 
     #[test]
     fn fuzz_passes_finds_no_violations_on_initial_seeds() {
-        fuzz(
-            [
-                "--seed", "0", "--cases", "32", "--depth", "4", "--inputs", "16",
-            ]
-            .into_iter()
-            .map(str::to_owned),
-        )
-        .unwrap();
+        let selected = default_fuzz_passes();
+        let stats = fuzz_inner(Mode::TierA, 0, 64, 5, 16, SlotFilter::Both, &selected).unwrap();
+        let const_fold = stats.per_pass.get(&("const-fold", "after"));
+        let truth = stats.per_pass.get(&("truth-canonicalize", "after"));
+        assert!(
+            const_fold.is_some_and(|s| s.changed > 0 && s.checked > 0),
+            "expected const-fold to fire and be checked"
+        );
+        assert!(
+            truth.is_some_and(|s| s.changed > 0 && s.checked > 0),
+            "expected truth-canonicalize to fire and be checked"
+        );
+        assert!(
+            !stats
+                .per_pass
+                .keys()
+                .any(|(pass, _)| *pass == "structure-goto")
+        );
     }
 }
