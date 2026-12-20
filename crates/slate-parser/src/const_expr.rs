@@ -746,6 +746,7 @@ pub(crate) fn wrap_to_width(value: u64, width: u32, signed: bool) -> i64 {
 pub struct EvalContext<'a> {
     is_defined: Option<&'a dyn Fn(&str) -> bool>,
     target: Option<&'a TargetInfo>,
+    features: Option<crate::standard_features::StandardFeatures>,
     flavor: CompilerFlavor,
     unary_plus_uses: Option<&'a std::cell::RefCell<Vec<crate::ast::Loc>>>,
 }
@@ -1120,6 +1121,7 @@ impl<'a> Parser<'a> {
         let ctx = EvalContext {
             is_defined: Some(is_defined),
             target: Some(dialect.target()),
+            features: Some(dialect.features()),
             flavor: dialect.flavor(),
             unary_plus_uses,
         };
@@ -1298,10 +1300,17 @@ impl<'a> Parser<'a> {
                 Err(ConstExprError::NotConstant("imaginary literal"))
             }
             ExprKind::IntegerLiteral(literal) if ctx.is_defined.is_some() => {
-                if ctx.flavor.is_msvc()
-                    && let Some(value) = literal.microsoft_promoted(64)
-                {
-                    return Ok(value);
+                if ctx.flavor.is_msvc() {
+                    if let Some(value) = literal.microsoft_promoted(64) {
+                        return Ok(value);
+                    }
+                    let signed = Self::msvc_literal_signed(literal, ctx)
+                        .ok_or(ConstExprError::IntegerOverflow)?;
+                    return Ok(WideInt::wrap(
+                        BigInt::from(literal.value.clone()),
+                        64,
+                        signed,
+                    ));
                 }
                 if literal.value.bits() > 64 {
                     return Err(ConstExprError::IntegerOverflow);
@@ -1459,10 +1468,15 @@ impl<'a> Parser<'a> {
         }
     }
 
+    fn msvc_literal_signed(literal: &IntegerLiteral, ctx: EvalContext<'_>) -> Option<bool> {
+        crate::sema::integer_literal_is_signed(literal, ctx.target?, ctx.features?)
+    }
+
     fn pp_unsigned(expression: &Expr, ctx: EvalContext<'_>) -> bool {
         match &expression.value {
             ExprKind::IntegerLiteral(literal) => match literal.microsoft_promoted(64) {
                 Some(value) if ctx.flavor.is_msvc() => !value.signed,
+                _ if ctx.flavor.is_msvc() => Self::msvc_literal_signed(literal, ctx) == Some(false),
                 _ => literal.suffix.unsigned || literal.value.bits() >= 64,
             },
             ExprKind::CharLiteral(literal) => ctx

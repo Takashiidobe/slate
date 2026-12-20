@@ -100,16 +100,22 @@ The shown type is concrete and target-resolved; the C type is metadata
 - Candidate order is standard- and target-dependent; `select_integer_candidate`
   is the single selection point, shared with validation and with the literal
   warnings in [diagnostic-severity](../diagnostic-severity.md).
-- C89 (`long_long_type = Extension`) lets an unsuffixed or `l` decimal become
-  `unsigned long` before the `long long` tail; C99 reaches `long long` first.
-  They differ only on ILP32 and LLP64.
+- `StandardFeatures::integer_literal_rules` (`Standard`, `Gcc`, `Msvc`) picks
+  the flavor's rules on top of the standard's.
+- C90 decimal order (C89 with `long_long_type = Extension`, and MSVC in every
+  mode): an unsuffixed or `l` decimal becomes `unsigned long` before
+  `long long`, and `unsigned long long` after it. C99 reaches `long long`
+  first. They differ only on ILP32 and LLP64.
 - A decimal that fits no signed type: clang and MSVC flavors take the unsigned
-  form of the widest rank. The gcc flavor (`widest_integer_literal_fallback`)
-  takes gcc's widest type, signed unless `u`-suffixed (`__int128` on 64-bit,
-  else `long long`, so `18446744073709551615` is `long long` -1 on i686).
+  form of the widest rank. Under gcc rules C89 does too; C99 takes gcc's
+  widest type, signed unless `u`-suffixed (`__int128` on 64-bit, else
+  `long long`, so `18446744073709551615` is `long long` -1 on i686 in C99).
+- MSVC keeps a non-`u` `ll` literal `long long` in any radix, wrapping
+  (`0x8000000000000000ll < 0`), and `#if` evaluates MSVC literals with the
+  signedness of that type (`#if 0x80000000 - 0x80000001 > 0` holds).
 - A literal wider than `long long` is truncated first, as cpplib does, with
-  `integer-literal-too-large`; clang rejects these, so every flavor takes gcc's
-  value.
+  `integer-literal-too-large`; clang rejects these, so clang and gcc flavors
+  take gcc's value. MSVC rejects them like cl (C2177).
 - Microsoft suffixes `i8`/`i16`/`i32`/`i64` (optionally `u`, any case) skip
   candidate selection (`microsoft_literal`): the type is exactly the suffix
   type, the first rank of that width (`i8` is plain `char`, `ui8` is

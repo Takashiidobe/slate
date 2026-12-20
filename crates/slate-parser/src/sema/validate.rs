@@ -7,7 +7,9 @@ use crate::const_expr::{
 };
 use crate::diagnostics::{DiagnosticContext, DiagnosticOptions, Warning};
 use crate::files::{Files, decode_source_bytes, display_path};
-use crate::standard_features::{Availability, MicrosoftIntegerLiterals, StandardFeatures};
+use crate::standard_features::{
+    Availability, IntegerLiteralRules, MicrosoftIntegerLiterals, StandardFeatures,
+};
 use crate::target_info::TargetInfo;
 use crate::visit::{self, Visitor};
 use miette::{Diagnostic, LabeledSpan, NamedSource, Severity, SourceCode, SourceSpan};
@@ -668,7 +670,11 @@ pub(super) fn integer_candidates(
     if size == IntegerSizeSuffix::BitInt {
         return Vec::new();
     }
+    let rules = features.integer_literal_rules;
     let unsigned_only = literal.suffix.unsigned;
+    if rules == IntegerLiteralRules::Msvc && size == IntegerSizeSuffix::LongLong && !unsigned_only {
+        return vec![(LongLong, true)];
+    }
     let signed_only = !unsigned_only && literal.radix == Radix::Decimal;
     let push = |candidates: &mut Vec<(IntegerRank, bool)>, rank| {
         if !unsigned_only {
@@ -679,21 +685,22 @@ pub(super) fn integer_candidates(
         }
     };
     let long_long = features.long_long_type.is_accepted() || size == IntegerSizeSuffix::LongLong;
+    let c90_decimal_rules =
+        rules == IntegerLiteralRules::Msvc || features.long_long_type != Availability::Standard;
     let mut candidates = Vec::new();
     if size == IntegerSizeSuffix::None {
         push(&mut candidates, Int);
     }
     if size != IntegerSizeSuffix::LongLong {
         push(&mut candidates, Long);
-        if signed_only && long_long && features.long_long_type != Availability::Standard {
+        if signed_only && long_long && c90_decimal_rules {
             candidates.push((Long, false));
         }
     }
     if long_long {
         push(&mut candidates, LongLong);
     }
-    let c90_unsigned_fallback = features.long_long_type != Availability::Standard;
-    if signed_only && (!features.widest_integer_literal_fallback || c90_unsigned_fallback) {
+    if signed_only && (rules != IntegerLiteralRules::Gcc || c90_decimal_rules) {
         candidates.push((if long_long { LongLong } else { Long }, false));
     }
     candidates
@@ -775,13 +782,17 @@ pub(super) fn select_integer_candidate(
     features: StandardFeatures,
 ) -> Option<IntegerLiteralSelection> {
     let intmax_width = target.long_long_width;
+    let rules = features.integer_literal_rules;
     let truncated = literal.value.bits() > u64::from(intmax_width);
+    if truncated && rules == IntegerLiteralRules::Msvc {
+        return None;
+    }
     let value = if truncated {
         &literal.value % (BigUint::from(1u32) << intmax_width)
     } else {
         literal.value.clone()
     };
-    let exceeds_intmax = features.widest_integer_literal_fallback
+    let exceeds_intmax = rules == IntegerLiteralRules::Gcc
         && !truncated
         && !literal.suffix.unsigned
         && literal.radix == Radix::Decimal
@@ -792,24 +803,36 @@ pub(super) fn select_integer_candidate(
             let width = integer_rank_width(*rank, target);
             width > 0 && fits_rank(&value, width, *signed)
         });
+    let wrapped = |value: BigUint, rank, signed| {
+        let width = integer_rank_width(rank, target);
+        if !signed || fits_rank(&value, width, true) {
+            crate::ir::Number::Integer(value)
+        } else {
+            crate::ir::Number::SignedInteger(
+                num_bigint::BigInt::from(value) - (num_bigint::BigInt::from(1u32) << width),
+            )
+        }
+    };
     let (rank, signed, value) = match candidate {
         Some((rank, signed)) => (rank, signed, crate::ir::Number::Integer(value)),
-        None if features.widest_integer_literal_fallback => {
+        None if rules == IntegerLiteralRules::Gcc => {
             let rank = if target.pointer_width >= 64 {
                 IntegerRank::Int128
             } else {
                 IntegerRank::LongLong
             };
             let signed = !literal.suffix.unsigned;
-            let width = integer_rank_width(rank, target);
-            let value = if !signed || fits_rank(&value, width, true) {
-                crate::ir::Number::Integer(value)
-            } else {
-                crate::ir::Number::SignedInteger(
-                    num_bigint::BigInt::from(value) - (num_bigint::BigInt::from(1u32) << width),
-                )
-            };
-            (rank, signed, value)
+            (rank, signed, wrapped(value, rank, signed))
+        }
+        None if rules == IntegerLiteralRules::Msvc
+            && literal.suffix.size == IntegerSizeSuffix::LongLong
+            && !literal.suffix.unsigned =>
+        {
+            (
+                IntegerRank::LongLong,
+                true,
+                wrapped(value, IntegerRank::LongLong, true),
+            )
         }
         None => return None,
     };
@@ -835,6 +858,9 @@ fn integer_literal_warnings(
         ..
     } = *selection;
     let mut warnings = Vec::new();
+    if features.integer_literal_rules == IntegerLiteralRules::Msvc {
+        return warnings;
+    }
     if truncated {
         warnings.push((
             Warning::IntegerLiteralTooLarge,
@@ -853,26 +879,28 @@ fn integer_literal_warnings(
         ));
     }
     if !literal.suffix.unsigned && literal.radix == Radix::Decimal && !signed {
-        warnings.push(if features.widest_integer_literal_fallback {
-            (
-                Warning::ImplicitlyUnsignedLiteral,
-                "this decimal constant is unsigned only in ISO C90".to_string(),
-            )
-        } else if rank == IntegerRank::Long {
-            (
+        warnings.push(
+            if features.integer_literal_rules == IntegerLiteralRules::Gcc {
+                (
+                    Warning::ImplicitlyUnsignedLiteral,
+                    "this decimal constant is unsigned only in ISO C90".to_string(),
+                )
+            } else if rank == IntegerRank::Long {
+                (
                 Warning::C99Compat,
                 "integer literal is too large to be represented in type 'long', interpreting as \
                  'unsigned long' per C89; this literal will have type 'long long' in C99 onwards"
                     .to_string(),
             )
-        } else {
-            (
-                Warning::ImplicitlyUnsignedLiteral,
-                "integer literal is too large to be represented in a signed integer type, \
+            } else {
+                (
+                    Warning::ImplicitlyUnsignedLiteral,
+                    "integer literal is too large to be represented in a signed integer type, \
                  interpreting as unsigned"
-                    .to_string(),
-            )
-        });
+                        .to_string(),
+                )
+            },
+        );
     }
     warnings
 }

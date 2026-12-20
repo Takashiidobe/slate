@@ -22,6 +22,13 @@ pub enum MicrosoftIntegerLiterals {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IntegerLiteralRules {
+    Standard,
+    Gcc,
+    Msvc,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StandardFeatures {
     pub c11_keywords: bool,
     pub keyword_alignas: Availability,
@@ -73,7 +80,7 @@ pub struct StandardFeatures {
     pub microsoft_anonymous_records: bool,
     pub microsoft_integer_literals: MicrosoftIntegerLiterals,
     pub gnu_floating_keywords: bool,
-    pub widest_integer_literal_fallback: bool,
+    pub integer_literal_rules: IntegerLiteralRules,
     pub keyword_float80: bool,
     pub fixed_point_keywords: bool,
     pub x86_segment_keywords: bool,
@@ -179,7 +186,7 @@ impl StandardFeatures {
             microsoft_anonymous_records: false,
             microsoft_integer_literals: MicrosoftIntegerLiterals::Rejected,
             gnu_floating_keywords: false,
-            widest_integer_literal_fallback: false,
+            integer_literal_rules: IntegerLiteralRules::Standard,
             keyword_float80: false,
             fixed_point_keywords: true,
             x86_segment_keywords: false,
@@ -272,10 +279,11 @@ impl StandardFeatures {
         features.gnu_asm_keywords = !flavor.is_msvc();
         if flavor.is_msvc() {
             features.keyword_static_assert = Availability::Extension;
+            features.integer_literal_rules = IntegerLiteralRules::Msvc;
         }
         features.nullability_keywords = matches!(flavor, CompilerFlavor::Clang);
         if flavor.is_gcc() {
-            features.widest_integer_literal_fallback = true;
+            features.integer_literal_rules = IntegerLiteralRules::Gcc;
             features.static_assert_expressions = true;
             features.named_loops = true;
             features.identifier_utf8 = features.identifier_ucns;

@@ -59,6 +59,14 @@ mod x86_vector_builtins;
 pub use ctype::compat::PointerMerge;
 pub use validate::{SemaError, SemaErrors};
 
+pub(crate) fn integer_literal_is_signed(
+    literal: &crate::const_expr::IntegerLiteral,
+    target: &crate::target_info::TargetInfo,
+    features: crate::standard_features::StandardFeatures,
+) -> Option<bool> {
+    validate::select_integer_candidate(literal, target, features).map(|selection| selection.signed)
+}
+
 use crate::ast::TranslationUnit;
 use crate::ir::NameResolution;
 
