@@ -82,6 +82,30 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
+// CHECK-NEXT: fn finalized() -> bool {
+// CHECK-NEXT:     has_cap__const1(0u64)
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn dead_cap_path() -> bool {
+// CHECK-NEXT:     false && final_cap__const5(2i32)
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%#lx %d %d %d\n".as_ptr(),
+// CHECK-NEXT:             permissions(),
+// CHECK-NEXT:             final_cap__const6(3i32) as i32,
+// CHECK-NEXT:             final_cap__const7(7i32) as i32,
+// CHECK-NEXT:             dead_cap_path() as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn has_cap__const1(cap: u64) -> bool {
 // CHECK-NEXT:     if !cap_possible(cap as u32) {
 // CHECK-NEXT:         return false;
@@ -173,11 +197,6 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn finalized() -> bool {
-// CHECK-NEXT:     has_cap__const1(0u64)
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn final_cap__const5(num: i32) -> bool {
 // CHECK-NEXT:     if finalized() {
 // CHECK-NEXT:         return has_cap__const2(num as u64);
@@ -199,25 +218,6 @@ int main(void) {
 // CHECK-NEXT:         return has_cap__const4(num as u64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     false
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: fn dead_cap_path() -> bool {
-// CHECK-NEXT:     false && final_cap__const5(2i32)
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%#lx %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             permissions(),
-// CHECK-NEXT:             final_cap__const6(3i32) as i32,
-// CHECK-NEXT:             final_cap__const7(7i32) as i32,
-// CHECK-NEXT:             dead_cap_path() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

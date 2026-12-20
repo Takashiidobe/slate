@@ -2,8 +2,8 @@ use std::ops::Range;
 
 use foldhash::{HashMap, HashSet};
 use slate_ir::{
-    AsmPiece, BindingId, CaptureKind, Evaluation, Function, Module, Place, PlaceKind, Statement,
-    StorageDuration, Type, Value, ValueKind, Variable, Visitor, walk_function_body,
+    AsmPiece, BindingId, Callee, CaptureKind, Evaluation, Function, Module, Place, PlaceKind,
+    Statement, StorageDuration, Type, Value, ValueKind, Variable, Visitor, walk_function_body,
     walk_function_value,
 };
 use slate_parser::ast::Span;
@@ -856,6 +856,9 @@ fn declarations(range: &[Span<Statement>], declared: &mut HashMap<BindingId, boo
             Statement::Temporary { id, .. } => {
                 declared.insert(*id, false);
             }
+            Statement::NestedFunction(nested) => {
+                declared.insert(nested.function.id, false);
+            }
             Statement::Label { body, .. } => {
                 if !declarations(body, declared) {
                     return false;
@@ -907,5 +910,15 @@ impl Visitor for Uses<'_> {
 
     fn capture(&mut self, binding: BindingId, _kind: CaptureKind) {
         self.note(binding);
+    }
+
+    fn value_kind(&mut self, kind: &ValueKind) {
+        if let ValueKind::Call {
+            callee: Callee::Direct(function),
+            ..
+        } = kind
+        {
+            self.note(*function);
+        }
     }
 }

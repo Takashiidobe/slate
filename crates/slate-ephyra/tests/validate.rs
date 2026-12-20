@@ -20,7 +20,6 @@ fn fixtures_dir() -> PathBuf {
 #[derive(Default)]
 struct Stats {
     checked: usize,
-    known: usize,
 }
 
 fn check(path: &Path, source: String, args: Vec<String>, stats: &mut Stats) -> Result<(), String> {
@@ -43,23 +42,8 @@ fn check(path: &Path, source: String, args: Vec<String>, stats: &mut Stats) -> R
     sema.analyze(&files).map_err(|e| e.to_string())?;
     let (mut m, _) = sema.lower(&files).map_err(|e| e.to_string())?;
     stats.checked += 1;
-    let mut known = false;
-    let mut verify = |m: &slate_ir::Module, stage: &str| {
-        match validate(m) {
-            // slate-xw0x.22.23.20
-            Err(e)
-                if stage == "after transforms"
-                    && path.ends_with("gcc/linux/x86_64/names_control_labels.c")
-                    && e.function == "@nested_functions"
-                    && e.rule == "callee %18 is out of scope" =>
-            {
-                known = true;
-                Ok(())
-            }
-            Err(e) => Err(format!("{stage} {e}")),
-            Ok(()) => Ok(()),
-        }
-    };
+    let verify =
+        |m: &slate_ir::Module, stage: &str| validate(m).map_err(|e| format!("{stage} {e}"));
     verify(&m, "input")?;
     let passes = Passes::default();
     passes.run(&mut m, Slot::BeforeMacroKeep);
@@ -68,7 +52,6 @@ fn check(path: &Path, source: String, args: Vec<String>, stats: &mut Stats) -> R
     verify(&m, "after strip")?;
     passes.run(&mut m, Slot::AfterMacroStrip);
     verify(&m, "after transforms")?;
-    stats.known += usize::from(known);
     Ok(())
 }
 
@@ -192,24 +175,17 @@ fn gate(root: PathBuf, parser: bool) {
     let mut failures = Vec::new();
     for result in results {
         match result {
-            Ok(s) => {
-                totals.checked += s.checked;
-                totals.known += s.known;
-            }
+            Ok(s) => totals.checked += s.checked,
             Err(e) => failures.push(e),
         }
     }
-    println!(
-        "{} configurations, {} known violations",
-        totals.checked, totals.known
-    );
+    println!("{} configurations", totals.checked);
     assert!(
         totals.checked > 0 && failures.is_empty(),
         "{} failures\n{}",
         failures.len(),
         failures.join("\n")
     );
-    assert!(totals.known <= if parser { 1 } else { 0 });
 }
 
 #[test]
