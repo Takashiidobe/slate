@@ -1,7 +1,6 @@
 # Diagnostic severity
 
 <!-- toc -->
-
 - [Severity resolution](#severity-resolution)
 - [Warnings](#warnings)
 - [Preprocessor warnings](#preprocessor-warnings)
@@ -11,7 +10,6 @@
 - [Unrecognized `-W` names](#unrecognized--w-names)
 - [`#warning` and `#error`](#warning-and-error)
 - [Testing](#testing)
-
 <!-- /toc -->
 
 Accepted extensions and incompatibilities carry a named `Warning` so flags can
