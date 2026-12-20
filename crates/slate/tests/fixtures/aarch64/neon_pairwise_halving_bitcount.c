@@ -194,7 +194,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         bytes[i as usize] = (i * 37 * argc + 11) as u8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..8i32 {
-// CHECK-NEXT:         floats[i as usize] = ((i * argc) as f32) * 1.25f32 - 3.0f32;
+// CHECK-NEXT:         floats[i as usize] = {
+// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = (i * argc) as f32;
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = 1.25f32;
+// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = 3.0f32;
+// CHECK-NEXT:             [[T_0]].mul_add([[T_1]], -[[T_2]])
+// CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     ops(bytes.as_mut_ptr() as *const u8, floats.as_mut_ptr() as *const f32);
 // CHECK-NEXT:     0

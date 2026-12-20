@@ -682,7 +682,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"vcvtxd_f32_f64 %a\n".as_ptr(),
 // CHECK-NEXT:             core::arch::aarch64::vcvtxd_f32_f64(
-// CHECK-NEXT:                 1.0f64 + 9.313225746154785e-10f64 * (seed as f64),
+// CHECK-NEXT:                 {
+// CHECK-NEXT:                     let [[T_0:__t[0-9]+]] = 1.0f64;
+// CHECK-NEXT:                     let [[T_1:__t[0-9]+]] = 9.313225746154785e-10f64;
+// CHECK-NEXT:                     let [[T_2:__t[0-9]+]] = seed as f64;
+// CHECK-NEXT:                     [[T_1]].mul_add([[T_2]], [[T_0]])
+// CHECK-NEXT:                 },
 // CHECK-NEXT:             ) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

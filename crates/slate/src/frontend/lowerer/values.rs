@@ -193,6 +193,62 @@ pub(super) fn open_coded_builtin(builtin: &str) -> bool {
         )
 }
 
+fn peel_contractible_mul(value: &ir::Value) -> Option<(&ir::Value, &ir::Value, bool)> {
+    match &value.node.value {
+        ValueKind::Copy { operand, .. } => peel_contractible_mul(operand),
+        ValueKind::Unary {
+            op: ir::UnaryArithOp::Neg,
+            operand,
+            semantics: ir::ArithSema::Exact,
+        } => peel_contractible_mul(operand).map(|(a, b, neg)| (a, b, !neg)),
+        ValueKind::Unary {
+            op: ir::UnaryArithOp::Neg,
+            operand,
+            semantics:
+                ir::ArithSema::Floating {
+                    floating:
+                        ir::FloatingSemantics {
+                            rounding: ir::Rounding::NearestEven,
+                            ..
+                        },
+                    ..
+                },
+        } => peel_contractible_mul(operand).map(|(a, b, neg)| (a, b, !neg)),
+        ValueKind::Arith {
+            op: ir::ArithOp::Mul,
+            left,
+            right,
+            semantics:
+                ir::ArithSema::Floating {
+                    floating:
+                        ir::FloatingSemantics {
+                            rounding: ir::Rounding::NearestEven,
+                            ..
+                        },
+                    contract: ir::Contraction::On | ir::Contraction::Fast,
+                },
+        } => Some((left, right, false)),
+        _ => None,
+    }
+}
+
+fn is_trivially_pure(value: &ir::Value) -> bool {
+    match &value.node.value {
+        ValueKind::Constant(_) => true,
+        ValueKind::Copy { operand, .. } => is_trivially_pure(operand),
+        ValueKind::Unary {
+            op: ir::UnaryArithOp::Neg,
+            operand,
+            ..
+        } => is_trivially_pure(operand),
+        ValueKind::Read {
+            place,
+            ordering: None,
+        } => matches!(place.kind, PlaceKind::Binding(_)) && place.access.is_plain(),
+        _ => false,
+    }
+}
+
 fn carry_chain_op(builtin: &str) -> Option<BinOp> {
     match builtin {
         "__builtin_addcb" | "__builtin_addcs" | "__builtin_addc" | "__builtin_addcl"
@@ -2181,6 +2237,24 @@ impl FunctionLowerer<'_, '_> {
             {
                 lowered
             }
+            ValueKind::Arith {
+                op: op @ (ir::ArithOp::Add | ir::ArithOp::Sub),
+                left,
+                right,
+                semantics:
+                    ir::ArithSema::Floating {
+                        floating:
+                            ir::FloatingSemantics {
+                                rounding: ir::Rounding::NearestEven,
+                                ..
+                            },
+                        contract: ir::Contraction::On | ir::Contraction::Fast,
+                    },
+            } if let Some(lowered) =
+                self.lower_contracted_arith(*op, left, right, &value.ty)? =>
+            {
+                lowered
+            }
             ValueKind::Overflow {
                 op,
                 left,
@@ -3778,6 +3852,112 @@ impl FunctionLowerer<'_, '_> {
             ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F64)) => Some("f64"),
             _ => None,
         }
+    }
+
+    fn has_hardware_fma(&self) -> bool {
+        match self.tables.target.family {
+            TargetFamily::AArch64 => true,
+            TargetFamily::X86 | TargetFamily::X86_64 => {
+                self.target_features.contains(&"fma") || self.target_features.contains(&"avx512f")
+            }
+            TargetFamily::Arm32 => self.target_features.contains(&"vfp4"),
+        }
+    }
+
+    fn contractible_fma_kind(&mut self, ty: &ir::Type) -> Result<Option<bool>> {
+        if !self.tables.runtime.has_std() || !self.has_hardware_fma() {
+            return Ok(None);
+        }
+        let rust_ty = self.lower_type(ty)?;
+        let fp16 = self.target_features.contains(&"fp16");
+        let supported_prim =
+            |prim: Prim| matches!(prim, Prim::F32 | Prim::F64) || (prim == Prim::F16 && fp16);
+        if let rust::Type::Prim(prim) = rust_ty {
+            return Ok(supported_prim(prim).then_some(false));
+        }
+        if !vectors::is_slate_vector(&rust_ty)
+            && let Some((rust::Type::Prim(prim), _)) = intrinsics::simd_parts(&rust_ty)
+        {
+            return Ok(supported_prim(*prim).then_some(true));
+        }
+        Ok(None)
+    }
+
+    fn lower_contracted_arith(
+        &mut self,
+        op: ir::ArithOp,
+        left: &ir::Value,
+        right: &ir::Value,
+        ty: &ir::Type,
+    ) -> Result<Option<Expr>> {
+        let Some(is_simd) = self.contractible_fma_kind(ty)? else {
+            return Ok(None);
+        };
+        let (a_val, b_val, c_val, negate_a, negate_c, c_first) =
+            if let Some((a, b, neg_mul)) = peel_contractible_mul(left) {
+                (a, b, right, neg_mul, op == ir::ArithOp::Sub, false)
+            } else if let Some((a, b, neg_mul)) = peel_contractible_mul(right) {
+                (a, b, left, (op == ir::ArithOp::Sub) ^ neg_mul, false, true)
+            } else {
+                return Ok(None);
+            };
+        let pure = is_trivially_pure(a_val) && is_trivially_pure(b_val) && is_trivially_pure(c_val);
+        let mut stmts = Vec::new();
+        let (mut a, b, mut c) = if pure {
+            (
+                self.lower_value(a_val)?,
+                self.lower_value(b_val)?,
+                self.lower_value(c_val)?,
+            )
+        } else if c_first {
+            let c_expr = self.lower_value(c_val)?;
+            let c_var = self.bind_temp(&mut stmts, c_expr);
+            let a_expr = self.lower_value(a_val)?;
+            let a_var = self.bind_temp(&mut stmts, a_expr);
+            let b_expr = self.lower_value(b_val)?;
+            let b_var = self.bind_temp(&mut stmts, b_expr);
+            (a_var, b_var, c_var)
+        } else {
+            let a_expr = self.lower_value(a_val)?;
+            let a_var = self.bind_temp(&mut stmts, a_expr);
+            let b_expr = self.lower_value(b_val)?;
+            let b_var = self.bind_temp(&mut stmts, b_expr);
+            let c_expr = self.lower_value(c_val)?;
+            let c_var = self.bind_temp(&mut stmts, c_expr);
+            (a_var, b_var, c_var)
+        };
+        if negate_a {
+            a = Expr::Unary {
+                op: rust::UnaryOp::Neg,
+                expr: Box::new(a),
+            };
+        }
+        if negate_c {
+            c = Expr::Unary {
+                op: rust::UnaryOp::Neg,
+                expr: Box::new(c),
+            };
+        }
+        let call = if is_simd {
+            Expr::Call {
+                func: Box::new(Expr::var("std::simd::StdFloat::mul_add".into())),
+                args: vec![a, b, c],
+                binding: CallBinding::Generated,
+                unsafe_: rust::Unsafe(false),
+            }
+        } else {
+            Expr::MethodCall {
+                recv: Box::new(a),
+                method: "mul_add".into(),
+                args: vec![b, c],
+                unsafe_: rust::Unsafe(false),
+            }
+        };
+        Ok(Some(if stmts.is_empty() {
+            call
+        } else {
+            with_temps(stmts, call)
+        }))
     }
 
     fn lower_environment_arith(

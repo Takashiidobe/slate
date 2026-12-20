@@ -162,7 +162,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             c"scalar_fp %.6f %.6f %.6f\n".as_ptr(),
 // CHECK-NEXT:             core::arch::aarch64::vrecpes_f32(*f.add(5)) as f64,
 // CHECK-NEXT:             core::arch::aarch64::vrsqrted_f64(
-// CHECK-NEXT:                 9.0f64 * (*w.add(2) as f64) * (*w.add(2) as f64) + 1.0f64,
+// CHECK-NEXT:                 {
+// CHECK-NEXT:                     let [[T_0:__t[0-9]+]] = 9.0f64 * (*w.add(2) as f64);
+// CHECK-NEXT:                     let [[T_1:__t[0-9]+]] = *w.add(2) as f64;
+// CHECK-NEXT:                     let [[T_2:__t[0-9]+]] = 1.0f64;
+// CHECK-NEXT:                     [[T_0]].mul_add([[T_1]], [[T_2]])
+// CHECK-NEXT:                 },
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             core::arch::aarch64::vmulxd_f64(*f.add(6) as f64, *f.add(7) as f64),
 // CHECK-NEXT:         )

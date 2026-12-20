@@ -140,10 +140,20 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut f: [f32; 10] = [0 as f32; 10];
 // CHECK-NEXT:     let mut d: [f64; 4] = [0 as f64; 4];
 // CHECK-NEXT:     for i in 0i32..10i32 {
-// CHECK-NEXT:         f[i as usize] = ((i * argc) as f32) * 0.75f32 - 2.0f32;
+// CHECK-NEXT:         f[i as usize] = {
+// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = (i * argc) as f32;
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = 0.75f32;
+// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = 2.0f32;
+// CHECK-NEXT:             [[T_0]].mul_add([[T_1]], -[[T_2]])
+// CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..4i32 {
-// CHECK-NEXT:         d[i as usize] = ((i * argc) as f64) * 1.5f64 + 0.25f64;
+// CHECK-NEXT:         d[i as usize] = {
+// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = (i * argc) as f64;
+// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = 1.5f64;
+// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = 0.25f64;
+// CHECK-NEXT:             [[T_3]].mul_add([[T_4]], [[T_5]])
+// CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     ops(f.as_mut_ptr() as *const f32, d.as_mut_ptr() as *const f64);
 // CHECK-NEXT:     0
