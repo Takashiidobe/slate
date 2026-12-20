@@ -217,9 +217,9 @@ pub(super) struct StatementBody {
 pub(super) struct CompoundLiteral {
     pub evaluations: Vec<TypeEvaluation>,
     pub register: bool,
-    pub storage: Option<StorageDuration>,
+    pub storage: StorageDuration,
     pub alignment: Option<u64>,
-    pub plan: Option<super::initializer::RecordedPlan>,
+    pub plan: super::initializer::RecordedPlan,
 }
 
 pub(super) enum ExprKind {
@@ -310,6 +310,10 @@ pub(super) enum ExprKind {
         member: usize,
         operand: ExprId,
         evaluations: Vec<TypeEvaluation>,
+    },
+    PendingCompoundLiteral {
+        evaluations: Vec<TypeEvaluation>,
+        plan: Option<super::initializer::RecordedPlan>,
     },
     CompoundLiteral(Box<CompoundLiteral>),
     Layout {
@@ -412,6 +416,22 @@ pub(super) enum BuiltinCallee {
     },
     SourceLocation(SourceLocationBuiltin),
     ConstantP,
+}
+
+impl BuiltinCallee {
+    pub fn initializer_fold_name(self, facts: &BuiltinFacts, arity: usize) -> Option<&'static str> {
+        match (self, facts) {
+            (
+                Self::Clang(builtin),
+                BuiltinFacts::Clang {
+                    fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
+                    ..
+                },
+            ) => Some(builtin.name),
+            (Self::Custom { name, .. }, BuiltinFacts::Shuffle { .. }) if arity > 2 => Some(name),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -706,7 +726,7 @@ pub(super) enum AsmInputOperand {
 pub(super) struct MsAsmStatement {
     pub instructions: Vec<Span<MsAsmInstruction>>,
     pub names: HashMap<NodeId, Result<MsAsmName, ResolveError>>,
-    pub members: HashMap<NodeId, BindingId>,
+    pub fallback_members: HashMap<String, Result<(crate::ir::Type, u64), ResolveError>>,
     pub labels: HashMap<NodeId, BindingId>,
 }
 

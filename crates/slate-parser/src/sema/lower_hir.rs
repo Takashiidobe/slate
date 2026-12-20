@@ -1,7 +1,7 @@
 use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
-    Assert, BuiltinCallee, BuiltinFacts, BuiltinFold, Callee as HirCallee, Category, ExprId,
+    Assert, BuiltinCallee, BuiltinFacts, Callee as HirCallee, Category, ExprId,
     ExprKind as HirKind, Extent, Macros, Measure, TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
@@ -148,26 +148,6 @@ impl Lowerer {
 
     fn initializer_constant(&mut self, id: ExprId) -> Option<ValueKind> {
         if !self.in_constant_initializer {
-            return None;
-        }
-        let foldable = match &self.types.hir[id].kind {
-            HirKind::ConvertVector { .. }
-            | HirKind::Builtin {
-                facts:
-                    BuiltinFacts::Clang {
-                        fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
-                        ..
-                    },
-                ..
-            } => true,
-            HirKind::Builtin {
-                facts: BuiltinFacts::Shuffle { .. },
-                arguments,
-                ..
-            } => arguments.len() > 2,
-            _ => false,
-        };
-        if !foldable {
             return None;
         }
         let folded = self.types.fold(&self.context, id).ok()?;
@@ -319,12 +299,9 @@ impl Lowerer {
             } => {
                 let (builtin, arguments, signature, facts) =
                     (*builtin, arguments.clone(), *signature, facts.clone());
-                if let Some(constant) = self.initializer_constant(id) {
-                    let name = match builtin {
-                        BuiltinCallee::Clang(builtin) => builtin.name,
-                        BuiltinCallee::Custom { name, .. } => name,
-                        _ => return Err(ResolveError::Internal("folded builtin without a name")),
-                    };
+                if let Some(name) = builtin.initializer_fold_name(&facts, arguments.len())
+                    && let Some(constant) = self.initializer_constant(id)
+                {
                     let c = self.types.hir[id].ty;
                     let value = self.operand(&site, c, constant);
                     self.module
@@ -740,6 +717,7 @@ impl Lowerer {
             | HirKind::Field { .. }
             | HirKind::VectorElement { .. }
             | HirKind::Swizzle { .. }
+            | HirKind::PendingCompoundLiteral { .. }
             | HirKind::CompoundLiteral { .. } => Err(ResolveError::Internal(
                 "HIR node lowered as the wrong category",
             )),

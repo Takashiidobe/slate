@@ -2583,7 +2583,7 @@ impl Checker<'_> {
             StmtKind::MsAsm(asm) => {
                 let names = self.names;
                 Ok(Elaborated::Node(HirStmtKind::MsAsm(Box::new(
-                    self.types.ms_asm_node(names, asm),
+                    self.types.ms_asm_node(names, asm)?,
                 ))))
             }
             StmtKind::Attributed { attributes, body } => {
@@ -3927,25 +3927,24 @@ impl Checker<'_> {
                     let alignas = specifiers.attributes.iter().filter(|attribute| {
                         matches!(attribute.value, crate::ast::Attribute::AlignAs(_))
                     });
-                    let recorded = super::types::requested_alignment(self.types, alignas).and_then(
-                        |alignment| {
-                            let node = self.types.compound_literal_node(expr)?;
-                            node.storage = Some(storage);
-                            node.alignment = alignment;
-                            Ok(())
-                        },
-                    );
-                    self.report(expr, recorded);
+                    let alignment = super::types::requested_alignment(self.types, alignas);
+                    let alignment = alignment.unwrap_or_else(|error| {
+                        self.report(expr, Err(error));
+                        None
+                    });
                     if specifiers.is_constexpr && !self.constexpr_literal_type(literal.c) {
                         self.reject(expr, "constexpr compound literal has volatile, atomic, or restrict-qualified type");
                     }
                     if self.variable_array(literal.c) {
                         self.reject(expr, "compound literal has variable length array type");
                     } else {
-                        let result = self.types.compound_literal_plan(
+                        let result = self.types.complete_compound_literal(
                             expr,
                             literal.c,
                             InitializerSource::CompoundLiteral(initializer),
+                            storage,
+                            specifiers.storage == StorageClass::Register,
+                            alignment,
                         );
                         self.element(expr, result);
                         if specifiers.is_constexpr

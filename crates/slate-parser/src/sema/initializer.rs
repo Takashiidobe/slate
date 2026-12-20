@@ -655,39 +655,45 @@ impl TypeResolver {
         Ok(walk.reach)
     }
 
-    pub(super) fn compound_literal_plan(
+    pub(super) fn complete_compound_literal(
         &mut self,
         e: &Expr,
         c: QualType,
         source: InitializerSource<'_>,
+        storage: StorageDuration,
+        register: bool,
+        alignment: Option<u64>,
     ) -> Result<(), ElementError> {
-        if matches!(self.compound_literal_node(e)?.plan, Some(Ok(_))) {
-            return Ok(());
-        }
-        let planned = self.initializer_plan(c, source);
-        let (recorded, result) = match planned {
-            Ok(planned) => (Ok(planned), Ok(())),
-            Err(error) => (Err(error.error.clone()), Err(error)),
-        };
-        self.compound_literal_node(e)?.plan = Some(recorded);
-        result
-    }
+        use super::hir::{CompoundLiteral, ExprKind};
 
-    pub(super) fn compound_literal_node(
-        &mut self,
-        e: &Expr,
-    ) -> Result<&mut super::hir::CompoundLiteral, ResolveError> {
         let missing = ResolveError::Internal("compound literal without a HIR node");
         let id = self.recorded_expr(e.id).ok_or(missing.clone())?;
-        match &mut self.hir[id].kind {
-            super::hir::ExprKind::CompoundLiteral(literal) => Ok(literal),
-            _ => Err(missing),
-        }
+        let (evaluations, early) = match &mut self.hir[id].kind {
+            ExprKind::CompoundLiteral(_) => return Ok(()),
+            ExprKind::PendingCompoundLiteral { evaluations, plan } => (
+                std::mem::take(evaluations),
+                plan.as_ref().and_then(|p| p.as_ref().ok()).cloned(),
+            ),
+            _ => return Err(missing.into()),
+        };
+        let plan = early.map_or_else(|| self.initializer_plan(c, source), Ok);
+        let (plan, result) = match plan {
+            Ok(plan) => (Ok(plan), Ok(())),
+            Err(error) => (Err(error.error.clone()), Err(error)),
+        };
+        self.hir[id].kind = ExprKind::CompoundLiteral(Box::new(CompoundLiteral {
+            evaluations,
+            register,
+            storage,
+            alignment,
+            plan,
+        }));
+        result
     }
 
     pub(super) fn compound_literal_storage(&self, e: &Expr) -> Option<StorageDuration> {
         match &self.hir[self.recorded_expr(e.id)?].kind {
-            super::hir::ExprKind::CompoundLiteral(literal) => literal.storage,
+            super::hir::ExprKind::CompoundLiteral(literal) => Some(literal.storage),
             _ => None,
         }
     }

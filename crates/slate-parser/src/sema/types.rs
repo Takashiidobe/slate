@@ -2090,7 +2090,7 @@ impl TypeResolver {
         &self,
         name: &str,
         declared_before: BindingId,
-    ) -> Result<(Type, u64), ResolveError> {
+    ) -> Result<Option<(Type, u64)>, ResolveError> {
         let mut tags = self
             .tag_bindings
             .iter()
@@ -2112,11 +2112,8 @@ impl TypeResolver {
             .into_iter()
             .filter_map(|id| self.flattened_field(id, name));
         match (hits.next(), hits.next()) {
-            (Some(hit), None) => Ok(hit),
-            (None, _) => Err(ResolveError::Rejected(
-                "illegal struct/union member in `__asm`",
-            )),
-            (Some(_), Some(_)) => Err(ResolveError::Rejected("ambiguous member name in `__asm`")),
+            (hit, None) => Ok(hit),
+            (_, Some(_)) => Err(ResolveError::Rejected("ambiguous member name in `__asm`")),
         }
     }
 

@@ -137,7 +137,12 @@ Compiler disagreements:
     function-local tags. Adds the offset; the field type becomes the operand
     type. Two matches (even at the same offset; anonymous members count in both
     records) is C2410; none is C2411. A struct-typed operand needs the field in
-    that struct. `TypeResolver::ms_asm_field`.
+    that struct. During HIR construction, `TypeResolver::ms_asm_field`
+    searches tags visible at the member's declaration cutoff.
+    `MsAsmStatement::fallback_members` stores the matching type and offset
+    or the ambiguity error by name. An absent name means no match. Lowering
+    uses this map only for non-record bases, so an ambiguous fallback cannot
+    invalidate a field selected from a known record.
   - `TYPE` on one C type keyword: `char`/`__int8` 1, `short` 2, `int`/`long` 4,
     `__int64` 8, `float` 4, `double` 8, lone `signed`/`unsigned` 1. Two-word
     types, `void`, `_Bool`, `wchar_t`, and `SIZE`/`LENGTH` on a keyword are

@@ -339,13 +339,10 @@ impl TypeResolver {
                 } else {
                     None
                 };
-                HirKind::CompoundLiteral(Box::new(super::hir::CompoundLiteral {
+                HirKind::PendingCompoundLiteral {
                     evaluations: self.type_evaluations(ty)?,
-                    register: ty.specifiers.storage == crate::ast::StorageClass::Register,
-                    storage: None,
-                    alignment: None,
                     plan,
-                }))
+                }
             }
             ExprKind::StringLiteral(literal) => {
                 let mut units = literal.execution_units(self.target_info());

@@ -484,11 +484,9 @@ impl Lowerer {
                             .map_err(|_| no_such_member)?
                     }
                     _ if self.types.flavor().is_msvc() => {
-                        let declared_before = *asm
-                            .members
-                            .get(&field.id)
-                            .ok_or(ResolveError::Internal("unresolved `__asm` member"))?;
-                        self.types.ms_asm_field(&field.value, declared_before)?
+                        asm.fallback_members.get(&field.value).cloned().ok_or(
+                            ResolveError::Rejected("illegal struct/union member in `__asm`"),
+                        )??
                     }
                     Some(_) => return Err(no_such_member),
                     None => {
@@ -917,11 +915,11 @@ impl TypeResolver {
         &mut self,
         names: &NameResolution,
         asm: &ast::MsAsm,
-    ) -> MsAsmStatement {
+    ) -> Result<MsAsmStatement, ResolveError> {
         let mut node = MsAsmStatement {
             instructions: asm.instructions.clone(),
             names: HashMap::default(),
-            members: HashMap::default(),
+            fallback_members: HashMap::default(),
             labels: HashMap::default(),
         };
         for instruction in &asm.instructions {
@@ -931,10 +929,10 @@ impl TypeResolver {
                 node.labels.insert(label.id, binding);
             }
             for operand in &instruction.value.operands {
-                self.ms_asm_facts(names, operand, &mut node);
+                self.ms_asm_facts(names, operand, &mut node)?;
             }
         }
-        node
+        Ok(node)
     }
 
     fn ms_asm_facts(
@@ -942,7 +940,7 @@ impl TypeResolver {
         names: &NameResolution,
         expr: &Span<MsAsmExpr>,
         node: &mut MsAsmStatement,
-    ) {
+    ) -> Result<(), ResolveError> {
         match &expr.value {
             MsAsmExpr::Name(name) => {
                 if let Some(reference) = names
@@ -955,31 +953,39 @@ impl TypeResolver {
                 }
             }
             MsAsmExpr::Member { base, field } => {
-                if let Some(&declared_before) = names.ms_asm_members.get(&field.id) {
-                    node.members.insert(field.id, declared_before);
+                if self.flavor().is_msvc() {
+                    let cutoff = names
+                        .ms_asm_members
+                        .get(&field.id)
+                        .copied()
+                        .ok_or(ResolveError::Internal("missing asm member scope"))?;
+                    if let Some(hit) = self.ms_asm_field(&field.value, cutoff).transpose() {
+                        node.fallback_members.insert(field.value.clone(), hit);
+                    }
                 }
-                self.ms_asm_facts(names, base, node);
+                self.ms_asm_facts(names, base, node)?;
             }
             MsAsmExpr::Index {
                 base: lhs,
                 index: rhs,
             }
             | MsAsmExpr::Binary { lhs, rhs, .. } => {
-                self.ms_asm_facts(names, lhs, node);
-                self.ms_asm_facts(names, rhs, node);
+                self.ms_asm_facts(names, lhs, node)?;
+                self.ms_asm_facts(names, rhs, node)?;
             }
             MsAsmExpr::Bracket(operand)
             | MsAsmExpr::Negate(operand)
             | MsAsmExpr::Ptr { operand, .. }
             | MsAsmExpr::Segment { operand, .. }
             | MsAsmExpr::Operator { operand, .. }
-            | MsAsmExpr::Decorated { operand, .. } => self.ms_asm_facts(names, operand, node),
+            | MsAsmExpr::Decorated { operand, .. } => self.ms_asm_facts(names, operand, node)?,
             MsAsmExpr::Register(_)
             | MsAsmExpr::SegmentRegister(_)
             | MsAsmExpr::St(_)
             | MsAsmExpr::Number(_)
             | MsAsmExpr::TypeKeyword(_) => {}
         }
+        Ok(())
     }
 
     fn ms_asm_name_fact(

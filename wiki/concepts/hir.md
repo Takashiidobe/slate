@@ -268,11 +268,11 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   memory, otherwise `Memory { place, value, read }`: lowering tries the place,
   falls back to the value, and reads the place at `read`. Register-class and
   alternative selection stay in lowering because they need lowered values.
-- `MsAsm(MsAsmStatement)` keeps the `__asm` instruction syntax as data plus
-  checker-resolved facts by `NodeId`: each C name is a place `ExprId`, function
-  or C-label binding, enumerator constant, typedef type, or the error lowering
-  reports when it evaluates that name; member `declared_before` bindings; entry
-  label bindings. Lowering evaluates the asm arithmetic and does no name lookup.
+- `MsAsm(MsAsmStatement)` keeps the `__asm` instruction syntax and entry label
+  bindings. The checker resolves each C name to a place `ExprId`, function or
+  C-label binding, enumerator constant, typedef type, or deferred error.
+  For MSVC it also resolves fallback member names in the statement's scope.
+  Lowering consults those results only when the base has no record type.
 - The checker owns the asm statement checks that were in validate.rs:
   output-lvalue and alternative-count errors (`asm_operand_error`), duplicate
   goto labels, and asm goto label scopes. Label definitions and asm gotos record
@@ -339,10 +339,6 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   and expression IDs directly, including inside statement expressions, block
   literals, library macros, asm and OpenMP. No statement walk rebuilds the
   connection to the AST.
-- Compound literals keep the type name and initializer alongside the
-  optional folding plan. Cloning a HIR node shares these inputs through
-  `Arc`. (Nested function headers and block parameter lists were AST copies
-  until 5.5.)
 
 In 5.2 the checker puts a `DeclGroup` on the corresponding file-scope
 `ItemResolution` or on a local or selection `Declaration` statement. The group
@@ -402,11 +398,12 @@ element is a converted `ExprId`, so folding and emission share the plan and
 `initializer_plans`, `Lowerer::root`, `convert_recorded` and the AST element
 lookup are gone.
 
-Done in slate-5exy.29.5.8: `ExprKind::CompoundLiteral(Box<CompoundLiteral>)`
-holds evaluations, `register`, storage, requested alignment and plan, so
-lowering builds the place without the type name or initializer items.
-`compound_storage` is gone; the checker's constant-address rule reads the
-node's storage.
+Compound literals have two stages (slate-5exy.29.5.8 and slate-5exy.29.6.1).
+The typer builds `PendingCompoundLiteral` with type evaluations and an early
+plan for constexpr and vector folding. The checker completes the same
+`ExprId` as `CompoundLiteral` with evaluations, `register`, storage, requested
+alignment and a plan or its diagnostic. Only this form is a lowerable place.
+The constant-address rule reads the checked node's storage.
 
 Done in slate-5exy.29.5.10: the checker leaves one `hir::Item` on each
 `ItemResolution` (`checked`). An item has its node, site, comment, the name it
@@ -742,7 +739,10 @@ enter through `Lowerer::root` until phase 5.
   3.5.6.4.7 removed those caches. Inside a constant initializer lowering now
   folds lazily with its own `Context`: `Lowerer::initializer_constant` for bit,
   constant and shufflevector builtins and `__builtin_convertvector`, and
-  `TypeResolver::folded_condition` for a `?:` condition's truth. `Hir::slot_steps`
+  `TypeResolver::folded_condition` for a `?:` condition's truth.
+  `BuiltinCallee::initializer_fold_name` selects eligible builtin calls and
+  supplies the name for the folded value's `c_builtin` annotation.
+  `Hir::slot_steps`
   no longer answers `Deref(Offset)` for a subscript and `expansion_of` is gone:
   nothing asked either.
 - 3.5.6.4 (in progress): `TypeResolver::fold(context, id)` in `hir_fold.rs`
@@ -759,8 +759,6 @@ enter through `Lowerer::root` until phase 5.
   `CompoundLiteral` holds a shared checked plan for constexpr and vector
   literals. Folding replays it with HIR operands and `StringLiteral` code
   units. `PredefinedName` keeps the identifier semantics of `__func__`.
-  Plan writes still refer to node IDs until the initializer migration
-  (slate-5exy.29.5), which also owns compound literal storage and extents.
   `Layout` folds the measured amount of a `LayoutQuery` to an integer.
   Ordinary lowering retains the query. Annotated layout constants already
   have their final value, including the signed result of

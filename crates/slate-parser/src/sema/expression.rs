@@ -1654,21 +1654,13 @@ impl Lowerer {
         let extents = self.type_evaluations(&literal.evaluations)?;
         let access = self.types.access_of(c);
         let _declared = self.types.object_type(c, "void compound literal")?;
-        let plan = literal
-            .plan
-            .clone()
-            .ok_or(ResolveError::Internal(
-                "initializer plan not recorded by the checker",
-            ))?
-            .map_err(ResolveError::checked)?;
+        let plan = literal.plan.clone().map_err(ResolveError::checked)?;
         let value = self.initializer_value(&plan, &e.derive(()))?;
         let value = self.captured(e, extents, value);
         let object = self.fresh();
         let ty = value.ty.clone();
         self.types.entities.declare(object, c, literal.register);
-        let storage = literal.storage.ok_or(ResolveError::Internal(
-            "compound literal storage not recorded by the checker",
-        ))?;
+        let storage = literal.storage;
         let requested = literal.alignment;
         let alignment = if requested.is_some() || self.types.ctypes.typedef_alignment(c).is_some() {
             self.types

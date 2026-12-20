@@ -73,18 +73,22 @@ impl TypeResolver {
                 let value = self.constant_zero(value, c, &site)?;
                 Ok(Operand { c, value })
             }
-            HirKind::CompoundLiteral(literal) if literal.plan.is_some() => {
-                let plan = literal
-                    .plan
-                    .clone()
-                    .ok_or(ResolveError::Internal("compound literal without a plan"))??;
+            HirKind::CompoundLiteral(literal) => {
+                let plan = literal.plan.clone()?;
+                let value = self.fold_initializer(context, &site, c, &plan)?;
+                Ok(Operand { c, value })
+            }
+            HirKind::PendingCompoundLiteral {
+                plan: Some(plan), ..
+            } => {
+                let plan = plan.clone()?;
                 let value = self.fold_initializer(context, &site, c, &plan)?;
                 Ok(Operand { c, value })
             }
             HirKind::PredefinedName(_) => {
                 Err(ResolveError::Rejected("nonconstant or unknown identifier"))
             }
-            HirKind::CompoundLiteral(_) | HirKind::StringLiteral(_) => {
+            HirKind::PendingCompoundLiteral { plan: None, .. } | HirKind::StringLiteral(_) => {
                 Err(ResolveError::Rejected("nonliteral numeric expression"))
             }
             &HirKind::Convert { step, operand } => {
