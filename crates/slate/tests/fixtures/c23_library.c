@@ -587,7 +587,7 @@ int main(void) {
 // CHECK-NEXT:             destination.as_mut_ptr() as *mut core::ffi::c_void,
 // CHECK-NEXT:             source.as_mut_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             b'c' as i32,
-// CHECK-NEXT:             6u64 as usize,
+// CHECK-NEXT:             6,
 // CHECK-NEXT:         ) as *mut ()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut total: i32 = (stop == unsafe { destination.as_mut_ptr().add(3) as *mut () }
@@ -604,8 +604,7 @@ int main(void) {
 // CHECK-NEXT:         strdup(c"c23".as_ptr() as *const core::ffi::c_char) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let second_copy: *mut i8 = unsafe {
-// CHECK-NEXT:         strndup(c"library".as_ptr() as *const core::ffi::c_char, 3u64 as usize)
-// CHECK-NEXT:             as *mut i8
+// CHECK-NEXT:         strndup(c"library".as_ptr() as *const core::ffi::c_char, 3) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     total += (!first_copy.is_null()
 // CHECK-NEXT:         && (unsafe {
@@ -632,16 +631,12 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     total += (!const_hit.is_null() && !mut_hit.is_null()) as i32;
 // CHECK-NEXT:     total += !unsafe {
-// CHECK-NEXT:         (memchr(phrase as *const core::ffi::c_void, b'o' as i32, 11u64 as usize)
-// CHECK-NEXT:                 as *mut ())
+// CHECK-NEXT:         (memchr(phrase as *const core::ffi::c_void, b'o' as i32, 11) as *mut ())
 // CHECK-NEXT:             .is_null()
 // CHECK-NEXT:     } as i32;
 // CHECK-NEXT:     total += !unsafe {
-// CHECK-NEXT:         (memchr(
-// CHECK-NEXT:                 mutable_phrase.as_mut_ptr() as *const core::ffi::c_void,
-// CHECK-NEXT:                 b'o' as i32,
-// CHECK-NEXT:                 11u64 as usize,
-// CHECK-NEXT:             ) as *mut ())
+// CHECK-NEXT:         (memchr(mutable_phrase.as_mut_ptr() as *const core::ffi::c_void, b'o' as i32, 11)
+// CHECK-NEXT:                 as *mut ())
 // CHECK-NEXT:             .is_null()
 // CHECK-NEXT:     } as i32;
 // CHECK-NEXT:     total += !unsafe {

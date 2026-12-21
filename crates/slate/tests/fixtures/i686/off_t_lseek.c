@@ -55,17 +55,16 @@ int main(void) {
 // CHECK-NEXT:         write(
 // CHECK-NEXT:             fd,
 // CHECK-NEXT:             (b"0123456789\0".as_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             10u32 as usize,
+// CHECK-NEXT:             10,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) != 10 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let end: i32 = unsafe { lseek(fd, 0i32, slate_support::SEEK_END as i32) as i32 };
-// CHECK-NEXT:     let mid: i32 = unsafe { lseek(fd, 4i32, slate_support::SEEK_SET as i32) as i32 };
+// CHECK-NEXT:     let end: i32 = unsafe { lseek(fd, 0, slate_support::SEEK_END as i32) as i32 };
+// CHECK-NEXT:     let mid: i32 = unsafe { lseek(fd, 4, slate_support::SEEK_SET as i32) as i32 };
 // CHECK-NEXT:     let mut c: i8 = 0;
 // CHECK-NEXT:     if (unsafe {
-// CHECK-NEXT:         read(fd, core::ptr::addr_of_mut!(c) as *mut core::ffi::c_void, 1u32 as usize)
-// CHECK-NEXT:             as i32
+// CHECK-NEXT:         read(fd, core::ptr::addr_of_mut!(c) as *mut core::ffi::c_void, 1) as i32
 // CHECK-NEXT:     }) != 1 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }

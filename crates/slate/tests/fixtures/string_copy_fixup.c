@@ -45,14 +45,14 @@ int main(void) {
 // CHECK-NEXT:         strncpy(
 // CHECK-NEXT:             trunc_copy.0.as_mut_ptr() as *mut core::ffi::c_char,
 // CHECK-NEXT:             c"abcdef".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             3u64 as usize,
+// CHECK-NEXT:             3,
 // CHECK-NEXT:         ) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         strncat(
 // CHECK-NEXT:             trunc_append.0.as_mut_ptr() as *mut core::ffi::c_char,
 // CHECK-NEXT:             c"suffix".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             3u64 as usize,
+// CHECK-NEXT:             3,
 // CHECK-NEXT:         ) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

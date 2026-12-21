@@ -6,7 +6,9 @@ pub mod shadow;
 mod unsafe_placement;
 mod walk;
 
-pub(crate) use literal_suffixes::{cast_integer, is_bare, untyped_literal};
+pub(crate) use literal_suffixes::{
+    cast_integer, fit_literal, untype_implicit_in_stmts, untyped_literal,
+};
 pub(crate) use macro_templates::is_valid_macro_name;
 use std::collections::BTreeMap;
 pub(crate) use walk::{child_exprs, stmt_exprs, unlabeled_jump};

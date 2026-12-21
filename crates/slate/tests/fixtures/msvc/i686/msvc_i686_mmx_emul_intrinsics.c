@@ -94,11 +94,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn mmx(seed: i32) {
 // CHECK-NEXT:     let a: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi16(1i16, 2i16, 3i16, seed as i16),
+// CHECK-NEXT:             _mm_set_pi16(1, 2, 3, seed as i16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: __m64 = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_mm_set1_pi16(7i16))
+// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_mm_set1_pi16(7))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let c: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
@@ -142,7 +142,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 3i32,
+// CHECK-NEXT:                 3,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -153,10 +153,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         _m_to_int(
 // CHECK-NEXT:             core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                 core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                     _m_psrlqi(
-// CHECK-NEXT:                         core::mem::transmute::<__m64, slate_support::__m64>(f),
-// CHECK-NEXT:                         32i32,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     _m_psrlqi(core::mem::transmute::<__m64, slate_support::__m64>(f), 32),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         ) as i32
@@ -233,8 +230,8 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn emul(seed: i32) {
-// CHECK-NEXT:     let m: u64 = unsafe { __emulu(0xffffffffu32, (seed as u32).wrapping_add(1)) as u64 };
-// CHECK-NEXT:     let s: i64 = unsafe { __emul(-3i32, seed) as i64 };
+// CHECK-NEXT:     let m: u64 = unsafe { __emulu(0xffffffff, (seed as u32).wrapping_add(1)) as u64 };
+// CHECK-NEXT:     let s: i64 = unsafe { __emul(-3, seed) as i64 };
 // CHECK-NEXT:     let l: u64 = ((0x123456789 * (seed as i64)) as u64) << (4i32 & 31);
 // CHECK-NEXT:     let r: i64 = -0x123456789 * (seed as i64) >> (8i32 & 31);
 // CHECK-NEXT:     let u: u64 = 0x8000000000000000u64 >> (seed + 3 & 31);

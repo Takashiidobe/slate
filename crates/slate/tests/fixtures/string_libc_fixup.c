@@ -111,7 +111,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let __slate_printf_arg0 = !unsafe {
-// CHECK-NEXT:         (strchr(hay.as_mut_ptr() as *const core::ffi::c_char, 0i32) as *mut i8).is_null()
+// CHECK-NEXT:         (strchr(hay.as_mut_ptr() as *const core::ffi::c_char, 0) as *mut i8).is_null()
 // CHECK-NEXT:     } as i32;
 // CHECK-NEXT:     let __slate_printf_arg1 = unsafe {
 // CHECK-NEXT:         (strchr(hay.as_mut_ptr() as *const core::ffi::c_char, b'z' as i32) as *mut i8)

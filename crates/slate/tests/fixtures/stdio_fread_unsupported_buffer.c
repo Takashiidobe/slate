@@ -74,7 +74,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let buf: *mut i8 = unsafe { (malloc(16u64 as usize) as *mut ()) as *mut i8 };
+// CHECK-NEXT:     let buf: *mut i8 = unsafe { (malloc(16) as *mut ()) as *mut i8 };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *buf.add(0) = 0;
 // CHECK-NEXT:     }

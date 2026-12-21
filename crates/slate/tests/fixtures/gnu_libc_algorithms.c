@@ -371,7 +371,7 @@ int main(void) {
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = unsafe {
 // CHECK-NEXT:             getopt_long(
-// CHECK-NEXT:                 3i32,
+// CHECK-NEXT:                 3,
 // CHECK-NEXT:                 arguments.0.as_mut_ptr() as *const *mut core::ffi::c_char,
 // CHECK-NEXT:                 c"fn:".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 options.0.as_mut_ptr() as *const slate_support::option,

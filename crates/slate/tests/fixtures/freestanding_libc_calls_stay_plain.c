@@ -49,7 +49,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         memset(
 // CHECK-NEXT:             src.as_mut_ptr() as *mut core::ffi::c_void,
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:             (core::mem::size_of::<[i8; 8]>() as u64) as usize,
 // CHECK-NEXT:         ) as *mut ()
 // CHECK-NEXT:     };
@@ -57,7 +57,7 @@ int main(void) {
 // CHECK-NEXT:         memcmp(
 // CHECK-NEXT:             dst.as_mut_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             (b"1234567\0".as_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             8u64 as usize,
+// CHECK-NEXT:             8,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0
 // CHECK-NEXT:         && (unsafe {

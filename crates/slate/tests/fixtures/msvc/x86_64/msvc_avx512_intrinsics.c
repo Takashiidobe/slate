@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn has_avx512() -> i32 {
 // CHECK-NEXT:     let mut info: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// CHECK-NEXT:     unsafe { __cpuidex(info.0.as_mut_ptr(), 7i32, 0i32) };
+// CHECK-NEXT:     unsafe { __cpuidex(info.0.as_mut_ptr(), 7, 0) };
 // CHECK-NEXT:     (info.0[1] & 1i32 << 16i32 != 0 && info.0[1] & 1i32 << 31i32 != 0
 // CHECK-NEXT:         && info.0[1] & 1i32 << 30i32 != 0) as i32
 // CHECK-NEXT: }

@@ -281,7 +281,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn _mm_cvtsi32_si64(__i: i32) -> core::simd::Simd<i32, 2> {
 // CHECK-NEXT:     return unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, core::simd::Simd<i32, 2>>(
-// CHECK-NEXT:             __builtin_ia32_vec_init_v2si(__i, 0i32),
+// CHECK-NEXT:             __builtin_ia32_vec_init_v2si(__i, 0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -291,7 +291,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __builtin_ia32_vec_ext_v2si(
 // CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 2>, slate_support::__m64>(__i),
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -2436,7 +2436,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                                 w,
 // CHECK-NEXT:                             ),
 // CHECK-NEXT:                         ),
-// CHECK-NEXT:                         0x1bi32,
+// CHECK-NEXT:                         0x1b,
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
@@ -2454,7 +2454,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                             ),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                         (0xabcd + seed) as i16,
-// CHECK-NEXT:                         2i32,
+// CHECK-NEXT:                         2,
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
@@ -2469,7 +2469,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                         w,
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 0i32,
+// CHECK-NEXT:                 0,
 // CHECK-NEXT:             ) as i16) as u16) as i32
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
@@ -2479,7 +2479,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                         w,
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 3i32,
+// CHECK-NEXT:                 3,
 // CHECK-NEXT:             ) as i16) as u16) as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );

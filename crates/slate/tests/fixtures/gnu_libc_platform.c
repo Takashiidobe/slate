@@ -350,7 +350,7 @@ int main(void) {
 // CHECK-NEXT:         setenv(
 // CHECK-NEXT:             c"SLATE_GNU_LIBC_VALUE".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             c"ready".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             1i32,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
@@ -552,7 +552,7 @@ int main(void) {
 // CHECK-NEXT:     let page_size: i64 = unsafe { sysconf(slate_support::_SC_PAGESIZE as i32) as i64 };
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     total += ((unsafe { getauxval(6u64) }) == (page_size as u64)) as i32;
-// CHECK-NEXT:     total += unsafe { (gettid() == ((syscall(186i64) as i64) as i32)) as i32 };
+// CHECK-NEXT:     total += unsafe { (gettid() == ((syscall(186) as i64) as i32)) as i32 };
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         getentropy(
 // CHECK-NEXT:             random_bytes.as_mut_ptr() as *mut core::ffi::c_void,

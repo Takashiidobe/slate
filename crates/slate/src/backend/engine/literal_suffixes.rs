@@ -1,6 +1,6 @@
 use super::walk;
 use crate::backend::rust_ast::{
-    BinOp, Block, Expr, ImplItem, IntRadix, Item, Prim, RustValue, Stmt, Type, UnaryOp,
+    BinOp, Block, CastOrigin, Expr, ImplItem, IntRadix, Item, Prim, RustValue, Stmt, Type, UnaryOp,
 };
 
 fn bounds(prim: Prim) -> Option<(i128, i128)> {
@@ -110,7 +110,14 @@ pub(crate) fn cast_integer(expr: Expr, ty: Type) -> Expr {
     }
 }
 
-pub(crate) fn is_bare(expr: &Expr) -> bool {
+pub(crate) fn fit_literal(expr: Expr, ty: &Type) -> Expr {
+    match eval(&expr) {
+        Some(value) if fits(value, ty) => literal(value, &expr),
+        _ => expr,
+    }
+}
+
+fn is_bare(expr: &Expr) -> bool {
     match expr {
         Expr::Unary {
             op: UnaryOp::Neg,
@@ -358,18 +365,54 @@ fn bare_static(expr: &mut Expr, ty: &Type) {
     }
 }
 
+fn untype_implicit(expr: &mut Expr) {
+    for child in walk::child_exprs_mut(expr) {
+        untype_implicit(child);
+    }
+    if let Expr::Cast {
+        expr: inner,
+        ty,
+        origin: CastOrigin::Implicit { .. },
+        ..
+    } = expr
+    {
+        let value = std::mem::replace(&mut **inner, Expr::Todo(String::new()));
+        **inner = untyped_literal(value, ty);
+    }
+}
+
+pub(crate) fn untype_implicit_in_stmts(body: &mut [Stmt]) {
+    let mut exprs = Vec::new();
+    for stmt in body {
+        walk::stmt_exprs_mut(stmt, &mut exprs);
+    }
+    for expr in exprs {
+        untype_implicit(expr);
+    }
+}
+
 pub(super) fn drop_suffixes(items: &mut [Item]) {
     for item in items {
         match item {
-            Item::Fn(func) => drop_in_body(&mut func.body, func.ret.is_some()),
-            Item::MacroRules { body, .. } => drop_in_body(body, false),
-            Item::Static { ty, init, .. } | Item::Const { ty, init, .. } => bare_static(init, ty),
+            Item::Fn(func) => {
+                untype_implicit_in_stmts(&mut func.body);
+                drop_in_body(&mut func.body, func.ret.is_some());
+            }
+            Item::MacroRules { body, .. } => {
+                untype_implicit_in_stmts(body);
+                drop_in_body(body, false);
+            }
+            Item::Static { ty, init, .. } | Item::Const { ty, init, .. } => {
+                untype_implicit(init);
+                bare_static(init, ty);
+            }
             Item::InlineMod { items, .. } => drop_suffixes(items),
             Item::Impl(impl_block) => {
                 for impl_item in &mut impl_block.items {
                     if let ImplItem::Method(method) = impl_item
                         && let Expr::Block(block) = &mut method.body
                     {
+                        untype_implicit_in_stmts(&mut block.stmts);
                         drop_in_body(&mut block.stmts, method.ret.is_some());
                     }
                 }

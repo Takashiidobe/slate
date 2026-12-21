@@ -303,7 +303,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c23_never_return() {
-// CHECK-NEXT:     std::process::exit(99i32);
+// CHECK-NEXT:     std::process::exit(99);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[thread_local]

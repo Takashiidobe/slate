@@ -108,7 +108,7 @@ int main(void) {
 // CHECK-NEXT:         socketpair(
 // CHECK-NEXT:             slate_support::AF_UNIX as i32,
 // CHECK-NEXT:             slate_support::SOCK_STREAM as i32,
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:             pair.as_mut_ptr(),
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) != 0 {
@@ -127,7 +127,7 @@ int main(void) {
 // CHECK-NEXT:         sendmsg(
 // CHECK-NEXT:             pair[0],
 // CHECK-NEXT:             core::ptr::addr_of_mut!(send_message) as *const slate_support::msghdr,
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     }) != 11 {
 // CHECK-NEXT:         return 2;
@@ -141,9 +141,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     receive_message.msg_iov = r#in.0.as_mut_ptr();
 // CHECK-NEXT:     receive_message.msg_iovlen = 2u64 as _;
-// CHECK-NEXT:     if (unsafe {
-// CHECK-NEXT:         recvmsg(pair[1], core::ptr::addr_of_mut!(receive_message), 0i32) as i64
-// CHECK-NEXT:     }) != 11 {
+// CHECK-NEXT:     if (unsafe { recvmsg(pair[1], core::ptr::addr_of_mut!(receive_message), 0) as i64 })
+// CHECK-NEXT:         != 11 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

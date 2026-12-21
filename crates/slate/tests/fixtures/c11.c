@@ -908,9 +908,7 @@ int main(void) {
 // CHECK-NEXT:             ) as i32)
 // CHECK-NEXT:     }) + (converted16 as i32) + (converted32 as i32) + (multibyte16.0[0] as i32)
 // CHECK-NEXT:         + (multibyte32.0[0] as i32);
-// CHECK-NEXT:     let aligned_memory: *mut () = unsafe {
-// CHECK-NEXT:         aligned_alloc(64u64 as usize, 64u64 as usize) as *mut ()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let aligned_memory: *mut () = unsafe { aligned_alloc(64, 64) as *mut () };
 // CHECK-NEXT:     alignment_total += (!aligned_memory.is_null() && (aligned_memory as u64) % 64 == 0)
 // CHECK-NEXT:         as i32;
 // CHECK-NEXT:     unsafe { free(aligned_memory as *mut core::ffi::c_void) };

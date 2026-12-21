@@ -59,7 +59,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_4 = unsafe {
 // CHECK-NEXT:         (calloc(
-// CHECK-NEXT:             1u64 as usize,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             (core::mem::size_of::<__SlateRecord_heap_box_param_raw_borrow_c_4>() as u64)
 // CHECK-NEXT:                 as usize,
 // CHECK-NEXT:         ) as *mut ()) as *mut __SlateRecord_heap_box_param_raw_borrow_c_4

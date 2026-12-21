@@ -57,7 +57,7 @@ int main(void) {
 // CHECK-NEXT:                     (core::ptr::addr_of_mut!(*__ehdr_start) as *const ())
 // CHECK-NEXT:                         as *const core::ffi::c_void,
 // CHECK-NEXT:                     (b"\x7fELF\0".as_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:                     4u64 as usize,
+// CHECK-NEXT:                     4,
 // CHECK-NEXT:                 ) as i32
 // CHECK-NEXT:             }) == 0) as i32
 // CHECK-NEXT:     );

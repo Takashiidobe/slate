@@ -161,6 +161,27 @@ impl ModuleLowerer<'_> {
     }
 }
 
+fn unexplicit_integer_literal(
+    mut value: &ir::Value,
+    macro_values: &HashMap<slate_parser::ast::NodeId, Vec<slate_ir::MacroWrap>>,
+) -> bool {
+    loop {
+        if macro_values.contains_key(&value.node.id) {
+            return false;
+        }
+        match &value.node.value {
+            ValueKind::Convert {
+                reason, operand, ..
+            } if *reason != ir::ConversionReason::Explicit => {
+                value = operand;
+            }
+            ValueKind::Convert { .. } => return false,
+            ValueKind::Constant(Number::Integer(_) | Number::SignedInteger(_)) => return true,
+            _ => return false,
+        }
+    }
+}
+
 impl FunctionLowerer<'_, '_> {
     pub(super) fn support_argument(
         &mut self,
@@ -199,7 +220,13 @@ impl FunctionLowerer<'_, '_> {
         };
         if let Some(conversion) = conversion {
             let from = self.lower_value_type(argument)?;
-            return Ok(Expr::implicit_cast(lowered, expected, from, conversion));
+            let cast = Expr::implicit_cast(lowered, expected.clone(), from, conversion);
+            if matches!(expected, rust::Type::Prim(_))
+                && unexplicit_integer_literal(argument, self.tables.macro_values)
+            {
+                return Ok(crate::backend::engine::fit_literal(cast, &expected));
+            }
+            return Ok(cast);
         }
         match ty {
             ir::Type::Bool | ir::Type::Numeric(_) | ir::Type::Pointer { .. } => {

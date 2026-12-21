@@ -245,7 +245,7 @@ int main(void) {
 // CHECK-NEXT:         memcmp(
 // CHECK-NEXT:             p.as_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             q.as_ptr() as *const core::ffi::c_void,
-// CHECK-NEXT:             16u64 as usize,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }
 // CHECK-NEXT: }

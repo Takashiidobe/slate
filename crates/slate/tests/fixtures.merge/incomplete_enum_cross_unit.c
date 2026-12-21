@@ -31,24 +31,57 @@ int main(void) {
 // CHECK-NEXT: total: 4 compiles across 2 targets
 // CHECK-NEXT: unit incomplete_enum_cross_unit: 12 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit incomplete_enum_modes: 22 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit incomplete_enum_modes: 27 items, 11 gated, 1 duplicated functions
+// CHECK-NEXT:   duplicated fn:access_for: 2 variants
+// CHECK-NEXT:   spliced record:mode_funcs: 2 variants
+// CHECK-NEXT:   spliced record:mode_config: 2 variants
 // CHECK-NEXT:   spliced fn:mode_valid: 2 variants
-// CHECK-NEXT:   spliced fn:access_for: 2 variants
+// CHECK-NEXT:   spliced fn:mode_config_access: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 8 shared symbols, 0 mismatches
 // CHECK-NEXT: exit: 0
 // CHECK-NEXT: file incomplete_enum_modes.rs
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.incomplete_enum_modes.access_for")]
+// CHECK-NEXT: extern "C-unwind" fn access_for(flags: i32) -> u32 {
+// CHECK-NEXT:     (if flags & 1 != 0 { ACCESS_BOTH as i32 } else { ACCESS_READ as i32 }) as u32
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: const ACCESS_BOTH: u32 = 3;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: const ACCESS_READ: u32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: const ACCESS_WRITE: u32 = 2;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: static mut pending_access: u32 = ACCESS_WRITE;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: const ACCESS_BOTH: i32 = 3;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: const ACCESS_READ: i32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: const ACCESS_WRITE: i32 = 2;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: extern "C-unwind" fn access_for(flags: i32) -> i32 {
+// CHECK-NEXT:     if flags & 1 != 0 { ACCESS_BOTH } else { ACCESS_READ }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.incomplete_enum_modes.access_for"))]
-// CHECK-NEXT: extern "C-unwind" fn access_for(flags: i32) -> u32 {
-// CHECK-NEXT:     (if flags & 1 != 0 { ACCESS_BOTH as i32 } else { ACCESS_READ as i32 }) as u32
-// CHECK-NEXT: }
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: static mut pending_access: i32 = ACCESS_WRITE;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.incomplete_enum_modes.mode_valid"))]
 // CHECK-NEXT: extern "C-unwind" fn mode_valid(width: i32, height: i32) -> i32 {
@@ -62,7 +95,10 @@ int main(void) {
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct mode_config {
 // CHECK-NEXT:     funcs: *const mode_funcs,
+// CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     pending: *mut u32,
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     pending: *mut i32,
 // CHECK-NEXT:     count: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -70,7 +106,10 @@ int main(void) {
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct mode_funcs {
 // CHECK-NEXT:     mode_valid: Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>,
+// CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     access: Option<unsafe extern "C-unwind" fn(i32) -> u32>,
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     access: Option<unsafe extern "C-unwind" fn(i32) -> i32>,
 // CHECK-NEXT:     id: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -82,7 +121,14 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *(*config).pending = (*(*config).funcs).access.unwrap()(flags);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { *(*config).pending as i32 }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         return unsafe { *(*config).pending as i32 };
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         return unsafe { *(*config).pending };
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -113,12 +159,6 @@ int main(void) {
 // CHECK-NEXT:     config
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: const ACCESS_BOTH: u32 = 3;
-// CHECK-EMPTY:
-// CHECK-NEXT: const ACCESS_READ: u32 = 1;
-// CHECK-EMPTY:
-// CHECK-NEXT: const ACCESS_WRITE: u32 = 2;
-// CHECK-EMPTY:
 // CHECK-NEXT: const MODE_BAD: i32 = -2;
 // CHECK-EMPTY:
 // CHECK-NEXT: const MODE_ERROR: i32 = -1;
@@ -134,8 +174,6 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     },
 // CHECK-NEXT: );
-// CHECK-EMPTY:
-// CHECK-NEXT: static mut pending_access: u32 = ACCESS_WRITE;
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateConst<T> {}
 // CHECK-EMPTY:

@@ -79,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:     let mut captured: i32 = -1;
 // CHECK-NEXT:     unsafe { on_exit(Some(handle_exit), core::ptr::addr_of_mut!(captured) as *mut ()) };
 // CHECK-NEXT:     let mcheck_enabled: i32 = ((unsafe { mcheck(None) }) == 0) as i32;
-// CHECK-NEXT:     let block: *mut () = unsafe { malloc(16u64 as usize) as *mut () };
+// CHECK-NEXT:     let block: *mut () = unsafe { malloc(16) as *mut () };
 // CHECK-NEXT:     let probe: i32 = unsafe { mprobe(block) };
 // CHECK-NEXT:     println!("mcheck:{} {}", mcheck_enabled, (probe == MCHECK_OK) as i32);
 // CHECK-NEXT:     unsafe { free(block as *mut core::ffi::c_void) };

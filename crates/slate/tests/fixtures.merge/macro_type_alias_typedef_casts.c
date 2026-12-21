@@ -60,10 +60,10 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_type_alias_typedef_casts.c: [] 1 compiled
 // CHECK-NEXT: total: 6 compiles across 6 targets
-// CHECK-NEXT: unit macro_type_alias_typedef_casts: 17 items, 10 gated, 1 duplicated functions
-// CHECK-NEXT:   duplicated fn:position_of: 4 variants
+// CHECK-NEXT: unit macro_type_alias_typedef_casts: 16 items, 9 gated, 1 duplicated functions
+// CHECK-NEXT:   duplicated fn:position_of: 3 variants
 // CHECK-NEXT:   spliced record:cursor: 2 variants
-// CHECK-NEXT:   spliced fn:open_at: 4 variants
+// CHECK-NEXT:   spliced fn:open_at: 3 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
@@ -72,22 +72,14 @@ int main(void) {
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(any(target_os = "freebsd", target_env = "gnu"))]
+// CHECK-NEXT: fn position_of(fd: i32) -> off_t {
+// CHECK-NEXT:     unsafe { (lseek(fd, 0, slate_support::SEEK_CUR as i32) as c_long) as off_t }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(target_os = "freebsd", target_env = "gnu", windows)))]
 // CHECK-NEXT: fn position_of(fd: i32) -> off_t {
-// CHECK-NEXT:     unsafe { lseek(fd, (0 as off_t) as i64, slate_support::SEEK_CUR as i32) as off_t }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_env = "gnu")]
-// CHECK-NEXT: fn position_of(fd: i32) -> off_t {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (lseek(fd, (0 as c_long) as i64, slate_support::SEEK_CUR as i32) as c_long)
-// CHECK-NEXT:             as off_t
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_os = "freebsd")]
-// CHECK-NEXT: fn position_of(fd: i32) -> off_t {
-// CHECK-NEXT:     unsafe { (lseek(fd, 0i64, slate_support::SEEK_CUR as i32) as c_long) as off_t }
+// CHECK-NEXT:     unsafe { lseek(fd, 0, slate_support::SEEK_CUR as i32) as off_t }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
@@ -183,20 +175,13 @@ int main(void) {
 // CHECK-NEXT:     #[cfg(not(any(target_os = "freebsd", target_env = "gnu", windows)))]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         (*cursor).start = unsafe {
-// CHECK-NEXT:             lseek(fd, (0 as off_t) as i64, slate_support::SEEK_CUR as i32) as z_off64_t
+// CHECK-NEXT:             lseek(fd, 0, slate_support::SEEK_CUR as i32) as z_off64_t
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_os = "freebsd")]
+// CHECK-NEXT:     #[cfg(any(target_os = "freebsd", target_env = "gnu"))]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         (*cursor).start = unsafe {
-// CHECK-NEXT:             (lseek(fd, 0i64, slate_support::SEEK_CUR as i32) as c_long) as z_off64_t
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         (*cursor).start = unsafe {
-// CHECK-NEXT:             (lseek(fd, (0 as c_long) as i64, slate_support::SEEK_CUR as i32) as c_long)
-// CHECK-NEXT:                 as z_off64_t
+// CHECK-NEXT:             (lseek(fd, 0, slate_support::SEEK_CUR as i32) as c_long) as z_off64_t
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]

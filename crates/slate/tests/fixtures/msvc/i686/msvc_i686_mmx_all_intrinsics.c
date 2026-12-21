@@ -673,12 +673,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn arith(seed: i32) {
 // CHECK-NEXT:     let a: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi16(-32768i16, 32767i16, (seed * 1000) as i16, -2i16),
+// CHECK-NEXT:             _mm_set_pi16(-32768, 32767, (seed * 1000) as i16, -2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_setr_pi16(-1i16, 300i16, 32767i16, -seed as i16),
+// CHECK-NEXT:             _mm_setr_pi16(-1, 300, 32767, -seed as i16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let c: __m64 = unsafe {
@@ -711,12 +711,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let e: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi32(0x7fffffffi32, -seed),
+// CHECK-NEXT:             _mm_set_pi32(0x7fffffff, -seed),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let f: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_setr_pi32(-0x7fffffffi32, 3i32),
+// CHECK-NEXT:             _mm_setr_pi32(-0x7fffffff, 3),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(
@@ -734,7 +734,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                             _m_paddw(
 // CHECK-NEXT:                                 core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                                     core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                                         _mm_set1_pi16(7i16),
+// CHECK-NEXT:                                         _mm_set1_pi16(7),
 // CHECK-NEXT:                                     ),
 // CHECK-NEXT:                                 ),
 // CHECK-NEXT:                                 core::mem::transmute::<__m64, slate_support::__m64>(
@@ -921,12 +921,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _m_pmaddwd(
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set1_pi16(-32768i16),
+// CHECK-NEXT:                             _mm_set1_pi16(-32768),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set1_pi16(-32768i16),
+// CHECK-NEXT:                             _mm_set1_pi16(-32768),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1042,7 +1042,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(a),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi16(-32768i16, 0i16, 0i16, -2i16),
+// CHECK-NEXT:                             _mm_set_pi16(-32768, 0, 0, -2),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1057,7 +1057,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(e),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi32(0x7fffffffi32, 0i32),
+// CHECK-NEXT:                             _mm_set_pi32(0x7fffffff, 0),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1126,12 +1126,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_mul_su32(
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi32(5i32, -1i32),
+// CHECK-NEXT:                             _mm_set_pi32(5, -1),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi32(7i32, -seed),
+// CHECK-NEXT:                             _mm_set_pi32(7, -seed),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1230,17 +1230,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn shifts(seed: i32) {
 // CHECK-NEXT:     let a: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi16(-32768i16, 0x1234i16, seed as i16, -7i16),
+// CHECK-NEXT:             _mm_set_pi16(-32768, 0x1234, seed as i16, -7),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let n: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_m_from_int(seed + 2))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let big: __m64 = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_m_from_int(70i32))
+// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_m_from_int(70))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let wide: __m64 = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_mm_set_pi32(1i32, 0i32))
+// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_mm_set_pi32(1, 0))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"psllw".as_ptr(),
@@ -1272,7 +1272,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(a),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _m_from_int(16i32),
+// CHECK-NEXT:                             _m_from_int(16),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1294,7 +1294,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         c"pslldi".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                 _m_pslldi(core::mem::transmute::<__m64, slate_support::__m64>(a), 31i32),
+// CHECK-NEXT:                 _m_pslldi(core::mem::transmute::<__m64, slate_support::__m64>(a), 31),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -1313,7 +1313,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         c"psllqi".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                 _m_psllqi(core::mem::transmute::<__m64, slate_support::__m64>(a), 63i32),
+// CHECK-NEXT:                 _m_psllqi(core::mem::transmute::<__m64, slate_support::__m64>(a), 63),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -1343,7 +1343,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         c"psrlwi".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                 _m_psrlwi(core::mem::transmute::<__m64, slate_support::__m64>(a), 15i32),
+// CHECK-NEXT:                 _m_psrlwi(core::mem::transmute::<__m64, slate_support::__m64>(a), 15),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -1384,7 +1384,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         c"psrlqi".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                 _m_psrlqi(core::mem::transmute::<__m64, slate_support::__m64>(a), 64i32),
+// CHECK-NEXT:                 _m_psrlqi(core::mem::transmute::<__m64, slate_support::__m64>(a), 64),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -1403,7 +1403,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         c"psrawi".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                 _m_psrawi(core::mem::transmute::<__m64, slate_support::__m64>(a), 40i32),
+// CHECK-NEXT:                 _m_psrawi(core::mem::transmute::<__m64, slate_support::__m64>(a), 40),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -1464,13 +1464,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let w: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi16(400i16, -300i16, 200i16, -seed as i16),
+// CHECK-NEXT:             _mm_set_pi16(400, -300, 200, -seed as i16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let v: __m64 = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi32(-70000i32, 70000i32),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(_mm_set_pi32(-70000, 70000))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"packsswb".as_ptr(),
@@ -1480,7 +1478,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(w),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi16(-129i16, 128i16, 127i16, -128i16),
+// CHECK-NEXT:                             _mm_set_pi16(-129, 128, 127, -128),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1510,7 +1508,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(w),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi16(-1i16, 255i16, 256i16, 0i16),
+// CHECK-NEXT:                             _mm_set_pi16(-1, 255, 256, 0),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1587,10 +1585,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         c"pshufw".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                 _m_pshufw(
-// CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(w),
-// CHECK-NEXT:                     0x1bi32,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 _m_pshufw(core::mem::transmute::<__m64, slate_support::__m64>(w), 0x1b),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -1601,7 +1596,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _m_pinsrw(
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(w),
 // CHECK-NEXT:                     0xabcd + seed,
-// CHECK-NEXT:                     2i32,
+// CHECK-NEXT:                     2,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
@@ -1610,10 +1605,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"pextrw %d %d\n".as_ptr(),
-// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 0i32)
-// CHECK-NEXT:                 as i32,
-// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 3i32)
-// CHECK-NEXT:                 as i32,
+// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 0) as i32,
+// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 3) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -1640,9 +1633,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"setr_pi32".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                 _mm_setr_pi32(seed, 2i32),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::mem::transmute::<slate_support::__m64, __m64>(_mm_setr_pi32(seed, 2))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { _m_empty() };
@@ -1692,7 +1683,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             buffer.as_mut_ptr().add(2) as *mut slate_support::__m64,
 // CHECK-NEXT:             core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                 core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                     _mm_set_pi32(seed, 9i32),
+// CHECK-NEXT:                     _mm_set_pi32(seed, 9),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
@@ -1782,7 +1773,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let i: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi32(-seed, 123456789i32),
+// CHECK-NEXT:             _mm_set_pi32(-seed, 123456789),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(
@@ -1832,7 +1823,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         _mm_cvtpi16_ps(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                     _mm_set_pi16(-4i16, 3i16, -2i16, seed as i16),
+// CHECK-NEXT:                     _mm_set_pi16(-4, 3, -2, seed as i16),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ),
@@ -1861,7 +1852,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         _mm_cvtpu16_ps(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                     _mm_set_pi16(-1i16, 2i16, -3i16, seed as i16),
+// CHECK-NEXT:                     _mm_set_pi16(-1, 2, -3, seed as i16),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ),
@@ -1890,9 +1881,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         _mm_cvtpi32x2_ps(
 // CHECK-NEXT:             i,
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                     _mm_set_pi32(5i32, -6i32),
-// CHECK-NEXT:                 )
+// CHECK-NEXT:                 core::mem::transmute::<slate_support::__m64, __m64>(_mm_set_pi32(5, -6))
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ),
 // CHECK-NEXT:     );
@@ -1957,7 +1946,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(i),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi32(1i32, 2i32),
+// CHECK-NEXT:                             _mm_set_pi32(1, 2),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -1972,7 +1961,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(i),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi32(1i32, 2i32),
+// CHECK-NEXT:                             _mm_set_pi32(1, 2),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -2016,12 +2005,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn ssse3(seed: i32) {
 // CHECK-NEXT:     let a: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi16(-32768i16, 32767i16, -3i16, seed as i16),
+// CHECK-NEXT:             _mm_set_pi16(-32768, 32767, -3, seed as i16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: __m64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:             _mm_set_pi16(32767i16, 2i16, -32768i16, -5i16),
+// CHECK-NEXT:             _mm_set_pi16(32767, 2, -32768, -5),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let c: __m64 = unsafe {
@@ -2089,7 +2078,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_alignr_pi8(
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(a),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(b),
-// CHECK-NEXT:                     3i32,
+// CHECK-NEXT:                     3,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
@@ -2101,7 +2090,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_alignr_pi8(
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(a),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(b),
-// CHECK-NEXT:                     12i32,
+// CHECK-NEXT:                     12,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
@@ -2113,7 +2102,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_alignr_pi8(
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(a),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(b),
-// CHECK-NEXT:                     16i32,
+// CHECK-NEXT:                     16,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
@@ -2291,7 +2280,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(
 // CHECK-NEXT:                         core::mem::transmute::<slate_support::__m64, __m64>(
-// CHECK-NEXT:                             _mm_set_pi32(-1i32, 0i32),
+// CHECK-NEXT:                             _mm_set_pi32(-1, 0),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -2308,7 +2297,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"emul %lld %lld\n".as_ptr(),
 // CHECK-NEXT:             __emul(-0x7fffffffi32 - 1i32, -0x7fffffff - seed) as i64,
-// CHECK-NEXT:             __emul(0x7fffffffi32, -seed) as i64,
+// CHECK-NEXT:             __emul(0x7fffffff, -seed) as i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -2316,7 +2305,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"emulu %llu\n".as_ptr(),
-// CHECK-NEXT:             __emulu(0xffffffffu32, 0xffffffffu32.wrapping_sub(seed as u32)) as u64,
+// CHECK-NEXT:             __emulu(0xffffffff, 0xffffffffu32.wrapping_sub(seed as u32)) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

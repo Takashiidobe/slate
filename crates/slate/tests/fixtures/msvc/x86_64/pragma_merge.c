@@ -173,7 +173,7 @@ int main(void) {
 // CHECK-NEXT:                 ((*section.offset(i as isize)).Name.as_mut_ptr() as *const i8)
 // CHECK-NEXT:                     as *const core::ffi::c_char,
 // CHECK-NEXT:                 (name.as_ptr() as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:                 8u64 as usize,
+// CHECK-NEXT:                 8,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0 {
 // CHECK-NEXT:             return 1;

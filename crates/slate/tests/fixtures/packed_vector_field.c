@@ -62,9 +62,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let t: *mut T = unsafe {
-// CHECK-NEXT:         (calloc(2u64 as usize, 29u64 as usize) as *mut ()) as *mut T
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let t: *mut T = unsafe { (calloc(2, 29 as usize) as *mut ()) as *mut T };
 // CHECK-NEXT:     let seed: core::simd::Simd<i64, 2> = core::simd::Simd::from_array([3i64, 4i64]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*t).v = seed;

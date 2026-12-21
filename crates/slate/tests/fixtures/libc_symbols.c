@@ -88,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort(
 // CHECK-NEXT:             values.as_mut_ptr() as *mut core::ffi::c_void,
-// CHECK-NEXT:             3u64 as usize,
+// CHECK-NEXT:             3,
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                 Some(compare),
@@ -112,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:         write(
 // CHECK-NEXT:             descriptors[1],
 // CHECK-NEXT:             core::ptr::addr_of_mut!(byte) as *const core::ffi::c_void,
-// CHECK-NEXT:             1u64 as usize,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut result: i8 = 0;
@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:         read(
 // CHECK-NEXT:             descriptors[0],
 // CHECK-NEXT:             core::ptr::addr_of_mut!(result) as *mut core::ffi::c_void,
-// CHECK-NEXT:             1u64 as usize,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { close(descriptors[0]) as i32 };

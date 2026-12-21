@@ -164,7 +164,7 @@ int main(void) {
 // CHECK-NEXT:     let length: i32 = unsafe {
 // CHECK-NEXT:         snprintf(
 // CHECK-NEXT:             core::ptr::null_mut::<i8>() as *mut core::ffi::c_char,
-// CHECK-NEXT:             0u64 as usize,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:             c"%d".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             port,
 // CHECK-NEXT:         ) as i32

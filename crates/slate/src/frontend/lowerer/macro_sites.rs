@@ -396,6 +396,7 @@ impl FunctionLowerer<'_, '_> {
         let definition = self.tables.macros.definition(expansion);
         let returns = site.returns;
         macro_templates::normalize_locals(&mut template);
+        crate::backend::engine::untype_implicit_in_stmts(&mut template);
         let mut params = Vec::new();
         let mut args = Vec::new();
         let mut repeated: Option<(String, Vec<Expr>)> = None;

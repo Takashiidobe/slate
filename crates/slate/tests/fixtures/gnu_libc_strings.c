@@ -146,7 +146,7 @@ int main(void) {
 // CHECK-NEXT:         (mempcpy(
 // CHECK-NEXT:             destination.0.as_mut_ptr() as *mut core::ffi::c_void,
 // CHECK-NEXT:             (b"slate\0".as_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             6u64 as usize,
+// CHECK-NEXT:             6,
 // CHECK-NEXT:         ) as *mut ()) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut token_score: i32 = 0;

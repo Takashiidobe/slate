@@ -71,7 +71,7 @@ int main(void) {
 // CHECK-NEXT:             memcmp(
 // CHECK-NEXT:                 rdesc.wrapping_offset(1 as isize) as *const core::ffi::c_void,
 // CHECK-NEXT:                 (b"\x02\x07\0".as_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:                 2u64 as usize,
+// CHECK-NEXT:                 2,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0 && (unsafe { *rdesc.wrapping_offset(4 as isize) as i32 }) == 0x40 {
 // CHECK-NEXT:         unsafe {

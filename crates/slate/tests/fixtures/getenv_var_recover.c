@@ -54,7 +54,7 @@ int main(void) {
 // CHECK-NEXT:         setenv(
 // CHECK-NEXT:             c"SLATE_GETENV_FIXTURE_PRESENT".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             c"1".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             1i32,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let value: *mut i8 = unsafe {
@@ -87,7 +87,7 @@ int main(void) {
 // CHECK-NEXT:         setenv(
 // CHECK-NEXT:             c"SLATE_GETENV_FIXTURE_REJECTED".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             c"ready".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             1i32,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let value: *mut i8 = unsafe {

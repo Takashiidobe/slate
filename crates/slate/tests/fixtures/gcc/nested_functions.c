@@ -287,7 +287,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort(
 // CHECK-NEXT:             values.0.as_mut_ptr() as *mut core::ffi::c_void,
-// CHECK-NEXT:             5u64 as usize,
+// CHECK-NEXT:             5,
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                 Some(sort_with_nested__ascending),
@@ -301,7 +301,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort(
 // CHECK-NEXT:             values.0.as_mut_ptr() as *mut core::ffi::c_void,
-// CHECK-NEXT:             5u64 as usize,
+// CHECK-NEXT:             5,
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                 Some(compare_ints),

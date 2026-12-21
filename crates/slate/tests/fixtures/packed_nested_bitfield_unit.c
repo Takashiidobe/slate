@@ -162,8 +162,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let heap: *mut alt = unsafe {
-// CHECK-NEXT:         (calloc(3u64 as usize, (core::mem::size_of::<alt>() as u64) as usize) as *mut ())
-// CHECK-NEXT:             as *mut alt
+// CHECK-NEXT:         (calloc(3, (core::mem::size_of::<alt>() as u64) as usize) as *mut ()) as *mut alt
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *heap.add(1) = table.0[1];

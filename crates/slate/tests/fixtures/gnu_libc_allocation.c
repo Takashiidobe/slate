@@ -134,7 +134,7 @@ int main(void) {
 // CHECK-NEXT:     let values: *mut i32 = unsafe {
 // CHECK-NEXT:         (reallocarray(
 // CHECK-NEXT:             core::ptr::null_mut::<()>() as *mut core::ffi::c_void,
-// CHECK-NEXT:             4u64 as usize,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:         ) as *mut ()) as *mut i32
 // CHECK-NEXT:     };

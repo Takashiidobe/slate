@@ -107,7 +107,7 @@ int main(void) {
 // CHECK-NEXT:         memcmp(
 // CHECK-NEXT:             cookie.bytes.as_mut_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             (b"cookie:7\0".as_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             8u64 as usize,
+// CHECK-NEXT:             8,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total

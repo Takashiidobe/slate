@@ -72,7 +72,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort(
 // CHECK-NEXT:             nums.0.as_mut_ptr() as *mut core::ffi::c_void,
-// CHECK-NEXT:             5u64 as usize,
+// CHECK-NEXT:             5,
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                 Some(cmp_int),
@@ -83,7 +83,7 @@ int main(void) {
 // CHECK-NEXT:         (bsearch(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(key) as *const core::ffi::c_void,
 // CHECK-NEXT:             nums.0.as_mut_ptr() as *const core::ffi::c_void,
-// CHECK-NEXT:             5u64 as usize,
+// CHECK-NEXT:             5,
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                 Some(cmp_int),
@@ -102,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort(
 // CHECK-NEXT:             items.0.as_mut_ptr() as *mut core::ffi::c_void,
-// CHECK-NEXT:             4u64 as usize,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:             (core::mem::size_of::<Item>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                 Some(cmp_item),
@@ -113,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:         (bsearch(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(needle) as *const core::ffi::c_void,
 // CHECK-NEXT:             items.0.as_mut_ptr() as *const core::ffi::c_void,
-// CHECK-NEXT:             4u64 as usize,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:             (core::mem::size_of::<Item>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                 Some(cmp_item),

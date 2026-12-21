@@ -163,7 +163,7 @@ int main(void) {
 // CHECK-NEXT:         memcmp(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(a) as *const core::ffi::c_void,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *const core::ffi::c_void,
-// CHECK-NEXT:             16u64 as usize,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32
 // CHECK-NEXT: }

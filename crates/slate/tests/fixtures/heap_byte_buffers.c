@@ -290,7 +290,7 @@ int main(void) {
 // CHECK-NEXT:     result + n
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn freed_by_callee() -> i32 {
-// CHECK-NEXT:     let buf: *mut i8 = unsafe { (malloc(8u64 as usize) as *mut ()) as *mut i8 };
+// CHECK-NEXT:     let buf: *mut i8 = unsafe { (malloc(8) as *mut ()) as *mut i8 };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *buf.add(0) = 1;
 // CHECK-NEXT:     }

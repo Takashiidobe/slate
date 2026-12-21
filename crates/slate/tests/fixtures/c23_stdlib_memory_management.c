@@ -35,16 +35,15 @@ int main(void) {
 // CHECK-NEXT: use slate_support::aligned_alloc;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let p: *mut () = unsafe { malloc(16u64 as usize) as *mut () };
+// CHECK-NEXT:     let p: *mut () = unsafe { malloc(16) as *mut () };
 // CHECK-NEXT:     unsafe { free_sized(p, 16u64) };
-// CHECK-NEXT:     let q: *mut () = unsafe { aligned_alloc(16u64 as usize, 32u64 as usize) as *mut () };
+// CHECK-NEXT:     let q: *mut () = unsafe { aligned_alloc(16, 32) as *mut () };
 // CHECK-NEXT:     unsafe { free_aligned_sized(q, 16u64, 32u64) };
 // CHECK-NEXT:     let r: *mut () = unsafe {
-// CHECK-NEXT:         realloc(core::ptr::null_mut::<()>() as *mut core::ffi::c_void, 0u64 as usize)
-// CHECK-NEXT:             as *mut ()
+// CHECK-NEXT:         realloc(core::ptr::null_mut::<()>() as *mut core::ffi::c_void, 0) as *mut ()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { free(r as *mut core::ffi::c_void) };
-// CHECK-NEXT:     let a: *mut () = unsafe { aligned_alloc(64u64 as usize, 64u64 as usize) as *mut () };
+// CHECK-NEXT:     let a: *mut () = unsafe { aligned_alloc(64, 64) as *mut () };
 // CHECK-NEXT:     println!("{}", ((unsafe { memalignment(a as *const ()) }) % 64 == 0) as i32);
 // CHECK-NEXT:     unsafe { free(a as *mut core::ffi::c_void) };
 // CHECK-NEXT:     println!("ok");

@@ -2054,7 +2054,7 @@ impl FunctionLowerer<'_, '_> {
                     if added && integer_prim(&target) {
                         return Ok(match self.implicit_integer(operand, value) {
                             Some(conversion) => Expr::implicit_cast(
-                                untyped_literal(expr, &target),
+                                expr,
                                 target,
                                 self.lower_value_type(operand)?,
                                 conversion,

@@ -102,9 +102,7 @@ int main(void) {
 // CHECK-NEXT:             if [[T_0]] == (b'f' as i32) {
 // CHECK-NEXT:                 if big != 0 {
 // CHECK-NEXT:                     if precision == 0 {
-// CHECK-NEXT:                         bufpt = unsafe {
-// CHECK-NEXT:                             (malloc(32u64 as usize) as *mut ()) as *mut i8
-// CHECK-NEXT:                         };
+// CHECK-NEXT:                         bufpt = unsafe { (malloc(32) as *mut ()) as *mut i8 };
 // CHECK-NEXT:                         if bufpt.is_null() {
 // CHECK-NEXT:                             return -1;
 // CHECK-NEXT:                         } else {

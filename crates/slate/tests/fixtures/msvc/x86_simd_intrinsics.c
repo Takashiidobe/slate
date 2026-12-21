@@ -243,13 +243,13 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check_cpuid() {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut basic: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut extended: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.0.as_mut_ptr(), 0i32) };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.0.as_mut_ptr(), 0i32, 0i32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.0.as_mut_ptr(), 0) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.0.as_mut_ptr(), 0, 0) };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if basic.0[0] <= 0
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut basic: [i32; 4] = [0i32; 4];
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut extended: [i32; 4] = [0i32; 4];
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.as_mut_ptr(), 0i32) };
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.as_mut_ptr(), 0i32, 0i32) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.as_mut_ptr(), 0) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.as_mut_ptr(), 0, 0) };
 // I686-PC-WINDOWS-MSVC-NEXT:     if basic[0] <= 0
 // X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe {
@@ -276,10 +276,10 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn has_feature(leaf: i32, reg: i32, bit: i32) -> i32 {
 // I686-PC-WINDOWS-MSVC-NEXT: fn has_feature(leaf: i32, reg: i32, bit: i32) -> i32 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut regs: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.0.as_mut_ptr(), leaf, 0i32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.0.as_mut_ptr(), leaf, 0) };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     regs.0[reg as usize] >> bit & 1
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut regs: [i32; 4] = [0i32; 4];
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.as_mut_ptr(), leaf, 0i32) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.as_mut_ptr(), leaf, 0) };
 // I686-PC-WINDOWS-MSVC-NEXT:     regs[reg as usize] >> bit & 1
 // X86_64-PC-WINDOWS-MSVC-NEXT: }
 // I686-PC-WINDOWS-MSVC-NEXT: }
@@ -787,7 +787,7 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut high: u64 = 0;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let product: u64 = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         _umul128(0xffffffffffffffffu64, 3u64, core::ptr::addr_of_mut!(high)) as u64
+// X86_64-PC-WINDOWS-MSVC-NEXT:         _umul128(0xffffffffffffffff, 3, core::ptr::addr_of_mut!(high)) as u64
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if product != 0xfffffffffffffffd || high != 2 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
