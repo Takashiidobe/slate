@@ -2392,6 +2392,22 @@ impl FunctionLowerer<'_, '_> {
                         args: Vec::new(),
                         unsafe_: rust::Unsafe(false),
                     },
+                    (
+                        ir::UnaryArithOp::Neg,
+                        ir::ArithSema::Integer {
+                            overflow: ir::Overflow::Trap,
+                        },
+                    ) => Expr::MethodCall {
+                        recv: Box::new(Expr::MethodCall {
+                            recv: Box::new(operand),
+                            method: "checked_neg".into(),
+                            args: Vec::new(),
+                            unsafe_: rust::Unsafe(false),
+                        }),
+                        method: "expect".into(),
+                        args: vec![Expr::Str("attempt to negate with overflow".into())],
+                        unsafe_: rust::Unsafe(false),
+                    },
                     _ => {
                         return Err(unsupported_value(value));
                     }
