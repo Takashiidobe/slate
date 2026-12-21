@@ -646,26 +646,65 @@ impl MacroNesting {
         if Arc::ptr_eq(&self, other) {
             return Some(self);
         }
-        let mut links: Vec<_> = self
-            .iter()
-            .filter_map(|link| {
-                let theirs = other.site_of(link.expansion)?;
-                Some((
-                    link.expansion,
-                    link.argument.filter(|_| link.argument == theirs.argument),
-                ))
-            })
-            .collect();
-        links.reverse();
-        links
-            .into_iter()
-            .fold(None, |enclosing, (expansion, argument)| {
-                Some(Arc::new(MacroNesting {
-                    expansion,
-                    argument,
-                    enclosing,
-                }))
-            })
+        let self_len = self.iter().count();
+        let other_len = other.iter().count();
+        let other_map = (other_len > 8).then(|| {
+            let mut map = foldhash::HashMap::with_capacity_and_hasher(
+                other_len,
+                foldhash::fast::RandomState::default(),
+            );
+            for link in other.iter() {
+                map.entry(link.expansion).or_insert(link.argument);
+            }
+            map
+        });
+        let mut kept: Vec<(usize, &Arc<MacroNesting>, Option<usize>)> = Vec::new();
+        let mut index = 0usize;
+        let mut cursor = Some(&self);
+        while let Some(node) = cursor {
+            let theirs_arg = if let Some(map) = other_map.as_ref() {
+                map.get(&node.expansion).copied()
+            } else {
+                other.site_of(node.expansion).map(|theirs| theirs.argument)
+            };
+            if let Some(theirs_arg) = theirs_arg {
+                let argument = node.argument.filter(|_| node.argument == theirs_arg);
+                kept.push((index, node, argument));
+            }
+            index += 1;
+            cursor = node.enclosing.as_ref();
+        }
+        if kept.is_empty() {
+            return None;
+        }
+        let mut expected_index = self_len - 1;
+        let mut rebuild_len = kept.len();
+        while rebuild_len > 0 {
+            let (node_index, node, argument) = kept[rebuild_len - 1];
+            if node_index != expected_index || argument != node.argument {
+                break;
+            }
+            rebuild_len -= 1;
+            if rebuild_len > 0 {
+                expected_index -= 1;
+            }
+        }
+        if rebuild_len == 0 {
+            return if kept.len() == self_len {
+                Some(self)
+            } else {
+                Some(kept[0].1.clone())
+            };
+        }
+        let mut enclosing = (rebuild_len < kept.len()).then(|| kept[rebuild_len].1.clone());
+        for &(_, node, argument) in kept[..rebuild_len].iter().rev() {
+            enclosing = Some(Arc::new(MacroNesting {
+                expansion: node.expansion,
+                argument,
+                enclosing,
+            }));
+        }
+        enclosing
     }
 }
 
