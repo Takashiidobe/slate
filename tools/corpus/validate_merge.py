@@ -46,14 +46,20 @@ def gcc_toolchain(gcc):
 
 
 def linux_toolchains():
+    i686_clang = os.environ.get("SLATE_I686_CLANG")
+    if i686_clang is not None:
+        i686 = {"cc": [i686_clang], "linker": "i686-linux-gnu-gcc", "runner": []}
+    else:
+        i686_args = ["--target=i686-linux-gnu", "-m32"]
+        i686 = {"cc": ["clang", *i686_args], "linker": "clang",
+                "rustflags": " ".join(f"-C link-arg={arg}" for arg in i686_args), "runner": []}
     aarch64_sysroot = gcc_sysroot("aarch64-linux-gnu-gcc")
     aarch64_toolchain = gcc_toolchain("aarch64-linux-gnu-gcc")
     arm_sysroot = gcc_sysroot("arm-linux-gnueabihf-gcc")
     arm_toolchain = gcc_toolchain("arm-linux-gnueabihf-gcc")
     return {
         "linux-x86_64": {"cc": ["clang"], "linker": "clang", "runner": []},
-        "linux-i686": {"cc": ["clang", "--target=i686-linux-gnu", "-m32"], "linker": "clang",
-                       "rustflags": "-C link-arg=--target=i686-linux-gnu -C link-arg=-m32", "runner": []},
+        "linux-i686": i686,
         "linux-aarch64": {"cc": ["clang", "--target=aarch64-linux-gnu", f"--sysroot={aarch64_sysroot}",
                                  f"--gcc-toolchain={aarch64_toolchain}"],
                           "linker": "aarch64-linux-gnu-gcc",

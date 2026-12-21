@@ -36,6 +36,7 @@
       aarch64Cc = pkgs.pkgsCross.aarch64-multiplatform.buildPackages.gcc;
       armv7Cc = pkgs.pkgsCross.armv7l-hf-multiplatform.buildPackages.gcc;
       i686Cc = pkgs.pkgsCross.gnu32.buildPackages.gcc;
+      i686Clang = pkgs.pkgsCross.gnu32.buildPackages.llvmPackages_23.clang;
 
       crossAliases = pkgs.runCommand "slate-cross-aliases" { } ''
         mkdir -p $out/bin
@@ -90,6 +91,7 @@
 
         env = {
           SLATE_FILECHECK = "${llvmPkgs.llvm.dev}/bin/FileCheck";
+          SLATE_I686_CLANG = "${i686Clang}/bin/i686-unknown-linux-gnu-clang";
         };
 
         shellHook = ''
@@ -101,9 +103,6 @@
           #      (see wiki/concepts/msvc-oracle.md).
           #
           # TODO (tracked in slate-5q63.52):
-          #   - Replace hardcoded /usr/aarch64-linux-gnu and /usr/lib32 assumptions in
-          #     crates/slate/tests/support/mod.rs, tools/corpus/validate_merge.py, and
-          #     crates/slate-parser/tools/c_corpus_setup.py.
           #   - Confirm exact llvmPackages_23, gcc (16.x), wineWow64Packages, and qemu-user
           #     attribute names / binary paths once evaluated with nix on another host.
           echo "Slate devShell ready (rustc: $(rustc --version))"

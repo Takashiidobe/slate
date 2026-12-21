@@ -48,23 +48,38 @@ pub struct CrossTarget {
 
 impl CrossTarget {
     pub fn i686_linux() -> Self {
+        let (cc, cc_extra_args, linker, cargo_env) =
+            if let Ok(clang) = std::env::var("SLATE_I686_CLANG") {
+                (clang, Vec::new(), "i686-linux-gnu-gcc", Vec::new())
+            } else {
+                (
+                    "clang".into(),
+                    vec!["--target=i686-linux-gnu".into(), "-m32".into()],
+                    "clang",
+                    vec![(
+                        "CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_RUSTFLAGS".into(),
+                        "-C link-arg=--target=i686-linux-gnu".into(),
+                    )],
+                )
+            };
+        let mut cc_link_args = vec![
+            "-lgcc".into(),
+            rust_compiler_builtins("i686-unknown-linux-gnu")
+                .display()
+                .to_string(),
+            "-Wl,--defsym=rust_eh_personality=0".into(),
+        ];
+        if linker == "i686-linux-gnu-gcc" {
+            cc_link_args.push("-Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state".into());
+        }
         Self {
             rust_triple: "i686-unknown-linux-gnu",
-            cc: "clang".into(),
-            cc_extra_args: vec!["--target=i686-linux-gnu".into(), "-m32".into()],
-            cc_link_args: vec![
-                "-lgcc".into(),
-                rust_compiler_builtins("i686-unknown-linux-gnu")
-                    .display()
-                    .to_string(),
-                "-Wl,--defsym=rust_eh_personality=0".into(),
-            ],
+            cc,
+            cc_extra_args,
+            cc_link_args,
             cargo_linker_env: "CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER".into(),
-            linker: "clang".into(),
-            cargo_env: vec![(
-                "CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_RUSTFLAGS".into(),
-                "-C link-arg=--target=i686-linux-gnu".into(),
-            )],
+            linker: linker.into(),
+            cargo_env,
             qemu: None,
             qemu_args: Vec::new(),
             build_only: false,
@@ -124,6 +139,9 @@ impl CrossTarget {
 
     pub fn gcc(&self) -> Result<(String, Vec<String>), String> {
         match self.rust_triple {
+            "i686-unknown-linux-gnu" if self.linker == "i686-linux-gnu-gcc" => {
+                Ok((self.linker.clone(), vec!["-march=pentium4".into()]))
+            }
             "i686-unknown-linux-gnu" => Ok(("gcc".into(), vec!["-m32".into()])),
             "aarch64-unknown-linux-gnu" => Ok(("aarch64-linux-gnu-gcc".into(), Vec::new())),
             "armv7-unknown-linux-gnueabihf" => Ok(("arm-linux-gnueabihf-gcc".into(), Vec::new())),
