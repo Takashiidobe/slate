@@ -300,6 +300,25 @@ impl Tables<'_> {
             .then_some(align)
     }
 
+    pub(super) fn atomic_field_align(&self, ty: &ir::Type) -> Option<u64> {
+        let mut inner = self.resolve_type(ty);
+        while let ir::Type::Array { element, .. } = inner {
+            inner = self.resolve_type(element);
+        }
+        let (size, natural) = self.storage_of(inner)?;
+        let layout = slate_ir::target_info::StorageLayout {
+            size_bytes: size,
+            alignment_bytes: u32::try_from(natural).ok()?,
+        };
+        let atomic = match self.module.atomic_layout {
+            ir::options::AtomicLayout::Promote => self.target.atomic_storage(layout),
+            ir::options::AtomicLayout::Unchanged => self.target.gcc_atomic_storage(layout),
+            ir::options::AtomicLayout::LockPrefix => return None,
+        };
+        let align = u64::from(atomic.alignment_bytes);
+        (align > natural).then_some(align)
+    }
+
     pub(super) fn atomic_element_stride(&self, ty: &ir::Type) -> Option<u64> {
         let align = self.atomic_padded_align(ty)?;
         let (size, _) = self.storage_of(ty)?;

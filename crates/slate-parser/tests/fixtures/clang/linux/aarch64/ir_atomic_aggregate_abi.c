@@ -97,14 +97,14 @@ void caller(void) {
 // IR-NEXT:     fn %[[VALUE_atomic_result:[0-9]+]] @atomic_result() -> @type[[TYPE_pair]] [linkage=external] [abi=aapcs64() -> coerce<i64>];
 // IR-NEXT:     fn %[[VALUE_plain_result:[0-9]+]] @plain_result() -> @type[[TYPE_pair]] [linkage=external] [abi=aapcs64() -> native_c];
 // IR-NEXT:     fn %[[VALUE_caller:[0-9]+]] @caller() -> void [linkage=external] [fallthrough=ret_void] {
-// IR-NEXT:         let %[[VALUE_a:[0-9]+]] a: atomic @type[[TYPE_pair]] [storage=automatic];
+// IR-NEXT:         let %[[VALUE_a:[0-9]+]] a: atomic @type[[TYPE_pair]] [storage=automatic] [align=8];
 // IR-NEXT:         let %[[VALUE_b:[0-9]+]] b: @type[[TYPE_pair]] [storage=automatic];
 // IR-NEXT:         let %[[VALUE_c:[0-9]+]] c: atomic @type[[TYPE_one]] [storage=automatic];
 // IR-NEXT:         let %[[VALUE_d:[0-9]+]] d: @type[[TYPE_one]] [storage=automatic];
 // IR-NEXT:         let %[[VALUE_e:[0-9]+]] e: atomic @type[[TYPE_wide]] [storage=automatic];
-// IR-NEXT:         let %[[VALUE_f:[0-9]+]] f: atomic @type[[TYPE_wrapped]] [storage=automatic];
+// IR-NEXT:         let %[[VALUE_f:[0-9]+]] f: atomic @type[[TYPE_wrapped]] [storage=automatic] [align=8];
 // IR-NEXT:         let %[[VALUE_g:[0-9]+]] g: atomic @type[[TYPE_choice]] [storage=automatic];
-// IR-NEXT:         let %[[VALUE_h:[0-9]+]] h: atomic complex<f64> [storage=automatic];
+// IR-NEXT:         let %[[VALUE_h:[0-9]+]] h: atomic complex<f64> [storage=automatic] [align=16];
 // IR-NEXT:         let %[[VALUE_i:[0-9]+]] i: atomic i64 [storage=automatic];
 // IR-NEXT:         call<void, signature=fn(@type[[TYPE_pair]]) -> void, abi=aapcs64(coerce<i64>) -> void>(%[[VALUE_atomic_pair]], copy<@type[[TYPE_pair]], reason=arg>(read<@type[[TYPE_pair]], atomic=seq_cst>(%[[VALUE_a]])));
 // IR-NEXT:         call<void, signature=fn(@type[[TYPE_pair]]) -> void, abi=aapcs64(native_c) -> void>(%[[VALUE_plain_pair]], copy<@type[[TYPE_pair]], reason=arg>(read<@type[[TYPE_pair]]>(%[[VALUE_b]])));

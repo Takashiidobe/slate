@@ -1371,8 +1371,18 @@ impl Lowerer {
             );
         }
         let automatic_alignment = if storage == StorageDuration::Automatic {
-            self.types
-                .object_alignment_override(&ty, Some(resolved), object.request.alignment)?
+            let alignment = self.types.object_alignment_override(
+                &ty,
+                Some(resolved),
+                object.request.alignment,
+            )?;
+            if qualifiers.is_atomic
+                && let Some(atomic) = self.types.atomic_object_alignment(&ty)?
+            {
+                Some(alignment.map_or(atomic, |alignment| alignment.max(atomic)))
+            } else {
+                alignment
+            }
         } else {
             None
         };

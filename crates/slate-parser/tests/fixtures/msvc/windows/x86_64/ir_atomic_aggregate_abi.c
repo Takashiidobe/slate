@@ -123,7 +123,7 @@ void caller(void) {
 // IR-NEXT:         let %[[VALUE_b:[0-9]+]] b: atomic @type[[TYPE_arr3]] [storage=automatic];
 // IR-NEXT:         let %[[VALUE_b2:[0-9]+]] b2: @type[[TYPE_arr3]] [storage=automatic];
 // IR-NEXT:         let %[[VALUE_c:[0-9]+]] c: atomic @type[[TYPE_one]] [storage=automatic];
-// IR-NEXT:         let %[[VALUE_d:[0-9]+]] d: atomic @type[[TYPE_pair]] [storage=automatic];
+// IR-NEXT:         let %[[VALUE_d:[0-9]+]] d: atomic @type[[TYPE_pair]] [storage=automatic] [align=8];
 // IR-NEXT:         let %[[VALUE_d2:[0-9]+]] d2: @type[[TYPE_pair]] [storage=automatic];
 // IR-NEXT:         let %[[VALUE_e:[0-9]+]] e: atomic @type[[TYPE_five]] [storage=automatic];
 // IR-NEXT:         let %[[VALUE_f:[0-9]+]] f: atomic @type[[TYPE_wide]] [storage=automatic];

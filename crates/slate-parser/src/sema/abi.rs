@@ -126,7 +126,10 @@ impl<'a> AbiClassifier<'a> {
         }
         if convention == AbiConvention::Aapcs64 {
             let homogeneous = self
-                .homogeneous_type(ty, HfaView::c_compiler(convention))
+                .homogeneous_type(
+                    ty,
+                    HfaView::c_compiler(convention, !self.types.flavor().is_gcc()),
+                )
                 .and_then(|members| Some((members.format?, members.count)));
             return Ok(match homogeneous {
                 Some((format, count)) => VaPassing::Homogeneous {
@@ -1053,7 +1056,7 @@ impl<'a> AbiClassifier<'a> {
                     self.homogeneous_record(
                         record.kind,
                         record.fields,
-                        HfaView::c_compiler(convention),
+                        HfaView::c_compiler(convention, !self.types.flavor().is_gcc()),
                     )
                 };
                 if c == self.rust_homogeneous_record(record.kind, record.fields, convention) {
@@ -1267,7 +1270,7 @@ impl<'a> AbiClassifier<'a> {
     ) -> Option<HfaMembers> {
         let mut members = HfaMembers::NONE;
         for field in fields {
-            if field.bit_width.is_some() {
+            if field.bit_width.is_some() || (view.reject_atomic && field.access.atomic) {
                 return None;
             }
             let member = self.homogeneous_type(&field.ty, view)?;
@@ -1308,7 +1311,14 @@ impl<'a> AbiClassifier<'a> {
         if record.size > 16 {
             return Ok(AbiPass::NativeC);
         }
-        let Some(c) = self.sysv_c_shape(record.ty, record.size, flexible_in_memory, result)? else {
+        let atomic_in_memory = self.types.flavor().is_clang() && self.has_atomic_field(record.ty);
+        let Some(c) = self.sysv_c_shape(
+            record.ty,
+            record.size,
+            flexible_in_memory || atomic_in_memory,
+            result,
+        )?
+        else {
             return Ok(AbiPass::NativeC);
         };
         let mut rust_leaves = Vec::new();
@@ -1322,6 +1332,45 @@ impl<'a> AbiClassifier<'a> {
                 sysv_pass(c, record.align, result)
             },
         )
+    }
+
+    fn is_zero_length_array(&self, ty: &Type) -> bool {
+        match ty {
+            Type::Array {
+                length: Some(0), ..
+            } => true,
+            Type::Array { element, .. } => self.is_zero_length_array(element),
+            Type::Defined(id) => match &self.types.definitions[id.0 as usize].kind {
+                TypeDefinitionKind::Alias(inner) => self.is_zero_length_array(inner),
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    fn has_atomic_field(&self, ty: &Type) -> bool {
+        match ty {
+            Type::Array {
+                length: Some(0) | None,
+                ..
+            } => false,
+            Type::Array {
+                element,
+                length: Some(_),
+            } => self.has_atomic_field(element),
+            Type::Defined(id) => match &self.types.definitions[id.0 as usize].kind {
+                TypeDefinitionKind::Alias(inner) => self.has_atomic_field(inner),
+                TypeDefinitionKind::Record {
+                    fields: Some(fields),
+                    ..
+                } => fields.iter().any(|field| {
+                    (field.access.atomic && !self.is_zero_length_array(&field.ty))
+                        || self.has_atomic_field(&field.ty)
+                }),
+                _ => false,
+            },
+            _ => false,
+        }
     }
 
     fn sysv_c_shape(
@@ -1596,15 +1645,17 @@ struct AbiRecord<'a> {
 struct HfaView {
     base: fn(FloatType) -> bool,
     skip_zero_arrays: bool,
+    reject_atomic: bool,
 }
 
 impl HfaView {
     const RUST: Self = Self {
         base: |format| matches!(format, FloatType::F32 | FloatType::F64),
         skip_zero_arrays: true,
+        reject_atomic: false,
     };
 
-    fn c_compiler(convention: AbiConvention) -> Self {
+    fn c_compiler(convention: AbiConvention, reject_atomic: bool) -> Self {
         Self {
             base: if convention == AbiConvention::Aapcs32HardFloat {
                 |format| matches!(format, FloatType::F32 | FloatType::F64)
@@ -1612,6 +1663,7 @@ impl HfaView {
                 |format| !format.is_decimal()
             },
             skip_zero_arrays: false,
+            reject_atomic,
         }
     }
 }

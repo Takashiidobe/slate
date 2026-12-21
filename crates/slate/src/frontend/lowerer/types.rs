@@ -645,13 +645,29 @@ impl FunctionLowerer<'_, '_> {
                     spelling = type_spelling(&self.tables.c_types.types, c, &ty);
                     (ty, field_align)
                 };
-                (
+                let arm32_atomic_align8 = self.tables.target.family == TargetFamily::Arm32
+                    && pack.is_none()
+                    && !byte_layout
+                    && field.access.atomic
+                    && field_align < 8
+                    && self.tables.atomic_field_align(&field.ty) == Some(8);
+                let field_align = if arm32_atomic_align8 { 8 } else { field_align };
+                let (field_name, ty, offset, size, field_align, arm32_atomic_align8) = (
                     field_name(field, index),
                     ty,
                     layout.offsets[index],
                     size,
                     field_align,
-                )
+                    arm32_atomic_align8,
+                );
+                if arm32_atomic_align8 {
+                    let mut align_f = align_field(lowered.len());
+                    if is_union {
+                        align_f.zero = None;
+                    }
+                    lowered.push(align_f);
+                }
+                (field_name, ty, offset, size, field_align)
             };
             if is_union {
                 if offset != 0 {
@@ -1750,6 +1766,23 @@ fn padding_field(position: usize, len: u64) -> rust::RecordField {
                 rust::Type::Prim(Prim::U8),
             )),
             len: len as usize,
+        }),
+    }
+}
+
+fn align_field(position: usize) -> rust::RecordField {
+    rust::RecordField {
+        cfg: None,
+        comments: Vec::new(),
+        name: format!("__slate_align_{position}").into(),
+        ty: rust::Type::Array {
+            elem: Box::new(rust::Type::Prim(Prim::U64)),
+            len: 0,
+        },
+        spelling: Default::default(),
+        zero: Some(Expr::ArrayRepeat {
+            elem: Box::new(Expr::Value(rust::RustValue::I64(0))),
+            len: 0,
         }),
     }
 }
