@@ -37,10 +37,12 @@ pub struct SearchPaths {
     pub spellings: std::collections::HashMap<PathBuf, String>,
 }
 
+use std::sync::Arc;
+
 #[derive(Debug, Default, Clone)]
 pub struct Files {
     entries: Vec<(PathBuf, HeaderKind)>,
-    line_starts: Vec<Vec<usize>>,
+    line_starts: Vec<Arc<[usize]>>,
 }
 
 impl Files {
@@ -57,7 +59,7 @@ impl Files {
             return FileId(pos as u32);
         }
         self.entries.push((path, kind));
-        self.line_starts.push(Vec::new());
+        self.line_starts.push(Arc::from([]));
         FileId((self.entries.len() - 1) as u32)
     }
 
@@ -71,7 +73,7 @@ impl Files {
             .map(|(path, _)| path.as_path())
     }
 
-    pub fn set_line_starts(&mut self, id: FileId, starts: Vec<usize>) {
+    pub fn set_line_starts(&mut self, id: FileId, starts: Arc<[usize]>) {
         if let Some(slot) = self.line_starts.get_mut(id.0 as usize) {
             *slot = starts;
         }

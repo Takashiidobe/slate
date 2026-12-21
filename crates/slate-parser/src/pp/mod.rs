@@ -403,7 +403,7 @@ pub struct Preprocessor<'a> {
     search: &'a SearchPaths,
     open_stack: Vec<PathBuf>,
     sources: HashMap<FileId, String>,
-    pub(crate) line_starts: HashMap<FileId, Vec<usize>>,
+    pub(crate) line_starts: HashMap<FileId, std::sync::Arc<[usize]>>,
     pragma_once: HashSet<PathBuf>,
     included_files: HashSet<PathBuf>,
     source_files: HashSet<FileId>,
@@ -1399,10 +1399,11 @@ impl<'a> Preprocessor<'a> {
 
     fn parse_source(&mut self, src: &str, file: FileId) -> Result<Vec<PPNode>, PPFailure> {
         self.sources.insert(file, src.to_string());
-        let starts: Vec<usize> = std::iter::once(0)
+        let starts: std::sync::Arc<[usize]> = std::iter::once(0)
             .chain(src.match_indices('\n').map(|(index, _)| index + 1))
             .collect();
-        self.files.set_line_starts(file, starts.clone());
+        self.files
+            .set_line_starts(file, std::sync::Arc::clone(&starts));
         self.line_starts.insert(file, starts);
         let charset = match src.starts_with('\u{feff}') {
             true => Charset::Utf8,

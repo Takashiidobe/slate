@@ -648,12 +648,136 @@ pub struct LineToken {
     pub at_line_start: bool,
 }
 
-pub struct Lexer {
+enum LexerSource<'a> {
+    Ascii {
+        text: std::borrow::Cow<'a, str>,
+        start_offset: usize,
+        splices: Vec<(usize, usize)>,
+    },
+    Decoded {
+        chars: Vec<char>,
+        byte_offsets: Vec<usize>,
+        byte_ends: Vec<usize>,
+    },
+}
+
+impl LexerSource<'_> {
+    fn len(&self) -> usize {
+        match self {
+            Self::Ascii { text, .. } => text.len(),
+            Self::Decoded { chars, .. } => chars.len(),
+        }
+    }
+
+    fn ascii_byte_offset(start_offset: usize, splices: &[(usize, usize)], index: usize) -> usize {
+        if splices.is_empty() {
+            return start_offset + index;
+        }
+        let removed = match splices.binary_search_by_key(&index, |&(pos, _)| pos) {
+            Ok(i) => splices[i].1,
+            Err(0) => 0,
+            Err(i) => splices[i - 1].1,
+        };
+        start_offset + index + removed
+    }
+
+    fn byte_offset(&self, index: usize) -> usize {
+        match self {
+            Self::Ascii {
+                start_offset,
+                splices,
+                ..
+            } => Self::ascii_byte_offset(*start_offset, splices, index),
+            Self::Decoded { byte_offsets, .. } => byte_offsets[index],
+        }
+    }
+
+    fn byte_end(&self, index: usize) -> usize {
+        match self {
+            Self::Ascii {
+                start_offset,
+                splices,
+                ..
+            } => Self::ascii_byte_offset(*start_offset, splices, index) + 1,
+            Self::Decoded { byte_ends, .. } => byte_ends[index],
+        }
+    }
+
+    fn char_at(&self, index: usize) -> Option<char> {
+        match self {
+            Self::Ascii { text, .. } => text.as_bytes().get(index).map(|&b| char::from(b)),
+            Self::Decoded { chars, .. } => chars.get(index).copied(),
+        }
+    }
+
+    fn char_at_unchecked_or_nul(&self, index: usize) -> char {
+        self.char_at(index).unwrap_or('\0')
+    }
+
+    fn slice_token_text(&self, start: usize, end: usize) -> TokenText {
+        match self {
+            Self::Ascii { text, .. } => TokenText::from(&text[start..end]),
+            Self::Decoded { chars, .. } => chars[start..end].iter().collect::<String>().into(),
+        }
+    }
+
+    fn slice_cow(&self, start: usize, end: usize) -> std::borrow::Cow<'_, str> {
+        match self {
+            Self::Ascii { text, .. } => std::borrow::Cow::Borrowed(&text[start..end]),
+            Self::Decoded { chars, .. } => {
+                std::borrow::Cow::Owned(chars[start..end].iter().collect())
+            }
+        }
+    }
+
+    fn slice_string(&self, start: usize, end: usize) -> String {
+        match self {
+            Self::Ascii { text, .. } => text[start..end].to_owned(),
+            Self::Decoded { chars, .. } => chars[start..end].iter().collect(),
+        }
+    }
+
+    fn slice_eq(&self, a: usize, b: usize, len: usize) -> bool {
+        match self {
+            Self::Ascii { text, .. } => {
+                let bytes = text.as_bytes();
+                bytes.get(a..a + len) == bytes.get(b..b + len)
+            }
+            Self::Decoded { chars, .. } => chars.get(a..a + len) == chars.get(b..b + len),
+        }
+    }
+
+    fn decode_escapes(&self, start: usize, end: usize) -> Vec<u32> {
+        match self {
+            Self::Ascii { text, .. } => {
+                let bytes = &text.as_bytes()[start..end];
+                if bytes.len() <= 16 {
+                    let mut buf = ['\0'; 16];
+                    for (slot, &b) in buf.iter_mut().zip(bytes) {
+                        *slot = char::from(b);
+                    }
+                    Lexer::decode_escapes(&buf[..bytes.len()], 0, bytes.len())
+                } else {
+                    let chars: Vec<char> = bytes.iter().map(|&b| char::from(b)).collect();
+                    Lexer::decode_escapes(&chars, 0, chars.len())
+                }
+            }
+            Self::Decoded { chars, .. } => Lexer::decode_escapes(chars, start, end),
+        }
+    }
+
+    fn is_all_ascii(&self) -> bool {
+        match self {
+            Self::Ascii { .. } => true,
+            Self::Decoded { chars, .. } => chars.iter().all(char::is_ascii),
+        }
+    }
+}
+
+pub struct Lexer<'a> {
     file: FileId,
     base_offset: usize,
-    chars: Vec<char>,
-    byte_offsets: Vec<usize>,
-    byte_ends: Vec<usize>,
+    source: LexerSource<'a>,
     pos: usize,
     mark: usize,
     line_starts: Option<Vec<bool>>,
@@ -663,68 +787,102 @@ pub struct Lexer {
     features: StandardFeatures,
 }
 
-impl Lexer {
+impl<'a> Lexer<'a> {
     pub fn decoding(mut self, charset: Charset) -> Self {
-        if charset == Charset::Utf8 {
+        if matches!(charset, Charset::Utf8)
+            || (matches!(charset, Charset::CodePage(_)) && self.source.is_all_ascii())
+        {
             return self;
         }
-        let mut chars = Vec::with_capacity(self.chars.len());
-        let mut byte_offsets = Vec::with_capacity(self.byte_offsets.len());
-        let mut byte_ends = Vec::with_capacity(self.byte_ends.len());
-        for (index, &c) in self.chars.iter().enumerate() {
+        let (old_chars, old_offsets, old_ends) = match self.source {
+            LexerSource::Ascii {
+                text,
+                start_offset,
+                splices,
+            } => {
+                let len = text.len();
+                let mut chars = Vec::with_capacity(len);
+                let mut offsets = Vec::with_capacity(len + 1);
+                let mut ends = Vec::with_capacity(len);
+                for (index, &b) in text.as_bytes().iter().enumerate() {
+                    let off = LexerSource::ascii_byte_offset(start_offset, &splices, index);
+                    chars.push(char::from(b));
+                    offsets.push(off);
+                    ends.push(off + 1);
+                }
+                offsets.push(LexerSource::ascii_byte_offset(start_offset, &splices, len));
+                (chars, offsets, ends)
+            }
+            LexerSource::Decoded {
+                chars,
+                byte_offsets,
+                byte_ends,
+            } => (chars, byte_offsets, byte_ends),
+        };
+        let mut chars = Vec::with_capacity(old_chars.len());
+        let mut byte_offsets = Vec::with_capacity(old_offsets.len());
+        let mut byte_ends = Vec::with_capacity(old_ends.len());
+        for (index, &c) in old_chars.iter().enumerate() {
             let decoded = source_bytes(c)
                 .into_iter()
                 .map(|byte| charset.decode_byte(byte));
             for decoded in decoded {
                 chars.push(decoded);
-                byte_offsets.push(self.byte_offsets[index]);
-                byte_ends.push(self.byte_ends[index]);
+                byte_offsets.push(old_offsets[index]);
+                byte_ends.push(old_ends[index]);
             }
         }
-        byte_offsets.extend(self.byte_offsets.last().copied());
-        self.chars = chars;
-        self.byte_offsets = byte_offsets;
-        self.byte_ends = byte_ends;
+        byte_offsets.extend(old_offsets.last().copied());
+        self.source = LexerSource::Decoded {
+            chars,
+            byte_offsets,
+            byte_ends,
+        };
         self
     }
 
-    pub fn new(file: FileId, src: &str, features: StandardFeatures) -> Self {
+    pub fn new(file: FileId, src: &'a str, features: StandardFeatures) -> Self {
         Self::with_offset(file, src, 0, features)
     }
 
     pub fn with_offset(
         file: FileId,
-        src: &str,
+        src: &'a str,
         base_offset: usize,
         features: StandardFeatures,
     ) -> Self {
-        let mut chars = Vec::with_capacity(src.len());
-        let mut byte_offsets = Vec::with_capacity(src.len() + 1);
-        let mut byte_ends = Vec::with_capacity(src.len());
-        let mut byte = if src.starts_with('\u{feff}') {
-            '\u{feff}'.len_utf8()
-        } else {
-            0
-        };
-        while let Some((c, len)) = source_char(src, byte, features.trigraphs) {
-            let splice_len = match c {
-                '\\' => splice_len(&src[byte + len..], features.whitespace_line_splice),
-                _ => 0,
+        let source = try_build_ascii_source(src, features).unwrap_or_else(|| {
+            let mut chars = Vec::with_capacity(src.len());
+            let mut byte_offsets = Vec::with_capacity(src.len() + 1);
+            let mut byte_ends = Vec::with_capacity(src.len());
+            let mut byte = if src.starts_with('\u{feff}') {
+                '\u{feff}'.len_utf8()
+            } else {
+                0
             };
-            if splice_len == 0 {
-                chars.push(c);
-                byte_offsets.push(byte);
-                byte_ends.push(byte + len);
+            while let Some((c, len)) = source_char(src, byte, features.trigraphs) {
+                let splice_len = match c {
+                    '\\' => splice_len(&src[byte + len..], features.whitespace_line_splice),
+                    _ => 0,
+                };
+                if splice_len == 0 {
+                    chars.push(c);
+                    byte_offsets.push(byte);
+                    byte_ends.push(byte + len);
+                }
+                byte += len + splice_len;
             }
-            byte += len + splice_len;
-        }
-        byte_offsets.push(src.len());
+            byte_offsets.push(src.len());
+            LexerSource::Decoded {
+                chars,
+                byte_offsets,
+                byte_ends,
+            }
+        });
         Self {
             file,
             base_offset,
-            chars,
-            byte_offsets,
-            byte_ends,
+            source,
             pos: 0,
             mark: 0,
             line_starts: None,
@@ -750,11 +908,11 @@ impl Lexer {
     }
 
     fn byte_of(&self, char_index: usize) -> usize {
-        self.base_offset + self.byte_offsets[char_index]
+        self.base_offset + self.source.byte_offset(char_index)
     }
 
     fn char_at(&self, index: usize) -> Option<char> {
-        self.chars.get(index).copied()
+        self.source.char_at(index)
     }
 
     fn peek(&self) -> Option<char> {
@@ -766,14 +924,24 @@ impl Lexer {
     }
 
     fn peek_str(&self, s: &str) -> bool {
-        s.chars()
-            .enumerate()
-            .all(|(offset, c)| self.peek_at(offset) == Some(c))
+        match &self.source {
+            LexerSource::Ascii { text, .. } => text
+                .as_bytes()
+                .get(self.pos..)
+                .is_some_and(|rest| rest.starts_with(s.as_bytes())),
+            LexerSource::Decoded { chars, .. } => s
+                .chars()
+                .enumerate()
+                .all(|(offset, c)| chars.get(self.pos + offset).copied() == Some(c)),
+        }
     }
 
     fn try_consume(&mut self, s: &str) -> bool {
         if self.peek_str(s) {
-            self.pos += s.chars().count();
+            self.pos += match &self.source {
+                LexerSource::Ascii { .. } => s.len(),
+                LexerSource::Decoded { .. } => s.chars().count(),
+            };
             true
         } else {
             false
@@ -791,11 +959,12 @@ impl Lexer {
     }
 
     fn try_consume_op(&mut self) -> Option<Token> {
-        if self.features.scope_token && self.try_consume("::") {
+        let first = self.peek()?;
+        if self.features.scope_token && first == ':' && self.try_consume("::") {
             return Some(Token::ColonColon);
         }
         for (op, token) in MULTI_CHAR_OPS {
-            if self.try_consume(op) {
+            if op.starts_with(first) && self.try_consume(op) {
                 return Some(token.clone());
             }
         }
@@ -805,7 +974,7 @@ impl Lexer {
     fn current_loc(&self) -> Loc {
         let start = self.byte_of(self.mark);
         let end = match self.pos.checked_sub(1) {
-            Some(last) if last >= self.mark => self.base_offset + self.byte_ends[last],
+            Some(last) if last >= self.mark => self.base_offset + self.source.byte_end(last),
             _ => start,
         };
         Loc::new(self.file, start, end - start)
@@ -827,7 +996,8 @@ impl Lexer {
     }
 
     fn run(&mut self) -> Vec<bool> {
-        while self.pos < self.chars.len() {
+        let len = self.source.len();
+        while self.pos < len {
             self.mark = self.pos;
             self.scan_one();
         }
@@ -836,7 +1006,8 @@ impl Lexer {
 
     fn scan_one(&mut self) {
         let i = self.pos;
-        let c = self.chars[i];
+        let len = self.source.len();
+        let c = self.source.char_at_unchecked_or_nul(i);
 
         if c == '\n' && self.line_starts.is_some() {
             self.pos += 1;
@@ -845,95 +1016,126 @@ impl Lexer {
         } else if c.is_whitespace() {
             self.pos += 1;
             self.space_before = true;
-        } else if self.try_consume("//") {
-            while self.peek().is_some_and(|c| c != '\n') {
-                self.pos += 1;
+        } else if c == '/' && self.try_consume("//") {
+            match &self.source {
+                LexerSource::Ascii { text, .. } => {
+                    let bytes = text.as_bytes();
+                    while self.pos < bytes.len() && bytes[self.pos] != b'\n' {
+                        self.pos += 1;
+                    }
+                }
+                LexerSource::Decoded { chars, .. } => {
+                    while chars.get(self.pos).is_some_and(|&c| c != '\n') {
+                        self.pos += 1;
+                    }
+                }
             }
-            let text: String = self.chars[i..self.pos].iter().collect();
-            self.emit(Token::Comment(text.into()));
+            let text = self.source.slice_token_text(i, self.pos);
+            self.emit(Token::Comment(text));
             self.space_before = true;
-        } else if self.try_consume("/*") {
-            while self.pos < self.chars.len() && !self.peek_str("*/") {
+        } else if c == '/' && self.try_consume("/*") {
+            while self.pos < len && !self.peek_str("*/") {
                 self.pos += 1;
             }
-            self.pos = (self.pos + 2).min(self.chars.len());
-            let text: String = self.chars[i..self.pos].iter().collect();
-            self.emit(Token::Comment(text.into()));
+            self.pos = (self.pos + 2).min(len);
+            let text = self.source.slice_token_text(i, self.pos);
+            self.emit(Token::Comment(text));
             self.space_before = true;
         } else if c.is_ascii_digit()
             || (c == '.' && self.peek_at(1).is_some_and(|next| next.is_ascii_digit()))
         {
             self.pos = self.numeric_end(self.pos);
-            let spelling: String = self.chars[i..self.pos].iter().collect();
+            let spelling = self.source.slice_cow(i, self.pos);
             let exponent: &[char] = if spelling.starts_with("0x") || spelling.starts_with("0X") {
                 &['p', 'P']
             } else {
                 &['e', 'E']
             };
-            if spelling.contains('.') || spelling.contains(exponent) {
-                self.emit(Token::FloatLit(spelling.into()));
+            let is_float = if spelling.contains('.') || spelling.contains(exponent) {
+                true
             } else {
                 let digits = crate::const_expr::integer_digits(&spelling).replace('\'', "");
                 let octal_prefix = digits
                     .get(..2)
                     .is_some_and(|p| p.eq_ignore_ascii_case("0o"));
                 let (radix, digits) = crate::const_expr::integer_radix(&digits);
-                if !digits.is_empty()
+                !(!digits.is_empty()
                     && digits.chars().all(|digit| digit.is_digit(radix))
                     && (self.features.octal_prefix || !octal_prefix)
-                    && self.microsoft_integer_accepted(&spelling)
-                {
-                    self.emit(Token::IntLit(spelling.into()));
-                } else {
-                    self.emit(Token::FloatLit(spelling.into()));
-                }
+                    && self.microsoft_integer_accepted(&spelling))
+            };
+            let token_text = TokenText::from(spelling.as_ref());
+            if is_float {
+                self.emit(Token::FloatLit(token_text));
+            } else {
+                self.emit(Token::IntLit(token_text));
             }
-        } else if let Some((prefix_len, value, end)) = self.raw_string_literal() {
+        } else if matches!(c, 'R' | 'L' | 'u' | 'U')
+            && let Some((prefix_len, value, end)) = self.raw_string_literal()
+        {
             self.pos = end;
             self.emit(Self::string_token(c, prefix_len, value));
-        } else if let Some(prefix_len) = self.string_prefix_len() {
+        } else if matches!(c, 'L' | 'u' | 'U')
+            && let Some(prefix_len) = self.string_prefix_len()
+        {
             let start = i + prefix_len;
             self.pos = self.literal_end(start, '"');
-            let value: String = self.chars[start + 1..self.pos.min(self.chars.len())]
-                .iter()
-                .collect();
+            let value = self.source.slice_token_text(start + 1, self.pos.min(len));
             self.pos = self.past_literal(self.pos);
-            self.emit(Self::string_token(c, prefix_len, value));
-        } else if let Some(prefix_len) = self.char_prefix_len() {
+            self.emit(Self::string_token_text(c, prefix_len, value));
+        } else if matches!(c, 'L' | 'u' | 'U')
+            && let Some(prefix_len) = self.char_prefix_len()
+        {
             let start = i + prefix_len;
-            let literal_close = self.literal_end(start, '\'').min(self.chars.len());
-            let value: String = self.chars[start + 1..literal_close].iter().collect();
-            let decoded = Self::decode_escapes(&self.chars, start + 1, literal_close);
+            let literal_close = self.literal_end(start, '\'').min(len);
+            let value = self.source.slice_token_text(start + 1, literal_close);
+            let decoded = self.source.decode_escapes(start + 1, literal_close);
             let token = match prefix_len {
-                0 => Token::CharLit(value.into(), decoded.into()),
-                1 if c == 'u' => Token::Utf16CharLit(value.into(), decoded.into()),
-                1 if c == 'U' => Token::Utf32CharLit(value.into(), decoded.into()),
-                1 => Token::WideCharLit(value.into(), decoded.into()),
-                _ => Token::Utf8CharLit(value.into(), decoded.into()),
+                0 => Token::CharLit(value, decoded.into()),
+                1 if c == 'u' => Token::Utf16CharLit(value, decoded.into()),
+                1 if c == 'U' => Token::Utf32CharLit(value, decoded.into()),
+                1 => Token::WideCharLit(value, decoded.into()),
+                _ => Token::Utf8CharLit(value, decoded.into()),
             };
             self.pos = self.past_literal(literal_close);
             self.emit(token);
         } else if c == '\'' {
-            let literal_close = self.literal_end(i, '\'').min(self.chars.len());
-            let value: String = self.chars[i + 1..literal_close].iter().collect();
-            let decoded = Self::decode_escapes(&self.chars, i + 1, literal_close);
+            let literal_close = self.literal_end(i, '\'').min(len);
+            let value = self.source.slice_token_text(i + 1, literal_close);
+            let decoded = self.source.decode_escapes(i + 1, literal_close);
             self.pos = self.past_literal(literal_close);
-            self.emit(Token::CharLit(value.into(), decoded.into()));
+            self.emit(Token::CharLit(value, decoded.into()));
         } else if c == '"' {
             let literal_close = self.literal_end(i, '"');
-            let value: String = self.chars[i + 1..literal_close.min(self.chars.len())]
-                .iter()
-                .collect();
+            let value = self.source.slice_token_text(i + 1, literal_close.min(len));
             self.pos = self.past_literal(literal_close);
-            self.emit(Token::StringLit(value.into()));
+            self.emit(Token::StringLit(value));
         } else if c.is_ascii_alphabetic()
             || c == '_'
             || (c == '$' && self.features.dollars_in_identifiers)
             || self.identifier_utf8(c)
             || self.identifier_ucn_end(i).is_some()
         {
-            let mut word = String::new();
-            while let Some(&c) = self.chars.get(self.pos) {
+            if let LexerSource::Ascii { text, .. } = &self.source {
+                let bytes = text.as_bytes();
+                let dollars = self.features.dollars_in_identifiers;
+                while let Some(&b) = bytes.get(self.pos) {
+                    if b.is_ascii_alphanumeric() || b == b'_' || (b == b'$' && dollars) {
+                        self.pos += 1;
+                    } else {
+                        break;
+                    }
+                }
+                if bytes.get(self.pos) != Some(&b'\\')
+                    || self.identifier_ucn_end(self.pos).is_none()
+                {
+                    let word = TokenText::from(&text[i..self.pos]);
+                    self.emit(Token::Ident(word));
+                    return;
+                }
+            }
+            let mut word = self.source.slice_string(i, self.pos);
+            while let Some(c) = self.source.char_at(self.pos) {
                 if c.is_ascii_alphanumeric()
                     || c == '_'
                     || (c == '$' && self.features.dollars_in_identifiers)
@@ -942,13 +1144,13 @@ impl Lexer {
                     word.push(c);
                     self.pos += 1;
                 } else if let Some(end) = self.identifier_ucn_end(self.pos) {
-                    let spelling = &self.chars[self.pos..end];
-                    match Self::decode_escapes(&self.chars, self.pos, end)[..] {
+                    let start = self.pos;
+                    match self.source.decode_escapes(start, end)[..] {
                         [value] => match char::from_u32(value) {
                             Some(decoded) => word.push(decoded),
-                            None => word.extend(spelling),
+                            None => word.push_str(&self.source.slice_cow(start, end)),
                         },
-                        _ => word.extend(spelling),
+                        _ => word.push_str(&self.source.slice_cow(start, end)),
                     }
                     self.pos = end;
                 } else {
@@ -956,7 +1158,9 @@ impl Lexer {
                 }
             }
             self.emit(Token::Ident(word.into()));
-        } else if let Some(token) = self.try_consume_digraph() {
+        } else if matches!(c, '<' | ':' | '%')
+            && let Some(token) = self.try_consume_digraph()
+        {
             self.emit(token);
             if let Some(last) = self.tokens.last_mut() {
                 last.digraph = true;
@@ -976,8 +1180,8 @@ impl Lexer {
 
     fn numeric_end(&self, start: usize) -> usize {
         let mut i = start;
-        while let Some(&c) = self.chars.get(i) {
-            let next = self.chars.get(i + 1).copied();
+        while let Some(c) = self.source.char_at(i) {
+            let next = self.source.char_at(i + 1);
             if matches!(c, 'e' | 'E' | 'p' | 'P') && matches!(next, Some('+' | '-')) {
                 i += 2;
             } else if c.is_ascii_alphanumeric() || c == '_' || c == '.' || self.identifier_utf8(c) {
@@ -1001,12 +1205,16 @@ impl Lexer {
     }
 
     fn string_token(first: char, prefix_len: usize, value: String) -> Token {
+        Self::string_token_text(first, prefix_len, value.into())
+    }
+
+    fn string_token_text(first: char, prefix_len: usize, value: TokenText) -> Token {
         match prefix_len {
-            0 => Token::StringLit(value.into()),
-            1 if first == 'u' => Token::Utf16StringLit(value.into()),
-            1 if first == 'U' => Token::Utf32StringLit(value.into()),
-            1 => Token::WideStringLit(value.into()),
-            _ => Token::Utf8StringLit(value.into()),
+            0 => Token::StringLit(value),
+            1 if first == 'u' => Token::Utf16StringLit(value),
+            1 if first == 'U' => Token::Utf32StringLit(value),
+            1 => Token::WideStringLit(value),
+            _ => Token::Utf8StringLit(value),
         }
     }
 
@@ -1016,14 +1224,14 @@ impl Lexer {
         }
         let unicode = self.features.unicode_literal_prefixes.is_accepted();
         let prefix_len = [
-            ("u8", unicode),
-            ("u", unicode),
-            ("U", unicode),
-            ("L", true),
-            ("", true),
+            ("u8", "u8R\"", unicode),
+            ("u", "uR\"", unicode),
+            ("U", "UR\"", unicode),
+            ("L", "LR\"", true),
+            ("", "R\"", true),
         ]
         .into_iter()
-        .find(|(prefix, accepted)| *accepted && self.peek_str(&format!("{prefix}R\"")))?
+        .find(|(_, marker, accepted)| *accepted && self.peek_str(marker))?
         .0
         .len();
         let open = self.pos + prefix_len + 2;
@@ -1036,24 +1244,22 @@ impl Lexer {
         if delimiter_len > 16 || self.char_at(open + delimiter_len) != Some('(') {
             return None;
         }
-        let delimiter = &self.chars[open..open + delimiter_len];
         let body = open + delimiter_len + 1;
-        let close = (body..self.chars.len()).find(|&i| {
-            self.chars[i] == ')'
-                && self.chars.get(i + 1..i + 1 + delimiter_len) == Some(delimiter)
+        let len = self.source.len();
+        let close = (body..len).find(|&i| {
+            self.char_at(i) == Some(')')
+                && self.source.slice_eq(i + 1, open, delimiter_len)
                 && self.char_at(i + 1 + delimiter_len) == Some('"')
         })?;
-        let value = self.chars[body..close]
-            .iter()
-            .fold(String::new(), |mut value, &c| {
-                match c {
-                    '\\' => value.push_str("\\\\"),
-                    '"' => value.push_str("\\\""),
-                    '\n' => value.push_str("\\n"),
-                    c => value.push(c),
-                }
-                value
-            });
+        let mut value = String::new();
+        for idx in body..close {
+            match self.source.char_at_unchecked_or_nul(idx) {
+                '\\' => value.push_str("\\\\"),
+                '"' => value.push_str("\\\""),
+                '\n' => value.push_str("\\n"),
+                c => value.push(c),
+            }
+        }
         Some((prefix_len, value, close + delimiter_len + 2))
     }
 
@@ -1083,11 +1289,13 @@ impl Lexer {
     }
 
     fn literal_end(&self, start: usize, delimiter: char) -> usize {
+        let len = self.source.len();
         let mut i = start + 1;
-        while i < self.chars.len() {
-            if self.chars[i] == '\\' {
+        while i < len {
+            let c = self.source.char_at_unchecked_or_nul(i);
+            if c == '\\' {
                 i = self.universal_character_name_end(i).max(i + 2);
-            } else if self.chars[i] == delimiter || self.chars[i] == '\n' {
+            } else if c == delimiter || c == '\n' {
                 break;
             } else {
                 i += 1;
@@ -1133,7 +1341,7 @@ impl Lexer {
     }
 
     fn universal_character_name_end(&self, at: usize) -> usize {
-        let len = self.chars.len();
+        let len = self.source.len();
         match (self.char_at(at + 1), self.char_at(at + 2)) {
             (Some('u' | 'o' | 'x' | 'N'), Some('{')) => {
                 let mut end = at + 3;
@@ -1298,6 +1506,67 @@ impl Lexer {
         }
         (escape, e)
     }
+}
+
+fn try_build_ascii_source(src: &str, features: StandardFeatures) -> Option<LexerSource<'_>> {
+    let start_offset = if src.starts_with('\u{feff}') {
+        '\u{feff}'.len_utf8()
+    } else {
+        0
+    };
+    let bytes = src.as_bytes();
+    let mut i = start_offset;
+    let mut copy_start = start_offset;
+    let mut buf: Option<String> = None;
+    let mut splices: Vec<(usize, usize)> = Vec::new();
+    let mut removed = 0usize;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b >= 0x80 {
+            return None;
+        }
+        if features.trigraphs
+            && b == b'?'
+            && bytes.get(i + 1) == Some(&b'?')
+            && matches!(
+                bytes.get(i + 2),
+                Some(b'=' | b'(' | b'/' | b')' | b'\'' | b'<' | b'!' | b'>' | b'-')
+            )
+        {
+            return None;
+        }
+        if b == b'\\' {
+            let len = splice_len(&src[i + 1..], features.whitespace_line_splice);
+            if len > 0 {
+                let out =
+                    buf.get_or_insert_with(|| String::with_capacity(bytes.len() - start_offset));
+                out.push_str(&src[copy_start..i]);
+                removed += 1 + len;
+                let compact_pos = out.len();
+                if let Some(last) = splices.last_mut().filter(|(pos, _)| *pos == compact_pos) {
+                    last.1 = removed;
+                } else {
+                    splices.push((compact_pos, removed));
+                }
+                i += 1 + len;
+                copy_start = i;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    let text = match buf {
+        Some(mut out) => {
+            out.push_str(&src[copy_start..]);
+            std::borrow::Cow::Owned(out)
+        }
+        None => std::borrow::Cow::Borrowed(&src[start_offset..]),
+    };
+    Some(LexerSource::Ascii {
+        text,
+        start_offset,
+        splices,
+    })
 }
 
 fn splice_len(after_backslash: &str, whitespace_line_splice: bool) -> usize {

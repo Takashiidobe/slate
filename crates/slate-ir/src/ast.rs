@@ -646,41 +646,98 @@ impl MacroNesting {
         if Arc::ptr_eq(&self, other) {
             return Some(self);
         }
-        let self_len = self.iter().count();
-        let other_len = other.iter().count();
-        let other_map = (other_len > 8).then(|| {
-            let mut map = foldhash::HashMap::with_capacity_and_hasher(
-                other_len,
-                foldhash::fast::RandomState::default(),
-            );
-            for link in other.iter() {
+        // Scan `other` once, staying on the stack for typical shallow chains
+        // (depth <= 8) and spilling to a hash map for deeply nested expansions.
+        // Preserves first-seen semantics for repeated expansion IDs.
+        let mut other_small: [Option<(MacroExpansionId, Option<usize>)>; 8] = [None; 8];
+        let mut other_small_len = 0usize;
+        let mut other_map: Option<foldhash::HashMap<MacroExpansionId, Option<usize>>> = None;
+        for link in other.iter() {
+            if let Some(map) = other_map.as_mut() {
                 map.entry(link.expansion).or_insert(link.argument);
+            } else {
+                let mut seen = false;
+                for entry in other_small[..other_small_len].iter().flatten() {
+                    if entry.0 == link.expansion {
+                        seen = true;
+                        break;
+                    }
+                }
+                if seen {
+                    continue;
+                }
+                if other_small_len < other_small.len() {
+                    other_small[other_small_len] = Some((link.expansion, link.argument));
+                    other_small_len += 1;
+                } else {
+                    let mut map = foldhash::HashMap::with_capacity_and_hasher(
+                        16,
+                        foldhash::fast::RandomState::default(),
+                    );
+                    for entry in other_small.iter().flatten() {
+                        map.insert(entry.0, entry.1);
+                    }
+                    map.insert(link.expansion, link.argument);
+                    other_map = Some(map);
+                }
             }
-            map
-        });
-        let mut kept: Vec<(usize, &Arc<MacroNesting>, Option<usize>)> = Vec::new();
-        let mut index = 0usize;
+        }
+        let lookup_other = |expansion: MacroExpansionId| -> Option<Option<usize>> {
+            if let Some(map) = other_map.as_ref() {
+                map.get(&expansion).copied()
+            } else {
+                for entry in other_small[..other_small_len].iter().flatten() {
+                    if entry.0 == expansion {
+                        return Some(entry.1);
+                    }
+                }
+                None
+            }
+        };
+
+        type KeptLink<'a> = (usize, &'a Arc<MacroNesting>, Option<usize>);
+        let mut kept_small: [Option<KeptLink<'_>>; 8] = [None; 8];
+        let mut kept_small_len = 0usize;
+        let mut kept_vec: Option<Vec<KeptLink<'_>>> = None;
+        let mut self_len = 0usize;
         let mut cursor = Some(&self);
         while let Some(node) = cursor {
-            let theirs_arg = if let Some(map) = other_map.as_ref() {
-                map.get(&node.expansion).copied()
-            } else {
-                other.site_of(node.expansion).map(|theirs| theirs.argument)
-            };
-            if let Some(theirs_arg) = theirs_arg {
+            if let Some(theirs_arg) = lookup_other(node.expansion) {
                 let argument = node.argument.filter(|_| node.argument == theirs_arg);
-                kept.push((index, node, argument));
+                let item = (self_len, node, argument);
+                if let Some(vec) = kept_vec.as_mut() {
+                    vec.push(item);
+                } else if kept_small_len < kept_small.len() {
+                    kept_small[kept_small_len] = Some(item);
+                    kept_small_len += 1;
+                } else {
+                    let mut vec = Vec::with_capacity(16);
+                    vec.extend(kept_small.iter().flatten().copied());
+                    vec.push(item);
+                    kept_vec = Some(vec);
+                }
             }
-            index += 1;
+            self_len += 1;
             cursor = node.enclosing.as_ref();
         }
-        if kept.is_empty() {
+
+        let kept_len = kept_vec.as_ref().map_or(kept_small_len, Vec::len);
+        if kept_len == 0 {
             return None;
         }
+        let kept_at = |i: usize| -> Option<(usize, &Arc<MacroNesting>, Option<usize>)> {
+            match kept_vec.as_ref() {
+                Some(vec) => vec.get(i).copied(),
+                None => kept_small.get(i).copied().flatten(),
+            }
+        };
+
         let mut expected_index = self_len - 1;
-        let mut rebuild_len = kept.len();
+        let mut rebuild_len = kept_len;
         while rebuild_len > 0 {
-            let (node_index, node, argument) = kept[rebuild_len - 1];
+            let Some((node_index, node, argument)) = kept_at(rebuild_len - 1) else {
+                break;
+            };
             if node_index != expected_index || argument != node.argument {
                 break;
             }
@@ -690,19 +747,23 @@ impl MacroNesting {
             }
         }
         if rebuild_len == 0 {
-            return if kept.len() == self_len {
+            return if kept_len == self_len {
                 Some(self)
             } else {
-                Some(kept[0].1.clone())
+                kept_at(0).map(|(_, node, _)| node.clone())
             };
         }
-        let mut enclosing = (rebuild_len < kept.len()).then(|| kept[rebuild_len].1.clone());
-        for &(_, node, argument) in kept[..rebuild_len].iter().rev() {
-            enclosing = Some(Arc::new(MacroNesting {
-                expansion: node.expansion,
-                argument,
-                enclosing,
-            }));
+        let mut enclosing = (rebuild_len < kept_len)
+            .then(|| kept_at(rebuild_len).map(|(_, node, _)| node.clone()))
+            .flatten();
+        for i in (0..rebuild_len).rev() {
+            if let Some((_, node, argument)) = kept_at(i) {
+                enclosing = Some(Arc::new(MacroNesting {
+                    expansion: node.expansion,
+                    argument,
+                    enclosing,
+                }));
+            }
         }
         enclosing
     }

@@ -5,12 +5,14 @@ use crate::diagnostics::{DiagnosticContext, Warning};
 use crate::standard_features::{Availability, StandardFeatures};
 use crate::target_info::TargetInfo;
 
+use std::sync::Arc;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dialect {
     flavor: CompilerFlavor,
     standard: LanguageStandard,
     features: StandardFeatures,
-    target: TargetInfo,
+    target: Arc<TargetInfo>,
     options: CompilerOptions,
 }
 
@@ -84,7 +86,7 @@ impl Dialect {
             flavor,
             standard,
             features,
-            target,
+            target: Arc::new(target),
             options,
         }
     }
@@ -123,6 +125,10 @@ impl Dialect {
 
     pub fn target(&self) -> &TargetInfo {
         &self.target
+    }
+
+    pub fn target_arc(&self) -> Arc<TargetInfo> {
+        Arc::clone(&self.target)
     }
 
     pub fn options(&self) -> &CompilerOptions {

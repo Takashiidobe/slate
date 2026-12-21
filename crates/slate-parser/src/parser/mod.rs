@@ -128,7 +128,7 @@ pub struct Parser {
     biggest_alignment: i64,
     dialect: Dialect,
     tags: Rc<RefCell<Vec<Span<TagDefinition>>>>,
-    line_starts: HashMap<FileId, Vec<usize>>,
+    line_starts: HashMap<FileId, std::sync::Arc<[usize]>>,
     nesting: Cell<u32>,
     discarded_asserts: RefCell<HashMap<NodeId, DiscardedAssert>>,
     macros: RefCell<MacroInvocations>,

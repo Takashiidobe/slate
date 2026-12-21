@@ -111,7 +111,7 @@ impl ResolveError {
 const UNSUPPORTED_EXPRESSION: &str = "expression (expected a number or arithmetic operator)";
 
 pub struct Context {
-    pub target: TargetInfo,
+    pub target: std::sync::Arc<TargetInfo>,
     pub features: StandardFeatures,
     pub signed_overflow: Overflow,
     pub pointer_wrap: bool,
@@ -194,7 +194,7 @@ impl Context {
     pub fn for_dialect(dialect: &crate::dialect::Dialect) -> Self {
         let options = dialect.options();
         Self {
-            target: dialect.target().clone(),
+            target: dialect.target_arc(),
             features: dialect.features(),
             signed_overflow: options.operations.signed_overflow,
             pointer_wrap: options.operations.pointer_wrap,
