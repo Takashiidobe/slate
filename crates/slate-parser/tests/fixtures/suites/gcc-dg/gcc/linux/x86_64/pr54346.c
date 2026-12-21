@@ -40,6 +40,7 @@ void fun (veci a, veci b, veci *i)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_veci:[0-9]+]] veci = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_fun:[0-9]+]] @fun(%[[VALUE_a:[0-9]+]] a: vector<i32, 4> [c="veci"], %[[VALUE_b:[0-9]+]] b: vector<i32, 4> [c="veci"], %[[VALUE_i:[0-9]+]] i: ptr<vector<i32, 4>> [c="veci *"]) -> void [linkage=external] [abi=sysv64(direct, direct, scalar) -> void] [fallthrough=ret_void] [c="void(veci, veci, veci *)"] {

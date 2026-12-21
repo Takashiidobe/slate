@@ -388,6 +388,7 @@ int msvc_scope_noinline_other;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_defines_has_c_attribute:[0-9]+]] defines_has_c_attribute: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_deprecated_201904:[0-9]+]] deprecated_201904: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_fallthrough_201910:[0-9]+]] fallthrough_201910: i32 [storage=static] [linkage=external];

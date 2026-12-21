@@ -31,6 +31,7 @@ int sizes[] = {sizeof(cf128), sizeof(cf80), sizeof(cf64), sizeof(cf32)};
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_cf128:[0-9]+]] cf128 = complex<f128>;
 // DEFAULT-NEXT:     type @type[[TYPE_cf80:[0-9]+]] cf80 = complex<f80>;
 // DEFAULT-NEXT:     type @type[[TYPE_cf64:[0-9]+]] cf64 = complex<f64>;

@@ -104,6 +104,7 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_i386_operand_type:[0-9]+]] i386_operand_type = union {
 // DEFAULT-NEXT:         field0 bitfield: @type[[TYPE0:[0-9]+]];

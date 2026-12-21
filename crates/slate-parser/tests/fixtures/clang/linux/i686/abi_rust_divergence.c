@@ -37,6 +37,7 @@ _Complex double complex_double(_Complex double value) { return value; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
 // IR-NEXT:     } [size=0, align=1, offsets=[]];
 // IR-NEXT:     type @type[[TYPE_chars:[0-9]+]] chars = struct {

@@ -34,6 +34,7 @@ long syscall3(long number, long a, long b, long c) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_syscall3:[0-9]+]] @syscall3(%[[VALUE_number:[0-9]+]] number: i64, %[[VALUE_a:[0-9]+]] a: i64, %[[VALUE_b:[0-9]+]] b: i64, %[[VALUE_c:[0-9]+]] c: i64) -> i64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_r10:[0-9]+]] r10: i64 [storage=automatic] [register="r10"] = read<i64>(%[[VALUE_c]]);
 // IR-NEXT:         let %[[VALUE_rax:[0-9]+]] rax: i64 [storage=automatic] [register="rax"] = read<i64>(%[[VALUE_number]]);

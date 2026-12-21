@@ -53,6 +53,7 @@ __m128i get_vec(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE___m128i:[0-9]+]] __m128i = vector<i64, 2>;
 // DEFAULT-NEXT:     global %[[VALUE_tbl:[0-9]+]] tbl: array<i16, 8> [storage=static] [const] [align=16] = aggregate<array<i16, 8>, zero_fill=false>(index0 = truncate<i16, reason=assign, fits=always>(const<i32>(1)), index1 = truncate<i16, reason=assign, fits=always>(const<i32>(2)), index2 = truncate<i16, reason=assign, fits=always>(const<i32>(3)), index3 = truncate<i16, reason=assign, fits=always>(const<i32>(4)), index4 = truncate<i16, reason=assign, fits=always>(const<i32>(5)), index5 = truncate<i16, reason=assign, fits=always>(const<i32>(6)), index6 = truncate<i16, reason=assign, fits=always>(const<i32>(7)), index7 = truncate<i16, reason=assign, fits=always>(const<i32>(8))) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE__mm_load_si128:[0-9]+]] @_mm_load_si128(%[[VALUE___P:[0-9]+]] __P: ptr<const vector<i64, 2>> [c="const __m128i *"]) -> vector<i64, 2> [linkage=external] [inline=always] [definition=inline_only] [abi=sysv64(scalar) -> direct] [fallthrough=ub_if_used] [c="__m128i(const __m128i *)"] {

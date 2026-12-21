@@ -47,6 +47,7 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_func1:[0-9]+]] @func1(%[[VALUE_base:[0-9]+]] base: ptr<const volatile void>, %[[VALUE_byteOffset:[0-9]+]] byteOffset: u64) -> u64 [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_addr:[0-9]+]] addr: ptr<volatile u64> [storage=automatic] = int_to_ptr<ptr<volatile u64>, reason=explicit>(add<u64, overflow=wrap>(ptr_to_int<u64, reason=explicit>(read<ptr<const volatile void>>(%[[VALUE_base]])), read<u64>(%[[VALUE_byteOffset]])));

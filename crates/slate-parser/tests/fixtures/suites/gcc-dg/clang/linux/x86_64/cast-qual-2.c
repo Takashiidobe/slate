@@ -59,6 +59,7 @@ noreturnfn_t n4 = (noreturnfn_t) noreturnfn;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_intfn_t:[0-9]+]] intfn_t = fn(i32) -> i32;
 // DEFAULT-NEXT:     type @type[[TYPE_voidfn_t:[0-9]+]] voidfn_t = fn() -> void;
 // DEFAULT-NEXT:     type @type[[TYPE_constfn_t:[0-9]+]] constfn_t = ptr<const fn(i32) -> i32> [c="const intfn_t *"];

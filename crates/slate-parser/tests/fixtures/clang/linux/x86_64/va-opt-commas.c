@@ -36,6 +36,7 @@ int split = SPLIT(x);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_defaulted_given:[0-9]+]] defaulted_given: i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_defaulted_omitted:[0-9]+]] defaulted_omitted: i32 [storage=static] = const<i32>(7) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_wrapped_given:[0-9]+]] wrapped_given: i32 [storage=static] = const<i32>(2) [linkage=external];

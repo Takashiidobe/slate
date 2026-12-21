@@ -99,6 +99,7 @@ int outer(int x) {
 // VALID-NEXT:         storage d64 [size=8, align=8];
 // VALID-NEXT:         storage d128 [size=16, align=16];
 // VALID-NEXT:     }
+// VALID-NEXT:     atomic_layout = unchanged;
 // VALID-NEXT:     alloca [padding=8, align=16];
 // VALID-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // VALID-NEXT:     fn %[[VALUE_attributed:[0-9]+]] @attributed(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -141,6 +142,7 @@ int outer(int x) {
 // RETURN-NEXT:         storage d64 [size=8, align=8];
 // RETURN-NEXT:         storage d128 [size=16, align=16];
 // RETURN-NEXT:     }
+// RETURN-NEXT:     atomic_layout = unchanged;
 // RETURN-NEXT:     alloca [padding=8, align=16];
 // RETURN-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // RETURN-NEXT:     fn %[[VALUE_attributed:[0-9]+]] @attributed(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -192,6 +194,7 @@ int outer(int x) {
 // FALLTHROUGH-NEXT:         storage d64 [size=8, align=8];
 // FALLTHROUGH-NEXT:         storage d128 [size=16, align=16];
 // FALLTHROUGH-NEXT:     }
+// FALLTHROUGH-NEXT:     atomic_layout = unchanged;
 // FALLTHROUGH-NEXT:     alloca [padding=8, align=16];
 // FALLTHROUGH-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // FALLTHROUGH-NEXT:     fn %[[VALUE_attributed:[0-9]+]] @attributed(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -244,6 +247,7 @@ int outer(int x) {
 // NESTED-NEXT:         storage d64 [size=8, align=8];
 // NESTED-NEXT:         storage d128 [size=16, align=16];
 // NESTED-NEXT:     }
+// NESTED-NEXT:     atomic_layout = unchanged;
 // NESTED-NEXT:     alloca [padding=8, align=16];
 // NESTED-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // NESTED-NEXT:     fn %[[VALUE_attributed:[0-9]+]] @attributed(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

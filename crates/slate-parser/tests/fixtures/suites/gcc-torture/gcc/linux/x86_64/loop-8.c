@@ -49,6 +49,7 @@ e:
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: array<f64, 3> [storage=static] [align=16] = aggregate<array<f64, 3>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(1.0), index2 = const<f64>(2.0)) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];

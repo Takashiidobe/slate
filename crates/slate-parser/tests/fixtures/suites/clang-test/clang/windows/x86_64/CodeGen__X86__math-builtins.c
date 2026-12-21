@@ -248,6 +248,7 @@ __builtin_trunc(f);      __builtin_truncf(f);     __builtin_truncl(f); __builtin
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_fmod:[0-9]+]] @__builtin_fmod(%[[VALUE0:[0-9]+]] <unnamed>: f64, %[[VALUE1:[0-9]+]] <unnamed>: f64) -> f64 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_fmodf:[0-9]+]] @__builtin_fmodf(%[[VALUE2:[0-9]+]] <unnamed>: f32, %[[VALUE3:[0-9]+]] <unnamed>: f32) -> f32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_fmodl:[0-9]+]] @__builtin_fmodl(%[[VALUE4:[0-9]+]] <unnamed>: f64, %[[VALUE5:[0-9]+]] <unnamed>: f64) -> f64 [linkage=external];

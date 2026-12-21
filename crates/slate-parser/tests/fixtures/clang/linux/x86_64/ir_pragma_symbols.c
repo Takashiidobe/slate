@@ -46,6 +46,7 @@ int plain_var;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_hidden_var:[0-9]+]] hidden_var: i32 [storage=static] [linkage=external] [visibility=hidden];
 // IR-NEXT:     global %[[VALUE_explicit_default:[0-9]+]] explicit_default: i32 [storage=static] [linkage=external] [visibility=default];
 // IR-NEXT:     global %[[VALUE_protected_var:[0-9]+]] protected_var: i32 [storage=static] [linkage=external] [visibility=protected];

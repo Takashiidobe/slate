@@ -259,6 +259,7 @@ test_alloca (size_t n)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     fn %[[VALUE_f_uchar_1:[0-9]+]] @f_uchar_1(%[[VALUE0:[0-9]+]] <unnamed>: u8) -> ptr<void> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_f_uchar_2:[0-9]+]] @f_uchar_2(%[[VALUE1:[0-9]+]] <unnamed>: u8, %[[VALUE2:[0-9]+]] <unnamed>: u8) -> ptr<void> [linkage=external];

@@ -35,6 +35,7 @@ int main(void) { return frame_address_is_plausible() ? 0 : 1; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_uintptr_t:[0-9]+]] uintptr_t = u64;
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_frame_address:[0-9]+]] @__builtin_frame_address(%[[VALUE0:[0-9]+]] <unnamed>: u32) -> ptr<void> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_frame_address_is_plausible:[0-9]+]] @frame_address_is_plausible() -> i32 [linkage=internal] [fallthrough=ub_if_used] {

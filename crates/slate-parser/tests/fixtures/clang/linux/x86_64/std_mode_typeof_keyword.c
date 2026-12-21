@@ -40,6 +40,7 @@ __typeof(subject) always_typeof_derived;
 // C89-NEXT:         storage d64 [size=8, align=8];
 // C89-NEXT:         storage d128 [size=16, align=16];
 // C89-NEXT:     }
+// C89-NEXT:     atomic_layout = promote;
 // C89-NEXT:     global %[[VALUE_subject:[0-9]+]] subject: i32 [storage=static] [linkage=external];
 // C89-NEXT:     global %[[VALUE_typeof:[0-9]+]] typeof: i32 [storage=static] [linkage=external];
 // C89-NEXT:     global %[[VALUE_always_typeof_derived:[0-9]+]] always_typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];
@@ -68,6 +69,7 @@ __typeof(subject) always_typeof_derived;
 // GNU89-NEXT:         storage d64 [size=8, align=8];
 // GNU89-NEXT:         storage d128 [size=16, align=16];
 // GNU89-NEXT:     }
+// GNU89-NEXT:     atomic_layout = promote;
 // GNU89-NEXT:     global %[[VALUE_subject:[0-9]+]] subject: i32 [storage=static] [linkage=external];
 // GNU89-NEXT:     global %[[VALUE_typeof_derived:[0-9]+]] typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];
 // GNU89-NEXT:     global %[[VALUE_always_typeof_derived:[0-9]+]] always_typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];
@@ -96,6 +98,7 @@ __typeof(subject) always_typeof_derived;
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = promote;
 // C17-NEXT:     global %[[VALUE_subject:[0-9]+]] subject: i32 [storage=static] [linkage=external];
 // C17-NEXT:     global %[[VALUE_typeof:[0-9]+]] typeof: i32 [storage=static] [linkage=external];
 // C17-NEXT:     global %[[VALUE_always_typeof_derived:[0-9]+]] always_typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];
@@ -124,6 +127,7 @@ __typeof(subject) always_typeof_derived;
 // GNU17-NEXT:         storage d64 [size=8, align=8];
 // GNU17-NEXT:         storage d128 [size=16, align=16];
 // GNU17-NEXT:     }
+// GNU17-NEXT:     atomic_layout = promote;
 // GNU17-NEXT:     global %[[VALUE_subject:[0-9]+]] subject: i32 [storage=static] [linkage=external];
 // GNU17-NEXT:     global %[[VALUE_typeof_derived:[0-9]+]] typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];
 // GNU17-NEXT:     global %[[VALUE_always_typeof_derived:[0-9]+]] always_typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];
@@ -152,6 +156,7 @@ __typeof(subject) always_typeof_derived;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_subject:[0-9]+]] subject: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_typeof_derived:[0-9]+]] typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];
 // C23-NEXT:     global %[[VALUE_always_typeof_derived:[0-9]+]] always_typeof_derived: i32 [storage=static] [linkage=external] [c="typeof(subject)"];

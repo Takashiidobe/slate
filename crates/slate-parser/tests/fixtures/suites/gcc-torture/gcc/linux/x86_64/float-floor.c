@@ -46,6 +46,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: f64 [storage=static] = sub<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(const<f64>(1024.0), div<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(const<f64>(1.0), const<f64>(32768.0))) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_floor:[0-9]+]] @floor(%[[VALUE0:[0-9]+]] <unnamed>: f64) -> f64 [linkage=external] [memory=none];

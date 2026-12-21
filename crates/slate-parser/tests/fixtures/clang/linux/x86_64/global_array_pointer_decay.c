@@ -45,6 +45,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE___uint32_t:[0-9]+]] __uint32_t = u32;
 // DEFAULT-NEXT:     type @type[[TYPE_uint32_t:[0-9]+]] uint32_t = u32 [c="__uint32_t"];
 // DEFAULT-NEXT:     global %[[VALUE_values:[0-9]+]] values: array<u32, 3> [storage=static] = aggregate<array<u32, 3>, zero_fill=false>(index0 = reinterpret<u32, reason=assign, fits=always>(const<i32>(1)) [c="uint32_t"], index1 = reinterpret<u32, reason=assign, fits=always>(const<i32>(2)) [c="uint32_t"], index2 = reinterpret<u32, reason=assign, fits=always>(const<i32>(3)) [c="uint32_t"]) [linkage=internal] [c="uint32_t[3]"];

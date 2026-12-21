@@ -25,6 +25,7 @@ int read(void) { return __int64 + _int8; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE___int64:[0-9]+]] __int64: i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE__int8:[0-9]+]] _int8: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE___int16:[0-9]+]] __int16: i32 [storage=static] [linkage=external];

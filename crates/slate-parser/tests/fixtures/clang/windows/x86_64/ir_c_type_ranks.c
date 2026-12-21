@@ -42,6 +42,7 @@ long long difference(const int *a, int *b) { return a - b; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_mixed:[0-9]+]] mixed: u32 [storage=static] [linkage=external] [c="typeof(1L + 1u)"] [c_canon="unsigned long"];
 // DEFAULT-NEXT:     global %[[VALUE_size:[0-9]+]] size: u64 [storage=static] [linkage=external] [c="typeof(sizeof(...))"] [c_canon="unsigned long long"] [typedef_chain="__size_t"];
 // DEFAULT-NEXT:     global %[[VALUE_wider:[0-9]+]] wider: i64 [storage=static] [linkage=external] [c="typeof(1LL + 1u)"] [c_canon="long long"];

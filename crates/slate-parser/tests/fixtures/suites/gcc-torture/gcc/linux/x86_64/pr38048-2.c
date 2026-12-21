@@ -49,6 +49,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_inv_J:[0-9]+]] @inv_J(%[[VALUE_a:[0-9]+]] a: ptr<array<i32, 2>>) -> i32 [linkage=internal] [fallthrough=ub_if_used] [c="int(int[][2])"] {

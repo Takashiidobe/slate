@@ -110,6 +110,7 @@ return_mismatch_2 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_implicit_int_2:[0-9]+]] implicit_int_2 = i32;
 // DEFAULT-NEXT:     extern %[[VALUE_implicit_int_1:[0-9]+]] implicit_int_1: i32 [storage=static] [linkage=external];

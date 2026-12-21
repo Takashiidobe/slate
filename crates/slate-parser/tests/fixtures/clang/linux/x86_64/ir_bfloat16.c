@@ -57,6 +57,7 @@ int sizes = sizeof(__bf16) + _Alignof(__bf16);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_value:[0-9]+]] value: bf16 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_vector:[0-9]+]] vector: vector<bf16, 4> [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_literal:[0-9]+]] literal: bf16 [storage=static] = const<bf16>(1.5) [linkage=external];

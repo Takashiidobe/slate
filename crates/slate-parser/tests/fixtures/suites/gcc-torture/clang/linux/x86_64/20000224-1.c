@@ -66,6 +66,7 @@ init_device_faces (int *d)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Lisp_Type:[0-9]+]] Lisp_Type = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_Lisp_Int:[0-9]+]] Lisp_Int = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_Lisp_Record:[0-9]+]] Lisp_Record = const<i32>(1);

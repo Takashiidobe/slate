@@ -68,6 +68,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: volatile i32 [storage=static] = const<i32>(256) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: volatile ptr<void> [storage=static] = pointer_cast<ptr<void>, reason=explicit>(addr_of<ptr<volatile i32>>(%[[VALUE_x]])) [linkage=external];

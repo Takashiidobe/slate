@@ -54,6 +54,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_rtx_def:[0-9]+]] rtx_def = struct {
 // DEFAULT-NEXT:         field0 code: i32;
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];

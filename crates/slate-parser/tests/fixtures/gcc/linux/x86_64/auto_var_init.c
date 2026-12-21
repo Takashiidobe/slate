@@ -100,6 +100,7 @@ int locals(int param, int ignored_param __attribute__((uninitialized))) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_record:[0-9]+]] record = struct {
 // DEFAULT-NEXT:         field0 c: i8;
@@ -147,6 +148,7 @@ int locals(int param, int ignored_param __attribute__((uninitialized))) {
 // ZERO-NEXT:         storage d64 [size=8, align=8];
 // ZERO-NEXT:         storage d128 [size=16, align=16];
 // ZERO-NEXT:     }
+// ZERO-NEXT:     atomic_layout = unchanged;
 // ZERO-NEXT:     alloca [padding=8, align=16];
 // ZERO-NEXT:     type @type[[TYPE_record:[0-9]+]] record = struct {
 // ZERO-NEXT:         field0 c: i8;
@@ -194,6 +196,7 @@ int locals(int param, int ignored_param __attribute__((uninitialized))) {
 // PATTERN-NEXT:         storage d64 [size=8, align=8];
 // PATTERN-NEXT:         storage d128 [size=16, align=16];
 // PATTERN-NEXT:     }
+// PATTERN-NEXT:     atomic_layout = unchanged;
 // PATTERN-NEXT:     alloca [padding=8, align=16];
 // PATTERN-NEXT:     type @type[[TYPE_record:[0-9]+]] record = struct {
 // PATTERN-NEXT:         field0 c: i8;
@@ -241,6 +244,7 @@ int locals(int param, int ignored_param __attribute__((uninitialized))) {
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = unchanged;
 // IR-WARN-NEXT:     alloca [padding=8, align=16];
 // IR-WARN-NEXT:     type @type[[TYPE_record:[0-9]+]] record = struct {
 // IR-WARN-NEXT:         field0 c: i8;

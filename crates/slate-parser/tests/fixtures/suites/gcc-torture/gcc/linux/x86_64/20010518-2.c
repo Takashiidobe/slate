@@ -40,6 +40,7 @@ foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_chars_1:[0-9]+]] chars_1: volatile array<i8, 1073741823> [storage=static] [align=16] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_chars_2:[0-9]+]] chars_2: volatile array<i8, 1> [storage=static] [linkage=internal];

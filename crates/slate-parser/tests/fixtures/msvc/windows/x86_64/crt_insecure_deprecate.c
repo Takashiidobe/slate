@@ -30,6 +30,7 @@ char *copy(char *destination, const char *source) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     fn %[[VALUE_strcpy:[0-9]+]] @strcpy(%[[VALUE__Destination:[0-9]+]] _Destination: ptr<i8>, %[[VALUE__Source:[0-9]+]] _Source: ptr<const i8>) -> ptr<i8> [linkage=external];
 // IR-NEXT:     fn %[[VALUE_old_api:[0-9]+]] @old_api() -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_copy:[0-9]+]] @copy(%[[VALUE_destination:[0-9]+]] destination: ptr<i8>, %[[VALUE_source:[0-9]+]] source: ptr<const i8>) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {

@@ -33,6 +33,7 @@ int cases(int x) {
 // AST-NEXT:         storage d64 [size=8, align=8];
 // AST-NEXT:         storage d128 [size=16, align=16];
 // AST-NEXT:     }
+// AST-NEXT:     atomic_layout = promote;
 // AST-NEXT:     type @type[[TYPE0:[0-9]+]] = struct {
 // AST-NEXT:         field0 field: i32 : 3;
 // AST-NEXT:     } [size=4, align=4, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];

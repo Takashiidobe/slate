@@ -126,6 +126,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_ieq:[0-9]+]] @ieq(%[[VALUE_x:[0-9]+]] x: i32, %[[VALUE_y:[0-9]+]] y: i32, %[[VALUE_ok:[0-9]+]] ok: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if logical_and<bool>(le<i32>(read<i32>(%[[VALUE_x]]), read<i32>(%[[VALUE_y]])), ge<i32>(read<i32>(%[[VALUE_x]]), read<i32>(%[[VALUE_y]])))

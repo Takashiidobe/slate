@@ -38,6 +38,7 @@ int prescanned() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_added:[0-9]+]] added: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_stringified:[0-9]+]] stringified: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_joined:[0-9]+]] joined: i32 [storage=static] [linkage=external];

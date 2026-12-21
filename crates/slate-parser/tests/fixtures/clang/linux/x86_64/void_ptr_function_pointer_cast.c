@@ -47,6 +47,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Callback:[0-9]+]] Callback = ptr<fn(i32) -> i32>;
 // DEFAULT-NEXT:     type @type[[TYPE_FnBox:[0-9]+]] FnBox = union {
 // DEFAULT-NEXT:         field0 fn: ptr<fn(i32) -> i32> [c="Callback"];

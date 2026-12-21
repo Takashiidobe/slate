@@ -40,6 +40,7 @@ int assigned(void) { return (int){f()} = 3; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // IR-NEXT:         field0 left: i32;
 // IR-NEXT:         field1 right: i32 : 4;

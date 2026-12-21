@@ -26,6 +26,7 @@ int8x8_t abs8(int8x8_t a) { return __builtin_neon_vabsv8qi(a); }
 // NEON-NEXT:         storage d64 [size=8, align=8];
 // NEON-NEXT:         storage d128 [size=16, align=16];
 // NEON-NEXT:     }
+// NEON-NEXT:     atomic_layout = unchanged;
 // NEON-NEXT:     alloca [padding=0, align=8];
 // NEON-NEXT:     type @type[[TYPE_int8x8_t:[0-9]+]] int8x8_t = vector<i8, 8>;
 // NEON-NEXT:     fn %[[VALUE___builtin_arm_get_fpscr:[0-9]+]] @__builtin_arm_get_fpscr() -> u32 [linkage=external];

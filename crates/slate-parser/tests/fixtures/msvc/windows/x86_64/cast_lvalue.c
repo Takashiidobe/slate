@@ -55,6 +55,7 @@ float cast_value(unsigned x) { return (float)x; }
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = lock_prefix;
 // IR-WARN-NEXT:     fn %[[VALUE_advance:[0-9]+]] @advance(%[[VALUE_p:[0-9]+]] p: ptr<ptr<void>>) -> ptr<i32> [linkage=external] [fallthrough=ub_if_used] {
 // IR-WARN-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<ptr<i32>> [synthetic] = pointer_cast<ptr<ptr<i32>>, reason=explicit>(addr_of<ptr<ptr<void>>>(deref(read<ptr<ptr<void>>>(%[[VALUE_p]]))));
 // IR-WARN-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(deref(read<ptr<ptr<i32>>>(%[[VALUE0]])));

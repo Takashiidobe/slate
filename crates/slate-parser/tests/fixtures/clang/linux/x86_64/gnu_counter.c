@@ -55,6 +55,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_direct_zero:[0-9]+]] direct_zero: i32 [storage=static] = const<i32>(0) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_macro_one:[0-9]+]] macro_one: i32 [storage=static] = const<i32>(1) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_pair:[0-9]+]] pair: i32 [storage=static] = add<i32, overflow=ub>(mul<i32, overflow=ub>(const<i32>(2), const<i32>(10)), const<i32>(3)) [linkage=internal];

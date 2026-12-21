@@ -54,6 +54,7 @@ int widen(char c) { return c; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // DEFAULT-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -92,6 +93,7 @@ int widen(char c) { return c; }
 // UNSIGNED-NEXT:         storage d64 [size=8, align=8];
 // UNSIGNED-NEXT:         storage d128 [size=16, align=16];
 // UNSIGNED-NEXT:     }
+// UNSIGNED-NEXT:     atomic_layout = unchanged;
 // UNSIGNED-NEXT:     alloca [padding=8, align=16];
 // UNSIGNED-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // UNSIGNED-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -130,6 +132,7 @@ int widen(char c) { return c; }
 // NOSIGNED-NEXT:         storage d64 [size=8, align=8];
 // NOSIGNED-NEXT:         storage d128 [size=16, align=16];
 // NOSIGNED-NEXT:     }
+// NOSIGNED-NEXT:     atomic_layout = unchanged;
 // NOSIGNED-NEXT:     alloca [padding=8, align=16];
 // NOSIGNED-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // NOSIGNED-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -168,6 +171,7 @@ int widen(char c) { return c; }
 // RESIGNED-NEXT:         storage d64 [size=8, align=8];
 // RESIGNED-NEXT:         storage d128 [size=16, align=16];
 // RESIGNED-NEXT:     }
+// RESIGNED-NEXT:     atomic_layout = unchanged;
 // RESIGNED-NEXT:     alloca [padding=8, align=16];
 // RESIGNED-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // RESIGNED-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -206,6 +210,7 @@ int widen(char c) { return c; }
 // SHORT-NEXT:         storage d64 [size=8, align=8];
 // SHORT-NEXT:         storage d128 [size=16, align=16];
 // SHORT-NEXT:     }
+// SHORT-NEXT:     atomic_layout = unchanged;
 // SHORT-NEXT:     alloca [padding=8, align=16];
 // SHORT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = u16;
 // SHORT-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -244,6 +249,7 @@ int widen(char c) { return c; }
 // UNSHORT-NEXT:         storage d64 [size=8, align=8];
 // UNSHORT-NEXT:         storage d128 [size=16, align=16];
 // UNSHORT-NEXT:     }
+// UNSHORT-NEXT:     atomic_layout = unchanged;
 // UNSHORT-NEXT:     alloca [padding=8, align=16];
 // UNSHORT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // UNSHORT-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];

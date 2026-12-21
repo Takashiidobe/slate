@@ -198,6 +198,7 @@ int val__thumb__[__thumb__];
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     global %[[VALUE_val__ARM_ARCH:[0-9]+]] val__ARM_ARCH: array<i32, 8> [storage=static] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE_val__ARM_FEATURE_DIRECTED_ROUNDING:[0-9]+]] val__ARM_FEATURE_DIRECTED_ROUNDING: array<i32, 1> [storage=static] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE_val__ARM_FEATURE_FMA:[0-9]+]] val__ARM_FEATURE_FMA: array<i32, 1> [storage=static] [linkage=external];

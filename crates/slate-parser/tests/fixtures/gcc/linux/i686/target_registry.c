@@ -38,6 +38,7 @@ struct pair record(struct pair value) { return value; }
 // I686-LINUX-GNU-GCC-NEXT:         storage d64 [size=8, align=8];
 // I686-LINUX-GNU-GCC-NEXT:         storage d128 [size=16, align=16];
 // I686-LINUX-GNU-GCC-NEXT:     }
+// I686-LINUX-GNU-GCC-NEXT:     atomic_layout = unchanged;
 // I686-LINUX-GNU-GCC-NEXT:     alloca [padding=12, align=16];
 // I686-LINUX-GNU-GCC-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // I686-LINUX-GNU-GCC-NEXT:         field0 a: i32;

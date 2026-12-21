@@ -59,6 +59,7 @@ int bound[__builtin_stdc_rotate_left((byte)129, 1)];
 // C11-NEXT:         storage d64 [size=8, align=8];
 // C11-NEXT:         storage d128 [size=16, align=16];
 // C11-NEXT:     }
+// C11-NEXT:     atomic_layout = unchanged;
 // C11-NEXT:     alloca [padding=8, align=16];
 // C11-NEXT:     type @type[[TYPE_byte:[0-9]+]] byte = u8;
 // C11-NEXT:     global %[[VALUE_bound:[0-9]+]] bound: array<i32, 3> [storage=static] [linkage=external];
@@ -122,6 +123,7 @@ int bound[__builtin_stdc_rotate_left((byte)129, 1)];
 // C2Y-NEXT:         storage d64 [size=8, align=8];
 // C2Y-NEXT:         storage d128 [size=16, align=16];
 // C2Y-NEXT:     }
+// C2Y-NEXT:     atomic_layout = unchanged;
 // C2Y-NEXT:     alloca [padding=8, align=16];
 // C2Y-NEXT:     type @type[[TYPE_byte:[0-9]+]] byte = u8;
 // C2Y-NEXT:     global %[[VALUE_bound:[0-9]+]] bound: array<i32, 3> [storage=static] [linkage=external];

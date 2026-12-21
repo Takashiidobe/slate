@@ -29,6 +29,7 @@ long use(void) { return ms_ignored(1, 2.0) + sysv_native(1); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_ms_ignored:[0-9]+]] @ms_ignored(%[[VALUE_a:[0-9]+]] a: i32, ...) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_sysv_native:[0-9]+]] @sysv_native(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_use:[0-9]+]] @use() -> i32 [linkage=external] [fallthrough=ub_if_used] {

@@ -38,6 +38,7 @@ int in_function(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     asm "top_basic" [dialect=att];
 // IR-NEXT:     asm "concat" [dialect=att];
 // IR-NEXT:     global %[[VALUE_packed:[0-9]+]] packed: i32 [storage=static] [linkage=external];

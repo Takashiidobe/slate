@@ -87,6 +87,7 @@ int extension_address = __has_extension(address_sanitizer);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -124,6 +125,7 @@ int extension_address = __has_extension(address_sanitizer);
 // ASAN_UBSAN-NEXT:         storage d64 [size=8, align=8];
 // ASAN_UBSAN-NEXT:         storage d128 [size=16, align=16];
 // ASAN_UBSAN-NEXT:     }
+// ASAN_UBSAN-NEXT:     atomic_layout = promote;
 // ASAN_UBSAN-NEXT:     machine [sanitize=address];
 // ASAN_UBSAN-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = const<i32>(1) [linkage=external];
 // ASAN_UBSAN-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -162,6 +164,7 @@ int extension_address = __has_extension(address_sanitizer);
 // KASAN-NEXT:         storage d64 [size=8, align=8];
 // KASAN-NEXT:         storage d128 [size=16, align=16];
 // KASAN-NEXT:     }
+// KASAN-NEXT:     atomic_layout = promote;
 // KASAN-NEXT:     machine [sanitize=kernel-address];
 // KASAN-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = const<i32>(1) [linkage=external];
 // KASAN-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -200,6 +203,7 @@ int extension_address = __has_extension(address_sanitizer);
 // HWASAN-NEXT:         storage d64 [size=8, align=8];
 // HWASAN-NEXT:         storage d128 [size=16, align=16];
 // HWASAN-NEXT:     }
+// HWASAN-NEXT:     atomic_layout = promote;
 // HWASAN-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // HWASAN-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = const<i32>(1) [linkage=external];
 // HWASAN-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -237,6 +241,7 @@ int extension_address = __has_extension(address_sanitizer);
 // TSAN-NEXT:         storage d64 [size=8, align=8];
 // TSAN-NEXT:         storage d128 [size=16, align=16];
 // TSAN-NEXT:     }
+// TSAN-NEXT:     atomic_layout = promote;
 // TSAN-NEXT:     machine [sanitize=thread];
 // TSAN-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // TSAN-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -275,6 +280,7 @@ int extension_address = __has_extension(address_sanitizer);
 // MSAN-NEXT:         storage d64 [size=8, align=8];
 // MSAN-NEXT:         storage d128 [size=16, align=16];
 // MSAN-NEXT:     }
+// MSAN-NEXT:     atomic_layout = promote;
 // MSAN-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // MSAN-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // MSAN-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -312,6 +318,7 @@ int extension_address = __has_extension(address_sanitizer);
 // LEAK_ADDRESS-NEXT:         storage d64 [size=8, align=8];
 // LEAK_ADDRESS-NEXT:         storage d128 [size=16, align=16];
 // LEAK_ADDRESS-NEXT:     }
+// LEAK_ADDRESS-NEXT:     atomic_layout = promote;
 // LEAK_ADDRESS-NEXT:     machine [sanitize=address];
 // LEAK_ADDRESS-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = const<i32>(1) [linkage=external];
 // LEAK_ADDRESS-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -350,6 +357,7 @@ int extension_address = __has_extension(address_sanitizer);
 // SAFE_STACK-NEXT:         storage d64 [size=8, align=8];
 // SAFE_STACK-NEXT:         storage d128 [size=16, align=16];
 // SAFE_STACK-NEXT:     }
+// SAFE_STACK-NEXT:     atomic_layout = promote;
 // SAFE_STACK-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // SAFE_STACK-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // SAFE_STACK-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -387,6 +395,7 @@ int extension_address = __has_extension(address_sanitizer);
 // FUZZER-NEXT:         storage d64 [size=8, align=8];
 // FUZZER-NEXT:         storage d128 [size=16, align=16];
 // FUZZER-NEXT:     }
+// FUZZER-NEXT:     atomic_layout = promote;
 // FUZZER-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // FUZZER-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // FUZZER-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -424,6 +433,7 @@ int extension_address = __has_extension(address_sanitizer);
 // LATER_WINS-NEXT:         storage d64 [size=8, align=8];
 // LATER_WINS-NEXT:         storage d128 [size=16, align=16];
 // LATER_WINS-NEXT:     }
+// LATER_WINS-NEXT:     atomic_layout = promote;
 // LATER_WINS-NEXT:     machine [sanitize=address];
 // LATER_WINS-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = const<i32>(1) [linkage=external];
 // LATER_WINS-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -462,6 +472,7 @@ int extension_address = __has_extension(address_sanitizer);
 // NONE_LEFT-NEXT:         storage d64 [size=8, align=8];
 // NONE_LEFT-NEXT:         storage d128 [size=16, align=16];
 // NONE_LEFT-NEXT:     }
+// NONE_LEFT-NEXT:     atomic_layout = promote;
 // NONE_LEFT-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // NONE_LEFT-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // NONE_LEFT-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -499,6 +510,7 @@ int extension_address = __has_extension(address_sanitizer);
 // OBJECT_SIZE_O0-NEXT:         storage d64 [size=8, align=8];
 // OBJECT_SIZE_O0-NEXT:         storage d128 [size=16, align=16];
 // OBJECT_SIZE_O0-NEXT:     }
+// OBJECT_SIZE_O0-NEXT:     atomic_layout = promote;
 // OBJECT_SIZE_O0-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // OBJECT_SIZE_O0-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // OBJECT_SIZE_O0-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -536,6 +548,7 @@ int extension_address = __has_extension(address_sanitizer);
 // OBJECT_SIZE_O2-NEXT:         storage d64 [size=8, align=8];
 // OBJECT_SIZE_O2-NEXT:         storage d128 [size=16, align=16];
 // OBJECT_SIZE_O2-NEXT:     }
+// OBJECT_SIZE_O2-NEXT:     atomic_layout = promote;
 // OBJECT_SIZE_O2-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // OBJECT_SIZE_O2-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // OBJECT_SIZE_O2-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -573,6 +586,7 @@ int extension_address = __has_extension(address_sanitizer);
 // VPTR-NEXT:         storage d64 [size=8, align=8];
 // VPTR-NEXT:         storage d128 [size=16, align=16];
 // VPTR-NEXT:     }
+// VPTR-NEXT:     atomic_layout = promote;
 // VPTR-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // VPTR-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // VPTR-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -610,6 +624,7 @@ int extension_address = __has_extension(address_sanitizer);
 // INTEGER_NO_UB-NEXT:         storage d64 [size=8, align=8];
 // INTEGER_NO_UB-NEXT:         storage d128 [size=16, align=16];
 // INTEGER_NO_UB-NEXT:     }
+// INTEGER_NO_UB-NEXT:     atomic_layout = promote;
 // INTEGER_NO_UB-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // INTEGER_NO_UB-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // INTEGER_NO_UB-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -647,6 +662,7 @@ int extension_address = __has_extension(address_sanitizer);
 // EMPTY-NEXT:         storage d64 [size=8, align=8];
 // EMPTY-NEXT:         storage d128 [size=16, align=16];
 // EMPTY-NEXT:     }
+// EMPTY-NEXT:     atomic_layout = promote;
 // EMPTY-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // EMPTY-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // EMPTY-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -684,6 +700,7 @@ int extension_address = __has_extension(address_sanitizer);
 // RUNTIME_OPTIONS-NEXT:         storage d64 [size=8, align=8];
 // RUNTIME_OPTIONS-NEXT:         storage d128 [size=16, align=16];
 // RUNTIME_OPTIONS-NEXT:     }
+// RUNTIME_OPTIONS-NEXT:     atomic_layout = promote;
 // RUNTIME_OPTIONS-NEXT:     machine [sanitize=address];
 // RUNTIME_OPTIONS-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = const<i32>(1) [linkage=external];
 // RUNTIME_OPTIONS-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -722,6 +739,7 @@ int extension_address = __has_extension(address_sanitizer);
 // MINIMAL_RUNTIME-NEXT:         storage d64 [size=8, align=8];
 // MINIMAL_RUNTIME-NEXT:         storage d128 [size=16, align=16];
 // MINIMAL_RUNTIME-NEXT:     }
+// MINIMAL_RUNTIME-NEXT:     atomic_layout = promote;
 // MINIMAL_RUNTIME-NEXT:     global %[[VALUE_macro_address:[0-9]+]] macro_address: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // MINIMAL_RUNTIME-NEXT:     global %[[VALUE_macro_hwaddress:[0-9]+]] macro_hwaddress: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // MINIMAL_RUNTIME-NEXT:     global %[[VALUE_macro_thread:[0-9]+]] macro_thread: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];

@@ -31,6 +31,7 @@ _Static_assert(_Generic(&qualified, char *const (__stdcall *)(void): 1, default:
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([111, 110, 101, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 5> [storage=static] = code_units<array<i8, 5>>([122, 101, 114, 111, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_selector:[0-9]+]] selector: ptr<fn stdcall(i32) -> ptr<const i8>> [storage=static] = function_decay<ptr<fn stdcall(i32) -> ptr<const i8>>>(%[[VALUE_name_of:[0-9]+]]) [linkage=external];

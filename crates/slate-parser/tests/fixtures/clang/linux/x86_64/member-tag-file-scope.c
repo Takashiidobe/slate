@@ -37,6 +37,7 @@ void use(struct member_tag_easy *data, struct member_tag_nested *nested) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_member_tag_guard:[0-9]+]] member_tag_guard = struct {
 // DEFAULT-NEXT:         field0 data: ptr<@type[[TYPE_member_tag_easy:[0-9]+]]>;
 // DEFAULT-NEXT:         field1 outer: @type[[TYPE_member_tag_outer:[0-9]+]];

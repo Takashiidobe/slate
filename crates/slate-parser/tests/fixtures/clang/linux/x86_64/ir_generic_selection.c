@@ -42,6 +42,7 @@ int side_effect_branch(int i) { int n = _Generic(i, int: i++, default: 0); retur
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Tag:[0-9]+]] Tag = struct {
 // IR-NEXT:         field0 a: i32;
 // IR-NEXT:     } [size=4, align=4, offsets=[0]];

@@ -37,6 +37,7 @@ int val_arm_neon_fp[__ARM_NEON_FP + 1];
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = promote;
 // BASE-NEXT:     global %[[VALUE_val_arm_fp:[0-9]+]] val_arm_fp: array<i32, 15> [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_has_neon:[0-9]+]] has_neon: i32 [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_val_arm_neon_fp:[0-9]+]] val_arm_neon_fp: array<i32, 15> [storage=static] [linkage=external];
@@ -64,6 +65,7 @@ int val_arm_neon_fp[__ARM_NEON_FP + 1];
 // GENERAL-REGS-ONLY-NEXT:         storage d64 [size=8, align=8];
 // GENERAL-REGS-ONLY-NEXT:         storage d128 [size=16, align=16];
 // GENERAL-REGS-ONLY-NEXT:     }
+// GENERAL-REGS-ONLY-NEXT:     atomic_layout = promote;
 // GENERAL-REGS-ONLY-NEXT: }
 // SLATE-FILECHECK-END GENERAL-REGS-ONLY
 // SLATE-FILECHECK-BEGIN SIMD-STILL-OFF
@@ -88,5 +90,6 @@ int val_arm_neon_fp[__ARM_NEON_FP + 1];
 // SIMD-STILL-OFF-NEXT:         storage d64 [size=8, align=8];
 // SIMD-STILL-OFF-NEXT:         storage d128 [size=16, align=16];
 // SIMD-STILL-OFF-NEXT:     }
+// SIMD-STILL-OFF-NEXT:     atomic_layout = promote;
 // SIMD-STILL-OFF-NEXT: }
 // SLATE-FILECHECK-END SIMD-STILL-OFF

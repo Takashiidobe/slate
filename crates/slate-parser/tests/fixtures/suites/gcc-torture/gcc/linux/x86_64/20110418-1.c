@@ -52,6 +52,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_uint64_t:[0-9]+]] uint64_t = u64;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_a:[0-9]+]] a: ptr<u64> [c="uint64_t *"], %[[VALUE_aa:[0-9]+]] aa: u64 [c="uint64_t"]) -> void [linkage=external] [inline=never] [definition=emitted] [fallthrough=ret_void] [c="void(uint64_t *, uint64_t)"] {

@@ -28,6 +28,7 @@ int header_target(int x) { return x + 1; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     asm ".pushsection .static_call.text, \"ax\"\n.globl __SCT__header_call\n__SCT__header_call:\n.byte 0xe9; .long header_target - (. + 4)\n.popsection\n" [dialect=att];
 // IR-NEXT:     fn %[[VALUE_header_target:[0-9]+]] @header_target(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return add<i32, overflow=ub>(read<i32>(%[[VALUE_x]]), const<i32>(1));

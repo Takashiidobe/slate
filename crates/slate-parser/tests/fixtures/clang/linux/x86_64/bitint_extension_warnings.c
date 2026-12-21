@@ -80,6 +80,7 @@ _BitInt(33) function(_BitInt(9) parameter) {
 // IR-C17-NEXT:         storage d64 [size=8, align=8];
 // IR-C17-NEXT:         storage d128 [size=16, align=16];
 // IR-C17-NEXT:     }
+// IR-C17-NEXT:     atomic_layout = promote;
 // IR-C17-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // IR-C17-NEXT:         field0 field: i17b;
 // IR-C17-NEXT:     } [size=4, align=4, offsets=[0]];

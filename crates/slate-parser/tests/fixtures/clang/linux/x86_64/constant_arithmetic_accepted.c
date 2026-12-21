@@ -47,6 +47,7 @@ int pp_shift_ok;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_E:[0-9]+]] E = enum : i32 {
 // IR-NEXT:         %[[VALUE_OVERFLOW:[0-9]+]] OVERFLOW = const<i32>(-2147483648);
 // IR-NEXT:         %[[VALUE_SHIFT_HIGH:[0-9]+]] SHIFT_HIGH = const<i32>(-2147483648);

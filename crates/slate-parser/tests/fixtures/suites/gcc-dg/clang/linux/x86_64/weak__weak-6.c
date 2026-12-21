@@ -32,6 +32,7 @@ void * foo (void) { return (void *)foo; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> ptr<void> [linkage=external] [weak] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return pointer_cast<ptr<void>, reason=explicit>(function_decay<ptr<fn() -> ptr<void>>>(%[[VALUE_foo]]));
 // DEFAULT-NEXT:     }

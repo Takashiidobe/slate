@@ -33,6 +33,7 @@ int use(void) { return function_reference() + object_reference + argument_first;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     extern %[[VALUE_object_target:[0-9]+]] object_target: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_ignored_target:[0-9]+]] ignored_target: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_object_reference:[0-9]+]] object_reference: i32 [storage=static] [linkage=internal] [weakref="object_target"];

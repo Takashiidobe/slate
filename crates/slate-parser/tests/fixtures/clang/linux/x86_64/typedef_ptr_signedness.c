@@ -45,6 +45,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_my_char_t:[0-9]+]] my_char_t = u8;
 // DEFAULT-NEXT:     type @type[[TYPE_buffer:[0-9]+]] buffer = struct {
 // DEFAULT-NEXT:         field0 start: ptr<u8> [c="my_char_t *"];

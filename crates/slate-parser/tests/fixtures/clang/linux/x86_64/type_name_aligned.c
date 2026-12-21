@@ -106,6 +106,7 @@ void f(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_aligned_char:[0-9]+]] aligned_char = i8;
 // DEFAULT-NEXT:     global %[[VALUE_leading:[0-9]+]] leading: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(align_of<u64, i8>(1) [c="__size_t"])) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_trailing:[0-9]+]] trailing: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(align_of<u64, i8>(1) [c="__size_t"])) [linkage=external];
@@ -143,6 +144,7 @@ void f(void) {
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     type @type[[TYPE_aligned_char:[0-9]+]] aligned_char = i8;
 // IR-WARN-NEXT:     global %[[VALUE_leading:[0-9]+]] leading: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(align_of<u64, i8>(1) [c="__size_t"])) [linkage=external];
 // IR-WARN-NEXT:     global %[[VALUE_trailing:[0-9]+]] trailing: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(align_of<u64, i8>(1) [c="__size_t"])) [linkage=external];

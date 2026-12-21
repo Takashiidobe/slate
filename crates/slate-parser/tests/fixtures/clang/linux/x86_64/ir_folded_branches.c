@@ -82,6 +82,7 @@ void case_in_dead_arm(int x) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_sink:[0-9]+]] @sink(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_folded_if:[0-9]+]] @folded_if(%[[VALUE_p:[0-9]+]] p: ptr<u64>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if eq<u64>(size_of<u64, u64>(8) [c="__size_t"], reinterpret<u64>(widen<i64>(const<i32>(4))) [c="__size_t"]) [folded=false]

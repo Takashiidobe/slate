@@ -61,6 +61,7 @@ main (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE__struct_0:[0-9]+]] _struct_0 = struct {
 // DEFAULT-NEXT:         field0 member_0: i64 : 25;
 // DEFAULT-NEXT:         field1 member_1: i16 : 6;

@@ -42,6 +42,7 @@ int plain(int x) { return x; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_one:[0-9]+]] @one(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [target=+avx2] [fallthrough=ub_if_used] {
 // IR-NEXT:         return read<i32>(%[[VALUE_x]]);
 // IR-NEXT:     }

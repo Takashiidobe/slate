@@ -82,6 +82,7 @@ void test_arm64(__int64 *base, __int64 idx) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_sink:[0-9]+]] sink: volatile u8 [storage=static] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0))) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_test32:[0-9]+]] @test32(%[[VALUE_base:[0-9]+]] base: ptr<i32>, %[[VALUE_idx:[0-9]+]] idx: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_idx]]);

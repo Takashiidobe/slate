@@ -38,6 +38,7 @@ foo (U u)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_U:[0-9]+]] U = vector<u64, 2>;
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<u64, 4>;

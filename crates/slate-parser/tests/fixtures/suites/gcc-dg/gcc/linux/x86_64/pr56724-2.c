@@ -57,6 +57,7 @@ void f1 (nrfp); void f2 (fp x) { f1 (x); } extern int e; /* { dg-warning "38:pas
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_E1:[0-9]+]] E1 = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(0);

@@ -31,6 +31,7 @@ float use(void) { return soft(1.0f, 2.0) + vfp(3.0f, 4.0) + vfp_variadic(5.0f, 6
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     alloca [padding=0, align=8];
 // IR-NEXT:     type @type[[TYPE_soft_fn:[0-9]+]] soft_fn = ptr<fn aapcs(f32, f64) -> f32>;
 // IR-NEXT:     fn %[[VALUE_soft:[0-9]+]] @soft(%[[VALUE_a:[0-9]+]] a: f32, %[[VALUE_b:[0-9]+]] b: f64) -> f32 [linkage=external] [abi=aapcs32 aapcs(scalar, scalar) -> scalar];

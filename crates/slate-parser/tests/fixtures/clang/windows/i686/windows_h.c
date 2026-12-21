@@ -33,6 +33,7 @@ ULONGLONG shift_left(ULONGLONG value, DWORD count) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_DWORD:[0-9]+]] DWORD = u32;
 // IR-NEXT:     type @type[[TYPE_LONG_PTR:[0-9]+]] LONG_PTR = i32;
 // IR-NEXT:     type @type[[TYPE_PLONG_PTR:[0-9]+]] PLONG_PTR = ptr<i32>;

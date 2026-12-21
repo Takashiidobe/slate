@@ -54,6 +54,7 @@ int plain(int a[]) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_guaranteed:[0-9]+]] @guaranteed(%[[VALUE_a:[0-9]+]] a: ptr<i32> [array=static 3]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(int[3])"] {
 // IR-NEXT:         return read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE_a]]), const<i32>(0))));
 // IR-NEXT:     }

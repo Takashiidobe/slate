@@ -195,7 +195,50 @@ impl FunctionLowerer<'_, '_> {
         } else {
             ("offset", offset.clone())
         };
+        let atomic_stride = match self.tables.resolve_type(&pointer.ty) {
+            ir::Type::Pointer { access, .. } if access.atomic => {
+                self.tables.atomic_element_stride(element)
+            }
+            _ => None,
+        };
         Ok(match element {
+            _ if let Some(stride) = atomic_stride => {
+                let bytes = Expr::Value(rust::RustValue::I64(stride as i64));
+                if wrap || self.in_static_initializer {
+                    Expr::MethodCall {
+                        recv: Box::new(self.lower_value(pointer)?),
+                        method: "wrapping_byte_offset".into(),
+                        args: vec![Expr::Binary {
+                            op: BinOp::Mul,
+                            lhs: Box::new(offset),
+                            rhs: Box::new(Expr::cast(bytes, rust::Type::Prim(Prim::Isize))),
+                        }],
+                        unsafe_: rust::Unsafe(false),
+                    }
+                } else if unsigned {
+                    unsafe_op(Expr::MethodCall {
+                        recv: Box::new(self.lower_value(pointer)?),
+                        method: if subtract { "byte_sub" } else { "byte_add" }.into(),
+                        args: vec![Expr::Binary {
+                            op: BinOp::Mul,
+                            lhs: Box::new(Expr::cast(index, rust::Type::Prim(Prim::Usize))),
+                            rhs: Box::new(Expr::cast(bytes, rust::Type::Prim(Prim::Usize))),
+                        }],
+                        unsafe_: rust::Unsafe(false),
+                    })
+                } else {
+                    unsafe_op(Expr::MethodCall {
+                        recv: Box::new(self.lower_value(pointer)?),
+                        method: "byte_offset".into(),
+                        args: vec![Expr::Binary {
+                            op: BinOp::Mul,
+                            lhs: Box::new(offset),
+                            rhs: Box::new(Expr::cast(bytes, rust::Type::Prim(Prim::Isize))),
+                        }],
+                        unsafe_: rust::Unsafe(false),
+                    })
+                }
+            }
             _ if wrap && self.tables.variably_modified(element) => Expr::MethodCall {
                 recv: Box::new(self.lower_value(pointer)?),
                 method: "wrapping_byte_offset".into(),
@@ -301,16 +344,25 @@ impl FunctionLowerer<'_, '_> {
         right: &ir::Value,
         element: &ir::Type,
     ) -> Result<Expr> {
+        let atomic_stride = match (
+            self.tables.resolve_type(&left.ty),
+            self.tables.resolve_type(&right.ty),
+        ) {
+            (ir::Type::Pointer { access, .. }, _) | (_, ir::Type::Pointer { access, .. })
+                if access.atomic =>
+            {
+                self.tables.atomic_element_stride(element)
+            }
+            _ => None,
+        };
         if let (Some(left), Some(right)) = (
             self.tables.null_address_offset(left),
             self.tables.null_address_offset(right),
         ) {
             let stride = match element {
                 ir::Type::Void | ir::Type::Function { .. } => 1,
-                _ => self
-                    .tables
-                    .storage_of(element)
-                    .map(|(size, _)| size)
+                _ => atomic_stride
+                    .or_else(|| self.tables.storage_of(element).map(|(size, _)| size))
                     .filter(|size| *size != 0)
                     .ok_or_else(|| unsupported_value(value))?,
             };
@@ -322,6 +374,19 @@ impl FunctionLowerer<'_, '_> {
             ));
         }
         Ok(match element {
+            _ if let Some(stride) = atomic_stride => Expr::cast(
+                Expr::Binary {
+                    op: BinOp::Div,
+                    lhs: Box::new(unsafe_op(Expr::MethodCall {
+                        recv: Box::new(self.byte_pointer(left)?),
+                        method: "offset_from".into(),
+                        args: vec![self.byte_pointer(right)?],
+                        unsafe_: rust::Unsafe(true),
+                    })),
+                    rhs: Box::new(Expr::Value(rust::RustValue::I64(stride as i64))),
+                },
+                self.lower_value_type(value)?,
+            ),
             _ if self.tables.variably_modified(element) => Expr::cast(
                 Expr::Binary {
                     op: BinOp::Div,

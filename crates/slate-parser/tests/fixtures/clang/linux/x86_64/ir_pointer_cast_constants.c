@@ -62,6 +62,7 @@ int values(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_siginfo:[0-9]+]] siginfo = struct incomplete;
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : i32 {
 // IR-NEXT:         %[[VALUE_NULL_ADDRESS:[0-9]+]] NULL_ADDRESS = const<i32>(0);

@@ -30,6 +30,7 @@ int simple_int(va_list ap) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = ptr<i8>;
 // DEFAULT-NEXT:     fn %[[VALUE_simple_int:[0-9]+]] @simple_int(%[[VALUE_ap:[0-9]+]] ap: ptr<i8> [c="va_list"]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(va_list)"] {
 // DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic];

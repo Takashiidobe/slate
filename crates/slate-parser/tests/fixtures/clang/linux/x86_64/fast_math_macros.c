@@ -53,6 +53,7 @@ double add(double a, double b) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -84,6 +85,7 @@ double add(double a, double b) {
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     atomic_layout = promote;
 // FAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -115,6 +117,7 @@ double add(double a, double b) {
 // NOFAST-NEXT:         storage d64 [size=8, align=8];
 // NOFAST-NEXT:         storage d128 [size=16, align=16];
 // NOFAST-NEXT:     }
+// NOFAST-NEXT:     atomic_layout = promote;
 // NOFAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // NOFAST-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
 // NOFAST-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -146,6 +149,7 @@ double add(double a, double b) {
 // PARTS-NEXT:         storage d64 [size=8, align=8];
 // PARTS-NEXT:         storage d128 [size=16, align=16];
 // PARTS-NEXT:     }
+// PARTS-NEXT:     atomic_layout = promote;
 // PARTS-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // PARTS-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
 // PARTS-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -177,6 +181,7 @@ double add(double a, double b) {
 // TRAPPING-NEXT:         storage d64 [size=8, align=8];
 // TRAPPING-NEXT:         storage d128 [size=16, align=16];
 // TRAPPING-NEXT:     }
+// TRAPPING-NEXT:     atomic_layout = promote;
 // TRAPPING-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // TRAPPING-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
 // TRAPPING-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -208,6 +213,7 @@ double add(double a, double b) {
 // SNAN-NEXT:         storage d64 [size=8, align=8];
 // SNAN-NEXT:         storage d128 [size=16, align=16];
 // SNAN-NEXT:     }
+// SNAN-NEXT:     atomic_layout = promote;
 // SNAN-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // SNAN-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
 // SNAN-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];

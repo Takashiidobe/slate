@@ -52,6 +52,7 @@ int has__AVX512F__;
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     global %[[VALUE_has__PCLMUL__:[0-9]+]] has__PCLMUL__: i32 [storage=static] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE_has__SSE2__:[0-9]+]] has__SSE2__: i32 [storage=static] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE_has__SSE4_1__:[0-9]+]] has__SSE4_1__: i32 [storage=static] [linkage=external];

@@ -28,6 +28,7 @@ enum wide widen(void *p) { return (enum wide)p; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_model:[0-9]+]] model = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_MODEL_A:[0-9]+]] MODEL_A = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_MODEL_B:[0-9]+]] MODEL_B = const<i32>(1);

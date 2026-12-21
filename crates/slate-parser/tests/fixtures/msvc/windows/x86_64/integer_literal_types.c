@@ -100,6 +100,7 @@ long long wrapped = 10069470684980172271ll;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     global %[[VALUE_negated:[0-9]+]] negated: i64 [storage=static] = reinterpret<i64>(widen<u64>(neg<u32>(const<u32>(2147483648)))) [linkage=external];
 // IR-NEXT:     global %[[VALUE_wrapped:[0-9]+]] wrapped: i64 [storage=static] = const<i64>(-8377273388729379345) [linkage=external];
 // IR-NEXT: }

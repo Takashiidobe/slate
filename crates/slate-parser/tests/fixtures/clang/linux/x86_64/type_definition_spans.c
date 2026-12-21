@@ -50,6 +50,7 @@ int body(struct completed *c) {
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     type @type[[TYPE_forward:[0-9]+]] forward = struct incomplete [spelling=[[#FILE0:]]:20+7, expansion={{[0-9]+}}:20+7];
 // CHECK-NEXT:     type @type[[TYPE_completed:[0-9]+]] completed = struct {
 // CHECK-NEXT:         field0 done: i32;

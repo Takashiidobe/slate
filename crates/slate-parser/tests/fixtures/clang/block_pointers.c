@@ -37,6 +37,7 @@ unsigned long block_array_size = sizeof(void (^[3])(void));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_binop:[0-9]+]] binop = block<fn(i32, i32) -> i32>;
 // DEFAULT-NEXT:     extern %[[VALUE_global_block:[0-9]+]] global_block: block<fn(i32) -> i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_frozen:[0-9]+]] frozen: block<fn() -> void> [storage=static] [const] [linkage=external];

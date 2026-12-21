@@ -98,6 +98,7 @@ int p(int y) { return y; }
 // IR-C17-NEXT:         storage d64 [size=8, align=8];
 // IR-C17-NEXT:         storage d128 [size=16, align=16];
 // IR-C17-NEXT:     }
+// IR-C17-NEXT:     atomic_layout = promote;
 // IR-C17-NEXT:     fn %[[VALUE_h:[0-9]+]] @h(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external];
 // IR-C17-NEXT:     fn %[[VALUE_g:[0-9]+]] @g() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-C17-NEXT:         return call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_h]], const<i32>(1));

@@ -57,6 +57,7 @@ int f(nullptr_t n, int *p, char *q) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_nullptr_t:[0-9]+]] nullptr_t = ptr<void> [c="typeof(nullptr)"] [c_canon="nullptr_t"];
 // DEFAULT-NEXT:     global %[[VALUE_g:[0-9]+]] g: ptr<void> [storage=static] [linkage=external] [c="nullptr_t"] [typedef_chain="nullptr_t"];

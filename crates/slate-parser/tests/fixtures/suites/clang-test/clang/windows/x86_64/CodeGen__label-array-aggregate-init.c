@@ -32,6 +32,7 @@ L:
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_receivePtrs:[0-9]+]] @receivePtrs(%[[VALUE0:[0-9]+]] <unnamed>: ptr<ptr<void>>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         label %[[VALUE_L:[0-9]+]] L:

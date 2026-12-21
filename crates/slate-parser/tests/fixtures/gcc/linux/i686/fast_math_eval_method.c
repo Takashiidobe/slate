@@ -43,6 +43,7 @@ int fast_math = -1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=12, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -73,6 +74,7 @@ int fast_math = -1;
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     atomic_layout = unchanged;
 // FAST-NEXT:     alloca [padding=12, align=16];
 // FAST-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -103,6 +105,7 @@ int fast_math = -1;
 // SNAN-NEXT:         storage d64 [size=8, align=8];
 // SNAN-NEXT:         storage d128 [size=16, align=16];
 // SNAN-NEXT:     }
+// SNAN-NEXT:     atomic_layout = unchanged;
 // SNAN-NEXT:     alloca [padding=12, align=16];
 // SNAN-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // SNAN-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -133,6 +136,7 @@ int fast_math = -1;
 // STANDARD-NEXT:         storage d64 [size=8, align=8];
 // STANDARD-NEXT:         storage d128 [size=16, align=16];
 // STANDARD-NEXT:     }
+// STANDARD-NEXT:     atomic_layout = unchanged;
 // STANDARD-NEXT:     alloca [padding=12, align=16];
 // STANDARD-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // STANDARD-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -163,6 +167,7 @@ int fast_math = -1;
 // ISOFAST-NEXT:         storage d64 [size=8, align=8];
 // ISOFAST-NEXT:         storage d128 [size=16, align=16];
 // ISOFAST-NEXT:     }
+// ISOFAST-NEXT:     atomic_layout = unchanged;
 // ISOFAST-NEXT:     alloca [padding=12, align=16];
 // ISOFAST-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // ISOFAST-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(2) [linkage=external];

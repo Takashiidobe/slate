@@ -36,6 +36,7 @@ _Sat unsigned long _Accum saturated_unsigned_long_accum_value;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_fract_value:[0-9]+]] fract_value: fixed<i16, 15> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_short_fract_value:[0-9]+]] short_fract_value: fixed<i8, 7> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_long_fract_value:[0-9]+]] long_fract_value: fixed<i32, 31> [storage=static] [linkage=external];

@@ -37,6 +37,7 @@ double d1 = -1ULL;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_f1:[0-9]+]] f1: f32 [storage=static] = int_to_float<f32, reason=assign, exact=false, rounding=nearest_even, exceptions=ignore>(neg<u64, overflow=wrap>(const<u64>(1))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f2:[0-9]+]] f2: f32 [storage=static] = float_narrow<f32, reason=assign, rounding=nearest_even, exceptions=ignore>(const<f64>(1.7976931348623157e308)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f3:[0-9]+]] f3: f32 [storage=static] = float_narrow<f32, reason=assign, rounding=nearest_even, exceptions=ignore>(const<f64>(2.2250738585072014e-308)) [linkage=external];

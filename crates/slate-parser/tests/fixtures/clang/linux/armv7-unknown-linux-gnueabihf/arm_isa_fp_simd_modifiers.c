@@ -44,6 +44,7 @@ int has_neon;
 // VFP-NEXT:         storage d64 [size=8, align=8];
 // VFP-NEXT:         storage d128 [size=16, align=16];
 // VFP-NEXT:     }
+// VFP-NEXT:     atomic_layout = promote;
 // VFP-NEXT:     alloca [padding=0, align=8];
 // VFP-NEXT:     global %[[VALUE_has_fp:[0-9]+]] has_fp: i32 [storage=static] [linkage=external];
 // VFP-NEXT:     global %[[VALUE_has_vfpv2:[0-9]+]] has_vfpv2: i32 [storage=static] [linkage=external];
@@ -71,6 +72,7 @@ int has_neon;
 // NO-FP-NEXT:         storage d64 [size=8, align=8];
 // NO-FP-NEXT:         storage d128 [size=16, align=16];
 // NO-FP-NEXT:     }
+// NO-FP-NEXT:     atomic_layout = promote;
 // NO-FP-NEXT: alloca [padding=0, align=8];
 // NO-FP-NEXT: }
 // SLATE-FILECHECK-END NO-FP
@@ -96,6 +98,7 @@ int has_neon;
 // NO-FP-FP-NEXT:         storage d64 [size=8, align=8];
 // NO-FP-FP-NEXT:         storage d128 [size=16, align=16];
 // NO-FP-FP-NEXT:     }
+// NO-FP-FP-NEXT:     atomic_layout = promote;
 // NO-FP-FP-NEXT:     alloca [padding=0, align=8];
 // NO-FP-FP-NEXT:     global %[[VALUE_has_fp:[0-9]+]] has_fp: i32 [storage=static] [linkage=external];
 // NO-FP-FP-NEXT:     global %[[VALUE_has_vfpv2:[0-9]+]] has_vfpv2: i32 [storage=static] [linkage=external];
@@ -125,6 +128,7 @@ int has_neon;
 // NO-SIMD-NEXT:         storage d64 [size=8, align=8];
 // NO-SIMD-NEXT:         storage d128 [size=16, align=16];
 // NO-SIMD-NEXT:     }
+// NO-SIMD-NEXT:     atomic_layout = promote;
 // NO-SIMD-NEXT:     alloca [padding=0, align=8];
 // NO-SIMD-NEXT:     global %[[VALUE_has_fp:[0-9]+]] has_fp: i32 [storage=static] [linkage=external];
 // NO-SIMD-NEXT:     global %[[VALUE_has_vfpv2:[0-9]+]] has_vfpv2: i32 [storage=static] [linkage=external];
@@ -153,6 +157,7 @@ int has_neon;
 // NO-FP-EXPLICIT-FPU-NEXT:         storage d64 [size=8, align=8];
 // NO-FP-EXPLICIT-FPU-NEXT:         storage d128 [size=16, align=16];
 // NO-FP-EXPLICIT-FPU-NEXT:     }
+// NO-FP-EXPLICIT-FPU-NEXT:     atomic_layout = promote;
 // NO-FP-EXPLICIT-FPU-NEXT:     alloca [padding=0, align=8];
 // NO-FP-EXPLICIT-FPU-NEXT:     global %[[VALUE_has_fp:[0-9]+]] has_fp: i32 [storage=static] [linkage=external];
 // NO-FP-EXPLICIT-FPU-NEXT:     global %[[VALUE_has_vfpv2:[0-9]+]] has_vfpv2: i32 [storage=static] [linkage=external];

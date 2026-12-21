@@ -41,6 +41,7 @@ void apply_sincos(double x, double **sinx, double **cosx)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_sincos:[0-9]+]] @sincos(%[[VALUE_x:[0-9]+]] x: f64, %[[VALUE_sinx:[0-9]+]] sinx: ptr<f64>, %[[VALUE_cosx:[0-9]+]] cosx: ptr<f64>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_apply:[0-9]+]] @apply(%[[VALUE_f:[0-9]+]] f: ptr<fn(f64, ptr<f64>, ptr<f64>) -> void>, %[[VALUE_x_2:[0-9]+]] x: f64, %[[VALUE_sinx_2:[0-9]+]] sinx: ptr<f64>, %[[VALUE_cosx_2:[0-9]+]] cosx: ptr<f64>) -> void [linkage=external] [fallthrough=ret_void] {

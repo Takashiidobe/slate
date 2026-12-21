@@ -58,6 +58,7 @@ carg_test (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_minus_zero:[0-9]+]] minus_zero: f64 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_check_complex:[0-9]+]] @check_complex(%[[VALUE0:[0-9]+]] <unnamed>: complex<f64>, %[[VALUE1:[0-9]+]] <unnamed>: complex<f64>, %[[VALUE2:[0-9]+]] <unnamed>: complex<f64>, %[[VALUE3:[0-9]+]] <unnamed>: complex<i32>) -> void [linkage=external] [abi=sysv64(native_c, native_c, native_c, native_c) -> void];

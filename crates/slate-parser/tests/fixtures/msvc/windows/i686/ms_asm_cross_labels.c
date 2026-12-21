@@ -51,6 +51,7 @@ int mixed_labels(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     fn %[[VALUE_asm_to_c:[0-9]+]] @asm_to_c(%[[VALUE_value:[0-9]+]] value: i32) -> i32 [linkage=external] [fallthrough=ret(reinterpret<i32, reason=return, fits=unknown>(read<u32>(%[[VALUE0:[0-9]+]])))] {
 // DEFAULT-NEXT:         let %[[VALUE0]]: u32 [synthetic] = const<u32>(0);
 // DEFAULT-NEXT:         asm volatile goto "mov eax, value\njmp done" [dialect=intel] {

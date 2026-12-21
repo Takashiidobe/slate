@@ -33,6 +33,7 @@ void local_labels(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_jump:[0-9]+]] @jump(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         goto %[[VALUE_done:[0-9]+]];
 // IR-NEXT:         label %[[VALUE_done]] done:

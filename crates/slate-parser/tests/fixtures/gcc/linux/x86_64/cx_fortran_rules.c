@@ -50,6 +50,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -84,6 +85,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // FORTRAN-NEXT:         storage d64 [size=8, align=8];
 // FORTRAN-NEXT:         storage d128 [size=16, align=16];
 // FORTRAN-NEXT:     }
+// FORTRAN-NEXT:     atomic_layout = unchanged;
 // FORTRAN-NEXT:     alloca [padding=8, align=16];
 // FORTRAN-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // FORTRAN-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -118,6 +120,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // LIMITED_LAST-NEXT:         storage d64 [size=8, align=8];
 // LIMITED_LAST-NEXT:         storage d128 [size=16, align=16];
 // LIMITED_LAST-NEXT:     }
+// LIMITED_LAST-NEXT:     atomic_layout = unchanged;
 // LIMITED_LAST-NEXT:     alloca [padding=8, align=16];
 // LIMITED_LAST-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // LIMITED_LAST-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -152,6 +155,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // FORTRAN_LAST-NEXT:         storage d64 [size=8, align=8];
 // FORTRAN_LAST-NEXT:         storage d128 [size=16, align=16];
 // FORTRAN_LAST-NEXT:     }
+// FORTRAN_LAST-NEXT:     atomic_layout = unchanged;
 // FORTRAN_LAST-NEXT:     alloca [padding=8, align=16];
 // FORTRAN_LAST-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // FORTRAN_LAST-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -186,6 +190,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // NEGATED-NEXT:         storage d64 [size=8, align=8];
 // NEGATED-NEXT:         storage d128 [size=16, align=16];
 // NEGATED-NEXT:     }
+// NEGATED-NEXT:     atomic_layout = unchanged;
 // NEGATED-NEXT:     alloca [padding=8, align=16];
 // NEGATED-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = const<i32>(1) [linkage=external];
 // NEGATED-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -220,6 +225,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // FAST_MATH-NEXT:         storage d64 [size=8, align=8];
 // FAST_MATH-NEXT:         storage d128 [size=16, align=16];
 // FAST_MATH-NEXT:     }
+// FAST_MATH-NEXT:     atomic_layout = unchanged;
 // FAST_MATH-NEXT:     alloca [padding=8, align=16];
 // FAST_MATH-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // FAST_MATH-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -254,6 +260,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // FAST_MATH_OFF-NEXT:         storage d64 [size=8, align=8];
 // FAST_MATH_OFF-NEXT:         storage d128 [size=16, align=16];
 // FAST_MATH_OFF-NEXT:     }
+// FAST_MATH_OFF-NEXT:     atomic_layout = unchanged;
 // FAST_MATH_OFF-NEXT:     alloca [padding=8, align=16];
 // FAST_MATH_OFF-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FAST_MATH_OFF-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -288,6 +295,7 @@ double _Complex multiply(double _Complex a, double _Complex b) { return a * b; }
 // EXPLICIT_KEPT-NEXT:         storage d64 [size=8, align=8];
 // EXPLICIT_KEPT-NEXT:         storage d128 [size=16, align=16];
 // EXPLICIT_KEPT-NEXT:     }
+// EXPLICIT_KEPT-NEXT:     atomic_layout = unchanged;
 // EXPLICIT_KEPT-NEXT:     alloca [padding=8, align=16];
 // EXPLICIT_KEPT-NEXT:     global %[[VALUE_iec_559_complex:[0-9]+]] iec_559_complex: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // EXPLICIT_KEPT-NEXT:     global %[[VALUE_gcc_iec_559_complex:[0-9]+]] gcc_iec_559_complex: i32 [storage=static] = const<i32>(0) [linkage=external];

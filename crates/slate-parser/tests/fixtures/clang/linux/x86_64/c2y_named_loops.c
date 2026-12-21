@@ -60,6 +60,7 @@ choice:
 // C2Y-NEXT:         storage d64 [size=8, align=8];
 // C2Y-NEXT:         storage d128 [size=16, align=16];
 // C2Y-NEXT:     }
+// C2Y-NEXT:     atomic_layout = promote;
 // C2Y-NEXT:     fn %[[VALUE_named_loops:[0-9]+]] @named_loops(%[[VALUE_n:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C2Y-NEXT:         label %[[VALUE_outer:[0-9]+]] outer:
 // C2Y-NEXT:             for %[[VALUE0:[0-9]+]]

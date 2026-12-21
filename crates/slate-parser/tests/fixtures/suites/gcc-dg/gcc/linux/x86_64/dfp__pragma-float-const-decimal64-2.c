@@ -111,6 +111,7 @@ double g = 7.0 + 8.0dd;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: f64 [storage=static] = float_convert<f64, reason=assign, rounding=nearest_even, exceptions=ignore>(mul<d64, rounding=nearest_even, exceptions=ignore, contract=fast>(const<d64>(1.0), const<d64>(2.0))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f:[0-9]+]] f: f64 [storage=static] = float_convert<f64, reason=assign, rounding=nearest_even, exceptions=ignore>(mul<d64, rounding=nearest_even, exceptions=ignore, contract=fast>(const<d64>(6.0), const<d64>(7.0))) [linkage=external];

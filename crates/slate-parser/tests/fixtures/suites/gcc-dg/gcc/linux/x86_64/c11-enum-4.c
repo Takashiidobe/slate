@@ -32,6 +32,7 @@ enum : short { B }; /* { dg-error "ISO C does not support specifying 'enum' unde
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_e1:[0-9]+]] e1 = enum : i32 incomplete [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_e2:[0-9]+]] e2 = enum : i16 {

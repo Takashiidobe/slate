@@ -66,6 +66,7 @@ sizeof(struct EmptyPackedAligned8LongLongMemb)+
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_EmptyIntMemb:[0-9]+]] EmptyIntMemb = struct {
 // DEFAULT-NEXT:         field0 FlexArrayMemb: array<i32, 0>;
 // DEFAULT-NEXT:     } [size=4, align=4, offsets=[0]];

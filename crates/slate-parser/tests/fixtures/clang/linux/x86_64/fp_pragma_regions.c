@@ -86,6 +86,7 @@ double popped(double a, double b) { return a / b; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_file_scope_static:[0-9]+]] file_scope_static: f64 [storage=static] = div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(const<f64>(1.0), const<f64>(3.0)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_translation_time:[0-9]+]] translation_time: f64 [storage=static] = div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(const<f64>(2.0), const<f64>(3.0)) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_fenv_file_scope:[0-9]+]] @fenv_file_scope(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {

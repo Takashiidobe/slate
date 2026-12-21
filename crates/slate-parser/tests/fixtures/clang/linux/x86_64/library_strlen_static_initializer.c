@@ -35,6 +35,7 @@ int get(int i) { return apis[i].len + order; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_api:[0-9]+]] api = struct {
 // DEFAULT-NEXT:         field0 id: i32;
@@ -73,6 +74,7 @@ int get(int i) { return apis[i].len + order; }
 // FREESTANDING-NEXT:         storage d128 [size=16, align=16];
 // FREESTANDING-NEXT:     }
 // FREESTANDING-NEXT:     freestanding;
+// FREESTANDING-NEXT:     atomic_layout = promote;
 // FREESTANDING-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // FREESTANDING-NEXT:     type @type[[TYPE_api:[0-9]+]] api = struct {
 // FREESTANDING-NEXT:         field0 id: i32;
@@ -114,6 +116,7 @@ int get(int i) { return apis[i].len + order; }
 // NO_BUILTIN_STRLEN-NEXT:         storage d64 [size=8, align=8];
 // NO_BUILTIN_STRLEN-NEXT:         storage d128 [size=16, align=16];
 // NO_BUILTIN_STRLEN-NEXT:     }
+// NO_BUILTIN_STRLEN-NEXT:     atomic_layout = promote;
 // NO_BUILTIN_STRLEN-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // NO_BUILTIN_STRLEN-NEXT:     type @type[[TYPE_api:[0-9]+]] api = struct {
 // NO_BUILTIN_STRLEN-NEXT:         field0 id: i32;

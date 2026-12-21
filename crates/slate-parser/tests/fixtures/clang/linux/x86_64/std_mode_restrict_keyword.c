@@ -37,6 +37,7 @@ char *__restrict always_restrict;
 // C89-NEXT:         storage d64 [size=8, align=8];
 // C89-NEXT:         storage d128 [size=16, align=16];
 // C89-NEXT:     }
+// C89-NEXT:     atomic_layout = promote;
 // C89-NEXT:     global %[[VALUE_restrict:[0-9]+]] restrict: i32 [storage=static] [linkage=external];
 // C89-NEXT:     global %[[VALUE_always_restrict:[0-9]+]] always_restrict: ptr<i8> [storage=static] [restrict] [linkage=external];
 // C89-NEXT: }
@@ -64,6 +65,7 @@ char *__restrict always_restrict;
 // GNU89-NEXT:         storage d64 [size=8, align=8];
 // GNU89-NEXT:         storage d128 [size=16, align=16];
 // GNU89-NEXT:     }
+// GNU89-NEXT:     atomic_layout = promote;
 // GNU89-NEXT:     global %[[VALUE_restrict:[0-9]+]] restrict: i32 [storage=static] [linkage=external];
 // GNU89-NEXT:     global %[[VALUE_always_restrict:[0-9]+]] always_restrict: ptr<i8> [storage=static] [restrict] [linkage=external];
 // GNU89-NEXT: }
@@ -91,6 +93,7 @@ char *__restrict always_restrict;
 // C99-NEXT:         storage d64 [size=8, align=8];
 // C99-NEXT:         storage d128 [size=16, align=16];
 // C99-NEXT:     }
+// C99-NEXT:     atomic_layout = promote;
 // C99-NEXT:     global %[[VALUE_restrict_qualified:[0-9]+]] restrict_qualified: ptr<i32> [storage=static] [restrict] [linkage=external];
 // C99-NEXT:     global %[[VALUE_always_restrict:[0-9]+]] always_restrict: ptr<i8> [storage=static] [restrict] [linkage=external];
 // C99-NEXT: }
@@ -118,6 +121,7 @@ char *__restrict always_restrict;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_restrict_qualified:[0-9]+]] restrict_qualified: ptr<i32> [storage=static] [restrict] [linkage=external];
 // C23-NEXT:     global %[[VALUE_always_restrict:[0-9]+]] always_restrict: ptr<i8> [storage=static] [restrict] [linkage=external];
 // C23-NEXT: }

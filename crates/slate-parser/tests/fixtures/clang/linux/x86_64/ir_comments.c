@@ -36,6 +36,7 @@ int value(int n) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     comment leading "/* parser-file-comment */" [spelling=[[#FILE0:]]:0+25, expansion={{[0-9]+}}:0+25];
 // IR-NEXT:     type @type[[TYPE_Value:[0-9]+]] Value = struct {
 // IR-NEXT:         comment leading "/* parser-field-comment */" [spelling=[[#FILE0]]:45+26, expansion=[[#FILE0]]:45+26];

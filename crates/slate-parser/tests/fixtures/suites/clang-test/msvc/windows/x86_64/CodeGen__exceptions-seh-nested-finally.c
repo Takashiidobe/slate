@@ -42,6 +42,7 @@ main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_Check:[0-9]+]] Check: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         seh_try %[[VALUE0:[0-9]+]]

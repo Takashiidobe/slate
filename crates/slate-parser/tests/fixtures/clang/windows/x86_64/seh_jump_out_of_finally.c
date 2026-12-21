@@ -184,6 +184,7 @@ done:;
 // IR-C17-NEXT:         storage d64 [size=8, align=8];
 // IR-C17-NEXT:         storage d128 [size=16, align=16];
 // IR-C17-NEXT:     }
+// IR-C17-NEXT:     atomic_layout = promote;
 // IR-C17-NEXT:     fn %[[VALUE_continue_out:[0-9]+]] @continue_out() -> void [linkage=external] [fallthrough=ret_void] {
 // IR-C17-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))
 // IR-C17-NEXT:             {

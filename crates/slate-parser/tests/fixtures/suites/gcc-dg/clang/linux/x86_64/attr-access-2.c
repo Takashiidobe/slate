@@ -137,6 +137,7 @@ RW (2, 3) void g1 (int n, int[n], int);     // { dg-warning "16: attribute 'acce
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_G1:[0-9]+]] G1 = fn(i32, ptr<i32>, i32) -> void [c="void(int, int[*], int)"];
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE0:[0-9]+]] <unnamed>: ptr<i32> [array=*], %[[VALUE1:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [c="void(int, int[*], int)"];
 // DEFAULT-NEXT:     fn %[[VALUE_f2:[0-9]+]] @f2(%[[VALUE2:[0-9]+]] <unnamed>: i32, %[[VALUE3:[0-9]+]] <unnamed>: ptr<i32> [array=*], %[[VALUE4:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [c="void(int, int[*], int)"];

@@ -35,6 +35,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = promote;
 // BASE-NEXT:     global %[[VALUE_val__ARM_FEATURE_UNALIGNED:[0-9]+]] val__ARM_FEATURE_UNALIGNED: array<i32, 1> [storage=static] [linkage=external];
 // BASE-NEXT: }
 // SLATE-FILECHECK-END BASE
@@ -60,6 +61,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // STRICT-NEXT:         storage d64 [size=8, align=8];
 // STRICT-NEXT:         storage d128 [size=16, align=16];
 // STRICT-NEXT:     }
+// STRICT-NEXT:     atomic_layout = promote;
 // STRICT-NEXT: }
 // SLATE-FILECHECK-END STRICT
 // SLATE-FILECHECK-BEGIN NO-STRICT
@@ -84,6 +86,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // NO-STRICT-NEXT:         storage d64 [size=8, align=8];
 // NO-STRICT-NEXT:         storage d128 [size=16, align=16];
 // NO-STRICT-NEXT:     }
+// NO-STRICT-NEXT:     atomic_layout = promote;
 // NO-STRICT-NEXT:     global %[[VALUE_val__ARM_FEATURE_UNALIGNED:[0-9]+]] val__ARM_FEATURE_UNALIGNED: array<i32, 1> [storage=static] [linkage=external];
 // NO-STRICT-NEXT: }
 // SLATE-FILECHECK-END NO-STRICT
@@ -109,6 +112,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // NO-UNALIGNED-NEXT:         storage d64 [size=8, align=8];
 // NO-UNALIGNED-NEXT:         storage d128 [size=16, align=16];
 // NO-UNALIGNED-NEXT:     }
+// NO-UNALIGNED-NEXT:     atomic_layout = promote;
 // NO-UNALIGNED-NEXT: }
 // SLATE-FILECHECK-END NO-UNALIGNED
 // SLATE-FILECHECK-BEGIN LAST-WINS
@@ -133,6 +137,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // LAST-WINS-NEXT:         storage d64 [size=8, align=8];
 // LAST-WINS-NEXT:         storage d128 [size=16, align=16];
 // LAST-WINS-NEXT:     }
+// LAST-WINS-NEXT:     atomic_layout = promote;
 // LAST-WINS-NEXT:     global %[[VALUE_val__ARM_FEATURE_UNALIGNED:[0-9]+]] val__ARM_FEATURE_UNALIGNED: array<i32, 1> [storage=static] [linkage=external];
 // LAST-WINS-NEXT: }
 // SLATE-FILECHECK-END LAST-WINS

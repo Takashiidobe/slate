@@ -49,6 +49,7 @@ int has__tune_core_avx2__;
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = unchanged;
 // CHECK-NEXT:     alloca [padding=8, align=32];
 // CHECK-NEXT:     global %[[VALUE_has__AVX2__:[0-9]+]] has__AVX2__: i32 [storage=static] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE_has__BMI2__:[0-9]+]] has__BMI2__: i32 [storage=static] [linkage=external];

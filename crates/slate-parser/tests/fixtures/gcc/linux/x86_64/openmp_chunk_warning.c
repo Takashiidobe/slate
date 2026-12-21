@@ -40,6 +40,7 @@ for(i=0;i<8;i++) {}
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = unchanged;
 // IR-DEFAULT-NEXT:     alloca [padding=8, align=16];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_n:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];

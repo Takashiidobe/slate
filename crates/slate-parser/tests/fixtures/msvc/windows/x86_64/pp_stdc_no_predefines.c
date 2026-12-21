@@ -40,6 +40,7 @@ int integral_bits = _INTEGRAL_MAX_BITS;
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = lock_prefix;
 // C17-NEXT:     global %[[VALUE_function_defined:[0-9]+]] function_defined: i32 [storage=static] = const<i32>(1) [linkage=external];
 // C17-NEXT:     global %[[VALUE_no_atomics:[0-9]+]] no_atomics: i32 [storage=static] = const<i32>(1) [linkage=external];
 // C17-NEXT:     global %[[VALUE_no_complex:[0-9]+]] no_complex: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -69,6 +70,7 @@ int integral_bits = _INTEGRAL_MAX_BITS;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = lock_prefix;
 // C23-NEXT:     global %[[VALUE_function_defined:[0-9]+]] function_defined: i32 [storage=static] = const<i32>(1) [linkage=external];
 // C23-NEXT:     global %[[VALUE_no_atomics:[0-9]+]] no_atomics: i32 [storage=static] = const<i32>(1) [linkage=external];
 // C23-NEXT:     global %[[VALUE_no_complex:[0-9]+]] no_complex: i32 [storage=static] = const<i32>(1) [linkage=external];

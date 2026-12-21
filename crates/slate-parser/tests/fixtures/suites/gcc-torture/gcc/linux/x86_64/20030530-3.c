@@ -41,6 +41,7 @@ redeclaration_error_message (olddecl)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_tree_decl:[0-9]+]] tree_decl = struct {
 // DEFAULT-NEXT:         field0 in_system_header_flag: u32 : 1;

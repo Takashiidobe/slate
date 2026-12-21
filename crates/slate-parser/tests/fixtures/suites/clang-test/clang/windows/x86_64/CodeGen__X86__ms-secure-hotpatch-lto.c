@@ -39,6 +39,7 @@ int __declspec(noinline) this_does_not_get_hotpatched() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_this_gets_hotpatched:[0-9]+]] @this_gets_hotpatched(unprototyped) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return const<i32>(42);
 // DEFAULT-NEXT:     }

@@ -30,6 +30,7 @@ const char text[] = "ÆéˆÁ¶";
 // CP1251-NEXT:         storage d64 [size=8, align=8];
 // CP1251-NEXT:         storage d128 [size=16, align=16];
 // CP1251-NEXT:     }
+// CP1251-NEXT:     atomic_layout = lock_prefix;
 // CP1251-NEXT:     global %[[VALUE_text:[0-9]+]] text: array<i8, 12> [storage=static] [const] = code_units<array<i8, 12>>([208, 150, 208, 185, 226, 130, 172, 208, 145, 194, 182, 0]) [linkage=external];
 // CP1251-NEXT: }
 // SLATE-FILECHECK-END CP1251
@@ -55,6 +56,7 @@ const char text[] = "ÆéˆÁ¶";
 // ASCII-NEXT:         storage d64 [size=8, align=8];
 // ASCII-NEXT:         storage d128 [size=16, align=16];
 // ASCII-NEXT:     }
+// ASCII-NEXT:     atomic_layout = lock_prefix;
 // ASCII-NEXT:     global %[[VALUE_text:[0-9]+]] text: array<i8, 6> [storage=static] [const] = code_units<array<i8, 6>>([70, 105, 8, 65, 54, 0]) [linkage=external];
 // ASCII-NEXT: }
 // SLATE-FILECHECK-END ASCII
@@ -80,6 +82,7 @@ const char text[] = "ÆéˆÁ¶";
 // ROUND_TRIP-NEXT:         storage d64 [size=8, align=8];
 // ROUND_TRIP-NEXT:         storage d128 [size=16, align=16];
 // ROUND_TRIP-NEXT:     }
+// ROUND_TRIP-NEXT:     atomic_layout = lock_prefix;
 // ROUND_TRIP-NEXT:     global %[[VALUE_text:[0-9]+]] text: array<i8, 6> [storage=static] [const] = code_units<array<i8, 6>>([198, 233, 136, 193, 182, 0]) [linkage=external];
 // ROUND_TRIP-NEXT: }
 // SLATE-FILECHECK-END ROUND_TRIP

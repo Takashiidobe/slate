@@ -39,6 +39,7 @@ int f(void) {
 // STANDARD-NEXT:         storage d64 [size=8, align=8];
 // STANDARD-NEXT:         storage d128 [size=16, align=16];
 // STANDARD-NEXT:     }
+// STANDARD-NEXT:     atomic_layout = unchanged;
 // STANDARD-NEXT:     alloca [padding=8, align=16];
 // STANDARD-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // STANDARD-NEXT:         field0 a: i8;
@@ -74,6 +75,7 @@ int f(void) {
 // UNIONS-NEXT:         storage d128 [size=16, align=16];
 // UNIONS-NEXT:     }
 // UNIONS-NEXT:     zero_init_padding_bits = unions;
+// UNIONS-NEXT:     atomic_layout = unchanged;
 // UNIONS-NEXT:     alloca [padding=8, align=16];
 // UNIONS-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // UNIONS-NEXT:         field0 a: i8;
@@ -109,6 +111,7 @@ int f(void) {
 // ALL-NEXT:         storage d128 [size=16, align=16];
 // ALL-NEXT:     }
 // ALL-NEXT:     zero_init_padding_bits = all;
+// ALL-NEXT:     atomic_layout = unchanged;
 // ALL-NEXT:     alloca [padding=8, align=16];
 // ALL-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // ALL-NEXT:         field0 a: i8;

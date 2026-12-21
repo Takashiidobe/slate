@@ -33,6 +33,7 @@ int loops(int x) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_loops:[0-9]+]] @loops(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // IR-NEXT:             update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));

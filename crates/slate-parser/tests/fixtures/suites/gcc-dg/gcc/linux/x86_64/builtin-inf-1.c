@@ -38,6 +38,7 @@ long double lh = __builtin_huge_vall();
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_fi:[0-9]+]] fi: f32 [storage=static] = const<f32>(inf) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_di:[0-9]+]] di: f64 [storage=static] = const<f64>(inf) [linkage=external];

@@ -39,6 +39,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: u32, %[[VALUE_y:[0-9]+]] y: ptr<u8>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         update<ptr<u8>, result=new>(%[[VALUE_y]], ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(old<ptr<u8>>, shr<u32, amount_out_of_range=ub, fill=zero_extend>(read<u32>(%[[VALUE_x]]), const<i32>(3))));

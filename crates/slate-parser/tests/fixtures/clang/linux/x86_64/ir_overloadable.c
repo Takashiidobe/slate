@@ -69,6 +69,7 @@ int (*only_pointer)(int) = only;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_spinlock:[0-9]+]] spinlock = struct {
 // IR-NEXT:         field0 v: i32;
 // IR-NEXT:     } [size=4, align=4, offsets=[0]];

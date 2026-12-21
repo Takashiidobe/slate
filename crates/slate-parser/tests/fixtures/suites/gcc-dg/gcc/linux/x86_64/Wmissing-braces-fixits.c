@@ -214,6 +214,7 @@ int a5[][0][0] = { 1, 2 }; /* { dg-line pr_81405 } */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_sf2:[0-9]+]] sf2 = struct {
 // DEFAULT-NEXT:         field0 i: i32;

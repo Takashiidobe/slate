@@ -41,6 +41,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_int64_t:[0-9]+]] int64_t = i64;
 // DEFAULT-NEXT:     type @type[[TYPE_int32_t:[0-9]+]] int32_t = i32;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_a:[0-9]+]] a: i64 [c="int64_t"], %[[VALUE_b:[0-9]+]] b: i64 [c="int64_t"]) -> i64 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="int64_t(int64_t, int64_t)"] {

@@ -39,6 +39,7 @@ long long use(sysv_callback cb) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_sysv_callback:[0-9]+]] sysv_callback = ptr<fn sysv_abi(i64, f64) -> i64>;
 // IR-NEXT:     fn %[[VALUE_sysv_fixed:[0-9]+]] @sysv_fixed(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: i64) -> i64 [linkage=external] [abi=sysv64 sysv_abi(scalar, scalar, scalar) -> scalar];
 // IR-NEXT:     fn %[[VALUE_sysv_variadic:[0-9]+]] @sysv_variadic(%[[VALUE_n:[0-9]+]] n: i32, ...) -> i64 [linkage=external] [abi=sysv64 sysv_abi(scalar) -> scalar];

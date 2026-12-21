@@ -83,6 +83,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_ull:[0-9]+]] ull = u64;
 // DEFAULT-NEXT:     global %[[VALUE_gvol:[0-9]+]] gvol: volatile array<i32, 32> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_gull:[0-9]+]] gull: u64 [storage=static] [linkage=external] [c="ull"];

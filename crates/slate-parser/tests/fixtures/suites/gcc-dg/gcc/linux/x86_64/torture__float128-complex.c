@@ -34,6 +34,7 @@
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: volatile f128 [storage=static] = const<f128>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: volatile complex<f128> [storage=static] = add<complex<f128>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f128>(2), aggregate<complex<f128>, zero_fill=false>(index0 = const<f128>(0), index1 = const<f128>(3))) [linkage=external];

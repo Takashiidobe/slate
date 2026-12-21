@@ -75,6 +75,7 @@ __attribute__((target("avx512f,avx512vl"))) v2di select_lanes(unsigned char k, v
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v4si:[0-9]+]] v4si = vector<i32, 4>;
 // IR-NEXT:     type @type[[TYPE_v4su:[0-9]+]] v4su = vector<u32, 4>;
 // IR-NEXT:     type @type[[TYPE_v2di:[0-9]+]] v2di = vector<i64, 2>;

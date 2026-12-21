@@ -31,5 +31,6 @@ _Static_assert (0O1'7'7'7 == 0o1777);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

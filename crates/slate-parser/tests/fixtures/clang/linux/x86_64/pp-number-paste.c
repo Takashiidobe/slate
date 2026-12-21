@@ -30,6 +30,7 @@ void (*use)(void) = idle2_cb;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_x1_2_y:[0-9]+]] x1_2_y: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_use:[0-9]+]] use: ptr<fn() -> void> [storage=static] = function_decay<ptr<fn() -> void>>(%[[VALUE_idle2_cb:[0-9]+]]) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_idle2_cb]] @idle2_cb() -> void [linkage=internal] [fallthrough=ret_void] {

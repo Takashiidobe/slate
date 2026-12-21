@@ -37,6 +37,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // DEFAULT-NEXT:     global %[[VALUE_ws:[0-9]+]] ws: array<i32, 4> [storage=static] [const] [align=16] = code_units<array<i32, 4>>([102, 111, 111, 0]) [c="const wchar_t[4]"] [linkage=external] [c="const wchar_t[]"];

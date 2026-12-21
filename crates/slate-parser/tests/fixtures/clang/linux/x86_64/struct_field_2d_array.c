@@ -85,6 +85,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_table:[0-9]+]] table = struct {
 // DEFAULT-NEXT:         field0 rows: array<array<i8, 3>, 4>;
 // DEFAULT-NEXT:     } [size=12, align=1, offsets=[0]];

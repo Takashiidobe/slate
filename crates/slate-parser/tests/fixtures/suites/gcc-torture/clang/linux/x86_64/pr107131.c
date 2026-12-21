@@ -39,6 +39,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_o:[0-9]+]] o: u8) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_t1:[0-9]+]] t1: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(neg<i64, overflow=ub>(from_bool<i64, reason=explicit>(eq<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_o]]))), const<i32>(0)))));
 // DEFAULT-NEXT:         let %[[VALUE_t2:[0-9]+]] t2: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(neg<i64, overflow=ub>(from_bool<i64, reason=explicit>(gt<u64>(read<u64>(%[[VALUE_t1]]), const<u64>(10439075533421201520)))));

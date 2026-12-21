@@ -40,6 +40,7 @@ float foo(float x)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE__Argument_type_is_not_arithmetic:[0-9]+]] _Argument_type_is_not_arithmetic = void;
 // DEFAULT-NEXT:     fn %[[VALUE_sin:[0-9]+]] @sin(%[[VALUE___x:[0-9]+]] __x: f64) -> f64 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_sinf:[0-9]+]] @sinf(%[[VALUE___x_2:[0-9]+]] __x: f32) -> f32 [linkage=external];

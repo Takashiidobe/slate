@@ -60,6 +60,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Err:[0-9]+]] Err = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_ERR_NONE:[0-9]+]] ERR_NONE = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_ERR_BAD:[0-9]+]] ERR_BAD = const<i32>(5);

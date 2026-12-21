@@ -67,6 +67,7 @@ d2 use(d2 x, f2 y) { exhaust(1, 2, 3, 4, 5, x, y); return fd2(x); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = struct {
 // IR-NEXT:         field0 a: i32;
 // IR-NEXT:         field1 b: i32;

@@ -100,6 +100,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_test:[0-9]+]] @test(%[[VALUE_f:[0-9]+]] f: f64, %[[VALUE_i:[0-9]+]] i: f64) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if eq<f64, exceptions=ignore>(read<f64>(%[[VALUE_f]]), const<f64>(inf))

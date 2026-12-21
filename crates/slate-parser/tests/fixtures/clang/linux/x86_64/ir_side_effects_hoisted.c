@@ -35,6 +35,7 @@ void side_effects(struct Pair *p, int *a, int x, int y, int i, int c) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Pair:[0-9]+]] Pair = struct {
 // IR-NEXT:         field0 n: i32;
 // IR-NEXT:     } [size=4, align=4, offsets=[0]];

@@ -36,6 +36,7 @@ int widening_size = sizeof(struct widening);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_plain:[0-9]+]] plain = struct {
 // DEFAULT-NEXT:         field0 a: u8 : 3;
 // DEFAULT-NEXT:         field1 b: i32 : 4;
@@ -78,6 +79,7 @@ int widening_size = sizeof(struct widening);
 // ON-NEXT:         storage d64 [size=8, align=8];
 // ON-NEXT:         storage d128 [size=16, align=16];
 // ON-NEXT:     }
+// ON-NEXT:     atomic_layout = promote;
 // ON-NEXT:     type @type[[TYPE_plain:[0-9]+]] plain = struct {
 // ON-NEXT:         field0 a: u8 : 3;
 // ON-NEXT:         field1 b: i32 : 4;
@@ -120,6 +122,7 @@ int widening_size = sizeof(struct widening);
 // OFF-NEXT:         storage d64 [size=8, align=8];
 // OFF-NEXT:         storage d128 [size=16, align=16];
 // OFF-NEXT:     }
+// OFF-NEXT:     atomic_layout = promote;
 // OFF-NEXT:     type @type[[TYPE_plain:[0-9]+]] plain = struct {
 // OFF-NEXT:         field0 a: u8 : 3;
 // OFF-NEXT:         field1 b: i32 : 4;

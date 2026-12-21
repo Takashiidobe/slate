@@ -99,6 +99,7 @@ int uses(hidden_alias value) { return value + not_a_union + not_a_local; }
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     type @type[[TYPE_hidden_alias:[0-9]+]] hidden_alias = i32;
 // IR-WARN-NEXT:     global %[[VALUE_not_a_union:[0-9]+]] not_a_union: i32 [storage=static] [linkage=external];
 // IR-WARN-NEXT:     global %[[VALUE_not_a_record:[0-9]+]] not_a_record: i32 [storage=static] [linkage=external];

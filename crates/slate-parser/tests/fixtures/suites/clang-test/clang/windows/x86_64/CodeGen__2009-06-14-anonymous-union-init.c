@@ -37,6 +37,7 @@ struct Foo foo = { {}, 16877 };
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_sysfs_dirent:[0-9]+]] sysfs_dirent = struct {
 // DEFAULT-NEXT:         field0 <anonymous>: @type[[TYPE0:[0-9]+]];
 // DEFAULT-NEXT:         field1 s_mode: u16;

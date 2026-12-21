@@ -42,6 +42,7 @@ int block(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_file_count:[0-9]+]] file_count: i32 [storage=static] [const] = const<i32>(3) [linkage=external];
 // IR-NEXT:     global %[[VALUE_wrapped:[0-9]+]] wrapped: u8 [storage=static] [const] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(const<i32>(300))) [linkage=external];
 // IR-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: i64 [storage=static] [const] = widen<i64, reason=assign>(const<i32>(2)) [linkage=external];

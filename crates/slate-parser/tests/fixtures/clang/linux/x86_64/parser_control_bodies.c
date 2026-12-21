@@ -60,6 +60,7 @@ int nested_typedef(void) {
 // C89-NEXT:         storage d64 [size=8, align=8];
 // C89-NEXT:         storage d128 [size=16, align=16];
 // C89-NEXT:     }
+// C89-NEXT:     atomic_layout = promote;
 // C89-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i32;
 // C89-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // C89-NEXT:         %[[VALUE_T:[0-9]+]] T = const<i32>(1);
@@ -184,6 +185,7 @@ int nested_typedef(void) {
 // C99-NEXT:         storage d64 [size=8, align=8];
 // C99-NEXT:         storage d128 [size=16, align=16];
 // C99-NEXT:     }
+// C99-NEXT:     atomic_layout = promote;
 // C99-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i32;
 // C99-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // C99-NEXT:         %[[VALUE_T:[0-9]+]] T = const<i32>(1);

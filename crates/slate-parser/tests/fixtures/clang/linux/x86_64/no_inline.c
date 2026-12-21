@@ -41,6 +41,7 @@ int no_inline_undefined;
 // UNOPTIMIZED-NEXT:         storage d64 [size=8, align=8];
 // UNOPTIMIZED-NEXT:         storage d128 [size=16, align=16];
 // UNOPTIMIZED-NEXT:     }
+// UNOPTIMIZED-NEXT:     atomic_layout = promote;
 // UNOPTIMIZED-NEXT:     global %[[VALUE_no_inline_defined:[0-9]+]] no_inline_defined: i32 [storage=static] [linkage=external];
 // UNOPTIMIZED-NEXT: }
 // SLATE-FILECHECK-END UNOPTIMIZED
@@ -67,6 +68,7 @@ int no_inline_undefined;
 // OPTIMIZED-NEXT:         storage d64 [size=8, align=8];
 // OPTIMIZED-NEXT:         storage d128 [size=16, align=16];
 // OPTIMIZED-NEXT:     }
+// OPTIMIZED-NEXT:     atomic_layout = promote;
 // OPTIMIZED-NEXT:     global %[[VALUE_no_inline_undefined:[0-9]+]] no_inline_undefined: i32 [storage=static] [linkage=external];
 // OPTIMIZED-NEXT: }
 // SLATE-FILECHECK-END OPTIMIZED
@@ -93,6 +95,7 @@ int no_inline_undefined;
 // NO_INLINE-NEXT:         storage d64 [size=8, align=8];
 // NO_INLINE-NEXT:         storage d128 [size=16, align=16];
 // NO_INLINE-NEXT:     }
+// NO_INLINE-NEXT:     atomic_layout = promote;
 // NO_INLINE-NEXT:     global %[[VALUE_no_inline_defined:[0-9]+]] no_inline_defined: i32 [storage=static] [linkage=external];
 // NO_INLINE-NEXT: }
 // SLATE-FILECHECK-END NO_INLINE
@@ -119,6 +122,7 @@ int no_inline_undefined;
 // NO_INLINE_FUNCTIONS-NEXT:         storage d64 [size=8, align=8];
 // NO_INLINE_FUNCTIONS-NEXT:         storage d128 [size=16, align=16];
 // NO_INLINE_FUNCTIONS-NEXT:     }
+// NO_INLINE_FUNCTIONS-NEXT:     atomic_layout = promote;
 // NO_INLINE_FUNCTIONS-NEXT:     global %[[VALUE_no_inline_defined:[0-9]+]] no_inline_defined: i32 [storage=static] [linkage=external];
 // NO_INLINE_FUNCTIONS-NEXT: }
 // SLATE-FILECHECK-END NO_INLINE_FUNCTIONS
@@ -145,6 +149,7 @@ int no_inline_undefined;
 // INLINE_WINS-NEXT:         storage d64 [size=8, align=8];
 // INLINE_WINS-NEXT:         storage d128 [size=16, align=16];
 // INLINE_WINS-NEXT:     }
+// INLINE_WINS-NEXT:     atomic_layout = promote;
 // INLINE_WINS-NEXT:     global %[[VALUE_no_inline_undefined:[0-9]+]] no_inline_undefined: i32 [storage=static] [linkage=external];
 // INLINE_WINS-NEXT: }
 // SLATE-FILECHECK-END INLINE_WINS
@@ -171,6 +176,7 @@ int no_inline_undefined;
 // NO_INLINE_WINS-NEXT:         storage d64 [size=8, align=8];
 // NO_INLINE_WINS-NEXT:         storage d128 [size=16, align=16];
 // NO_INLINE_WINS-NEXT:     }
+// NO_INLINE_WINS-NEXT:     atomic_layout = promote;
 // NO_INLINE_WINS-NEXT:     global %[[VALUE_no_inline_defined:[0-9]+]] no_inline_defined: i32 [storage=static] [linkage=external];
 // NO_INLINE_WINS-NEXT: }
 // SLATE-FILECHECK-END NO_INLINE_WINS

@@ -73,6 +73,7 @@ struct s2 d7[][1][0] = { 1, 2 }; /* { dg-warning "excess elements|near init" } *
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_s0:[0-9]+]] s0 = struct {
 // DEFAULT-NEXT:     } [size=0, align=1, offsets=[]];

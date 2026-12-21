@@ -33,6 +33,7 @@ void tentative_zero(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     global %[[VALUE_tentative:[0-9]+]] tentative: i32 [storage=static] [const] [linkage=internal];
 // IR-NEXT:     global %[[VALUE_external:[0-9]+]] external: i32 [storage=static] [const] [linkage=external];

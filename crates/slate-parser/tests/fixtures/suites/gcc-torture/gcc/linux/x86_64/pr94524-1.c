@@ -40,6 +40,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<i8, 16>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_c:[0-9]+]] c: vector<i8, 16> [c="V"]) -> vector<i8, 16> [linkage=internal] [inline=never] [definition=emitted] [abi=sysv64(direct) -> direct] [fallthrough=ub_if_used] [c="V(V)"] {

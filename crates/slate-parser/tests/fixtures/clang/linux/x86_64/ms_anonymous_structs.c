@@ -56,6 +56,7 @@ int sum(struct outer *o) { return o->a + o->t + o->u + o->c + o->b; }
 // FLAG-NEXT:         storage d64 [size=8, align=8];
 // FLAG-NEXT:         storage d128 [size=16, align=16];
 // FLAG-NEXT:     }
+// FLAG-NEXT:     atomic_layout = promote;
 // FLAG-NEXT:     type @type[[TYPE_inner:[0-9]+]] inner = struct {
 // FLAG-NEXT:         field0 a: i32;
 // FLAG-NEXT:     } [size=4, align=4, offsets=[0]];
@@ -106,6 +107,7 @@ int sum(struct outer *o) { return o->a + o->t + o->u + o->c + o->b; }
 // EXT-NEXT:         storage d64 [size=8, align=8];
 // EXT-NEXT:         storage d128 [size=16, align=16];
 // EXT-NEXT:     }
+// EXT-NEXT:     atomic_layout = promote;
 // EXT-NEXT:     type @type[[TYPE_inner:[0-9]+]] inner = struct {
 // EXT-NEXT:         field0 a: i32;
 // EXT-NEXT:     } [size=4, align=4, offsets=[0]];
@@ -156,6 +158,7 @@ int sum(struct outer *o) { return o->a + o->t + o->u + o->c + o->b; }
 // COMPAT-NEXT:         storage d64 [size=8, align=8];
 // COMPAT-NEXT:         storage d128 [size=16, align=16];
 // COMPAT-NEXT:     }
+// COMPAT-NEXT:     atomic_layout = promote;
 // COMPAT-NEXT:     type @type[[TYPE_inner:[0-9]+]] inner = struct {
 // COMPAT-NEXT:         field0 a: i32;
 // COMPAT-NEXT:     } [size=4, align=4, offsets=[0]];

@@ -63,6 +63,7 @@ void generic(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_shared:[0-9]+]] shared: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_expected:[0-9]+]] expected: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_desired:[0-9]+]] desired: i32 [storage=static] [linkage=external];

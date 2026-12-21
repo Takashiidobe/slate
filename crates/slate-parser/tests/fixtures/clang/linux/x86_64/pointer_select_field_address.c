@@ -50,6 +50,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_BigCount:[0-9]+]] BigCount = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_Accounting:[0-9]+]] Accounting = struct {
 // DEFAULT-NEXT:         field0 direct: u64 [c="BigCount"];

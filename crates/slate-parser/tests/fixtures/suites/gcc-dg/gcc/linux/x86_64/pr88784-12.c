@@ -55,6 +55,7 @@ _Bool or4(signed x, signed y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_or1:[0-9]+]] @or1(%[[VALUE_x:[0-9]+]] x: u32, %[[VALUE_y:[0-9]+]] y: u32) -> bool [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return logical_or<bool>(le<u32>(read<u32>(%[[VALUE_x]]), read<u32>(%[[VALUE_y]])), eq<u32>(read<u32>(%[[VALUE_x]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0))));

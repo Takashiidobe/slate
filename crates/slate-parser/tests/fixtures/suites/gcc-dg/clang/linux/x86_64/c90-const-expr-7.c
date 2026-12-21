@@ -60,6 +60,7 @@ int j[1] = { DBL_MAX }; /* { dg-warning "overflow in conversion" } */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i32 [storage=static] = float_to_int<i32, reason=assign, out_of_range=ub, exceptions=ignore>(const<f64>(1.7976931348623157e308)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i32 [storage=static] = float_to_int<i32, reason=explicit, out_of_range=ub, exceptions=ignore>(const<f64>(1.7976931348623157e308)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: u32 [storage=static] = float_to_int<u32, reason=assign, out_of_range=ub, exceptions=ignore>(neg<f64>(const<f64>(1.0))) [linkage=external];

@@ -37,6 +37,7 @@ struct outer {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_outer:[0-9]+]] outer = struct {
 // DEFAULT-NEXT:         field0 bits: array<u64, 16>;
 // DEFAULT-NEXT:         field1 value: @type[[TYPE0:[0-9]+]];
@@ -71,6 +72,7 @@ struct outer {
 // EXTRA-NEXT:         storage d64 [size=8, align=8];
 // EXTRA-NEXT:         storage d128 [size=16, align=16];
 // EXTRA-NEXT:     }
+// EXTRA-NEXT:     atomic_layout = promote;
 // EXTRA-NEXT:     type @type[[TYPE_outer:[0-9]+]] outer = struct {
 // EXTRA-NEXT:         field0 bits: array<u64, 16>;
 // EXTRA-NEXT:         field1 value: @type[[TYPE0:[0-9]+]];

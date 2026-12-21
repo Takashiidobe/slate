@@ -74,6 +74,7 @@ int _M_IX86_FP_value = _M_IX86_FP;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE___GNUC___value:[0-9]+]] __GNUC___value: i32 [storage=static] = const<i32>(4) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE___GNUC_MINOR___value:[0-9]+]] __GNUC_MINOR___value: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE___GNUC_PATCHLEVEL___value:[0-9]+]] __GNUC_PATCHLEVEL___value: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -107,6 +108,7 @@ int _M_IX86_FP_value = _M_IX86_FP;
 // EXT-NEXT:         storage d64 [size=8, align=8];
 // EXT-NEXT:         storage d128 [size=16, align=16];
 // EXT-NEXT:     }
+// EXT-NEXT:     atomic_layout = promote;
 // EXT-NEXT:     global %[[VALUE___GNUC___value:[0-9]+]] __GNUC___value: i32 [storage=static] = const<i32>(4) [linkage=external];
 // EXT-NEXT:     global %[[VALUE___GNUC_MINOR___value:[0-9]+]] __GNUC_MINOR___value: i32 [storage=static] = const<i32>(2) [linkage=external];
 // EXT-NEXT:     global %[[VALUE___GNUC_PATCHLEVEL___value:[0-9]+]] __GNUC_PATCHLEVEL___value: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -141,6 +143,7 @@ int _M_IX86_FP_value = _M_IX86_FP;
 // COMPAT-NEXT:         storage d64 [size=8, align=8];
 // COMPAT-NEXT:         storage d128 [size=16, align=16];
 // COMPAT-NEXT:     }
+// COMPAT-NEXT:     atomic_layout = promote;
 // COMPAT-NEXT:     global %[[VALUE__M_IX86_FP_value:[0-9]+]] _M_IX86_FP_value: i32 [storage=static] = const<i32>(2) [linkage=external];
 // COMPAT-NEXT: }
 // SLATE-FILECHECK-END COMPAT

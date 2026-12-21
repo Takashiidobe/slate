@@ -29,6 +29,7 @@ _Static_assert(_Generic(&wWinMain, int(__fastcall *(__stdcall *)(void))(int): 1,
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     fn %[[VALUE_WinMain:[0-9]+]] @WinMain(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE2:[0-9]+]] <unnamed>: ptr<i8>, %[[VALUE3:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_DllMain:[0-9]+]] @DllMain(%[[VALUE4:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE5:[0-9]+]] <unnamed>: u32, %[[VALUE6:[0-9]+]] <unnamed>: ptr<void>) -> i32 [linkage=external] [abi=x86_win32 fastcall(scalar, scalar, scalar) -> scalar];
 // DEFAULT-NEXT:     fn %[[VALUE_wWinMain:[0-9]+]] @wWinMain() -> ptr<fn fastcall(i32) -> i32> [linkage=external] [abi=x86_win32 stdcall() -> scalar];

@@ -39,6 +39,7 @@ rpmatch (const char *response)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_yesre:[0-9]+]] yesre: ptr<void> [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE___dummy:[0-9]+]] @__dummy(%[[VALUE___preg:[0-9]+]] __preg: ptr<void>, %[[VALUE___string:[0-9]+]] __string: ptr<const i8>) -> i32 [linkage=external];

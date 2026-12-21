@@ -234,6 +234,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i64 [storage=static] = reinterpret<i64, reason=assign>(const<i64>(568513516876543756)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i64 [storage=static] = reinterpret<i64, reason=assign>(neg<i64, overflow=ub>(const<i64>(754324895235774564))) [linkage=external];

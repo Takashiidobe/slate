@@ -30,6 +30,7 @@ void symbols(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_values:[0-9]+]] values: array<i32, 4> [storage=static] [align=16] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_function:[0-9]+]] @function() -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_symbols:[0-9]+]] @symbols() -> void [linkage=external] [fallthrough=ret_void] {

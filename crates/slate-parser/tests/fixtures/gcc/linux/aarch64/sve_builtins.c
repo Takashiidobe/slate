@@ -29,6 +29,7 @@ void clear(void) { svzero_za(); }
 // SVE-NEXT:         storage d64 [size=8, align=8];
 // SVE-NEXT:         storage d128 [size=16, align=16];
 // SVE-NEXT:     }
+// SVE-NEXT:     atomic_layout = unchanged;
 // SVE-NEXT:     type @type[[TYPE_svpattern:[0-9]+]] svpattern = enum : u32 {
 // SVE-NEXT:         %[[VALUE_SV_POW2:[0-9]+]] SV_POW2 = const<i32>(0);
 // SVE-NEXT:         %[[VALUE_SV_VL1:[0-9]+]] SV_VL1 = const<i32>(1);

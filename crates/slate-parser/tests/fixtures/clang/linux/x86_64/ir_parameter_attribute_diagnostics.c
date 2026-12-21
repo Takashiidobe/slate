@@ -136,6 +136,7 @@ void f(__declspec(code_seg("s")) int p);
 // IR-WARN_ALIGNED-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN_ALIGNED-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN_ALIGNED-NEXT:     }
+// IR-WARN_ALIGNED-NEXT:     atomic_layout = promote;
 // IR-WARN_ALIGNED-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_q:[0-9]+]] q: i32) -> void [linkage=external];
 // IR-WARN_ALIGNED-NEXT: }
 // SLATE-FILECHECK-END IR-WARN_ALIGNED
@@ -162,6 +163,7 @@ void f(__declspec(code_seg("s")) int p);
 // IR-WARN_ALIGNAS-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN_ALIGNAS-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN_ALIGNAS-NEXT:     }
+// IR-WARN_ALIGNAS-NEXT:     atomic_layout = promote;
 // IR-WARN_ALIGNAS-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_p:[0-9]+]] p: i32) -> void [linkage=external];
 // IR-WARN_ALIGNAS-NEXT: }
 // SLATE-FILECHECK-END IR-WARN_ALIGNAS
@@ -188,6 +190,7 @@ void f(__declspec(code_seg("s")) int p);
 // IR-WARN_SYMBOL-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN_SYMBOL-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN_SYMBOL-NEXT:     }
+// IR-WARN_SYMBOL-NEXT:     atomic_layout = promote;
 // IR-WARN_SYMBOL-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_p:[0-9]+]] p: i32) -> void [linkage=external];
 // IR-WARN_SYMBOL-NEXT: }
 // SLATE-FILECHECK-END IR-WARN_SYMBOL
@@ -214,6 +217,7 @@ void f(__declspec(code_seg("s")) int p);
 // IR-WARN_LAYOUT-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN_LAYOUT-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN_LAYOUT-NEXT:     }
+// IR-WARN_LAYOUT-NEXT:     atomic_layout = promote;
 // IR-WARN_LAYOUT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_p:[0-9]+]] p: i32) -> void [linkage=external];
 // IR-WARN_LAYOUT-NEXT: }
 // SLATE-FILECHECK-END IR-WARN_LAYOUT
@@ -240,6 +244,7 @@ void f(__declspec(code_seg("s")) int p);
 // VECTOR-NEXT:         storage d64 [size=8, align=8];
 // VECTOR-NEXT:         storage d128 [size=16, align=16];
 // VECTOR-NEXT:     }
+// VECTOR-NEXT:     atomic_layout = promote;
 // VECTOR-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_p:[0-9]+]] p: vector<i32, 4>) -> void [linkage=external] [abi=sysv64(direct) -> void];
 // VECTOR-NEXT: }
 // SLATE-FILECHECK-END VECTOR
@@ -266,6 +271,7 @@ void f(__declspec(code_seg("s")) int p);
 // IR-WARN_IGNORED-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN_IGNORED-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN_IGNORED-NEXT:     }
+// IR-WARN_IGNORED-NEXT:     atomic_layout = promote;
 // IR-WARN_IGNORED-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_p:[0-9]+]] p: i32) -> void [linkage=external];
 // IR-WARN_IGNORED-NEXT: }
 // SLATE-FILECHECK-END IR-WARN_IGNORED

@@ -42,6 +42,7 @@ void location_completer (char *text)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_make_file_symbol_completion_list:[0-9]+]] @make_file_symbol_completion_list(%[[VALUE0:[0-9]+]] <unnamed>: ptr<i8>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_location_completer:[0-9]+]] @location_completer(%[[VALUE_text:[0-9]+]] text: ptr<i8>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_p:[0-9]+]] p: ptr<i8> [storage=automatic];

@@ -31,6 +31,7 @@ vector alias(vector value) { return value; }
 // SVE-NEXT:         storage d64 [size=8, align=8];
 // SVE-NEXT:         storage d128 [size=16, align=16];
 // SVE-NEXT:     }
+// SVE-NEXT:     atomic_layout = unchanged;
 // SVE-NEXT:     type @type[[TYPE_vector:[0-9]+]] vector = sizeless<svint32_t>;
 // SVE-NEXT:     fn %[[VALUE_identity:[0-9]+]] @identity(%[[VALUE_value:[0-9]+]] value: sizeless<svint32_t>) -> sizeless<svint32_t> [linkage=external] [fallthrough=ub_if_used] {
 // SVE-NEXT:         return read<sizeless<svint32_t>>(%[[VALUE_value]]);

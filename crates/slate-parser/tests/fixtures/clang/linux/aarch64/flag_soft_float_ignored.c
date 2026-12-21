@@ -25,6 +25,7 @@ int value;
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external];
 // CHECK-NEXT: }
 // SLATE-FILECHECK-END CHECK

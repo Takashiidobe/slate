@@ -206,6 +206,7 @@ struct hfa pass_hfa(struct hfa value) {
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     alloca [padding=0, align=8];
 // CHECK-NEXT:     type @type[[TYPE_hfa:[0-9]+]] hfa = struct {
 // CHECK-NEXT:         field0 a: f32;

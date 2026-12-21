@@ -74,6 +74,7 @@ main (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_f:[0-9]+]] f: volatile f32 [storage=static] = const<f32>(bits=0x7fa00000) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: volatile f64 [storage=static] = const<f64>(bits=0x7ff4000000000000) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ld:[0-9]+]] ld: volatile f80 [storage=static] = const<f80>(bits=0x7fffa000000000000000) [linkage=external];

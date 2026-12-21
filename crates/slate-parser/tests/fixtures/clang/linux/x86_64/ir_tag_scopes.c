@@ -68,6 +68,7 @@ struct Outer2 outer2_object;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Fwd:[0-9]+]] Fwd = struct incomplete;
 // IR-NEXT:     type @type[[TYPE_Ret:[0-9]+]] Ret = struct incomplete;
 // IR-NEXT:     type @type[[TYPE_Completed:[0-9]+]] Completed = struct {

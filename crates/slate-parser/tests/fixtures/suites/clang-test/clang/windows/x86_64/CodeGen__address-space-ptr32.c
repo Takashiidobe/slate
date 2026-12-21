@@ -63,6 +63,7 @@ size_t test_calling_strlen_with_64_bit_pointer ( char *s ) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_IP32_PTR:[0-9]+]] IP32_PTR = ptr<i32, ptr32_sptr>;
 // DEFAULT-NEXT:     type @type[[TYPE_int_star:[0-9]+]] int_star = ptr<i32>;

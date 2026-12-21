@@ -60,6 +60,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_yaml_char_t:[0-9]+]] yaml_char_t = u8;
 // DEFAULT-NEXT:     type @type[[TYPE_yaml_read_handler_t:[0-9]+]] yaml_read_handler_t = fn(ptr<void>, ptr<u8>, u64, ptr<u64>) -> i32 [c="int(void *, yaml_char_t *, unsigned long, unsigned long *)"];
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = struct {

@@ -33,6 +33,7 @@ void symbols(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=0, align=8];
 // IR-NEXT:     global %[[VALUE_global:[0-9]+]] global: i32 [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_pairs:[0-9]+]] @pairs(%[[VALUE_a:[0-9]+]] a: i64, %[[VALUE_d:[0-9]+]] d: f64) -> void [linkage=external] [fallthrough=ret_void] {

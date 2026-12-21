@@ -34,6 +34,7 @@ __arm_new("za") void fresh(void) {}
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_typed:[0-9]+]] typed = fn(i32) -> void;
 // IR-NEXT:     global %[[VALUE_pointer:[0-9]+]] pointer: ptr<fn() -> void> [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_streaming:[0-9]+]] @streaming() -> void [linkage=external] [sme=streaming];

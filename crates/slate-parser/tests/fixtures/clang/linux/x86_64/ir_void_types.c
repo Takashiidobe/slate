@@ -42,6 +42,7 @@ here:
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_alias:[0-9]+]] alias = void;
 // IR-NEXT:     extern %[[VALUE_incomplete_object:[0-9]+]] incomplete_object: void [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_returns_nothing:[0-9]+]] @returns_nothing() -> void [linkage=external] [c="alias(void)"];

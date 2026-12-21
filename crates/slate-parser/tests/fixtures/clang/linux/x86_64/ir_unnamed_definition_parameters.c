@@ -31,6 +31,7 @@ int callback(int (*)(int), int x) { return x; }
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     fn %[[VALUE_first:[0-9]+]] @first(%[[VALUE0:[0-9]+]] <unnamed>: i32, %[[VALUE_b:[0-9]+]] b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // C23-NEXT:         return read<i32>(%[[VALUE_b]]);
 // C23-NEXT:     }
@@ -64,6 +65,7 @@ int callback(int (*)(int), int x) { return x; }
 // GNU23-NEXT:         storage d64 [size=8, align=8];
 // GNU23-NEXT:         storage d128 [size=16, align=16];
 // GNU23-NEXT:     }
+// GNU23-NEXT:     atomic_layout = promote;
 // GNU23-NEXT:     fn %[[VALUE_first:[0-9]+]] @first(%[[VALUE0:[0-9]+]] <unnamed>: i32, %[[VALUE_b:[0-9]+]] b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // GNU23-NEXT:         return read<i32>(%[[VALUE_b]]);
 // GNU23-NEXT:     }

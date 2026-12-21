@@ -32,6 +32,7 @@ int fixed_value(enum Fixed f) { return f + F1; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Small:[0-9]+]] Small = enum : u32 {
 // IR-NEXT:         %[[VALUE_S0:[0-9]+]] S0 = const<i32>(0);
 // IR-NEXT:         %[[VALUE_S1:[0-9]+]] S1 = const<i32>(1);

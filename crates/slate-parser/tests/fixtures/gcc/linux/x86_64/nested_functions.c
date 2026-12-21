@@ -76,6 +76,7 @@ int shadowed(int x) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     global %[[VALUE_calls:[0-9]+]] calls: i32 [storage=static] [linkage=internal];
 // IR-NEXT:     fn %[[VALUE_inner:[0-9]+]] @inner(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

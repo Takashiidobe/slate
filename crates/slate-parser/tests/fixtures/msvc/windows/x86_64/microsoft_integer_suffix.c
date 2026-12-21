@@ -47,6 +47,7 @@ char narrow = 300i8;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     global %[[VALUE_max:[0-9]+]] max: i64 [storage=static] = const<i64>(9223372036854775807) [linkage=external];
 // IR-NEXT:     global %[[VALUE_min:[0-9]+]] min: i64 [storage=static] = sub<i64>(neg<i64>(const<i64>(9223372036854775807)), widen<i64>(const<i32>(1))) [linkage=external];
 // IR-NEXT:     global %[[VALUE_all:[0-9]+]] all: u64 [storage=static] = const<u64>(18446744073709551615) [linkage=external];

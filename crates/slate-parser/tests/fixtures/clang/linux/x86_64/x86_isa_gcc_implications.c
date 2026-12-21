@@ -59,6 +59,7 @@ int val__BIGGEST_ALIGNMENT__[__BIGGEST_ALIGNMENT__ + 1];
 // CLANG-NO-FMA-NEXT:         storage d64 [size=8, align=8];
 // CLANG-NO-FMA-NEXT:         storage d128 [size=16, align=16];
 // CLANG-NO-FMA-NEXT:     }
+// CLANG-NO-FMA-NEXT:     atomic_layout = promote;
 // CLANG-NO-FMA-NEXT:     global %[[VALUE_val__SSE4_2__:[0-9]+]] val__SSE4_2__: array<i32, 2> [storage=static] [linkage=external];
 // CLANG-NO-FMA-NEXT:     global %[[VALUE_val__AVX__:[0-9]+]] val__AVX__: array<i32, 2> [storage=static] [linkage=external];
 // CLANG-NO-FMA-NEXT:     global %[[VALUE_val__AVX2__:[0-9]+]] val__AVX2__: array<i32, 2> [storage=static] [linkage=external];

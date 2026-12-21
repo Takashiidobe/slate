@@ -70,6 +70,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = unchanged;
 // BASE-NEXT:     alloca [padding=8, align=16];
 // BASE-NEXT:     global %[[VALUE_has_mmx:[0-9]+]] has_mmx: i32 [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_has_sse:[0-9]+]] has_sse: i32 [storage=static] [linkage=external];
@@ -103,6 +104,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // GENERAL-REGS-ONLY-NEXT:         storage d64 [size=8, align=8];
 // GENERAL-REGS-ONLY-NEXT:         storage d128 [size=16, align=16];
 // GENERAL-REGS-ONLY-NEXT:     }
+// GENERAL-REGS-ONLY-NEXT:     atomic_layout = unchanged;
 // GENERAL-REGS-ONLY-NEXT:     alloca [padding=8, align=16];
 // GENERAL-REGS-ONLY-NEXT:     global %[[VALUE_has_soft_float:[0-9]+]] has_soft_float: i32 [storage=static] [linkage=external];
 // GENERAL-REGS-ONLY-NEXT:     global %[[VALUE_val_gcc_iec_559:[0-9]+]] val_gcc_iec_559: array<i32, 1> [storage=static] [linkage=external];
@@ -132,6 +134,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // LATER-SSE-NEXT:         storage d64 [size=8, align=8];
 // LATER-SSE-NEXT:         storage d128 [size=16, align=16];
 // LATER-SSE-NEXT:     }
+// LATER-SSE-NEXT:     atomic_layout = unchanged;
 // LATER-SSE-NEXT:     alloca [padding=8, align=16];
 // LATER-SSE-NEXT:     global %[[VALUE_has_sse:[0-9]+]] has_sse: i32 [storage=static] [linkage=external];
 // LATER-SSE-NEXT:     global %[[VALUE_has_sse2:[0-9]+]] has_sse2: i32 [storage=static] [linkage=external];
@@ -165,6 +168,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // EARLIER-SSE-NEXT:         storage d64 [size=8, align=8];
 // EARLIER-SSE-NEXT:         storage d128 [size=16, align=16];
 // EARLIER-SSE-NEXT:     }
+// EARLIER-SSE-NEXT:     atomic_layout = unchanged;
 // EARLIER-SSE-NEXT:     alloca [padding=8, align=16];
 // EARLIER-SSE-NEXT:     global %[[VALUE_has_soft_float:[0-9]+]] has_soft_float: i32 [storage=static] [linkage=external];
 // EARLIER-SSE-NEXT:     global %[[VALUE_val_gcc_iec_559:[0-9]+]] val_gcc_iec_559: array<i32, 1> [storage=static] [linkage=external];
@@ -194,6 +198,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // NO-SSE-SSE-NEXT:         storage d64 [size=8, align=8];
 // NO-SSE-SSE-NEXT:         storage d128 [size=16, align=16];
 // NO-SSE-SSE-NEXT:     }
+// NO-SSE-SSE-NEXT:     atomic_layout = unchanged;
 // NO-SSE-SSE-NEXT:     alloca [padding=8, align=16];
 // NO-SSE-SSE-NEXT:     global %[[VALUE_has_mmx:[0-9]+]] has_mmx: i32 [storage=static] [linkage=external];
 // NO-SSE-SSE-NEXT:     global %[[VALUE_has_sse:[0-9]+]] has_sse: i32 [storage=static] [linkage=external];
@@ -227,6 +232,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // AVX-AFTER-NEXT:         storage d64 [size=8, align=8];
 // AVX-AFTER-NEXT:         storage d128 [size=16, align=16];
 // AVX-AFTER-NEXT:     }
+// AVX-AFTER-NEXT:     atomic_layout = unchanged;
 // AVX-AFTER-NEXT:     alloca [padding=8, align=32];
 // AVX-AFTER-NEXT:     global %[[VALUE_has_avx:[0-9]+]] has_avx: i32 [storage=static] [linkage=external];
 // AVX-AFTER-NEXT:     global %[[VALUE_has_popcnt:[0-9]+]] has_popcnt: i32 [storage=static] [linkage=external];
@@ -263,6 +269,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // AVX-BEFORE-NEXT:         storage d64 [size=8, align=8];
 // AVX-BEFORE-NEXT:         storage d128 [size=16, align=16];
 // AVX-BEFORE-NEXT:     }
+// AVX-BEFORE-NEXT:     atomic_layout = unchanged;
 // AVX-BEFORE-NEXT:     alloca [padding=8, align=16];
 // AVX-BEFORE-NEXT:     global %[[VALUE_has_popcnt:[0-9]+]] has_popcnt: i32 [storage=static] [linkage=external];
 // AVX-BEFORE-NEXT:     global %[[VALUE_has_crc32:[0-9]+]] has_crc32: i32 [storage=static] [linkage=external];

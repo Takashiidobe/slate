@@ -50,6 +50,7 @@ void c_foo(int n, double *y);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_omp_interop_t:[0-9]+]] omp_interop_t = ptr<void>;
 // DEFAULT-NEXT:     fn %[[VALUE_win_foov:[0-9]+]] @win_foov(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_y:[0-9]+]] y: ptr<f64>, %[[VALUE_interop_obj:[0-9]+]] interop_obj: ptr<void>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_win_foo:[0-9]+]] @win_foo(%[[VALUE_n_2:[0-9]+]] n: i32, %[[VALUE_y_2:[0-9]+]] y: ptr<f64>) -> void [linkage=external];

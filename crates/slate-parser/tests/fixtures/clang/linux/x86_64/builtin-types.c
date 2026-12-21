@@ -58,6 +58,7 @@ unsigned _BitInt(33) unsigned_bit_int_value;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_bool_value:[0-9]+]] bool_value: bool [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_bfloat16_value:[0-9]+]] bfloat16_value: bf16 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_char_value:[0-9]+]] char_value: i8 [storage=static] [linkage=external];

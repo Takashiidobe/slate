@@ -56,6 +56,7 @@ int attr_false;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_builtin_false:[0-9]+]] builtin_false: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ext_false:[0-9]+]] ext_false: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_feat_false:[0-9]+]] feat_false: i32 [storage=static] [linkage=external];

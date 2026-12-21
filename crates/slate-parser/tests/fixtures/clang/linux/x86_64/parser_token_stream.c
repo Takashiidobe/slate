@@ -77,6 +77,7 @@ typedef struct Payload { int value; int (*callback)(int); } Payload; enum Mode :
 // COMPACT-NEXT:         storage d64 [size=8, align=8];
 // COMPACT-NEXT:         storage d128 [size=16, align=16];
 // COMPACT-NEXT:     }
+// COMPACT-NEXT:     atomic_layout = promote;
 // COMPACT-NEXT:     type @type[[TYPE_Payload:[0-9]+]] Payload = struct {
 // COMPACT-NEXT:         field0 value: i32;
 // COMPACT-NEXT:         field1 callback: ptr<fn(i32) -> i32>;
@@ -119,6 +120,7 @@ typedef struct Payload { int value; int (*callback)(int); } Payload; enum Mode :
 // SPLIT-NEXT:         storage d64 [size=8, align=8];
 // SPLIT-NEXT:         storage d128 [size=16, align=16];
 // SPLIT-NEXT:     }
+// SPLIT-NEXT:     atomic_layout = promote;
 // SPLIT-NEXT:     type @type[[TYPE_Payload:[0-9]+]] Payload = struct {
 // SPLIT-NEXT:         field0 value: i32;
 // SPLIT-NEXT:         field1 callback: ptr<fn(i32) -> i32>;
@@ -161,6 +163,7 @@ typedef struct Payload { int value; int (*callback)(int); } Payload; enum Mode :
 // MACRO-NEXT:         storage d64 [size=8, align=8];
 // MACRO-NEXT:         storage d128 [size=16, align=16];
 // MACRO-NEXT:     }
+// MACRO-NEXT:     atomic_layout = promote;
 // MACRO-NEXT:     type @type[[TYPE_Payload:[0-9]+]] Payload = struct {
 // MACRO-NEXT:         field0 value: i32;
 // MACRO-NEXT:         field1 callback: ptr<fn(i32) -> i32>;

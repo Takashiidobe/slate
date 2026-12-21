@@ -41,6 +41,7 @@ void reference() { x++; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=thread] [linkage=external] [visibility=hidden];
 // DEFAULT-NEXT:     fn %[[VALUE_reference:[0-9]+]] @reference() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));

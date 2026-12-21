@@ -30,6 +30,7 @@ v4si same_type(v2di x) { return __builtin_convertvector((v4si)x, v4si); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_v4si:[0-9]+]] v4si = vector<i32, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_v4sf:[0-9]+]] v4sf = vector<f32, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_v2di:[0-9]+]] v2di = vector<i64, 2>;

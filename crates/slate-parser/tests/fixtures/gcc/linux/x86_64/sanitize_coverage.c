@@ -36,6 +36,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_macro_coverage:[0-9]+]] macro_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -64,6 +65,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // TRACE-NEXT:         storage d64 [size=8, align=8];
 // TRACE-NEXT:         storage d128 [size=16, align=16];
 // TRACE-NEXT:     }
+// TRACE-NEXT:     atomic_layout = unchanged;
 // TRACE-NEXT:     alloca [padding=8, align=16];
 // TRACE-NEXT:     global %[[VALUE_macro_coverage:[0-9]+]] macro_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // TRACE-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -92,6 +94,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // NEGATED-NEXT:         storage d64 [size=8, align=8];
 // NEGATED-NEXT:         storage d128 [size=16, align=16];
 // NEGATED-NEXT:     }
+// NEGATED-NEXT:     atomic_layout = unchanged;
 // NEGATED-NEXT:     alloca [padding=8, align=16];
 // NEGATED-NEXT:     global %[[VALUE_macro_coverage:[0-9]+]] macro_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // NEGATED-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];

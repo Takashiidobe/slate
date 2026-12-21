@@ -42,6 +42,7 @@ unsigned long ignored(int r __attribute__((unused))) { return _Alignof(r); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_aligned_attribute:[0-9]+]] @aligned_attribute(%[[VALUE_q:[0-9]+]] q: i32) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return reinterpret<u64>(const<u64>(16) [c="__size_t"]);
 // IR-NEXT:     }

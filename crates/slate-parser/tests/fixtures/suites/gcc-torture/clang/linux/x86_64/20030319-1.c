@@ -38,6 +38,7 @@ INT_64 int_64_com (INT_64 a)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = struct {
 // DEFAULT-NEXT:         field0 digits: array<u16, 4>;
 // DEFAULT-NEXT:     } [size=8, align=2, offsets=[0]];

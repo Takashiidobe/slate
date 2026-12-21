@@ -76,6 +76,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_Q:[0-9]+]] Q = vector<i16, 4>;
 // DEFAULT-NEXT:     global %[[VALUE_q1:[0-9]+]] q1: vector<i16, 4> [storage=static] = aggregate<vector<i16, 4>, zero_fill=true>(index0 = truncate<i16, reason=assign, fits=always>(const<i32>(1)), index1 = truncate<i16, reason=assign, fits=always>(const<i32>(2))) [linkage=external] [c="Q"];

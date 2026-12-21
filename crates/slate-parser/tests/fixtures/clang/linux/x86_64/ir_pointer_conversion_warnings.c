@@ -121,6 +121,7 @@ void passed_cast_argument(int *value) { take_unsigned((int *)value); }
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     fn %[[VALUE_take:[0-9]+]] @take(%[[VALUE0:[0-9]+]] <unnamed>: ptr<i32>) -> void [linkage=external];
 // IR-WARN-NEXT:     fn %[[VALUE_returned:[0-9]+]] @returned(%[[VALUE_value:[0-9]+]] value: ptr<i32>) -> ptr<u32> [linkage=external] [fallthrough=ub_if_used] {
 // IR-WARN-NEXT:         return pointer_cast<ptr<u32>, reason=return>(read<ptr<i32>>(%[[VALUE_value]]));

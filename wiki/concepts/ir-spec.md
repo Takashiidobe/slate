@@ -35,7 +35,7 @@ translation to Rust, not optimization.
 6. **The IR is self-describing.** No stage after parsing reads `CompilerOptions`
    or `Dialect`. A flag or target fact a later stage needs becomes an explicit
    attribute on the `Module` or on the node it affects (`Module::target`,
-   `machine`, `alloca`, `zero_init_padding_bits`); the conversion from options
+   `machine`, `alloca`, `atomic_layout`, `zero_init_padding_bits`); the conversion from options
    to that attribute lives in `slate-parser` (`sema/ir_attributes.rs`).
 7. **No side tables.** Every fact lives on the node it describes, is printed
    with it, and parses back, so `--check-ir-roundtrip --show-metadata` loses

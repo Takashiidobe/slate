@@ -29,6 +29,7 @@ int read_all(void) {
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     extern %[[VALUE_imported_tentative:[0-9]+]] imported_tentative: u16 [storage=static] [linkage=external] [dllimport];
 // CHECK-NEXT:     extern %[[VALUE_imported_extern:[0-9]+]] imported_extern: i32 [storage=static] [linkage=external] [dllimport];
 // CHECK-NEXT:     global %[[VALUE_exported_tentative:[0-9]+]] exported_tentative: i32 [storage=static] [linkage=external] [dllexport];

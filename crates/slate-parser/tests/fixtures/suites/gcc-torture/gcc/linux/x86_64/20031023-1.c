@@ -94,6 +94,7 @@ main (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_fn:[0-9]+]] fn: ptr<fn(ptr<const i8>) -> i32> [storage=static] = function_decay<ptr<fn(ptr<const i8>) -> i32>>(%[[VALUE_foo:[0-9]+]]) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];

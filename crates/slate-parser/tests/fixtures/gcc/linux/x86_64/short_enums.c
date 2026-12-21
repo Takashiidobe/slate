@@ -37,6 +37,7 @@ int wide_size = sizeof(enum wide);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_small:[0-9]+]] small = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_s0:[0-9]+]] s0 = const<i32>(1);
@@ -82,6 +83,7 @@ int wide_size = sizeof(enum wide);
 // SHORT-NEXT:         storage d64 [size=8, align=8];
 // SHORT-NEXT:         storage d128 [size=16, align=16];
 // SHORT-NEXT:     }
+// SHORT-NEXT:     atomic_layout = unchanged;
 // SHORT-NEXT:     alloca [padding=8, align=16];
 // SHORT-NEXT:     type @type[[TYPE_small:[0-9]+]] small = enum : u8 {
 // SHORT-NEXT:         %[[VALUE_s0:[0-9]+]] s0 = const<i32>(1);

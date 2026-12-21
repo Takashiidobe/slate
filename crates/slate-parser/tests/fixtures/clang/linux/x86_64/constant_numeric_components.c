@@ -36,6 +36,7 @@ _Static_assert(float_real == 0 && float_imag == 2, "");
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // IR-NEXT:         %[[VALUE_scalar_imag:[0-9]+]] scalar_imag = const<i32>(0);
 // IR-NEXT:         %[[VALUE_scalar_real:[0-9]+]] scalar_real = const<i32>(4);

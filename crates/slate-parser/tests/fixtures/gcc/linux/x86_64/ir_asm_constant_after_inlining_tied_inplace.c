@@ -47,6 +47,7 @@ unsigned use(unsigned *p) { return add_imm(40, 2) + add_inplace(1, 5) + counted(
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = unchanged;
 // O2-NEXT:     alloca [padding=8, align=16];
 // O2-NEXT:     global %[[VALUE_calls:[0-9]+]] calls: i32 [storage=static] [linkage=internal];
 // O2-NEXT:     fn %[[VALUE_use:[0-9]+]] @use(%[[VALUE_p:[0-9]+]] p: ptr<u32>) -> u32 [linkage=external] [fallthrough=ub_if_used] {

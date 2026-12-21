@@ -36,6 +36,7 @@ int conditions(int n) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE___assert2:[0-9]+]] @__assert2(%[[VALUE___file:[0-9]+]] __file: ptr<const u8>, %[[VALUE___line:[0-9]+]] __line: i32, %[[VALUE___function:[0-9]+]] __function: ptr<const u8>, %[[VALUE___msg:[0-9]+]] __msg: ptr<const u8>) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         assert(gt<i32>(read<i32>(%[[VALUE_n]]), const<i32>(1)));

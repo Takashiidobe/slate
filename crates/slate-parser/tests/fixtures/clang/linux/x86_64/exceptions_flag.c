@@ -35,6 +35,7 @@ int exceptions_enabled = 0;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_exceptions_enabled:[0-9]+]] exceptions_enabled: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT
@@ -61,6 +62,7 @@ int exceptions_enabled = 0;
 // ON-NEXT:         storage d64 [size=8, align=8];
 // ON-NEXT:         storage d128 [size=16, align=16];
 // ON-NEXT:     }
+// ON-NEXT:     atomic_layout = promote;
 // ON-NEXT:     global %[[VALUE_exceptions_enabled:[0-9]+]] exceptions_enabled: i32 [storage=static] = const<i32>(1) [linkage=external];
 // ON-NEXT: }
 // SLATE-FILECHECK-END ON
@@ -87,6 +89,7 @@ int exceptions_enabled = 0;
 // OFF-NEXT:         storage d64 [size=8, align=8];
 // OFF-NEXT:         storage d128 [size=16, align=16];
 // OFF-NEXT:     }
+// OFF-NEXT:     atomic_layout = promote;
 // OFF-NEXT:     global %[[VALUE_exceptions_enabled:[0-9]+]] exceptions_enabled: i32 [storage=static] = const<i32>(0) [linkage=external];
 // OFF-NEXT: }
 // SLATE-FILECHECK-END OFF

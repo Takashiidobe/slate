@@ -71,6 +71,7 @@ int f(void) { ;; return 0; };
 // IR-STRICT-NEXT:         storage d64 [size=8, align=8];
 // IR-STRICT-NEXT:         storage d128 [size=16, align=16];
 // IR-STRICT-NEXT:     }
+// IR-STRICT-NEXT:     atomic_layout = lock_prefix;
 // IR-STRICT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-STRICT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-STRICT-NEXT:         ;
@@ -101,6 +102,7 @@ int f(void) { ;; return 0; };
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // IR-DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-DEFAULT-NEXT:         ;
@@ -131,6 +133,7 @@ int f(void) { ;; return 0; };
 // IR-LOW-NEXT:         storage d64 [size=8, align=8];
 // IR-LOW-NEXT:         storage d128 [size=16, align=16];
 // IR-LOW-NEXT:     }
+// IR-LOW-NEXT:     atomic_layout = lock_prefix;
 // IR-LOW-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-LOW-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-LOW-NEXT:         ;

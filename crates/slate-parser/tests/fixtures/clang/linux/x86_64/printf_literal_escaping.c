@@ -39,6 +39,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 38> [storage=static] = code_units<array<i8, 38>>([123, 37, 100, 125, 32, 37, 37, 32, 34, 113, 117, 111, 116, 101, 100, 34, 32, 98, 97, 99, 107, 92, 115, 108, 97, 115, 104, 32, 37, 115, 124, 37, 99, 124, 37, 120, 10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 3> [storage=static] = code_units<array<i8, 3>>([104, 105, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 12> [storage=static] = code_units<array<i8, 12>>([125, 125, 37, 37, 123, 123, 37, 100, 125, 125, 10, 0]) [linkage=internal];

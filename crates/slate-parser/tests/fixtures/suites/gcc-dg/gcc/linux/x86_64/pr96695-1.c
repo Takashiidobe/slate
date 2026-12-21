@@ -43,6 +43,7 @@ _Bool and2(unsigned *x, unsigned *y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_and1:[0-9]+]] @and1(%[[VALUE_x:[0-9]+]] x: ptr<u32>, %[[VALUE_y:[0-9]+]] y: ptr<u32>) -> bool [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return logical_and<bool>(gt<ptr<u32>>(read<ptr<u32>>(%[[VALUE_x]]), read<ptr<u32>>(%[[VALUE_y]])), ne<ptr<u32>>(read<ptr<u32>>(%[[VALUE_x]]), null<ptr<u32>>));

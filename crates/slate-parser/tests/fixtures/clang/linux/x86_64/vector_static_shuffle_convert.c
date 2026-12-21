@@ -33,6 +33,7 @@ v4i use(void) { return shuffled + __builtin_convertvector(converted, v4i) + (v4i
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_v4i:[0-9]+]] v4i = vector<i32, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_v4u:[0-9]+]] v4u = vector<u32, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_v4f:[0-9]+]] v4f = vector<f32, 4>;

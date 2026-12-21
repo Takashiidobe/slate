@@ -59,6 +59,7 @@ typedef A (1) char* F3_2_3 (int, int, int);   // { dg-warning "ignoring attribut
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_F3_2_3:[0-9]+]] F3_2_3 = fn(i32, i32, i32) -> ptr<i8>;
 // DEFAULT-NEXT:     type @type[[TYPE_F3_2_3_2:[0-9]+]] F3_2_3 = fn(i32, i32, i32) -> ptr<i8>;

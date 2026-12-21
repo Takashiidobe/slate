@@ -79,6 +79,7 @@ int use_f(void) { return f(1, 2) + g + h; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     comment leading "/* leading record */" [spelling=[[#FILE0]]:59+20, expansion=[[#FILE0]]:59+20];
 // DEFAULT-NEXT:     comment detached "/* dangling */" [spelling=[[#FILE0]]:156+14, expansion=[[#FILE0]]:156+14];
 // DEFAULT-NEXT:     type @type[[TYPE_record:[0-9]+]] record = struct {

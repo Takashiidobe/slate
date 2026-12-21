@@ -42,6 +42,7 @@ void vectors(v4f v, v8f w, v16f z, float f) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v4f:[0-9]+]] v4f = vector<f32, 4>;
 // IR-NEXT:     type @type[[TYPE_v8f:[0-9]+]] v8f = vector<f32, 8>;
 // IR-NEXT:     type @type[[TYPE_v16f:[0-9]+]] v16f = vector<f32, 16>;

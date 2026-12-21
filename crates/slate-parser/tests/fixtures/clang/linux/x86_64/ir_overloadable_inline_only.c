@@ -39,6 +39,7 @@ int with_mode(const char *path) { return fancy_open(path, 64, 0600); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_raw_open:[0-9]+]] @raw_open(%[[VALUE_path:[0-9]+]] path: ptr<const i8>, %[[VALUE_flags:[0-9]+]] flags: i32, ...) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_fancy_open:[0-9]+]] @fancy_open(%[[VALUE_path_2:[0-9]+]] path: ptr<const i8>, %[[VALUE_flags_2:[0-9]+]] flags: i32) -> i32 [linkage=external] [inline=always] [definition=inline_only] [overloadable] [fallthrough=ub_if_used] {
 // IR-NEXT:         return call<i32, signature=fn(ptr<const i8>, i32, ...) -> i32>(%[[VALUE_raw_open]], read<ptr<const i8>>(%[[VALUE_path_2]]), read<i32>(%[[VALUE_flags_2]]));

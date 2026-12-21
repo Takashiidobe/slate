@@ -62,6 +62,7 @@ _Static_assert(__alignof__(((struct samples *)0)->values) == 2, "flexible array 
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_crypto_tfm:[0-9]+]] crypto_tfm = struct {
 // IR-NEXT:         field0 flags: u32;
 // IR-NEXT:         field1 crt_ctx: array<ptr<void>, incomplete>;

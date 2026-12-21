@@ -37,6 +37,7 @@ void broadcast(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_masked:[0-9]+]] @masked() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         asm volatile "vaddpd zmm8, zmm27, zmm6\nvaddpd zmm8{k1}, zmm27, zmm6\nvaddpd zmm8{k1}{z}, zmm27, zmm6" [dialect=intel] {
 // DEFAULT-NEXT:             template: "vaddpd zmm8, zmm27, zmm6\nvaddpd zmm8{k1}, zmm27, zmm6\nvaddpd zmm8{k1}{z}, zmm27, zmm6";

@@ -47,6 +47,7 @@ int main()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_v2df:[0-9]+]] v2df = vector<f64, 2>;
 // DEFAULT-NEXT:     type @type[[TYPE_v2di:[0-9]+]] v2di = vector<i64, 2>;

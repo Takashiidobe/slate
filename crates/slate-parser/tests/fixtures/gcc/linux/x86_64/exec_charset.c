@@ -39,6 +39,7 @@ int wide_character = L'\n';
 // EBCDIC-NEXT:         storage d64 [size=8, align=8];
 // EBCDIC-NEXT:         storage d128 [size=16, align=16];
 // EBCDIC-NEXT:     }
+// EBCDIC-NEXT:     atomic_layout = unchanged;
 // EBCDIC-NEXT:     alloca [padding=8, align=16];
 // EBCDIC-NEXT:     global %[[VALUE_narrow_name:[0-9]+]] narrow_name: array<i8, 8> [storage=static] [const] = code_units<array<i8, 8>>([201, 194, 212, 241, 240, 244, 247, 0]) [linkage=external];
 // EBCDIC-NEXT:     global %[[VALUE_wide_name:[0-9]+]] wide_name: array<i8, 9> [storage=static] [const] = code_units<array<i8, 9>>([228, 227, 198, 96, 243, 242, 194, 197, 0]) [linkage=external];
@@ -73,6 +74,7 @@ int wide_character = L'\n';
 // CP1252-NEXT:         storage d64 [size=8, align=8];
 // CP1252-NEXT:         storage d128 [size=16, align=16];
 // CP1252-NEXT:     }
+// CP1252-NEXT:     atomic_layout = unchanged;
 // CP1252-NEXT:     alloca [padding=8, align=16];
 // CP1252-NEXT:     global %[[VALUE_narrow_name:[0-9]+]] narrow_name: array<i8, 13> [storage=static] [const] = code_units<array<i8, 13>>([119, 105, 110, 100, 111, 119, 115, 45, 49, 50, 53, 50, 0]) [linkage=external];
 // CP1252-NEXT:     global %[[VALUE_wide_name:[0-9]+]] wide_name: array<i8, 8> [storage=static] [const] = code_units<array<i8, 8>>([117, 99, 115, 45, 52, 108, 101, 0]) [linkage=external];
@@ -106,6 +108,7 @@ int wide_character = L'\n';
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_narrow_name:[0-9]+]] narrow_name: array<i8, 6> [storage=static] [const] = code_units<array<i8, 6>>([85, 84, 70, 45, 56, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_wide_name:[0-9]+]] wide_name: array<i8, 9> [storage=static] [const] = code_units<array<i8, 9>>([85, 84, 70, 45, 51, 50, 76, 69, 0]) [linkage=external];

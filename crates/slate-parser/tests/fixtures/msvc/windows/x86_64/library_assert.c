@@ -36,6 +36,7 @@ int conditions(int n) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = u16;
 // DEFAULT-NEXT:     fn %[[VALUE__wassert:[0-9]+]] @_wassert(%[[VALUE__Message:[0-9]+]] _Message: ptr<const u16> [c="const wchar_t *"], %[[VALUE__File:[0-9]+]] _File: ptr<const u16> [c="const wchar_t *"], %[[VALUE__Line:[0-9]+]] _Line: u32) -> void [linkage=external] [c="void(const wchar_t *, const wchar_t *, unsigned int)"];
 // DEFAULT-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

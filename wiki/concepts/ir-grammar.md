@@ -70,6 +70,7 @@ before its declaration (a function called before its definition, a loop ID in
 module     = "module" "{" target [ "freestanding" ";" ] [ "nostdinc" ";" ]
              [ "null_pointer_is_valid" ";" ]
              [ "zero_init_padding_bits" "=" ( "unions" | "all" ) ";" ]
+             "atomic_layout" "=" ( "unchanged" | "promote" | "lock_prefix" ) ";"
              [ "alloca" "[padding=" int ", align=" int "]" ";" ]
              [ "machine" "[" machine_fact { "," machine_fact } "]" ";" ]
              { asm } { linker_option } { type_def } { global } { function }

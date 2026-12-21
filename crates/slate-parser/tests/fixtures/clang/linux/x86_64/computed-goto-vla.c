@@ -47,6 +47,7 @@ int vla_sum(int n, int arr[n]) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_computed_goto:[0-9]+]] @computed_goto(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_labels:[0-9]+]] labels: array<ptr<void>, 2> [storage=automatic] [align=16] = aggregate<array<ptr<void>, 2>, zero_fill=false>(index0 = label_addr<ptr<void>>(%[[VALUE_L0:[0-9]+]]), index1 = label_addr<ptr<void>>(%[[VALUE_L1:[0-9]+]]));
 // DEFAULT-NEXT:         goto %[[VALUE_L1]];
@@ -86,6 +87,7 @@ int vla_sum(int n, int arr[n]) {
 // COMPUTED-NEXT:         storage d64 [size=8, align=8];
 // COMPUTED-NEXT:         storage d128 [size=16, align=16];
 // COMPUTED-NEXT:     }
+// COMPUTED-NEXT:     atomic_layout = promote;
 // COMPUTED-NEXT:     fn %[[VALUE_computed_goto:[0-9]+]] @computed_goto(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // COMPUTED-NEXT:         let %[[VALUE_labels:[0-9]+]] labels: array<ptr<void>, 2> [storage=automatic] [align=16] = aggregate<array<ptr<void>, 2>, zero_fill=false>(index0 = label_addr<ptr<void>>(%[[VALUE_L0:[0-9]+]]), index1 = label_addr<ptr<void>>(%[[VALUE_L1:[0-9]+]]));
 // COMPUTED-NEXT:         goto *read<ptr<void>>(deref(ptr_offset<ptr<ptr<void>>, subtract=false, element=ptr<void>, overflow=ub>(array_decay<ptr<ptr<void>>, length=Some(2)>(%[[VALUE_labels]]), read<i32>(%[[VALUE_n]]))));
@@ -125,6 +127,7 @@ int vla_sum(int n, int arr[n]) {
 // DOUBLED-NEXT:         storage d64 [size=8, align=8];
 // DOUBLED-NEXT:         storage d128 [size=16, align=16];
 // DOUBLED-NEXT:     }
+// DOUBLED-NEXT:     atomic_layout = promote;
 // DOUBLED-NEXT:     fn %[[VALUE_computed_goto:[0-9]+]] @computed_goto(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DOUBLED-NEXT:         let %[[VALUE_labels:[0-9]+]] labels: array<ptr<void>, 2> [storage=automatic] [align=16] = aggregate<array<ptr<void>, 2>, zero_fill=false>(index0 = label_addr<ptr<void>>(%[[VALUE_L0:[0-9]+]]), index1 = label_addr<ptr<void>>(%[[VALUE_L1:[0-9]+]]));
 // DOUBLED-NEXT:         goto %[[VALUE_L1]];

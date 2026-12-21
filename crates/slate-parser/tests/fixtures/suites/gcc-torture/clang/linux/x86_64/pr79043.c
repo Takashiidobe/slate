@@ -43,6 +43,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_val:[0-9]+]] val: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ptr:[0-9]+]] ptr: ptr<i32> [storage=static] = addr_of<ptr<i32>>(%[[VALUE_val]]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ptr2:[0-9]+]] ptr2: ptr<f32> [storage=static] = pointer_cast<ptr<f32>, reason=explicit>(addr_of<ptr<i32>>(%[[VALUE_val]])) [linkage=external];

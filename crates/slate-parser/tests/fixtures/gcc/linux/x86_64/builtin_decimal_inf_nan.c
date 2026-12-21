@@ -39,6 +39,7 @@ _Decimal128 nans128 = __builtin_nansd128("");
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_has_decimal:[0-9]+]] has_decimal: i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_inf32:[0-9]+]] inf32: d32 [storage=static] = call<d32>(%[[VALUE___builtin_infd32:[0-9]+]]) [linkage=external];

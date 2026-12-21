@@ -220,6 +220,7 @@ enum E { B };
 // IR-RETURN_SIGN-NEXT:         storage d64 [size=8, align=8];
 // IR-RETURN_SIGN-NEXT:         storage d128 [size=16, align=16];
 // IR-RETURN_SIGN-NEXT:     }
+// IR-RETURN_SIGN-NEXT:     atomic_layout = promote;
 // IR-RETURN_SIGN-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // IR-RETURN_SIGN-NEXT: }
 // SLATE-FILECHECK-END IR-RETURN_SIGN
@@ -246,6 +247,7 @@ enum E { B };
 // IR-PARAMETERS-NEXT:         storage d64 [size=8, align=8];
 // IR-PARAMETERS-NEXT:         storage d128 [size=16, align=16];
 // IR-PARAMETERS-NEXT:     }
+// IR-PARAMETERS-NEXT:     atomic_layout = promote;
 // IR-PARAMETERS-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // IR-PARAMETERS-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE1:[0-9]+]] <unnamed>: i32, %[[VALUE2:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // IR-PARAMETERS-NEXT:     fn %[[VALUE_h:[0-9]+]] @h(%[[VALUE3:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
@@ -274,6 +276,7 @@ enum E { B };
 // IR-GLOBAL_SIGN-NEXT:         storage d64 [size=8, align=8];
 // IR-GLOBAL_SIGN-NEXT:         storage d128 [size=16, align=16];
 // IR-GLOBAL_SIGN-NEXT:     }
+// IR-GLOBAL_SIGN-NEXT:     atomic_layout = promote;
 // IR-GLOBAL_SIGN-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-GLOBAL_SIGN-NEXT: }
 // SLATE-FILECHECK-END IR-GLOBAL_SIGN

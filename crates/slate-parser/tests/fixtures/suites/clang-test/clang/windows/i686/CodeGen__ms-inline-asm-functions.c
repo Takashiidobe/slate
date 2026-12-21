@@ -73,6 +73,7 @@ void __declspec(naked) naked(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_kptr:[0-9]+]] kptr: ptr<fn(i32) -> i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_k:[0-9]+]] @k(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_kimport:[0-9]+]] @kimport(%[[VALUE1:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [dllimport];

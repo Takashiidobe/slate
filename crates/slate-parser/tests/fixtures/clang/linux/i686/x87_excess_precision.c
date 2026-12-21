@@ -34,6 +34,7 @@ double folded(void) { return 0.1 + 0.2; }
 // NOSSE-NEXT:         storage d64 [size=8, align=8];
 // NOSSE-NEXT:         storage d128 [size=16, align=16];
 // NOSSE-NEXT:     }
+// NOSSE-NEXT:     atomic_layout = promote;
 // NOSSE-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // NOSSE-NEXT:         return float_narrow<f64>(div<f80>(mul<f80>(float_widen<f80>(read<f64>(%[[VALUE_a]])), float_widen<f80>(read<f64>(%[[VALUE_b]]))), float_widen<f80>(read<f64>(%[[VALUE_c]]))));
 // NOSSE-NEXT:     }
@@ -71,6 +72,7 @@ double folded(void) { return 0.1 + 0.2; }
 // NOSSE2-NEXT:         storage d64 [size=8, align=8];
 // NOSSE2-NEXT:         storage d128 [size=16, align=16];
 // NOSSE2-NEXT:     }
+// NOSSE2-NEXT:     atomic_layout = promote;
 // NOSSE2-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // NOSSE2-NEXT:         return float_narrow<f64>(div<f80>(mul<f80>(float_widen<f80>(read<f64>(%[[VALUE_a]])), float_widen<f80>(read<f64>(%[[VALUE_b]]))), float_widen<f80>(read<f64>(%[[VALUE_c]]))));
 // NOSSE2-NEXT:     }
@@ -108,6 +110,7 @@ double folded(void) { return 0.1 + 0.2; }
 // SSE-NEXT:         storage d64 [size=8, align=8];
 // SSE-NEXT:         storage d128 [size=16, align=16];
 // SSE-NEXT:     }
+// SSE-NEXT:     atomic_layout = promote;
 // SSE-NEXT:     fn %[[VALUE_chain:[0-9]+]] @chain(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // SSE-NEXT:         return div<f64>(mul<f64>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // SSE-NEXT:     }

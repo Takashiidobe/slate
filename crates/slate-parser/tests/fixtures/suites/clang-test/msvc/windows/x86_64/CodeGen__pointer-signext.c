@@ -52,6 +52,7 @@ int test(unsigned long long param)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE__LIST_ENTRY:[0-9]+]] _LIST_ENTRY = struct {
 // DEFAULT-NEXT:         field0 ForwardLink: ptr<@type[[TYPE__LIST_ENTRY]]>;
 // DEFAULT-NEXT:         field1 BackLink: ptr<@type[[TYPE__LIST_ENTRY]]>;

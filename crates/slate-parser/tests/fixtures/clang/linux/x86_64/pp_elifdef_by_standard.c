@@ -55,6 +55,7 @@ int elifdef_after_taken;
 // C11-NEXT:         storage d64 [size=8, align=8];
 // C11-NEXT:         storage d128 [size=16, align=16];
 // C11-NEXT:     }
+// C11-NEXT:     atomic_layout = promote;
 // C11-NEXT:     global %[[VALUE_elifdef_applied:[0-9]+]] elifdef_applied: i32 [storage=static] [linkage=external];
 // C11-NEXT:     global %[[VALUE_elifndef_applied:[0-9]+]] elifndef_applied: i32 [storage=static] [linkage=external];
 // C11-NEXT:     global %[[VALUE_taken_before_elifdef:[0-9]+]] taken_before_elifdef: i32 [storage=static] [linkage=external];
@@ -83,6 +84,7 @@ int elifdef_after_taken;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_elifdef_applied:[0-9]+]] elifdef_applied: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_elifndef_applied:[0-9]+]] elifndef_applied: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_taken_before_elifdef:[0-9]+]] taken_before_elifdef: i32 [storage=static] [linkage=external];

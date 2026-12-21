@@ -43,6 +43,7 @@ int main(void) { return 0; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     type @type[[TYPE_fn_t:[0-9]+]] fn_t = fn fastcall(i32) -> i32;
 // IR-NEXT:     global %[[VALUE_fp:[0-9]+]] fp: ptr<fn fastcall(i32) -> i32> [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_proto:[0-9]+]] @proto(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [abi=x86_win32 fastcall(scalar) -> scalar];

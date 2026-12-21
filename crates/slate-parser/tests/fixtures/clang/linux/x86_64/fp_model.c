@@ -61,6 +61,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // PRECISE-NEXT:         storage d64 [size=8, align=8];
 // PRECISE-NEXT:         storage d128 [size=16, align=16];
 // PRECISE-NEXT:     }
+// PRECISE-NEXT:     atomic_layout = promote;
 // PRECISE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // PRECISE-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // PRECISE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -95,6 +96,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // STRICT-NEXT:         storage d64 [size=8, align=8];
 // STRICT-NEXT:         storage d128 [size=16, align=16];
 // STRICT-NEXT:     }
+// STRICT-NEXT:     atomic_layout = promote;
 // STRICT-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // STRICT-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // STRICT-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -129,6 +131,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     atomic_layout = promote;
 // FAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -163,6 +166,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // AGGRESSIVE-NEXT:         storage d64 [size=8, align=8];
 // AGGRESSIVE-NEXT:         storage d128 [size=16, align=16];
 // AGGRESSIVE-NEXT:     }
+// AGGRESSIVE-NEXT:     atomic_layout = promote;
 // AGGRESSIVE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // AGGRESSIVE-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = const<i32>(1) [linkage=external];
 // AGGRESSIVE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -197,6 +201,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // RESET-NEXT:         storage d64 [size=8, align=8];
 // RESET-NEXT:         storage d128 [size=16, align=16];
 // RESET-NEXT:     }
+// RESET-NEXT:     atomic_layout = promote;
 // RESET-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // RESET-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // RESET-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -231,6 +236,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // KEPT-NEXT:         storage d64 [size=8, align=8];
 // KEPT-NEXT:         storage d128 [size=16, align=16];
 // KEPT-NEXT:     }
+// KEPT-NEXT:     atomic_layout = promote;
 // KEPT-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // KEPT-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // KEPT-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -265,6 +271,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // FAST_THEN_OFF-NEXT:         storage d64 [size=8, align=8];
 // FAST_THEN_OFF-NEXT:         storage d128 [size=16, align=16];
 // FAST_THEN_OFF-NEXT:     }
+// FAST_THEN_OFF-NEXT:     atomic_layout = promote;
 // FAST_THEN_OFF-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // FAST_THEN_OFF-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FAST_THEN_OFF-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -299,6 +306,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // STRICT_THEN_SAFE-NEXT:         storage d64 [size=8, align=8];
 // STRICT_THEN_SAFE-NEXT:         storage d128 [size=16, align=16];
 // STRICT_THEN_SAFE-NEXT:     }
+// STRICT_THEN_SAFE-NEXT:     atomic_layout = promote;
 // STRICT_THEN_SAFE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // STRICT_THEN_SAFE-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // STRICT_THEN_SAFE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -333,6 +341,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // PRECISE_THEN_FAST-NEXT:         storage d64 [size=8, align=8];
 // PRECISE_THEN_FAST-NEXT:         storage d128 [size=16, align=16];
 // PRECISE_THEN_FAST-NEXT:     }
+// PRECISE_THEN_FAST-NEXT:     atomic_layout = promote;
 // PRECISE_THEN_FAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // PRECISE_THEN_FAST-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // PRECISE_THEN_FAST-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -367,6 +376,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // FINITE-NEXT:         storage d64 [size=8, align=8];
 // FINITE-NEXT:         storage d128 [size=16, align=16];
 // FINITE-NEXT:     }
+// FINITE-NEXT:     atomic_layout = promote;
 // FINITE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FINITE-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FINITE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -401,6 +411,7 @@ double _Complex divide(double _Complex a, double _Complex b) { return a / b; }
 // ROUNDING_KEPT-NEXT:         storage d64 [size=8, align=8];
 // ROUNDING_KEPT-NEXT:         storage d128 [size=16, align=16];
 // ROUNDING_KEPT-NEXT:     }
+// ROUNDING_KEPT-NEXT:     atomic_layout = promote;
 // ROUNDING_KEPT-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // ROUNDING_KEPT-NEXT:     global %[[VALUE_no_math_errno:[0-9]+]] no_math_errno: i32 [storage=static] = neg<i32, overflow=ub>(const<i32>(1)) [linkage=external];
 // ROUNDING_KEPT-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];

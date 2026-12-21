@@ -40,6 +40,7 @@ int ktestz(unsigned int a, unsigned int b) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE___builtin_ia32_kortestchi:[0-9]+]] @__builtin_ia32_kortestchi(%[[VALUE0:[0-9]+]] <unnamed>: u16, %[[VALUE1:[0-9]+]] <unnamed>: u16) -> i32 [linkage=external] [memory=none];
 // IR-NEXT:     fn %[[VALUE_kortestc:[0-9]+]] @kortestc(%[[VALUE_a:[0-9]+]] a: u16, %[[VALUE_b:[0-9]+]] b: u16) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return call<i32>(%[[VALUE___builtin_ia32_kortestchi]], read<u16>(%[[VALUE_a]]), read<u16>(%[[VALUE_b]]));

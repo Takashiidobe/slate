@@ -41,6 +41,7 @@ int sum(const int *a, int n) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_a:[0-9]+]] a: ptr<const i32>, %[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_s:[0-9]+]] s: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:         for %[[VALUE0:[0-9]+]]

@@ -133,6 +133,7 @@ unsigned char Cmpxchg128(__int64 volatile *d, __int64 h, __int64 l, __int64 *c) 
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_And8_acq:[0-9]+]] @And8_acq(%[[VALUE_p:[0-9]+]] p: ptr<volatile i8>, %[[VALUE_v:[0-9]+]] v: i8) -> i8 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i8 [synthetic] = update<i8, result=old, volatile, atomic=acquire>(deref(read<ptr<volatile i8>>(%[[VALUE_p]])), and<i8>(old<i8>, read<i8>(%[[VALUE_v]])));
 // DEFAULT-NEXT:         return read<i8>(%[[VALUE0]]);

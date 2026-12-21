@@ -94,6 +94,7 @@ void inner_branches(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_global_counter:[0-9]+]] global_counter: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_counter:[0-9]+]] counter: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_clauses:[0-9]+]] @clauses(%[[VALUE_n:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {

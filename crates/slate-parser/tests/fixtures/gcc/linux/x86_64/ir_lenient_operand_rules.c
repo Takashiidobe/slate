@@ -54,6 +54,7 @@ void *mismatched(void) { return flag ? ints : floats; }
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = unchanged;
 // IR-DEFAULT-NEXT:     alloca [padding=8, align=16];
 // IR-DEFAULT-NEXT:     global %[[VALUE_ints:[0-9]+]] ints: ptr<i32> [storage=static] [linkage=external];
 // IR-DEFAULT-NEXT:     global %[[VALUE_floats:[0-9]+]] floats: ptr<f32> [storage=static] [linkage=external];

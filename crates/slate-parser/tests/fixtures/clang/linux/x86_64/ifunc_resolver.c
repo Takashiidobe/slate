@@ -33,6 +33,7 @@ int use(void) { return magic() + hidden(); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_ignored:[0-9]+]] ignored: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_implementation:[0-9]+]] @implementation() -> i32 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return const<i32>(42);

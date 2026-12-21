@@ -29,6 +29,7 @@ unsigned long stack_pointer(void) { return current_stack_pointer; }
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     global %[[VALUE_current_stack_pointer:[0-9]+]] current_stack_pointer: u32 [storage=static] [register="esp"] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE_frame_pointer:[0-9]+]] frame_pointer: u32 [storage=static] [register="ebp"] [linkage=external];
 // CHECK-NEXT:     fn %[[VALUE_stack_pointer:[0-9]+]] @stack_pointer() -> u32 [linkage=external] [fallthrough=ub_if_used] {

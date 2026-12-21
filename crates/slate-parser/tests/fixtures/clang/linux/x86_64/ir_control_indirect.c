@@ -36,6 +36,7 @@ done: return;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_indirect:[0-9]+]] @indirect(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_target:[0-9]+]] target: ptr<void> [storage=automatic] = conditional<ptr<void>>(ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0)), label_addr<ptr<void>>(%[[VALUE_yes:[0-9]+]]), label_addr<ptr<void>>(%[[VALUE_no:[0-9]+]]));
 // IR-NEXT:         goto *read<ptr<void>>(%[[VALUE_target]]);

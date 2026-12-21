@@ -33,6 +33,7 @@ __attribute__((interrupt)) void foo8(int *a) {}
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_uword:[0-9]+]] uword = u32;
 // DEFAULT-NEXT:     fn %[[VALUE_foo7:[0-9]+]] @foo7(%[[VALUE_a:[0-9]+]] a: ptr<i32>, %[[VALUE_b:[0-9]+]] b: u32 [c="uword"]) -> void [linkage=external] [interrupt] [fallthrough=ret_void] [c="void(int *, uword)"] {
 // DEFAULT-NEXT:     }

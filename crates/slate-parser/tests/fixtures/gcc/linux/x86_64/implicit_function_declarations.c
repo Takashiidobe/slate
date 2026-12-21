@@ -44,6 +44,7 @@ int nested(void) {
 // C89-NEXT:         storage d64 [size=8, align=8];
 // C89-NEXT:         storage d128 [size=16, align=16];
 // C89-NEXT:     }
+// C89-NEXT:     atomic_layout = unchanged;
 // C89-NEXT:     alloca [padding=8, align=16];
 // C89-NEXT:     global %[[VALUE_size:[0-9]+]] size: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"])) [linkage=external];
 // C89-NEXT:     fn %[[VALUE_at_file_scope:[0-9]+]] @at_file_scope(unprototyped) -> i32 [linkage=external];
@@ -84,6 +85,7 @@ int nested(void) {
 // GNU17-NEXT:         storage d64 [size=8, align=8];
 // GNU17-NEXT:         storage d128 [size=16, align=16];
 // GNU17-NEXT:     }
+// GNU17-NEXT:     atomic_layout = unchanged;
 // GNU17-NEXT:     alloca [padding=8, align=16];
 // GNU17-NEXT:     global %[[VALUE_size:[0-9]+]] size: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"])) [linkage=external];
 // GNU17-NEXT:     fn %[[VALUE_at_file_scope:[0-9]+]] @at_file_scope(unprototyped) -> i32 [linkage=external];

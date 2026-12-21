@@ -142,15 +142,31 @@ impl Tables<'_> {
         ty: &ir::Type,
         alignment: Option<u64>,
     ) -> Option<AlignWrapper> {
-        if self.named_c_types && self.has_large_array_alignment(ty, alignment) {
+        self.over_alignment_for(ty, alignment, false)
+    }
+
+    pub(super) fn over_alignment_for(
+        &self,
+        ty: &ir::Type,
+        alignment: Option<u64>,
+        atomic: bool,
+    ) -> Option<AlignWrapper> {
+        if self.named_c_types && self.has_large_array_alignment(ty, alignment, atomic) {
             return Some(AlignWrapper::LargeArray);
         }
         let alignment = alignment?;
-        let (_, natural) = self.storage_of(ty)?;
+        let (_, natural) = self
+            .atomic_array_storage(ty, atomic)
+            .or_else(|| self.storage_of(ty))?;
         (alignment > natural).then_some(AlignWrapper::Exact(alignment))
     }
 
-    fn has_large_array_alignment(&self, ty: &ir::Type, alignment: Option<u64>) -> bool {
+    fn has_large_array_alignment(
+        &self,
+        ty: &ir::Type,
+        alignment: Option<u64>,
+        atomic: bool,
+    ) -> bool {
         if !matches!(
             ty,
             ir::Type::Array {
@@ -160,7 +176,10 @@ impl Tables<'_> {
         ) {
             return false;
         }
-        let Some((size, natural)) = self.storage_of(ty) else {
+        let Some((size, natural)) = self
+            .atomic_array_storage(ty, atomic)
+            .or_else(|| self.storage_of(ty))
+        else {
             return false;
         };
         let abi = self
@@ -630,6 +649,15 @@ impl FunctionLowerer<'_, '_> {
             });
         }
         let ty = self.lower_binding_type(&variable.ty, variable.id)?;
+        let ty = if self
+            .tables
+            .atomic_array_align(&variable.ty, variable.access.atomic)
+            .is_some()
+        {
+            self.wrap_atomic_array(&variable.ty, ty)?
+        } else {
+            ty
+        };
         if !global.definition {
             return Ok((ty, None));
         }
@@ -660,7 +688,14 @@ impl FunctionLowerer<'_, '_> {
                 .facts
                 .binding(variable.id)
                 .is_some_and(|facts| facts.padding_unobserved);
+        let atomic_array = self
+            .tables
+            .atomic_array_align(&variable.ty, variable.access.atomic)
+            .is_some();
         let init = match &variable.initializer {
+            None if unobserved && atomic_array => self
+                .atomic_array_zero(&variable.ty, &ty)
+                .unwrap_or_else(zeroed),
             None if unobserved => self.zero_of(&variable.ty, &ty).unwrap_or_else(zeroed),
             None => zeroed(),
             Some(value) if tables.is_constant_initializer(value) => {
@@ -788,6 +823,60 @@ impl FunctionLowerer<'_, '_> {
             name: wrapper.name(),
             args: vec![ty],
         })
+    }
+
+    pub(super) fn wrap_atomic_array(
+        &mut self,
+        ir_ty: &ir::Type,
+        rust_ty: rust::Type,
+    ) -> Result<rust::Type> {
+        match (self.tables.resolve_type(ir_ty), rust_ty) {
+            (ir::Type::Array { element, .. }, rust::Type::Array { elem, len }) => {
+                let inner = self.wrap_atomic_array(element, *elem)?;
+                Ok(rust::Type::Array {
+                    elem: Box::new(inner),
+                    len,
+                })
+            }
+            (elem, other) => {
+                let Some(alignment) = self.tables.atomic_padded_align(elem) else {
+                    return Ok(other);
+                };
+                self.dependencies
+                    .atomic_wrappers
+                    .insert(u32::try_from(alignment).map_err(|_| Construct::Type {
+                        ty: elem.to_string(),
+                    })?);
+                Ok(rust::Type::Generic {
+                    name: atomics::atomic_wrapper_name(alignment),
+                    args: vec![other],
+                })
+            }
+        }
+    }
+
+    pub(super) fn atomic_array_zero(
+        &mut self,
+        ir_ty: &ir::Type,
+        rust_ty: &rust::Type,
+    ) -> Option<Expr> {
+        match (self.tables.resolve_type(ir_ty), rust_ty) {
+            (ir::Type::Array { element, .. }, rust::Type::Array { elem, len }) => {
+                let inner = self.atomic_array_zero(element, elem)?;
+                Some(Expr::ArrayRepeat {
+                    elem: Box::new(inner),
+                    len: *len as usize,
+                })
+            }
+            (elem, rust::Type::Generic { args, .. })
+                if let [inner] = args.as_slice()
+                    && let Some(alignment) = self.tables.atomic_padded_align(elem) =>
+            {
+                let zero = self.zero_of(elem, inner)?;
+                Some(atomics::atomic_wrap(alignment, zero))
+            }
+            _ => None,
+        }
     }
 }
 

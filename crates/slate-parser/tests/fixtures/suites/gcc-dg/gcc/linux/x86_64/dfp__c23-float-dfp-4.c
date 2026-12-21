@@ -49,6 +49,7 @@ main (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: volatile d32 [storage=static] = call<d32, signature=fn() -> d32>(%[[VALUE___builtin_infd32:[0-9]+]]) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_infd32]] @__builtin_infd32() -> d32 [linkage=external] [memory=none];

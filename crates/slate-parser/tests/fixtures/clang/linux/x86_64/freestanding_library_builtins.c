@@ -68,6 +68,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // HOSTED-NEXT:         storage d64 [size=8, align=8];
 // HOSTED-NEXT:         storage d128 [size=16, align=16];
 // HOSTED-NEXT:     }
+// HOSTED-NEXT:     atomic_layout = promote;
 // HOSTED-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // HOSTED-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // HOSTED-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
@@ -109,6 +110,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // FREE-NEXT:         storage d128 [size=16, align=16];
 // FREE-NEXT:     }
 // FREE-NEXT:     freestanding;
+// FREE-NEXT:     atomic_layout = promote;
 // FREE-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(0) [linkage=external] [c="int"];
 // FREE-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // FREE-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(0) [linkage=external] [c="int"];
@@ -149,6 +151,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // REHOSTED-NEXT:         storage d64 [size=8, align=8];
 // REHOSTED-NEXT:         storage d128 [size=16, align=16];
 // REHOSTED-NEXT:     }
+// REHOSTED-NEXT:     atomic_layout = promote;
 // REHOSTED-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // REHOSTED-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // REHOSTED-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
@@ -189,6 +192,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // NOBUILTIN-NEXT:         storage d64 [size=8, align=8];
 // NOBUILTIN-NEXT:         storage d128 [size=16, align=16];
 // NOBUILTIN-NEXT:     }
+// NOBUILTIN-NEXT:     atomic_layout = promote;
 // NOBUILTIN-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // NOBUILTIN-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // NOBUILTIN-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
@@ -229,6 +233,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // REBUILTIN-NEXT:         storage d64 [size=8, align=8];
 // REBUILTIN-NEXT:         storage d128 [size=16, align=16];
 // REBUILTIN-NEXT:     }
+// REBUILTIN-NEXT:     atomic_layout = promote;
 // REBUILTIN-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // REBUILTIN-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // REBUILTIN-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
@@ -270,6 +275,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // FREEBUILTIN-NEXT:         storage d128 [size=16, align=16];
 // FREEBUILTIN-NEXT:     }
 // FREEBUILTIN-NEXT:     freestanding;
+// FREEBUILTIN-NEXT:     atomic_layout = promote;
 // FREEBUILTIN-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(0) [linkage=external] [c="int"];
 // FREEBUILTIN-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // FREEBUILTIN-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(0) [linkage=external] [c="int"];
@@ -310,6 +316,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // NOEXIT-NEXT:         storage d64 [size=8, align=8];
 // NOEXIT-NEXT:         storage d128 [size=16, align=16];
 // NOEXIT-NEXT:     }
+// NOEXIT-NEXT:     atomic_layout = promote;
 // NOEXIT-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // NOEXIT-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // NOEXIT-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
@@ -351,6 +358,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // NOSTDINC-NEXT:         storage d128 [size=16, align=16];
 // NOSTDINC-NEXT:     }
 // NOSTDINC-NEXT:     nostdinc;
+// NOSTDINC-NEXT:     atomic_layout = promote;
 // NOSTDINC-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // NOSTDINC-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(0) [linkage=external] [c="int"];
 // NOSTDINC-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
@@ -392,6 +400,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // UNWIND-NEXT:         storage d128 [size=16, align=16];
 // UNWIND-NEXT:     }
 // UNWIND-NEXT:     freestanding;
+// UNWIND-NEXT:     atomic_layout = promote;
 // UNWIND-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(0) [linkage=external] [c="int"];
 // UNWIND-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // UNWIND-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
@@ -432,6 +441,7 @@ void copy(void *to, const void *from) { __builtin_memcpy(to, from, 4); }
 // NOUNWIND-NEXT:         storage d64 [size=8, align=8];
 // NOUNWIND-NEXT:         storage d128 [size=16, align=16];
 // NOUNWIND-NEXT:     }
+// NOUNWIND-NEXT:     atomic_layout = promote;
 // NOUNWIND-NEXT:     global %[[VALUE_hosted:[0-9]+]] hosted: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // NOUNWIND-NEXT:     global %[[VALUE_has_stddef:[0-9]+]] has_stddef: i32 [storage=static] = const<i32>(1) [linkage=external] [c="int"];
 // NOUNWIND-NEXT:     global %[[VALUE_cfi_asm:[0-9]+]] cfi_asm: i32 [storage=static] = const<i32>(0) [linkage=external] [c="int"];

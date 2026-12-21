@@ -32,6 +32,7 @@ void residual ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_j:[0-9]+]] j: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_residual:[0-9]+]] @residual() -> void [linkage=external] [fallthrough=ret_void] {

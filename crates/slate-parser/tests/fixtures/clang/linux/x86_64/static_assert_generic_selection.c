@@ -59,6 +59,7 @@ void selected(int n) {
 // VALID-NEXT:         storage d64 [size=8, align=8];
 // VALID-NEXT:         storage d128 [size=16, align=16];
 // VALID-NEXT:     }
+// VALID-NEXT:     atomic_layout = promote;
 // VALID-NEXT:     type @type[[TYPE_byte:[0-9]+]] byte = u8;
 // VALID-NEXT:     extern %[[VALUE_table:[0-9]+]] table: array<i32, 4> [storage=static] [align=16] [linkage=external];
 // VALID-NEXT:     fn %[[VALUE_routine:[0-9]+]] @routine() -> void [linkage=external];

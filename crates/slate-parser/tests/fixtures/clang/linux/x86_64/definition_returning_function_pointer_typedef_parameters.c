@@ -33,6 +33,7 @@ int main(void) { gp(1)(2); return gs((S){1})(0, 0) + (arr() != 0) + (nested() !=
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i32;
 // IR-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // IR-NEXT:         field0 v: i32;

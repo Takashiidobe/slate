@@ -55,6 +55,7 @@ int quad(unsigned long long value) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_ethertype:[0-9]+]] @ethertype(%[[VALUE_protocol:[0-9]+]] protocol: u16) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         switch %[[VALUE0:[0-9]+]] reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_protocol]])))
 // DEFAULT-NEXT:             {

@@ -54,6 +54,7 @@ int sum(const int *values, int count) {
 // OPENMP-NEXT:         storage d64 [size=8, align=8];
 // OPENMP-NEXT:         storage d128 [size=16, align=16];
 // OPENMP-NEXT:     }
+// OPENMP-NEXT:     atomic_layout = promote;
 // OPENMP-NEXT:     global %[[VALUE_openmp:[0-9]+]] openmp: i32 [storage=static] = const<i32>(202011) [linkage=external];
 // OPENMP-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // OPENMP-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
@@ -94,6 +95,7 @@ int sum(const int *values, int count) {
 // NEGATED-NEXT:         storage d64 [size=8, align=8];
 // NEGATED-NEXT:         storage d128 [size=16, align=16];
 // NEGATED-NEXT:     }
+// NEGATED-NEXT:     atomic_layout = promote;
 // NEGATED-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // NEGATED-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
 // NEGATED-NEXT:         for %[[VALUE0:[0-9]+]]
@@ -133,6 +135,7 @@ int sum(const int *values, int count) {
 // SIMD-NEXT:         storage d64 [size=8, align=8];
 // SIMD-NEXT:         storage d128 [size=16, align=16];
 // SIMD-NEXT:     }
+// SIMD-NEXT:     atomic_layout = promote;
 // SIMD-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // SIMD-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
 // SIMD-NEXT:         for %[[VALUE0:[0-9]+]]
@@ -172,6 +175,7 @@ int sum(const int *values, int count) {
 // VERSION-NEXT:         storage d64 [size=8, align=8];
 // VERSION-NEXT:         storage d128 [size=16, align=16];
 // VERSION-NEXT:     }
+// VERSION-NEXT:     atomic_layout = promote;
 // VERSION-NEXT:     global %[[VALUE_openmp:[0-9]+]] openmp: i32 [storage=static] = const<i32>(201511) [linkage=external];
 // VERSION-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // VERSION-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
@@ -212,6 +216,7 @@ int sum(const int *values, int count) {
 // UNKNOWN_VERSION-NEXT:         storage d64 [size=8, align=8];
 // UNKNOWN_VERSION-NEXT:         storage d128 [size=16, align=16];
 // UNKNOWN_VERSION-NEXT:     }
+// UNKNOWN_VERSION-NEXT:     atomic_layout = promote;
 // UNKNOWN_VERSION-NEXT:     global %[[VALUE_openmp:[0-9]+]] openmp: i32 [storage=static] = const<i32>(202011) [linkage=external];
 // UNKNOWN_VERSION-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // UNKNOWN_VERSION-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
@@ -252,6 +257,7 @@ int sum(const int *values, int count) {
 // LIBGOMP-NEXT:         storage d64 [size=8, align=8];
 // LIBGOMP-NEXT:         storage d128 [size=16, align=16];
 // LIBGOMP-NEXT:     }
+// LIBGOMP-NEXT:     atomic_layout = promote;
 // LIBGOMP-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // LIBGOMP-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
 // LIBGOMP-NEXT:         for %[[VALUE0:[0-9]+]]
@@ -291,6 +297,7 @@ int sum(const int *values, int count) {
 // LIBGOMP_THEN_OPENMP-NEXT:         storage d64 [size=8, align=8];
 // LIBGOMP_THEN_OPENMP-NEXT:         storage d128 [size=16, align=16];
 // LIBGOMP_THEN_OPENMP-NEXT:     }
+// LIBGOMP_THEN_OPENMP-NEXT:     atomic_layout = promote;
 // LIBGOMP_THEN_OPENMP-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // LIBGOMP_THEN_OPENMP-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
 // LIBGOMP_THEN_OPENMP-NEXT:         for %[[VALUE0:[0-9]+]]
@@ -330,6 +337,7 @@ int sum(const int *values, int count) {
 // LIBIOMP5-NEXT:         storage d64 [size=8, align=8];
 // LIBIOMP5-NEXT:         storage d128 [size=16, align=16];
 // LIBIOMP5-NEXT:     }
+// LIBIOMP5-NEXT:     atomic_layout = promote;
 // LIBIOMP5-NEXT:     global %[[VALUE_openmp:[0-9]+]] openmp: i32 [storage=static] = const<i32>(202011) [linkage=external];
 // LIBIOMP5-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // LIBIOMP5-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);

@@ -50,6 +50,7 @@ int sum(struct outer *o) { return o->a + o->t + o->u + o->c + o->b; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     type @type[[TYPE_inner:[0-9]+]] inner = struct {
 // IR-NEXT:         field0 a: i32;
 // IR-NEXT:     } [size=4, align=4, offsets=[0]];

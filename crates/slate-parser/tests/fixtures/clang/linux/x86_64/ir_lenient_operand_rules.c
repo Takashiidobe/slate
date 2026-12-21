@@ -56,6 +56,7 @@ void floating_offset(void) { __atomic_fetch_add(slots, 1.5, 5); }
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = promote;
 // IR-DEFAULT-NEXT:     type @type[[TYPE_Pair:[0-9]+]] Pair = array<i32, 2>;
 // IR-DEFAULT-NEXT:     global %[[VALUE_ints:[0-9]+]] ints: ptr<i32> [storage=static] [linkage=external];
 // IR-DEFAULT-NEXT:     global %[[VALUE_floats:[0-9]+]] floats: ptr<f32> [storage=static] [linkage=external];

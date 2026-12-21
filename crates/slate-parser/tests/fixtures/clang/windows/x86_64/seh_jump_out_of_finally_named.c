@@ -76,6 +76,7 @@ a:
 // IR-C2Y-NEXT:         storage d64 [size=8, align=8];
 // IR-C2Y-NEXT:         storage d128 [size=16, align=16];
 // IR-C2Y-NEXT:     }
+// IR-C2Y-NEXT:     atomic_layout = promote;
 // IR-C2Y-NEXT:     fn %[[VALUE_labeled:[0-9]+]] @labeled() -> void [linkage=external] [fallthrough=ret_void] {
 // IR-C2Y-NEXT:         label %[[VALUE_a:[0-9]+]] a:
 // IR-C2Y-NEXT:             while %[[VALUE0:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))

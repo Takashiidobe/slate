@@ -68,6 +68,7 @@ main (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_num_f:[0-9]+]] num_f: volatile complex<f32> [storage=static] = aggregate<complex<f32>, zero_fill=false>(index0 = int_to_float<f32, reason=explicit, exact=false, rounding=nearest_even, exceptions=ignore>(const<i32>(1)), index1 = int_to_float<f32, reason=explicit, exact=false, rounding=nearest_even, exceptions=ignore>(const<i32>(1))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_den_f:[0-9]+]] den_f: volatile complex<f32> [storage=static] = aggregate<complex<f32>, zero_fill=false>(index0 = int_to_float<f32, reason=explicit, exact=false, rounding=nearest_even, exceptions=ignore>(const<i32>(0)), index1 = const<f32>(bits=0x7fc00000)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_res_f:[0-9]+]] res_f: volatile complex<f32> [storage=static] [linkage=external];

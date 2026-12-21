@@ -44,6 +44,7 @@ const int *wide = L"\u03a9ab";
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_greek_bound:[0-9]+]] greek_bound: array<i32, 3> [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([206, 169, 33, 0]) [linkage=internal];
 // IR-NEXT:     global %[[VALUE_greek:[0-9]+]] greek: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str]])) [linkage=external];

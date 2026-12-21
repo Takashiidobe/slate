@@ -105,6 +105,7 @@ int         main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: array<i64, 4> [storage=static] [align=16] = aggregate<array<i64, 4>, zero_fill=false>(index0 = widen<i64, reason=assign>(const<i32>(1)), index1 = widen<i64, reason=assign>(const<i32>(5)), index2 = widen<i64, reason=assign>(const<i32>(11)), index3 = widen<i64, reason=assign>(const<i32>(23))) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_limit:[0-9]+]] limit: ptr<i64>, %[[VALUE_base:[0-9]+]] base: ptr<i64>, %[[VALUE_minLen:[0-9]+]] minLen: i64, %[[VALUE_maxLen:[0-9]+]] maxLen: i64) -> void [linkage=external] [inline=never] [definition=emitted] [fallthrough=ret_void] {

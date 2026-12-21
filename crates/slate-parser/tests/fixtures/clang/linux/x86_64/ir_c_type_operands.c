@@ -69,6 +69,7 @@ int forwarded_truth(int a, int b) { return (a, a < b) && (b, a > b); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Record:[0-9]+]] Record = struct {
 // DEFAULT-NEXT:         field0 member: i64;
 // DEFAULT-NEXT:         field1 immutable: const i32;

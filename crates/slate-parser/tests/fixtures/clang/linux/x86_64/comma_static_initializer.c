@@ -45,6 +45,7 @@ int local(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_target:[0-9]+]] target: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] = const<i32>(6) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_chain:[0-9]+]] chain: i32 [storage=static] = const<i32>(6) [linkage=external];
@@ -84,6 +85,7 @@ int local(void) {
 // SIDE_EFFECT-NEXT:         storage d64 [size=8, align=8];
 // SIDE_EFFECT-NEXT:         storage d128 [size=16, align=16];
 // SIDE_EFFECT-NEXT:     }
+// SIDE_EFFECT-NEXT:     atomic_layout = promote;
 // SIDE_EFFECT-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] = add<i32, overflow=ub>(sequence<i32>(call<i32, signature=fn() -> i32>(%[[VALUE_runtime:[0-9]+]]), const<i32>(4)), const<i32>(2)) [linkage=external];
 // SIDE_EFFECT-NEXT:     fn %[[VALUE_runtime]] @runtime() -> i32 [linkage=external];
 // SIDE_EFFECT-NEXT: }

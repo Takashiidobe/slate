@@ -88,6 +88,7 @@ void *unprototyped() __attribute__((alloc_size(1)));
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = unchanged;
 // IR-DEFAULT-NEXT:     alloca [padding=8, align=16];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_ok:[0-9]+]] @ok(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_k:[0-9]+]] k: i32) -> ptr<void> [linkage=external];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_one:[0-9]+]] @one(%[[VALUE_n_2:[0-9]+]] n: i32) -> ptr<void> [linkage=external];

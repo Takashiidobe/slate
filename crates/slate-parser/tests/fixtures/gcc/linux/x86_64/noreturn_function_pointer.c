@@ -99,6 +99,7 @@ int run(struct efi_boot_services *services) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_handler_fn:[0-9]+]] handler_fn = ptr<fn(i32) -> void>;
 // DEFAULT-NEXT:     type @type[[TYPE_noreturn_fn:[0-9]+]] noreturn_fn = fn(i32) -> void;
@@ -143,6 +144,7 @@ int run(struct efi_boot_services *services) {
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = unchanged;
 // IR-WARN-NEXT:     alloca [padding=8, align=16];
 // IR-WARN-NEXT:     type @type[[TYPE_handler_fn:[0-9]+]] handler_fn = ptr<fn(i32) -> void>;
 // IR-WARN-NEXT:     type @type[[TYPE_noreturn_fn:[0-9]+]] noreturn_fn = fn(i32) -> void;

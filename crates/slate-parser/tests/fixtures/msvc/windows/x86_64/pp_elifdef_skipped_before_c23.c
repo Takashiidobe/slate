@@ -42,5 +42,6 @@ int elifndef_applied;
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = lock_prefix;
 // C17-NEXT: }
 // SLATE-FILECHECK-END C17

@@ -44,6 +44,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] = const<i32>(7) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_value_pointer:[0-9]+]] value_pointer: ptr<i32> [storage=static] = addr_of<ptr<i32>>(%[[VALUE_value]]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_values:[0-9]+]] values: array<i32, 3> [storage=static] = aggregate<array<i32, 3>, zero_fill=false>(index0 = const<i32>(11), index1 = const<i32>(13), index2 = const<i32>(17)) [linkage=external];

@@ -250,6 +250,7 @@ void deduce(int n, int *ip, const int *cip, struct S s) {
 // VALID-NEXT:         storage d64 [size=8, align=8];
 // VALID-NEXT:         storage d128 [size=16, align=16];
 // VALID-NEXT:     }
+// VALID-NEXT:     atomic_layout = promote;
 // VALID-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // VALID-NEXT:         field0 b: u32 : 3;
 // VALID-NEXT:     } [size=4, align=4, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];

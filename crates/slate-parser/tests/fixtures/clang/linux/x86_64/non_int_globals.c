@@ -51,6 +51,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_small:[0-9]+]] small: i8 [storage=static] = truncate<i8, reason=assign, fits=always>(const<i32>(12)) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_byte:[0-9]+]] byte: u8 [storage=static] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(const<i32>(200))) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_ratio:[0-9]+]] ratio: f32 [storage=static] = const<f32>(1.5) [linkage=internal];

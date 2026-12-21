@@ -71,6 +71,7 @@ test2 (double *out1, double *out2, double *out3, double *in1,
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_assume_aligned:[0-9]+]] @__builtin_assume_aligned(%[[VALUE0:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE1:[0-9]+]] <unnamed>: u64, ...) -> ptr<void> [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_test1:[0-9]+]] @test1(%[[VALUE_out1:[0-9]+]] out1: ptr<f64>, %[[VALUE_out2:[0-9]+]] out2: ptr<f64>, %[[VALUE_out3:[0-9]+]] out3: ptr<f64>, %[[VALUE_in1:[0-9]+]] in1: ptr<f64>, %[[VALUE_in2:[0-9]+]] in2: ptr<f64>, %[[VALUE_len:[0-9]+]] len: i32) -> void [linkage=external] [fallthrough=ret_void] {

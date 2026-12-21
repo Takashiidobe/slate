@@ -37,6 +37,7 @@ volatile VI *v3;		/* { dg-error "duplicate" } */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_CI:[0-9]+]] CI = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_VI:[0-9]+]] VI = i32;
 // DEFAULT-NEXT:     global %[[VALUE_c1:[0-9]+]] c1: i32 [storage=static] [const] [linkage=external];

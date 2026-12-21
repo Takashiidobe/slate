@@ -98,6 +98,7 @@ long gs4 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     extern %[[VALUE_e1:[0-9]+]] e1: i64 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_e2:[0-9]+]] e2: i32 [storage=thread] [linkage=external];

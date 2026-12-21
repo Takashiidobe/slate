@@ -41,6 +41,7 @@ unsigned int code_units[] = U"\x{1f600}\o{373000}";
 // C2Y-NEXT:         storage d64 [size=8, align=8];
 // C2Y-NEXT:         storage d128 [size=16, align=16];
 // C2Y-NEXT:     }
+// C2Y-NEXT:     atomic_layout = promote;
 // C2Y-NEXT:     global %[[VALUE_zero:[0-9]+]] zero: i32 [storage=static] = reinterpret<i32, reason=assign, fits=always>(const<u32>(0)) [linkage=external];
 // C2Y-NEXT:     global %[[VALUE_short_unicode:[0-9]+]] short_unicode: i32 [storage=static] = reinterpret<i32, reason=assign, fits=always>(const<u32>(233)) [linkage=external];
 // C2Y-NEXT:     global %[[VALUE_octal:[0-9]+]] octal: i32 [storage=static] = const<i32>(65) [linkage=external];
@@ -74,6 +75,7 @@ unsigned int code_units[] = U"\x{1f600}\o{373000}";
 // C11-NEXT:         storage d64 [size=8, align=8];
 // C11-NEXT:         storage d128 [size=16, align=16];
 // C11-NEXT:     }
+// C11-NEXT:     atomic_layout = promote;
 // C11-NEXT:     global %[[VALUE_zero:[0-9]+]] zero: i32 [storage=static] = reinterpret<i32, reason=assign, fits=always>(const<u32>(0)) [linkage=external];
 // C11-NEXT:     global %[[VALUE_short_unicode:[0-9]+]] short_unicode: i32 [storage=static] = reinterpret<i32, reason=assign, fits=always>(const<u32>(233)) [linkage=external];
 // C11-NEXT:     global %[[VALUE_octal:[0-9]+]] octal: i32 [storage=static] = const<i32>(65) [linkage=external];

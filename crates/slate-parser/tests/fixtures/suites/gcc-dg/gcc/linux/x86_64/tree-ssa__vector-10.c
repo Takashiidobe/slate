@@ -149,6 +149,7 @@ void f4 (vec *p_v_in_1, vec *p_v_out_1, vec *p_v_out_2)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_vec:[0-9]+]] vec = vector<i32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_p_v_in_1:[0-9]+]] p_v_in_1: ptr<vector<i32, 4>> [c="vec *"], %[[VALUE_p_v_in_2:[0-9]+]] p_v_in_2: ptr<vector<i32, 4>> [c="vec *"], %[[VALUE_p_v_out_1:[0-9]+]] p_v_out_1: ptr<vector<i32, 4>> [c="vec *"], %[[VALUE_p_v_out_2:[0-9]+]] p_v_out_2: ptr<vector<i32, 4>> [c="vec *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(vec *, vec *, vec *, vec *)"] {

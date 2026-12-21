@@ -43,6 +43,7 @@ void bar(void) __attribute__((preserve_none)) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [abi=win64 preserve_most() -> void] [fallthrough=ret_void] {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_boo:[0-9]+]] @boo() -> void [linkage=external] [abi=win64 preserve_all() -> void] [fallthrough=ret_void] {

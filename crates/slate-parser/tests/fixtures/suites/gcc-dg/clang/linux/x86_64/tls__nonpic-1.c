@@ -97,6 +97,7 @@ long gs4 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     extern %[[VALUE_e1:[0-9]+]] e1: i64 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_e2:[0-9]+]] e2: i32 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_s1:[0-9]+]] s1: i64 [storage=thread] [linkage=internal];

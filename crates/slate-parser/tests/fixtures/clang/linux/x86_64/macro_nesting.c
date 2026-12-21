@@ -40,6 +40,7 @@ int use(int value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_sink:[0-9]+]] @sink(%[[VALUE_value:[0-9]+]] value: i32) -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_use:[0-9]+]] @use(%[[VALUE_value_2:[0-9]+]] value: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         macro_body #[[#NODE0:]] { [macro=LEAF#0 body]

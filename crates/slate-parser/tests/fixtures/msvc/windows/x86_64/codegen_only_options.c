@@ -31,6 +31,7 @@ int square(int value) { return value * value; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     fn %[[VALUE_square:[0-9]+]] @square(%[[VALUE_value:[0-9]+]] value: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return mul<i32, overflow=ub>(read<i32>(%[[VALUE_value]]), read<i32>(%[[VALUE_value]]));
 // IR-NEXT:     }

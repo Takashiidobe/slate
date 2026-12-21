@@ -89,6 +89,7 @@ int d = u'ab';
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = unchanged;
 // IR-DEFAULT-NEXT:     alloca [padding=8, align=16];
 // IR-DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: i32 [storage=static] = const<i32>(0) [linkage=external];
 // IR-DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(widen<u32, reason=assign>(const<u16>(98))) [linkage=external];
@@ -117,6 +118,7 @@ int d = u'ab';
 // IR-NO-ESCAPE-NEXT:         storage d64 [size=8, align=8];
 // IR-NO-ESCAPE-NEXT:         storage d128 [size=16, align=16];
 // IR-NO-ESCAPE-NEXT:     }
+// IR-NO-ESCAPE-NEXT:     atomic_layout = unchanged;
 // IR-NO-ESCAPE-NEXT:     alloca [padding=8, align=16];
 // IR-NO-ESCAPE-NEXT:     global %[[VALUE_c:[0-9]+]] c: i32 [storage=static] = const<i32>(0) [linkage=external];
 // IR-NO-ESCAPE-NEXT:     global %[[VALUE_d:[0-9]+]] d: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(widen<u32, reason=assign>(const<u16>(98))) [linkage=external];
@@ -145,6 +147,7 @@ int d = u'ab';
 // IR-NO-PREFIXED-NEXT:         storage d64 [size=8, align=8];
 // IR-NO-PREFIXED-NEXT:         storage d128 [size=16, align=16];
 // IR-NO-PREFIXED-NEXT:     }
+// IR-NO-PREFIXED-NEXT:     atomic_layout = unchanged;
 // IR-NO-PREFIXED-NEXT:     alloca [padding=8, align=16];
 // IR-NO-PREFIXED-NEXT:     global %[[VALUE_c:[0-9]+]] c: i32 [storage=static] = const<i32>(0) [linkage=external];
 // IR-NO-PREFIXED-NEXT:     global %[[VALUE_d:[0-9]+]] d: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(widen<u32, reason=assign>(const<u16>(98))) [linkage=external];

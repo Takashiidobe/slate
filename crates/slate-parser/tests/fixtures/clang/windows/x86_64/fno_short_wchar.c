@@ -39,6 +39,7 @@ wchar_t wide[] = L"a";
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = u16;
 // DEFAULT-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_wchar_size:[0-9]+]] wchar_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, u16>(2) [c="__size_t"])) [linkage=external];
@@ -68,6 +69,7 @@ wchar_t wide[] = L"a";
 // LONG-NEXT:         storage d64 [size=8, align=8];
 // LONG-NEXT:         storage d128 [size=16, align=16];
 // LONG-NEXT:     }
+// LONG-NEXT:     atomic_layout = promote;
 // LONG-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // LONG-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(1) [linkage=external];
 // LONG-NEXT:     global %[[VALUE_wchar_size:[0-9]+]] wchar_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, i32>(4) [c="__size_t"])) [linkage=external];

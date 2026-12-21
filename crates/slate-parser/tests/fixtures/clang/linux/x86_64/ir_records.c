@@ -83,6 +83,7 @@ void update_bits(struct Flags *f, unsigned v) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Mode:[0-9]+]] Mode = enum : u32 {
 // IR-NEXT:         %[[VALUE_Idle:[0-9]+]] Idle = const<i32>(0);
 // IR-NEXT:         %[[VALUE_Busy:[0-9]+]] Busy = const<i32>(1);

@@ -29,6 +29,7 @@ _Static_assert(1 || __builtin_parity(x), "or skips a nonconstant builtin");
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-NEXT: }

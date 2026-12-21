@@ -46,6 +46,7 @@ __attribute__((common, nocommon)) int common_value;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_vector_type:[0-9]+]] vector_type = vector<i32, 2>;
 // DEFAULT-NEXT:     type @type[[TYPE_union_value:[0-9]+]] union_value = union {
 // DEFAULT-NEXT:         field0 value: i32;

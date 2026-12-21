@@ -36,6 +36,7 @@ int cleanup_targets(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_release:[0-9]+]] @release(%[[VALUE_p:[0-9]+]] p: ptr<i32>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_release_void:[0-9]+]] @release_void(%[[VALUE_p_2:[0-9]+]] p: ptr<void>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_release_const:[0-9]+]] @release_const(%[[VALUE_p_3:[0-9]+]] p: ptr<const i32>) -> void [linkage=external];

@@ -116,6 +116,7 @@ int packed_size = sizeof(struct Packed);
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     type @type[[TYPE_Packed:[0-9]+]] Packed = struct {
 // IR-WARN-NEXT:         field0 c: i8;
 // IR-WARN-NEXT:         field1 i: i32;

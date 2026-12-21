@@ -47,6 +47,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = promote;
 // BASE-NEXT: }
 // SLATE-FILECHECK-END BASE
 // SLATE-FILECHECK-BEGIN NONE
@@ -71,6 +72,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // NONE-NEXT:         storage d64 [size=8, align=8];
 // NONE-NEXT:         storage d128 [size=16, align=16];
 // NONE-NEXT:     }
+// NONE-NEXT:     atomic_layout = promote;
 // NONE-NEXT: }
 // SLATE-FILECHECK-END NONE
 // SLATE-FILECHECK-BEGIN STANDARD
@@ -95,6 +97,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // STANDARD-NEXT:         storage d64 [size=8, align=8];
 // STANDARD-NEXT:         storage d128 [size=16, align=16];
 // STANDARD-NEXT:     }
+// STANDARD-NEXT:     atomic_layout = promote;
 // STANDARD-NEXT:     global %[[VALUE_val__ARM_FEATURE_PAC_DEFAULT:[0-9]+]] val__ARM_FEATURE_PAC_DEFAULT: array<i32, 1> [storage=static] [linkage=external];
 // STANDARD-NEXT:     global %[[VALUE_val__ARM_FEATURE_BTI_DEFAULT:[0-9]+]] val__ARM_FEATURE_BTI_DEFAULT: array<i32, 1> [storage=static] [linkage=external];
 // STANDARD-NEXT:     global %[[VALUE_val__ARM_FEATURE_GCS_DEFAULT:[0-9]+]] val__ARM_FEATURE_GCS_DEFAULT: array<i32, 1> [storage=static] [linkage=external];
@@ -122,6 +125,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // PAC-RET-NEXT:         storage d64 [size=8, align=8];
 // PAC-RET-NEXT:         storage d128 [size=16, align=16];
 // PAC-RET-NEXT:     }
+// PAC-RET-NEXT:     atomic_layout = promote;
 // PAC-RET-NEXT:     global %[[VALUE_val__ARM_FEATURE_PAC_DEFAULT:[0-9]+]] val__ARM_FEATURE_PAC_DEFAULT: array<i32, 1> [storage=static] [linkage=external];
 // PAC-RET-NEXT: }
 // SLATE-FILECHECK-END PAC-RET
@@ -147,6 +151,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // LEAF-BKEY-NEXT:         storage d64 [size=8, align=8];
 // LEAF-BKEY-NEXT:         storage d128 [size=16, align=16];
 // LEAF-BKEY-NEXT:     }
+// LEAF-BKEY-NEXT:     atomic_layout = promote;
 // LEAF-BKEY-NEXT:     global %[[VALUE_val__ARM_FEATURE_PAC_DEFAULT:[0-9]+]] val__ARM_FEATURE_PAC_DEFAULT: array<i32, 6> [storage=static] [linkage=external];
 // LEAF-BKEY-NEXT: }
 // SLATE-FILECHECK-END LEAF-BKEY
@@ -172,6 +177,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // BTI-PAC-RET-NEXT:         storage d64 [size=8, align=8];
 // BTI-PAC-RET-NEXT:         storage d128 [size=16, align=16];
 // BTI-PAC-RET-NEXT:     }
+// BTI-PAC-RET-NEXT:     atomic_layout = promote;
 // BTI-PAC-RET-NEXT:     global %[[VALUE_val__ARM_FEATURE_PAC_DEFAULT:[0-9]+]] val__ARM_FEATURE_PAC_DEFAULT: array<i32, 1> [storage=static] [linkage=external];
 // BTI-PAC-RET-NEXT:     global %[[VALUE_val__ARM_FEATURE_BTI_DEFAULT:[0-9]+]] val__ARM_FEATURE_BTI_DEFAULT: array<i32, 1> [storage=static] [linkage=external];
 // BTI-PAC-RET-NEXT: }
@@ -198,6 +204,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // GCS-NEXT:         storage d64 [size=8, align=8];
 // GCS-NEXT:         storage d128 [size=16, align=16];
 // GCS-NEXT:     }
+// GCS-NEXT:     atomic_layout = promote;
 // GCS-NEXT:     global %[[VALUE_val__ARM_FEATURE_GCS_DEFAULT:[0-9]+]] val__ARM_FEATURE_GCS_DEFAULT: array<i32, 1> [storage=static] [linkage=external];
 // GCS-NEXT: }
 // SLATE-FILECHECK-END GCS
@@ -223,6 +230,7 @@ int val__ARM_FEATURE_GCS_DEFAULT[__ARM_FEATURE_GCS_DEFAULT];
 // PC-NEXT:         storage d64 [size=8, align=8];
 // PC-NEXT:         storage d128 [size=16, align=16];
 // PC-NEXT:     }
+// PC-NEXT:     atomic_layout = promote;
 // PC-NEXT:     global %[[VALUE_val__ARM_FEATURE_PAC_DEFAULT:[0-9]+]] val__ARM_FEATURE_PAC_DEFAULT: array<i32, 13> [storage=static] [linkage=external];
 // PC-NEXT: }
 // SLATE-FILECHECK-END PC

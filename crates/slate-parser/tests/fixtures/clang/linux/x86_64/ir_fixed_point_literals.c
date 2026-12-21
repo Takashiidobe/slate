@@ -31,6 +31,7 @@ unsigned long long _Accum unsigned_long_long = 1.0ullk;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_half_fract:[0-9]+]] half_fract: fixed<i16, 15> [storage=static] = const<fixed<i16, 15>>(16384) [linkage=external];
 // IR-NEXT:     global %[[VALUE_one_and_half_accum:[0-9]+]] one_and_half_accum: fixed<i32, 15> [storage=static] = const<fixed<i32, 15>>(49152) [linkage=external];
 // IR-NEXT:     global %[[VALUE_unsigned_half_fract:[0-9]+]] unsigned_half_fract: fixed<u16, 16> [storage=static] = const<fixed<u16, 16>>(32768) [linkage=external];

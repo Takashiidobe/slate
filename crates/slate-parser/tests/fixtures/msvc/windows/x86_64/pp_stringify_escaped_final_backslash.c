@@ -26,6 +26,7 @@ const char *escaped = STR(a\\);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 3> [storage=static] = code_units<array<i8, 3>>([97, 92, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_escaped:[0-9]+]] escaped: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>>(array_decay<ptr<i8>, length=Some(3)>(%[[VALUE_str]])) [linkage=external];
 // DEFAULT-NEXT: }

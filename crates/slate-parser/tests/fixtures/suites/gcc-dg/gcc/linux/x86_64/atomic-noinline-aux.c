@@ -97,6 +97,7 @@ bool __atomic_is_lock_free (size_t i, void *p)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     fn %[[VALUE___atomic_exchange_1:[0-9]+]] @__atomic_exchange_1(%[[VALUE_p:[0-9]+]] p: ptr<i8>, %[[VALUE_t:[0-9]+]] t: i8, %[[VALUE_i:[0-9]+]] i: i32) -> i8 [linkage=external] [fallthrough=ub_if_used] {

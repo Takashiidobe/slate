@@ -39,6 +39,7 @@ void f(const char *f) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_v:[0-9]+]] @v(%[[VALUE_f:[0-9]+]] f: ptr<const i8>, ...) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_kr:[0-9]+]] @kr(unprototyped) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_f_2:[0-9]+]] @f(%[[VALUE_f_3:[0-9]+]] f: ptr<const i8>) -> void [linkage=external] [fallthrough=ret_void] {

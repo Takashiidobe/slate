@@ -47,6 +47,7 @@ int bits_align = _Alignof(struct bits);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_user_aligned:[0-9]+]] user_aligned = struct {
 // DEFAULT-NEXT:         field0 c: i8;
@@ -96,6 +97,7 @@ int bits_align = _Alignof(struct bits);
 // BARE-NEXT:         storage d64 [size=8, align=8];
 // BARE-NEXT:         storage d128 [size=16, align=16];
 // BARE-NEXT:     }
+// BARE-NEXT:     atomic_layout = unchanged;
 // BARE-NEXT:     alloca [padding=8, align=16];
 // BARE-NEXT:     type @type[[TYPE_user_aligned:[0-9]+]] user_aligned = struct {
 // BARE-NEXT:         field0 c: i8;
@@ -145,6 +147,7 @@ int bits_align = _Alignof(struct bits);
 // TWO-NEXT:         storage d64 [size=8, align=8];
 // TWO-NEXT:         storage d128 [size=16, align=16];
 // TWO-NEXT:     }
+// TWO-NEXT:     atomic_layout = unchanged;
 // TWO-NEXT:     alloca [padding=8, align=16];
 // TWO-NEXT:     type @type[[TYPE_user_aligned:[0-9]+]] user_aligned = struct {
 // TWO-NEXT:         field0 c: i8;
@@ -194,6 +197,7 @@ int bits_align = _Alignof(struct bits);
 // BOTH-NEXT:         storage d64 [size=8, align=8];
 // BOTH-NEXT:         storage d128 [size=16, align=16];
 // BOTH-NEXT:     }
+// BOTH-NEXT:     atomic_layout = unchanged;
 // BOTH-NEXT:     alloca [padding=8, align=16];
 // BOTH-NEXT:     type @type[[TYPE_user_aligned:[0-9]+]] user_aligned = struct {
 // BOTH-NEXT:         field0 c: i8;
@@ -243,6 +247,7 @@ int bits_align = _Alignof(struct bits);
 // NEGATED-NEXT:         storage d64 [size=8, align=8];
 // NEGATED-NEXT:         storage d128 [size=16, align=16];
 // NEGATED-NEXT:     }
+// NEGATED-NEXT:     atomic_layout = unchanged;
 // NEGATED-NEXT:     alloca [padding=8, align=16];
 // NEGATED-NEXT:     type @type[[TYPE_user_aligned:[0-9]+]] user_aligned = struct {
 // NEGATED-NEXT:         field0 c: i8;

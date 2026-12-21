@@ -150,6 +150,7 @@ int size = sizeof("\u4E02");
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // IR-DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([63, 63, 63, 0]) [linkage=internal];
 // IR-DEFAULT-NEXT:     global %[[VALUE_distinct:[0-9]+]] distinct: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str]])) [linkage=external];
 // IR-DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([233, 63, 63, 0]) [linkage=internal];
@@ -184,6 +185,7 @@ int size = sizeof("\u4E02");
 // W0-NEXT:         storage d64 [size=8, align=8];
 // W0-NEXT:         storage d128 [size=16, align=16];
 // W0-NEXT:     }
+// W0-NEXT:     atomic_layout = lock_prefix;
 // W0-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([63, 63, 63, 0]) [linkage=internal];
 // W0-NEXT:     global %[[VALUE_distinct:[0-9]+]] distinct: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str]])) [linkage=external];
 // W0-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([233, 63, 63, 0]) [linkage=internal];
@@ -218,6 +220,7 @@ int size = sizeof("\u4E02");
 // IR-REENABLED-NEXT:         storage d64 [size=8, align=8];
 // IR-REENABLED-NEXT:         storage d128 [size=16, align=16];
 // IR-REENABLED-NEXT:     }
+// IR-REENABLED-NEXT:     atomic_layout = lock_prefix;
 // IR-REENABLED-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([63, 63, 63, 0]) [linkage=internal];
 // IR-REENABLED-NEXT:     global %[[VALUE_distinct:[0-9]+]] distinct: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str]])) [linkage=external];
 // IR-REENABLED-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([233, 63, 63, 0]) [linkage=internal];
@@ -252,6 +255,7 @@ int size = sizeof("\u4E02");
 // UTF8-NEXT:         storage d64 [size=8, align=8];
 // UTF8-NEXT:         storage d128 [size=16, align=16];
 // UTF8-NEXT:     }
+// UTF8-NEXT:     atomic_layout = lock_prefix;
 // UTF8-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([228, 184, 128, 228, 184, 129, 228, 184, 128, 0]) [linkage=internal];
 // UTF8-NEXT:     global %[[VALUE_distinct:[0-9]+]] distinct: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str]])) [linkage=external];
 // UTF8-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([195, 169, 228, 184, 128, 240, 159, 152, 128, 0]) [linkage=internal];

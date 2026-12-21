@@ -43,6 +43,7 @@ void locals(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_labeled_type:[0-9]+]] labeled_type = i32;
 // DEFAULT-NEXT:     extern %[[VALUE_renamed:[0-9]+]] renamed: i32 [storage=static] [linkage=external] [asm_name="real_name"];
 // DEFAULT-NEXT:     extern %[[VALUE_concatenated:[0-9]+]] concatenated: i32 [storage=static] [linkage=external] [asm_name="concat"];

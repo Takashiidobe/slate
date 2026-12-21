@@ -26,6 +26,7 @@ int read_all(void) { return __forceinline + __unaligned + __ptr64; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE___forceinline:[0-9]+]] __forceinline: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE___unaligned:[0-9]+]] __unaligned: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE___ptr64:[0-9]+]] __ptr64: i32 [storage=static] [linkage=external];

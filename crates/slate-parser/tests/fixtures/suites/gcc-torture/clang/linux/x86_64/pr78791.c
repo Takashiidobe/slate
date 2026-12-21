@@ -41,6 +41,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: u64, %[[VALUE_y:[0-9]+]] y: u64, %[[VALUE_z:[0-9]+]] z: u64) -> u64 [linkage=external] [used] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: u64 [storage=automatic] = div<u64, by_zero=ub>(read<u64>(%[[VALUE_x]]), read<u64>(%[[VALUE_y]]));
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: u64 [storage=automatic] = rem<u64, by_zero=ub>(read<u64>(%[[VALUE_x]]), read<u64>(%[[VALUE_y]]));

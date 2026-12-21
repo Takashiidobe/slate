@@ -41,6 +41,7 @@ int fallback;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_not_third:[0-9]+]] not_third: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT
@@ -67,6 +68,7 @@ int fallback;
 // FIRST-NEXT:         storage d64 [size=8, align=8];
 // FIRST-NEXT:         storage d128 [size=16, align=16];
 // FIRST-NEXT:     }
+// FIRST-NEXT:     atomic_layout = promote;
 // FIRST-NEXT:     global %[[VALUE_first:[0-9]+]] first: i32 [storage=static] [linkage=external];
 // FIRST-NEXT: }
 // SLATE-FILECHECK-END FIRST
@@ -93,6 +95,7 @@ int fallback;
 // SECOND-NEXT:         storage d64 [size=8, align=8];
 // SECOND-NEXT:         storage d128 [size=16, align=16];
 // SECOND-NEXT:     }
+// SECOND-NEXT:     atomic_layout = promote;
 // SECOND-NEXT:     global %[[VALUE_second:[0-9]+]] second: i32 [storage=static] [linkage=external];
 // SECOND-NEXT: }
 // SLATE-FILECHECK-END SECOND
@@ -119,6 +122,7 @@ int fallback;
 // THIRD-NEXT:         storage d64 [size=8, align=8];
 // THIRD-NEXT:         storage d128 [size=16, align=16];
 // THIRD-NEXT:     }
+// THIRD-NEXT:     atomic_layout = promote;
 // THIRD-NEXT:     global %[[VALUE_fallback:[0-9]+]] fallback: i32 [storage=static] [linkage=external];
 // THIRD-NEXT: }
 // SLATE-FILECHECK-END THIRD

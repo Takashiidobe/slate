@@ -44,6 +44,7 @@ int main(void) { return 0; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     extern %[[VALUE__ctime64_s:[0-9]+]] _ctime64_s: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE__dupenv_s:[0-9]+]] _dupenv_s: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE__get_errno:[0-9]+]] _get_errno: i32 [storage=static] [linkage=external];

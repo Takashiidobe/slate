@@ -38,6 +38,7 @@ int preferred_long_long = __alignof__(long long);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_size_33:[0-9]+]] size_33: i32 [storage=static] = reinterpret<i32>(size_of<u32, i33b>(8) [c="__size_t"]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_align_33:[0-9]+]] align_33: i32 [storage=static] = reinterpret<i32>(align_of<u32, u33b>(4) [c="__size_t"]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_preferred_33:[0-9]+]] preferred_33: i32 [storage=static] = reinterpret<i32>(align_of<u32, u33b>(4) [c="__size_t"]) [linkage=external];
@@ -74,6 +75,7 @@ int preferred_long_long = __alignof__(long long);
 // ON-NEXT:         storage d64 [size=8, align=8];
 // ON-NEXT:         storage d128 [size=16, align=16];
 // ON-NEXT:     }
+// ON-NEXT:     atomic_layout = promote;
 // ON-NEXT:     global %[[VALUE_size_33:[0-9]+]] size_33: i32 [storage=static] = reinterpret<i32>(size_of<u32, i33b>(8) [c="__size_t"]) [linkage=external];
 // ON-NEXT:     global %[[VALUE_align_33:[0-9]+]] align_33: i32 [storage=static] = reinterpret<i32>(align_of<u32, u33b>(8) [c="__size_t"]) [linkage=external];
 // ON-NEXT:     global %[[VALUE_preferred_33:[0-9]+]] preferred_33: i32 [storage=static] = reinterpret<i32>(align_of<u32, u33b>(8) [c="__size_t"]) [linkage=external];

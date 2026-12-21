@@ -33,6 +33,7 @@ unsigned _BitInt(8) unsigned_mixed_wbu = 7wBu;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_large:[0-9]+]] large: i256b [storage=static] = widen<i256b, reason=assign>(const<i130b>(340282366920938463463374607431768211456)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_signed_wb:[0-9]+]] signed_wb: i8b [storage=static] = widen<i8b, reason=assign>(const<i2b>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_unsigned_uwb:[0-9]+]] unsigned_uwb: u8b [storage=static] = widen<u8b, reason=assign>(const<u2b>(2)) [linkage=external];

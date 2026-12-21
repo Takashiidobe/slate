@@ -88,6 +88,7 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // IR-NEXT:         field0 first: i32;
 // IR-NEXT:     } [size=4, align=4, offsets=[0]];

@@ -26,6 +26,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     linker "/ENTRY:custom_start";
 // CHECK-NEXT:     fn %[[VALUE_custom_start:[0-9]+]] @custom_start() -> i32 [linkage=external] [include] [fallthrough=ub_if_used] {
 // CHECK-NEXT:         return const<i32>(0);

@@ -48,6 +48,7 @@ int locals(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_may_alias_short:[0-9]+]] may_alias_short = i16;
 // IR-NEXT:     type @type[[TYPE_labeled_alias:[0-9]+]] labeled_alias = i32;
 // IR-NEXT:     type @type[[TYPE_deprecated_alias:[0-9]+]] deprecated_alias = i32;

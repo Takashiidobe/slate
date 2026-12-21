@@ -55,6 +55,7 @@ int elifdef_after_taken;
 // GNU11-NEXT:         storage d64 [size=8, align=8];
 // GNU11-NEXT:         storage d128 [size=16, align=16];
 // GNU11-NEXT:     }
+// GNU11-NEXT:     atomic_layout = unchanged;
 // GNU11-NEXT:     alloca [padding=8, align=16];
 // GNU11-NEXT:     global %[[VALUE_elifdef_applied:[0-9]+]] elifdef_applied: i32 [storage=static] [linkage=external];
 // GNU11-NEXT:     global %[[VALUE_elifndef_applied:[0-9]+]] elifndef_applied: i32 [storage=static] [linkage=external];
@@ -84,6 +85,7 @@ int elifdef_after_taken;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = unchanged;
 // C23-NEXT:     alloca [padding=8, align=16];
 // C23-NEXT:     global %[[VALUE_elifdef_applied:[0-9]+]] elifdef_applied: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_elifndef_applied:[0-9]+]] elifndef_applied: i32 [storage=static] [linkage=external];

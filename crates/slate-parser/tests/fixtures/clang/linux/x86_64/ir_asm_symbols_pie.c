@@ -47,6 +47,7 @@ void later(void) {}
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=external];
 // IR-NEXT:     extern %[[VALUE_declared:[0-9]+]] declared: i32 [storage=static] [linkage=external];
 // IR-NEXT:     extern %[[VALUE_hidden:[0-9]+]] hidden: i32 [storage=static] [linkage=external] [visibility=hidden];

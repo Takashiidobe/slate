@@ -51,6 +51,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_my_add:[0-9]+]] @my_add(%[[VALUE_si1:[0-9]+]] si1: u32, %[[VALUE_si2:[0-9]+]] si2: u32) -> u32 [linkage=internal] [fallthrough=ub_if_used] {

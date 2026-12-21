@@ -36,6 +36,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE___dev_t:[0-9]+]] __dev_t = u64;
 // DEFAULT-NEXT:     type @type[[TYPE___uid_t:[0-9]+]] __uid_t = u32;
 // DEFAULT-NEXT:     type @type[[TYPE___gid_t:[0-9]+]] __gid_t = u32;

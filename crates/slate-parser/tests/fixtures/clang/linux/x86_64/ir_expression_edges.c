@@ -43,6 +43,7 @@ float casts(double d, unsigned long u) { return (short)d + (float)u; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_narrow:[0-9]+]] @narrow(%[[VALUE_x:[0-9]+]] x: f32) -> f64 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_sizes:[0-9]+]] @sizes(%[[VALUE_array:[0-9]+]] array: ptr<i32> [array=4]) -> u64 [linkage=external] [fallthrough=ub_if_used] [c="unsigned long(int[4])"] {
 // IR-NEXT:         let %[[VALUE_local:[0-9]+]] local: array<i32, 3> [storage=automatic];

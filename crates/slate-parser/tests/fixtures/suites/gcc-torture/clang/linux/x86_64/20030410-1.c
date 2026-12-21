@@ -51,6 +51,7 @@ static inline void zend_ptr_stack_clear_multiple(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE__zend_compiler_globals:[0-9]+]] _zend_compiler_globals = struct {
 // DEFAULT-NEXT:     } [size=0, align=1, offsets=[]];
 // DEFAULT-NEXT:     type @type[[TYPE__zend_executor_globals:[0-9]+]] _zend_executor_globals = struct {

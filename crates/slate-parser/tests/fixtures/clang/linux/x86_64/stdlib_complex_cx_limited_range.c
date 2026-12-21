@@ -55,6 +55,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 21> [storage=static] = code_units<array<i8, 21>>([37, 46, 52, 102, 32, 37, 46, 52, 102, 32, 37, 46, 52, 102, 32, 37, 46, 52, 102, 10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_cimag:[0-9]+]] @cimag(%[[VALUE___z:[0-9]+]] __z: complex<f64>) -> f64 [linkage=external] [memory=none] [abi=sysv64(native_c) -> scalar];
 // DEFAULT-NEXT:     fn %[[VALUE_creal:[0-9]+]] @creal(%[[VALUE___z_2:[0-9]+]] __z: complex<f64>) -> f64 [linkage=external] [memory=none] [abi=sysv64(native_c) -> scalar];

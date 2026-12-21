@@ -40,6 +40,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [const] = const<i32>(3) [linkage=external] [dllexport];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: i32 [storage=static] [const] [linkage=external] [dllexport];
 // DEFAULT-NEXT:     global %[[VALUE_z:[0-9]+]] z: i32 [storage=static] [const] = const<i32>(4) [linkage=external];

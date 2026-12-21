@@ -40,6 +40,7 @@ int aligned_integer(int value) { return __builtin_is_aligned(value, 2) + sizeof(
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_up_pointer:[0-9]+]] @up_pointer(%[[VALUE_p:[0-9]+]] p: ptr<i8>) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE0:[0-9]+]]: u64 [synthetic] = sub<u64>(reinterpret<u64>(widen<i64>(const<i32>(16))) [c="__size_t"], const<u64>(1) [c="__size_t"]) [c="__size_t"];

@@ -26,6 +26,7 @@ unsigned char Cmpxchg128(__int64 volatile *d, __int64 h, __int64 l, __int64 *c) 
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_Cmpxchg128:[0-9]+]] @Cmpxchg128(%[[VALUE_d:[0-9]+]] d: ptr<volatile i64>, %[[VALUE_h:[0-9]+]] h: i64, %[[VALUE_l:[0-9]+]] l: i64, %[[VALUE_c:[0-9]+]] c: ptr<i64>) -> u8 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: bool [synthetic] = compare_exchange<u128, volatile, form=write_back, weak=false, success=seq_cst, failure=seq_cst>(deref(pointer_cast<ptr<volatile u128>>(read<ptr<volatile i64>>(%[[VALUE_d]]))), pointer_cast<ptr<u128>>(read<ptr<i64>>(%[[VALUE_c]])), or<u128>(shl<u128>(widen<u128>(reinterpret<u64>(read<i64>(%[[VALUE_h]]))), const<u128>(64)), widen<u128>(reinterpret<u64>(read<i64>(%[[VALUE_l]])))));
 // DEFAULT-NEXT:         return from_bool<u8>(read<bool>(%[[VALUE0]]));

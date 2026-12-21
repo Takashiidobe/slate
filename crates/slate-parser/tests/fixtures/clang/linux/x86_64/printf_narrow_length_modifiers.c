@@ -47,6 +47,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_ptrdiff_t:[0-9]+]] ptrdiff_t = i64;
 // DEFAULT-NEXT:     type @type[[TYPE___intmax_t:[0-9]+]] __intmax_t = i64;
 // DEFAULT-NEXT:     type @type[[TYPE___uintmax_t:[0-9]+]] __uintmax_t = u64;

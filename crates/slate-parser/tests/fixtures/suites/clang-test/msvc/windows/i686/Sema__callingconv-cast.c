@@ -90,6 +90,7 @@ int main(void) {
 // CFG0-NEXT:         storage d64 [size=8, align=8];
 // CFG0-NEXT:         storage d128 [size=16, align=16];
 // CFG0-NEXT:     }
+// CFG0-NEXT:     atomic_layout = lock_prefix;
 // CFG0-NEXT:     type @type[[TYPE_callback_t:[0-9]+]] callback_t = ptr<fn stdcall(i32) -> void>;
 // CFG0-NEXT:     fn %[[VALUE_mismatched_before_winapi:[0-9]+]] @mismatched_before_winapi(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // CFG0-NEXT:     }
@@ -139,6 +140,7 @@ int main(void) {
 // CFG1-NEXT:         storage d64 [size=8, align=8];
 // CFG1-NEXT:         storage d128 [size=16, align=16];
 // CFG1-NEXT:     }
+// CFG1-NEXT:     atomic_layout = lock_prefix;
 // CFG1-NEXT:     type @type[[TYPE_callback_t:[0-9]+]] callback_t = ptr<fn stdcall(i32) -> void>;
 // CFG1-NEXT:     fn %[[VALUE_mismatched_before_winapi:[0-9]+]] @mismatched_before_winapi(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // CFG1-NEXT:     }

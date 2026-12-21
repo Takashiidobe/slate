@@ -42,6 +42,7 @@ _Static_assert(!__builtin_constant_p((void)42), "void");
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_E:[0-9]+]] E = enum : i32 {
 // IR-NEXT:         %[[VALUE_A:[0-9]+]] A = const<i32>(-1);
 // IR-NEXT:         %[[VALUE_B:[0-9]+]] B = const<i32>(2);

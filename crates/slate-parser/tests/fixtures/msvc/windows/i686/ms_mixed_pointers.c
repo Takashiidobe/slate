@@ -37,6 +37,7 @@ int *widen_unsigned(void) { return zero_extended; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: ptr<i32, ptr64> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_wide_const:[0-9]+]] wide_const: ptr<i32, ptr64> [storage=static] [const] = null<ptr<i32, ptr64>> [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_plain_narrow:[0-9]+]] plain_narrow: ptr<i32> [storage=static] [linkage=external];

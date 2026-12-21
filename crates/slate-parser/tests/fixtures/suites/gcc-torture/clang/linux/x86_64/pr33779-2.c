@@ -33,6 +33,7 @@ int         main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_i:[0-9]+]] i: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return div<i32, by_zero=ub, min_by_neg_one=ub>(reinterpret<i32, reason=explicit, fits=unknown>(mul<u32, overflow=wrap>(reinterpret<u32, reason=explicit, fits=unknown>(add<i32, overflow=ub>(read<i32>(%[[VALUE_i]]), const<i32>(1))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(4)))), const<i32>(4));
 // DEFAULT-NEXT:     }

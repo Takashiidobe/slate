@@ -39,6 +39,7 @@ struct pair record(struct pair value) { return value; }
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     alloca [padding=0, align=8];
 // CHECK-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // CHECK-NEXT:         field0 a: i32;

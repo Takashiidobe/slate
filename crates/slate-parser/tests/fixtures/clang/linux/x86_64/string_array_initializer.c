@@ -38,6 +38,7 @@ int local(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_inferred:[0-9]+]] inferred: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([97, 98, 0]) [linkage=external];
 // IR-NEXT:     global %[[VALUE_padded:[0-9]+]] padded: array<i8, 5> [storage=static] = code_units<array<i8, 5>>([97, 98, 0, 0, 0]) [linkage=external];
 // IR-NEXT:     global %[[VALUE_exact:[0-9]+]] exact: array<i8, 2> [storage=static] = code_units<array<i8, 2>>([97, 98]) [linkage=external];

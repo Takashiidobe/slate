@@ -41,6 +41,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: u32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return from_bool<i32, reason=return>(lt<i32>(add<i32, overflow=ub>(reinterpret<i32, reason=explicit, fits=unknown>(add<u32, overflow=wrap>(read<u32>(%[[VALUE_x]]), const<u32>(1))), const<i32>(1)), reinterpret<i32, reason=explicit, fits=unknown>(read<u32>(%[[VALUE_x]]))));

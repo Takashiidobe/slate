@@ -44,6 +44,7 @@ int fast_math = -1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(16) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_arm_fp_fast:[0-9]+]] arm_fp_fast: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -71,6 +72,7 @@ int fast_math = -1;
 // PERMITTED-NEXT:         storage d64 [size=8, align=8];
 // PERMITTED-NEXT:         storage d128 [size=16, align=16];
 // PERMITTED-NEXT:     }
+// PERMITTED-NEXT:     atomic_layout = unchanged;
 // PERMITTED-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // PERMITTED-NEXT:     global %[[VALUE_arm_fp_fast:[0-9]+]] arm_fp_fast: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // PERMITTED-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -98,6 +100,7 @@ int fast_math = -1;
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     atomic_layout = unchanged;
 // FAST-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_arm_fp_fast:[0-9]+]] arm_fp_fast: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -125,6 +128,7 @@ int fast_math = -1;
 // UNSAFE-NEXT:         storage d64 [size=8, align=8];
 // UNSAFE-NEXT:         storage d128 [size=16, align=16];
 // UNSAFE-NEXT:     }
+// UNSAFE-NEXT:     atomic_layout = unchanged;
 // UNSAFE-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // UNSAFE-NEXT:     global %[[VALUE_arm_fp_fast:[0-9]+]] arm_fp_fast: i32 [storage=static] = const<i32>(1) [linkage=external];
 // UNSAFE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];

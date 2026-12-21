@@ -32,6 +32,7 @@ double promoted(int n) { return n ?: 1.5; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_side:[0-9]+]] @side() -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_call_once:[0-9]+]] @call_once() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = call<i32, signature=fn() -> i32>(%[[VALUE_side]]);

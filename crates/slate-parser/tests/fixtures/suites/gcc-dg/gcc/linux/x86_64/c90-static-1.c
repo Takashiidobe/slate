@@ -47,6 +47,7 @@ void g3(void) { sizeof(f3()); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_f0:[0-9]+]] @f0() -> void [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_g0:[0-9]+]] @g0() -> void [linkage=external] [fallthrough=ret_void] {

@@ -66,6 +66,7 @@ int *get_thread_var(int a) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_baz:[0-9]+]] baz: i32 [storage=static] = const<i32>(42) [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_import_var:[0-9]+]] import_var: i32 [storage=static] [linkage=external] [dllimport];
 // DEFAULT-NEXT:     extern %[[VALUE_weak_bar:[0-9]+]] weak_bar: i32 [storage=static] [linkage=external] [weak];

@@ -67,6 +67,7 @@ int test_compare4(int *__ptr32 __sptr i, int *__ptr64 j) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Foo:[0-9]+]] Foo = struct {
 // DEFAULT-NEXT:         field0 p32: ptr<i32>;
 // DEFAULT-NEXT:         field1 p64: ptr<i32, ptr64>;

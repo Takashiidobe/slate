@@ -172,6 +172,7 @@ int math_only_no_inline;
 // O0-NEXT:         storage d64 [size=8, align=8];
 // O0-NEXT:         storage d128 [size=16, align=16];
 // O0-NEXT:     }
+// O0-NEXT:     atomic_layout = unchanged;
 // O0-NEXT:     alloca [padding=8, align=16];
 // O0-NEXT:     global %[[VALUE_start_no_inline:[0-9]+]] start_no_inline: i32 [storage=static] [linkage=external];
 // O0-NEXT:     global %[[VALUE_o2_optimize:[0-9]+]] o2_optimize: i32 [storage=static] [linkage=external];
@@ -222,6 +223,7 @@ int math_only_no_inline;
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = unchanged;
 // O2-NEXT:     alloca [padding=8, align=16];
 // O2-NEXT:     global %[[VALUE_start_optimize:[0-9]+]] start_optimize: i32 [storage=static] [linkage=external];
 // O2-NEXT:     global %[[VALUE_o2_optimize:[0-9]+]] o2_optimize: i32 [storage=static] [linkage=external];
@@ -262,6 +264,7 @@ int math_only_no_inline;
 // OS-NEXT:         storage d64 [size=8, align=8];
 // OS-NEXT:         storage d128 [size=16, align=16];
 // OS-NEXT:     }
+// OS-NEXT:     atomic_layout = unchanged;
 // OS-NEXT:     alloca [padding=8, align=16];
 // OS-NEXT:     global %[[VALUE_start_optimize:[0-9]+]] start_optimize: i32 [storage=static] [linkage=external];
 // OS-NEXT:     global %[[VALUE_start_optimize_size:[0-9]+]] start_optimize_size: i32 [storage=static] [linkage=external];

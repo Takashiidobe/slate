@@ -230,6 +230,7 @@ emit_reload_insns (chain)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_insn_code:[0-9]+]] insn_code = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_CODE_FOR_extendqidi2:[0-9]+]] CODE_FOR_extendqidi2 = const<i32>(3);

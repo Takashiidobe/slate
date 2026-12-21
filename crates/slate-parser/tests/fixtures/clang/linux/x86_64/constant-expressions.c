@@ -39,6 +39,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Values:[0-9]+]] Values = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_FIRST:[0-9]+]] FIRST = const<i32>(7);
 // DEFAULT-NEXT:         %[[VALUE_SECOND:[0-9]+]] SECOND = const<i32>(8);

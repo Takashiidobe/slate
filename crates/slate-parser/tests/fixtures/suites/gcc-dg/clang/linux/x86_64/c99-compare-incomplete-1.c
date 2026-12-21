@@ -77,6 +77,7 @@ g4 (int (*p)[], int (*q)[3])
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_p:[0-9]+]] p: ptr<array<i32, incomplete>>, %[[VALUE_q:[0-9]+]] q: ptr<array<i32, 3>>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return from_bool<i32, reason=return>(lt<ptr<array<i32, incomplete>>>(read<ptr<array<i32, incomplete>>>(%[[VALUE_p]]), pointer_cast<ptr<array<i32, incomplete>>, reason=usual_arith>(read<ptr<array<i32, 3>>>(%[[VALUE_q]]))));
 // DEFAULT-NEXT:     }

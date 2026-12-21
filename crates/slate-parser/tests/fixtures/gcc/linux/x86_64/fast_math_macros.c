@@ -125,6 +125,7 @@ int popped_no_signed_zeros = -1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -169,6 +170,7 @@ int popped_no_signed_zeros = -1;
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     atomic_layout = unchanged;
 // FAST-NEXT:     alloca [padding=8, align=16];
 // FAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -213,6 +215,7 @@ int popped_no_signed_zeros = -1;
 // NOFAST-NEXT:         storage d64 [size=8, align=8];
 // NOFAST-NEXT:         storage d128 [size=16, align=16];
 // NOFAST-NEXT:     }
+// NOFAST-NEXT:     atomic_layout = unchanged;
 // NOFAST-NEXT:     alloca [padding=8, align=16];
 // NOFAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // NOFAST-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -257,6 +260,7 @@ int popped_no_signed_zeros = -1;
 // UNSAFE-NEXT:         storage d64 [size=8, align=8];
 // UNSAFE-NEXT:         storage d128 [size=16, align=16];
 // UNSAFE-NEXT:     }
+// UNSAFE-NEXT:     atomic_layout = unchanged;
 // UNSAFE-NEXT:     alloca [padding=8, align=16];
 // UNSAFE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // UNSAFE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -301,6 +305,7 @@ int popped_no_signed_zeros = -1;
 // ASSOC-NEXT:         storage d64 [size=8, align=8];
 // ASSOC-NEXT:         storage d128 [size=16, align=16];
 // ASSOC-NEXT:     }
+// ASSOC-NEXT:     atomic_layout = unchanged;
 // ASSOC-NEXT:     alloca [padding=8, align=16];
 // ASSOC-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // ASSOC-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -345,6 +350,7 @@ int popped_no_signed_zeros = -1;
 // SNAN-NEXT:         storage d64 [size=8, align=8];
 // SNAN-NEXT:         storage d128 [size=16, align=16];
 // SNAN-NEXT:     }
+// SNAN-NEXT:     atomic_layout = unchanged;
 // SNAN-NEXT:     alloca [padding=8, align=16];
 // SNAN-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // SNAN-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -389,6 +395,7 @@ int popped_no_signed_zeros = -1;
 // STANDARD-NEXT:         storage d64 [size=8, align=8];
 // STANDARD-NEXT:         storage d128 [size=16, align=16];
 // STANDARD-NEXT:     }
+// STANDARD-NEXT:     atomic_layout = unchanged;
 // STANDARD-NEXT:     alloca [padding=8, align=16];
 // STANDARD-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // STANDARD-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -433,6 +440,7 @@ int popped_no_signed_zeros = -1;
 // ISO-NEXT:         storage d64 [size=8, align=8];
 // ISO-NEXT:         storage d128 [size=16, align=16];
 // ISO-NEXT:     }
+// ISO-NEXT:     atomic_layout = unchanged;
 // ISO-NEXT:     alloca [padding=8, align=16];
 // ISO-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // ISO-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -477,6 +485,7 @@ int popped_no_signed_zeros = -1;
 // COMPLEX-NEXT:         storage d64 [size=8, align=8];
 // COMPLEX-NEXT:         storage d128 [size=16, align=16];
 // COMPLEX-NEXT:     }
+// COMPLEX-NEXT:     atomic_layout = unchanged;
 // COMPLEX-NEXT:     alloca [padding=8, align=16];
 // COMPLEX-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // COMPLEX-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -521,6 +530,7 @@ int popped_no_signed_zeros = -1;
 // CHARSET-NEXT:         storage d64 [size=8, align=8];
 // CHARSET-NEXT:         storage d128 [size=16, align=16];
 // CHARSET-NEXT:     }
+// CHARSET-NEXT:     atomic_layout = unchanged;
 // CHARSET-NEXT:     alloca [padding=8, align=16];
 // CHARSET-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // CHARSET-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];

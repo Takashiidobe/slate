@@ -55,6 +55,7 @@ uLong named(uLong a, offset n, struct S *s, _Complex double *z) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_uLong:[0-9]+]] uLong = u64;
 // IR-NEXT:     type @type[[TYPE_offset:[0-9]+]] offset = i64;
 // IR-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {

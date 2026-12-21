@@ -32,6 +32,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_alias_target:[0-9]+]] @alias_target() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_alias_entry:[0-9]+]] @alias_entry() -> void [linkage=external] [alias="alias_target"];
 // DEFAULT-NEXT:     fn %[[VALUE_cleanup_fn:[0-9]+]] @cleanup_fn(%[[VALUE_value:[0-9]+]] value: ptr<i32>) -> void [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ret_void] {

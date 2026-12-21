@@ -52,6 +52,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1934> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 300001> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(193300000)) [linkage=external];
@@ -80,6 +81,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // COMPAT-FULL-NEXT:         storage d64 [size=8, align=8];
 // COMPAT-FULL-NEXT:         storage d128 [size=16, align=16];
 // COMPAT-FULL-NEXT:     }
+// COMPAT-FULL-NEXT:     atomic_layout = promote;
 // COMPAT-FULL-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1939> [storage=static] [align=16] [linkage=external];
 // COMPAT-FULL-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 833131> [storage=static] [align=16] [linkage=external];
 // COMPAT-FULL-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(193833130)) [linkage=external];
@@ -108,6 +110,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // COMPAT-MAJOR-NEXT:         storage d64 [size=8, align=8];
 // COMPAT-MAJOR-NEXT:         storage d128 [size=16, align=16];
 // COMPAT-MAJOR-NEXT:     }
+// COMPAT-MAJOR-NEXT:     atomic_layout = promote;
 // COMPAT-MAJOR-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1901> [storage=static] [align=16] [linkage=external];
 // COMPAT-MAJOR-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 1> [storage=static] [linkage=external];
 // COMPAT-MAJOR-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(190000000)) [linkage=external];
@@ -136,6 +139,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // COMPAT-WIDE-MINOR-NEXT:         storage d64 [size=8, align=8];
 // COMPAT-WIDE-MINOR-NEXT:         storage d128 [size=16, align=16];
 // COMPAT-WIDE-MINOR-NEXT:     }
+// COMPAT-WIDE-MINOR-NEXT:     atomic_layout = promote;
 // COMPAT-WIDE-MINOR-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 2024> [storage=static] [align=16] [linkage=external];
 // COMPAT-WIDE-MINOR-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 300001> [storage=static] [align=16] [linkage=external];
 // COMPAT-WIDE-MINOR-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(202300000)) [linkage=external];
@@ -164,6 +168,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // COMPAT-ZERO-NEXT:         storage d64 [size=8, align=8];
 // COMPAT-ZERO-NEXT:         storage d128 [size=16, align=16];
 // COMPAT-ZERO-NEXT:     }
+// COMPAT-ZERO-NEXT:     atomic_layout = promote;
 // COMPAT-ZERO-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1934> [storage=static] [align=16] [linkage=external];
 // COMPAT-ZERO-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 300001> [storage=static] [align=16] [linkage=external];
 // COMPAT-ZERO-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(193300000)) [linkage=external];
@@ -192,6 +197,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // MSC-NEXT:         storage d64 [size=8, align=8];
 // MSC-NEXT:         storage d128 [size=16, align=16];
 // MSC-NEXT:     }
+// MSC-NEXT:     atomic_layout = promote;
 // MSC-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1939> [storage=static] [align=16] [linkage=external];
 // MSC-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 800001> [storage=static] [align=16] [linkage=external];
 // MSC-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(193800000)) [linkage=external];
@@ -220,6 +226,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // MSC-MAJOR-NEXT:         storage d64 [size=8, align=8];
 // MSC-MAJOR-NEXT:         storage d128 [size=16, align=16];
 // MSC-MAJOR-NEXT:     }
+// MSC-MAJOR-NEXT:     atomic_layout = promote;
 // MSC-MAJOR-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1901> [storage=static] [align=16] [linkage=external];
 // MSC-MAJOR-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 1> [storage=static] [linkage=external];
 // MSC-MAJOR-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(190000000)) [linkage=external];
@@ -248,6 +255,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // MSC-FULL-NEXT:         storage d64 [size=8, align=8];
 // MSC-FULL-NEXT:         storage d128 [size=16, align=16];
 // MSC-FULL-NEXT:     }
+// MSC-FULL-NEXT:     atomic_layout = promote;
 // MSC-FULL-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1939> [storage=static] [align=16] [linkage=external];
 // MSC-FULL-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 833131> [storage=static] [align=16] [linkage=external];
 // MSC-FULL-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(193833130)) [linkage=external];
@@ -276,6 +284,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // MSC-FIVE-NEXT:         storage d64 [size=8, align=8];
 // MSC-FIVE-NEXT:         storage d128 [size=16, align=16];
 // MSC-FIVE-NEXT:     }
+// MSC-FIVE-NEXT:     atomic_layout = promote;
 // MSC-FIVE-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1939> [storage=static] [align=16] [linkage=external];
 // MSC-FIVE-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 800001> [storage=static] [align=16] [linkage=external];
 // MSC-FIVE-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(193800000)) [linkage=external];
@@ -304,6 +313,7 @@ int val_MSC_BUILD[_MSC_BUILD + 1];
 // MSC-ZERO-NEXT:         storage d64 [size=8, align=8];
 // MSC-ZERO-NEXT:         storage d128 [size=16, align=16];
 // MSC-ZERO-NEXT:     }
+// MSC-ZERO-NEXT:     atomic_layout = promote;
 // MSC-ZERO-NEXT:     global %[[VALUE_val_MSC_VER:[0-9]+]] val_MSC_VER: array<i32, 1934> [storage=static] [align=16] [linkage=external];
 // MSC-ZERO-NEXT:     global %[[VALUE_val_MSC_FULL_VER:[0-9]+]] val_MSC_FULL_VER: array<i32, 300001> [storage=static] [align=16] [linkage=external];
 // MSC-ZERO-NEXT:     global %[[VALUE_full:[0-9]+]] full: i64 [storage=static] = widen<i64>(const<i32>(193300000)) [linkage=external];

@@ -25,6 +25,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     linker "/manifestdependency:\"type='win32' name='Slate.Test.Dep' version='1.0.0.0'\"";
 // CHECK-NEXT:     linker "/defaultlib:user32.lib";
 // CHECK-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

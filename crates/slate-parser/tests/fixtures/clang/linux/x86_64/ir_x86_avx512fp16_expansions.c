@@ -64,6 +64,7 @@ __attribute__((target("avx512fp16"))) v32h convert(v16i a, v32h pass, unsigned k
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v8h:[0-9]+]] v8h = vector<f16, 8>;
 // IR-NEXT:     type @type[[TYPE_v32h:[0-9]+]] v32h = vector<f16, 32>;
 // IR-NEXT:     type @type[[TYPE_v4f:[0-9]+]] v4f = vector<f32, 4>;

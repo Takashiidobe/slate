@@ -38,6 +38,7 @@ int unicode_name __attribute__((slate_literal(\u03B1name)));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_decimal_separator:[0-9]+]] decimal_separator: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_binary_bitint:[0-9]+]] binary_bitint: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_hexadecimal:[0-9]+]] hexadecimal: i32 [storage=static] [linkage=external];

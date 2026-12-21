@@ -43,6 +43,7 @@ int reader(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_file_aligned:[0-9]+]] file_aligned: i32 [storage=static] [align=16] [linkage=external];
 // IR-NEXT:     global %[[VALUE_file_alignas:[0-9]+]] file_alignas: i32 [storage=static] [align=32] [linkage=external];
 // IR-NEXT:     global %[[VALUE_file_below:[0-9]+]] file_below: i32 [storage=static] [align=1] [linkage=external];

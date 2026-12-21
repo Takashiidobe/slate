@@ -32,6 +32,7 @@ long double func(long double param) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_global:[0-9]+]] global: f64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_func:[0-9]+]] @func(%[[VALUE_param:[0-9]+]] param: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_local:[0-9]+]] local: f64 [storage=automatic] = read<f64>(%[[VALUE_param]]);

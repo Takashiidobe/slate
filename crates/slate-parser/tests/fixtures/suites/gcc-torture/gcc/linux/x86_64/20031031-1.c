@@ -60,6 +60,7 @@ internal_insn_latency (int insn_code, int insn2_code)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_internal_insn_latency:[0-9]+]] @internal_insn_latency(%[[VALUE_insn_code:[0-9]+]] insn_code: i32, %[[VALUE_insn2_code:[0-9]+]] insn2_code: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         switch %[[VALUE0:[0-9]+]] read<i32>(%[[VALUE_insn_code]])

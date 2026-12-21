@@ -38,6 +38,7 @@ size_t count(void) { return 1; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64 [c="unsigned long"];
 // DEFAULT-NEXT:     type @type[[TYPE_uint32_t:[0-9]+]] uint32_t = u32 [c="unsigned int"];
 // DEFAULT-NEXT:     type @type[[TYPE_word:[0-9]+]] word = u32 [c="uint32_t"] [c_canon="unsigned int"] [typedef_chain="uint32_t"];

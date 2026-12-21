@@ -33,6 +33,7 @@ int val__ARM_PCS[__ARM_PCS];
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = unchanged;
 // CHECK-NEXT:     alloca [padding=0, align=8];
 // CHECK-NEXT:     global %[[VALUE_val__ARM_PCS_VFP:[0-9]+]] val__ARM_PCS_VFP: array<i32, 1> [storage=static] [linkage=external];
 // CHECK-NEXT: }

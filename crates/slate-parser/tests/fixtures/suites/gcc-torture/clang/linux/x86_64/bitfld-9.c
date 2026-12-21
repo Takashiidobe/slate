@@ -84,6 +84,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_mouse_button_str:[0-9]+]] mouse_button_str = struct {
 // DEFAULT-NEXT:         field0 left: u8 : 1;
 // DEFAULT-NEXT:         field1 right: u8 : 1;

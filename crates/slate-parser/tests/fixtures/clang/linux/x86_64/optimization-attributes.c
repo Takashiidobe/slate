@@ -29,6 +29,7 @@ __attribute__((returns_twice)) int returns_twice_function(void);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_cold_function:[0-9]+]] @cold_function() -> i32 [linkage=external] [inline=never] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_hot_function:[0-9]+]] @hot_function() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_optimized_function:[0-9]+]] @optimized_function() -> i32 [linkage=external] [naked];

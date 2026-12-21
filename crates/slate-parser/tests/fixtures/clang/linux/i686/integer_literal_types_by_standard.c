@@ -44,6 +44,7 @@ long long long_long_suffix_above_long_max = 2147483648LL;
 // C89-NEXT:         storage d64 [size=8, align=8];
 // C89-NEXT:         storage d128 [size=16, align=16];
 // C89-NEXT:     }
+// C89-NEXT:     atomic_layout = promote;
 // C89-NEXT:     global %[[VALUE_int_max:[0-9]+]] int_max: i64 [storage=static] = widen<i64, reason=assign>(const<i32>(2147483647)) [linkage=external];
 // C89-NEXT:     global %[[VALUE_decimal_above_int_max:[0-9]+]] decimal_above_int_max: i64 [storage=static] = reinterpret<i64, reason=assign, fits=unknown>(widen<u64, reason=assign>(const<u32>(2147483648))) [linkage=external];
 // C89-NEXT:     global %[[VALUE_decimal_at_unsigned_long_max:[0-9]+]] decimal_at_unsigned_long_max: i64 [storage=static] = reinterpret<i64, reason=assign, fits=unknown>(widen<u64, reason=assign>(const<u32>(4294967295))) [linkage=external];
@@ -83,6 +84,7 @@ long long long_long_suffix_above_long_max = 2147483648LL;
 // C99-NEXT:         storage d64 [size=8, align=8];
 // C99-NEXT:         storage d128 [size=16, align=16];
 // C99-NEXT:     }
+// C99-NEXT:     atomic_layout = promote;
 // C99-NEXT:     global %[[VALUE_int_max:[0-9]+]] int_max: i64 [storage=static] = widen<i64, reason=assign>(const<i32>(2147483647)) [linkage=external];
 // C99-NEXT:     global %[[VALUE_decimal_above_int_max:[0-9]+]] decimal_above_int_max: i64 [storage=static] = const<i64>(2147483648) [linkage=external];
 // C99-NEXT:     global %[[VALUE_decimal_at_unsigned_long_max:[0-9]+]] decimal_at_unsigned_long_max: i64 [storage=static] = const<i64>(4294967295) [linkage=external];
@@ -122,6 +124,7 @@ long long long_long_suffix_above_long_max = 2147483648LL;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_int_max:[0-9]+]] int_max: i64 [storage=static] = widen<i64, reason=assign>(const<i32>(2147483647)) [linkage=external];
 // C23-NEXT:     global %[[VALUE_decimal_above_int_max:[0-9]+]] decimal_above_int_max: i64 [storage=static] = const<i64>(2147483648) [linkage=external];
 // C23-NEXT:     global %[[VALUE_decimal_at_unsigned_long_max:[0-9]+]] decimal_at_unsigned_long_max: i64 [storage=static] = const<i64>(4294967295) [linkage=external];

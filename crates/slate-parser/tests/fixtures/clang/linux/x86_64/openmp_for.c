@@ -108,6 +108,7 @@ void chunk_capture(int chunk, int *out) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_schedules:[0-9]+]] @schedules(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_out:[0-9]+]] out: ptr<i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];

@@ -60,6 +60,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Status:[0-9]+]] Status = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_STATUS_OK:[0-9]+]] STATUS_OK = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_STATUS_FAIL:[0-9]+]] STATUS_FAIL = const<i32>(1);

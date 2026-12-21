@@ -27,6 +27,7 @@ _Bool always_too_wide = __atomic_always_lock_free(32, 0);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_c11_wide:[0-9]+]] c11_wide: bool [storage=static] = const<bool>(true) [linkage=external];
 // IR-NEXT:     global %[[VALUE_always_wide:[0-9]+]] always_wide: bool [storage=static] = const<bool>(true) [linkage=external];
 // IR-NEXT:     global %[[VALUE_always_too_wide:[0-9]+]] always_too_wide: bool [storage=static] = const<bool>(false) [linkage=external];

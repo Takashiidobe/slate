@@ -34,6 +34,7 @@ void store(__fp16 *p, float16x4_t v) {
 // NEON-NEXT:         storage d64 [size=8, align=8];
 // NEON-NEXT:         storage d128 [size=16, align=16];
 // NEON-NEXT:     }
+// NEON-NEXT:     atomic_layout = unchanged;
 // NEON-NEXT:     type @type[[TYPE_float16x4x2_t:[0-9]+]] float16x4x2_t = struct {
 // NEON-NEXT:         field0 val: array<vector<f16, 4>, 2>;
 // NEON-NEXT:     } [size=16, align=8, offsets=[0]];

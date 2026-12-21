@@ -39,6 +39,7 @@ int calls = 7;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_calls:[0-9]+]] calls: i32 [storage=static] = const<i32>(3) [linkage=internal];
 // IR-NEXT:     global %[[VALUE_zero:[0-9]+]] zero: i32 [storage=static] [linkage=internal];
 // IR-NEXT:     global %[[VALUE_table:[0-9]+]] table: array<i32, 3> [storage=static] = aggregate<array<i32, 3>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(2), index2 = const<i32>(3)) [linkage=internal];

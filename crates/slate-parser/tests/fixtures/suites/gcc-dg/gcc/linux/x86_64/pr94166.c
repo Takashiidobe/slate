@@ -49,6 +49,7 @@ foo (unsigned int *x, __m128i *y)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE___m128i:[0-9]+]] __m128i = vector<i32, 4>;
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: array<u32, 512> [storage=static] [align=16] [linkage=external];

@@ -40,6 +40,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: f80 [storage=static] = add<f80, rounding=nearest_even, exceptions=ignore, contract=fast>(const<f80>(5.94865747678615882543E+4931), const<f80>(5.94865747678615882543E+4931)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: f80 [storage=static] = mul<f80, rounding=nearest_even, exceptions=ignore, contract=fast>(const<f80>(2), const<f80>(5.94865747678615882543E+4931)) [linkage=external];

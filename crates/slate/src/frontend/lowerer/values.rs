@@ -2168,12 +2168,18 @@ impl FunctionLowerer<'_, '_> {
                             args: Vec::new(),
                             unsafe_: rust::Unsafe(false),
                         };
-                        if element.is_some_and(|element| {
-                            ty == rust::Type::Ptr {
-                                mutable,
-                                inner: Box::new(element),
-                            }
-                        }) {
+                        let atomic_array = self
+                            .tables
+                            .atomic_array_align(&place.ty, place.access.atomic)
+                            .is_some();
+                        if !atomic_array
+                            && element.is_some_and(|element| {
+                                ty == rust::Type::Ptr {
+                                    mutable,
+                                    inner: Box::new(element),
+                                }
+                            })
+                        {
                             pointer
                         } else {
                             Expr::cast(pointer, ty)

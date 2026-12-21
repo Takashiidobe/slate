@@ -34,6 +34,7 @@
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     fn %[[VALUE_caller:[0-9]+]] @caller() -> void [linkage=external];
 // C23-NEXT:     fn %[[VALUE_callee:[0-9]+]] @callee() -> void [linkage=external];
 // C23-NEXT:     fn %[[VALUE_fast:[0-9]+]] @fast() -> void [linkage=external];

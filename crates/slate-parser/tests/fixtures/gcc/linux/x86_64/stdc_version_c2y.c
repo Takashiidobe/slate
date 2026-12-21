@@ -27,6 +27,7 @@ long version = __STDC_VERSION__;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_version:[0-9]+]] version: i64 [storage=static] = const<i64>(202500) [linkage=external];
 // DEFAULT-NEXT: }

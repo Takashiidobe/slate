@@ -82,6 +82,7 @@ foo5(int n)  /* { dg-bogus "normally" "detect const candidate" } */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_extern_const:[0-9]+]] @extern_const(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_foo1:[0-9]+]] @foo1(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return call<i32, signature=fn(i32) -> i32>(%[[VALUE_extern_const]], read<i32>(%[[VALUE_a_2]]));

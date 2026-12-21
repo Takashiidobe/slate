@@ -27,6 +27,7 @@ void load(int *p) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_load:[0-9]+]] @load(%[[VALUE_p:[0-9]+]] p: ptr<i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         asm volatile "ld1 {v0.16b}, [%0] {a|b}" [options=nostack,preserves_flags] {
 // IR-NEXT:             template: "ld1 {v0.16b}, [" %0 "] {a|b}";

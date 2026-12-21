@@ -32,6 +32,7 @@ int signs[] = {(uw)-1 > 0, (suw)-1 < 0};
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_uptr:[0-9]+]] uptr = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_uw:[0-9]+]] uw = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_suw:[0-9]+]] suw = i64;

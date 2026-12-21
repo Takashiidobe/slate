@@ -45,6 +45,7 @@ _Static_assert(__builtin_elementwise_bitreverse((i257)-2) == (i257)(((u257)1 << 
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_i257:[0-9]+]] i257 = i257b;
 // DEFAULT-NEXT:     type @type[[TYPE_u257:[0-9]+]] u257 = u257b;
 // DEFAULT-NEXT:     type @type[[TYPE_u16x4:[0-9]+]] u16x4 = vector<u16, 4>;

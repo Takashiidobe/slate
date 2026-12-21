@@ -36,6 +36,7 @@ void __cdecl bar(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     fn %[[VALUE_foo_default:[0-9]+]] @foo_default(%[[VALUE_lpString1:[0-9]+]] lpString1: ptr<const i8>, %[[VALUE_lpString2:[0-9]+]] lpString2: ptr<const i8>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo_std:[0-9]+]] @foo_std(%[[VALUE_lpString1_2:[0-9]+]] lpString1: ptr<const i8>, %[[VALUE_lpString2_2:[0-9]+]] lpString2: ptr<const i8>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo_fast:[0-9]+]] @foo_fast(%[[VALUE_lpString1_3:[0-9]+]] lpString1: ptr<const i8>, %[[VALUE_lpString2_3:[0-9]+]] lpString2: ptr<const i8>) -> void [linkage=external];

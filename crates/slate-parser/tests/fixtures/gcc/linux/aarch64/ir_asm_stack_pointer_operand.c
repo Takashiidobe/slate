@@ -40,6 +40,7 @@ unsigned long other_register(unsigned long value) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     global %[[VALUE_current_stack_pointer:[0-9]+]] current_stack_pointer: u64 [storage=static] [register="sp"] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_call_thunk:[0-9]+]] @call_thunk() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         asm volatile "bl thunk" [options=nomem,preserves_flags] {

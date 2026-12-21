@@ -46,6 +46,7 @@ int always;
 // NONE-NEXT:         storage d64 [size=8, align=8];
 // NONE-NEXT:         storage d128 [size=16, align=16];
 // NONE-NEXT:     }
+// NONE-NEXT:     atomic_layout = lock_prefix;
 // NONE-NEXT:     global %[[VALUE_always:[0-9]+]] always: i32 [storage=static] [linkage=external];
 // NONE-NEXT: }
 // SLATE-FILECHECK-END NONE
@@ -71,6 +72,7 @@ int always;
 // C11-NEXT:         storage d64 [size=8, align=8];
 // C11-NEXT:         storage d128 [size=16, align=16];
 // C11-NEXT:     }
+// C11-NEXT:     atomic_layout = lock_prefix;
 // C11-NEXT:     global %[[VALUE_stdc_version:[0-9]+]] stdc_version: i32 [storage=static] = const<i32>(201112) [linkage=external];
 // C11-NEXT:     global %[[VALUE_no_atomics:[0-9]+]] no_atomics: i32 [storage=static] [linkage=external];
 // C11-NEXT:     global %[[VALUE_no_complex:[0-9]+]] no_complex: i32 [storage=static] [linkage=external];
@@ -100,6 +102,7 @@ int always;
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = lock_prefix;
 // C17-NEXT:     global %[[VALUE_stdc_version:[0-9]+]] stdc_version: i32 [storage=static] = const<i32>(201710) [linkage=external];
 // C17-NEXT:     global %[[VALUE_no_atomics:[0-9]+]] no_atomics: i32 [storage=static] [linkage=external];
 // C17-NEXT:     global %[[VALUE_no_complex:[0-9]+]] no_complex: i32 [storage=static] [linkage=external];
@@ -129,6 +132,7 @@ int always;
 // CLATEST-NEXT:         storage d64 [size=8, align=8];
 // CLATEST-NEXT:         storage d128 [size=16, align=16];
 // CLATEST-NEXT:     }
+// CLATEST-NEXT:     atomic_layout = lock_prefix;
 // CLATEST-NEXT:     global %[[VALUE_stdc_version:[0-9]+]] stdc_version: i32 [storage=static] = const<i32>(202312) [linkage=external];
 // CLATEST-NEXT:     global %[[VALUE_no_atomics:[0-9]+]] no_atomics: i32 [storage=static] [linkage=external];
 // CLATEST-NEXT:     global %[[VALUE_no_complex:[0-9]+]] no_complex: i32 [storage=static] [linkage=external];
@@ -158,6 +162,7 @@ int always;
 // ATOMICS-NEXT:         storage d64 [size=8, align=8];
 // ATOMICS-NEXT:         storage d128 [size=16, align=16];
 // ATOMICS-NEXT:     }
+// ATOMICS-NEXT:     atomic_layout = lock_prefix;
 // ATOMICS-NEXT:     global %[[VALUE_stdc_version:[0-9]+]] stdc_version: i32 [storage=static] = const<i32>(201112) [linkage=external];
 // ATOMICS-NEXT:     global %[[VALUE_no_complex:[0-9]+]] no_complex: i32 [storage=static] [linkage=external];
 // ATOMICS-NEXT:     global %[[VALUE_no_vla:[0-9]+]] no_vla: i32 [storage=static] [linkage=external];
@@ -186,6 +191,7 @@ int always;
 // ATOMICS_ONLY-NEXT:         storage d64 [size=8, align=8];
 // ATOMICS_ONLY-NEXT:         storage d128 [size=16, align=16];
 // ATOMICS_ONLY-NEXT:     }
+// ATOMICS_ONLY-NEXT:     atomic_layout = lock_prefix;
 // ATOMICS_ONLY-NEXT:     global %[[VALUE_always:[0-9]+]] always: i32 [storage=static] [linkage=external];
 // ATOMICS_ONLY-NEXT: }
 // SLATE-FILECHECK-END ATOMICS_ONLY

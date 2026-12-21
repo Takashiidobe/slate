@@ -35,6 +35,7 @@ void set_value(void) {
 // BLOCKS-NEXT:         storage d64 [size=8, align=8];
 // BLOCKS-NEXT:         storage d128 [size=16, align=16];
 // BLOCKS-NEXT:     }
+// BLOCKS-NEXT:     atomic_layout = promote;
 // BLOCKS-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external];
 // BLOCKS-NEXT:     fn %[[VALUE_set_value:[0-9]+]] @set_value() -> void [linkage=external] [fallthrough=ret_void] {
 // BLOCKS-NEXT:         asm volatile "mov value, 1" [dialect=intel] {
@@ -67,6 +68,7 @@ void set_value(void) {
 // LAST-NEXT:         storage d64 [size=8, align=8];
 // LAST-NEXT:         storage d128 [size=16, align=16];
 // LAST-NEXT:     }
+// LAST-NEXT:     atomic_layout = promote;
 // LAST-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external];
 // LAST-NEXT:     fn %[[VALUE_set_value:[0-9]+]] @set_value() -> void [linkage=external] [fallthrough=ret_void] {
 // LAST-NEXT:         asm volatile "mov value, 1" [dialect=intel] {
@@ -99,6 +101,7 @@ void set_value(void) {
 // EXT-NEXT:         storage d64 [size=8, align=8];
 // EXT-NEXT:         storage d128 [size=16, align=16];
 // EXT-NEXT:     }
+// EXT-NEXT:     atomic_layout = promote;
 // EXT-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external];
 // EXT-NEXT:     fn %[[VALUE_set_value:[0-9]+]] @set_value() -> void [linkage=external] [fallthrough=ret_void] {
 // EXT-NEXT:         asm volatile "mov value, 1" [dialect=intel] {

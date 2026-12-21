@@ -109,6 +109,7 @@ inline void testC();
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_P1:[0-9]+]] P1: ptr<fn(unprototyped) -> void> [storage=static] = function_decay<ptr<fn(unprototyped) -> void>>(%[[VALUE_gnu_inline:[0-9]+]]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_P:[0-9]+]] P: ptr<fn(unprototyped) -> void> [storage=static] = function_decay<ptr<fn(unprototyped) -> void>>(%[[VALUE_gnu_ei_inline:[0-9]+]]) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE__exit:[0-9]+]] @_exit(%[[VALUE__Code:[0-9]+]] _Code: i32) -> void [linkage=external] [noreturn];

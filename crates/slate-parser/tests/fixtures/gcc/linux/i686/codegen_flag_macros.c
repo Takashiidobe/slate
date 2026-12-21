@@ -125,6 +125,7 @@ int macro_3dnow_a = -1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=12, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -167,6 +168,7 @@ int macro_3dnow_a = -1;
 // NOX87-NEXT:         storage d64 [size=8, align=8];
 // NOX87-NEXT:         storage d128 [size=16, align=16];
 // NOX87-NEXT:     }
+// NOX87-NEXT:     atomic_layout = unchanged;
 // NOX87-NEXT:     alloca [padding=12, align=16];
 // NOX87-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NOX87-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -209,6 +211,7 @@ int macro_3dnow_a = -1;
 // NOSSE-NEXT:         storage d64 [size=8, align=8];
 // NOSSE-NEXT:         storage d128 [size=16, align=16];
 // NOSSE-NEXT:     }
+// NOSSE-NEXT:     atomic_layout = unchanged;
 // NOSSE-NEXT:     alloca [padding=12, align=16];
 // NOSSE-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NOSSE-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];

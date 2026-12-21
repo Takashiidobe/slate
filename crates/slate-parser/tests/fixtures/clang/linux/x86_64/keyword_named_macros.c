@@ -54,6 +54,7 @@ const int restored = 1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: ptr<i32> [storage=static] = addr_of<ptr<i32>>(%[[VALUE_x]]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_q:[0-9]+]] q: i64 [storage=static] [linkage=external];

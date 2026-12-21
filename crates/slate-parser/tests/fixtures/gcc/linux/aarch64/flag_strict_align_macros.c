@@ -29,6 +29,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = unchanged;
 // BASE-NEXT:     global %[[VALUE_val__ARM_FEATURE_UNALIGNED:[0-9]+]] val__ARM_FEATURE_UNALIGNED: array<i32, 1> [storage=static] [linkage=external];
 // BASE-NEXT: }
 // SLATE-FILECHECK-END BASE
@@ -54,6 +55,7 @@ int val__ARM_FEATURE_UNALIGNED[__ARM_FEATURE_UNALIGNED];
 // STRICT-NEXT:         storage d64 [size=8, align=8];
 // STRICT-NEXT:         storage d128 [size=16, align=16];
 // STRICT-NEXT:     }
+// STRICT-NEXT:     atomic_layout = unchanged;
 // STRICT-NEXT:     global %[[VALUE_val__ARM_FEATURE_UNALIGNED:[0-9]+]] val__ARM_FEATURE_UNALIGNED: array<i32, 1> [storage=static] [linkage=external];
 // STRICT-NEXT: }
 // SLATE-FILECHECK-END STRICT

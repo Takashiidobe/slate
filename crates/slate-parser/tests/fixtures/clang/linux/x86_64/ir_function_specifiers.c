@@ -38,6 +38,7 @@ int read_constant(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_constant:[0-9]+]] constant: i32 [storage=static] [const] [constexpr] = const<i32>(5) [linkage=internal] [c="const int"] [c_const="true"];
 // DEFAULT-NEXT:     global %[[VALUE_null_pointer:[0-9]+]] null_pointer: ptr<i32> [storage=static] [const] [constexpr] = null<ptr<i32>> [linkage=internal] [c="int *const"] [c_const="true"];
 // DEFAULT-NEXT:     fn %[[VALUE_stop:[0-9]+]] @stop() -> void [linkage=external] [noreturn] [fallthrough=ub] [c="void(void)"] {

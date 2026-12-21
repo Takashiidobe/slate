@@ -35,6 +35,7 @@ int defined_first(void);
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     global %[[VALUE_declared:[0-9]+]] declared: i32 [storage=static] = const<i32>(1) [linkage=external] [spelling=[[#FILE0:]]:118+12, expansion={{[0-9]+}}:118+12];
 // CHECK-NEXT:     global %[[VALUE_tentative:[0-9]+]] tentative: i32 [storage=static] = const<i32>(2) [linkage=external] [spelling=[[#FILE0]]:136+13, expansion=[[#FILE0]]:136+13];
 // CHECK-NEXT:     fn %[[VALUE_prototyped:[0-9]+]] @prototyped() -> i32 [linkage=external] [fallthrough=ub_if_used] [spelling=[[#FILE0]]:60+53, expansion=[[#FILE0]]:60+53] {

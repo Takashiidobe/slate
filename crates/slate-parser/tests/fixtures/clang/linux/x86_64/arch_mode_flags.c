@@ -61,6 +61,7 @@ int __attribute__((fastcall)) fast(int a, int b) { return a + b; }
 // M64-NEXT:         storage d64 [size=8, align=8];
 // M64-NEXT:         storage d128 [size=16, align=16];
 // M64-NEXT:     }
+// M64-NEXT:     atomic_layout = promote;
 // M64-NEXT:     global %[[VALUE_macro_x86_64:[0-9]+]] macro_x86_64: i32 [storage=static] = const<i32>(1) [linkage=external];
 // M64-NEXT:     global %[[VALUE_macro_i386:[0-9]+]] macro_i386: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // M64-NEXT:     global %[[VALUE_macro_tune_i386:[0-9]+]] macro_tune_i386: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -103,6 +104,7 @@ int __attribute__((fastcall)) fast(int a, int b) { return a + b; }
 // M32-NEXT:         storage d64 [size=8, align=8];
 // M32-NEXT:         storage d128 [size=16, align=16];
 // M32-NEXT:     }
+// M32-NEXT:     atomic_layout = promote;
 // M32-NEXT:     global %[[VALUE_macro_x86_64:[0-9]+]] macro_x86_64: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // M32-NEXT:     global %[[VALUE_macro_i386:[0-9]+]] macro_i386: i32 [storage=static] = const<i32>(1) [linkage=external];
 // M32-NEXT:     global %[[VALUE_macro_tune_i386:[0-9]+]] macro_tune_i386: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -145,6 +147,7 @@ int __attribute__((fastcall)) fast(int a, int b) { return a + b; }
 // LASTWINS-NEXT:         storage d64 [size=8, align=8];
 // LASTWINS-NEXT:         storage d128 [size=16, align=16];
 // LASTWINS-NEXT:     }
+// LASTWINS-NEXT:     atomic_layout = promote;
 // LASTWINS-NEXT:     global %[[VALUE_macro_x86_64:[0-9]+]] macro_x86_64: i32 [storage=static] = const<i32>(1) [linkage=external];
 // LASTWINS-NEXT:     global %[[VALUE_macro_i386:[0-9]+]] macro_i386: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // LASTWINS-NEXT:     global %[[VALUE_macro_tune_i386:[0-9]+]] macro_tune_i386: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -188,6 +191,7 @@ int __attribute__((fastcall)) fast(int a, int b) { return a + b; }
 // M16-NEXT:         storage d64 [size=8, align=8];
 // M16-NEXT:         storage d128 [size=16, align=16];
 // M16-NEXT:     }
+// M16-NEXT:     atomic_layout = promote;
 // M16-NEXT:     machine [regparm=3];
 // M16-NEXT:     global %[[VALUE_macro_x86_64:[0-9]+]] macro_x86_64: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // M16-NEXT:     global %[[VALUE_macro_i386:[0-9]+]] macro_i386: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -231,6 +235,7 @@ int __attribute__((fastcall)) fast(int a, int b) { return a + b; }
 // REGPARM0-NEXT:         storage d64 [size=8, align=8];
 // REGPARM0-NEXT:         storage d128 [size=16, align=16];
 // REGPARM0-NEXT:     }
+// REGPARM0-NEXT:     atomic_layout = promote;
 // REGPARM0-NEXT:     global %[[VALUE_macro_x86_64:[0-9]+]] macro_x86_64: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // REGPARM0-NEXT:     global %[[VALUE_macro_i386:[0-9]+]] macro_i386: i32 [storage=static] = const<i32>(1) [linkage=external];
 // REGPARM0-NEXT:     global %[[VALUE_macro_tune_i386:[0-9]+]] macro_tune_i386: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -273,6 +278,7 @@ int __attribute__((fastcall)) fast(int a, int b) { return a + b; }
 // SHORT-NEXT:         storage d64 [size=8, align=8];
 // SHORT-NEXT:         storage d128 [size=16, align=16];
 // SHORT-NEXT:     }
+// SHORT-NEXT:     atomic_layout = promote;
 // SHORT-NEXT:     global %[[VALUE_macro_x86_64:[0-9]+]] macro_x86_64: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // SHORT-NEXT:     global %[[VALUE_macro_i386:[0-9]+]] macro_i386: i32 [storage=static] = const<i32>(1) [linkage=external];
 // SHORT-NEXT:     global %[[VALUE_macro_tune_i386:[0-9]+]] macro_tune_i386: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];

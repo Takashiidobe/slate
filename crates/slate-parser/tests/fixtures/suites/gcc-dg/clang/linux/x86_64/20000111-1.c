@@ -42,6 +42,7 @@ bar () {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_q:[0-9]+]] q: ptr<ptr<i32>>) -> i32 [linkage=external] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return from_bool<i32, reason=return>(logical_and<bool>(ne<ptr<i32>>(read<ptr<i32>>(deref(read<ptr<ptr<i32>>>(%[[VALUE_q]]))), null<ptr<i32>>), ne<i32>(read<i32>(deref(read<ptr<i32>>(deref(read<ptr<ptr<i32>>>(%[[VALUE_q]]))))), const<i32>(0))));
 // DEFAULT-NEXT:     }

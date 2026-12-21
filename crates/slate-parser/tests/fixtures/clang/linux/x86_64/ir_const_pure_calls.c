@@ -37,6 +37,7 @@ int effectful_argument(int a, int b) { return a && square(b++); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_square:[0-9]+]] @square(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [memory=none];
 // IR-NEXT:     fn %[[VALUE_length:[0-9]+]] @length(%[[VALUE1:[0-9]+]] <unnamed>: ptr<const i8>) -> i32 [linkage=external] [memory=read];
 // IR-NEXT:     fn %[[VALUE_both_attributes:[0-9]+]] @both_attributes(%[[VALUE2:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [memory=none];

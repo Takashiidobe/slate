@@ -38,6 +38,7 @@ static int s(char *p) __attribute__((overloadable)) { return 0; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 2> [storage=static] = code_units<array<i8, 2>>([97, 0]) [linkage=internal];
 // IR-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [asm_name="_Z1fi"] [overloadable] [fallthrough=ub_if_used] {
 // IR-NEXT:         return read<i32>(%[[VALUE_x]]);

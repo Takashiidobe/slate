@@ -65,6 +65,7 @@ tq (int z3)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_yz:[0-9]+]] yz: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_tq:[0-9]+]] @tq(%[[VALUE_z3:[0-9]+]] z3: i32) -> void [linkage=external] [fallthrough=ret_void] {

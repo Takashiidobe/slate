@@ -39,6 +39,7 @@ enum e5 { e5a = __INT_MAX__, e5b }; /* { dg-warning "ISO C restricts enumerator 
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_e1:[0-9]+]] e1 = enum : i64 {
 // DEFAULT-NEXT:         %[[VALUE_e1a:[0-9]+]] e1a = const<i64>(-9223372036854775808);

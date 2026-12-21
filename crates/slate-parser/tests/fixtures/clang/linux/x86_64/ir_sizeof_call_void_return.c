@@ -31,6 +31,7 @@ void forward(void) { return sink(); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_produce:[0-9]+]] @produce() -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_sink:[0-9]+]] @sink() -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_forward:[0-9]+]] @forward() -> void [linkage=external] [fallthrough=ret_void] {

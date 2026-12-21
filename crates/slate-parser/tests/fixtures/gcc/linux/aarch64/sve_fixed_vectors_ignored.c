@@ -48,6 +48,7 @@ fixed_i32 identity(fixed_i32 value) { return value; }
 // IR-SCALABLE-NEXT:         storage d64 [size=8, align=8];
 // IR-SCALABLE-NEXT:         storage d128 [size=16, align=16];
 // IR-SCALABLE-NEXT:     }
+// IR-SCALABLE-NEXT:     atomic_layout = unchanged;
 // IR-SCALABLE-NEXT:     type @type[[TYPE_fixed_i32:[0-9]+]] fixed_i32 = sizeless<svint32_t>;
 // IR-SCALABLE-NEXT:     fn %[[VALUE_identity:[0-9]+]] @identity(%[[VALUE_value:[0-9]+]] value: sizeless<svint32_t> [c="fixed_i32"]) -> sizeless<svint32_t> [linkage=external] [fallthrough=ub_if_used] [c="fixed_i32(fixed_i32)"] {
 // IR-SCALABLE-NEXT:         return read<sizeless<svint32_t>>(%[[VALUE_value]]) [c="fixed_i32"];
@@ -76,6 +77,7 @@ fixed_i32 identity(fixed_i32 value) { return value; }
 // IR-MISMATCH-NEXT:         storage d64 [size=8, align=8];
 // IR-MISMATCH-NEXT:         storage d128 [size=16, align=16];
 // IR-MISMATCH-NEXT:     }
+// IR-MISMATCH-NEXT:     atomic_layout = unchanged;
 // IR-MISMATCH-NEXT:     type @type[[TYPE_fixed_i32:[0-9]+]] fixed_i32 = sizeless<svint32_t>;
 // IR-MISMATCH-NEXT:     fn %[[VALUE_identity:[0-9]+]] @identity(%[[VALUE_value:[0-9]+]] value: sizeless<svint32_t> [c="fixed_i32"]) -> sizeless<svint32_t> [linkage=external] [fallthrough=ub_if_used] [c="fixed_i32(fixed_i32)"] {
 // IR-MISMATCH-NEXT:         return read<sizeless<svint32_t>>(%[[VALUE_value]]) [c="fixed_i32"];

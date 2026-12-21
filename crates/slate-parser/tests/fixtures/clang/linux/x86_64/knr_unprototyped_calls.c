@@ -78,6 +78,7 @@ int proto_later(int x);
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = promote;
 // IR-DEFAULT-NEXT:     type @type[[TYPE_C:[0-9]+]] C = i8;
 // IR-DEFAULT-NEXT:     global %[[VALUE_fp:[0-9]+]] fp: ptr<fn(unprototyped) -> i32> [storage=static] [linkage=external];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_unproto:[0-9]+]] @unproto(unprototyped) -> i32 [linkage=external];

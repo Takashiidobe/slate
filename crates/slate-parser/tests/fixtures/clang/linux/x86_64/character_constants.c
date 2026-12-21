@@ -40,6 +40,7 @@ unsigned int utf32 = U'\U0001F600';
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_plain:[0-9]+]] plain: i32 [storage=static] = const<i32>(97) [linkage=external];
 // IR-NEXT:     global %[[VALUE_signed_byte:[0-9]+]] signed_byte: i32 [storage=static] = const<i32>(-1) [linkage=external];
 // IR-NEXT:     global %[[VALUE_multicharacter:[0-9]+]] multicharacter: i32 [storage=static] = const<i32>(24930) [linkage=external];

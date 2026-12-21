@@ -38,6 +38,7 @@ struct pair record(struct pair value) { return value; }
 // X86-64-LINUX-GNU-MSVC-NEXT:         storage d64 [size=8, align=8];
 // X86-64-LINUX-GNU-MSVC-NEXT:         storage d128 [size=16, align=16];
 // X86-64-LINUX-GNU-MSVC-NEXT:     }
+// X86-64-LINUX-GNU-MSVC-NEXT:     atomic_layout = lock_prefix;
 // X86-64-LINUX-GNU-MSVC-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // X86-64-LINUX-GNU-MSVC-NEXT:         field0 a: i32;
 // X86-64-LINUX-GNU-MSVC-NEXT:         field1 b: i32;

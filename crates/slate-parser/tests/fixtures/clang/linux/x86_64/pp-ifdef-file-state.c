@@ -41,6 +41,7 @@ int x_missing[4];
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_x_undefined:[0-9]+]] x_undefined: array<i32, 2> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_x_missing:[0-9]+]] x_missing: array<i32, 4> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT: }
@@ -68,6 +69,7 @@ int x_missing[4];
 // A-NEXT:         storage d64 [size=8, align=8];
 // A-NEXT:         storage d128 [size=16, align=16];
 // A-NEXT:     }
+// A-NEXT:     atomic_layout = promote;
 // A-NEXT:     global %[[VALUE_x_defined:[0-9]+]] x_defined: array<i32, 1> [storage=static] [linkage=external];
 // A-NEXT: }
 // SLATE-FILECHECK-END A
@@ -94,6 +96,7 @@ int x_missing[4];
 // FLAG-NEXT:         storage d64 [size=8, align=8];
 // FLAG-NEXT:         storage d128 [size=16, align=16];
 // FLAG-NEXT:     }
+// FLAG-NEXT:     atomic_layout = promote;
 // FLAG-NEXT:     global %[[VALUE_x_undefined:[0-9]+]] x_undefined: array<i32, 2> [storage=static] [linkage=external];
 // FLAG-NEXT:     global %[[VALUE_flag_without_x:[0-9]+]] flag_without_x: array<i32, 3> [storage=static] [linkage=external];
 // FLAG-NEXT:     global %[[VALUE_x_missing:[0-9]+]] x_missing: array<i32, 4> [storage=static] [align=16] [linkage=external];
@@ -122,6 +125,7 @@ int x_missing[4];
 // X-NEXT:         storage d64 [size=8, align=8];
 // X-NEXT:         storage d128 [size=16, align=16];
 // X-NEXT:     }
+// X-NEXT:     atomic_layout = promote;
 // X-NEXT:     global %[[VALUE_x_defined:[0-9]+]] x_defined: array<i32, 1> [storage=static] [linkage=external];
 // X-NEXT: }
 // SLATE-FILECHECK-END X

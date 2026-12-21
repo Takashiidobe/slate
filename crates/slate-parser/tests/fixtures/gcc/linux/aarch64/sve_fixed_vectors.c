@@ -66,6 +66,7 @@ float half_lane(fixed_f16 a, fixed_bf16 b, fixed_mf8 c, fixed_u16 d, fixed_i64 e
 // BITS256-NEXT:         storage d64 [size=8, align=8];
 // BITS256-NEXT:         storage d128 [size=16, align=16];
 // BITS256-NEXT:     }
+// BITS256-NEXT:     atomic_layout = unchanged;
 // BITS256-NEXT:     type @type[[TYPE_fixed_i8:[0-9]+]] fixed_i8 = vector<i8, 32, svint8_t>;
 // BITS256-NEXT:     type @type[[TYPE_fixed_u16:[0-9]+]] fixed_u16 = vector<u16, 16, svuint16_t>;
 // BITS256-NEXT:     type @type[[TYPE_fixed_i32:[0-9]+]] fixed_i32 = vector<i32, 8, svint32_t>;

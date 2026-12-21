@@ -210,6 +210,7 @@ struct Dependencies {
     intrinsics: BTreeMap<String, rust::ExternFnDecl>,
     bridges: BTreeMap<String, rust::ExternFnDecl>,
     align_wrappers: BTreeSet<u32>,
+    atomic_wrappers: BTreeSet<u32>,
     large_array_wrapper: bool,
     sync_wrapper: bool,
     records: BTreeMap<u32, Record>,
@@ -1261,7 +1262,11 @@ impl<'m> ModuleLowerer<'m> {
             .filter_map(|global| {
                 Some((
                     global.variable.id,
-                    tables.over_alignment(&global.variable.ty, global.variable.alignment)?,
+                    tables.over_alignment_for(
+                        &global.variable.ty,
+                        global.variable.alignment,
+                        global.variable.access.atomic,
+                    )?,
                 ))
             })
             .collect();
@@ -1808,10 +1813,18 @@ impl<'m> ModuleLowerer<'m> {
                     std::iter::once(rust::Repr::C)
                         .chain(alignment.map(rust::Repr::Align))
                         .collect(),
+                    false,
                 )
             })
-            .chain(sync_wrapper)
-            .flat_map(|(name, repr)| {
+            .chain(dependencies.atomic_wrappers.iter().map(|&alignment| {
+                (
+                    atomics::atomic_wrapper_name(alignment.into()),
+                    vec![rust::Repr::C, rust::Repr::Align(alignment)],
+                    true,
+                )
+            }))
+            .chain(sync_wrapper.map(|(name, repr)| (name, repr, false)))
+            .flat_map(|(name, repr, derive_copy)| {
                 let generics = vec![rust::GenericParam {
                     name: "T".into(),
                     bounds: Vec::new(),
@@ -1820,9 +1833,13 @@ impl<'m> ModuleLowerer<'m> {
                     name: name.clone(),
                     args: vec![rust::Type::Custom("T".into())],
                 };
+                let mut attrs = vec![Attr::Repr(repr)];
+                if derive_copy {
+                    attrs.push(Attr::Derive(vec![rust::Derive::Clone, rust::Derive::Copy]));
+                }
                 [
                     Item::Struct(rust::StructDef {
-                        attrs: vec![Attr::Repr(repr)],
+                        attrs,
                         vis: rust::Visibility::Private,
                         field_vis: rust::Visibility::Private,
                         generics: generics.clone(),

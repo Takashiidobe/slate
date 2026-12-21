@@ -34,6 +34,7 @@ static inline int helper() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_ConstInt:[0-9]+]] ConstInt = i32;
 // DEFAULT-NEXT:     global %[[VALUE_value:[0-9]+]] value: volatile i32 [storage=static] [const] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_cached:[0-9]+]] cached: i32 [storage=static] [const] [linkage=internal];

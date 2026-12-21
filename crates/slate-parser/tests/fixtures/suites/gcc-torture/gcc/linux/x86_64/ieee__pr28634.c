@@ -41,6 +41,7 @@ int    main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: f64 [storage=static] = neg<f64>(const<f64>(9007199254740992.0)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: f64 [storage=static] = int_to_float<f64, reason=assign, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(1)) [linkage=external];

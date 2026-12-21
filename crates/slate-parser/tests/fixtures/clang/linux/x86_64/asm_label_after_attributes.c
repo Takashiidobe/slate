@@ -33,6 +33,7 @@ int use(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_after_attribute:[0-9]+]] @after_attribute(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [asm_name="after_attribute_label"];
 // DEFAULT-NEXT:     fn %[[VALUE_between_attributes:[0-9]+]] @between_attributes(%[[VALUE1:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [asm_name="between_attributes_label"] [memory=read];
 // DEFAULT-NEXT:     fn %[[VALUE_returns_pointer:[0-9]+]] @returns_pointer() -> ptr<i32> [linkage=external] [asm_name="returns_pointer_label"];

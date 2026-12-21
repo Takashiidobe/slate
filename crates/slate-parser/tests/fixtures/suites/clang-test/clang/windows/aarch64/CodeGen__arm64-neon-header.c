@@ -31,6 +31,7 @@ int32x4x4_t test_vld1q_s32_x4(int32_t const *a) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_int32_t:[0-9]+]] int32_t = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_int32x4_t:[0-9]+]] int32x4_t = vector<i32, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_int32x4x4_t:[0-9]+]] int32x4x4_t = struct {

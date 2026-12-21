@@ -42,6 +42,7 @@ unsigned long long leading_zeros(unsigned long long value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v16qi:[0-9]+]] v16qi = vector<i8, 16>;
 // IR-NEXT:     fn %[[VALUE___builtin_ia32_pause:[0-9]+]] @__builtin_ia32_pause() -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_spin:[0-9]+]] @spin() -> void [linkage=external] [fallthrough=ret_void] {

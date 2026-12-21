@@ -65,6 +65,7 @@ int truth(void) { return !sign_extended; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_P:[0-9]+]] P = ptr<i32>;
 // DEFAULT-NEXT:     type @type[[TYPE_narrow_member:[0-9]+]] narrow_member = struct {
 // DEFAULT-NEXT:         field0 c: i8;

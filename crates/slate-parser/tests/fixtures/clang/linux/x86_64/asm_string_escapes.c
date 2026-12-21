@@ -35,6 +35,7 @@ void basic(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_escaped:[0-9]+]] @escaped(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         asm volatile "addl $1, %0\n\tsubl $2, %0\n# \"quoted\" \\ %% %%" [dialect=att] [options=nostack] {
 // IR-NEXT:             template: "addl $1, " %0 "\n\tsubl $2, " %0 "\n# \"quoted\" \\ " %% " " %%;

@@ -38,6 +38,7 @@ enum Gnu {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Standard:[0-9]+]] Standard = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_BRACKET_WITH_VALUE:[0-9]+]] BRACKET_WITH_VALUE = const<i32>(1);
 // DEFAULT-NEXT:         %[[VALUE_BRACKET_WITH_MESSAGE:[0-9]+]] BRACKET_WITH_MESSAGE = const<i32>(2);

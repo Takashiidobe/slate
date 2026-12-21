@@ -36,6 +36,7 @@ int keywords(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_identifiers:[0-9]+]] identifiers: i32 [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_keywords:[0-9]+]] @keywords() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_asm:[0-9]+]] asm: i32 [storage=automatic] = const<i32>(1);

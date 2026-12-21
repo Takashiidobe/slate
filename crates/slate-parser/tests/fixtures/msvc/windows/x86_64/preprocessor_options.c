@@ -40,6 +40,7 @@ int user = USER_VALUE;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     global %[[VALUE_hash:[0-9]+]] hash: i32 [storage=static] = const<i32>(4) [linkage=external];
 // IR-NEXT:     global %[[VALUE_both:[0-9]+]] both: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([49, 61, 50, 0]) [linkage=external];
 // IR-NEXT:     global %[[VALUE_empty:[0-9]+]] empty: array<i32, 1> [storage=static] [linkage=external];

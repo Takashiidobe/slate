@@ -74,6 +74,7 @@ fn4 ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE___m128:[0-9]+]] __m128 = vector<f32, 4>;
 // DEFAULT-NEXT:     type @type[[TYPE_dt_interpolation:[0-9]+]] dt_interpolation = struct {

@@ -65,6 +65,7 @@ void f(void) {
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> void [linkage=external] [fallthrough=ret_void] {
 // C23-NEXT:         let %[[VALUE_z:[0-9]+]] z: f64 [storage=automatic] = const<f64>(1.0);
 // C23-NEXT:         let %[[VALUE_p:[0-9]+]] p: ptr<i32> [storage=automatic] = null<ptr<i32>>;

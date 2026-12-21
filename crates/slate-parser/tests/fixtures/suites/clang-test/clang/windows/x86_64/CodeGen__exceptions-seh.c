@@ -141,6 +141,7 @@ int exception_code_in_except(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_try_body:[0-9]+]] @try_body(%[[VALUE_numerator:[0-9]+]] numerator: i32, %[[VALUE_denominator:[0-9]+]] denominator: i32, %[[VALUE_myres:[0-9]+]] myres: ptr<i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE_myres]])), div<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE_numerator]]), read<i32>(%[[VALUE_denominator]])));
 // DEFAULT-NEXT:     }

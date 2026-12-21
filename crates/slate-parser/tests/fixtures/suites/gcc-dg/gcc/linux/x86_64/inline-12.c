@@ -39,6 +39,7 @@ void g(inline int(void)); /* { dg-error "parameter '\\({anonymous}\\)' declared 
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_c:[0-9]+]] c = fn() -> void;
 // DEFAULT-NEXT:     type @type[[TYPE_d:[0-9]+]] d = i32;

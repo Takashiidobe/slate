@@ -75,6 +75,7 @@ int _M_IX86_FP_value = _M_IX86_FP;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE__MSC_VER_value:[0-9]+]] _MSC_VER_value: i32 [storage=static] = const<i32>(1933) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE__MSC_FULL_VER_value:[0-9]+]] _MSC_FULL_VER_value: i32 [storage=static] = const<i32>(193300000) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE__MSC_BUILD_value:[0-9]+]] _MSC_BUILD_value: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -105,6 +106,7 @@ int _M_IX86_FP_value = _M_IX86_FP;
 // NO-COMPAT-NEXT:         storage d64 [size=8, align=8];
 // NO-COMPAT-NEXT:         storage d128 [size=16, align=16];
 // NO-COMPAT-NEXT:     }
+// NO-COMPAT-NEXT:     atomic_layout = promote;
 // NO-COMPAT-NEXT:     global %[[VALUE___GNUC___value:[0-9]+]] __GNUC___value: i32 [storage=static] = const<i32>(4) [linkage=external];
 // NO-COMPAT-NEXT:     global %[[VALUE___GNUC_MINOR___value:[0-9]+]] __GNUC_MINOR___value: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NO-COMPAT-NEXT:     global %[[VALUE___GNUC_PATCHLEVEL___value:[0-9]+]] __GNUC_PATCHLEVEL___value: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -143,6 +145,7 @@ int _M_IX86_FP_value = _M_IX86_FP;
 // NO-EXT-NEXT:         storage d64 [size=8, align=8];
 // NO-EXT-NEXT:         storage d128 [size=16, align=16];
 // NO-EXT-NEXT:     }
+// NO-EXT-NEXT:     atomic_layout = promote;
 // NO-EXT-NEXT:     global %[[VALUE___GNUC___value:[0-9]+]] __GNUC___value: i32 [storage=static] = const<i32>(4) [linkage=external];
 // NO-EXT-NEXT:     global %[[VALUE___GNUC_MINOR___value:[0-9]+]] __GNUC_MINOR___value: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NO-EXT-NEXT:     global %[[VALUE___GNUC_PATCHLEVEL___value:[0-9]+]] __GNUC_PATCHLEVEL___value: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -175,6 +178,7 @@ int _M_IX86_FP_value = _M_IX86_FP;
 // COMPAT-NO-EXT-NEXT:         storage d64 [size=8, align=8];
 // COMPAT-NO-EXT-NEXT:         storage d128 [size=16, align=16];
 // COMPAT-NO-EXT-NEXT:     }
+// COMPAT-NO-EXT-NEXT:     atomic_layout = promote;
 // COMPAT-NO-EXT-NEXT:     global %[[VALUE__MSC_EXTENSIONS_value:[0-9]+]] _MSC_EXTENSIONS_value: i32 [storage=static] = const<i32>(1) [linkage=external];
 // COMPAT-NO-EXT-NEXT: }
 // SLATE-FILECHECK-END COMPAT-NO-EXT

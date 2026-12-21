@@ -62,6 +62,7 @@ void unsequenced(int i) { i += i++; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_node:[0-9]+]] node = struct {
 // IR-NEXT:         field0 val: i32;
 // IR-NEXT:         field1 prev: ptr<@type[[TYPE_node]]>;

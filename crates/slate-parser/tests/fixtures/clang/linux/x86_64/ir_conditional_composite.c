@@ -37,6 +37,7 @@ void conditional(int c, int *p, const int *q, void *v) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_conditional:[0-9]+]] @conditional(%[[VALUE_c:[0-9]+]] c: i32 [c="int"], %[[VALUE_p:[0-9]+]] p: ptr<i32> [c="int *"], %[[VALUE_q:[0-9]+]] q: ptr<const i32> [c="const int *"], %[[VALUE_v:[0-9]+]] v: ptr<void> [c="void *"]) -> void [linkage=external] [fallthrough=ret_void] [c_storage="none"] [c_return="void"] [c="void(int, int *, const int *, void *)"] {
 // IR-NEXT:         let %[[VALUE_merged_qualifiers:[0-9]+]] merged_qualifiers: ptr<const i32> [storage=automatic] [c="typeof(c ? p : q)"] [c_canon="const int *"];
 // IR-NEXT:         let %[[VALUE_merged_null:[0-9]+]] merged_null: ptr<i32> [storage=automatic] [c="typeof(c ? (cast)0 : (cast)0)"] [c_canon="int *"];

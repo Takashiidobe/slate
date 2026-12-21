@@ -40,6 +40,7 @@ int use(int i) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_tentative:[0-9]+]] tentative: array<i32, 4> [storage=static] [align=32] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_hidden:[0-9]+]] hidden: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_shared:[0-9]+]] shared: i32 [storage=static] [linkage=external] [common];

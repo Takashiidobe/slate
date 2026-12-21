@@ -40,6 +40,7 @@ _Decimal64 scale(_Decimal64 value, _Decimal32 factor);
 // C89-NEXT:         storage d64 [size=8, align=8];
 // C89-NEXT:         storage d128 [size=16, align=16];
 // C89-NEXT:     }
+// C89-NEXT:     atomic_layout = promote;
 // C89-NEXT:     type @type[[TYPE_money:[0-9]+]] money = d64;
 // C89-NEXT:     type @type[[TYPE_ledger:[0-9]+]] ledger = struct {
 // C89-NEXT:         field0 fee: d32;
@@ -75,6 +76,7 @@ _Decimal64 scale(_Decimal64 value, _Decimal32 factor);
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     type @type[[TYPE_money:[0-9]+]] money = d64;
 // C23-NEXT:     type @type[[TYPE_ledger:[0-9]+]] ledger = struct {
 // C23-NEXT:         field0 fee: d32;

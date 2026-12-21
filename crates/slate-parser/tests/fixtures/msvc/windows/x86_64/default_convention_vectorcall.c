@@ -33,6 +33,7 @@ _Static_assert(_Generic(&main, int(__cdecl *)(void): 1, default: 0), "main");
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     fn %[[VALUE_proto:[0-9]+]] @proto(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [abi=win64 vectorcall(scalar) -> scalar];
 // IR-NEXT:     fn %[[VALUE_explicit_std:[0-9]+]] @explicit_std(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_explicit_fast:[0-9]+]] @explicit_fast(%[[VALUE_a_3:[0-9]+]] a: i32) -> i32 [linkage=external];

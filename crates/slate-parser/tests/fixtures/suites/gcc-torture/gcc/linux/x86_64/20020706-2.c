@@ -52,6 +52,7 @@ void crashIt(int id, FUNC_P *func, unsigned char *funcparm)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_FUNC_P:[0-9]+]] FUNC_P = fn(ptr<void>, ptr<u8>, u16) -> u16;
 // DEFAULT-NEXT:     fn %[[VALUE_crashIt:[0-9]+]] @crashIt(%[[VALUE_id:[0-9]+]] id: i32, %[[VALUE_func:[0-9]+]] func: ptr<fn(ptr<void>, ptr<u8>, u16) -> u16> [c="FUNC_P *"], %[[VALUE_funcparm:[0-9]+]] funcparm: ptr<u8>) -> void [linkage=external] [fallthrough=ret_void] [c="void(int, FUNC_P *, unsigned char *)"] {

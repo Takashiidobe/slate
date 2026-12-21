@@ -63,6 +63,7 @@ int extents(int n) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_word:[0-9]+]] word = u64 [c="unsigned long"];
 // DEFAULT-NEXT:     type @type[[TYPE_alias:[0-9]+]] alias = u64 [c="word"] [c_canon="unsigned long"] [typedef_chain="word"];
 // DEFAULT-NEXT:     global %[[VALUE_source:[0-9]+]] source: u64 [storage=static] [linkage=external] [c="alias"] [c_canon="unsigned long"] [typedef_chain="alias -> word"];

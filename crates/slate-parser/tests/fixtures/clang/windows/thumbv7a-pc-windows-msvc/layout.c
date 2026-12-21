@@ -46,6 +46,7 @@ _Static_assert(sizeof(struct Scalars) == 24, "clang: 24");
 // TARGET-NEXT:         storage d64 [size=8, align=8];
 // TARGET-NEXT:         storage d128 [size=16, align=16];
 // TARGET-NEXT:     }
+// TARGET-NEXT:     atomic_layout = promote;
 // TARGET-NEXT:     alloca [padding=0, align=8];
 // TARGET-NEXT:     type @type[[TYPE_Scalars:[0-9]+]] Scalars = struct {
 // TARGET-NEXT:         field0 first: i8;

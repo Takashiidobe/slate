@@ -34,6 +34,7 @@ int sizes[] = {sizeof(t), sizeof(v), sizeof(d), sizeof(struct s)};
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_t:[0-9]+]] t = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_s:[0-9]+]] s = struct {

@@ -66,6 +66,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_bad_addr:[0-9]+]] bad_addr: array<ptr<i32>, 65> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_arr_used:[0-9]+]] arr_used: i32 [storage=static] [linkage=external];

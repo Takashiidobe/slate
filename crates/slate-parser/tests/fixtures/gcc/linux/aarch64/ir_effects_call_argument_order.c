@@ -35,6 +35,7 @@ int unsequenced(void) { return pair(i++, i++); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_i:[0-9]+]] i: i32 [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_plain:[0-9]+]] @plain(%[[VALUE0:[0-9]+]] <unnamed>: ptr<i32>) -> i32 [linkage=external];

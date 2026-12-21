@@ -35,6 +35,7 @@ int calls(short small, float real) {
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = promote;
 // C17-NEXT:     fn %[[VALUE_old:[0-9]+]] @old(unprototyped) -> i32 [linkage=external] [c="int()"];
 // C17-NEXT:     fn %[[VALUE_exact:[0-9]+]] @exact() -> i32 [linkage=external] [c="int(void)"];
 // C17-NEXT:     fn %[[VALUE_variadic:[0-9]+]] @variadic(%[[VALUE_first:[0-9]+]] first: i32 [c="int"], ...) -> i32 [linkage=external] [c="int(int, ...)"];

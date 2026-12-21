@@ -47,6 +47,7 @@ double _Complex real_divide(double a, double _Complex b) { return a / b; }
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = promote;
 // IR-DEFAULT-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=win64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-DEFAULT-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));

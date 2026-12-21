@@ -67,6 +67,7 @@ float negf(float v) { return -v; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_nzerod:[0-9]+]] nzerod: f64 [storage=static] = neg<f64>(const<f64>(0.0)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_nzerof:[0-9]+]] nzerof: f32 [storage=static] = float_narrow<f32, reason=assign, rounding=nearest_even, exceptions=ignore>(neg<f64>(const<f64>(0.0))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_zerod:[0-9]+]] zerod: f64 [storage=static] = const<f64>(0.0) [linkage=external];

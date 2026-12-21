@@ -38,6 +38,7 @@ int clang_llong = __CLANG_ATOMIC_LLONG_LOCK_FREE;
 // I386-NEXT:         storage d64 [size=8, align=8];
 // I386-NEXT:         storage d128 [size=16, align=16];
 // I386-NEXT:     }
+// I386-NEXT:     atomic_layout = promote;
 // I386-NEXT:     global %[[VALUE_gcc_llong:[0-9]+]] gcc_llong: i32 [storage=static] = const<i32>(1) [linkage=external];
 // I386-NEXT:     global %[[VALUE_clang_llong:[0-9]+]] clang_llong: i32 [storage=static] = const<i32>(1) [linkage=external];
 // I386-NEXT: }
@@ -65,6 +66,7 @@ int clang_llong = __CLANG_ATOMIC_LLONG_LOCK_FREE;
 // I486-NEXT:         storage d64 [size=8, align=8];
 // I486-NEXT:         storage d128 [size=16, align=16];
 // I486-NEXT:     }
+// I486-NEXT:     atomic_layout = promote;
 // I486-NEXT:     global %[[VALUE_sync_4:[0-9]+]] sync_4: i32 [storage=static] = const<i32>(1) [linkage=external];
 // I486-NEXT:     global %[[VALUE_gcc_llong:[0-9]+]] gcc_llong: i32 [storage=static] = const<i32>(1) [linkage=external];
 // I486-NEXT:     global %[[VALUE_clang_llong:[0-9]+]] clang_llong: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -93,6 +95,7 @@ int clang_llong = __CLANG_ATOMIC_LLONG_LOCK_FREE;
 // I586-NEXT:         storage d64 [size=8, align=8];
 // I586-NEXT:         storage d128 [size=16, align=16];
 // I586-NEXT:     }
+// I586-NEXT:     atomic_layout = promote;
 // I586-NEXT:     global %[[VALUE_sync_4:[0-9]+]] sync_4: i32 [storage=static] = const<i32>(1) [linkage=external];
 // I586-NEXT:     global %[[VALUE_sync_8:[0-9]+]] sync_8: i32 [storage=static] = const<i32>(1) [linkage=external];
 // I586-NEXT:     global %[[VALUE_gcc_llong:[0-9]+]] gcc_llong: i32 [storage=static] = const<i32>(2) [linkage=external];

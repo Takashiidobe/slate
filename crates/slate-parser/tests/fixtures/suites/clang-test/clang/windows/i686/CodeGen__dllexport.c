@@ -110,6 +110,7 @@ void __declspec(dllimport) precedenceRedecl2(void) {}
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     extern %[[VALUE_ExternGlobalDecl:[0-9]+]] ExternGlobalDecl: i32 [storage=static] [linkage=external] [dllexport];
 // DEFAULT-NEXT:     global %[[VALUE_GlobalDef:[0-9]+]] GlobalDef: i32 [storage=static] [linkage=external] [dllexport];
 // DEFAULT-NEXT:     global %[[VALUE_GlobalInit:[0-9]+]] GlobalInit: i32 [storage=static] = const<i32>(1) [linkage=external] [dllexport];

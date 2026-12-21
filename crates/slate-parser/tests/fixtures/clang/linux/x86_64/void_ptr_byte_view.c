@@ -41,6 +41,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_all_bytes_identical:[0-9]+]] @all_bytes_identical(%[[VALUE_src:[0-9]+]] src: ptr<const void>, %[[VALUE_size:[0-9]+]] size: u64) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: u8 [storage=automatic] = read<u8>(deref(ptr_offset<ptr<const u8>, subtract=false, element=u8, overflow=ub>(pointer_cast<ptr<const u8>, reason=explicit>(read<ptr<const void>>(%[[VALUE_src]])), const<i32>(0))));
 // DEFAULT-NEXT:         for %[[VALUE0:[0-9]+]]

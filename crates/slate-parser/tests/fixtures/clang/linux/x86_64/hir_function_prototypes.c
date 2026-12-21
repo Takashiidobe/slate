@@ -45,6 +45,7 @@ int twice(int x) { return x * 2; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64 [c="unsigned long"];
 // IR-NEXT:     global %[[VALUE_not_a_function_ptr:[0-9]+]] not_a_function_ptr: i32 [storage=static] [linkage=external] [c="int"] [c_attributes="[NonNull([])]"];
 // IR-NEXT:     fn %[[VALUE_release:[0-9]+]] @release(%[[VALUE_p:[0-9]+]] p: ptr<void> [c="void *"]) -> void [linkage=external] [c="void(void *)"];

@@ -95,6 +95,7 @@ void f(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u32;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t_2:[0-9]+]] size_t = u32;
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 13> [storage=static] = code_units<array<i8, 13>>([109, 111, 118, 32, 101, 97, 120, 44, 32, 101, 98, 120, 0]) [linkage=internal];

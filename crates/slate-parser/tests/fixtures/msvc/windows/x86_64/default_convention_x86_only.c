@@ -27,6 +27,7 @@ _Static_assert(_Generic(&explicit_std, int(__cdecl *)(int): 1, default: 0), "std
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     fn %[[VALUE_proto:[0-9]+]] @proto(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_explicit_std:[0-9]+]] @explicit_std(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external];
 // IR-NEXT: }

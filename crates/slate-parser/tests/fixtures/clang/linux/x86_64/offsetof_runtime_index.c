@@ -45,6 +45,7 @@ unsigned long mixed(int column) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_pid_type:[0-9]+]] pid_type = enum : u32 {
 // IR-NEXT:         %[[VALUE_PIDTYPE_PID:[0-9]+]] PIDTYPE_PID = const<i32>(0);
 // IR-NEXT:         %[[VALUE_PIDTYPE_TGID:[0-9]+]] PIDTYPE_TGID = const<i32>(1);

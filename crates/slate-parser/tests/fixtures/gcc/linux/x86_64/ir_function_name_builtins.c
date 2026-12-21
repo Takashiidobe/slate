@@ -28,6 +28,7 @@ const char *spelled(int q, char *s) { return __PRETTY_FUNCTION__; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 8> [storage=static] = code_units<array<i8, 8>>([115, 112, 101, 108, 108, 101, 100, 0]) [linkage=internal];
 // IR-NEXT:     fn %[[VALUE_pretty:[0-9]+]] @pretty(%[[VALUE_q:[0-9]+]] q: i32, %[[VALUE_s:[0-9]+]] s: ptr<i8>) -> u64 [linkage=internal] [fallthrough=ub_if_used] {

@@ -44,6 +44,7 @@ int runtime(unsigned long size) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_packed:[0-9]+]] packed = struct {
 // IR-NEXT:         field0 bytes: array<i8, 3>;
 // IR-NEXT:     } [size=3, align=1, offsets=[0]];

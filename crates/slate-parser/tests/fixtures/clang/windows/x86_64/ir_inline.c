@@ -49,6 +49,7 @@ int macro_mode(void) { return 2; }
 // GNU-NEXT:         storage d64 [size=8, align=8];
 // GNU-NEXT:         storage d128 [size=16, align=16];
 // GNU-NEXT:     }
+// GNU-NEXT:     atomic_layout = promote;
 // GNU-NEXT:     fn %[[VALUE_plain:[0-9]+]] @plain() -> i32 [linkage=external] [inline=hint] [definition=discardable] [fallthrough=ub_if_used] {
 // GNU-NEXT:         return const<i32>(1);
 // GNU-NEXT:     }
@@ -112,6 +113,7 @@ int macro_mode(void) { return 2; }
 // ISO-NEXT:         storage d64 [size=8, align=8];
 // ISO-NEXT:         storage d128 [size=16, align=16];
 // ISO-NEXT:     }
+// ISO-NEXT:     atomic_layout = promote;
 // ISO-NEXT:     fn %[[VALUE_plain:[0-9]+]] @plain() -> i32 [linkage=external] [inline=hint] [definition=discardable] [fallthrough=ub_if_used] {
 // ISO-NEXT:         return const<i32>(1);
 // ISO-NEXT:     }

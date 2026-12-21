@@ -40,6 +40,7 @@ int counter1 = __COUNTER__;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_header_enum:[0-9]+]] header_enum = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_HEADER_LINE_VALUE:[0-9]+]] HEADER_LINE_VALUE = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];

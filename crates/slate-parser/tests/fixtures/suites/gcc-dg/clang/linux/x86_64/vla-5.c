@@ -49,6 +49,7 @@ void foo7(__typeof__ (int (*)(int o[*])) i);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo1:[0-9]+]] @foo1(%[[VALUE_o:[0-9]+]] o: ptr<fn(ptr<i32>) -> i32> [c="int (*)(int[*])"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(int (*)(int[*]))"] {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_foo2:[0-9]+]] @foo2(%[[VALUE_o_2:[0-9]+]] o: ptr<i32> [array=*]) -> void [linkage=external] [c="void(int[*])"];

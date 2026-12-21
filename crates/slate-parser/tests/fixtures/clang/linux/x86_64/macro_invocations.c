@@ -63,6 +63,7 @@ int use(int value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_above:[0-9]+]] above: i32 [storage=static] = const<i32>(10) [macro=LIMIT#0 body] [linkage=external];
 // IR-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 8> [storage=static] = code_units<array<i8, 8>>([116, 111, 111, 32, 98, 105, 103, 0]) [macro=ASSERT#1 arg1] [linkage=internal];
 // IR-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([37, 100, 10, 0]) [macro=PRINT#5 arg0] [linkage=internal];

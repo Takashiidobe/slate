@@ -47,6 +47,7 @@ unsigned use(unsigned *p) { return add_imm(40, 2) + add_inplace(1, 5) + counted(
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = promote;
 // O2-NEXT:     global %[[VALUE_calls:[0-9]+]] calls: i32 [storage=static] [linkage=internal];
 // O2-NEXT:     fn %[[VALUE_use:[0-9]+]] @use(%[[VALUE_p:[0-9]+]] p: ptr<u32>) -> u32 [linkage=external] [fallthrough=ub_if_used] {
 // O2-NEXT:         return add<u32, overflow=wrap>(add<u32, overflow=wrap>(add<u32, overflow=wrap>(add<u32, overflow=wrap>(call<u32, signature=fn(u32, i32) -> u32>(%[[VALUE_add_imm__const1:[0-9]+]], reinterpret<u32, reason=arg, fits=always>(const<i32>(40)), const<i32>(2)), call<u32, signature=fn(u32, i32) -> u32>(%[[VALUE_add_inplace__const2:[0-9]+]], reinterpret<u32, reason=arg, fits=always>(const<i32>(1)), const<i32>(5))), reinterpret<u32, reason=usual_arith, fits=unknown>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_counted__const3:[0-9]+]], const<i32>(3)))), reinterpret<u32, reason=usual_arith, fits=unknown>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_counted__const4:[0-9]+]], const<i32>(4)))), call<u32, signature=fn(ptr<u32>, i32) -> u32>(%[[VALUE_load_g__const5:[0-9]+]], read<ptr<u32>>(%[[VALUE_p]]), const<i32>(3)));

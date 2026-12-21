@@ -55,6 +55,7 @@ void set(union iso_directory_record *p) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_iso_directory_record:[0-9]+]] iso_directory_record = union {
 // DEFAULT-NEXT:         field0 carr: array<i8, 4>;
 // DEFAULT-NEXT:         field1 u: @type[[TYPE0:[0-9]+]];

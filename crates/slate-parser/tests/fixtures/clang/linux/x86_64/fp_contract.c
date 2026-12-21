@@ -45,6 +45,7 @@ double restored(double a, double b, double c) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // DEFAULT-NEXT:     }
@@ -78,6 +79,7 @@ double restored(double a, double b, double c) {
 // OFF-NEXT:         storage d64 [size=8, align=8];
 // OFF-NEXT:         storage d128 [size=16, align=16];
 // OFF-NEXT:     }
+// OFF-NEXT:     atomic_layout = promote;
 // OFF-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // OFF-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=off>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=off>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // OFF-NEXT:     }
@@ -111,6 +113,7 @@ double restored(double a, double b, double c) {
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     atomic_layout = promote;
 // FAST-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // FAST-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // FAST-NEXT:     }
@@ -144,6 +147,7 @@ double restored(double a, double b, double c) {
 // FAST_MATH-NEXT:         storage d64 [size=8, align=8];
 // FAST_MATH-NEXT:         storage d128 [size=16, align=16];
 // FAST_MATH-NEXT:     }
+// FAST_MATH-NEXT:     atomic_layout = promote;
 // FAST_MATH-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // FAST_MATH-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=fast>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // FAST_MATH-NEXT:     }
@@ -177,6 +181,7 @@ double restored(double a, double b, double c) {
 // OVERRIDE-NEXT:         storage d64 [size=8, align=8];
 // OVERRIDE-NEXT:         storage d128 [size=16, align=16];
 // OVERRIDE-NEXT:     }
+// OVERRIDE-NEXT:     atomic_layout = promote;
 // OVERRIDE-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // OVERRIDE-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // OVERRIDE-NEXT:     }
@@ -210,6 +215,7 @@ double restored(double a, double b, double c) {
 // RESTORED-NEXT:         storage d64 [size=8, align=8];
 // RESTORED-NEXT:         storage d128 [size=16, align=16];
 // RESTORED-NEXT:     }
+// RESTORED-NEXT:     atomic_layout = promote;
 // RESTORED-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // RESTORED-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=off>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=off>(read<f64>(%[[VALUE_a]]), read<f64>(%[[VALUE_b]])), read<f64>(%[[VALUE_c]]));
 // RESTORED-NEXT:     }

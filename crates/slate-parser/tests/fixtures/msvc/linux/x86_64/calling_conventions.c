@@ -40,6 +40,7 @@ void __cdecl definition(void) { __declspec(align(16)) int local; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE_callback:[0-9]+]] callback = ptr<fn() -> void>;
 // DEFAULT-NEXT:     type @type[[TYPE_callbacks:[0-9]+]] callbacks = struct {
 // DEFAULT-NEXT:         field0 callback: ptr<fn(i32) -> void>;

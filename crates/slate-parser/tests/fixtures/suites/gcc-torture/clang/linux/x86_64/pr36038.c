@@ -64,6 +64,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_list:[0-9]+]] list: array<i64, 10> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_expect:[0-9]+]] expect: array<i64, 10> [storage=static] [align=16] = aggregate<array<i64, 10>, zero_fill=false>(index0 = widen<i64, reason=assign>(const<i32>(0)), index1 = widen<i64, reason=assign>(const<i32>(1)), index2 = widen<i64, reason=assign>(const<i32>(2)), index3 = widen<i64, reason=assign>(const<i32>(3)), index4 = widen<i64, reason=assign>(const<i32>(4)), index5 = widen<i64, reason=assign>(const<i32>(4)), index6 = widen<i64, reason=assign>(const<i32>(5)), index7 = widen<i64, reason=assign>(const<i32>(6)), index8 = widen<i64, reason=assign>(const<i32>(7)), index9 = widen<i64, reason=assign>(const<i32>(9))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_stack_base:[0-9]+]] stack_base: ptr<i64> [storage=static] [linkage=external];

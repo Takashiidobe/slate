@@ -32,6 +32,7 @@ typedef enum x {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_x:[0-9]+]] x = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_a:[0-9]+]] a = const<i32>(1);
 // DEFAULT-NEXT:     } [size=4, align=4];

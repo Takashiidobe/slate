@@ -63,6 +63,7 @@ void warn_fnone_pcv1_2 (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_fnone_pv1:[0-9]+]] @fnone_pv1(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_nowarn_fnone_pv1:[0-9]+]] @nowarn_fnone_pv1() -> void [linkage=external] [fallthrough=ret_void] {

@@ -55,6 +55,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = unchanged;
 // BASE-NEXT:     alloca [padding=12, align=16];
 // BASE-NEXT:     global %[[VALUE_has_mmx:[0-9]+]] has_mmx: i32 [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_has_sse:[0-9]+]] has_sse: i32 [storage=static] [linkage=external];
@@ -87,6 +88,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // GENERAL-REGS-ONLY-NEXT:         storage d64 [size=8, align=8];
 // GENERAL-REGS-ONLY-NEXT:         storage d128 [size=16, align=16];
 // GENERAL-REGS-ONLY-NEXT:     }
+// GENERAL-REGS-ONLY-NEXT:     atomic_layout = unchanged;
 // GENERAL-REGS-ONLY-NEXT:     alloca [padding=12, align=16];
 // GENERAL-REGS-ONLY-NEXT:     global %[[VALUE_has_soft_float:[0-9]+]] has_soft_float: i32 [storage=static] [linkage=external];
 // GENERAL-REGS-ONLY-NEXT:     global %[[VALUE_val_gcc_iec_559:[0-9]+]] val_gcc_iec_559: array<i32, 1> [storage=static] [linkage=external];
@@ -116,6 +118,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // LATER-SSE-NEXT:         storage d64 [size=8, align=8];
 // LATER-SSE-NEXT:         storage d128 [size=16, align=16];
 // LATER-SSE-NEXT:     }
+// LATER-SSE-NEXT:     atomic_layout = unchanged;
 // LATER-SSE-NEXT:     alloca [padding=12, align=16];
 // LATER-SSE-NEXT:     global %[[VALUE_has_sse:[0-9]+]] has_sse: i32 [storage=static] [linkage=external];
 // LATER-SSE-NEXT:     global %[[VALUE_has_sse2:[0-9]+]] has_sse2: i32 [storage=static] [linkage=external];
@@ -147,6 +150,7 @@ int val_flt_eval_method[__FLT_EVAL_METHOD__ + 2];
 // EARLIER-SSE-NEXT:         storage d64 [size=8, align=8];
 // EARLIER-SSE-NEXT:         storage d128 [size=16, align=16];
 // EARLIER-SSE-NEXT:     }
+// EARLIER-SSE-NEXT:     atomic_layout = unchanged;
 // EARLIER-SSE-NEXT:     alloca [padding=12, align=16];
 // EARLIER-SSE-NEXT:     global %[[VALUE_has_soft_float:[0-9]+]] has_soft_float: i32 [storage=static] [linkage=external];
 // EARLIER-SSE-NEXT:     global %[[VALUE_val_gcc_iec_559:[0-9]+]] val_gcc_iec_559: array<i32, 1> [storage=static] [linkage=external];

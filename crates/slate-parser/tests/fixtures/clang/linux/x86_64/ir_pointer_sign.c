@@ -33,6 +33,7 @@ void assign(unsigned *value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<u8, 2> [storage=static] = code_units<array<u8, 2>>([97, 0]) [linkage=internal];
 // IR-NEXT:     global %[[VALUE_utf8:[0-9]+]] utf8: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<u8>, length=Some(2)>(%[[VALUE_str]])) [linkage=external];
 // IR-NEXT:     global %[[VALUE_buffer:[0-9]+]] buffer: array<u8, 4> [storage=static] [linkage=external];

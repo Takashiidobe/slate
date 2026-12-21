@@ -46,6 +46,7 @@ int first(struct outer_counter *o, struct nested_counter *n) { return o->count +
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_outer_counter:[0-9]+]] outer_counter = struct {
 // IR-NEXT:         field0 count: i32;
 // IR-NEXT:         field1 <anonymous>: @type[[TYPE0:[0-9]+]];

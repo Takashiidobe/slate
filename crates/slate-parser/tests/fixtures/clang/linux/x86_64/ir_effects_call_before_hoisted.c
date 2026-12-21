@@ -36,6 +36,7 @@ int no_spill(int *p) { return plain(p) + plain(p); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_plain:[0-9]+]] @plain(%[[VALUE0:[0-9]+]] <unnamed>: ptr<i32>) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_pair:[0-9]+]] @pair(%[[VALUE1:[0-9]+]] <unnamed>: i32, %[[VALUE2:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];

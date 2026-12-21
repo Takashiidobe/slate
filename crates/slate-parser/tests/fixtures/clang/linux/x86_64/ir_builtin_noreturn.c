@@ -55,6 +55,7 @@ void again(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [c="void(void)"] [c_builtin="abort"] [c_builtin_kind="library"] [c_builtin_header="stdlib.h"];
 // IR-NEXT:     fn %[[VALUE___builtin_trap:[0-9]+]] @__builtin_trap() -> void [linkage=external] [noreturn] [c_builtin="__builtin_trap"] [c_builtin_kind="builtin"];
 // IR-NEXT:     fn %[[VALUE___builtin_unreachable:[0-9]+]] @__builtin_unreachable() -> void [linkage=external] [noreturn] [c_builtin="__builtin_unreachable"] [c_builtin_kind="builtin"];

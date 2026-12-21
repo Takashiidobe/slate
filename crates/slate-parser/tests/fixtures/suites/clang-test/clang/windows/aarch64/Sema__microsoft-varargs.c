@@ -117,6 +117,7 @@ wprintf(/*_In_z_ _Printf_format_string_*/ wchar_t const * const _Format, ...) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = ptr<i8>;
 // DEFAULT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = u16;
 // DEFAULT-NEXT:     fn %[[VALUE___va_start:[0-9]+]] @__va_start(%[[VALUE0:[0-9]+]] <unnamed>: ptr<ptr<i8>> [c="va_list *"], ...) -> void [linkage=external] [c="void(va_list *, ...)"];

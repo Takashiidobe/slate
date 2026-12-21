@@ -52,6 +52,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_set_one:[0-9]+]] @set_one(%[[VALUE_ptr:[0-9]+]] ptr: ptr<u8>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<u8>(deref(read<ptr<u8>>(%[[VALUE_ptr]])), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(1))));

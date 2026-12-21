@@ -36,6 +36,7 @@ unsigned long address(int *p) { return __builtin_bit_cast(unsigned long, p); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Pair:[0-9]+]] Pair = struct {
 // IR-NEXT:         field0 lo: i16;
 // IR-NEXT:         field1 hi: i16;

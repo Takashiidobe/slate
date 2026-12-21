@@ -55,6 +55,7 @@ int test(cvint value, row array, int function(int)) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_cvint:[0-9]+]] cvint = i32 [c="const volatile int"] [c_const="true"] [c_volatile="true"];
 // DEFAULT-NEXT:     type @type[[TYPE_row:[0-9]+]] row = array<i32, 2> [c="cvint[2]"] [c_canon="const volatile int[2]"] [typedef_chain="cvint"] [c_const="true"] [c_volatile="true"];
 // DEFAULT-NEXT:     type @type[[TYPE_pointer:[0-9]+]] pointer = ptr<const i32> [c="const int *const"] [c_const="true"];

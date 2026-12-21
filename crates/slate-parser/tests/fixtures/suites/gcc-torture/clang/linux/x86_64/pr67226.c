@@ -62,6 +62,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_assembly_operand:[0-9]+]] assembly_operand = struct {
 // DEFAULT-NEXT:         field0 type: i32;
 // DEFAULT-NEXT:         field1 value: i32;

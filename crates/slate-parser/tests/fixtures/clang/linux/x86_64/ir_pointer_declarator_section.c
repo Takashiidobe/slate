@@ -29,6 +29,7 @@ char * __attribute__((section(".init.data"))) message = "boot";
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 5> [storage=static] = code_units<array<i8, 5>>([98, 111, 111, 116, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_message:[0-9]+]] message: ptr<i8> [storage=static] = array_decay<ptr<i8>, length=Some(5)>(%[[VALUE_str]]) [linkage=external] [section=".init.data"];
 // DEFAULT-NEXT:     fn %[[VALUE_unpack:[0-9]+]] @unpack(%[[VALUE_buf:[0-9]+]] buf: ptr<i8>) -> ptr<i8> [linkage=external] [section=".init.text"] [cold] [fallthrough=ub_if_used] {

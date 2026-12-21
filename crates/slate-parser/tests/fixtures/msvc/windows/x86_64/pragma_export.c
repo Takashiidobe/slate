@@ -28,6 +28,7 @@ int exp_data = 5;
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     linker "/export:exp_fn";
 // CHECK-NEXT:     linker "/export:alias_fn=inner_fn";
 // CHECK-NEXT:     linker "/export:exp_data,DATA";

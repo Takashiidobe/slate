@@ -38,6 +38,7 @@ int checked(int n, const int *p) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_checked:[0-9]+]] @checked(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_p:[0-9]+]] p: ptr<const i32>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         debug_assert(gt<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0)), "positive");
 // DEFAULT-NEXT:         debug_assert(logical_and<bool>(ne<ptr<const i32>>(read<ptr<const i32>>(%[[VALUE_p]]), null<ptr<const i32>>), ne<i32>(read<i32>(deref(read<ptr<const i32>>(%[[VALUE_p]]))), const<i32>(0))));

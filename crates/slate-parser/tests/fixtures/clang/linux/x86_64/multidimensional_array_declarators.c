@@ -34,6 +34,7 @@ static_assert(sizeof(pointers) == 48);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_grid:[0-9]+]] grid: array<array<i8, 3>, 2> [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_cube:[0-9]+]] cube: array<array<array<i32, 4>, 3>, 2> [storage=static] [align=16] [linkage=external];
 // IR-NEXT:     global %[[VALUE_pointers:[0-9]+]] pointers: array<array<ptr<i32>, 3>, 2> [storage=static] [align=16] [linkage=external];

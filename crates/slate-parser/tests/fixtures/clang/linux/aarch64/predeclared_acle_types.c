@@ -33,6 +33,7 @@ f32x4 lanes(f32x4, u8x16);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_sv_f32:[0-9]+]] sv_f32 = sizeless<svfloat32_t>;
 // DEFAULT-NEXT:     type @type[[TYPE_sv_f64:[0-9]+]] sv_f64 = sizeless<svfloat64_t>;
 // DEFAULT-NEXT:     type @type[[TYPE_sv_bool:[0-9]+]] sv_bool = sizeless<svbool_t>;

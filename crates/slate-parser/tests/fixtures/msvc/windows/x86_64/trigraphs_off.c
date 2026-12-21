@@ -28,6 +28,7 @@ int trigraphs;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_text:[0-9]+]] text: array<i8, 31> [storage=static] [const] [align=16] = code_units<array<i8, 31>>([63, 63, 61, 63, 63, 40, 63, 63, 41, 63, 63, 60, 63, 63, 62, 63, 63, 33, 63, 63, 39, 63, 63, 45, 63, 63, 47, 63, 63, 47, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_trigraphs:[0-9]+]] trigraphs: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT: }

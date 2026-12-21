@@ -42,6 +42,7 @@ struct __attribute__((packed)) PackedZeroWidth { char first; int :0; char last; 
 // TARGET-NEXT:         storage d64 [size=8, align=8];
 // TARGET-NEXT:         storage d128 [size=16, align=16];
 // TARGET-NEXT:     }
+// TARGET-NEXT:     atomic_layout = promote;
 // TARGET-NEXT:     alloca [padding=0, align=8];
 // TARGET-NEXT:     type @type[[TYPE_Scalars:[0-9]+]] Scalars = struct {
 // TARGET-NEXT:         field0 first: u8;

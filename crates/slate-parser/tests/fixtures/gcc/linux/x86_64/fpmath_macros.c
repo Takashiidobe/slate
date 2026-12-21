@@ -60,6 +60,7 @@ int fast_fma = -1;
 // X87-NEXT:         storage d64 [size=8, align=8];
 // X87-NEXT:         storage d128 [size=16, align=16];
 // X87-NEXT:     }
+// X87-NEXT:     atomic_layout = unchanged;
 // X87-NEXT:     alloca [padding=8, align=16];
 // X87-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // X87-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -91,6 +92,7 @@ int fast_fma = -1;
 // X87FMA-NEXT:         storage d64 [size=8, align=8];
 // X87FMA-NEXT:         storage d128 [size=16, align=16];
 // X87FMA-NEXT:     }
+// X87FMA-NEXT:     atomic_layout = unchanged;
 // X87FMA-NEXT:     alloca [padding=8, align=32];
 // X87FMA-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // X87FMA-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -122,6 +124,7 @@ int fast_fma = -1;
 // SSE-NEXT:         storage d64 [size=8, align=8];
 // SSE-NEXT:         storage d128 [size=16, align=16];
 // SSE-NEXT:     }
+// SSE-NEXT:     atomic_layout = unchanged;
 // SSE-NEXT:     alloca [padding=8, align=16];
 // SSE-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // SSE-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -153,6 +156,7 @@ int fast_fma = -1;
 // LAST-NEXT:         storage d64 [size=8, align=8];
 // LAST-NEXT:         storage d128 [size=16, align=16];
 // LAST-NEXT:     }
+// LAST-NEXT:     atomic_layout = unchanged;
 // LAST-NEXT:     alloca [padding=8, align=16];
 // LAST-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // LAST-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(0) [linkage=external];
@@ -184,6 +188,7 @@ int fast_fma = -1;
 // BOTH-NEXT:         storage d64 [size=8, align=8];
 // BOTH-NEXT:         storage d128 [size=16, align=16];
 // BOTH-NEXT:     }
+// BOTH-NEXT:     atomic_layout = unchanged;
 // BOTH-NEXT:     alloca [padding=8, align=16];
 // BOTH-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // BOTH-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -215,6 +220,7 @@ int fast_fma = -1;
 // MIXED-NEXT:         storage d64 [size=8, align=8];
 // MIXED-NEXT:         storage d128 [size=16, align=16];
 // MIXED-NEXT:     }
+// MIXED-NEXT:     atomic_layout = unchanged;
 // MIXED-NEXT:     alloca [padding=8, align=16];
 // MIXED-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // MIXED-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -246,6 +252,7 @@ int fast_fma = -1;
 // FAST-NEXT:         storage d64 [size=8, align=8];
 // FAST-NEXT:         storage d128 [size=16, align=16];
 // FAST-NEXT:     }
+// FAST-NEXT:     atomic_layout = unchanged;
 // FAST-NEXT:     alloca [padding=8, align=16];
 // FAST-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // FAST-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -277,6 +284,7 @@ int fast_fma = -1;
 // STORE-NEXT:         storage d64 [size=8, align=8];
 // STORE-NEXT:         storage d128 [size=16, align=16];
 // STORE-NEXT:     }
+// STORE-NEXT:     atomic_layout = unchanged;
 // STORE-NEXT:     alloca [padding=8, align=16];
 // STORE-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // STORE-NEXT:     global %[[VALUE_eval_method_ts:[0-9]+]] eval_method_ts: i32 [storage=static] = const<i32>(0) [linkage=external];

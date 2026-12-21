@@ -33,6 +33,7 @@ void uf8 (void) {}
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_uv4:[0-9]+]] uv4: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_uv5:[0-9]+]] uv5: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_uv7:[0-9]+]] uv7: i32 [storage=static] [linkage=external];

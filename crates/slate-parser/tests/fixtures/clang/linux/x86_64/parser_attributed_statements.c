@@ -39,6 +39,7 @@ int attributed(int x) {
 // AST-NEXT:         storage d64 [size=8, align=8];
 // AST-NEXT:         storage d128 [size=16, align=16];
 // AST-NEXT:     }
+// AST-NEXT:     atomic_layout = promote;
 // AST-NEXT:     fn %[[VALUE_attributed:[0-9]+]] @attributed(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // AST-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // AST-NEXT:             return const<i32>(1);

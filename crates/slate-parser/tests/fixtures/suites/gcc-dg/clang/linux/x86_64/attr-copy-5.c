@@ -83,6 +83,7 @@ ATTR (alias ("tls_target"), copy (tls_target)) extern int
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_tls_target:[0-9]+]] tls_target: i32 [storage=thread] [linkage=external] [tls_model=global-dynamic];
 // DEFAULT-NEXT:     global %[[VALUE_thread_alias:[0-9]+]] thread_alias: i32 [storage=thread] [linkage=external] [alias="tls_target"];
 // DEFAULT-NEXT:     global %[[VALUE_alias:[0-9]+]] alias: i32 [storage=static] [linkage=external] [alias="tls_target"];

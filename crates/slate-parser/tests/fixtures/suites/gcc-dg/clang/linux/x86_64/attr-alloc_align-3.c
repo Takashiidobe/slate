@@ -80,6 +80,7 @@ test6 (int len, int align)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_my_alloc1:[0-9]+]] @my_alloc1(%[[VALUE_len:[0-9]+]] len: i32, %[[VALUE_align:[0-9]+]] align: i32) -> ptr<i8> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_my_alloc2:[0-9]+]] @my_alloc2(%[[VALUE_align_2:[0-9]+]] align: i32, %[[VALUE_len_2:[0-9]+]] len: i32) -> ptr<i8> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_test1:[0-9]+]] @test1(%[[VALUE_len_3:[0-9]+]] len: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

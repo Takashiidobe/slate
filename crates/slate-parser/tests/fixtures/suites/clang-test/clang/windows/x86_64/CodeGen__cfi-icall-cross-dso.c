@@ -58,6 +58,7 @@ void bar() { foo(); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Fn:[0-9]+]] Fn = ptr<fn() -> void>;
 // DEFAULT-NEXT:     fn %[[VALUE_caller:[0-9]+]] @caller(%[[VALUE_f:[0-9]+]] f: ptr<fn(unprototyped) -> void>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         call<void, signature=fn(unprototyped) -> void>(read<ptr<fn(unprototyped) -> void>>(%[[VALUE_f]]));

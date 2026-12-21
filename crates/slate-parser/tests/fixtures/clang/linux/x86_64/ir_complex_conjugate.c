@@ -34,6 +34,7 @@ double conjugate_real(void) { return __real__ ~zd; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_zd:[0-9]+]] zd: complex<f64> [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_zi:[0-9]+]] zi: complex<i32> [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_conjugate:[0-9]+]] @conjugate() -> void [linkage=external] [fallthrough=ret_void] {

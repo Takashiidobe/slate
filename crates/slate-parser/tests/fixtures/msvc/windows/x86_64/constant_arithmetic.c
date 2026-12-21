@@ -45,6 +45,7 @@ int pp_shift_taken;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     type @type[[TYPE_MsvcConstants:[0-9]+]] MsvcConstants = enum : i32 {
 // IR-NEXT:         %[[VALUE_DIV_ZERO:[0-9]+]] DIV_ZERO = const<i32>(0);
 // IR-NEXT:         %[[VALUE_SHIFT_HIGH:[0-9]+]] SHIFT_HIGH = const<i32>(0);

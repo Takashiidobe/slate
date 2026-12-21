@@ -71,6 +71,7 @@ void assign(int **source) {
 // VALID-NEXT:         storage d64 [size=8, align=8];
 // VALID-NEXT:         storage d128 [size=16, align=16];
 // VALID-NEXT:     }
+// VALID-NEXT:     atomic_layout = promote;
 // VALID-NEXT:     global %[[VALUE_inner:[0-9]+]] inner: ptr<const ptr<i32>> [storage=static] [linkage=external];
 // VALID-NEXT:     global %[[VALUE_outer:[0-9]+]] outer: ptr<ptr<i32>> [storage=static] [const] = null<ptr<ptr<i32>>> [linkage=external];
 // VALID-NEXT:     global %[[VALUE_mixed:[0-9]+]] mixed: ptr<volatile ptr<i32>> [storage=static] [restrict] [linkage=external];

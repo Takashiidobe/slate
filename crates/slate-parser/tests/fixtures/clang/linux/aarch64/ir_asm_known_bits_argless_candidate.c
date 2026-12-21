@@ -73,6 +73,7 @@ int f(void) {
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = promote;
 // O2-NEXT:     global %[[VALUE_use_ng:[0-9]+]] use_ng: bool [storage=static] = ne<i32, reason=assign>(const<i32>(1), const<i32>(0)) [linkage=external];
 // O2-NEXT:     fn %[[VALUE_lpa2_enabled:[0-9]+]] @lpa2_enabled() -> bool [linkage=internal] [inline=never] [definition=emitted] [memory=read] [fallthrough=ub_if_used] {
 // O2-NEXT:         return read<bool>(%[[VALUE_use_ng]]);

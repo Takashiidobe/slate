@@ -26,6 +26,10 @@ reaching the IR are already adjusted.
 | msvc (`/experimental:c11atomics`) | sizes 1/2/4/8 keep size, aligned to it; else `struct { int lock; T value; }`                                                            | 8/4         | 20/4         |
 
 - `_Atomic` never qualifies an array; an array of atomics adjusts each element.
+  `Module::atomic_layout` (`promote` for clang, `unchanged` for gcc,
+  `lock_prefix` for msvc) is always printed at module level so lowering wraps
+  promoted atomic array elements and scales `ptr<atomic T>` arithmetic without
+  re-reading the compiler flavor.
 - Enclosing offsets differ too:
   `struct { char head; _Atomic struct { char a[3]; } value; char tail; }` is 12
   bytes, value at 4 (clang); 5 bytes at 1 (gcc); 16 bytes at 4, tail at 12

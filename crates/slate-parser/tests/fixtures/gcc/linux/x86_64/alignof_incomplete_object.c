@@ -38,6 +38,7 @@ unsigned long plain_alignment(void) { return _Alignof(plain); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     type @type[[TYPE_rq:[0-9]+]] rq = struct incomplete;
 // IR-NEXT:     type @type[[TYPE_rq128:[0-9]+]] rq128 = @type[[TYPE_rq]];

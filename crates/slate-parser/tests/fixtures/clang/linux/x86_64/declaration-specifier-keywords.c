@@ -32,6 +32,7 @@ _Atomic(unsigned long) atomic_unsigned_long_value;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_thread_local_value:[0-9]+]] thread_local_value: i32 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_gnu_thread_value:[0-9]+]] gnu_thread_value: i32 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_restricted_value:[0-9]+]] restricted_value: ptr<i32> [storage=static] [restrict] [linkage=external];

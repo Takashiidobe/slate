@@ -42,6 +42,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE___time_t:[0-9]+]] __time_t = i64;
 // DEFAULT-NEXT:     type @type[[TYPE_time_t:[0-9]+]] time_t = i64 [c="__time_t"];
 // DEFAULT-NEXT:     type @type[[TYPE_tm:[0-9]+]] tm = struct {

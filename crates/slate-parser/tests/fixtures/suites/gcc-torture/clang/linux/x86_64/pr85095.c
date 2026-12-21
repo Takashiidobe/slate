@@ -58,6 +58,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_a:[0-9]+]] a: u64, %[[VALUE_b:[0-9]+]] b: u64) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: u64 [storage=automatic] = from_bool<u64, reason=assign>(overflow_add<bool>(read<u64>(%[[VALUE_a]]), read<u64>(%[[VALUE_b]]), deref(addr_of<ptr<u64>>(%[[VALUE_a]]))));
 // DEFAULT-NEXT:         return add<u64, overflow=wrap>(read<u64>(%[[VALUE_a]]), read<u64>(%[[VALUE_i]]));

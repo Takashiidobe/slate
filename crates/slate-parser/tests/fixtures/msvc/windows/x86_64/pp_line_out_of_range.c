@@ -34,6 +34,7 @@ long long zero = __LINE__;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_wraps:[0-9]+]] wraps: i64 [storage=static] = widen<i64>(neg<i32>(const<i32>(1358925197))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_max_unsigned:[0-9]+]] max_unsigned: i64 [storage=static] = widen<i64>(neg<i32>(const<i32>(1))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_past_int:[0-9]+]] past_int: i64 [storage=static] = reinterpret<i64>(widen<u64>(neg<u32>(const<u32>(2147483648)))) [linkage=external];

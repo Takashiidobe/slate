@@ -82,6 +82,7 @@ foo (int n)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_fixed:[0-9]+]] fixed = i64;
 // DEFAULT-NEXT:     extern %[[VALUE_allegro_errno:[0-9]+]] allegro_errno: ptr<i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fixfloor:[0-9]+]] @fixfloor(%[[VALUE_x:[0-9]+]] x: i64 [c="fixed"]) -> i32 [linkage=external] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] [c="int(fixed)"] {

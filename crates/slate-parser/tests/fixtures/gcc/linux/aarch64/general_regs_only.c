@@ -46,6 +46,7 @@ int has_fp_fast_fma;
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = unchanged;
 // BASE-NEXT:     global %[[VALUE_val_arm_fp:[0-9]+]] val_arm_fp: array<i32, 15> [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_has_neon:[0-9]+]] has_neon: i32 [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_val_gcc_iec_559:[0-9]+]] val_gcc_iec_559: array<i32, 3> [storage=static] [linkage=external];
@@ -75,6 +76,7 @@ int has_fp_fast_fma;
 // GENERAL-REGS-ONLY-NEXT:         storage d64 [size=8, align=8];
 // GENERAL-REGS-ONLY-NEXT:         storage d128 [size=16, align=16];
 // GENERAL-REGS-ONLY-NEXT:     }
+// GENERAL-REGS-ONLY-NEXT:     atomic_layout = unchanged;
 // GENERAL-REGS-ONLY-NEXT:     global %[[VALUE_val_gcc_iec_559:[0-9]+]] val_gcc_iec_559: array<i32, 1> [storage=static] [linkage=external];
 // GENERAL-REGS-ONLY-NEXT: }
 // SLATE-FILECHECK-END GENERAL-REGS-ONLY
@@ -100,6 +102,7 @@ int has_fp_fast_fma;
 // SIMD-STILL-OFF-NEXT:         storage d64 [size=8, align=8];
 // SIMD-STILL-OFF-NEXT:         storage d128 [size=16, align=16];
 // SIMD-STILL-OFF-NEXT:     }
+// SIMD-STILL-OFF-NEXT:     atomic_layout = unchanged;
 // SIMD-STILL-OFF-NEXT:     global %[[VALUE_val_gcc_iec_559:[0-9]+]] val_gcc_iec_559: array<i32, 1> [storage=static] [linkage=external];
 // SIMD-STILL-OFF-NEXT: }
 // SLATE-FILECHECK-END SIMD-STILL-OFF

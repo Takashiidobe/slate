@@ -42,6 +42,7 @@ int main(void) {
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = promote;
 // C17-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 5> [storage=static] = code_units<array<i8, 5>>([116, 101, 120, 116, 0]) [linkage=internal];
 // C17-NEXT:     fn %[[VALUE_old:[0-9]+]] @old(%[[VALUE_first:[0-9]+]] first: i32, %[[VALUE_second:[0-9]+]] second: f64) -> i32 [linkage=external];
 // C17-NEXT:     fn %[[VALUE_before:[0-9]+]] @before(%[[VALUE_small:[0-9]+]] small: i16, %[[VALUE_real:[0-9]+]] real: f32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

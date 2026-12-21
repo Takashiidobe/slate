@@ -33,6 +33,7 @@ double f(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_b:[0-9]+]] b: f64 [storage=automatic] = const<f64>(2.0);
 // IR-NEXT:         return mul<f64>(read<f64>(%[[VALUE_b]]), const<f64>(3.0));

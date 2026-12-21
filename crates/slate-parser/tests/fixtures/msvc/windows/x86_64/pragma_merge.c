@@ -25,6 +25,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     linker "/MERGE:.rdata=.text";
 // CHECK-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // CHECK-NEXT:         return const<i32>(0);

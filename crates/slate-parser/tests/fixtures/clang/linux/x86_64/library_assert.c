@@ -84,6 +84,7 @@ void project(int n) { assert(n); }
 // GNU-NEXT:         storage d64 [size=8, align=8];
 // GNU-NEXT:         storage d128 [size=16, align=16];
 // GNU-NEXT:     }
+// GNU-NEXT:     atomic_layout = promote;
 // GNU-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
 // GNU-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
 // GNU-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];
@@ -176,6 +177,7 @@ void project(int n) { assert(n); }
 // MACROS-NEXT:         storage d64 [size=8, align=8];
 // MACROS-NEXT:         storage d128 [size=16, align=16];
 // MACROS-NEXT:     }
+// MACROS-NEXT:     atomic_layout = promote;
 // MACROS-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [macro=assert#8 arg0] [linkage=internal];
 // MACROS-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [macro=assert#21 arg0] [macro=FORWARD#20 arg0] [linkage=internal];
 // MACROS-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1] [linkage=internal];
@@ -312,6 +314,7 @@ void project(int n) { assert(n); }
 // STRICT-NEXT:         storage d64 [size=8, align=8];
 // STRICT-NEXT:         storage d128 [size=16, align=16];
 // STRICT-NEXT:     }
+// STRICT-NEXT:     atomic_layout = promote;
 // STRICT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
 // STRICT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
 // STRICT-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];
@@ -404,6 +407,7 @@ void project(int n) { assert(n); }
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
 // C23-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
 // C23-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];
@@ -497,6 +501,7 @@ void project(int n) { assert(n); }
 // NDEBUG-NEXT:         storage d64 [size=8, align=8];
 // NDEBUG-NEXT:         storage d128 [size=16, align=16];
 // NDEBUG-NEXT:     }
+// NDEBUG-NEXT:     atomic_layout = promote;
 // NDEBUG-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
 // NDEBUG-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
 // NDEBUG-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];

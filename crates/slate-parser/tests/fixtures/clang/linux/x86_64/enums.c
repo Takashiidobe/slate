@@ -54,6 +54,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Basic:[0-9]+]] Basic = enum : i32 {
 // DEFAULT-NEXT:         %[[VALUE_BasicZero:[0-9]+]] BasicZero = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_BasicOne:[0-9]+]] BasicOne = const<i32>(1);

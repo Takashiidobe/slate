@@ -39,6 +39,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE_min_need_stall:[0-9]+]] min_need_stall: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return conditional<i32>(lt<i32>(read<i32>(%[[VALUE_min_need_stall]]), const<i32>(0)), const<i32>(1), conditional<i32>(lt<i32>(read<i32>(%[[VALUE_min_need_stall]]), const<i32>(1)), read<i32>(%[[VALUE_min_need_stall]]), const<i32>(1)));

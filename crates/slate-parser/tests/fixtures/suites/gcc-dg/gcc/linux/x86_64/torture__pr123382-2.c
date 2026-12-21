@@ -44,6 +44,7 @@ void f(int l, v4s *a, bool *b)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_v4s:[0-9]+]] v4s = vector<i16, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_l:[0-9]+]] l: i32, %[[VALUE_a:[0-9]+]] a: ptr<vector<i16, 4>> [c="v4s *"], %[[VALUE_b:[0-9]+]] b: ptr<bool>) -> void [linkage=external] [fallthrough=ret_void] [c="void(int, v4s *, _Bool *)"] {

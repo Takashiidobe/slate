@@ -41,6 +41,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_f:[0-9]+]] f: array<u8, 3> [storage=static] [const] = code_units<array<u8, 3>>([0, 255, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_g:[0-9]+]] g: array<u8, 3> [storage=static] [const] = code_units<array<u8, 3>>([0, 255, 0]) [linkage=internal];

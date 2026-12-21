@@ -48,6 +48,7 @@ int lookup2 (int i)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_lookup1:[0-9]+]] @lookup1(%[[VALUE_i:[0-9]+]] i: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: array<i32, 32> [storage=automatic] [align=16] = aggregate<array<i32, 32>, zero_fill=false>(index0 = const<i32>(0), index1 = const<i32>(1), index2 = const<i32>(2), index3 = const<i32>(3), index4 = const<i32>(4), index5 = const<i32>(5), index6 = const<i32>(6), index7 = const<i32>(7), index8 = const<i32>(8), index9 = const<i32>(9), index10 = const<i32>(10), index11 = const<i32>(11), index12 = const<i32>(12), index13 = const<i32>(13), index14 = const<i32>(14), index15 = const<i32>(15), index16 = const<i32>(16), index17 = const<i32>(17), index18 = const<i32>(18), index19 = const<i32>(19), index20 = const<i32>(20), index21 = const<i32>(21), index22 = const<i32>(22), index23 = const<i32>(23), index24 = const<i32>(24), index25 = const<i32>(25), index26 = const<i32>(26), index27 = const<i32>(27), index28 = const<i32>(28), index29 = const<i32>(29), index30 = const<i32>(30), index31 = const<i32>(31));

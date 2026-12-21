@@ -38,6 +38,7 @@ volatile void vvoid_fn2 (void) { } /* { dg-warning "qualified" "volatile defn" }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_vvoid_ptr:[0-9]+]] vvoid_ptr: ptr<fn() -> void> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_vvoid_fn:[0-9]+]] @vvoid_fn() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_vvoid_fn2:[0-9]+]] @vvoid_fn2() -> void [linkage=external] [fallthrough=ret_void] {

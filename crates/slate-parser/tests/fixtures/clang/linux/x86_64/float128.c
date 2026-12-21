@@ -49,6 +49,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_add:[0-9]+]] @add(%[[VALUE_a:[0-9]+]] a: f128, %[[VALUE_b:[0-9]+]] b: f128) -> f128 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return add<f128, rounding=nearest_even, exceptions=ignore, contract=on>(read<f128>(%[[VALUE_a]]), read<f128>(%[[VALUE_b]]));
 // DEFAULT-NEXT:     }

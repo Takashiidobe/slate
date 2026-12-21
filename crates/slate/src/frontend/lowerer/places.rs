@@ -112,7 +112,11 @@ impl Tables<'_> {
     }
 
     fn indexable_array(&self, place: &ir::Place) -> bool {
-        if self.variably_modified(&place.ty) {
+        if self.variably_modified(&place.ty)
+            || self
+                .atomic_array_align(&place.ty, place.access.atomic)
+                .is_some()
+        {
             return false;
         }
         match &place.kind {

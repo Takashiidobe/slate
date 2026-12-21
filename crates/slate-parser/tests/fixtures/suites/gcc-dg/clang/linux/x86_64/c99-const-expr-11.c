@@ -71,6 +71,7 @@ f (int m, int n)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_vmt:[0-9]+]] vmt = ptr<vla<i32, %[[VALUE0:[0-9]+]]>>;
 // DEFAULT-NEXT:     global %[[VALUE_sa:[0-9]+]] sa: array<i32, 100> [storage=static] [align=16] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_nv:[0-9]+]] nv: volatile i32 [storage=static] [linkage=external];

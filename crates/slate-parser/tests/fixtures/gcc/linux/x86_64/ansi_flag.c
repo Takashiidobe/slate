@@ -39,6 +39,7 @@ int has_stdc_version;
 // ANSI-NEXT:         storage d64 [size=8, align=8];
 // ANSI-NEXT:         storage d128 [size=16, align=16];
 // ANSI-NEXT:     }
+// ANSI-NEXT:     atomic_layout = unchanged;
 // ANSI-NEXT:     alloca [padding=8, align=16];
 // ANSI-NEXT:     global %[[VALUE_strict_ansi:[0-9]+]] strict_ansi: i32 [storage=static] [linkage=external];
 // ANSI-NEXT: }
@@ -66,6 +67,7 @@ int has_stdc_version;
 // ANSI-THEN-STD-NEXT:         storage d64 [size=8, align=8];
 // ANSI-THEN-STD-NEXT:         storage d128 [size=16, align=16];
 // ANSI-THEN-STD-NEXT:     }
+// ANSI-THEN-STD-NEXT:     atomic_layout = unchanged;
 // ANSI-THEN-STD-NEXT:     alloca [padding=8, align=16];
 // ANSI-THEN-STD-NEXT:     global %[[VALUE_has_stdc_version:[0-9]+]] has_stdc_version: i32 [storage=static] [linkage=external];
 // ANSI-THEN-STD-NEXT: }
@@ -93,6 +95,7 @@ int has_stdc_version;
 // STD-THEN-ANSI-NEXT:         storage d64 [size=8, align=8];
 // STD-THEN-ANSI-NEXT:         storage d128 [size=16, align=16];
 // STD-THEN-ANSI-NEXT:     }
+// STD-THEN-ANSI-NEXT:     atomic_layout = unchanged;
 // STD-THEN-ANSI-NEXT:     alloca [padding=8, align=16];
 // STD-THEN-ANSI-NEXT:     global %[[VALUE_strict_ansi:[0-9]+]] strict_ansi: i32 [storage=static] [linkage=external];
 // STD-THEN-ANSI-NEXT: }

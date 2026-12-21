@@ -39,6 +39,7 @@ int applicability(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_used_global:[0-9]+]] used_global: i32 [storage=static] = const<i32>(1) [linkage=external] [used];
 // IR-NEXT:     global %[[VALUE_uncommon_global:[0-9]+]] uncommon_global: i32 [storage=static] = const<i32>(2) [linkage=external];
 // IR-NEXT:     global %[[VALUE_used_static:[0-9]+]] used_static: i32 [storage=static] = const<i32>(3) [linkage=internal] [used];

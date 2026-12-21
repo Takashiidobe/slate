@@ -69,6 +69,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_nextafterf128:[0-9]+]] @__builtin_nextafterf128(%[[VALUE0:[0-9]+]] <unnamed>: f128, %[[VALUE1:[0-9]+]] <unnamed>: f128) -> f128 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_nexttowardf128:[0-9]+]] @nexttowardf128(%[[VALUE_from:[0-9]+]] from: f128, %[[VALUE_toward:[0-9]+]] toward: f128) -> f128 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return call<f128, signature=fn(f128, f128) -> f128>(%[[VALUE___builtin_nextafterf128]], read<f128>(%[[VALUE_from]]), read<f128>(%[[VALUE_toward]]));

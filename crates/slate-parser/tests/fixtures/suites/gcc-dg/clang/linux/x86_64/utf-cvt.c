@@ -84,6 +84,7 @@ void m (char16_t c0, char32_t c1)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_char16_t:[0-9]+]] char16_t = u16;
 // DEFAULT-NEXT:     type @type[[TYPE_char32_t:[0-9]+]] char32_t = u32;
 // DEFAULT-NEXT:     fn %[[VALUE_f_c:[0-9]+]] @f_c(%[[VALUE0:[0-9]+]] <unnamed>: i8) -> void [linkage=external];

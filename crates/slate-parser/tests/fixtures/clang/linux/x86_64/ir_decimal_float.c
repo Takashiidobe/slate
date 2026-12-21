@@ -34,6 +34,7 @@ int sizes = sizeof(_Decimal32) + sizeof(_Decimal64) + _Alignof(_Decimal128);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_a:[0-9]+]] a: d32 [storage=static] = const<d32>(1.5) [linkage=external];
 // IR-NEXT:     global %[[VALUE_b:[0-9]+]] b: d64 [storage=static] = const<d64>(1.0) [linkage=external];
 // IR-NEXT:     global %[[VALUE_c:[0-9]+]] c: d128 [storage=static] = const<d128>(0.10) [linkage=external];

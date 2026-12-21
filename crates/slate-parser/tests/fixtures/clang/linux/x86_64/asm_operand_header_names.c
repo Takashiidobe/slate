@@ -33,6 +33,7 @@ long operands(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_asm_header_word:[0-9]+]] asm_header_word = i64;
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // IR-NEXT:         %[[VALUE_asm_header_constant:[0-9]+]] asm_header_constant = const<i32>(7);

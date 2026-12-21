@@ -36,6 +36,7 @@ size_t either(size_t length, int flag) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64 [c="unsigned long"];
 // DEFAULT-NEXT:     fn %[[VALUE_read_items:[0-9]+]] @read_items(%[[VALUE_buffer:[0-9]+]] buffer: ptr<void> [c="void *"], %[[VALUE_count:[0-9]+]] count: u64 [c="size_t"] [c_canon="unsigned long"] [typedef_chain="size_t"]) -> u64 [linkage=external] [c="size_t(void *, size_t)"] [c_canon="unsigned long(void *, unsigned long)"] [typedef_chain="size_t"];
 // DEFAULT-NEXT:     fn %[[VALUE_full_items:[0-9]+]] @full_items(%[[VALUE_buffer_2:[0-9]+]] buffer: ptr<void> [c="void *"], %[[VALUE_size:[0-9]+]] size: u64 [c="size_t"] [c_canon="unsigned long"] [typedef_chain="size_t"], %[[VALUE_length:[0-9]+]] length: u64 [c="size_t"] [c_canon="unsigned long"] [typedef_chain="size_t"]) -> u64 [linkage=external] [fallthrough=ub_if_used] [c_storage="none"] [c_return="size_t"] [c="size_t(void *, size_t, size_t)"] [c_canon="unsigned long(void *, unsigned long, unsigned long)"] [typedef_chain="size_t"] {

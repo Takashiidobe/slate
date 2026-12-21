@@ -30,6 +30,7 @@ int f(int x) { return x + 1; }
 // KEEP-NEXT:         storage d64 [size=8, align=8];
 // KEEP-NEXT:         storage d128 [size=16, align=16];
 // KEEP-NEXT:     }
+// KEEP-NEXT:     atomic_layout = promote;
 // KEEP-NEXT:     machine [frame_pointer=keep];
 // KEEP-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // KEEP-NEXT:         return add<i32>(read<i32>(%[[VALUE_x]]), const<i32>(1));
@@ -59,6 +60,7 @@ int f(int x) { return x + 1; }
 // OMIT-NEXT:         storage d64 [size=8, align=8];
 // OMIT-NEXT:         storage d128 [size=16, align=16];
 // OMIT-NEXT:     }
+// OMIT-NEXT:     atomic_layout = promote;
 // OMIT-NEXT:     machine [frame_pointer=omit];
 // OMIT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // OMIT-NEXT:         return add<i32>(read<i32>(%[[VALUE_x]]), const<i32>(1));
@@ -88,6 +90,7 @@ int f(int x) { return x + 1; }
 // UNSET-NEXT:         storage d64 [size=8, align=8];
 // UNSET-NEXT:         storage d128 [size=16, align=16];
 // UNSET-NEXT:     }
+// UNSET-NEXT:     atomic_layout = promote;
 // UNSET-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // UNSET-NEXT:         return add<i32>(read<i32>(%[[VALUE_x]]), const<i32>(1));
 // UNSET-NEXT:     }

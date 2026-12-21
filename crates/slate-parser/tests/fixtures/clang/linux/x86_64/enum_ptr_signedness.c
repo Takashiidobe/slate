@@ -46,6 +46,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_color_e:[0-9]+]] color_e = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_RED:[0-9]+]] RED = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_GREEN:[0-9]+]] GREEN = const<i32>(1);

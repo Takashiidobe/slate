@@ -603,13 +603,27 @@ impl FunctionLowerer<'_, '_> {
                     unit_align,
                 )
             } else {
-                let (size, field_align) = self.tables.storage_of(&field.ty).ok_or_else(|| {
+                let atomic_array = self
+                    .tables
+                    .atomic_array_align(&field.ty, field.access.atomic)
+                    .is_some();
+                let (size, field_align) = if atomic_array {
+                    self.tables.atomic_array_storage(&field.ty, true)
+                } else {
+                    self.tables.storage_of(&field.ty)
+                }
+                .ok_or_else(|| {
                     unsupported_record(name, &format!("layout of {}", field.ty)).at(Site::of(field))
                 })?;
                 let c = self.tables.c_types.nodes.get(&field.id).copied();
                 let ty = self
                     .lower_c_type(&field.ty, c)
                     .map_err(|error| error.at(Site::of(field)))?;
+                let ty = if atomic_array {
+                    self.wrap_atomic_array(&field.ty, ty)?
+                } else {
+                    ty
+                };
                 let field_align = if byte_layout {
                     1
                 } else {
@@ -658,6 +672,12 @@ impl FunctionLowerer<'_, '_> {
                 !union_zeroed && size == layout.size && !self.tables.contains_padding(&field.ty);
             let zero = if field.bit_width.is_some() || (is_union && !covers_union) {
                 None
+            } else if self
+                .tables
+                .atomic_array_align(&field.ty, field.access.atomic)
+                .is_some()
+            {
+                self.atomic_array_zero_constant(&field.ty, &ty, &mut zero_records)
             } else {
                 self.zero_constant(&field.ty, &ty, &mut zero_records)
             };
@@ -748,6 +768,31 @@ impl FunctionLowerer<'_, '_> {
                 records.push(id.0);
                 Some(Expr::ZeroOf(lowered.clone()))
             }
+        }
+    }
+
+    fn atomic_array_zero_constant(
+        &mut self,
+        ty: &ir::Type,
+        lowered: &rust::Type,
+        records: &mut Vec<u32>,
+    ) -> Option<Expr> {
+        match (self.tables.resolve_type(ty), lowered) {
+            (ir::Type::Array { element, .. }, rust::Type::Array { elem, len }) => {
+                let inner = self.atomic_array_zero_constant(element, elem, records)?;
+                Some(Expr::ArrayRepeat {
+                    elem: Box::new(inner),
+                    len: *len as usize,
+                })
+            }
+            (elem, rust::Type::Generic { args, .. })
+                if let [inner] = args.as_slice()
+                    && let Some(alignment) = self.tables.atomic_padded_align(elem) =>
+            {
+                let zero = self.zero_constant(elem, inner, records)?;
+                Some(atomics::atomic_wrap(alignment, zero))
+            }
+            _ => None,
         }
     }
 

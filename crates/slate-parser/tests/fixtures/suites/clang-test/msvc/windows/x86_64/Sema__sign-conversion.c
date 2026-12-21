@@ -36,6 +36,7 @@ void test(int x) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     fn %[[VALUE_test:[0-9]+]] @test(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_t0:[0-9]+]] t0: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=unknown>(read<i32>(%[[VALUE_x]]));
 // DEFAULT-NEXT:         let %[[VALUE_t1:[0-9]+]] t1: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=unknown>(conditional<i32>(eq<u32>(read<u32>(%[[VALUE_t0]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(5))), read<i32>(%[[VALUE_x]]), const<i32>(0)));

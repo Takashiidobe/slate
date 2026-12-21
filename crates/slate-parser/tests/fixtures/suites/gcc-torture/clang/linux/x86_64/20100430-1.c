@@ -66,6 +66,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_packed_struct:[0-9]+]] packed_struct = struct {
 // DEFAULT-NEXT:         field0 pst1: @type[[TYPE_packed_struct1:[0-9]+]];
 // DEFAULT-NEXT:         field1 pst2: array<@type[[TYPE_packed_struct2:[0-9]+]], 4>;

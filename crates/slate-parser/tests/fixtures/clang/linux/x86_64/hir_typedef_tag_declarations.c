@@ -43,6 +43,7 @@ int pick(color_t c) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_node:[0-9]+]] node = struct {
 // DEFAULT-NEXT:         field0 next: ptr<@type[[TYPE_node]]> [c="link"];
 // DEFAULT-NEXT:         field1 value: i32;

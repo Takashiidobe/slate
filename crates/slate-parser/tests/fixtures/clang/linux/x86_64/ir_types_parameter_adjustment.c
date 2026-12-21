@@ -42,6 +42,7 @@ void multidimensional(int a[2][3]);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_arr_t:[0-9]+]] arr_t = array<i32, 3>;
 // IR-NEXT:     fn %[[VALUE_fixed:[0-9]+]] @fixed(%[[VALUE_a:[0-9]+]] a: ptr<i32> [array=10]) -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_qualified:[0-9]+]] @qualified(%[[VALUE_a_2:[0-9]+]] a: ptr<const i32> [restrict] [array=static 4]) -> void [linkage=external];

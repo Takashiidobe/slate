@@ -228,6 +228,7 @@ int packed_other;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_defines_has_c_attribute:[0-9]+]] defines_has_c_attribute: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_deprecated_0:[0-9]+]] deprecated_0: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_fallthrough_0:[0-9]+]] fallthrough_0: i32 [storage=static] [linkage=external];

@@ -62,6 +62,7 @@ int constexpr_unknown;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_constexpr_elementwise_bitreverse:[0-9]+]] constexpr_elementwise_bitreverse: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_constexpr_clz:[0-9]+]] constexpr_clz: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_constexpr_strlen:[0-9]+]] constexpr_strlen: i32 [storage=static] [linkage=external];
@@ -94,6 +95,7 @@ int constexpr_unknown;
 // MS-NEXT:         storage d64 [size=8, align=8];
 // MS-NEXT:         storage d128 [size=16, align=16];
 // MS-NEXT:     }
+// MS-NEXT:     atomic_layout = promote;
 // MS-NEXT:     global %[[VALUE_constexpr_elementwise_bitreverse:[0-9]+]] constexpr_elementwise_bitreverse: i32 [storage=static] [linkage=external];
 // MS-NEXT:     global %[[VALUE_constexpr_clz:[0-9]+]] constexpr_clz: i32 [storage=static] [linkage=external];
 // MS-NEXT:     global %[[VALUE_constexpr_strlen:[0-9]+]] constexpr_strlen: i32 [storage=static] [linkage=external];

@@ -30,6 +30,7 @@ unsigned long long none(void) { return __builtin_ia32_rdtsc(); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v4si:[0-9]+]] v4si = vector<i32, 4> [c="int __attribute__((vector_size(16)))"];
 // IR-NEXT:     type @type[[TYPE_v16qi:[0-9]+]] v16qi = vector<i8, 16> [c="char __attribute__((vector_size(16)))"];
 // IR-NEXT:     fn %[[VALUE___builtin_ia32_bextr_u32:[0-9]+]] @__builtin_ia32_bextr_u32(%[[VALUE0:[0-9]+]] <unnamed>: u32, %[[VALUE1:[0-9]+]] <unnamed>: u32) -> u32 [linkage=external] [memory=none] [c_builtin="__builtin_ia32_bextr_u32"] [c_builtin_kind="builtin"] [c_builtin_features="bmi"];

@@ -40,6 +40,7 @@ int foo2(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     extern %[[VALUE_var:[0-9]+]] var: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo1:[0-9]+]] @foo1() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_var]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));

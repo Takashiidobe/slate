@@ -43,6 +43,7 @@ spin (int n)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a_thread_local:[0-9]+]] a_thread_local: i32 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_spin:[0-9]+]] @spin(%[[VALUE_n:[0-9]+]] n: i32) -> ptr<void> [linkage=external] [fallthrough=ub_if_used] {

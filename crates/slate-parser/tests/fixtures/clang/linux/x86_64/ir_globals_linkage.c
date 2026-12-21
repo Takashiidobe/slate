@@ -68,6 +68,7 @@ void weak_function(void) __attribute__((weak));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_tls:[0-9]+]] tls: i32 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_tls_counter:[0-9]+]] tls_counter: i32 [storage=thread] = const<i32>(1) [linkage=internal];
 // DEFAULT-NEXT:     extern %[[VALUE_tls_extern:[0-9]+]] tls_extern: i32 [storage=thread] [linkage=external] [tls_model=initial-exec];

@@ -56,6 +56,7 @@ void clobbers(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     alloca [padding=0, align=8];
 // IR-NEXT:     type @type[[TYPE_v4:[0-9]+]] v4 = vector<f32, 4>;
 // IR-NEXT:     global %[[VALUE_global:[0-9]+]] global: i32 [storage=static] [linkage=external];

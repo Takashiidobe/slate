@@ -39,6 +39,7 @@ ATTR(always_inline) inline void inline_fn(void);
 // GNU-NEXT:         storage d64 [size=8, align=8];
 // GNU-NEXT:         storage d128 [size=16, align=16];
 // GNU-NEXT:     }
+// GNU-NEXT:     atomic_layout = promote;
 // GNU-NEXT:     type @type[[TYPE_int2:[0-9]+]] int2 = vector<i32, 2>;
 // GNU-NEXT:     global %[[VALUE_device_memory:[0-9]+]] device_memory: ptr<i32> [storage=static] [linkage=external];
 // GNU-NEXT:     global %[[VALUE_annotated:[0-9]+]] annotated: i32 [storage=static] [linkage=external];

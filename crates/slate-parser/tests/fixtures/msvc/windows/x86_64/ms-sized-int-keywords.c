@@ -35,6 +35,7 @@ unsigned __int64 widen(__int32 value) { return (unsigned __int64)value; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE_uintptr_like:[0-9]+]] uintptr_like = u64;
 // DEFAULT-NEXT:     global %[[VALUE_counter:[0-9]+]] counter: volatile i64 [storage=static] [const] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_a:[0-9]+]] a: i16, %[[VALUE_b:[0-9]+]] b: u8) -> i32 [linkage=external] [fallthrough=ub_if_used] {

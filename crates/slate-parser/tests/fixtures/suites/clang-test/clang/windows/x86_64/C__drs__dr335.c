@@ -69,6 +69,7 @@ void dr335(void) {
 // CFG0-NEXT:         storage d64 [size=8, align=8];
 // CFG0-NEXT:         storage d128 [size=16, align=16];
 // CFG0-NEXT:     }
+// CFG0-NEXT:     atomic_layout = promote;
 // CFG0-NEXT:     type @type[[TYPE_bits_:[0-9]+]] bits_ = struct {
 // CFG0-NEXT:         field0 bbf1: bool : 1;
 // CFG0-NEXT:     } [size=1, align=1, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];
@@ -100,6 +101,7 @@ void dr335(void) {
 // CFG1-NEXT:         storage d64 [size=8, align=8];
 // CFG1-NEXT:         storage d128 [size=16, align=16];
 // CFG1-NEXT:     }
+// CFG1-NEXT:     atomic_layout = promote;
 // CFG1-NEXT:     type @type[[TYPE_bits_:[0-9]+]] bits_ = struct {
 // CFG1-NEXT:         field0 bbf1: bool : 1;
 // CFG1-NEXT:     } [size=1, align=1, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];
@@ -131,6 +133,7 @@ void dr335(void) {
 // CFG2-NEXT:         storage d64 [size=8, align=8];
 // CFG2-NEXT:         storage d128 [size=16, align=16];
 // CFG2-NEXT:     }
+// CFG2-NEXT:     atomic_layout = promote;
 // CFG2-NEXT:     type @type[[TYPE_bits_:[0-9]+]] bits_ = struct {
 // CFG2-NEXT:         field0 bbf1: bool : 1;
 // CFG2-NEXT:     } [size=1, align=1, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];
@@ -162,6 +165,7 @@ void dr335(void) {
 // CFG3-NEXT:         storage d64 [size=8, align=8];
 // CFG3-NEXT:         storage d128 [size=16, align=16];
 // CFG3-NEXT:     }
+// CFG3-NEXT:     atomic_layout = promote;
 // CFG3-NEXT:     type @type[[TYPE_bits_:[0-9]+]] bits_ = struct {
 // CFG3-NEXT:         field0 bbf1: bool : 1;
 // CFG3-NEXT:     } [size=1, align=1, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];
@@ -193,6 +197,7 @@ void dr335(void) {
 // CFG4-NEXT:         storage d64 [size=8, align=8];
 // CFG4-NEXT:         storage d128 [size=16, align=16];
 // CFG4-NEXT:     }
+// CFG4-NEXT:     atomic_layout = promote;
 // CFG4-NEXT:     type @type[[TYPE_bits_:[0-9]+]] bits_ = struct {
 // CFG4-NEXT:         field0 bbf1: bool : 1;
 // CFG4-NEXT:     } [size=1, align=1, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];

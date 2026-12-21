@@ -36,6 +36,7 @@ int distinct_elements(int *b) { b[0] = b[1] = 1; return b[0]; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Bits:[0-9]+]] Bits = struct {
 // IR-NEXT:         field0 a: i32 : 10;
 // IR-NEXT:         field1 b: i32 : 10;

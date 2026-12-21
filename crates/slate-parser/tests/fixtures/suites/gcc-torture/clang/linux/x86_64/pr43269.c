@@ -53,6 +53,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_g_21:[0-9]+]] g_21: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_g_211:[0-9]+]] g_211: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_g_261:[0-9]+]] g_261: i32 [storage=static] [linkage=external];

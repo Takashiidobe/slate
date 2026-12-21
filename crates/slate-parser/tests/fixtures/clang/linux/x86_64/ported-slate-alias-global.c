@@ -34,6 +34,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_real_global:[0-9]+]] real_global: i32 [storage=static] = const<i32>(12) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_alias_global:[0-9]+]] alias_global: i32 [storage=static] [linkage=external] [alias="real_global"];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

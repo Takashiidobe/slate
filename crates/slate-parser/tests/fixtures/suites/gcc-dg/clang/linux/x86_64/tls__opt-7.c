@@ -40,6 +40,7 @@ void foo (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_baz:[0-9]+]] baz: array<ptr<void>, 4> [storage=thread] [align=16] [linkage=internal] [tls_model=initial-exec];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_u:[0-9]+]] u: ptr<ptr<void>> [storage=automatic] = array_decay<ptr<ptr<void>>, length=Some(4)>(%[[VALUE_baz]]);

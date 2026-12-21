@@ -118,6 +118,7 @@ int f64s_truthor(long long a)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_f32_bitand:[0-9]+]] @f32_bitand(%[[VALUE_a:[0-9]+]] a: u32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return and<i32>(from_bool<i32, reason=promotion>(ge<i32>(reinterpret<i32, reason=explicit, fits=unknown>(read<u32>(%[[VALUE_a]])), const<i32>(0))), from_bool<i32, reason=promotion>(ne<u32>(and<u32>(read<u32>(%[[VALUE_a]]), reinterpret<u32, reason=explicit, fits=always>(const<i32>(2147483647))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0)))));

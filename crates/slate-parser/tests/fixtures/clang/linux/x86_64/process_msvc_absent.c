@@ -40,6 +40,7 @@ int main(void) { return 0; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     extern %[[VALUE__beginthread:[0-9]+]] _beginthread: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE__cwait:[0-9]+]] _cwait: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE__execv:[0-9]+]] _execv: i32 [storage=static] [linkage=external];

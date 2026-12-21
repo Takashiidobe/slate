@@ -46,6 +46,7 @@ const char plain_empty[] = XSTR(M(4,));
 // GNU-NEXT:         storage d64 [size=8, align=8];
 // GNU-NEXT:         storage d128 [size=16, align=16];
 // GNU-NEXT:     }
+// GNU-NEXT:     atomic_layout = unchanged;
 // GNU-NEXT:     alloca [padding=8, align=16];
 // GNU-NEXT:     global %[[VALUE_omitted:[0-9]+]] omitted: array<i8, 7> [storage=static] [const] = code_units<array<i8, 7>>([102, 40, 34, 97, 34, 41, 0]) [linkage=external];
 // GNU-NEXT:     global %[[VALUE_empty:[0-9]+]] empty: array<i8, 8> [storage=static] [const] = code_units<array<i8, 8>>([102, 40, 34, 98, 34, 44, 41, 0]) [linkage=external];
@@ -81,6 +82,7 @@ const char plain_empty[] = XSTR(M(4,));
 // ISO-NEXT:         storage d64 [size=8, align=8];
 // ISO-NEXT:         storage d128 [size=16, align=16];
 // ISO-NEXT:     }
+// ISO-NEXT:     atomic_layout = unchanged;
 // ISO-NEXT:     alloca [padding=8, align=16];
 // ISO-NEXT:     global %[[VALUE_omitted:[0-9]+]] omitted: array<i8, 7> [storage=static] [const] = code_units<array<i8, 7>>([102, 40, 34, 97, 34, 41, 0]) [linkage=external];
 // ISO-NEXT:     global %[[VALUE_empty:[0-9]+]] empty: array<i8, 8> [storage=static] [const] = code_units<array<i8, 8>>([102, 40, 34, 98, 34, 44, 41, 0]) [linkage=external];

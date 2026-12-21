@@ -119,6 +119,7 @@ int val__STDC_IEC_559__[__STDC_IEC_559__ + 1];
 // V9-NEXT:         storage d64 [size=8, align=8];
 // V9-NEXT:         storage d128 [size=16, align=16];
 // V9-NEXT:     }
+// V9-NEXT:     atomic_layout = unchanged;
 // V9-NEXT:     global %[[VALUE_val__ARM_FEATURE_COMPLEX:[0-9]+]] val__ARM_FEATURE_COMPLEX: array<i32, 2> [storage=static] [linkage=external];
 // V9-NEXT:     global %[[VALUE_val__ARM_FEATURE_FMA:[0-9]+]] val__ARM_FEATURE_FMA: array<i32, 2> [storage=static] [linkage=external];
 // V9-NEXT:     global %[[VALUE_val__ARM_FEATURE_FP16_FML:[0-9]+]] val__ARM_FEATURE_FP16_FML: array<i32, 2> [storage=static] [linkage=external];
@@ -162,6 +163,7 @@ int val__STDC_IEC_559__[__STDC_IEC_559__ + 1];
 // V9-STRICT-NEXT:         storage d64 [size=8, align=8];
 // V9-STRICT-NEXT:         storage d128 [size=16, align=16];
 // V9-STRICT-NEXT:     }
+// V9-STRICT-NEXT:     atomic_layout = unchanged;
 // V9-STRICT-NEXT:     global %[[VALUE_val__ARM_FEATURE_COMPLEX:[0-9]+]] val__ARM_FEATURE_COMPLEX: array<i32, 2> [storage=static] [linkage=external];
 // V9-STRICT-NEXT:     global %[[VALUE_val__ARM_FEATURE_FMA:[0-9]+]] val__ARM_FEATURE_FMA: array<i32, 2> [storage=static] [linkage=external];
 // V9-STRICT-NEXT:     global %[[VALUE_val__ARM_FEATURE_FP16_FML:[0-9]+]] val__ARM_FEATURE_FP16_FML: array<i32, 2> [storage=static] [linkage=external];
@@ -205,6 +207,7 @@ int val__STDC_IEC_559__[__STDC_IEC_559__ + 1];
 // NOFP-NEXT:         storage d64 [size=8, align=8];
 // NOFP-NEXT:         storage d128 [size=16, align=16];
 // NOFP-NEXT:     }
+// NOFP-NEXT:     atomic_layout = unchanged;
 // NOFP-NEXT:     global %[[VALUE_val__FLT_EVAL_METHOD__:[0-9]+]] val__FLT_EVAL_METHOD__: array<i32, 1> [storage=static] [linkage=external];
 // NOFP-NEXT:     global %[[VALUE_val__FLT_EVAL_METHOD_C99__:[0-9]+]] val__FLT_EVAL_METHOD_C99__: array<i32, 1> [storage=static] [linkage=external];
 // NOFP-NEXT:     global %[[VALUE_val__GCC_DESTRUCTIVE_SIZE:[0-9]+]] val__GCC_DESTRUCTIVE_SIZE: array<i32, 257> [storage=static] [linkage=external];
@@ -233,6 +236,7 @@ int val__STDC_IEC_559__[__STDC_IEC_559__ + 1];
 // NOSIMD-SIMD-NEXT:         storage d64 [size=8, align=8];
 // NOSIMD-SIMD-NEXT:         storage d128 [size=16, align=16];
 // NOSIMD-SIMD-NEXT:     }
+// NOSIMD-SIMD-NEXT:     atomic_layout = unchanged;
 // NOSIMD-SIMD-NEXT:     global %[[VALUE_val__ARM_FEATURE_BF16:[0-9]+]] val__ARM_FEATURE_BF16: array<i32, 2> [storage=static] [linkage=external];
 // NOSIMD-SIMD-NEXT:     global %[[VALUE_val__ARM_FEATURE_BF16_VECTOR_ARITHMETIC:[0-9]+]] val__ARM_FEATURE_BF16_VECTOR_ARITHMETIC: array<i32, 2> [storage=static] [linkage=external];
 // NOSIMD-SIMD-NEXT:     global %[[VALUE_val__ARM_FEATURE_FMA:[0-9]+]] val__ARM_FEATURE_FMA: array<i32, 2> [storage=static] [linkage=external];
@@ -272,6 +276,7 @@ int val__STDC_IEC_559__[__STDC_IEC_559__ + 1];
 // SVE-FIXED-NEXT:         storage d64 [size=8, align=8];
 // SVE-FIXED-NEXT:         storage d128 [size=16, align=16];
 // SVE-FIXED-NEXT:     }
+// SVE-FIXED-NEXT:     atomic_layout = unchanged;
 // SVE-FIXED-NEXT:     global %[[VALUE_val__ARM_FEATURE_COMPLEX:[0-9]+]] val__ARM_FEATURE_COMPLEX: array<i32, 2> [storage=static] [linkage=external];
 // SVE-FIXED-NEXT:     global %[[VALUE_val__ARM_FEATURE_FMA:[0-9]+]] val__ARM_FEATURE_FMA: array<i32, 2> [storage=static] [linkage=external];
 // SVE-FIXED-NEXT:     global %[[VALUE_val__ARM_FEATURE_NUMERIC_MAXMIN:[0-9]+]] val__ARM_FEATURE_NUMERIC_MAXMIN: array<i32, 2> [storage=static] [linkage=external];
@@ -310,6 +315,7 @@ int val__STDC_IEC_559__[__STDC_IEC_559__ + 1];
 // CRYPTO-NEXT:         storage d64 [size=8, align=8];
 // CRYPTO-NEXT:         storage d128 [size=16, align=16];
 // CRYPTO-NEXT:     }
+// CRYPTO-NEXT:     atomic_layout = unchanged;
 // CRYPTO-NEXT:     global %[[VALUE_val__ARM_FEATURE_COMPLEX:[0-9]+]] val__ARM_FEATURE_COMPLEX: array<i32, 2> [storage=static] [linkage=external];
 // CRYPTO-NEXT:     global %[[VALUE_val__ARM_FEATURE_FMA:[0-9]+]] val__ARM_FEATURE_FMA: array<i32, 2> [storage=static] [linkage=external];
 // CRYPTO-NEXT:     global %[[VALUE_val__ARM_FEATURE_JCVT:[0-9]+]] val__ARM_FEATURE_JCVT: array<i32, 2> [storage=static] [linkage=external];

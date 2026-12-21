@@ -131,6 +131,7 @@ int sizes(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Fields:[0-9]+]] Fields = struct {
 // DEFAULT-NEXT:         field0 tag: i8;
 // DEFAULT-NEXT:         field1 packed_member: i32;
@@ -187,6 +188,7 @@ int sizes(void) {
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     type @type[[TYPE_Fields:[0-9]+]] Fields = struct {
 // IR-WARN-NEXT:         field0 tag: i8;
 // IR-WARN-NEXT:         field1 packed_member: i32;

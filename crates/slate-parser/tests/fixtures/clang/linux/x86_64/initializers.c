@@ -44,6 +44,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Point:[0-9]+]] Point = struct {
 // DEFAULT-NEXT:         field0 x: i32;
 // DEFAULT-NEXT:         field1 y: i32;
@@ -82,6 +83,7 @@ int main() {
 // ENABLED-NEXT:         storage d64 [size=8, align=8];
 // ENABLED-NEXT:         storage d128 [size=16, align=16];
 // ENABLED-NEXT:     }
+// ENABLED-NEXT:     atomic_layout = promote;
 // ENABLED-NEXT:     type @type[[TYPE_Point:[0-9]+]] Point = struct {
 // ENABLED-NEXT:         field0 x: i32;
 // ENABLED-NEXT:         field1 y: i32;

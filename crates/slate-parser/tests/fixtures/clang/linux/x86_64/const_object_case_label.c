@@ -35,6 +35,7 @@ int classify(unsigned rate) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_file_scope:[0-9]+]] file_scope: i32 [storage=static] [const] = const<i32>(2) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_classify:[0-9]+]] @classify(%[[VALUE_rate:[0-9]+]] rate: u32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_local:[0-9]+]] local: u32 [storage=automatic] [const] = reinterpret<u32, reason=assign, fits=always>(const<i32>(5));

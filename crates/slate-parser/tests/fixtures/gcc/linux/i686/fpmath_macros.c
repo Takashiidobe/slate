@@ -45,6 +45,7 @@ int sse2_math = -1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=12, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_sse_math:[0-9]+]] sse_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -74,6 +75,7 @@ int sse2_math = -1;
 // SSE-NEXT:         storage d64 [size=8, align=8];
 // SSE-NEXT:         storage d128 [size=16, align=16];
 // SSE-NEXT:     }
+// SSE-NEXT:     atomic_layout = unchanged;
 // SSE-NEXT:     alloca [padding=12, align=16];
 // SSE-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(0) [linkage=external];
 // SSE-NEXT:     global %[[VALUE_sse_math:[0-9]+]] sse_math: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -103,6 +105,7 @@ int sse2_math = -1;
 // NOSSE-NEXT:         storage d64 [size=8, align=8];
 // NOSSE-NEXT:         storage d128 [size=16, align=16];
 // NOSSE-NEXT:     }
+// NOSSE-NEXT:     atomic_layout = unchanged;
 // NOSSE-NEXT:     alloca [padding=12, align=16];
 // NOSSE-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NOSSE-NEXT:     global %[[VALUE_sse_math:[0-9]+]] sse_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -132,6 +135,7 @@ int sse2_math = -1;
 // FAST387-NEXT:         storage d64 [size=8, align=8];
 // FAST387-NEXT:         storage d128 [size=16, align=16];
 // FAST387-NEXT:     }
+// FAST387-NEXT:     atomic_layout = unchanged;
 // FAST387-NEXT:     alloca [padding=12, align=16];
 // FAST387-NEXT:     global %[[VALUE_eval_method:[0-9]+]] eval_method: i32 [storage=static] = const<i32>(2) [linkage=external];
 // FAST387-NEXT:     global %[[VALUE_sse_math:[0-9]+]] sse_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];

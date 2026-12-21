@@ -76,6 +76,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));
@@ -120,6 +121,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // BASIC-NEXT:         storage d64 [size=8, align=8];
 // BASIC-NEXT:         storage d128 [size=16, align=16];
 // BASIC-NEXT:     }
+// BASIC-NEXT:     atomic_layout = promote;
 // BASIC-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // BASIC-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // BASIC-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));
@@ -164,6 +166,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // IMPROVED-NEXT:         storage d64 [size=8, align=8];
 // IMPROVED-NEXT:         storage d128 [size=16, align=16];
 // IMPROVED-NEXT:     }
+// IMPROVED-NEXT:     atomic_layout = promote;
 // IMPROVED-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // IMPROVED-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // IMPROVED-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));
@@ -208,6 +211,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // IR-PROMOTED-NEXT:         storage d64 [size=8, align=8];
 // IR-PROMOTED-NEXT:         storage d128 [size=16, align=16];
 // IR-PROMOTED-NEXT:     }
+// IR-PROMOTED-NEXT:     atomic_layout = promote;
 // IR-PROMOTED-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // IR-PROMOTED-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-PROMOTED-NEXT:         return complex_convert<complex<f64>, reason=excess_precision, rounding=nearest_even, exceptions=ignore>(div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(complex_convert<complex<f80>, reason=excess_precision>(read<complex<f64>>(%[[VALUE_a]])), complex_convert<complex<f80>, reason=excess_precision>(read<complex<f64>>(%[[VALUE_b]]))));
@@ -252,6 +256,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // LIMITED-NEXT:         storage d64 [size=8, align=8];
 // LIMITED-NEXT:         storage d128 [size=16, align=16];
 // LIMITED-NEXT:     }
+// LIMITED-NEXT:     atomic_layout = promote;
 // LIMITED-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // LIMITED-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // LIMITED-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));
@@ -296,6 +301,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // FORTRAN-NEXT:         storage d64 [size=8, align=8];
 // FORTRAN-NEXT:         storage d128 [size=16, align=16];
 // FORTRAN-NEXT:     }
+// FORTRAN-NEXT:     atomic_layout = promote;
 // FORTRAN-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // FORTRAN-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // FORTRAN-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));
@@ -340,6 +346,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // FAST_MATH-NEXT:         storage d64 [size=8, align=8];
 // FAST_MATH-NEXT:         storage d128 [size=16, align=16];
 // FAST_MATH-NEXT:     }
+// FAST_MATH-NEXT:     atomic_layout = promote;
 // FAST_MATH-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // FAST_MATH-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // FAST_MATH-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));
@@ -384,6 +391,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // OVERRIDE-NEXT:         storage d64 [size=8, align=8];
 // OVERRIDE-NEXT:         storage d128 [size=16, align=16];
 // OVERRIDE-NEXT:     }
+// OVERRIDE-NEXT:     atomic_layout = promote;
 // OVERRIDE-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // OVERRIDE-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // OVERRIDE-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));
@@ -428,6 +436,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // RESET-NEXT:         storage d64 [size=8, align=8];
 // RESET-NEXT:         storage d128 [size=16, align=16];
 // RESET-NEXT:     }
+// RESET-NEXT:     atomic_layout = promote;
 // RESET-NEXT:     global %[[VALUE_folded:[0-9]+]] folded: complex<f64> [storage=static] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(1.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(2.0))), add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(const<f64>(3.0), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(0.0), index1 = const<f64>(4.0)))) [linkage=external];
 // RESET-NEXT:     fn %[[VALUE_divide:[0-9]+]] @divide(%[[VALUE_a:[0-9]+]] a: complex<f64>, %[[VALUE_b:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
 // RESET-NEXT:         return div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f64>>(%[[VALUE_a]]), read<complex<f64>>(%[[VALUE_b]]));

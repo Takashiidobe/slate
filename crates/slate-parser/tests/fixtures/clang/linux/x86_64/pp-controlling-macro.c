@@ -34,6 +34,7 @@ trailing_t trailing;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_guarded_t:[0-9]+]] guarded_t = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_trailing_t:[0-9]+]] trailing_t = i32;
 // DEFAULT-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external] [c="guarded_t"];
@@ -63,6 +64,7 @@ trailing_t trailing;
 // A-NEXT:         storage d64 [size=8, align=8];
 // A-NEXT:         storage d128 [size=16, align=16];
 // A-NEXT:     }
+// A-NEXT:     atomic_layout = promote;
 // A-NEXT:     type @type[[TYPE_guarded_t:[0-9]+]] guarded_t = i32;
 // A-NEXT:     type @type[[TYPE_trailing_t:[0-9]+]] trailing_t = i32;
 // A-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external] [c="guarded_t"];
@@ -92,6 +94,7 @@ trailing_t trailing;
 // SKIP-NEXT:         storage d64 [size=8, align=8];
 // SKIP-NEXT:         storage d128 [size=16, align=16];
 // SKIP-NEXT:     }
+// SKIP-NEXT:     atomic_layout = promote;
 // SKIP-NEXT:     type @type[[TYPE_guarded_t:[0-9]+]] guarded_t = i32;
 // SKIP-NEXT:     type @type[[TYPE_trailing_t:[0-9]+]] trailing_t = i32;
 // SKIP-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external] [c="guarded_t"];

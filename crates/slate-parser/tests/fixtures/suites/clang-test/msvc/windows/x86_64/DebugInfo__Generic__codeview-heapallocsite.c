@@ -37,6 +37,7 @@ void call_alloc(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE_Foo:[0-9]+]] Foo = struct incomplete;
 // DEFAULT-NEXT:     type @type[[TYPE_Bar:[0-9]+]] Bar = struct incomplete;
 // DEFAULT-NEXT:     fn %[[VALUE_alloc_void:[0-9]+]] @alloc_void() -> ptr<void> [linkage=external];

@@ -40,6 +40,7 @@ int g(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_constant:[0-9]+]] constant = i32;
 // IR-NEXT:     global %[[VALUE_limit:[0-9]+]] limit: i32 [storage=static] [const] = const<i32>(3) [linkage=external];
 // IR-NEXT:     global %[[VALUE_s:[0-9]+]] s: i32 [storage=static] [const] = const<i32>(6) [linkage=internal];

@@ -83,6 +83,7 @@ int declaration_only(int, int);
 // IR-C89-NEXT:         storage d64 [size=8, align=8];
 // IR-C89-NEXT:         storage d128 [size=16, align=16];
 // IR-C89-NEXT:     }
+// IR-C89-NEXT:     atomic_layout = promote;
 // IR-C89-NEXT:     fn %[[VALUE_first:[0-9]+]] @first(%[[VALUE0:[0-9]+]] <unnamed>: i32, %[[VALUE_b:[0-9]+]] b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-C89-NEXT:         return read<i32>(%[[VALUE_b]]);
 // IR-C89-NEXT:     }
@@ -117,6 +118,7 @@ int declaration_only(int, int);
 // IR-C17-NEXT:         storage d64 [size=8, align=8];
 // IR-C17-NEXT:         storage d128 [size=16, align=16];
 // IR-C17-NEXT:     }
+// IR-C17-NEXT:     atomic_layout = promote;
 // IR-C17-NEXT:     fn %[[VALUE_first:[0-9]+]] @first(%[[VALUE0:[0-9]+]] <unnamed>: i32, %[[VALUE_b:[0-9]+]] b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-C17-NEXT:         return read<i32>(%[[VALUE_b]]);
 // IR-C17-NEXT:     }

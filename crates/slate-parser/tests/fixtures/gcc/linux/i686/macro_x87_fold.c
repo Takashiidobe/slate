@@ -37,6 +37,7 @@ double third(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=12, align=16];
 // IR-NEXT:     fn %[[VALUE_rounded_once:[0-9]+]] @rounded_once() -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_r:[0-9]+]] r: f64 [storage=automatic] = const<f64>(1.0000000000000002) [macro_value="#[[#NODE0:]]"] [macro=ADD#0 body];

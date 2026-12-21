@@ -246,6 +246,7 @@ void valid(int n) {
 // VALID-NEXT:         storage d64 [size=8, align=8];
 // VALID-NEXT:         storage d128 [size=16, align=16];
 // VALID-NEXT:     }
+// VALID-NEXT:     atomic_layout = promote;
 // VALID-NEXT:     type @type[[TYPE_byte:[0-9]+]] byte = u8;
 // VALID-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // VALID-NEXT:         %[[VALUE_FIRST:[0-9]+]] FIRST = const<i32>(2);

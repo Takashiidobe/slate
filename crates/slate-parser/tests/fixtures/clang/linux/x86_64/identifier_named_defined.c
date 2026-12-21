@@ -42,6 +42,7 @@ int read(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_defined:[0-9]+]] defined: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_typed:[0-9]+]] typed: i32 [storage=static] [linkage=external] [c="typeof(defined)"];
 // IR-NEXT:     fn %[[VALUE_read:[0-9]+]] @read() -> i32 [linkage=external] [fallthrough=ub_if_used] {

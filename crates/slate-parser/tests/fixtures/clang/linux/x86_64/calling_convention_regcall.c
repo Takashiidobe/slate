@@ -36,6 +36,7 @@ int invoke(callback_t callback) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_callback_t:[0-9]+]] callback_t = ptr<fn regcall(i32) -> i32>;
 // IR-NEXT:     fn %[[VALUE_transform:[0-9]+]] @transform(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=sysv64 regcall(scalar) -> scalar] [fallthrough=ub_if_used] {
 // IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_x]]), const<i32>(1));

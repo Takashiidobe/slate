@@ -41,6 +41,7 @@ const char plain_empty[] = XSTR(M(4,));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_omitted:[0-9]+]] omitted: array<i8, 7> [storage=static] [const] = code_units<array<i8, 7>>([102, 40, 34, 97, 34, 41, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_empty:[0-9]+]] empty: array<i8, 8> [storage=static] [const] = code_units<array<i8, 8>>([102, 40, 34, 98, 34, 44, 41, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_empty_after_expansion:[0-9]+]] empty_after_expansion: array<i8, 8> [storage=static] [const] = code_units<array<i8, 8>>([102, 40, 34, 100, 34, 44, 41, 0]) [linkage=external];

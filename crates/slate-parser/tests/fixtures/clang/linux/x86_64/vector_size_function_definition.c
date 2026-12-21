@@ -29,6 +29,7 @@ vector signed g(vs r) { return r; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_vs:[0-9]+]] vs = vector<i32, 2>;
 // IR-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE_r:[0-9]+]] r: vector<i32, 2> [c="vs"]) -> vector<i32, 2> [linkage=external] [abi=sysv64(coerce<f64>) -> coerce<f64>] [fallthrough=ub_if_used] [c="int __attribute__((vector_size(8)))(vs)"] {
 // IR-NEXT:         return read<vector<i32, 2>>(%[[VALUE_r]]);

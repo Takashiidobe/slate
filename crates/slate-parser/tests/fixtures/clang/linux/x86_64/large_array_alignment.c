@@ -56,6 +56,7 @@ void locals(int n) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_lowered:[0-9]+]] lowered = i32;
 // IR-NEXT:     type @type[[TYPE_aligned_buffer:[0-9]+]] aligned_buffer = array<i8, 32>;
 // IR-NEXT:     type @type[[TYPE_twenty:[0-9]+]] twenty = struct {

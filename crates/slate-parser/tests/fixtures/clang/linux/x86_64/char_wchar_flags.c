@@ -54,6 +54,7 @@ int widen(char c) { return c; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // DEFAULT-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_char_negative:[0-9]+]] char_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(widen<i32>(truncate<i8>(neg<i32>(const<i32>(1)))), const<i32>(0))) [linkage=external];
@@ -91,6 +92,7 @@ int widen(char c) { return c; }
 // UNSIGNED-NEXT:         storage d64 [size=8, align=8];
 // UNSIGNED-NEXT:         storage d128 [size=16, align=16];
 // UNSIGNED-NEXT:     }
+// UNSIGNED-NEXT:     atomic_layout = promote;
 // UNSIGNED-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // UNSIGNED-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(1) [linkage=external];
 // UNSIGNED-NEXT:     global %[[VALUE_char_negative:[0-9]+]] char_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(widen<u32>(reinterpret<u8>(truncate<i8>(neg<i32>(const<i32>(1)))))), const<i32>(0))) [linkage=external];
@@ -128,6 +130,7 @@ int widen(char c) { return c; }
 // NOSIGNED-NEXT:         storage d64 [size=8, align=8];
 // NOSIGNED-NEXT:         storage d128 [size=16, align=16];
 // NOSIGNED-NEXT:     }
+// NOSIGNED-NEXT:     atomic_layout = promote;
 // NOSIGNED-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // NOSIGNED-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(1) [linkage=external];
 // NOSIGNED-NEXT:     global %[[VALUE_char_negative:[0-9]+]] char_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(widen<u32>(reinterpret<u8>(truncate<i8>(neg<i32>(const<i32>(1)))))), const<i32>(0))) [linkage=external];
@@ -165,6 +168,7 @@ int widen(char c) { return c; }
 // RESIGNED-NEXT:         storage d64 [size=8, align=8];
 // RESIGNED-NEXT:         storage d128 [size=16, align=16];
 // RESIGNED-NEXT:     }
+// RESIGNED-NEXT:     atomic_layout = promote;
 // RESIGNED-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // RESIGNED-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
 // RESIGNED-NEXT:     global %[[VALUE_char_negative:[0-9]+]] char_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(widen<i32>(truncate<i8>(neg<i32>(const<i32>(1)))), const<i32>(0))) [linkage=external];
@@ -202,6 +206,7 @@ int widen(char c) { return c; }
 // SHORT-NEXT:         storage d64 [size=8, align=8];
 // SHORT-NEXT:         storage d128 [size=16, align=16];
 // SHORT-NEXT:     }
+// SHORT-NEXT:     atomic_layout = promote;
 // SHORT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = u16;
 // SHORT-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
 // SHORT-NEXT:     global %[[VALUE_char_negative:[0-9]+]] char_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(widen<i32>(truncate<i8>(neg<i32>(const<i32>(1)))), const<i32>(0))) [linkage=external];
@@ -239,6 +244,7 @@ int widen(char c) { return c; }
 // UNSHORT-NEXT:         storage d64 [size=8, align=8];
 // UNSHORT-NEXT:         storage d128 [size=16, align=16];
 // UNSHORT-NEXT:     }
+// UNSHORT-NEXT:     atomic_layout = promote;
 // UNSHORT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
 // UNSHORT-NEXT:     global %[[VALUE_char_unsigned:[0-9]+]] char_unsigned: i32 [storage=static] = const<i32>(0) [linkage=external];
 // UNSHORT-NEXT:     global %[[VALUE_char_negative:[0-9]+]] char_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(widen<i32>(truncate<i8>(neg<i32>(const<i32>(1)))), const<i32>(0))) [linkage=external];

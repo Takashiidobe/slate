@@ -380,6 +380,7 @@ int number_after_ofast_no_zeros;
 // O0-NEXT:         storage d64 [size=8, align=8];
 // O0-NEXT:         storage d128 [size=16, align=16];
 // O0-NEXT:     }
+// O0-NEXT:     atomic_layout = unchanged;
 // O0-NEXT:     alloca [padding=8, align=16];
 // O0-NEXT:     global %[[VALUE_ofast_fast:[0-9]+]] ofast_fast: i32 [storage=static] [linkage=external];
 // O0-NEXT:     global %[[VALUE_ofast_opt:[0-9]+]] ofast_opt: i32 [storage=static] [linkage=external];
@@ -456,6 +457,7 @@ int number_after_ofast_no_zeros;
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = unchanged;
 // O2-NEXT:     alloca [padding=8, align=16];
 // O2-NEXT:     global %[[VALUE_ofast_fast:[0-9]+]] ofast_fast: i32 [storage=static] [linkage=external];
 // O2-NEXT:     global %[[VALUE_ofast_opt:[0-9]+]] ofast_opt: i32 [storage=static] [linkage=external];
@@ -537,6 +539,7 @@ int number_after_ofast_no_zeros;
 // ASSOC-NEXT:         storage d64 [size=8, align=8];
 // ASSOC-NEXT:         storage d128 [size=16, align=16];
 // ASSOC-NEXT:     }
+// ASSOC-NEXT:     atomic_layout = unchanged;
 // ASSOC-NEXT:     alloca [padding=8, align=16];
 // ASSOC-NEXT:     global %[[VALUE_ofast_fast:[0-9]+]] ofast_fast: i32 [storage=static] [linkage=external];
 // ASSOC-NEXT:     global %[[VALUE_ofast_opt:[0-9]+]] ofast_opt: i32 [storage=static] [linkage=external];
@@ -621,6 +624,7 @@ int number_after_ofast_no_zeros;
 // NOTRAP-NEXT:         storage d64 [size=8, align=8];
 // NOTRAP-NEXT:         storage d128 [size=16, align=16];
 // NOTRAP-NEXT:     }
+// NOTRAP-NEXT:     atomic_layout = unchanged;
 // NOTRAP-NEXT:     alloca [padding=8, align=16];
 // NOTRAP-NEXT:     global %[[VALUE_ofast_fast:[0-9]+]] ofast_fast: i32 [storage=static] [linkage=external];
 // NOTRAP-NEXT:     global %[[VALUE_ofast_opt:[0-9]+]] ofast_opt: i32 [storage=static] [linkage=external];

@@ -35,6 +35,7 @@ int completed; extern int completed;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_tentative:[0-9]+]] tentative: i32 [storage=static] [linkage=external] [common];
 // IR-NEXT:     global %[[VALUE_aligned_tentative:[0-9]+]] aligned_tentative: i32 [storage=static] [align=16] [linkage=external] [common];
 // IR-NEXT:     global %[[VALUE_nocommon_requested:[0-9]+]] nocommon_requested: i32 [storage=static] [linkage=external];

@@ -39,6 +39,7 @@ static_assert(expr_has_type(1 + 1.1d64x, _Decimal64x));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_plain:[0-9]+]] plain: d128 [storage=static] = const<d128>(1.5) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_upper:[0-9]+]] upper: d128 [storage=static] = const<d128>(2.5) [linkage=external];

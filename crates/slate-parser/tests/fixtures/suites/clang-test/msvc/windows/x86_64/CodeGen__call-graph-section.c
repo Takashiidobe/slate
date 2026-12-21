@@ -74,6 +74,7 @@ void stf(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     type @type[[TYPE_st1:[0-9]+]] st1 = struct {
 // DEFAULT-NEXT:         field0 fp: ptr<fn(ptr<i8>, ptr<f32>, ptr<f64>) -> ptr<i32>>;
 // DEFAULT-NEXT:     } [size=8, align=8, offsets=[0]];

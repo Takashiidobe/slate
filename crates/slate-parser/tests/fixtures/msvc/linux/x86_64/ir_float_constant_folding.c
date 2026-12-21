@@ -33,6 +33,7 @@ int out_of_range[] = {OVERFLOWED, NEGATIVE_OVERFLOW, INFINITE, NOT_A_NUMBER, WRA
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : i32 {
 // IR-NEXT:         %[[VALUE_OVERFLOWED:[0-9]+]] OVERFLOWED = const<i32>(1410065408);
 // IR-NEXT:         %[[VALUE_NEGATIVE_OVERFLOW:[0-9]+]] NEGATIVE_OVERFLOW = const<i32>(-1410065408);

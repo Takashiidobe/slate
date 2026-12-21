@@ -62,6 +62,7 @@ int calls(int runtime, struct key *dynamic) {
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = unchanged;
 // O2-NEXT:     alloca [padding=8, align=16];
 // O2-NEXT:     type @type[[TYPE_key:[0-9]+]] key = struct {
 // O2-NEXT:         field0 enabled: i32;
@@ -172,6 +173,7 @@ int calls(int runtime, struct key *dynamic) {
 // O0-NEXT:         storage d64 [size=8, align=8];
 // O0-NEXT:         storage d128 [size=16, align=16];
 // O0-NEXT:     }
+// O0-NEXT:     atomic_layout = unchanged;
 // O0-NEXT:     alloca [padding=8, align=16];
 // O0-NEXT:     type @type[[TYPE_key:[0-9]+]] key = struct {
 // O0-NEXT:         field0 enabled: i32;

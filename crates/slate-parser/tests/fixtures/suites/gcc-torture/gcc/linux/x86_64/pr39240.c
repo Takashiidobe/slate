@@ -80,6 +80,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_l1:[0-9]+]] l1: volatile u64 [storage=static] = widen<u64, reason=assign>(reinterpret<u32, reason=explicit, fits=unknown>(neg<i32, overflow=ub>(const<i32>(4)))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_l2:[0-9]+]] l2: volatile u64 [storage=static] = widen<u64, reason=assign>(reinterpret<u16, reason=explicit, fits=unknown>(truncate<i16, reason=explicit, fits=unknown>(neg<i32, overflow=ub>(const<i32>(4))))) [linkage=external];

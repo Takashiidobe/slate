@@ -37,6 +37,7 @@ void *take(int n, ...) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = va_list;
 // DEFAULT-NEXT:     global %[[VALUE_i:[0-9]+]] i: i32 [storage=static] = const<i32>(9) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_take:[0-9]+]] @take(%[[VALUE_n:[0-9]+]] n: i32, ...) -> ptr<void> [linkage=external] [fallthrough=ub_if_used] {

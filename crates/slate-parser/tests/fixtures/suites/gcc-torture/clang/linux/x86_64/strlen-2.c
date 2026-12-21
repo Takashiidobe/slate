@@ -230,6 +230,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: array<array<i8, 3>, 2> [storage=static] [const] = aggregate<array<array<i8, 3>, 2>, zero_fill=false>(index0 = code_units<array<i8, 3>>([49, 0, 0]), index1 = code_units<array<i8, 3>>([49, 50, 0])) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: array<array<array<i8, 5>, 2>, 2> [storage=static] [const] [align=16] = aggregate<array<array<array<i8, 5>, 2>, 2>, zero_fill=false>(index0 = aggregate<array<array<i8, 5>, 2>, zero_fill=false>(index0 = code_units<array<i8, 5>>([49, 0, 0, 0, 0]), index1 = code_units<array<i8, 5>>([49, 50, 0, 0, 0])), index1 = aggregate<array<array<i8, 5>, 2>, zero_fill=false>(index0 = code_units<array<i8, 5>>([49, 50, 51, 0, 0]), index1 = code_units<array<i8, 5>>([49, 50, 51, 52, 0]))) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_v0:[0-9]+]] v0: volatile i32 [storage=static] = const<i32>(0) [linkage=external];

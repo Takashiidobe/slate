@@ -39,6 +39,7 @@ int locals(int n) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     type @type[[TYPE_v4:[0-9]+]] v4 = vector<i32, 4>;
 // IR-NEXT:     global %[[VALUE_file_scope:[0-9]+]] file_scope: ptr<i32> [storage=static] = array_decay<ptr<i32>, length=Some(2)>(compound_literal %[[VALUE0:[0-9]+]] [storage=static] = aggregate<array<i32, 2>, zero_fill=false>(index0 = const<i32>(1), index1 = const<i32>(2))) [linkage=external];

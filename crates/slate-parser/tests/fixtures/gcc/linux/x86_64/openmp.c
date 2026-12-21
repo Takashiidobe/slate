@@ -46,6 +46,7 @@ int sum(const int *values, int count) {
 // OPENMP-NEXT:         storage d64 [size=8, align=8];
 // OPENMP-NEXT:         storage d128 [size=16, align=16];
 // OPENMP-NEXT:     }
+// OPENMP-NEXT:     atomic_layout = unchanged;
 // OPENMP-NEXT:     alloca [padding=8, align=16];
 // OPENMP-NEXT:     global %[[VALUE_openmp:[0-9]+]] openmp: i32 [storage=static] = const<i32>(202111) [linkage=external];
 // OPENMP-NEXT:     global %[[VALUE_reentrant:[0-9]+]] reentrant: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -88,6 +89,7 @@ int sum(const int *values, int count) {
 // NEGATED-NEXT:         storage d64 [size=8, align=8];
 // NEGATED-NEXT:         storage d128 [size=16, align=16];
 // NEGATED-NEXT:     }
+// NEGATED-NEXT:     atomic_layout = unchanged;
 // NEGATED-NEXT:     alloca [padding=8, align=16];
 // NEGATED-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // NEGATED-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
@@ -128,6 +130,7 @@ int sum(const int *values, int count) {
 // SIMD-NEXT:         storage d64 [size=8, align=8];
 // SIMD-NEXT:         storage d128 [size=16, align=16];
 // SIMD-NEXT:     }
+// SIMD-NEXT:     atomic_layout = unchanged;
 // SIMD-NEXT:     alloca [padding=8, align=16];
 // SIMD-NEXT:     fn %[[VALUE_sum:[0-9]+]] @sum(%[[VALUE_values:[0-9]+]] values: ptr<const i32>, %[[VALUE_count:[0-9]+]] count: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // SIMD-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
@@ -168,6 +171,7 @@ int sum(const int *values, int count) {
 // SIMD_THEN_OPENMP-NEXT:         storage d64 [size=8, align=8];
 // SIMD_THEN_OPENMP-NEXT:         storage d128 [size=16, align=16];
 // SIMD_THEN_OPENMP-NEXT:     }
+// SIMD_THEN_OPENMP-NEXT:     atomic_layout = unchanged;
 // SIMD_THEN_OPENMP-NEXT:     alloca [padding=8, align=16];
 // SIMD_THEN_OPENMP-NEXT:     global %[[VALUE_openmp:[0-9]+]] openmp: i32 [storage=static] = const<i32>(202111) [linkage=external];
 // SIMD_THEN_OPENMP-NEXT:     global %[[VALUE_reentrant:[0-9]+]] reentrant: i32 [storage=static] = const<i32>(1) [linkage=external];

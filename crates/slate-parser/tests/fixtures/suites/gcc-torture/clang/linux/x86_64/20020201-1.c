@@ -80,6 +80,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_cx:[0-9]+]] cx: u8 [storage=static] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(7))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_sx:[0-9]+]] sx: u16 [storage=static] = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=always>(const<i32>(14))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ix:[0-9]+]] ix: u32 [storage=static] = reinterpret<u32, reason=assign, fits=always>(const<i32>(21)) [linkage=external];

@@ -40,6 +40,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_bug:[0-9]+]] @bug(%[[VALUE_Cref:[0-9]+]] Cref: ptr<f64>, %[[VALUE_transb:[0-9]+]] transb: i8, %[[VALUE_m:[0-9]+]] m: i32, %[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_k:[0-9]+]] k: i32, %[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_A:[0-9]+]] A: ptr<f64>, %[[VALUE_fdA:[0-9]+]] fdA: i32, %[[VALUE_B:[0-9]+]] B: ptr<f64>, %[[VALUE_fdB:[0-9]+]] fdB: i32, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_C:[0-9]+]] C: ptr<f64>, %[[VALUE_fdC:[0-9]+]] fdC: i32) -> void [linkage=external] [fallthrough=ret_void] {

@@ -63,6 +63,7 @@ f ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_ok1_c23:[0-9]+]] @ok1_c23(unprototyped) -> i32 [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_ok2_c23:[0-9]+]] @ok2_c23(unprototyped) -> i32 [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_ok3_c23:[0-9]+]] @ok3_c23(unprototyped) -> i32 [linkage=internal];

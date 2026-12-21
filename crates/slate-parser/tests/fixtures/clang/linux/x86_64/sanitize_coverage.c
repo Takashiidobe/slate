@@ -63,6 +63,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT
@@ -89,6 +90,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // TRACE_PC-NEXT:         storage d64 [size=8, align=8];
 // TRACE_PC-NEXT:         storage d128 [size=16, align=16];
 // TRACE_PC-NEXT:     }
+// TRACE_PC-NEXT:     atomic_layout = promote;
 // TRACE_PC-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // TRACE_PC-NEXT: }
 // SLATE-FILECHECK-END TRACE_PC
@@ -115,6 +117,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // TRACE_CMP-NEXT:         storage d64 [size=8, align=8];
 // TRACE_CMP-NEXT:         storage d128 [size=16, align=16];
 // TRACE_CMP-NEXT:     }
+// TRACE_CMP-NEXT:     atomic_layout = promote;
 // TRACE_CMP-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // TRACE_CMP-NEXT: }
 // SLATE-FILECHECK-END TRACE_CMP
@@ -141,6 +144,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // TRACE_DIV-NEXT:         storage d64 [size=8, align=8];
 // TRACE_DIV-NEXT:         storage d128 [size=16, align=16];
 // TRACE_DIV-NEXT:     }
+// TRACE_DIV-NEXT:     atomic_layout = promote;
 // TRACE_DIV-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // TRACE_DIV-NEXT: }
 // SLATE-FILECHECK-END TRACE_DIV
@@ -167,6 +171,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // STACK_DEPTH-NEXT:         storage d64 [size=8, align=8];
 // STACK_DEPTH-NEXT:         storage d128 [size=16, align=16];
 // STACK_DEPTH-NEXT:     }
+// STACK_DEPTH-NEXT:     atomic_layout = promote;
 // STACK_DEPTH-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // STACK_DEPTH-NEXT: }
 // SLATE-FILECHECK-END STACK_DEPTH
@@ -193,6 +198,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // LEGACY_EDGE-NEXT:         storage d64 [size=8, align=8];
 // LEGACY_EDGE-NEXT:         storage d128 [size=16, align=16];
 // LEGACY_EDGE-NEXT:     }
+// LEGACY_EDGE-NEXT:     atomic_layout = promote;
 // LEGACY_EDGE-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // LEGACY_EDGE-NEXT: }
 // SLATE-FILECHECK-END LEGACY_EDGE
@@ -219,6 +225,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // LEGACY_TRACE_BB-NEXT:         storage d64 [size=8, align=8];
 // LEGACY_TRACE_BB-NEXT:         storage d128 [size=16, align=16];
 // LEGACY_TRACE_BB-NEXT:     }
+// LEGACY_TRACE_BB-NEXT:     atomic_layout = promote;
 // LEGACY_TRACE_BB-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // LEGACY_TRACE_BB-NEXT: }
 // SLATE-FILECHECK-END LEGACY_TRACE_BB
@@ -245,6 +252,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // LEVEL_ZERO-NEXT:         storage d64 [size=8, align=8];
 // LEVEL_ZERO-NEXT:         storage d128 [size=16, align=16];
 // LEVEL_ZERO-NEXT:     }
+// LEVEL_ZERO-NEXT:     atomic_layout = promote;
 // LEVEL_ZERO-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // LEVEL_ZERO-NEXT: }
 // SLATE-FILECHECK-END LEVEL_ZERO
@@ -271,6 +279,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // LEVEL_HEX-NEXT:         storage d64 [size=8, align=8];
 // LEVEL_HEX-NEXT:         storage d128 [size=16, align=16];
 // LEVEL_HEX-NEXT:     }
+// LEVEL_HEX-NEXT:     atomic_layout = promote;
 // LEVEL_HEX-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // LEVEL_HEX-NEXT: }
 // SLATE-FILECHECK-END LEVEL_HEX
@@ -297,6 +306,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // NO_TRACE_PC-NEXT:         storage d64 [size=8, align=8];
 // NO_TRACE_PC-NEXT:         storage d128 [size=16, align=16];
 // NO_TRACE_PC-NEXT:     }
+// NO_TRACE_PC-NEXT:     atomic_layout = promote;
 // NO_TRACE_PC-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // NO_TRACE_PC-NEXT: }
 // SLATE-FILECHECK-END NO_TRACE_PC
@@ -323,6 +333,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // NO_EDGE-NEXT:         storage d64 [size=8, align=8];
 // NO_EDGE-NEXT:         storage d128 [size=16, align=16];
 // NO_EDGE-NEXT:     }
+// NO_EDGE-NEXT:     atomic_layout = promote;
 // NO_EDGE-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // NO_EDGE-NEXT: }
 // SLATE-FILECHECK-END NO_EDGE
@@ -349,6 +360,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // EMPTY-NEXT:         storage d64 [size=8, align=8];
 // EMPTY-NEXT:         storage d128 [size=16, align=16];
 // EMPTY-NEXT:     }
+// EMPTY-NEXT:     atomic_layout = promote;
 // EMPTY-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // EMPTY-NEXT: }
 // SLATE-FILECHECK-END EMPTY
@@ -375,6 +387,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // FUZZER-NEXT:         storage d64 [size=8, align=8];
 // FUZZER-NEXT:         storage d128 [size=16, align=16];
 // FUZZER-NEXT:     }
+// FUZZER-NEXT:     atomic_layout = promote;
 // FUZZER-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FUZZER-NEXT: }
 // SLATE-FILECHECK-END FUZZER
@@ -401,6 +414,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // FUZZER_ZERO-NEXT:         storage d64 [size=8, align=8];
 // FUZZER_ZERO-NEXT:         storage d128 [size=16, align=16];
 // FUZZER_ZERO-NEXT:     }
+// FUZZER_ZERO-NEXT:     atomic_layout = promote;
 // FUZZER_ZERO-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // FUZZER_ZERO-NEXT: }
 // SLATE-FILECHECK-END FUZZER_ZERO
@@ -427,6 +441,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // FUZZER_STACK_DEPTH-NEXT:         storage d64 [size=8, align=8];
 // FUZZER_STACK_DEPTH-NEXT:         storage d128 [size=16, align=16];
 // FUZZER_STACK_DEPTH-NEXT:     }
+// FUZZER_STACK_DEPTH-NEXT:     atomic_layout = promote;
 // FUZZER_STACK_DEPTH-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FUZZER_STACK_DEPTH-NEXT: }
 // SLATE-FILECHECK-END FUZZER_STACK_DEPTH
@@ -453,6 +468,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // FUZZER_REMOVED-NEXT:         storage d64 [size=8, align=8];
 // FUZZER_REMOVED-NEXT:         storage d128 [size=16, align=16];
 // FUZZER_REMOVED-NEXT:     }
+// FUZZER_REMOVED-NEXT:     atomic_layout = promote;
 // FUZZER_REMOVED-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // FUZZER_REMOVED-NEXT: }
 // SLATE-FILECHECK-END FUZZER_REMOVED
@@ -479,6 +495,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // SCUDO-NEXT:         storage d64 [size=8, align=8];
 // SCUDO-NEXT:         storage d128 [size=16, align=16];
 // SCUDO-NEXT:     }
+// SCUDO-NEXT:     atomic_layout = promote;
 // SCUDO-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(0) [linkage=external];
 // SCUDO-NEXT: }
 // SLATE-FILECHECK-END SCUDO
@@ -505,6 +522,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // SCUDO_REMOVED-NEXT:         storage d64 [size=8, align=8];
 // SCUDO_REMOVED-NEXT:         storage d128 [size=16, align=16];
 // SCUDO_REMOVED-NEXT:     }
+// SCUDO_REMOVED-NEXT:     atomic_layout = promote;
 // SCUDO_REMOVED-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // SCUDO_REMOVED-NEXT: }
 // SLATE-FILECHECK-END SCUDO_REMOVED
@@ -531,6 +549,7 @@ int feature_coverage = __has_feature(coverage_sanitizer);
 // FUZZER_SCUDO-NEXT:         storage d64 [size=8, align=8];
 // FUZZER_SCUDO-NEXT:         storage d128 [size=16, align=16];
 // FUZZER_SCUDO-NEXT:     }
+// FUZZER_SCUDO-NEXT:     atomic_layout = promote;
 // FUZZER_SCUDO-NEXT:     global %[[VALUE_feature_coverage:[0-9]+]] feature_coverage: i32 [storage=static] = const<i32>(1) [linkage=external];
 // FUZZER_SCUDO-NEXT: }
 // SLATE-FILECHECK-END FUZZER_SCUDO

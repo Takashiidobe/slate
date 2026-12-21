@@ -88,6 +88,7 @@ int gnu(int order, int *expected, int *desired) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_counter:[0-9]+]] counter: atomic i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_cursor:[0-9]+]] cursor: atomic ptr<i32> [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_plain:[0-9]+]] plain: i32 [storage=static] [linkage=external];

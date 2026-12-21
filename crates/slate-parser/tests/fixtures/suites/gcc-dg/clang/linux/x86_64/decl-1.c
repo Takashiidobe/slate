@@ -54,6 +54,7 @@ int main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_x:[0-9]+]] x = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_y:[0-9]+]] y = i32;
 // DEFAULT-NEXT:     fn %[[VALUE_proc:[0-9]+]] @proc(%[[VALUE0:[0-9]+]] <unnamed>: ptr<fn(i32) -> i32> [c="int(x)"]) -> i32 [linkage=external] [c="int(int(x))"];

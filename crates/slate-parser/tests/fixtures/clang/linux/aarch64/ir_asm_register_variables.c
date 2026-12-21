@@ -50,6 +50,7 @@ v4 low16(v4 a) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v4:[0-9]+]] v4 = vector<f32, 4>;
 // IR-NEXT:     fn %[[VALUE_syscall1:[0-9]+]] @syscall1(%[[VALUE_number:[0-9]+]] number: i64, %[[VALUE_a:[0-9]+]] a: i64) -> i64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_x8:[0-9]+]] x8: i64 [storage=automatic] [register="x8"] = read<i64>(%[[VALUE_number]]);

@@ -40,6 +40,7 @@ void e(int n, float s[3][n])
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_ed:[0-9]+]] @ed(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_s:[0-9]+]] s: ptr<vla<f32, %[[VALUE0:[0-9]+]]>> [array=3]) -> void [linkage=external] [fallthrough=ret_void] [c="void(int, float[3][*])"] {
 // DEFAULT-NEXT:         let %[[VALUE0]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_n]]))) [c="__size_t"];

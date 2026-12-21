@@ -37,6 +37,7 @@ int format_number(char *buffer, size_t size, int value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // IR-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = ptr<i8>;
 // IR-NEXT:     type @type[[TYPE_size_t_2:[0-9]+]] size_t = u64;

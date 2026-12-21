@@ -51,6 +51,7 @@ int main(int argc, char **argv) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([112, 114, 51, 54, 51, 50, 49, 46, 120, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_argp:[0-9]+]] argp: volatile ptr<i8> [storage=static] = array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str]]) [linkage=internal];

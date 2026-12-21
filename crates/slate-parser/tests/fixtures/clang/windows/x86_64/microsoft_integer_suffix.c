@@ -39,6 +39,7 @@ unsigned __int128 all = -1ui128;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_max:[0-9]+]] max: i64 [storage=static] = const<i64>(9223372036854775807) [linkage=external];
 // IR-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: i128 [storage=static] = shl<i128>(const<i128>(1), const<i32>(100)) [linkage=external];
 // IR-NEXT:     global %[[VALUE_all:[0-9]+]] all: u128 [storage=static] = neg<u128>(const<u128>(1)) [linkage=external];

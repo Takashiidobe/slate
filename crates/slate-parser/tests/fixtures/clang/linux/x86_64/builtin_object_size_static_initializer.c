@@ -28,6 +28,7 @@ static __SIZE_TYPE__ remaining = __builtin_object_size(array + 3, 0);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_array:[0-9]+]] array: array<i8, 16> [storage=static] [align=16] [linkage=internal];
 // IR-NEXT:     global %[[VALUE_whole:[0-9]+]] whole: u64 [storage=static] = reinterpret<u64>(const<u64>(16) [c="__size_t"]) [linkage=internal];
 // IR-NEXT:     global %[[VALUE_remaining:[0-9]+]] remaining: u64 [storage=static] = reinterpret<u64>(const<u64>(13) [c="__size_t"]) [linkage=internal];

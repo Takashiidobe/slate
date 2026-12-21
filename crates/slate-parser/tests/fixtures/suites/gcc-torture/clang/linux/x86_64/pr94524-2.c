@@ -46,6 +46,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<i8, 16>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_c:[0-9]+]] c: vector<i8, 16> [c="V"]) -> vector<i8, 16> [linkage=internal] [inline=never] [definition=emitted] [abi=sysv64(direct) -> direct] [fallthrough=ub_if_used] [c="V(V)"] {
 // DEFAULT-NEXT:         update<vector<i8, 16>, result=new>(%[[VALUE_c]], rem<vector<i8, 16>, elementwise=true, by_zero=ub, min_by_neg_one=ub>(old<vector<i8, 16>> [c="V"], vector_splat<vector<i8, 16>, reason=usual_arith>(truncate<i8, reason=usual_arith, fits=unknown>(widen<i32, reason=promotion>(truncate<i8, reason=explicit, fits=unknown>(neg<i32, overflow=ub>(const<i32>(128))))))) [c="V"]) [c="V"];

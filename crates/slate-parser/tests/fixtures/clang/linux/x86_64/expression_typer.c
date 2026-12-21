@@ -85,6 +85,7 @@ int h(v4si v, float4 q, int *p) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_U:[0-9]+]] U = union {
 // IR-NEXT:         field0 i: i32;
 // IR-NEXT:         field1 f: f32;

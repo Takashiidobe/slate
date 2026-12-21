@@ -87,6 +87,7 @@ int null_limit(int *value) {
 // C2Y-NEXT:         storage d64 [size=8, align=8];
 // C2Y-NEXT:         storage d128 [size=16, align=16];
 // C2Y-NEXT:     }
+// C2Y-NEXT:     atomic_layout = promote;
 // C2Y-NEXT:     type @type[[TYPE_small:[0-9]+]] small = u16;
 // C2Y-NEXT:     type @type[[TYPE_signed_limit:[0-9]+]] signed_limit = enum : i16 {
 // C2Y-NEXT:         %[[VALUE_LOW:[0-9]+]] LOW = const<@type[[TYPE_signed_limit]]>(-1);
@@ -159,6 +160,7 @@ int null_limit(int *value) {
 // GNU2Y-NEXT:         storage d64 [size=8, align=8];
 // GNU2Y-NEXT:         storage d128 [size=16, align=16];
 // GNU2Y-NEXT:     }
+// GNU2Y-NEXT:     atomic_layout = promote;
 // GNU2Y-NEXT:     type @type[[TYPE_small:[0-9]+]] small = u16;
 // GNU2Y-NEXT:     type @type[[TYPE_signed_limit:[0-9]+]] signed_limit = enum : i16 {
 // GNU2Y-NEXT:         %[[VALUE_LOW:[0-9]+]] LOW = const<@type[[TYPE_signed_limit]]>(-1);
@@ -231,6 +233,7 @@ int null_limit(int *value) {
 // UNSIGNED_CHAR-NEXT:         storage d64 [size=8, align=8];
 // UNSIGNED_CHAR-NEXT:         storage d128 [size=16, align=16];
 // UNSIGNED_CHAR-NEXT:     }
+// UNSIGNED_CHAR-NEXT:     atomic_layout = promote;
 // UNSIGNED_CHAR-NEXT:     type @type[[TYPE_small:[0-9]+]] small = u16;
 // UNSIGNED_CHAR-NEXT:     type @type[[TYPE_signed_limit:[0-9]+]] signed_limit = enum : i16 {
 // UNSIGNED_CHAR-NEXT:         %[[VALUE_LOW:[0-9]+]] LOW = const<@type[[TYPE_signed_limit]]>(-1);

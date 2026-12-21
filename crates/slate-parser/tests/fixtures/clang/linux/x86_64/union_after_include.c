@@ -72,6 +72,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_FuzzEnum:[0-9]+]] FuzzEnum = enum : i32 {
 // DEFAULT-NEXT:         %[[VALUE_FuzzZero:[0-9]+]] FuzzZero = const<i32>(0);
 // DEFAULT-NEXT:         %[[VALUE_FuzzOne:[0-9]+]] FuzzOne = const<i32>(1);

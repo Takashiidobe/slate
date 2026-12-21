@@ -45,6 +45,7 @@ int visible;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_sum:[0-9]+]] sum: i32 [storage=static] = add<i32>(const<i32>(1), const<i32>(2)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_spaced:[0-9]+]] spaced: i32 [storage=static] = add<i32>(const<i32>(1), const<i32>(2)) [linkage=external];

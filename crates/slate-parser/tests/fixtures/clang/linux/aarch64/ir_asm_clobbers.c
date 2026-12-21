@@ -31,6 +31,7 @@ void vector(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_general:[0-9]+]] @general() -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         asm volatile "" [options=nostack,preserves_flags] {
 // IR-NEXT:             clobbers: "x0" as x0, "w1" as x1, "r9" as x9, "x30" as x30, "lr" as x30, "fp" as x29, "sp" as sp;

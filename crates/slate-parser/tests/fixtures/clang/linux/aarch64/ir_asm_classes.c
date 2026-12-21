@@ -30,6 +30,7 @@ void classes(long x, double d, v4f v) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v4f:[0-9]+]] v4f = vector<f32, 4>;
 // IR-NEXT:     fn %[[VALUE_classes:[0-9]+]] @classes(%[[VALUE_x:[0-9]+]] x: i64, %[[VALUE_d:[0-9]+]] d: f64, %[[VALUE_v:[0-9]+]] v: vector<f32, 4> [c="v4f"]) -> void [linkage=external] [abi=aapcs64(scalar, scalar, direct) -> void] [fallthrough=ret_void] [c="void(long, double, v4f)"] {
 // IR-NEXT:         asm "// %0 %1 %2" [options=pure,nomem,nostack,preserves_flags] {

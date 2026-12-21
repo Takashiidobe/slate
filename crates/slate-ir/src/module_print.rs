@@ -1315,6 +1315,11 @@ impl fmt::Display for DisplayModule<'_> {
                 self.module.zero_init_padding_bits.spelling()
             )?;
         }
+        writeln!(
+            f,
+            "    atomic_layout = {};",
+            self.module.atomic_layout.spelling()
+        )?;
         if self.module.alloca != AllocaLayout::default() {
             writeln!(
                 f,

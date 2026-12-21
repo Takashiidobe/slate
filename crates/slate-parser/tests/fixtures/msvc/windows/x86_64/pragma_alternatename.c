@@ -31,6 +31,7 @@ int present(void) { return 1; }
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     linker "/alternatename:missing_defined=fallback_defined";
 // CHECK-NEXT:     linker "/alternatename:missing_other=elsewhere";
 // CHECK-NEXT:     linker "/alternatename:present=fallback_defined";

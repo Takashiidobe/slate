@@ -61,6 +61,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_gmp_uint_least32_t:[0-9]+]] gmp_uint_least32_t = u32;
 // DEFAULT-NEXT:     type @type[[TYPE_ieee_double_extract:[0-9]+]] ieee_double_extract = union {
 // DEFAULT-NEXT:         field0 s: @type[[TYPE0:[0-9]+]];

@@ -30,6 +30,7 @@ void dialects(int x) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_dialects:[0-9]+]] @dialects(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         asm "mov{l|} {%0, %%eax|eax, %0}" [dialect=intel] [options=nostack] {
 // IR-NEXT:             template: "mov eax, " %0;

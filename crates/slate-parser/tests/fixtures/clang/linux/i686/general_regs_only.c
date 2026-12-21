@@ -49,6 +49,7 @@ int has_flt16;
 // BASE-NEXT:         storage d64 [size=8, align=8];
 // BASE-NEXT:         storage d128 [size=16, align=16];
 // BASE-NEXT:     }
+// BASE-NEXT:     atomic_layout = promote;
 // BASE-NEXT:     global %[[VALUE_has_mmx:[0-9]+]] has_mmx: i32 [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_has_sse:[0-9]+]] has_sse: i32 [storage=static] [linkage=external];
 // BASE-NEXT:     global %[[VALUE_has_sse2:[0-9]+]] has_sse2: i32 [storage=static] [linkage=external];
@@ -80,6 +81,7 @@ int has_flt16;
 // GENERAL-REGS-ONLY-NEXT:         storage d64 [size=8, align=8];
 // GENERAL-REGS-ONLY-NEXT:         storage d128 [size=16, align=16];
 // GENERAL-REGS-ONLY-NEXT:     }
+// GENERAL-REGS-ONLY-NEXT:     atomic_layout = promote;
 // GENERAL-REGS-ONLY-NEXT: }
 // SLATE-FILECHECK-END GENERAL-REGS-ONLY
 // SLATE-FILECHECK-BEGIN LATER-SSE
@@ -105,6 +107,7 @@ int has_flt16;
 // LATER-SSE-NEXT:         storage d64 [size=8, align=8];
 // LATER-SSE-NEXT:         storage d128 [size=16, align=16];
 // LATER-SSE-NEXT:     }
+// LATER-SSE-NEXT:     atomic_layout = promote;
 // LATER-SSE-NEXT:     global %[[VALUE_has_sse:[0-9]+]] has_sse: i32 [storage=static] [linkage=external];
 // LATER-SSE-NEXT:     global %[[VALUE_has_sse2:[0-9]+]] has_sse2: i32 [storage=static] [linkage=external];
 // LATER-SSE-NEXT:     global %[[VALUE_has_sse_math:[0-9]+]] has_sse_math: i32 [storage=static] [linkage=external];
@@ -135,5 +138,6 @@ int has_flt16;
 // EARLIER-SSE-NEXT:         storage d64 [size=8, align=8];
 // EARLIER-SSE-NEXT:         storage d128 [size=16, align=16];
 // EARLIER-SSE-NEXT:     }
+// EARLIER-SSE-NEXT:     atomic_layout = promote;
 // EARLIER-SSE-NEXT: }
 // SLATE-FILECHECK-END EARLIER-SSE

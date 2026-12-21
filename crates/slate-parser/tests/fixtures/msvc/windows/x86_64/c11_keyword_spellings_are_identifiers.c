@@ -31,6 +31,7 @@ _Bool flag;
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     global %[[VALUE__Noreturn:[0-9]+]] _Noreturn: i32 [storage=static] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE__Generic:[0-9]+]] _Generic: i32 [storage=static] [linkage=external];
 // CHECK-NEXT:     global %[[VALUE__Thread_local:[0-9]+]] _Thread_local: i32 [storage=static] [linkage=external];

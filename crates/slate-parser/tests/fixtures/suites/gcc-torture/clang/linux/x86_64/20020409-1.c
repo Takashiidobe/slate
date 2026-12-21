@@ -33,6 +33,7 @@ int f(int i)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_i:[0-9]+]] i: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_i]], sub<i32, overflow=ub>(old<i32>, mul<i32, overflow=ub>(const<i32>(2), add<i32, overflow=ub>(const<i32>(2147483647), const<i32>(1)))));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_i]]);

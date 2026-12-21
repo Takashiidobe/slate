@@ -57,6 +57,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<u32, 8>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: ptr<vector<u32, 8>> [c="V *"], %[[VALUE_b:[0-9]+]] b: ptr<vector<u32, 8>> [c="V *"], %[[VALUE_c:[0-9]+]] c: ptr<vector<u32, 8>> [c="V *"], %[[VALUE_d:[0-9]+]] d: ptr<vector<u32, 8>> [c="V *"], %[[VALUE_e:[0-9]+]] e: ptr<vector<u32, 8>> [c="V *"]) -> void [linkage=external] [inline=never] [definition=emitted] [fallthrough=ret_void] [c="void(V *, V *, V *, V *, V *)"] {

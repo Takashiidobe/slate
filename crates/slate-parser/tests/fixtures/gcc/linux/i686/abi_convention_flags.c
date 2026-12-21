@@ -61,6 +61,7 @@ int main(int argc, char **argv) { return argc + (argv != 0); }
 // REG-NEXT:         storage d64 [size=8, align=8];
 // REG-NEXT:         storage d128 [size=16, align=16];
 // REG-NEXT:     }
+// REG-NEXT:     atomic_layout = unchanged;
 // REG-NEXT:     alloca [padding=12, align=16];
 // REG-NEXT:     machine [reg_struct_return];
 // REG-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
@@ -184,6 +185,7 @@ int main(int argc, char **argv) { return argc + (argv != 0); }
 // PCC-NEXT:         storage d64 [size=8, align=8];
 // PCC-NEXT:         storage d128 [size=16, align=16];
 // PCC-NEXT:     }
+// PCC-NEXT:     atomic_layout = unchanged;
 // PCC-NEXT:     alloca [padding=12, align=16];
 // PCC-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
 // PCC-NEXT:     } [size=0, align=1, offsets=[]];
@@ -306,6 +308,7 @@ int main(int argc, char **argv) { return argc + (argv != 0); }
 // RTD-NEXT:         storage d64 [size=8, align=8];
 // RTD-NEXT:         storage d128 [size=16, align=16];
 // RTD-NEXT:     }
+// RTD-NEXT:     atomic_layout = unchanged;
 // RTD-NEXT:     alloca [padding=12, align=16];
 // RTD-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
 // RTD-NEXT:     } [size=0, align=1, offsets=[]];
@@ -428,6 +431,7 @@ int main(int argc, char **argv) { return argc + (argv != 0); }
 // NORTD-NEXT:         storage d64 [size=8, align=8];
 // NORTD-NEXT:         storage d128 [size=16, align=16];
 // NORTD-NEXT:     }
+// NORTD-NEXT:     atomic_layout = unchanged;
 // NORTD-NEXT:     alloca [padding=12, align=16];
 // NORTD-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
 // NORTD-NEXT:     } [size=0, align=1, offsets=[]];
@@ -550,6 +554,7 @@ int main(int argc, char **argv) { return argc + (argv != 0); }
 // REGPARM-NEXT:         storage d64 [size=8, align=8];
 // REGPARM-NEXT:         storage d128 [size=16, align=16];
 // REGPARM-NEXT:     }
+// REGPARM-NEXT:     atomic_layout = unchanged;
 // REGPARM-NEXT:     alloca [padding=12, align=16];
 // REGPARM-NEXT:     machine [reg_struct_return, regparm=3];
 // REGPARM-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {

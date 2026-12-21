@@ -37,6 +37,7 @@ int      main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_u:[0-9]+]] u: u32 [storage=static] = reinterpret<u32, reason=assign, fits=unknown>(truncate<i32, reason=assign, fits=unknown>(const<i64>(2147483839))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f0:[0-9]+]] f0: f32 [storage=static] = float_narrow<f32, reason=assign, rounding=nearest_even, exceptions=ignore>(const<f64>(2147483648.0)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f1:[0-9]+]] f1: f32 [storage=static] = float_narrow<f32, reason=assign, rounding=nearest_even, exceptions=ignore>(const<f64>(2147483904.0)) [linkage=external];

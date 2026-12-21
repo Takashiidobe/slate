@@ -43,6 +43,7 @@ int zip(void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_uch:[0-9]+]] uch = u8;
 // DEFAULT-NEXT:     extern %[[VALUE_outbuf:[0-9]+]] outbuf: array<u8, incomplete> [storage=static] [linkage=external] [c="uch[]"];

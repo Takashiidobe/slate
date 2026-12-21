@@ -35,6 +35,7 @@ int next_second[NEXT_SECOND];
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_quoted_selected:[0-9]+]] quoted_selected: array<i32, 77> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_angled_selected:[0-9]+]] angled_selected: array<i32, 66> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_user_selected:[0-9]+]] user_selected: array<i32, 67> [storage=static] [align=16] [linkage=external];

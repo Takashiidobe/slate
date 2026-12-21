@@ -62,6 +62,7 @@ int has_bf16;
 // ARMV7VE-NEXT:         storage d64 [size=8, align=8];
 // ARMV7VE-NEXT:         storage d128 [size=16, align=16];
 // ARMV7VE-NEXT:     }
+// ARMV7VE-NEXT:     atomic_layout = promote;
 // ARMV7VE-NEXT:     alloca [padding=0, align=8];
 // ARMV7VE-NEXT:     global %[[VALUE_has_7ve:[0-9]+]] has_7ve: i32 [storage=static] [linkage=external];
 // ARMV7VE-NEXT:     global %[[VALUE_has_idiv:[0-9]+]] has_idiv: i32 [storage=static] [linkage=external];
@@ -89,6 +90,7 @@ int has_bf16;
 // V8-NOCRYPTO-NEXT:         storage d64 [size=8, align=8];
 // V8-NOCRYPTO-NEXT:         storage d128 [size=16, align=16];
 // V8-NOCRYPTO-NEXT:     }
+// V8-NOCRYPTO-NEXT:     atomic_layout = promote;
 // V8-NOCRYPTO-NEXT:     alloca [padding=0, align=8];
 // V8-NOCRYPTO-NEXT:     global %[[VALUE_has_idiv:[0-9]+]] has_idiv: i32 [storage=static] [linkage=external];
 // V8-NOCRYPTO-NEXT:     global %[[VALUE_has_crc32:[0-9]+]] has_crc32: i32 [storage=static] [linkage=external];
@@ -116,6 +118,7 @@ int has_bf16;
 // V82-FP16-NEXT:         storage d64 [size=8, align=8];
 // V82-FP16-NEXT:         storage d128 [size=16, align=16];
 // V82-FP16-NEXT:     }
+// V82-FP16-NEXT:     atomic_layout = promote;
 // V82-FP16-NEXT:     alloca [padding=0, align=8];
 // V82-FP16-NEXT:     global %[[VALUE_has_8_2a:[0-9]+]] has_8_2a: i32 [storage=static] [linkage=external];
 // V82-FP16-NEXT:     global %[[VALUE_has_idiv:[0-9]+]] has_idiv: i32 [storage=static] [linkage=external];
@@ -146,6 +149,7 @@ int has_bf16;
 // V82-DOTPROD-NEXT:         storage d64 [size=8, align=8];
 // V82-DOTPROD-NEXT:         storage d128 [size=16, align=16];
 // V82-DOTPROD-NEXT:     }
+// V82-DOTPROD-NEXT:     atomic_layout = promote;
 // V82-DOTPROD-NEXT:     alloca [padding=0, align=8];
 // V82-DOTPROD-NEXT:     global %[[VALUE_has_8_2a:[0-9]+]] has_8_2a: i32 [storage=static] [linkage=external];
 // V82-DOTPROD-NEXT:     global %[[VALUE_has_idiv:[0-9]+]] has_idiv: i32 [storage=static] [linkage=external];
@@ -176,6 +180,7 @@ int has_bf16;
 // V86-I8MM-BF16-NEXT:         storage d64 [size=8, align=8];
 // V86-I8MM-BF16-NEXT:         storage d128 [size=16, align=16];
 // V86-I8MM-BF16-NEXT:     }
+// V86-I8MM-BF16-NEXT:     atomic_layout = promote;
 // V86-I8MM-BF16-NEXT:     alloca [padding=0, align=8];
 // V86-I8MM-BF16-NEXT:     global %[[VALUE_has_8_6a:[0-9]+]] has_8_6a: i32 [storage=static] [linkage=external];
 // V86-I8MM-BF16-NEXT:     global %[[VALUE_has_idiv:[0-9]+]] has_idiv: i32 [storage=static] [linkage=external];

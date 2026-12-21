@@ -37,6 +37,7 @@ struct pair record(struct pair value) { return value; }
 // AARCH64-WINDOWS-MSVC-CLANG-NEXT:         storage d64 [size=8, align=8];
 // AARCH64-WINDOWS-MSVC-CLANG-NEXT:         storage d128 [size=16, align=16];
 // AARCH64-WINDOWS-MSVC-CLANG-NEXT:     }
+// AARCH64-WINDOWS-MSVC-CLANG-NEXT:     atomic_layout = promote;
 // AARCH64-WINDOWS-MSVC-CLANG-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // AARCH64-WINDOWS-MSVC-CLANG-NEXT:         field0 a: i32;
 // AARCH64-WINDOWS-MSVC-CLANG-NEXT:         field1 b: i32;

@@ -54,6 +54,7 @@ enum cache_type cache_type_of(struct descriptor *d) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_cache_type:[0-9]+]] cache_type = enum : u8 {
 // IR-NEXT:         %[[VALUE_CACHE_DATA:[0-9]+]] CACHE_DATA = const<i32>(1);
 // IR-NEXT:         %[[VALUE_CACHE_INST:[0-9]+]] CACHE_INST = const<i32>(2);

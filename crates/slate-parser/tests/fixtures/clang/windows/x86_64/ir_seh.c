@@ -66,6 +66,7 @@ int noop(int x) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_disposition:[0-9]+]] disposition = enum : u32 {
 // IR-NEXT:         %[[VALUE_CONTINUE_SEARCH:[0-9]+]] CONTINUE_SEARCH = const<i32>(0);
 // IR-NEXT:         %[[VALUE_EXECUTE_HANDLER:[0-9]+]] EXECUTE_HANDLER = const<i32>(1);

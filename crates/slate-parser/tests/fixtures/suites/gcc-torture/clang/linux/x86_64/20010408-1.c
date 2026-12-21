@@ -102,6 +102,7 @@ char *mode, *s;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_win:[0-9]+]] win = struct {
 // DEFAULT-NEXT:         field0 w_next: ptr<@type[[TYPE_win]]>;
 // DEFAULT-NEXT:     } [size=8, align=8, offsets=[0]];

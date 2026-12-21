@@ -32,6 +32,7 @@ void sequencing(void *file, int x, int c) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_getc:[0-9]+]] @getc(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE1:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_sequencing:[0-9]+]] @sequencing(%[[VALUE_file:[0-9]+]] file: ptr<void>, %[[VALUE_x:[0-9]+]] x: i32, %[[VALUE_c:[0-9]+]] c: i32) -> void [linkage=external] [fallthrough=ret_void] {

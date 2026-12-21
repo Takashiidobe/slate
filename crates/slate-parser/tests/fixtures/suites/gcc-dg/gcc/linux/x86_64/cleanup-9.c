@@ -129,6 +129,7 @@ int main()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE__Unwind_Word:[0-9]+]] _Unwind_Word = u64;
 // DEFAULT-NEXT:     type @type[[TYPE__Unwind_Exception_Class:[0-9]+]] _Unwind_Exception_Class = u64;

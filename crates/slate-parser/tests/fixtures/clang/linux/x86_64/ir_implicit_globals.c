@@ -38,6 +38,7 @@ int one_element[];
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_shared:[0-9]+]] shared: i32 [storage=static] [linkage=external] [c="int"];
 // DEFAULT-NEXT:     global %[[VALUE_initialized:[0-9]+]] initialized: i32 [storage=static] = const<i32>(7) [linkage=external] [c="int"];
 // DEFAULT-NEXT:     extern %[[VALUE_declaration_only:[0-9]+]] declaration_only: i32 [storage=static] [linkage=external] [c="int"];

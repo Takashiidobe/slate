@@ -29,6 +29,7 @@ unsigned __int64 counter(unsigned int *aux) { return __rdtscp(aux); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     fn %[[VALUE___nop:[0-9]+]] @__nop() -> void [linkage=external] [c="void(void)"] [c_builtin="__nop"] [c_builtin_kind="builtin"] [c_builtin_header="intrin.h"];
 // IR-NEXT:     fn %[[VALUE___rdtscp:[0-9]+]] @__rdtscp(%[[VALUE0:[0-9]+]] <unnamed>: ptr<u32> [c="unsigned int *"]) -> u64 [linkage=external] [c="unsigned long long(unsigned int *)"];
 // IR-NEXT:     fn %[[VALUE_nop:[0-9]+]] @nop() -> void [linkage=external] [fallthrough=ret_void] [c_storage="none"] [c_return="void"] [c="void(void)"] {

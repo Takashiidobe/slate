@@ -199,6 +199,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_pinf:[0-9]+]] pinf: f32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ninf:[0-9]+]] ninf: f32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_NaN:[0-9]+]] NaN: f32 [storage=static] [linkage=external];

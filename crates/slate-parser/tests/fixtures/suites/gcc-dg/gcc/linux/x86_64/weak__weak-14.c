@@ -60,6 +60,7 @@ int main (void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_lv1:[0-9]+]] lv1: u64 [storage=static] = const<u64>(3735928559) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_Av1a:[0-9]+]] Av1a: u64 [storage=static] [linkage=external] [weak] [alias="lv1"];

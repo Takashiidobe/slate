@@ -145,6 +145,7 @@ int macro_3dnow_a = -1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_macro_ssp:[0-9]+]] macro_ssp: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -186,6 +187,7 @@ int macro_3dnow_a = -1;
 // NOPIE-NEXT:         storage d64 [size=8, align=8];
 // NOPIE-NEXT:         storage d128 [size=16, align=16];
 // NOPIE-NEXT:     }
+// NOPIE-NEXT:     atomic_layout = promote;
 // NOPIE-NEXT:     machine [pic=none];
 // NOPIE-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // NOPIE-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -228,6 +230,7 @@ int macro_3dnow_a = -1;
 // SMALLPIC-NEXT:         storage d64 [size=8, align=8];
 // SMALLPIC-NEXT:         storage d128 [size=16, align=16];
 // SMALLPIC-NEXT:     }
+// SMALLPIC-NEXT:     atomic_layout = promote;
 // SMALLPIC-NEXT:     machine [pic=1];
 // SMALLPIC-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(1) [linkage=external];
 // SMALLPIC-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -270,6 +273,7 @@ int macro_3dnow_a = -1;
 // PICPIE-NEXT:         storage d64 [size=8, align=8];
 // PICPIE-NEXT:         storage d128 [size=16, align=16];
 // PICPIE-NEXT:     }
+// PICPIE-NEXT:     atomic_layout = promote;
 // PICPIE-NEXT:     machine [pie=1];
 // PICPIE-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(1) [linkage=external];
 // PICPIE-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -312,6 +316,7 @@ int macro_3dnow_a = -1;
 // SSP-NEXT:         storage d64 [size=8, align=8];
 // SSP-NEXT:         storage d128 [size=16, align=16];
 // SSP-NEXT:     }
+// SSP-NEXT:     atomic_layout = promote;
 // SSP-NEXT:     machine [stack_protector=strong];
 // SSP-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // SSP-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -354,6 +359,7 @@ int macro_3dnow_a = -1;
 // NOSSP-NEXT:         storage d64 [size=8, align=8];
 // NOSSP-NEXT:         storage d128 [size=16, align=16];
 // NOSSP-NEXT:     }
+// NOSSP-NEXT:     atomic_layout = promote;
 // NOSSP-NEXT:     machine [stack_protector=off];
 // NOSSP-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NOSSP-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -396,6 +402,7 @@ int macro_3dnow_a = -1;
 // SSPALL-NEXT:         storage d64 [size=8, align=8];
 // SSPALL-NEXT:         storage d128 [size=16, align=16];
 // SSPALL-NEXT:     }
+// SSPALL-NEXT:     atomic_layout = promote;
 // SSPALL-NEXT:     machine [stack_protector=all];
 // SSPALL-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // SSPALL-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -438,6 +445,7 @@ int macro_3dnow_a = -1;
 // CET-NEXT:         storage d64 [size=8, align=8];
 // CET-NEXT:         storage d128 [size=16, align=16];
 // CET-NEXT:     }
+// CET-NEXT:     atomic_layout = promote;
 // CET-NEXT:     machine [cf_protection=return];
 // CET-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // CET-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -480,6 +488,7 @@ int macro_3dnow_a = -1;
 // NOSSE2-NEXT:         storage d64 [size=8, align=8];
 // NOSSE2-NEXT:         storage d128 [size=16, align=16];
 // NOSSE2-NEXT:     }
+// NOSSE2-NEXT:     atomic_layout = promote;
 // NOSSE2-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NOSSE2-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
 // NOSSE2-NEXT:     global %[[VALUE_macro_ssp:[0-9]+]] macro_ssp: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -521,6 +530,7 @@ int macro_3dnow_a = -1;
 // THREEDNOW-NEXT:         storage d64 [size=8, align=8];
 // THREEDNOW-NEXT:         storage d128 [size=16, align=16];
 // THREEDNOW-NEXT:     }
+// THREEDNOW-NEXT:     atomic_layout = promote;
 // THREEDNOW-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // THREEDNOW-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
 // THREEDNOW-NEXT:     global %[[VALUE_macro_ssp:[0-9]+]] macro_ssp: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -562,6 +572,7 @@ int macro_3dnow_a = -1;
 // KERNEL-NEXT:         storage d64 [size=8, align=8];
 // KERNEL-NEXT:         storage d128 [size=16, align=16];
 // KERNEL-NEXT:     }
+// KERNEL-NEXT:     atomic_layout = promote;
 // KERNEL-NEXT:     machine [code_model=kernel, pic=none, cf_protection=branch, stack_protector=strong];
 // KERNEL-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // KERNEL-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
@@ -604,6 +615,7 @@ int macro_3dnow_a = -1;
 // GUARD-NEXT:         storage d64 [size=8, align=8];
 // GUARD-NEXT:         storage d128 [size=16, align=16];
 // GUARD-NEXT:     }
+// GUARD-NEXT:     atomic_layout = promote;
 // GUARD-NEXT:     machine [stack_protector=strong, stack_protector_guard];
 // GUARD-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // GUARD-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];
@@ -646,6 +658,7 @@ int macro_3dnow_a = -1;
 // MACHINE-NEXT:         storage d64 [size=8, align=8];
 // MACHINE-NEXT:         storage d128 [size=16, align=16];
 // MACHINE-NEXT:     }
+// MACHINE-NEXT:     atomic_layout = promote;
 // MACHINE-NEXT:     machine [code_model=large, red_zone=on, cf_protection=none, indirect_branch_cs_prefix, retpoline];
 // MACHINE-NEXT:     global %[[VALUE_macro_pic:[0-9]+]] macro_pic: i32 [storage=static] = const<i32>(2) [linkage=external];
 // MACHINE-NEXT:     global %[[VALUE_macro_pie:[0-9]+]] macro_pie: i32 [storage=static] = const<i32>(2) [linkage=external];

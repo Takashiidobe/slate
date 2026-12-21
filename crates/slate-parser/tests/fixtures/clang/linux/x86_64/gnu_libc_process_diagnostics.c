@@ -66,6 +66,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_mcheck_status:[0-9]+]] mcheck_status = enum : i32 {
 // DEFAULT-NEXT:         %[[VALUE_MCHECK_DISABLED:[0-9]+]] MCHECK_DISABLED = const<i32>(-1);
 // DEFAULT-NEXT:         %[[VALUE_MCHECK_OK:[0-9]+]] MCHECK_OK = const<i32>(0);

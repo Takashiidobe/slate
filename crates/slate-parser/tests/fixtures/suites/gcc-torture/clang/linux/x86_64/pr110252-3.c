@@ -37,6 +37,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: u32 [storage=static] = const<u32>(1387579096) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_sinkandcheck:[0-9]+]] @sinkandcheck(%[[VALUE_b:[0-9]+]] b: u32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if ne<u32>(read<u32>(%[[VALUE_a]]), read<u32>(%[[VALUE_b]]))

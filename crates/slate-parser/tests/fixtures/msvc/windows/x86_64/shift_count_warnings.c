@@ -204,6 +204,7 @@ int unreachable(void) {
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // IR-DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=static] [linkage=external];
 // IR-DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: i64 [storage=static] [linkage=external];
 // IR-DEFAULT-NEXT:     global %[[VALUE_ch:[0-9]+]] ch: i8 [storage=static] [linkage=external];

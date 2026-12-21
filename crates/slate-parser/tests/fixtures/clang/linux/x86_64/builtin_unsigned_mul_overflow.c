@@ -39,6 +39,7 @@ _Bool side_effects(unsigned *a, unsigned *b, unsigned **p) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_mul:[0-9]+]] @mul(%[[VALUE_a:[0-9]+]] a: u32 [c="unsigned int"], %[[VALUE_b:[0-9]+]] b: u32 [c="unsigned int"], %[[VALUE_p:[0-9]+]] p: ptr<u32> [c="unsigned int *"]) -> bool [linkage=external] [fallthrough=ub_if_used] [c_storage="none"] [c_return="_Bool"] [c="_Bool(unsigned int, unsigned int, unsigned int *)"] {
 // IR-NEXT:         return overflow_mul<bool>(read<u32>(%[[VALUE_a]]), read<u32>(%[[VALUE_b]]), deref(read<ptr<u32>>(%[[VALUE_p]]))) [c_builtin="__builtin_umul_overflow"];
 // IR-NEXT:     }

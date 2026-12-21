@@ -56,6 +56,7 @@ int poll(volatile int *p, struct regs *r, vu *u, int a[restrict volatile 4]) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_vu:[0-9]+]] vu = u32;
 // IR-NEXT:     type @type[[TYPE_regs:[0-9]+]] regs = struct {
 // IR-NEXT:         field0 status: volatile i32;

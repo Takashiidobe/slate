@@ -283,6 +283,74 @@ impl Tables<'_> {
                 ir::Type::Numeric(ir::NumericType::Float(_)) | ir::Type::Complex(_)
             )
     }
+
+    pub(super) fn atomic_padded_align(&self, ty: &ir::Type) -> Option<u64> {
+        if self.module.atomic_layout != ir::options::AtomicLayout::Promote {
+            return None;
+        }
+        let (size, natural) = self.storage_of(ty)?;
+        let atomic = self
+            .target
+            .atomic_storage(slate_ir::target_info::StorageLayout {
+                size_bytes: size,
+                alignment_bytes: u32::try_from(natural).ok()?,
+            });
+        let align = u64::from(atomic.alignment_bytes);
+        (align > natural && atomic.size_bytes == size.max(1).next_multiple_of(align))
+            .then_some(align)
+    }
+
+    pub(super) fn atomic_element_stride(&self, ty: &ir::Type) -> Option<u64> {
+        let align = self.atomic_padded_align(ty)?;
+        let (size, _) = self.storage_of(ty)?;
+        Some(size.max(1).next_multiple_of(align))
+    }
+
+    pub(super) fn atomic_array_align(&self, ty: &ir::Type, atomic: bool) -> Option<u64> {
+        if !atomic {
+            return None;
+        }
+        let ir::Type::Array { element, .. } = self.resolve_type(ty) else {
+            return None;
+        };
+        let mut inner = self.resolve_type(element);
+        while let ir::Type::Array { element, .. } = inner {
+            inner = self.resolve_type(element);
+        }
+        self.atomic_padded_align(inner)
+    }
+
+    pub(super) fn atomic_array_storage(&self, ty: &ir::Type, atomic: bool) -> Option<(u64, u64)> {
+        if !atomic {
+            return None;
+        }
+        let ir::Type::Array { element, length } = self.resolve_type(ty) else {
+            return None;
+        };
+        let (elem_size, elem_align) = match self.resolve_type(element) {
+            inner @ ir::Type::Array { .. } => self.atomic_array_storage(inner, true)?,
+            elem => {
+                let (size, _) = self.storage_of(elem)?;
+                let align = self.atomic_padded_align(elem)?;
+                (size.max(1).next_multiple_of(align), align)
+            }
+        };
+        let stride = elem_size.max(1).next_multiple_of(elem_align);
+        Some((stride.checked_mul(length.unwrap_or(0))?, elem_align))
+    }
+}
+
+pub(super) fn atomic_wrapper_name(alignment: u64) -> String {
+    format!("__SlateAtomic{alignment}")
+}
+
+pub(super) fn atomic_wrap(alignment: u64, value: Expr) -> Expr {
+    Expr::Call {
+        func: Box::new(Expr::var(atomic_wrapper_name(alignment).into())),
+        args: vec![value],
+        binding: CallBinding::Generated,
+        unsafe_: rust::Unsafe(false),
+    }
 }
 
 impl FunctionLowerer<'_, '_> {

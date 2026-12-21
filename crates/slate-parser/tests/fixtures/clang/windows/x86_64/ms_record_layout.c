@@ -142,6 +142,7 @@ struct G8 { char c; int x[]; };
 // TARGET-NEXT:         storage d64 [size=8, align=8];
 // TARGET-NEXT:         storage d128 [size=16, align=16];
 // TARGET-NEXT:     }
+// TARGET-NEXT:     atomic_layout = promote;
 // TARGET-NEXT:     type @type[[TYPE_B1:[0-9]+]] B1 = struct {
 // TARGET-NEXT:         field0 a: i8 : 4;
 // TARGET-NEXT:         field1 b: i32 : 4;

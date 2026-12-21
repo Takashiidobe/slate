@@ -37,6 +37,7 @@ int after_warning = 7;
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     global %[[VALUE_after_warning:[0-9]+]] after_warning: i32 [storage=static] = const<i32>(7) [linkage=external];
 // IR-WARN-NEXT: }
 // SLATE-FILECHECK-END IR-WARN

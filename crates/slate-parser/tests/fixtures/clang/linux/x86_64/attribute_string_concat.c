@@ -32,6 +32,7 @@ int use(void) { return old_api() + placed + prefixed + hidden; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_placed:[0-9]+]] placed: i32 [storage=static] = const<i32>(1) [linkage=external] [section="data.custom"];
 // IR-NEXT:     global %[[VALUE_prefixed:[0-9]+]] prefixed: i32 [storage=static] = const<i32>(2) [linkage=external] [section=".wider"];
 // IR-NEXT:     global %[[VALUE_hidden:[0-9]+]] hidden: i32 [storage=static] = const<i32>(3) [linkage=external] [visibility=hidden];

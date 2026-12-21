@@ -156,6 +156,14 @@ impl<'a> Parser<'a> {
                             .error(format!("invalid zero_init_padding_bits `{value}`: {error}"))
                     })?;
                 }
+                "atomic_layout" => {
+                    self.cur.expect("=")?;
+                    let value = self.cur.word()?;
+                    module.atomic_layout = value.parse().map_err(|error| {
+                        self.cur
+                            .error(format!("invalid atomic_layout `{value}`: {error}"))
+                    })?;
+                }
                 "alloca" => {
                     self.cur.expect("[padding=")?;
                     let padding = self.cur.number()?;

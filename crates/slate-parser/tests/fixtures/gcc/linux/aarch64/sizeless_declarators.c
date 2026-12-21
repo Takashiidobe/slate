@@ -31,6 +31,7 @@ void unnamed_list(__builtin_va_list);
 // SVE-NEXT:         storage d64 [size=8, align=8];
 // SVE-NEXT:         storage d128 [size=16, align=16];
 // SVE-NEXT:     }
+// SVE-NEXT:     atomic_layout = unchanged;
 // SVE-NEXT:     type @type[[TYPE_unary_fn:[0-9]+]] unary_fn = ptr<fn(sizeless<svint32_t>) -> sizeless<svint32_t>>;
 // SVE-NEXT:     type @type[[TYPE_predicate_fn:[0-9]+]] predicate_fn = fn(sizeless<svint32_t>, sizeless<svint32_t>) -> sizeless<svbool_t>;
 // SVE-NEXT:     type @type[[TYPE_list_fn:[0-9]+]] list_fn = ptr<fn(i32) -> va_list>;

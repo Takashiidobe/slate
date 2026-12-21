@@ -46,6 +46,7 @@ int f(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i32 [c="int"];
 // IR-NEXT:     type @type[[TYPE_CT:[0-9]+]] CT = i32 [c="const int"] [c_const="true"];
 // IR-NEXT:     type @type[[TYPE_E:[0-9]+]] E = enum : u32 {

@@ -52,6 +52,7 @@ int foo4 (int x)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_foo1:[0-9]+]] foo1: i32 [storage=static] = const<i32>(1) [linkage=external] [asm_name="bar1"];
 // DEFAULT-NEXT:     global %[[VALUE_foo3:[0-9]+]] foo3: i32 [storage=static] = const<i32>(1) [linkage=external] [asm_name="bar3"];
 // DEFAULT-NEXT:     fn %[[VALUE_foo2:[0-9]+]] @foo2(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [asm_name="bar2"] [fallthrough=ub_if_used] {

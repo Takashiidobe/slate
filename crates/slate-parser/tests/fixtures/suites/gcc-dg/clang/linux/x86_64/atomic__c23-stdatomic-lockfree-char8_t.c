@@ -67,6 +67,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_atomic_char8_t:[0-9]+]] atomic_char8_t = u8;
 // DEFAULT-NEXT:     global %[[VALUE_ac8a:[0-9]+]] ac8a: atomic u8 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ac8t:[0-9]+]] ac8t: atomic u8 [storage=static] [linkage=external] [c="atomic_char8_t"];

@@ -36,6 +36,7 @@ int bionic_libc_marker = __BIONIC__;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_bionic_libc_marker:[0-9]+]] bionic_libc_marker: i32 [storage=static] = const<i32>(1) [linkage=external];
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

@@ -43,6 +43,7 @@ void empty(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_narrow:[0-9]+]] @narrow() -> i16 [linkage=internal] [fallthrough=ub_if_used] {
 // IR-NEXT:         return truncate<i16, reason=return, fits=unknown>(const<i32>(65537));
 // IR-NEXT:     }

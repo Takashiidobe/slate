@@ -31,6 +31,7 @@ int *use(void) { return inlined(); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_object:[0-9]+]] object: ptr<i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_cold_noinline:[0-9]+]] @cold_noinline() -> ptr<i32> [linkage=external] [inline=never] [definition=emitted] [cold] [fallthrough=ub_if_used] {

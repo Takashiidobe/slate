@@ -58,6 +58,7 @@ __typeof__ (int [3] [[gnu::deprecated]]) var3; /* { dg-warning "deprecated" } */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_va_type:[0-9]+]] va_type = fn(ptr<const i8>, ...) -> void;
 // DEFAULT-NEXT:     type @type[[TYPE_printf_like_1:[0-9]+]] printf_like_1 = fn(ptr<const i8>, ...) -> void [c="va_type"];

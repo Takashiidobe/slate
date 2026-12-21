@@ -38,6 +38,7 @@ int call(int (^f)(int, ...)) { return f(2, (char)1, (short)2); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = va_list;
 // DEFAULT-NEXT:     global %[[VALUE_sum:[0-9]+]] sum: block<fn(i32, ...) -> i32> [storage=static] = block_literal<block<fn(i32, ...) -> i32>, %[[VALUE0:[0-9]+]], captures=[]> [linkage=external];
 // DEFAULT-NEXT:     block_fn %[[VALUE0]](%[[VALUE_n:[0-9]+]] n: i32, ...) -> i32 {

@@ -59,6 +59,7 @@ int identifier_int64;
 // GNU-NEXT:         storage d64 [size=8, align=8];
 // GNU-NEXT:         storage d128 [size=16, align=16];
 // GNU-NEXT:     }
+// GNU-NEXT:     atomic_layout = promote;
 // GNU-NEXT:     global %[[VALUE_warning_shadow:[0-9]+]] warning_shadow: i32 [storage=static] [linkage=external];
 // GNU-NEXT:     global %[[VALUE_identifier_foo:[0-9]+]] identifier_foo: i32 [storage=static] [linkage=external];
 // GNU-NEXT:     global %[[VALUE_identifier_file:[0-9]+]] identifier_file: i32 [storage=static] [linkage=external];
@@ -89,6 +90,7 @@ int identifier_int64;
 // ISO-NEXT:         storage d64 [size=8, align=8];
 // ISO-NEXT:         storage d128 [size=16, align=16];
 // ISO-NEXT:     }
+// ISO-NEXT:     atomic_layout = promote;
 // ISO-NEXT:     global %[[VALUE_warning_shadow:[0-9]+]] warning_shadow: i32 [storage=static] [linkage=external];
 // ISO-NEXT:     global %[[VALUE_identifier_foo:[0-9]+]] identifier_foo: i32 [storage=static] [linkage=external];
 // ISO-NEXT:     global %[[VALUE_identifier_file:[0-9]+]] identifier_file: i32 [storage=static] [linkage=external];
@@ -121,6 +123,7 @@ int identifier_int64;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_warning_shadow:[0-9]+]] warning_shadow: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_identifier_foo:[0-9]+]] identifier_foo: i32 [storage=static] [linkage=external];
 // C23-NEXT:     global %[[VALUE_identifier_file:[0-9]+]] identifier_file: i32 [storage=static] [linkage=external];

@@ -264,7 +264,15 @@ impl FunctionLowerer<'_, '_> {
                 if let Some(owned) = self.lower_owned_let(variable)? {
                     return Ok(owned);
                 }
-                let alignment = self.tables.over_alignment(&variable.ty, variable.alignment);
+                let atomic_array = self
+                    .tables
+                    .atomic_array_align(&variable.ty, variable.access.atomic)
+                    .is_some();
+                let alignment = self.tables.over_alignment_for(
+                    &variable.ty,
+                    variable.alignment,
+                    variable.access.atomic,
+                );
                 if let Some(borrow) = self.borrow_of(variable.id) {
                     if let Some(initializer) = &variable.initializer
                         && alignment.is_none()
@@ -289,7 +297,8 @@ impl FunctionLowerer<'_, '_> {
                                 value: ValueKind::Aggregate { members, .. },
                                 ..
                             },
-                    }) if self.zeroes_variable_padding(variable)
+                    }) if !atomic_array
+                        && self.zeroes_variable_padding(variable)
                         && !matches!(self.tables.resolve_type(ty), ir::Type::Vector { .. }) =>
                     {
                         Some(members)
@@ -334,6 +343,19 @@ impl FunctionLowerer<'_, '_> {
                     },
                 });
                 let ty = self.lower_binding_type(&variable.ty, variable.id)?;
+                let ty = if atomic_array {
+                    self.wrap_atomic_array(&variable.ty, ty)?
+                } else {
+                    ty
+                };
+                let init = if atomic_array && variable.initializer.is_none() {
+                    Some(
+                        self.atomic_array_zero(&variable.ty, &ty)
+                            .unwrap_or_else(values::zeroed),
+                    )
+                } else {
+                    init
+                };
                 let (ty, init) = match alignment {
                     Some(wrapper) => (
                         self.align_wrapped(&variable.name, wrapper, ty)?,

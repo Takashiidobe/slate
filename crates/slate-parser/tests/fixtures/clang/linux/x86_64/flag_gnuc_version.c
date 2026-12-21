@@ -62,6 +62,7 @@ int val__STRICT_ANSI__[__STRICT_ANSI__ + 1];
 // V543-NEXT:         storage d64 [size=8, align=8];
 // V543-NEXT:         storage d128 [size=16, align=16];
 // V543-NEXT:     }
+// V543-NEXT:     atomic_layout = promote;
 // V543-NEXT:     global %[[VALUE_val__GNUC__:[0-9]+]] val__GNUC__: array<i32, 6> [storage=static] [align=16] [linkage=external];
 // V543-NEXT:     global %[[VALUE_val__GNUC_MINOR__:[0-9]+]] val__GNUC_MINOR__: array<i32, 5> [storage=static] [align=16] [linkage=external];
 // V543-NEXT:     global %[[VALUE_val__GNUC_PATCHLEVEL__:[0-9]+]] val__GNUC_PATCHLEVEL__: array<i32, 4> [storage=static] [align=16] [linkage=external];
@@ -94,6 +95,7 @@ int val__STRICT_ANSI__[__STRICT_ANSI__ + 1];
 // V7-NEXT:         storage d64 [size=8, align=8];
 // V7-NEXT:         storage d128 [size=16, align=16];
 // V7-NEXT:     }
+// V7-NEXT:     atomic_layout = promote;
 // V7-NEXT:     global %[[VALUE_val__GNUC__:[0-9]+]] val__GNUC__: array<i32, 8> [storage=static] [align=16] [linkage=external];
 // V7-NEXT:     global %[[VALUE_val__GNUC_MINOR__:[0-9]+]] val__GNUC_MINOR__: array<i32, 1> [storage=static] [linkage=external];
 // V7-NEXT:     global %[[VALUE_val__GNUC_PATCHLEVEL__:[0-9]+]] val__GNUC_PATCHLEVEL__: array<i32, 1> [storage=static] [linkage=external];
@@ -126,6 +128,7 @@ int val__STRICT_ANSI__[__STRICT_ANSI__ + 1];
 // ZERO-NEXT:         storage d64 [size=8, align=8];
 // ZERO-NEXT:         storage d128 [size=16, align=16];
 // ZERO-NEXT:     }
+// ZERO-NEXT:     atomic_layout = promote;
 // ZERO-NEXT:     global %[[VALUE_val__STDC__:[0-9]+]] val__STDC__: array<i32, 2> [storage=static] [linkage=external];
 // ZERO-NEXT: }
 // SLATE-FILECHECK-END ZERO
@@ -152,6 +155,7 @@ int val__STRICT_ANSI__[__STRICT_ANSI__ + 1];
 // EMPTY-C99-NEXT:         storage d64 [size=8, align=8];
 // EMPTY-C99-NEXT:         storage d128 [size=16, align=16];
 // EMPTY-C99-NEXT:     }
+// EMPTY-C99-NEXT:     atomic_layout = promote;
 // EMPTY-C99-NEXT:     global %[[VALUE_val__STDC__:[0-9]+]] val__STDC__: array<i32, 2> [storage=static] [linkage=external];
 // EMPTY-C99-NEXT:     global %[[VALUE_val__STRICT_ANSI__:[0-9]+]] val__STRICT_ANSI__: array<i32, 2> [storage=static] [linkage=external];
 // EMPTY-C99-NEXT: }
@@ -179,6 +183,7 @@ int val__STRICT_ANSI__[__STRICT_ANSI__ + 1];
 // MINOR-NEXT:         storage d64 [size=8, align=8];
 // MINOR-NEXT:         storage d128 [size=16, align=16];
 // MINOR-NEXT:     }
+// MINOR-NEXT:     atomic_layout = promote;
 // MINOR-NEXT:     global %[[VALUE_val__GNUC__:[0-9]+]] val__GNUC__: array<i32, 1> [storage=static] [linkage=external];
 // MINOR-NEXT:     global %[[VALUE_val__GNUC_MINOR__:[0-9]+]] val__GNUC_MINOR__: array<i32, 2> [storage=static] [linkage=external];
 // MINOR-NEXT:     global %[[VALUE_val__GNUC_PATCHLEVEL__:[0-9]+]] val__GNUC_PATCHLEVEL__: array<i32, 1> [storage=static] [linkage=external];
@@ -211,6 +216,7 @@ int val__STRICT_ANSI__[__STRICT_ANSI__ + 1];
 // MS-COMPAT-NEXT:         storage d64 [size=8, align=8];
 // MS-COMPAT-NEXT:         storage d128 [size=16, align=16];
 // MS-COMPAT-NEXT:     }
+// MS-COMPAT-NEXT:     atomic_layout = promote;
 // MS-COMPAT-NEXT:     global %[[VALUE_val__GNUC__:[0-9]+]] val__GNUC__: array<i32, 6> [storage=static] [align=16] [linkage=external];
 // MS-COMPAT-NEXT:     global %[[VALUE_val__GNUC_MINOR__:[0-9]+]] val__GNUC_MINOR__: array<i32, 1> [storage=static] [linkage=external];
 // MS-COMPAT-NEXT:     global %[[VALUE_val__GNUC_PATCHLEVEL__:[0-9]+]] val__GNUC_PATCHLEVEL__: array<i32, 1> [storage=static] [linkage=external];
@@ -242,5 +248,6 @@ int val__STRICT_ANSI__[__STRICT_ANSI__ + 1];
 // MS-ZERO-NEXT:         storage d64 [size=8, align=8];
 // MS-ZERO-NEXT:         storage d128 [size=16, align=16];
 // MS-ZERO-NEXT:     }
+// MS-ZERO-NEXT:     atomic_layout = promote;
 // MS-ZERO-NEXT: }
 // SLATE-FILECHECK-END MS-ZERO

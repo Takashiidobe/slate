@@ -27,6 +27,7 @@ int asm_value = 1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     asm "top_basic" [dialect=att];
 // DEFAULT-NEXT:     asm "concat" [dialect=att];
 // DEFAULT-NEXT:     global %[[VALUE_asm_value:[0-9]+]] asm_value: i32 [storage=static] = const<i32>(1) [linkage=external];

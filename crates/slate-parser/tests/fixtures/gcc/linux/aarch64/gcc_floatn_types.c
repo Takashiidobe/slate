@@ -65,6 +65,7 @@ _Static_assert(sizeof(_Float64x) == 16, "");
 // AARCH64-NEXT:         storage d64 [size=8, align=8];
 // AARCH64-NEXT:         storage d128 [size=16, align=16];
 // AARCH64-NEXT:     }
+// AARCH64-NEXT:     atomic_layout = unchanged;
 // AARCH64-NEXT:     global %[[VALUE_f32:[0-9]+]] f32: f32 [storage=static] = const<f32>(1.5) [linkage=external];
 // AARCH64-NEXT:     global %[[VALUE_f64:[0-9]+]] f64: f64 [storage=static] = const<f64>(2.5) [linkage=external];
 // AARCH64-NEXT:     global %[[VALUE_f32x:[0-9]+]] f32x: f64 [storage=static] = const<f64>(3.5) [linkage=external];

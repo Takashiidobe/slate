@@ -41,6 +41,7 @@ enum E e;
 // COMPATIBLE-NEXT:         storage d64 [size=8, align=8];
 // COMPATIBLE-NEXT:         storage d128 [size=16, align=16];
 // COMPATIBLE-NEXT:     }
+// COMPATIBLE-NEXT:     atomic_layout = promote;
 // COMPATIBLE-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // COMPATIBLE-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE1:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // COMPATIBLE-NEXT: }
@@ -68,6 +69,7 @@ enum E e;
 // SAME_TAGS_C23-NEXT:         storage d64 [size=8, align=8];
 // SAME_TAGS_C23-NEXT:         storage d128 [size=16, align=16];
 // SAME_TAGS_C23-NEXT:     }
+// SAME_TAGS_C23-NEXT:     atomic_layout = promote;
 // SAME_TAGS_C23-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // SAME_TAGS_C23-NEXT:         field0 a: i32;
 // SAME_TAGS_C23-NEXT:     } [size=4, align=4, offsets=[0]];

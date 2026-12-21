@@ -37,6 +37,7 @@ typedef int (__attribute__((preserve_most)) *callback)(int);
 // DEFINITION-NEXT:         storage d64 [size=8, align=8];
 // DEFINITION-NEXT:         storage d128 [size=16, align=16];
 // DEFINITION-NEXT:     }
+// DEFINITION-NEXT:     atomic_layout = promote;
 // DEFINITION-NEXT:     fn %[[VALUE_callback:[0-9]+]] @callback(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=sysv64 preserve_most(scalar) -> scalar] [fallthrough=ub_if_used] {
 // DEFINITION-NEXT:         return read<i32>(%[[VALUE_x]]);
 // DEFINITION-NEXT:     }
@@ -65,6 +66,7 @@ typedef int (__attribute__((preserve_most)) *callback)(int);
 // TYPEDEF-NEXT:         storage d64 [size=8, align=8];
 // TYPEDEF-NEXT:         storage d128 [size=16, align=16];
 // TYPEDEF-NEXT:     }
+// TYPEDEF-NEXT:     atomic_layout = promote;
 // TYPEDEF-NEXT:     type @type[[TYPE_callback:[0-9]+]] callback = fn preserve_most(i32) -> i32;
 // TYPEDEF-NEXT: }
 // SLATE-FILECHECK-END TYPEDEF
@@ -91,6 +93,7 @@ typedef int (__attribute__((preserve_most)) *callback)(int);
 // POINTER-NEXT:         storage d64 [size=8, align=8];
 // POINTER-NEXT:         storage d128 [size=16, align=16];
 // POINTER-NEXT:     }
+// POINTER-NEXT:     atomic_layout = promote;
 // POINTER-NEXT:     type @type[[TYPE_callback:[0-9]+]] callback = ptr<fn preserve_most(i32) -> i32>;
 // POINTER-NEXT: }
 // SLATE-FILECHECK-END POINTER
@@ -117,6 +120,7 @@ typedef int (__attribute__((preserve_most)) *callback)(int);
 // SCOPED-NEXT:         storage d64 [size=8, align=8];
 // SCOPED-NEXT:         storage d128 [size=16, align=16];
 // SCOPED-NEXT:     }
+// SCOPED-NEXT:     atomic_layout = promote;
 // SCOPED-NEXT:     fn %[[VALUE_callback:[0-9]+]] @callback(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=sysv64 preserve_most(scalar) -> scalar];
 // SCOPED-NEXT: }
 // SLATE-FILECHECK-END SCOPED

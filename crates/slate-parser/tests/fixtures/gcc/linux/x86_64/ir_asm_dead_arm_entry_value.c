@@ -76,6 +76,7 @@ void *k(void) { return kept_label(table); }
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = unchanged;
 // O2-NEXT:     alloca [padding=8, align=16];
 // O2-NEXT:     type @type[[TYPE_key:[0-9]+]] key = struct {
 // O2-NEXT:         field0 enabled: i32;

@@ -32,6 +32,7 @@ int plain_named = '\u00e9';
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     global %[[VALUE_narrow:[0-9]+]] narrow: array<i8, 6> [storage=static] [const] = code_units<array<i8, 6>>([195, 169, 226, 130, 172, 0]) [linkage=external];
 // IR-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<u16, 6> [storage=static] [const] = code_units<array<u16, 6>>([195, 169, 226, 8218, 172, 0]) [linkage=external];
 // IR-NEXT:     global %[[VALUE_utf8:[0-9]+]] utf8: array<i8, 5> [storage=static] [const] = code_units<array<i8, 5>>([195, 131, 194, 169, 0]) [linkage=external];

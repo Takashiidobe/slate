@@ -44,6 +44,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_u64:[0-9]+]] u64 = u64;
 // DEFAULT-NEXT:     global %[[VALUE_g:[0-9]+]] g: u64 [storage=static] [linkage=external] [c="u64"];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: u64 [c="u64"], %[[VALUE_b:[0-9]+]] b: u64 [c="u64"], %[[VALUE_c:[0-9]+]] c: u64 [c="u64"], %[[VALUE_r:[0-9]+]] r: ptr<u64> [c="u64 *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(u64, u64, u64, u64 *)"] {

@@ -67,6 +67,7 @@ int read_units(struct S2 *s2, struct S13 *s13) { return s2->b + s13->c; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_S1:[0-9]+]] S1 = struct {
 // IR-NEXT:         field0 a: i32 : 3;
 // IR-NEXT:         field1 c: i8;

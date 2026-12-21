@@ -37,6 +37,7 @@ struct pair record(struct pair value) { return value; }
 // ARMV7-LINUX-GNUEABIHF-MSVC-NEXT:         storage d64 [size=8, align=8];
 // ARMV7-LINUX-GNUEABIHF-MSVC-NEXT:         storage d128 [size=16, align=16];
 // ARMV7-LINUX-GNUEABIHF-MSVC-NEXT:     }
+// ARMV7-LINUX-GNUEABIHF-MSVC-NEXT:     atomic_layout = lock_prefix;
 // ARMV7-LINUX-GNUEABIHF-MSVC-NEXT:     alloca [padding=0, align=8];
 // ARMV7-LINUX-GNUEABIHF-MSVC-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // ARMV7-LINUX-GNUEABIHF-MSVC-NEXT:         field0 a: i32;

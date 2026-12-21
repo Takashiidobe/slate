@@ -40,6 +40,7 @@ int fast_math = -1;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_arm_fp_fast:[0-9]+]] arm_fp_fast: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT: }
@@ -66,6 +67,7 @@ int fast_math = -1;
 // UNSAFE-NEXT:         storage d64 [size=8, align=8];
 // UNSAFE-NEXT:         storage d128 [size=16, align=16];
 // UNSAFE-NEXT:     }
+// UNSAFE-NEXT:     atomic_layout = promote;
 // UNSAFE-NEXT:     global %[[VALUE_arm_fp_fast:[0-9]+]] arm_fp_fast: i32 [storage=static] = const<i32>(1) [linkage=external];
 // UNSAFE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // UNSAFE-NEXT: }
@@ -92,6 +94,7 @@ int fast_math = -1;
 // SIGNED-NEXT:         storage d64 [size=8, align=8];
 // SIGNED-NEXT:         storage d128 [size=16, align=16];
 // SIGNED-NEXT:     }
+// SIGNED-NEXT:     atomic_layout = promote;
 // SIGNED-NEXT:     global %[[VALUE_arm_fp_fast:[0-9]+]] arm_fp_fast: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // SIGNED-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = neg<i32>(const<i32>(1)) [linkage=external];
 // SIGNED-NEXT: }

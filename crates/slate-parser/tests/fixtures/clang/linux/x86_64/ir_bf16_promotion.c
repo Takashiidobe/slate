@@ -43,6 +43,7 @@ __attribute__((target("avx512bf16,avx512vl"))) __m128bh maskz256(__mmask8 k, __m
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE___m128i:[0-9]+]] __m128i = vector<i64, 2>;
 // IR-NEXT:     type @type[[TYPE___v2di:[0-9]+]] __v2di = vector<i64, 2>;
 // IR-NEXT:     type @type[[TYPE___v8bf:[0-9]+]] __v8bf = vector<bf16, 8>;

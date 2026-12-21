@@ -33,6 +33,7 @@ int widened(void) { return (int)(3wb + 4wb); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_narrow_signed:[0-9]+]] narrow_signed: i2b [storage=static] = const<i2b>(1) [linkage=external] [c="_BitInt(2)"];
 // IR-NEXT:     global %[[VALUE_narrow_unsigned:[0-9]+]] narrow_unsigned: u1b [storage=static] = const<u1b>(0) [linkage=external] [c="unsigned _BitInt(1)"];
 // IR-NEXT:     global %[[VALUE_hex_signed:[0-9]+]] hex_signed: i9b [storage=static] = const<i9b>(255) [linkage=external] [c="_BitInt(9)"];

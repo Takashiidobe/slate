@@ -78,6 +78,7 @@ void asm_arm_pruned(int n) {
 // O0-NEXT:         storage d64 [size=8, align=8];
 // O0-NEXT:         storage d128 [size=16, align=16];
 // O0-NEXT:     }
+// O0-NEXT:     atomic_layout = promote;
 // O0-NEXT:     type @type[[TYPE_freq:[0-9]+]] freq = enum : u32 {
 // O0-NEXT:         %[[VALUE_NORMAL:[0-9]+]] NORMAL = const<i32>(0);
 // O0-NEXT:         %[[VALUE_LIKELY:[0-9]+]] LIKELY = const<i32>(1);
@@ -150,6 +151,7 @@ void asm_arm_pruned(int n) {
 // O2-NEXT:         storage d64 [size=8, align=8];
 // O2-NEXT:         storage d128 [size=16, align=16];
 // O2-NEXT:     }
+// O2-NEXT:     atomic_layout = promote;
 // O2-NEXT:     type @type[[TYPE_freq:[0-9]+]] freq = enum : u32 {
 // O2-NEXT:         %[[VALUE_NORMAL:[0-9]+]] NORMAL = const<i32>(0);
 // O2-NEXT:         %[[VALUE_LIKELY:[0-9]+]] LIKELY = const<i32>(1);

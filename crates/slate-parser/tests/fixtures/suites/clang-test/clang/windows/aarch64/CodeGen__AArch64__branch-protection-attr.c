@@ -73,6 +73,7 @@ void gcs() {}
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_none:[0-9]+]] @none(unprototyped) -> void [linkage=external] [target=branch-protection=none] [fallthrough=ret_void] {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_std:[0-9]+]] @std(unprototyped) -> void [linkage=external] [target=branch-protection=standard] [fallthrough=ret_void] {

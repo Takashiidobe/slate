@@ -43,6 +43,7 @@ int locals(int n) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_row:[0-9]+]] row = vla<i32, %[[VALUE0:[0-9]+]]>;
 // IR-NEXT:     fn %[[VALUE_unevaluated:[0-9]+]] @unevaluated(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_a:[0-9]+]] a: ptr<vla<i32, *>>) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_evaluated:[0-9]+]] @evaluated(%[[VALUE_n_2:[0-9]+]] n: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<vla<i32, %[[VALUE1:[0-9]+]]>>) -> i32 [linkage=external] [fallthrough=ub_if_used] {

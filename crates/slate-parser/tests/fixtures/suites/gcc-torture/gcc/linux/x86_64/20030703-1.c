@@ -33,6 +33,7 @@ void MBMotionEstimation(int *act_block, int block)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_SAD_Block:[0-9]+]] @SAD_Block(%[[VALUE0:[0-9]+]] <unnamed>: ptr<i32>) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_MBMotionEstimation:[0-9]+]] @MBMotionEstimation(%[[VALUE_act_block:[0-9]+]] act_block: ptr<i32>, %[[VALUE_block:[0-9]+]] block: i32) -> void [linkage=external] [fallthrough=ret_void] {

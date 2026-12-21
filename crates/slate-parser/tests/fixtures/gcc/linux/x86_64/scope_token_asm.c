@@ -37,6 +37,7 @@ out:;
 // GNU17-NEXT:         storage d64 [size=8, align=8];
 // GNU17-NEXT:         storage d128 [size=16, align=16];
 // GNU17-NEXT:     }
+// GNU17-NEXT:     atomic_layout = unchanged;
 // GNU17-NEXT:     alloca [padding=8, align=16];
 // GNU17-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_v:[0-9]+]] v: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // GNU17-NEXT:         asm volatile "nop" [dialect=att] [options=nomem,nostack] {
@@ -84,6 +85,7 @@ out:;
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = unchanged;
 // C17-NEXT:     alloca [padding=8, align=16];
 // C17-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_v:[0-9]+]] v: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C17-NEXT:         asm volatile "nop" [dialect=att] [options=nomem,nostack] {
@@ -131,6 +133,7 @@ out:;
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = unchanged;
 // C23-NEXT:     alloca [padding=8, align=16];
 // C23-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_v:[0-9]+]] v: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C23-NEXT:         asm volatile "nop" [dialect=att] [options=nomem,nostack] {

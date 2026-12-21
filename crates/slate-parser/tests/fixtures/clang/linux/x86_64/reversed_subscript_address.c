@@ -35,6 +35,7 @@ _Static_assert(nested == 40 && reversed == nested && direct == 24, "");
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_record:[0-9]+]] record = struct {
 // IR-NEXT:         field0 tag: i8;
 // IR-NEXT:         field1 <anonymous>: @type[[TYPE0:[0-9]+]];

@@ -53,6 +53,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_uint32_t:[0-9]+]] uint32_t = u32;
 // DEFAULT-NEXT:     fn %[[VALUE_fake_swap32:[0-9]+]] @fake_swap32(%[[VALUE_in:[0-9]+]] in: u32 [c="uint32_t"]) -> u32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="uint32_t(uint32_t)"] {

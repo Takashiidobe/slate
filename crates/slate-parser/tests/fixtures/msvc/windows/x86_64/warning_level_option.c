@@ -36,6 +36,7 @@ long level = _MSVC_WARNING_LEVEL;
 // NONE-NEXT:         storage d64 [size=8, align=8];
 // NONE-NEXT:         storage d128 [size=16, align=16];
 // NONE-NEXT:     }
+// NONE-NEXT:     atomic_layout = lock_prefix;
 // NONE-NEXT:     global %[[VALUE_level:[0-9]+]] level: i32 [storage=static] = const<i32>(1) [linkage=external];
 // NONE-NEXT: }
 // SLATE-FILECHECK-END NONE
@@ -61,6 +62,7 @@ long level = _MSVC_WARNING_LEVEL;
 // W3-NEXT:         storage d64 [size=8, align=8];
 // W3-NEXT:         storage d128 [size=16, align=16];
 // W3-NEXT:     }
+// W3-NEXT:     atomic_layout = lock_prefix;
 // W3-NEXT:     global %[[VALUE_level:[0-9]+]] level: i32 [storage=static] = const<i32>(3) [linkage=external];
 // W3-NEXT: }
 // SLATE-FILECHECK-END W3
@@ -86,6 +88,7 @@ long level = _MSVC_WARNING_LEVEL;
 // SEPARATE-NEXT:         storage d64 [size=8, align=8];
 // SEPARATE-NEXT:         storage d128 [size=16, align=16];
 // SEPARATE-NEXT:     }
+// SEPARATE-NEXT:     atomic_layout = lock_prefix;
 // SEPARATE-NEXT:     global %[[VALUE_level:[0-9]+]] level: i32 [storage=static] = const<i32>(4) [linkage=external];
 // SEPARATE-NEXT: }
 // SLATE-FILECHECK-END SEPARATE
@@ -111,6 +114,7 @@ long level = _MSVC_WARNING_LEVEL;
 // OUT_OF_RANGE-NEXT:         storage d64 [size=8, align=8];
 // OUT_OF_RANGE-NEXT:         storage d128 [size=16, align=16];
 // OUT_OF_RANGE-NEXT:     }
+// OUT_OF_RANGE-NEXT:     atomic_layout = lock_prefix;
 // OUT_OF_RANGE-NEXT:     global %[[VALUE_level:[0-9]+]] level: i32 [storage=static] = const<i32>(1) [linkage=external];
 // OUT_OF_RANGE-NEXT: }
 // SLATE-FILECHECK-END OUT_OF_RANGE
@@ -136,6 +140,7 @@ long level = _MSVC_WARNING_LEVEL;
 // NO_WARNINGS-NEXT:         storage d64 [size=8, align=8];
 // NO_WARNINGS-NEXT:         storage d128 [size=16, align=16];
 // NO_WARNINGS-NEXT:     }
+// NO_WARNINGS-NEXT:     atomic_layout = lock_prefix;
 // NO_WARNINGS-NEXT:     global %[[VALUE_level:[0-9]+]] level: i32 [storage=static] = const<i32>(0) [linkage=external];
 // NO_WARNINGS-NEXT: }
 // SLATE-FILECHECK-END NO_WARNINGS
@@ -161,6 +166,7 @@ long level = _MSVC_WARNING_LEVEL;
 // LAST_WINS-NEXT:         storage d64 [size=8, align=8];
 // LAST_WINS-NEXT:         storage d128 [size=16, align=16];
 // LAST_WINS-NEXT:     }
+// LAST_WINS-NEXT:     atomic_layout = lock_prefix;
 // LAST_WINS-NEXT:     global %[[VALUE_level:[0-9]+]] level: i32 [storage=static] = const<i32>(2) [linkage=external];
 // LAST_WINS-NEXT: }
 // SLATE-FILECHECK-END LAST_WINS
@@ -186,6 +192,7 @@ long level = _MSVC_WARNING_LEVEL;
 // WALL-NEXT:         storage d64 [size=8, align=8];
 // WALL-NEXT:         storage d128 [size=16, align=16];
 // WALL-NEXT:     }
+// WALL-NEXT:     atomic_layout = lock_prefix;
 // WALL-NEXT:     global %[[VALUE_level:[0-9]+]] level: i32 [storage=static] = const<i32>(100) [linkage=external];
 // WALL-NEXT: }
 // SLATE-FILECHECK-END WALL

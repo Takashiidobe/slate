@@ -49,6 +49,7 @@ _BitInt(128) t = (-170141183460469231731687303715884105727wb - 1wb) / 2wb * 3wb;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i161b [storage=static] = mul<i161b, overflow=ub>(div<i161b, by_zero=ub, min_by_neg_one=ub>(const<i161b>(1461501637330902918203684832716283019655932542975), widen<i161b, reason=usual_arith>(const<i3b>(2))), widen<i161b, reason=usual_arith>(const<i3b>(2))) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i160b [storage=static] = mul<i160b, overflow=ub>(div<i160b, by_zero=ub, min_by_neg_one=ub>(const<i160b>(730750818665451459101842416358141509827966271487), widen<i160b, reason=usual_arith>(const<i3b>(2))), widen<i160b, reason=usual_arith>(const<i3b>(2))) [linkage=external];

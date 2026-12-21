@@ -57,6 +57,7 @@ void operators(int s, unsigned u, short small, unsigned long amount, double f) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_operators:[0-9]+]] @operators(%[[VALUE_s:[0-9]+]] s: i32, %[[VALUE_u:[0-9]+]] u: u32, %[[VALUE_small:[0-9]+]] small: i16, %[[VALUE_amount:[0-9]+]] amount: u64, %[[VALUE_f:[0-9]+]] f: f64) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         add<i32, overflow=trap>(read<i32>(%[[VALUE_s]]), read<i32>(%[[VALUE_s]]));
 // IR-NEXT:         sub<i32, overflow=trap>(read<i32>(%[[VALUE_s]]), read<i32>(%[[VALUE_s]]));

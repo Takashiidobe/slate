@@ -64,6 +64,7 @@ reset_lists ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_node_type:[0-9]+]] node_type = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_INITIAL:[0-9]+]] INITIAL = const<i32>(0);

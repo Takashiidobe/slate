@@ -50,6 +50,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_code:[0-9]+]] code: array<i32, 5> [storage=static] [align=16] = aggregate<array<i32, 5>, zero_fill=false>(index0 = const<i32>(0), index1 = const<i32>(0), index2 = const<i32>(0), index3 = const<i32>(0), index4 = const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_l:[0-9]+]] l: array<ptr<const void>, 2> [storage=static] [align=16] = aggregate<array<ptr<const void>, 2>, zero_fill=false>(index0 = pointer_cast<ptr<const void>, reason=assign>(label_addr<ptr<void>>(%[[VALUE_lab0:[0-9]+]])), index1 = pointer_cast<ptr<const void>, reason=assign>(label_addr<ptr<void>>(%[[VALUE_end:[0-9]+]]))) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {

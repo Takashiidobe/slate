@@ -33,6 +33,7 @@ int ss = sizeof (static int) { 1 }; /* { dg-error "ISO C90 forbids compound lite
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ps:[0-9]+]] ps: ptr<i32> [storage=static] = addr_of<ptr<i32>>(compound_literal %[[VALUE0:[0-9]+]] [storage=static] = const<i32>(1)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ss:[0-9]+]] ss: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, i32>(4) [c="__size_t"])) [linkage=external];

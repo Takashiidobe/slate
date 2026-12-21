@@ -41,6 +41,7 @@ int roundtrip(int *p) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_fill:[0-9]+]] @fill(%[[VALUE_cursor:[0-9]+]] cursor: ptr<i8>, %[[VALUE_end:[0-9]+]] end: ptr<i8>, %[[VALUE_value:[0-9]+]] value: i8) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         while %[[VALUE0:[0-9]+]] lt<ptr<i8>>(read<ptr<i8>>(%[[VALUE_cursor]]), read<ptr<i8>>(%[[VALUE_end]]))
 // IR-NEXT:             let %[[VALUE1:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_cursor]]);

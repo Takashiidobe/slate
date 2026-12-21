@@ -31,6 +31,7 @@ int value;
 // IR-C17-NEXT:         storage d64 [size=8, align=8];
 // IR-C17-NEXT:         storage d128 [size=16, align=16];
 // IR-C17-NEXT:     }
+// IR-C17-NEXT:     atomic_layout = promote;
 // IR-C17-NEXT:     global %[[VALUE_value:[0-9]+]] value: i32 [storage=static] [linkage=external];
 // IR-C17-NEXT: }
 // SLATE-FILECHECK-END IR-C17

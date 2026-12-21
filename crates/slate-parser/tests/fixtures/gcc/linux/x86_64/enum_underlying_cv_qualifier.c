@@ -36,6 +36,7 @@ enum E e = A;
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = unchanged;
 // IR-DEFAULT-NEXT:     type @type[[TYPE_CI:[0-9]+]] CI = i32;
 // IR-DEFAULT-NEXT:     type @type[[TYPE_E:[0-9]+]] E = enum : i32 {
 // IR-DEFAULT-NEXT:         %[[VALUE_A:[0-9]+]] A = const<@type[[TYPE_E]]>(0);

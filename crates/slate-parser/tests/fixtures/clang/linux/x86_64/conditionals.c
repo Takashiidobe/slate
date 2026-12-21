@@ -40,6 +40,7 @@ typedef int Socket;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_HANDLE:[0-9]+]] HANDLE = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_Socket:[0-9]+]] Socket = i32;
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {
@@ -70,6 +71,7 @@ typedef int Socket;
 // WIN32-NEXT:         storage d64 [size=8, align=8];
 // WIN32-NEXT:         storage d128 [size=16, align=16];
 // WIN32-NEXT:     }
+// WIN32-NEXT:     atomic_layout = promote;
 // WIN32-NEXT:     type @type[[TYPE_HANDLE:[0-9]+]] HANDLE = i32;
 // WIN32-NEXT:     type @type[[TYPE_Socket:[0-9]+]] Socket = i32 [c="HANDLE"];
 // WIN32-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {

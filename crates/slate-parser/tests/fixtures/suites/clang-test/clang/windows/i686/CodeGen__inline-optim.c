@@ -40,6 +40,7 @@ void foo(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_pa:[0-9]+]] pa: ptr<volatile i32> [storage=static] = pointer_cast<ptr<volatile i32>, reason=assign>(int_to_ptr<ptr<i32>, reason=explicit>(const<i32>(4096))) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_inline_hint:[0-9]+]] @inline_hint(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: i32) -> i32 [linkage=external] [inline=hint] [definition=discardable] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return add<i32, overflow=ub>(read<i32>(%[[VALUE_a]]), read<i32>(%[[VALUE_b]]));

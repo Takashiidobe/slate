@@ -32,6 +32,7 @@ void load_quad(int32_t out[16], const int32_t *in) { __builtin_neon_vld1q_x4_v(o
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_int32_t:[0-9]+]] int32_t = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_int64_t:[0-9]+]] int64_t = i64;
 // DEFAULT-NEXT:     type @type[[TYPE_float16_t:[0-9]+]] float16_t = f16;

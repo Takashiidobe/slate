@@ -58,6 +58,7 @@ FOO(int bar7; _Pragma("unknown4")) /* { dg-warning "-:unknown4" "unknown4" } */
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_bar1:[0-9]+]] bar1: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_bar2:[0-9]+]] bar2: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_bar3:[0-9]+]] bar3: i32 [storage=static] [linkage=external];

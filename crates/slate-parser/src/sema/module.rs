@@ -46,6 +46,7 @@ impl TypeResolver {
     pub(super) fn empty_module(&self) -> Module {
         let mut module = Module::new(self.dialect().target().clone());
         module.zero_init_padding_bits = self.dialect().options().codegen.zero_init_padding_bits;
+        module.atomic_layout = super::ir_attributes::atomic_layout(self.dialect());
         module.alloca = super::ir_attributes::alloca_layout(self.dialect());
         module.hosted = self.dialect().options().hosted;
         module.nostdinc = self.dialect().options().nostdinc;

@@ -51,6 +51,7 @@ choice:
 // C2Y-NEXT:         storage d64 [size=8, align=8];
 // C2Y-NEXT:         storage d128 [size=16, align=16];
 // C2Y-NEXT:     }
+// C2Y-NEXT:     atomic_layout = unchanged;
 // C2Y-NEXT:     alloca [padding=8, align=16];
 // C2Y-NEXT:     fn %[[VALUE_named_loops:[0-9]+]] @named_loops(%[[VALUE_n:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C2Y-NEXT:         label %[[VALUE_outer:[0-9]+]] outer:
@@ -117,6 +118,7 @@ choice:
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = unchanged;
 // C23-NEXT:     alloca [padding=8, align=16];
 // C23-NEXT:     fn %[[VALUE_named_loops:[0-9]+]] @named_loops(%[[VALUE_n:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C23-NEXT:         label %[[VALUE_outer:[0-9]+]] outer:
@@ -183,6 +185,7 @@ choice:
 // GNU17-NEXT:         storage d64 [size=8, align=8];
 // GNU17-NEXT:         storage d128 [size=16, align=16];
 // GNU17-NEXT:     }
+// GNU17-NEXT:     atomic_layout = unchanged;
 // GNU17-NEXT:     alloca [padding=8, align=16];
 // GNU17-NEXT:     fn %[[VALUE_named_loops:[0-9]+]] @named_loops(%[[VALUE_n:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // GNU17-NEXT:         label %[[VALUE_outer:[0-9]+]] outer:

@@ -64,6 +64,7 @@ main (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: volatile ptr<fn() -> void> [storage=static] [linkage=external] [c="volatile typeof(&f)"];
 // DEFAULT-NEXT:     global %[[VALUE_pp:[0-9]+]] pp: volatile ptr<volatile ptr<fn() -> void>> [storage=static] [linkage=external] [c="volatile typeof(&p)"];

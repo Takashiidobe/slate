@@ -43,6 +43,7 @@ void test_cpuidex(unsigned level, unsigned count) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_size_t_2:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     global %[[VALUE_cpuid_info:[0-9]+]] cpuid_info: array<i32, 4> [storage=static] [align=16] [linkage=external];

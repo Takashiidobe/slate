@@ -77,6 +77,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE_u32:[0-9]+]] u32 = u32;
 // DEFAULT-NEXT:     global %[[VALUE_deadfish:[0-9]+]] deadfish: u32 [storage=static] [const] = reinterpret<u32, reason=assign>(const<u32>(3735941461)) [c="u32"] [linkage=internal] [c="const u32"];

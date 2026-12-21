@@ -43,6 +43,7 @@ void compound_call(void) { *where() += change(); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     global %[[VALUE_g:[0-9]+]] g: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_kept:[0-9]+]] kept: i32 [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_change:[0-9]+]] @change() -> i32 [linkage=external];

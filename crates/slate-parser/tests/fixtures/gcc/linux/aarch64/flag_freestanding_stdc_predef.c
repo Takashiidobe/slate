@@ -41,6 +41,7 @@ int val_STDC_PREDEF_H;
 // HOSTED-NEXT:         storage d64 [size=8, align=8];
 // HOSTED-NEXT:         storage d128 [size=16, align=16];
 // HOSTED-NEXT:     }
+// HOSTED-NEXT:     atomic_layout = unchanged;
 // HOSTED-NEXT:     global %[[VALUE_val__STDC_IEC_559__:[0-9]+]] val__STDC_IEC_559__: i32 [storage=static] [linkage=external];
 // HOSTED-NEXT:     global %[[VALUE_val__STDC_IEC_559_COMPLEX__:[0-9]+]] val__STDC_IEC_559_COMPLEX__: i32 [storage=static] [linkage=external];
 // HOSTED-NEXT:     global %[[VALUE_val__STDC_IEC_60559_BFP__:[0-9]+]] val__STDC_IEC_60559_BFP__: i32 [storage=static] [linkage=external];
@@ -71,5 +72,6 @@ int val_STDC_PREDEF_H;
 // FREESTANDING-NEXT:         storage d128 [size=16, align=16];
 // FREESTANDING-NEXT:     }
 // FREESTANDING-NEXT:     freestanding;
+// FREESTANDING-NEXT:     atomic_layout = unchanged;
 // FREESTANDING-NEXT: }
 // SLATE-FILECHECK-END FREESTANDING

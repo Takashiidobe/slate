@@ -45,6 +45,7 @@ void call(void) { function_reference(); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_above:[0-9]+]] above: i32 [storage=static] [align=16] [linkage=external];
 // IR-NEXT:     global %[[VALUE_below:[0-9]+]] below: i32 [storage=static] [align=1] [linkage=external];
 // IR-NEXT:     global %[[VALUE_natural:[0-9]+]] natural: i32 [storage=static] [linkage=external];

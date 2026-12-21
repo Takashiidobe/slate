@@ -37,6 +37,7 @@ void f(int *restrict a[2], restrict ipa b, int *restrict c[restrict]);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_ipa:[0-9]+]] ipa = array<ptr<i32>, 2>;
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: array<ptr<i32>, 2> [storage=static] [restrict] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: array<ptr<i32>, 2> [storage=static] [restrict] [align=16] [linkage=external] [c="restrict ipa"];

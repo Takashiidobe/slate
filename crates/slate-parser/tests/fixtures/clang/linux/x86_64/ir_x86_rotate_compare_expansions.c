@@ -39,6 +39,7 @@ __attribute__((target("xop"))) v2l compare_true(v2l a, v2l b) { return __builtin
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v16c:[0-9]+]] v16c = vector<i8, 16>;
 // IR-NEXT:     type @type[[TYPE_v8s:[0-9]+]] v8s = vector<i16, 8>;
 // IR-NEXT:     type @type[[TYPE_v4i:[0-9]+]] v4i = vector<i32, 4>;

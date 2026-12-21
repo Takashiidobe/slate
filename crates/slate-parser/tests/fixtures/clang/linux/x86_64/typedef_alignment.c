@@ -56,6 +56,7 @@ int locals(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_raised:[0-9]+]] raised = i32;
 // IR-NEXT:     type @type[[TYPE_lowered:[0-9]+]] lowered = i32;
 // IR-NEXT:     type @type[[TYPE_chained:[0-9]+]] chained = i32 [c="raised"];

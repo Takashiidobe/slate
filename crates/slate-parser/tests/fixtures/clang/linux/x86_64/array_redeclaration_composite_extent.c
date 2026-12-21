@@ -44,6 +44,7 @@ int sizes(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_handler:[0-9]+]] handler = struct {
 // DEFAULT-NEXT:         field0 name: ptr<const i8>;
 // DEFAULT-NEXT:         field1 value: i32;

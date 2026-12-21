@@ -65,6 +65,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_cp:[0-9]+]] cp: ptr<u64> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_m:[0-9]+]] m: u64 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_r:[0-9]+]] r: array<u64, 64> [storage=static] [align=16] [linkage=internal];

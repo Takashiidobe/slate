@@ -44,6 +44,7 @@ void (__attribute__((pcs("aapcs-vfp"))) *arm_vfp_pointer)(void);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_callback:[0-9]+]] callback = ptr<fn ms_abi() -> void>;
 // DEFAULT-NEXT:     global %[[VALUE_pointer:[0-9]+]] pointer: ptr<fn() -> void> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_register_pointer:[0-9]+]] register_pointer: ptr<fn() -> void> [storage=static] [linkage=external];

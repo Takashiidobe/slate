@@ -67,6 +67,7 @@ void vararg_struct(int a, ...) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_int128_t:[0-9]+]] int128_t = i128;
 // DEFAULT-NEXT:     type @type[[TYPE_Align16:[0-9]+]] Align16 = struct {
 // DEFAULT-NEXT:         field0 x: array<i8, 16>;

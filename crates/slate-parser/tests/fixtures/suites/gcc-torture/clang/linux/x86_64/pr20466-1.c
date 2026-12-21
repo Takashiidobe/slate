@@ -48,6 +48,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_ipp:[0-9]+]] ipp: ptr<ptr<i32>>, %[[VALUE_i1p:[0-9]+]] i1p: ptr<i32>, %[[VALUE_i2p:[0-9]+]] i2p: ptr<i32>, %[[VALUE_i3:[0-9]+]] i3: ptr<ptr<i32>>, %[[VALUE_i4:[0-9]+]] i4: ptr<ptr<i32>>) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(deref(read<ptr<ptr<i32>>>(%[[VALUE_ipp]])))), read<i32>(deref(read<ptr<i32>>(%[[VALUE_i1p]]))));
 // DEFAULT-NEXT:         write<ptr<i32>>(deref(read<ptr<ptr<i32>>>(%[[VALUE_ipp]])), read<ptr<i32>>(%[[VALUE_i2p]]));

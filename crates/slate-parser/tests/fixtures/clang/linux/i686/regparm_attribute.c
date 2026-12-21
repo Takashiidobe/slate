@@ -35,6 +35,7 @@ __attribute__((regparm(1))) int var(int x, ...) { return x; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_callback:[0-9]+]] callback = fn regparm(3)(i32) -> i32;
 // DEFAULT-NEXT:     fn %[[VALUE_invoke:[0-9]+]] @invoke(%[[VALUE_f:[0-9]+]] f: ptr<fn regparm(3)(i32) -> i32> [c="callback *"], %[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(callback *, int)"] {
 // DEFAULT-NEXT:         return call<i32, abi=x86_cdecl regparm(3)(scalar) -> scalar>(read<ptr<fn regparm(3)(i32) -> i32>>(%[[VALUE_f]]) [c="callback *"], read<i32>(%[[VALUE_x]]));
@@ -76,6 +77,7 @@ __attribute__((regparm(1))) int var(int x, ...) { return x; }
 // THREE-NEXT:         storage d64 [size=8, align=8];
 // THREE-NEXT:         storage d128 [size=16, align=16];
 // THREE-NEXT:     }
+// THREE-NEXT:     atomic_layout = promote;
 // THREE-NEXT:     machine [regparm=3];
 // THREE-NEXT:     type @type[[TYPE_callback:[0-9]+]] callback = fn(i32) -> i32;
 // THREE-NEXT:     fn %[[VALUE_invoke:[0-9]+]] @invoke(%[[VALUE_f:[0-9]+]] f: ptr<fn(i32) -> i32> [c="callback *"], %[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=x86_cdecl regparm=3(scalar, scalar) -> scalar] [fallthrough=ub_if_used] [c="int(callback *, int)"] {

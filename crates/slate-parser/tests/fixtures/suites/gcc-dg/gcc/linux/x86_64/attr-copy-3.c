@@ -100,6 +100,7 @@ int return_current_vars (void) { return current_var + current_var_2; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_ref0:[0-9]+]] ref0: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_var0:[0-9]+]] var0: i64 [storage=static] [linkage=external];

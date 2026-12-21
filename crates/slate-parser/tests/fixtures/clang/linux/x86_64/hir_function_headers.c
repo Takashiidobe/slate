@@ -71,6 +71,7 @@ int caller(n)
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_scale:[0-9]+]] @scale(%[[VALUE_s:[0-9]+]] s: i16, %[[VALUE_f:[0-9]+]] f: f32, %[[VALUE_name:[0-9]+]] name: ptr<i8>) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_promoted:[0-9]+]] @promoted(%[[VALUE_s_2:[0-9]+]] s: i32, %[[VALUE_f_2:[0-9]+]] f: f64) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_s_3:[0-9]+]] s: i16 [storage=automatic] = truncate<i16>(read<i32>(%[[VALUE_s_2]]));

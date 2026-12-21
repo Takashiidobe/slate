@@ -35,6 +35,7 @@ struct s3 { int : 3; int : 4; }; /* { dg-error "struct has no named members" } *
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_s1:[0-9]+]] s1 = struct {
 // DEFAULT-NEXT:     } [size=0, align=1, offsets=[]];
 // DEFAULT-NEXT:     type @type[[TYPE_u1:[0-9]+]] u1 = union {

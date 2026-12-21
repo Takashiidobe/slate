@@ -34,6 +34,7 @@ extern struct S t __attribute__((__alias__("s")));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // DEFAULT-NEXT:         field0 p: ptr<void>;
 // DEFAULT-NEXT:     } [size=8, align=8, offsets=[0]];

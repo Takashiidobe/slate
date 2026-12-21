@@ -35,6 +35,7 @@ Size second(Count n);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_Count:[0-9]+]] Count = i32 [c="int"];
 // DEFAULT-NEXT:     type @type[[TYPE_Size:[0-9]+]] Size = u64 [c="unsigned long"];
 // DEFAULT-NEXT:     fn %[[VALUE_first:[0-9]+]] @first(%[[VALUE_n:[0-9]+]] n: i32 [c="Count"] [c_canon="int"] [typedef_chain="Count"]) -> i32 [linkage=external] [c="Count"] [c_canon="int"] [typedef_chain="Count"];

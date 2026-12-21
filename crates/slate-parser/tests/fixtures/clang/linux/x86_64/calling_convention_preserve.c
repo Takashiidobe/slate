@@ -32,6 +32,7 @@ int use(void) { return most(1) + all(2, 3.0) + pick()(4, 5); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_none_fn:[0-9]+]] none_fn = ptr<fn preserve_none(i32, i32) -> i32>;
 // IR-NEXT:     fn %[[VALUE_most:[0-9]+]] @most(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [abi=sysv64 preserve_most(scalar) -> scalar];
 // IR-NEXT:     fn %[[VALUE_all:[0-9]+]] @all(%[[VALUE_a_2:[0-9]+]] a: i32, ...) -> i32 [linkage=external] [abi=sysv64 preserve_all(scalar) -> scalar];

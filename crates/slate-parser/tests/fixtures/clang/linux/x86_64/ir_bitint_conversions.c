@@ -94,6 +94,7 @@ void contexts(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_a8:[0-9]+]] a8: i8b [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_u8:[0-9]+]] u8: u8b [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_a16:[0-9]+]] a16: i16b [storage=static] [linkage=external];

@@ -30,6 +30,7 @@ unsigned long below_natural(_Alignas(1) int p) { return _Alignof(p); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     fn %[[VALUE_above_natural:[0-9]+]] @above_natural(%[[VALUE_p:[0-9]+]] p: i32) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return reinterpret<u64>(const<u64>(32) [c="__size_t"]);
 // IR-NEXT:     }

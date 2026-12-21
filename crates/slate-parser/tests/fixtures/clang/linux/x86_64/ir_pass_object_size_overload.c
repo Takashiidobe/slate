@@ -43,6 +43,7 @@ int log_value(FILE *stream, int value) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE__IO_FILE:[0-9]+]] _IO_FILE = struct incomplete;
 // IR-NEXT:     type @type[[TYPE_FILE:[0-9]+]] FILE = @type[[TYPE__IO_FILE]];
 // IR-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = va_list;

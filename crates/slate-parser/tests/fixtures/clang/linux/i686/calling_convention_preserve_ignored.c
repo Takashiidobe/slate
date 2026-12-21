@@ -30,6 +30,7 @@ int use(void) { return all(1) + plain(2); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_plain:[0-9]+]] plain: ptr<fn(i32) -> i32> [storage=static] = function_decay<ptr<fn(i32) -> i32>>(%[[VALUE_none:[0-9]+]]) [linkage=external];
 // IR-NEXT:     fn %[[VALUE_all:[0-9]+]] @all(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_none]] @none(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external];

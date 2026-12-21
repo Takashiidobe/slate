@@ -31,6 +31,7 @@ double sequenced(va_list ap) { return __builtin_va_arg(ap, double) + __builtin_v
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_va_list:[0-9]+]] va_list = va_list;
 // IR-NEXT:     type @type[[TYPE_Pair:[0-9]+]] Pair = struct {
 // IR-NEXT:         field0 a: i64;

@@ -48,6 +48,7 @@ int normal(int x) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_identity:[0-9]+]] @identity(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [naked] [fallthrough=ub] {
 // IR-NEXT:         asm "mov %edi, %eax\n\tret" [dialect=att];
 // IR-NEXT:     }

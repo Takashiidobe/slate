@@ -41,6 +41,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_yf:[0-9]+]] yf: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_pl:[0-9]+]] @pl(%[[VALUE_q5:[0-9]+]] q5: i32, %[[VALUE_nd:[0-9]+]] nd: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_hp:[0-9]+]] hp: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=unknown>(read<i32>(%[[VALUE_q5]]));

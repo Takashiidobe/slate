@@ -52,6 +52,7 @@ int chosen_by_void_size(void *p) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_void_sized:[0-9]+]] void_sized: array<i32, 1> [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_nothing:[0-9]+]] @nothing() -> void [linkage=external];
 // IR-NEXT:     fn %[[VALUE_dereferenced_size:[0-9]+]] @dereferenced_size(%[[VALUE_p:[0-9]+]] p: ptr<void>) -> u64 [linkage=external] [fallthrough=ub_if_used] {

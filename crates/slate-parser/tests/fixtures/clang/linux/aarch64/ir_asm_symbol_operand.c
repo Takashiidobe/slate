@@ -39,6 +39,7 @@ void *symbols(void) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_counter:[0-9]+]] counter: i32 [storage=static] [linkage=external];
 // IR-NEXT:     global %[[VALUE_table:[0-9]+]] table: array<i32, 4> [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_twice:[0-9]+]] @twice(%[[VALUE_value:[0-9]+]] value: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

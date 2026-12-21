@@ -34,6 +34,7 @@ void widths(int x, _Bool *b, long *l, char *c) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_x:[0-9]+]] x: i32, %[[VALUE_y:[0-9]+]] y: i32, %[[VALUE_r:[0-9]+]] r: ptr<i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         asm "cmpl %11, %10" [dialect=att] [options=pure,nomem,nostack] {
 // IR-NEXT:             template: "cmpl " %11 ", " %10;

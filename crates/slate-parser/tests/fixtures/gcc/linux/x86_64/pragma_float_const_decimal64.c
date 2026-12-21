@@ -63,6 +63,7 @@ _Static_assert(_Generic(1.0, _Decimal64: 1, default: 0), "file scope restored");
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     alloca [padding=8, align=16];
 // IR-NEXT:     global %[[VALUE_scaled:[0-9]+]] scaled: d64 [storage=static] = mul<d64>(const<d64>(1.5), const<d64>(2.0)) [linkage=external];
 // IR-NEXT:     fn %[[VALUE_f:[0-9]+]] @f() -> f64 [linkage=external] [fallthrough=ub_if_used] {

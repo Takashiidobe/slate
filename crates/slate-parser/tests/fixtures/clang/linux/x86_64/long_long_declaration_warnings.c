@@ -93,6 +93,7 @@ ll_t typedef_use_does_not_warn;
 // IR-C89-NEXT:         storage d64 [size=8, align=8];
 // IR-C89-NEXT:         storage d128 [size=16, align=16];
 // IR-C89-NEXT:     }
+// IR-C89-NEXT:     atomic_layout = promote;
 // IR-C89-NEXT:     type @type[[TYPE_ll_t:[0-9]+]] ll_t = i64;
 // IR-C89-NEXT:     type @type[[TYPE_S:[0-9]+]] S = struct {
 // IR-C89-NEXT:         field0 field: i64;

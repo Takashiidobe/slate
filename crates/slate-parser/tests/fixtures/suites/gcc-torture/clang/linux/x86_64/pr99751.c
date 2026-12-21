@@ -38,6 +38,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_ptr1:[0-9]+]] ptr1: ptr<i32> [storage=static] = null<ptr<i32>> [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ptr2:[0-9]+]] ptr2: ptr<ptr<i32>> [storage=static] = addr_of<ptr<ptr<i32>>>(%[[VALUE_ptr1]]) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_identity:[0-9]+]] @identity(%[[VALUE_p:[0-9]+]] p: ptr<i32>) -> ptr<i32> [linkage=external] [fallthrough=ub_if_used] {

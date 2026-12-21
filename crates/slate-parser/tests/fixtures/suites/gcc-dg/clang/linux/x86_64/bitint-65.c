@@ -48,6 +48,7 @@ bar (void)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i535b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_a:[0-9]+]] a: array<i32, incomplete> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_b:[0-9]+]] b: array<array<i8, 10>, incomplete> [storage=static] [linkage=external];

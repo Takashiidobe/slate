@@ -27,6 +27,7 @@ int unkept_fn(void) { return 1; }
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = lock_prefix;
 // CHECK-NEXT:     global %[[VALUE_kept_global:[0-9]+]] kept_global: i32 [storage=static] = const<i32>(5) [linkage=external] [include];
 // CHECK-NEXT:     fn %[[VALUE_kept_fn:[0-9]+]] @kept_fn() -> i32 [linkage=external] [include] [fallthrough=ub_if_used] {
 // CHECK-NEXT:         return const<i32>(7);

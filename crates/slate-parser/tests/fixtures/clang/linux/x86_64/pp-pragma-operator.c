@@ -37,6 +37,7 @@ int expression(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_before_pop:[0-9]+]] before_pop: i32 [storage=static] = const<i32>(9) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_after_pop:[0-9]+]] after_pop: i32 [storage=static] = const<i32>(7) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_left:[0-9]+]] left: i32 [storage=static] [linkage=external];

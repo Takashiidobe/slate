@@ -34,6 +34,7 @@ int use(void) { return vc(1, 2.0) + vg(2) + sc(3) + pointer(4, 5.0); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     global %[[VALUE_pointer:[0-9]+]] pointer: ptr<fn vectorcall(i32, f64) -> i32> [storage=static] = function_decay<ptr<fn vectorcall(i32, f64) -> i32>>(%[[VALUE_vc:[0-9]+]]) [linkage=external];
 // IR-NEXT:     fn %[[VALUE_vc]] @vc(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: f64) -> i32 [linkage=external] [abi=win64 vectorcall(scalar, scalar) -> scalar];
 // IR-NEXT:     fn %[[VALUE_vg:[0-9]+]] @vg(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external] [abi=win64 vectorcall(scalar) -> scalar];

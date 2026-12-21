@@ -43,6 +43,7 @@ long long after(void) { return (enum Positive)-1; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     type @type[[TYPE_Wide:[0-9]+]] Wide = enum : i32 {
 // IR-NEXT:         %[[VALUE_WIDE:[0-9]+]] WIDE = const<i32>(1088312913);
 // IR-NEXT:     } [size=4, align=4];

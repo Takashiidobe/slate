@@ -41,6 +41,7 @@ const void *eq_array = (array == (int *)0) ? array : array;
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_init_fn:[0-9]+]] init_fn = ptr<fn(i32) -> i32>;
 // IR-NEXT:     type @type[[TYPE_ops:[0-9]+]] ops = struct {
 // IR-NEXT:         field0 a: i32;

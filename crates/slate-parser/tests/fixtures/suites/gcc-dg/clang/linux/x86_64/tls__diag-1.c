@@ -37,6 +37,7 @@ void foo()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_g1:[0-9]+]] g1: i32 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     extern %[[VALUE_g2:[0-9]+]] g2: i32 [storage=thread] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_g3:[0-9]+]] g3: i32 [storage=thread] [linkage=internal];

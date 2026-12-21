@@ -78,6 +78,7 @@ void repeat(void) {
 // IR-DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // IR-DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // IR-DEFAULT-NEXT:     }
+// IR-DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // IR-DEFAULT-NEXT:     type @type[[TYPE_Function:[0-9]+]] Function = fn() -> i32;
 // IR-DEFAULT-NEXT:     fn %[[VALUE_known:[0-9]+]] @known() -> i32 [linkage=external];
 // IR-DEFAULT-NEXT:     fn %[[VALUE_defined:[0-9]+]] @defined() -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -115,6 +116,7 @@ void repeat(void) {
 // IR-STRICT-NEXT:         storage d64 [size=8, align=8];
 // IR-STRICT-NEXT:         storage d128 [size=16, align=16];
 // IR-STRICT-NEXT:     }
+// IR-STRICT-NEXT:     atomic_layout = lock_prefix;
 // IR-STRICT-NEXT:     type @type[[TYPE_Function:[0-9]+]] Function = fn() -> i32;
 // IR-STRICT-NEXT:     fn %[[VALUE_known:[0-9]+]] @known() -> i32 [linkage=external];
 // IR-STRICT-NEXT:     fn %[[VALUE_defined:[0-9]+]] @defined() -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -152,6 +154,7 @@ void repeat(void) {
 // IR-LOW-NEXT:         storage d64 [size=8, align=8];
 // IR-LOW-NEXT:         storage d128 [size=16, align=16];
 // IR-LOW-NEXT:     }
+// IR-LOW-NEXT:     atomic_layout = lock_prefix;
 // IR-LOW-NEXT:     type @type[[TYPE_Function:[0-9]+]] Function = fn() -> i32;
 // IR-LOW-NEXT:     fn %[[VALUE_known:[0-9]+]] @known() -> i32 [linkage=external];
 // IR-LOW-NEXT:     fn %[[VALUE_defined:[0-9]+]] @defined() -> i32 [linkage=external] [fallthrough=ub_if_used] {

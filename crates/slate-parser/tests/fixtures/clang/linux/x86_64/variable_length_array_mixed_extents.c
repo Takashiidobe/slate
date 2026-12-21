@@ -38,6 +38,7 @@ int fixed_outer(int m) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_size:[0-9]+]] @size(%[[VALUE_m:[0-9]+]] m: i32, %[[VALUE_p:[0-9]+]] p: ptr<array<vla<i32, %[[VALUE0:[0-9]+]]>, 6>>) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE0]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_m]]))) [c="__size_t"];
 // IR-NEXT:         return reinterpret<u64, reason=return>(add<u64, overflow=wrap>(mul<u64, overflow=wrap>(const<u64>(6) [c="__size_t"], mul<u64, overflow=wrap>(read<u64>(%[[VALUE0]]) [c="__size_t"], const<u64>(4) [c="__size_t"])) [c="__size_t"], align_of<u64, array<vla<i32, %[[VALUE1:[0-9]+]]>, 6>>(4) [c="__size_t"]) [c="__size_t"]);

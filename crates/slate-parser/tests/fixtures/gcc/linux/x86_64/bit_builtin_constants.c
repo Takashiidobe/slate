@@ -61,6 +61,7 @@ int gcc_values[] = {CLZ_ZERO, CTZG_ZERO};
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : i32 {
 // DEFAULT-NEXT:         %[[VALUE_CLZ:[0-9]+]] CLZ = const<i32>(31);

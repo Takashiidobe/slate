@@ -101,6 +101,7 @@ static_assert(sizeof(_BitInt(575)) == 80 && alignof(_BitInt(575)) == 16);
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = unchanged;
 // IR-NEXT:     type @type[[TYPE_S6:[0-9]+]] S6 = struct {
 // IR-NEXT:         field0 a: i2b : 1;
 // IR-NEXT:     } [size=1, align=1, offsets=[0], bit_offsets=[Some(0)], bit_units=[(0, 1)], field_units=[Some(0)]];

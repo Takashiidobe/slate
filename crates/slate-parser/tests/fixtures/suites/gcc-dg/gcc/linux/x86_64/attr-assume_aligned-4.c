@@ -61,6 +61,7 @@ A (2) void* gpv_4_3 (void);
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     fn %[[VALUE_fv_1:[0-9]+]] @fv_1() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fi_1:[0-9]+]] @fi_1() -> i32 [linkage=external];

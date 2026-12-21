@@ -35,6 +35,7 @@ void masked_store(void *p, v64qi a, unsigned long long u) {
 // CHECK-NEXT:         storage d64 [size=8, align=8];
 // CHECK-NEXT:         storage d128 [size=16, align=16];
 // CHECK-NEXT:     }
+// CHECK-NEXT:     atomic_layout = promote;
 // CHECK-NEXT:     type @type[[TYPE_v64qi:[0-9]+]] v64qi = vector<i8, 64>;
 // CHECK-NEXT:     fn %[[VALUE___builtin_ia32_loaddquqi512_mask:[0-9]+]] @__builtin_ia32_loaddquqi512_mask(%[[VALUE0:[0-9]+]] <unnamed>: ptr<const vector<i8, 64>>, %[[VALUE1:[0-9]+]] <unnamed>: vector<i8, 64>, %[[VALUE2:[0-9]+]] <unnamed>: u64) -> vector<i8, 64> [linkage=external] [abi=sysv64(scalar, byval<align=64>, scalar) -> direct];
 // CHECK-NEXT:     fn %[[VALUE_masked_load:[0-9]+]] @masked_load(%[[VALUE_p:[0-9]+]] p: ptr<const void>, %[[VALUE_w:[0-9]+]] w: vector<i8, 64> [c="v64qi"], %[[VALUE_u:[0-9]+]] u: u64) -> vector<i8, 64> [linkage=external] [target=+avx512bw] [abi=sysv64(scalar, direct, scalar) -> direct] [fallthrough=ub_if_used] [c="v64qi(const void *, v64qi, unsigned long long)"] {

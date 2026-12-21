@@ -46,6 +46,7 @@ int main()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_A:[0-9]+]] A = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_B:[0-9]+]] B = i32;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: ptr<void>, %[[VALUE_b:[0-9]+]] b: ptr<void>, %[[VALUE_c:[0-9]+]] c: ptr<i32> [c="A *"], %[[VALUE_d:[0-9]+]] d: ptr<i32> [c="B *"]) -> ptr<void> [linkage=external] [fallthrough=ub_if_used] [c="void *(void *, void *, A *, B *)"] {

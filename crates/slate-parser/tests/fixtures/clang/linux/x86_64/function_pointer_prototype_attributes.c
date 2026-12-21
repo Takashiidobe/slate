@@ -113,6 +113,7 @@ int print(struct disassemble_info *info) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_list_head:[0-9]+]] list_head = struct incomplete;
 // DEFAULT-NEXT:     type @type[[TYPE_list_cmp_func_t:[0-9]+]] list_cmp_func_t = ptr<fn(ptr<void>, ptr<const @type[[TYPE_list_head]]>, ptr<const @type[[TYPE_list_head]]>) -> i32>;
 // DEFAULT-NEXT:     type @type[[TYPE_fprintf_ftype:[0-9]+]] fprintf_ftype = ptr<fn(ptr<void>, ptr<const i8>, ...) -> i32>;
@@ -164,6 +165,7 @@ int print(struct disassemble_info *info) {
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     type @type[[TYPE_list_head:[0-9]+]] list_head = struct incomplete;
 // IR-WARN-NEXT:     type @type[[TYPE_list_cmp_func_t:[0-9]+]] list_cmp_func_t = ptr<fn(ptr<void>, ptr<const @type[[TYPE_list_head]]>, ptr<const @type[[TYPE_list_head]]>) -> i32>;
 // IR-WARN-NEXT:     type @type[[TYPE_fprintf_ftype:[0-9]+]] fprintf_ftype = ptr<fn(ptr<void>, ptr<const i8>, ...) -> i32>;

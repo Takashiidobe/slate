@@ -100,6 +100,7 @@ int p_false;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_a_false:[0-9]+]] a_false: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b_false:[0-9]+]] b_false: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_c_true:[0-9]+]] c_true: i32 [storage=static] [linkage=external];

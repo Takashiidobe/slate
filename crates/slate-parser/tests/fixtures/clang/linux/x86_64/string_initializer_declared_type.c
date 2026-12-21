@@ -43,6 +43,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_text_t:[0-9]+]] text_t = i8;
 // DEFAULT-NEXT:     type @type[[TYPE_byte_t:[0-9]+]] byte_t = u8;
 // DEFAULT-NEXT:     type @type[[TYPE_record:[0-9]+]] record = struct {

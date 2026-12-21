@@ -92,6 +92,7 @@ int r(const char *f) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_u:[0-9]+]] u: ptr<i8> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_h:[0-9]+]] h: ptr<i8> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_check:[0-9]+]] check: i32 [storage=static] = const<i32>(0) [linkage=external];

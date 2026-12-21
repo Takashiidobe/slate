@@ -54,6 +54,7 @@ main ()
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     extern %[[VALUE_p:[0-9]+]] p: ptr<void> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: volatile i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_not_defined:[0-9]+]] @not_defined() -> void [linkage=external];

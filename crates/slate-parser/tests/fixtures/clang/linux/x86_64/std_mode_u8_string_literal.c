@@ -37,6 +37,7 @@ const unsigned int *utf32 = U"Ω";
 // C11-NEXT:         storage d64 [size=8, align=8];
 // C11-NEXT:         storage d128 [size=16, align=16];
 // C11-NEXT:     }
+// C11-NEXT:     atomic_layout = promote;
 // C11-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 3> [storage=static] = code_units<array<i8, 3>>([206, 169, 0]) [linkage=internal];
 // C11-NEXT:     global %[[VALUE_utf8:[0-9]+]] utf8: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<i8>, length=Some(3)>(%[[VALUE_str]])) [linkage=external];
 // C11-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<u16, 2> [storage=static] = code_units<array<u16, 2>>([937, 0]) [linkage=internal];
@@ -68,6 +69,7 @@ const unsigned int *utf32 = U"Ω";
 // C17-NEXT:         storage d64 [size=8, align=8];
 // C17-NEXT:         storage d128 [size=16, align=16];
 // C17-NEXT:     }
+// C17-NEXT:     atomic_layout = promote;
 // C17-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 3> [storage=static] = code_units<array<i8, 3>>([206, 169, 0]) [linkage=internal];
 // C17-NEXT:     global %[[VALUE_utf8:[0-9]+]] utf8: ptr<const i8> [storage=static] = pointer_cast<ptr<const i8>, reason=assign>(array_decay<ptr<i8>, length=Some(3)>(%[[VALUE_str]])) [linkage=external];
 // C17-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<u16, 2> [storage=static] = code_units<array<u16, 2>>([937, 0]) [linkage=internal];
@@ -99,6 +101,7 @@ const unsigned int *utf32 = U"Ω";
 // C23-NEXT:         storage d64 [size=8, align=8];
 // C23-NEXT:         storage d128 [size=16, align=16];
 // C23-NEXT:     }
+// C23-NEXT:     atomic_layout = promote;
 // C23-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<u8, 3> [storage=static] = code_units<array<u8, 3>>([206, 169, 0]) [linkage=internal];
 // C23-NEXT:     global %[[VALUE_utf8:[0-9]+]] utf8: ptr<const u8> [storage=static] = pointer_cast<ptr<const u8>, reason=assign>(array_decay<ptr<u8>, length=Some(3)>(%[[VALUE_str]])) [linkage=external];
 // C23-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<u16, 2> [storage=static] = code_units<array<u16, 2>>([937, 0]) [linkage=internal];

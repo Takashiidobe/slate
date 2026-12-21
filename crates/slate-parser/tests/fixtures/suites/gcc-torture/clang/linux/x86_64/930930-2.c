@@ -52,6 +52,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_doubleword:[0-9]+]] doubleword = union {
 // DEFAULT-NEXT:         field0 d: f64;
 // DEFAULT-NEXT:         field1 u: array<u64, 2>;

@@ -33,6 +33,7 @@ int __seg_fs, __seg_gs;
 // I686-NEXT:         storage d64 [size=8, align=8];
 // I686-NEXT:         storage d128 [size=16, align=16];
 // I686-NEXT:     }
+// I686-NEXT:     atomic_layout = unchanged;
 // I686-NEXT:     alloca [padding=12, align=16];
 // I686-NEXT:     type @type[[TYPE_T:[0-9]+]] T = struct {
 // I686-NEXT:         field0 x: i32;

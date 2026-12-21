@@ -38,6 +38,7 @@ struct pair record(struct pair value) { return value; }
 // X86-64-DARWIN-CLANG-NEXT:         storage d64 [size=8, align=8];
 // X86-64-DARWIN-CLANG-NEXT:         storage d128 [size=16, align=16];
 // X86-64-DARWIN-CLANG-NEXT:     }
+// X86-64-DARWIN-CLANG-NEXT:     atomic_layout = promote;
 // X86-64-DARWIN-CLANG-NEXT:     type @type[[TYPE_pair:[0-9]+]] pair = struct {
 // X86-64-DARWIN-CLANG-NEXT:         field0 a: i32;
 // X86-64-DARWIN-CLANG-NEXT:         field1 b: i32;

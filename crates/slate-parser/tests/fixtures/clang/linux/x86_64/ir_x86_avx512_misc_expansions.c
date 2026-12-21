@@ -64,6 +64,7 @@ void intersect(v2di a, v2di b, unsigned char *first, unsigned char *second) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_v4sf:[0-9]+]] v4sf = vector<f32, 4>;
 // IR-NEXT:     type @type[[TYPE_v8sf:[0-9]+]] v8sf = vector<f32, 8>;
 // IR-NEXT:     type @type[[TYPE_v8df:[0-9]+]] v8df = vector<f64, 8>;

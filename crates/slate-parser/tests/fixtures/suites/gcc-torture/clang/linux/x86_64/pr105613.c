@@ -45,6 +45,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_V:[0-9]+]] V = vector<u128, 1>;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_v:[0-9]+]] v: vector<u128, 1> [c="V"], %[[VALUE_r:[0-9]+]] r: ptr<vector<u128, 1>> [c="V *"]) -> void [linkage=external] [abi=sysv64(direct, scalar) -> void] [fallthrough=ret_void] [c="void(V, V *)"] {
 // DEFAULT-NEXT:         write<vector<u128, 1>>(deref(read<ptr<vector<u128, 1>>>(%[[VALUE_r]])), vector_bit_cast<vector<u128, 1>, reason=assign>(ne<vector<u128, 1>, result=vector<i128, 1>>(read<vector<u128, 1>>(%[[VALUE_v]]) [c="V"], vector_splat<vector<u128, 1>, reason=usual_arith>(reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(const<i32>(0)))))) [c="V"]) [c="V"];

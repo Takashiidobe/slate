@@ -35,6 +35,7 @@ int use_wrapper(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_local_int:[0-9]+]] local_int = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_nested_int:[0-9]+]] nested_int = i64;
 // DEFAULT-NEXT:     type @type[[TYPE_outer_int:[0-9]+]] outer_int = i64 [c="nested_int"];

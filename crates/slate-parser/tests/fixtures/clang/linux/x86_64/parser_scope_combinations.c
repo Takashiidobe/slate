@@ -229,6 +229,7 @@ int nested_bound(int (*callback)(int T, int a[sizeof(int[(T) + 1])]), int b[size
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_T_2:[0-9]+]] T = i32;
 // DEFAULT-NEXT:     type @type[[TYPE_T_3:[0-9]+]] T = i32;

@@ -39,6 +39,7 @@ __attribute__((target("avx"))) void defined256(m256 v) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_m256:[0-9]+]] m256 = vector<f32, 8>;
 // IR-NEXT:     type @type[[TYPE_m512:[0-9]+]] m512 = vector<f32, 16>;
 // IR-NEXT:     fn %[[VALUE_plain256:[0-9]+]] @plain256(%[[VALUE0:[0-9]+]] <unnamed>: vector<f32, 8> [c="m256"]) -> void [linkage=external] [abi=sysv64(byval<align=32>) -> void] [c="void(m256)"];

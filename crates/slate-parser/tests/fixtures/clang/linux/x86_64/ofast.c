@@ -45,6 +45,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // OFAST-NEXT:         storage d64 [size=8, align=8];
 // OFAST-NEXT:         storage d128 [size=16, align=16];
 // OFAST-NEXT:     }
+// OFAST-NEXT:     atomic_layout = promote;
 // OFAST-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // OFAST-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
 // OFAST-NEXT:     global %[[VALUE_optimize:[0-9]+]] optimize: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -76,6 +77,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // LATER_LEVEL-NEXT:         storage d64 [size=8, align=8];
 // LATER_LEVEL-NEXT:         storage d128 [size=16, align=16];
 // LATER_LEVEL-NEXT:     }
+// LATER_LEVEL-NEXT:     atomic_layout = promote;
 // LATER_LEVEL-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(0) [linkage=external];
 // LATER_LEVEL-NEXT:     global %[[VALUE_optimize:[0-9]+]] optimize: i32 [storage=static] = const<i32>(1) [linkage=external];
 // LATER_LEVEL-NEXT:     fn %[[VALUE_fused:[0-9]+]] @fused(%[[VALUE_a:[0-9]+]] a: f64, %[[VALUE_b:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
@@ -106,6 +108,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // NEGATED_BEFORE-NEXT:         storage d64 [size=8, align=8];
 // NEGATED_BEFORE-NEXT:         storage d128 [size=16, align=16];
 // NEGATED_BEFORE-NEXT:     }
+// NEGATED_BEFORE-NEXT:     atomic_layout = promote;
 // NEGATED_BEFORE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // NEGATED_BEFORE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
 // NEGATED_BEFORE-NEXT:     global %[[VALUE_optimize:[0-9]+]] optimize: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -137,6 +140,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // COMPONENT_BEFORE-NEXT:         storage d64 [size=8, align=8];
 // COMPONENT_BEFORE-NEXT:         storage d128 [size=16, align=16];
 // COMPONENT_BEFORE-NEXT:     }
+// COMPONENT_BEFORE-NEXT:     atomic_layout = promote;
 // COMPONENT_BEFORE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // COMPONENT_BEFORE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
 // COMPONENT_BEFORE-NEXT:     global %[[VALUE_optimize:[0-9]+]] optimize: i32 [storage=static] = const<i32>(1) [linkage=external];
@@ -168,6 +172,7 @@ double fused(double a, double b, double c) { return a * b + c; }
 // CONTRACT_BEFORE-NEXT:         storage d64 [size=8, align=8];
 // CONTRACT_BEFORE-NEXT:         storage d128 [size=16, align=16];
 // CONTRACT_BEFORE-NEXT:     }
+// CONTRACT_BEFORE-NEXT:     atomic_layout = promote;
 // CONTRACT_BEFORE-NEXT:     global %[[VALUE_fast_math:[0-9]+]] fast_math: i32 [storage=static] = const<i32>(1) [linkage=external];
 // CONTRACT_BEFORE-NEXT:     global %[[VALUE_finite_math_only:[0-9]+]] finite_math_only: i32 [storage=static] = const<i32>(1) [linkage=external];
 // CONTRACT_BEFORE-NEXT:     global %[[VALUE_optimize:[0-9]+]] optimize: i32 [storage=static] = const<i32>(1) [linkage=external];

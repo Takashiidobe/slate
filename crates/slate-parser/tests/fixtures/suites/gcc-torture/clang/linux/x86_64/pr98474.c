@@ -49,6 +49,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_T:[0-9]+]] T = u128;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: ptr<u128> [c="T *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(T *)"] {
 // DEFAULT-NEXT:         update<u128, result=new>(deref(read<ptr<u128>>(%[[VALUE_x]])), add<u128, overflow=wrap>(old<u128> [c="T"], shl<u128, overflow=wrap, amount_out_of_range=ub>(reinterpret<u128, reason=explicit, fits=unknown>(widen<i128, reason=explicit>(const<i32>(1))) [c="T"], add<i32, overflow=ub>(div<i32, by_zero=ub, min_by_neg_one=ub>(mul<i32, overflow=ub>(const<i32>(16), const<i32>(8)), const<i32>(2)), const<i32>(1))) [c="T"]) [c="T"]) [c="T"];

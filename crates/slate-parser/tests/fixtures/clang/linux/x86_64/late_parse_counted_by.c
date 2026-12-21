@@ -32,6 +32,7 @@ int first(struct buffer *b) { return b->count > 0 ? b->tail[0] : 0; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_buffer:[0-9]+]] buffer = struct {
 // IR-NEXT:         field0 items: ptr<i32>;
 // IR-NEXT:         field1 count: i32;

@@ -73,6 +73,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_v16di:[0-9]+]] v16di = vector<i64, 16>;
 // DEFAULT-NEXT:     type @type[[TYPE_v8si:[0-9]+]] v8si = vector<i32, 8>;
 // DEFAULT-NEXT:     global %[[VALUE_g2:[0-9]+]] g2: i64 [storage=static] [linkage=external];

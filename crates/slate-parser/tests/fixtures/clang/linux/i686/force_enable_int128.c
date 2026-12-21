@@ -33,6 +33,7 @@ int sizeof_int128 = 0;
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_sizeof_int128:[0-9]+]] sizeof_int128: i32 [storage=static] = const<i32>(0) [linkage=external];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT
@@ -59,6 +60,7 @@ int sizeof_int128 = 0;
 // FORCED-NEXT:         storage d64 [size=8, align=8];
 // FORCED-NEXT:         storage d128 [size=16, align=16];
 // FORCED-NEXT:     }
+// FORCED-NEXT:     atomic_layout = promote;
 // FORCED-NEXT:     global %[[VALUE_sizeof_int128:[0-9]+]] sizeof_int128: i32 [storage=static] = const<i32>(16) [linkage=external];
 // FORCED-NEXT: }
 // SLATE-FILECHECK-END FORCED

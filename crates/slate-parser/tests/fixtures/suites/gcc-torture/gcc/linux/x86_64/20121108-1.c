@@ -73,6 +73,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_temp:[0-9]+]] temp: array<i8, 16> [storage=static] [align=16] = code_units<array<i8, 16>>([49, 57, 50, 46, 49, 54, 56, 46, 49, 57, 48, 46, 49, 54, 48, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_result:[0-9]+]] result: u32 [storage=static] = or<u32>(shl<u32, overflow=wrap, amount_out_of_range=ub>(or<u32>(shl<u32, overflow=wrap, amount_out_of_range=ub>(or<u32>(shl<u32, overflow=wrap, amount_out_of_range=ub>(const<u32>(192), const<i32>(8)), const<u32>(168)), const<i32>(8)), const<u32>(190)), const<i32>(8)), const<u32>(160)) [linkage=external];

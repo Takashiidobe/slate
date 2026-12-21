@@ -47,6 +47,7 @@ foo (_Complex double z)
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_z:[0-9]+]] z: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         update<complex<f64>, result=new>(%[[VALUE_z]], add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f64>>, int_to_float<f64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(1))));
 // DEFAULT-NEXT:         update<complex<f64>, result=new>(%[[VALUE_z]], add<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f64>>, int_to_float<f64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(1))));

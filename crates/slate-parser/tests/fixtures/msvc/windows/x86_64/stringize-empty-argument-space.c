@@ -46,6 +46,7 @@ const char paste_operands_empty[] = XSTR(P(,));
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = lock_prefix;
 // DEFAULT-NEXT:     global %[[VALUE_variadic_omitted:[0-9]+]] variadic_omitted: array<i8, 7> [storage=static] [const] = code_units<array<i8, 7>>([109, 40, 51, 44, 32, 41, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_variadic_empty:[0-9]+]] variadic_empty: array<i8, 7> [storage=static] [const] = code_units<array<i8, 7>>([109, 40, 52, 44, 32, 41, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_variadic_expands_empty:[0-9]+]] variadic_expands_empty: array<i8, 6> [storage=static] [const] = code_units<array<i8, 6>>([109, 40, 53, 44, 41, 0]) [linkage=external];

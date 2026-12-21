@@ -386,7 +386,7 @@ impl Platform {
                 .cross
                 .iter()
                 .flat_map(|cross| cross.cc_link_args.iter().map(String::as_str))
-                .chain(["-lm", "-lpthread", "-ldl"])
+                .chain(["-lm", "-lpthread", "-ldl", "-latomic"])
                 .collect();
             let key =
                 serde_json::to_string(&(1u32, self.triple, &cc, &cc_args, &link_args, inputs))

@@ -40,6 +40,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_fn_4parms:[0-9]+]] @fn_4parms(%[[VALUE_a:[0-9]+]] a: u8, %[[VALUE_b:[0-9]+]] b: ptr<i64>, %[[VALUE_c:[0-9]+]] c: ptr<i64>, %[[VALUE_d:[0-9]+]] d: ptr<u32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if logical_or<bool>(logical_or<bool>(ne<i64>(read<i64>(deref(read<ptr<i64>>(%[[VALUE_b]]))), widen<i64, reason=usual_arith>(const<i32>(1))), ne<i64>(read<i64>(deref(read<ptr<i64>>(%[[VALUE_c]]))), widen<i64, reason=usual_arith>(const<i32>(2)))), ne<u32>(read<u32>(deref(read<ptr<u32>>(%[[VALUE_d]]))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(3))))

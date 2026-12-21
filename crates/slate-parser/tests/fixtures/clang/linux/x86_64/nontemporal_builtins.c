@@ -31,6 +31,7 @@ void store_vector(v4sf *p, v4sf v) { __builtin_nontemporal_store(v, p); }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_v4sf:[0-9]+]] v4sf = vector<f32, 4>;
 // DEFAULT-NEXT:     fn %[[VALUE_load_int:[0-9]+]] @load_int(%[[VALUE_p:[0-9]+]] p: ptr<const i32>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return read<i32>(deref(read<ptr<const i32>>(%[[VALUE_p]])));

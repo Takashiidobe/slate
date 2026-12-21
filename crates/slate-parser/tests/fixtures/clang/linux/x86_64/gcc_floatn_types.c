@@ -66,6 +66,7 @@ _Static_assert(sizeof(_Float64x) == 16, "");
 // CLANG-NEXT:         storage d64 [size=8, align=8];
 // CLANG-NEXT:         storage d128 [size=16, align=16];
 // CLANG-NEXT:     }
+// CLANG-NEXT:     atomic_layout = promote;
 // CLANG-NEXT:     global %[[VALUE__Float32:[0-9]+]] _Float32: i32 [storage=static] [linkage=external];
 // CLANG-NEXT:     global %[[VALUE__Float64:[0-9]+]] _Float64: i32 [storage=static] [linkage=external];
 // CLANG-NEXT:     global %[[VALUE__Float32x:[0-9]+]] _Float32x: i32 [storage=static] [linkage=external];

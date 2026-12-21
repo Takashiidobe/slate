@@ -67,6 +67,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE_U128:[0-9]+]] U128 = u128;
 // DEFAULT-NEXT:     type @type[[TYPE_S200:[0-9]+]] S200 = i200b;
 // DEFAULT-NEXT:     type @type[[TYPE_U200:[0-9]+]] U200 = u200b;

@@ -40,6 +40,7 @@ int switches(short x) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     fn %[[VALUE_switches:[0-9]+]] @switches(%[[VALUE_x:[0-9]+]] x: i16) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         while %[[VALUE0:[0-9]+]] ne<i16>(read<i16>(%[[VALUE_x]]), const<i16>(0))
 // IR-NEXT:             {

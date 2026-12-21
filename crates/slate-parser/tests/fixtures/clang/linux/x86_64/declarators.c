@@ -32,6 +32,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_values:[0-9]+]] values: array<array<i32, 4>, 3> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_handler:[0-9]+]] handler: ptr<fn(i8, ptr<i32>) -> i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_factory:[0-9]+]] @factory() -> ptr<i32> [linkage=external];

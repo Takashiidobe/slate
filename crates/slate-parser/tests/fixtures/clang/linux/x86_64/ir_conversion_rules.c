@@ -67,6 +67,7 @@ int *discards_const(const int *value) { return value; }
 // IR-WARN-NEXT:         storage d64 [size=8, align=8];
 // IR-WARN-NEXT:         storage d128 [size=16, align=16];
 // IR-WARN-NEXT:     }
+// IR-WARN-NEXT:     atomic_layout = promote;
 // IR-WARN-NEXT:     fn %[[VALUE_nested_qualifiers:[0-9]+]] @nested_qualifiers(%[[VALUE_value:[0-9]+]] value: ptr<ptr<const i32>>) -> ptr<ptr<i32>> [linkage=external] [fallthrough=ub_if_used] {
 // IR-WARN-NEXT:         return pointer_cast<ptr<ptr<i32>>, reason=return>(read<ptr<ptr<const i32>>>(%[[VALUE_value]]));
 // IR-WARN-NEXT:     }

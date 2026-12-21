@@ -27,6 +27,7 @@ __attribute__((visibility("bogus"))) int bogus_visibility_fn(void) { return 0; }
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     global %[[VALUE_bogus_visibility:[0-9]+]] bogus_visibility: i32 [storage=static] = const<i32>(1) [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_bogus_visibility_fn:[0-9]+]] @bogus_visibility_fn() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return const<i32>(0);

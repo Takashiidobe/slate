@@ -75,3 +75,13 @@ pub fn alloca_layout(dialect: &crate::dialect::Dialect) -> crate::ir::AllocaLayo
     };
     crate::ir::AllocaLayout { padding, alignment }
 }
+
+pub fn atomic_layout(dialect: &crate::dialect::Dialect) -> crate::ir::options::AtomicLayout {
+    use crate::compiler_args::CompilerFlavor;
+    use crate::ir::options::AtomicLayout;
+    match dialect.flavor() {
+        CompilerFlavor::Clang => AtomicLayout::Promote,
+        CompilerFlavor::Gcc => AtomicLayout::Unchanged,
+        CompilerFlavor::Msvc => AtomicLayout::LockPrefix,
+    }
+}

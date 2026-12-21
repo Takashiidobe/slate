@@ -45,6 +45,7 @@ int guarded(Op op, int n) { return op ? op(n, n) : 0; }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = promote;
 // IR-NEXT:     type @type[[TYPE_Op:[0-9]+]] Op = ptr<fn(i32, i32) -> i32>;
 // IR-NEXT:     type @type[[TYPE_Vtbl:[0-9]+]] Vtbl = struct {
 // IR-NEXT:         field0 op: ptr<fn(i32, i32) -> i32> [c="Op"];

@@ -26,6 +26,7 @@ _Static_assert(offsetof(struct s, d) == 8, "an invalid /Zp value is /Zp8");
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // IR-NEXT:     type @type[[TYPE_size_t_2:[0-9]+]] size_t = u64;
 // IR-NEXT:     type @type[[TYPE_s:[0-9]+]] s = struct {

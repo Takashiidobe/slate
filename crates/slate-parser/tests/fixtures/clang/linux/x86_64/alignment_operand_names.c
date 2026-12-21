@@ -63,6 +63,7 @@ int local(void) {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = promote;
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
 // DEFAULT-NEXT:         %[[VALUE_EIGHT:[0-9]+]] EIGHT = const<i32>(8);
 // DEFAULT-NEXT:         %[[VALUE_SIXTEEN:[0-9]+]] SIXTEEN = const<i32>(16);

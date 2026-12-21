@@ -31,6 +31,7 @@ int value(void) { return inner_value(); }
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     atomic_layout = lock_prefix;
 // IR-NEXT:     fn %[[VALUE_outer_value:[0-9]+]] @outer_value() -> i32 [linkage=internal] [fallthrough=ub_if_used] {
 // IR-NEXT:         return const<i32>(41);
 // IR-NEXT:     }

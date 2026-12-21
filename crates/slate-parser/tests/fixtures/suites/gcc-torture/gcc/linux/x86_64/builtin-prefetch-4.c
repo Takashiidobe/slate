@@ -248,6 +248,7 @@ int main() {
 // DEFAULT-NEXT:         storage d64 [size=8, align=8];
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     atomic_layout = unchanged;
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_arr:[0-9]+]] arr: array<i32, 100> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ptr:[0-9]+]] ptr: ptr<i32> [storage=static] = addr_of<ptr<i32>>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(100)>(%[[VALUE_arr]]), const<i32>(20)))) [linkage=external];
