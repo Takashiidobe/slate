@@ -37,6 +37,8 @@ LEGS = {
 
 SHAPE_DIR = Path(__file__).with_name("abi-cafe-shapes")
 SHAPES = {path.stem: path for path in sorted(SHAPE_DIR.glob("*.shape"))}
+PROBE_DIR = Path(__file__).with_name("abi-cafe-probes")
+PROBES = {path.stem: path for path in sorted(PROBE_DIR.glob("*.c"))}
 DIRECTIVE = re.compile(r"^\s*//\s*\{\s*(dg-[\w-]+)(.*)\}\s*$")
 DIRECTIVES = {
     "dg-do",
@@ -48,12 +50,13 @@ DIRECTIVES = {
     "dg-slate-reject",
     "dg-slate-fields",
     "dg-slate-attr",
+    "dg-slate-compiler",
 }
 OK = {"pass", "no C pair", "skipped", "rejected", "sensitive", "insensitive"}
 VARIANTS = {}
 CLASSES = {}
 REPROS = {}
-PROBED = ("pressure", "fuzz")
+PROBED = ("pressure", "fuzz", "probes")
 LIBS = "-lm -ldl -lpthread"
 EPIC = "slate-yar4.100.29"
 TARGET_BEADS = {
@@ -221,9 +224,13 @@ def directives(path):
     return found
 
 
-def variants(path, target):
+def variants(path, target, flavor=None):
     base, flag_sets, conventions, reject, attrs = [], [""], ["c"], "", []
     for name, words in directives(path) if path else ():
+        if name == "dg-slate-compiler":
+            if flavor and flavor not in words:
+                return None
+            continue
         if name == "dg-slate-attr":
             if len(words) not in (2, 3):
                 raise SystemExit(
@@ -403,6 +410,23 @@ def pressure(case, path, variant):
         (8, 8),
     ]
     write_shape(case, layout, [(field, "int") for field in fields], variant, counts)
+
+
+def write_probe(case, path, variant):
+    body = "\n".join(
+        line for line in path.read_text().splitlines() if not DIRECTIVE.match(line)
+    )
+    conv = "" if variant.convention == "c" else f"__attribute__(({variant.convention}))"
+    header = f"#define ABI_CONV {conv}\n"
+    for side in ("caller", "callee", "layout"):
+        macro = f"ABI_{side.upper()}"
+        target = case / f"{side}.c"
+        if re.search(rf"\b{macro}\b", body):
+            text = f"#define {macro} 1\n{header}{body}\n"
+            text = with_attrs(text, variant.attrs)
+            write_if_changed(target, text.encode())
+        else:
+            target.unlink(missing_ok=True)
 
 
 def pick(rng, pool, target, flavor):
@@ -645,7 +669,7 @@ def run(log, command, *, timeout=120):
 
 
 def expand(work, test, path, args, write, repro):
-    runs = variants(path, args.target)
+    runs = variants(path, args.target, native_flavor(args))
     for index, variant in enumerate(runs or [None]):
         name = variant_name(test, index, variant) if variant else test
         case = work / name
@@ -676,6 +700,18 @@ def generate(work, tests, args):
             repro = ["--tests", "fuzz", "--seed", args.seed, "--case", index]
             spec = fuzz_spec(args.seed, index, args.target, native_flavor(args))
             yield prepare(work / f"fuzz-{args.seed}-{index}", spec, repro)
+        return
+    if tests == ["probes"]:
+        for probe in args.probes.split(","):
+            path = PROBES[probe]
+            yield from expand(
+                work,
+                probe,
+                path,
+                args,
+                lambda case, variant: write_probe(case, path, variant),
+                ["--tests", "probes", "--probes", probe],
+            )
         return
     if tests == ["pressure"]:
         for shape in args.shapes.split(","):
@@ -1321,7 +1357,7 @@ def main():
     parser.add_argument(
         "--tests",
         default=DEFAULTS,
-        help="comma-separated names or all, custom (the --add-tests suite), pressure or fuzz",
+        help="comma-separated names or all, custom (the --add-tests suite), pressure, probes or fuzz",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--count", type=int, default=40)
@@ -1330,6 +1366,7 @@ def main():
     parser.add_argument("--reduce", action="store_true", help="shrink one failing fuzz case")
     parser.add_argument("--keep", action="store_true", help="keep every --reduce trial")
     parser.add_argument("--shapes", default=",".join(SHAPES))
+    parser.add_argument("--probes", default=",".join(PROBES))
     parser.add_argument("--values", default="graffiti")
     parser.add_argument("--add-tests", type=Path, default=CUSTOM)
     parser.add_argument("--target", default="x86_64-unknown-linux-gnu")
@@ -1345,6 +1382,8 @@ def main():
         tests = sorted(path.name.split(".")[0] for path in args.add_tests.glob("*.kdl"))
     if args.tests == "pressure" and not set(args.shapes.split(",")) <= SHAPES.keys():
         parser.error("invalid shape")
+    if args.tests == "probes" and not set(args.probes.split(",")) <= PROBES.keys():
+        parser.error("invalid probe")
     if any(not t.replace("_", "").replace("-", "").isalnum() for t in tests):
         parser.error("invalid test name")
     ROOT.mkdir(parents=True, exist_ok=True)

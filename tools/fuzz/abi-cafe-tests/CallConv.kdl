@@ -1,6 +1,6 @@
 // { dg-skip-if "x86-only calling conventions" { aarch64-*-* arm*-*-* thumb*-*-* } }
 // { dg-slate-conventions { c cdecl stdcall fastcall regparm(3) } { target i?86-*-* } }
-// { dg-slate-conventions { c ms_abi } { target x86_64-*-* } }
+// { dg-slate-conventions { c ms_abi sysv_abi } { target x86_64-*-* } }
 // { dg-slate-flag-sets { "" "-freg-struct-return" "-mregparm=3" "-mrtd" } { target i?86-*-* } }
 
 struct "CcPair" {

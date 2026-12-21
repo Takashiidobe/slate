@@ -46,12 +46,15 @@ python3 tools/fuzz/sqlite.py fuzz target/sqlite-fuzz/divergences/<file>   # repl
 
 `abi-cafe.py` checks C-to-C, C-to-slate, slate-to-C and slate-to-slate calls on
 one target. `--tests custom` runs `abi-cafe-tests/*.kdl`; `--tests pressure`
-runs `abi-cafe-shapes/*.shape` (one C type plus `dg-slate-fields`).
+runs `abi-cafe-shapes/*.shape` (one C type plus `dg-slate-fields`);
+`--tests probes` runs standalone C probes in `abi-cafe-probes/*.c` using
+`#ifdef ABI_CALLER` / `ABI_CALLEE` / `ABI_LAYOUT` and `ABI_CONV`.
 
 ```bash
 python3 tools/fuzz/abi-cafe.py --tests custom
 python3 tools/fuzz/abi-cafe.py --tests CallConv --target i686-unknown-linux-gnu
 python3 tools/fuzz/abi-cafe.py --tests pressure --shapes packed2,hva
+python3 tools/fuzz/abi-cafe.py --tests probes
 ```
 
 ## Directives
@@ -69,6 +72,7 @@ matched against the Rust target triple.
 | `dg-slate-attr Name "attrs" [selector]` | Add `__attribute__((attrs))` to a named struct, union, enum or function on both sides. Use `T` for a shape's record or enum. |
 | `dg-slate-reject "why" [selector]` | Slate must reject: a passing slate leg reports `accepted`. |
 | `dg-slate-fields "a b[0] __real__($.c)"` | Shape files only: fields to check. |
+| `dg-slate-compiler clang [gcc]` | Run only with the named native compiler flavor. |
 
 Each run lands in `target/abi-cafe/<target>-<hash>/<test>[__<convention>__<n>]/`.
 Translated staticlibs are about 20 MB each because they bundle Rust std. Each case
