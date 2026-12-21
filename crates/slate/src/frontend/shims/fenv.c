@@ -54,6 +54,47 @@ SLATE_FENV _Bool __slate_fenv_eq_f32(float a, float b) { return a == b; }
 SLATE_FENV _Bool __slate_fenv_ne_f64(double a, double b) { return a != b; }
 SLATE_FENV _Bool __slate_fenv_ne_f32(float a, float b) { return a != b; }
 
+#if defined(__arm__) && defined(__VFP_FP__) && !defined(__SOFTFP__)
+/* On armv7 hard-float, __aeabi_{u}l2{f,d} ignore FPSCR and always round to
+ * nearest. Route 64-bit int->float conversions through 32-bit VFP vcvt so the
+ * dynamic rounding mode is respected without double rounding. */
+static float __slate_fenv_pow2_f32(unsigned int shift) {
+  unsigned int bits = (127u + shift) << 23;
+  float out;
+  __builtin_memcpy(&out, &bits, sizeof(out));
+  return out;
+}
+
+SLATE_FENV double __slate_fenv_i64_to_f64(long long a) {
+  int hi = (int)(a >> 32);
+  unsigned int lo = (unsigned int)a;
+  return (double)hi * 4294967296.0 + (double)lo;
+}
+
+SLATE_FENV float __slate_fenv_i64_to_f32(long long a) {
+  if (a >= -2147483648LL && a <= 2147483647LL) return (float)(int)a;
+  unsigned long long mag = a < 0 ? ~(unsigned long long)a : (unsigned long long)a;
+  unsigned int mag_bits = 64u - (unsigned int)__builtin_clzll(mag);
+  unsigned int shift = mag_bits - 31u;
+  unsigned long long sticky = ((unsigned long long)a & ((1ULL << shift) - 1ULL)) != 0;
+  int reduced = (int)((a >> shift) | (long long)sticky);
+  return (float)reduced * __slate_fenv_pow2_f32(shift);
+}
+
+SLATE_FENV double __slate_fenv_u64_to_f64(unsigned long long a) {
+  unsigned int hi = (unsigned int)(a >> 32);
+  unsigned int lo = (unsigned int)a;
+  return (double)hi * 4294967296.0 + (double)lo;
+}
+
+SLATE_FENV float __slate_fenv_u64_to_f32(unsigned long long a) {
+  if (a <= 0xffffffffULL) return (float)(unsigned int)a;
+  unsigned int shift = 32u - (unsigned int)__builtin_clz((unsigned int)(a >> 32));
+  unsigned long long sticky = (a & ((1ULL << shift) - 1ULL)) != 0;
+  unsigned int reduced = (unsigned int)((a >> shift) | sticky);
+  return (float)reduced * __slate_fenv_pow2_f32(shift);
+}
+#else
 SLATE_FENV double __slate_fenv_i64_to_f64(long long a) { return (double)a; }
 SLATE_FENV float __slate_fenv_i64_to_f32(long long a) { return (float)a; }
 
@@ -65,6 +106,7 @@ SLATE_FENV float __slate_fenv_u64_to_f32(unsigned long long a) {
   if ((long long)a >= 0) return (float)(long long)a;
   return (float)(long long)((a >> 1) | (a & 1)) * 2.0f;
 }
+#endif
 
 SLATE_FENV long long __slate_fenv_f64_to_i64(double a) { return (long long)a; }
 SLATE_FENV long long __slate_fenv_f32_to_i64(float a) { return (long long)a; }
