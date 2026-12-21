@@ -446,6 +446,30 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BU
         (out, out.wrapping_div(self) != rhs)
     }
 
+    pub fn overflowing_neg(self) -> (Self, bool) {
+        (self.wrapping_neg(), self != Self::ZERO)
+    }
+
+    pub fn checked_add(self, rhs: Self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_add(rhs);
+        (!overflow).then_some(out)
+    }
+
+    pub fn checked_sub(self, rhs: Self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_sub(rhs);
+        (!overflow).then_some(out)
+    }
+
+    pub fn checked_mul(self, rhs: Self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_mul(rhs);
+        (!overflow).then_some(out)
+    }
+
+    pub fn checked_neg(self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_neg();
+        (!overflow).then_some(out)
+    }
+
     pub fn saturating_add(self, rhs: Self) -> Self {
         let (out, overflow) = self.overflowing_add(rhs);
         if overflow { !Self::ZERO } else { out }
@@ -927,6 +951,30 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BI
             return (out, rhs == Self::min_value());
         }
         (out, out.wrapping_div(self) != rhs)
+    }
+
+    pub fn overflowing_neg(self) -> (Self, bool) {
+        (self.wrapping_neg(), self == Self::min_value())
+    }
+
+    pub fn checked_add(self, rhs: Self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_add(rhs);
+        (!overflow).then_some(out)
+    }
+
+    pub fn checked_sub(self, rhs: Self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_sub(rhs);
+        (!overflow).then_some(out)
+    }
+
+    pub fn checked_mul(self, rhs: Self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_mul(rhs);
+        (!overflow).then_some(out)
+    }
+
+    pub fn checked_neg(self) -> Option<Self> {
+        let (out, overflow) = self.overflowing_neg();
+        (!overflow).then_some(out)
     }
 
     fn saturated_bound(self) -> Self {

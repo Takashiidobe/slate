@@ -627,7 +627,18 @@ impl FunctionLowerer<'_, '_> {
         op: ir::ArithOp,
         left: &ir::Value,
         right: &ir::Value,
+        semantics: &ir::ArithSema,
     ) -> Result<Option<Expr>> {
+        if is_trap_overflow(semantics)
+            && let Some((method, message)) = checked_trap_method(op)
+        {
+            return Ok(Some(checked_expect(
+                self.lower_value(left)?,
+                method,
+                vec![self.lower_value(right)?],
+                message,
+            )));
+        }
         let method = match op {
             ir::ArithOp::Add => "wrapping_add",
             ir::ArithOp::Sub => "wrapping_sub",
@@ -848,13 +859,70 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
+    pub(super) fn lower_small_bitint_trap(
+        &mut self,
+        exact: Expr,
+        ty: &ir::Type,
+        message: &str,
+    ) -> Result<Expr> {
+        let Some((_, _, container)) = odd_width(self.tables.resolve_type(ty)) else {
+            return Ok(exact);
+        };
+        let container_ty = rust::Type::Prim(container);
+        let [exact_temp, narrow_temp] = [self.next_temp(), self.next_temp()];
+        let var = |name: &String| Expr::var(name.as_str().into());
+        let narrowed = self.narrow_integer(var(&exact_temp), ty)?;
+        Ok(Expr::Block(Box::new(rust::Block {
+            stmts: vec![
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    exact_temp.clone(),
+                    false,
+                    Some(container_ty.clone()),
+                    Some(exact),
+                ),
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    narrow_temp.clone(),
+                    false,
+                    Some(container_ty),
+                    Some(narrowed),
+                ),
+            ],
+            tail: Some(Box::new(checked_expect(
+                Expr::Binary {
+                    op: BinOp::Eq,
+                    lhs: Box::new(var(&narrow_temp)),
+                    rhs: Box::new(var(&exact_temp)),
+                },
+                "then_some",
+                vec![var(&narrow_temp)],
+                message,
+            ))),
+        })))
+    }
+
     pub(super) fn lower_small_bitint_arith(
         &mut self,
         value: &ir::Value,
         op: ir::ArithOp,
         left: &ir::Value,
         right: &ir::Value,
+        semantics: &ir::ArithSema,
     ) -> Result<Option<Expr>> {
+        if is_trap_overflow(semantics)
+            && let Some((method, message)) = checked_trap_method(op)
+        {
+            let exact = checked_expect(
+                self.lower_value(left)?,
+                method,
+                vec![self.lower_value(right)?],
+                message,
+            );
+            return self
+                .lower_small_bitint_trap(exact, &value.ty, message)
+                .map(Some);
+        }
         let method = match op {
             ir::ArithOp::Add => "wrapping_add",
             ir::ArithOp::Sub => "wrapping_sub",
