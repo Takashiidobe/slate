@@ -1456,25 +1456,23 @@ pub fn link_c_with_archive(
     include_dir: Option<&Path>,
     extra_args: &[String],
 ) -> Result<(), String> {
-    let output = Command::new(cc())
-        .args(["-O0", "-std=c23", "-o"])
-        .arg(out)
-        .args(srcs)
-        .args(include_dir.map(|dir| format!("-I{}", dir.display())))
-        .args(extra_args)
-        .arg(archive)
-        .args(["-lm", "-lpthread", "-ldl"])
-        .output()
-        .map_err(|e| format!("spawn {}: {e}", cc()))?;
-    if output.status.success() {
-        Ok(())
-    } else {
-        Err(format!(
-            "C link against {} failed:\n{}",
-            archive.display(),
-            String::from_utf8_lossy(&output.stderr)
-        ))
-    }
+    let cache_key = serde_json::to_string(&(1u32, cc(), srcs, archive, include_dir, extra_args))
+        .map_err(|e| format!("encode archive link cache key: {e}"))?;
+    let mut inputs: Vec<&Path> = srcs.iter().map(PathBuf::as_path).collect();
+    inputs.push(archive);
+    let failure = format!("C link against {} failed", archive.display());
+    compile_c_cached(&inputs, out, &cache_key, &failure, |temporary| {
+        Command::new(cc())
+            .args(["-O0", "-std=c23", "-o"])
+            .arg(temporary)
+            .args(srcs)
+            .args(include_dir.map(|dir| format!("-I{}", dir.display())))
+            .args(extra_args)
+            .arg(archive)
+            .args(["-lm", "-lpthread", "-ldl"])
+            .output()
+            .map_err(|e| format!("spawn {}: {e}", cc()))
+    })
 }
 
 const CARGO_INPUT_EXTENSIONS: &[&str] = &["rs", "toml", "lock", "c", "h", "S", "s", "ld"];
@@ -1668,15 +1666,46 @@ fn cached_cargo_output(
                 "stderr": String::from_utf8_lossy(&output.stderr),
                 "artifacts": artifacts,
             });
-            if std::fs::create_dir_all(entry.parent().unwrap()).is_ok() {
+            if let Some(cache_dir) = entry.parent()
+                && std::fs::create_dir_all(cache_dir).is_ok()
+            {
                 let temporary = entry.with_extension(format!("tmp-{}", std::process::id()));
                 if std::fs::write(&temporary, record.to_string()).is_ok() {
                     let _ = std::fs::rename(&temporary, &entry);
+                    prune_cargo_cache_dir(cache_dir);
                 }
             }
         }
     }
     Ok(output)
+}
+
+fn prune_cargo_cache_dir(cache_dir: &Path) {
+    const MAX_ENTRIES: usize = 32;
+    const MAX_BYTES: u64 = 16 * 1024 * 1024;
+    let Ok(entries) = std::fs::read_dir(cache_dir) else {
+        return;
+    };
+    let mut files: Vec<(std::time::SystemTime, u64, PathBuf)> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let path = entry.path();
+            if path.extension().is_none_or(|ext| ext != "json") {
+                return None;
+            }
+            let meta = std::fs::metadata(&path).ok()?;
+            Some((meta.modified().ok()?, meta.len(), path))
+        })
+        .collect();
+    files.sort_by_key(|(mtime, _, _)| std::cmp::Reverse(*mtime));
+    let mut kept_bytes = 0u64;
+    for (index, (_, len, path)) in files.into_iter().enumerate() {
+        if index == 0 || (index < MAX_ENTRIES && kept_bytes.saturating_add(len) <= MAX_BYTES) {
+            kept_bytes = kept_bytes.saturating_add(len);
+        } else {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }
 
 fn crate_inputs(project: &Path) -> Vec<PathBuf> {
@@ -2297,6 +2326,29 @@ pub fn project_translation_key(dir: &Path, tag: &str, extra_args: &[String]) -> 
     extra_args.hash(&mut hasher);
     dir.hash(&mut hasher);
     hash_all_files(dir, &mut hasher);
+    Some(format!("{:016x}", hasher.finish()))
+}
+
+pub fn sources_translation_key(
+    base_dir: &Path,
+    sources: &[PathBuf],
+    tag: &str,
+    extra_args: &[String],
+) -> Option<String> {
+    use std::hash::{Hash, Hasher};
+    let binary = std::fs::metadata(env!("CARGO_BIN_EXE_slate")).ok()?;
+    let mut hasher = std::hash::DefaultHasher::new();
+    1u32.hash(&mut hasher);
+    binary.len().hash(&mut hasher);
+    binary.modified().ok()?.hash(&mut hasher);
+    slate_parser::sysroot::root().hash(&mut hasher);
+    tag.hash(&mut hasher);
+    extra_args.hash(&mut hasher);
+    for source in sources {
+        source.hash(&mut hasher);
+        std::fs::read(source).ok()?.hash(&mut hasher);
+    }
+    local_inputs_hash(base_dir).hash(&mut hasher);
     Some(format!("{:016x}", hasher.finish()))
 }
 

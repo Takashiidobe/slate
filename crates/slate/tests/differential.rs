@@ -230,8 +230,28 @@ fn translate_fixture_project(
     extra_args: Vec<String>,
     translate_args: &[&str],
 ) -> Result<(), String> {
-    std::fs::create_dir_all(crate_dir).expect("create project directory");
     let directory = sources[0].parent().unwrap();
+    let key_path = crate_dir.with_file_name(format!(
+        "{}.translate-key",
+        crate_dir.file_name().unwrap().to_string_lossy()
+    ));
+    let key = support::sources_translation_key(
+        directory,
+        sources,
+        &format!("project:{}", translate_args.join(" ")),
+        &extra_args,
+    );
+    if crate_dir.join("Cargo.toml").is_file()
+        && (crate_dir.join("src/main.rs").is_file() || crate_dir.join("src/lib.rs").is_file())
+        && key
+            .as_ref()
+            .is_some_and(|key| std::fs::read_to_string(&key_path).is_ok_and(|old| old == *key))
+    {
+        return Ok(());
+    }
+    let _ = std::fs::remove_file(&key_path);
+    let previous = support::fresh_tree::set_aside(crate_dir);
+    std::fs::create_dir_all(crate_dir).expect("create project directory");
     let checked_in = directory.join("compile_commands.json");
     let database = if checked_in.is_file() {
         checked_in
@@ -266,7 +286,14 @@ fn translate_fixture_project(
         .arg(crate_dir)
         .output()
         .unwrap();
+    support::fresh_tree::keep_unchanged_mtimes(&previous, crate_dir);
     if output.status.success() {
+        if crate_dir.join("Cargo.toml").is_file()
+            && (crate_dir.join("src/main.rs").is_file() || crate_dir.join("src/lib.rs").is_file())
+            && let Some(key) = key
+        {
+            let _ = std::fs::write(&key_path, key);
+        }
         Ok(())
     } else {
         Err(String::from_utf8_lossy(&output.stderr).into_owned())

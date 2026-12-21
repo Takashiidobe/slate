@@ -32,7 +32,34 @@ fn work() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/merge")
 }
 
-fn merge(manifest: &Path, crate_dir: &Path) -> (String, String, i32) {
+fn merge(manifest: &Path, crate_dir: &Path, sources: &[PathBuf]) -> (String, String, i32) {
+    let manifest_text = std::fs::read_to_string(manifest).unwrap_or_default();
+    let key = support::sources_translation_key(
+        &fixtures(),
+        sources,
+        &format!("merge:{PROJECTION_TRIPLES}"),
+        &[manifest_text],
+    );
+    let cache_path = crate_dir.with_file_name(format!(
+        "{}.merge-cache.json",
+        crate_dir.file_name().unwrap().to_string_lossy()
+    ));
+    if let Some(key) = key.as_deref()
+        && let Some(cached) = std::fs::read(&cache_path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        && cached["key"].as_str() == Some(key)
+        && let (Some(stdout), Some(stderr), Some(code)) = (
+            cached["stdout"].as_str(),
+            cached["stderr"].as_str(),
+            cached["code"].as_i64(),
+        )
+        && (code != 0 || crate_dir.join("Cargo.toml").is_file())
+    {
+        return (stdout.to_string(), stderr.to_string(), code as i32);
+    }
+
+    let _ = std::fs::remove_file(&cache_path);
     let previous = fresh_tree::set_aside(crate_dir);
     let mut command = Command::new(env!("CARGO_BIN_EXE_slate"));
     command
@@ -50,11 +77,22 @@ fn merge(manifest: &Path, crate_dir: &Path) -> (String, String, i32) {
         .env_remove("SLATE_CLANG_ARGS");
     let output = command.output().expect("run slate translate-project");
     fresh_tree::keep_unchanged_mtimes(&previous, crate_dir);
-    (
-        String::from_utf8_lossy(&output.stdout).into_owned(),
-        String::from_utf8_lossy(&output.stderr).into_owned(),
-        output.status.code().unwrap_or(-1),
-    )
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    let code = output.status.code().unwrap_or(-1);
+    if output.status.code().is_some()
+        && let Some(key) = key
+        && (code != 0 || crate_dir.join("Cargo.toml").is_file())
+    {
+        let record = serde_json::json!({
+            "key": key,
+            "stdout": &stdout,
+            "stderr": &stderr,
+            "code": code,
+        });
+        let _ = std::fs::write(&cache_path, record.to_string());
+    }
+    (stdout, stderr, code)
 }
 
 fn crate_sources(crate_dir: &Path) -> String {
@@ -115,17 +153,19 @@ fn feature_sets(spec: &serde_json::Value) -> Vec<Vec<String>> {
 }
 
 fn run_c(sources: &[PathBuf], defines: &[String], out: &Path) -> Option<String> {
-    let built = Command::new("clang")
-        .args(sources)
-        .args(defines.iter().map(|define| format!("-D{define}")))
-        .arg("-fcommon")
-        .arg("-o")
-        .arg(out)
-        .output()
-        .expect("run clang");
-    if !built.status.success() {
-        return None;
-    }
+    let inputs: Vec<&Path> = sources.iter().map(PathBuf::as_path).collect();
+    let key = serde_json::to_string(&(1u32, "clang", "-fcommon", sources, defines)).ok()?;
+    support::compile_c_cached(&inputs, out, &key, "clang compile failed", |temporary| {
+        Command::new("clang")
+            .args(sources)
+            .args(defines.iter().map(|define| format!("-D{define}")))
+            .arg("-fcommon")
+            .arg("-o")
+            .arg(temporary)
+            .output()
+            .map_err(|e| format!("run clang: {e}"))
+    })
+    .ok()?;
     let output = Command::new(out).output().expect("run C binary");
     Some(format!(
         "{}exit: {:?}\n",
@@ -190,8 +230,16 @@ fn differential(
             .collect();
     }
     for set in feature_sets(spec) {
-        let binary = work().join(format!("{stem}-c"));
-        let Some(expected) = run_c(sources, &defines(&set), &binary) else {
+        use std::hash::{Hash, Hasher};
+        let defines = defines(&set);
+        let binary = if defines.is_empty() {
+            work().join(format!("{stem}-c"))
+        } else {
+            let mut hasher = std::hash::DefaultHasher::new();
+            defines.hash(&mut hasher);
+            work().join(format!("{stem}-{:016x}-c", hasher.finish()))
+        };
+        let Some(expected) = run_c(sources, &defines, &binary) else {
             continue;
         };
         match run_rust(crate_dir, &set, stem) {
@@ -276,7 +324,8 @@ fn merge_fixture(source: &Path) -> Result<(), String> {
         &work().join(format!("{stem}.json")),
     );
     let crate_dir = work().join("crates").join(&stem);
-    let (stdout, stderr, code) = merge(&manifest_path, &crate_dir);
+    let source_paths: Vec<PathBuf> = sources.iter().map(|path| fixtures().join(path)).collect();
+    let (stdout, stderr, code) = merge(&manifest_path, &crate_dir, &source_paths);
     let generated = crate_sources(&crate_dir);
     let report: String = stdout
         .lines()
@@ -314,13 +363,58 @@ fn merge_fixture(source: &Path) -> Result<(), String> {
         failures.push(error);
     }
     if code == 0 {
-        let paths: Vec<PathBuf> = sources.iter().map(|path| fixtures().join(path)).collect();
-        failures.extend(differential(&spec, &crate_dir, &stem, &paths));
+        failures.extend(differential(&spec, &crate_dir, &stem, &source_paths));
     }
     if failures.is_empty() {
         Ok(())
     } else {
         Err(failures.join("\n"))
+    }
+}
+
+fn prune_stale_merge_entries(sources: &[PathBuf]) {
+    let active: BTreeSet<String> = sources
+        .iter()
+        .filter_map(|path| path.file_stem().map(|s| s.to_string_lossy().into_owned()))
+        .collect();
+    let base = work();
+    if let Ok(entries) = std::fs::read_dir(base.join("crates")) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            let stem = name.strip_suffix(".merge-cache.json").unwrap_or(name);
+            if stem != "zlib-sample" && !active.contains(stem) {
+                if path.is_dir() {
+                    let _ = std::fs::remove_dir_all(&path);
+                } else {
+                    let _ = std::fs::remove_file(&path);
+                }
+            }
+        }
+    }
+    if let Ok(entries) = std::fs::read_dir(base.join("cargo-targets")) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            if path.is_dir() && !active.contains(name) {
+                let _ = std::fs::remove_dir_all(&path);
+            }
+        }
+    }
+    if let Ok(entries) = std::fs::read_dir(&base) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            if path.is_dir() && (name == "cargo-target" || name.starts_with("cargo-target-")) {
+                let _ = std::fs::remove_dir_all(&path);
+            }
+        }
     }
 }
 
@@ -339,6 +433,9 @@ fn merge_filecheck() {
         .collect();
     sources.sort();
     assert!(!sources.is_empty(), "no merge fixtures selected");
+    if filter.is_none() {
+        prune_stale_merge_entries(&sources);
+    }
     let next = AtomicUsize::new(0);
     let failures = Mutex::new(Vec::new());
     std::thread::scope(|scope| {
