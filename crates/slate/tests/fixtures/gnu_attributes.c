@@ -373,15 +373,15 @@ int main(void) {
 // CHECK-NEXT:         gnu_attribute_layout(),
 // CHECK-NEXT:         gnu_attribute_cleanup_scope(),
 // CHECK-NEXT:         unsafe { gnu_constructor_total },
-// CHECK-NEXT:         gnu_attribute_target(83i32),
-// CHECK-NEXT:         gnu_attribute_target(89i32),
+// CHECK-NEXT:         gnu_attribute_target(83),
+// CHECK-NEXT:         gnu_attribute_target(89),
 // CHECK-NEXT:         gnu_attribute_weak(),
-// CHECK-NEXT:         gnu_attribute_decorated(97i32) + gnu_attribute_flatten(101i32),
-// CHECK-NEXT:         gnu_attribute_const(103i32) + gnu_attribute_pure(&value)
+// CHECK-NEXT:         gnu_attribute_decorated(97) + gnu_attribute_flatten(101),
+// CHECK-NEXT:         gnu_attribute_const(103) + gnu_attribute_pure(&value)
 // CHECK-NEXT:             + gnu_attribute_nonnull(&value),
-// CHECK-NEXT:         gnu_attribute_result(107i32) + gnu_attribute_deprecated(109i32),
-// CHECK-NEXT:         (unsafe { gnu_attribute_sentinel(113i32, core::ptr::null_mut::<()>()) })
-// CHECK-NEXT:             + gnu_attribute_returns_twice() + gnu_attribute_leaf(127i32)
+// CHECK-NEXT:         gnu_attribute_result(107) + gnu_attribute_deprecated(109),
+// CHECK-NEXT:         (unsafe { gnu_attribute_sentinel(113, core::ptr::null_mut::<()>()) })
+// CHECK-NEXT:             + gnu_attribute_returns_twice() + gnu_attribute_leaf(127)
 // CHECK-NEXT:             + gnu_attribute_transparent(
 // CHECK-NEXT:                 __SlateRecord_gnu_attributes_c_19 {
 // CHECK-NEXT:                     integer: 131,

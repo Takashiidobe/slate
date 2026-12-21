@@ -336,7 +336,7 @@ int main(void) {
 // CHECK-NEXT:             f_le(a, b)
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {} {}", sign_zero(-3i32), sign_zero(0i32), sign_zero(7i32));
+// CHECK-NEXT:     println!("{} {} {}", sign_zero(-3), sign_zero(0), sign_zero(7));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

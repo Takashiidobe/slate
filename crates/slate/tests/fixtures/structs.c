@@ -60,8 +60,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", sum_pair(4i32, 5i32));
-// CHECK-NEXT:     println!("{}", overwrite_left(3i32, 8i32));
+// CHECK-NEXT:     println!("{}", sum_pair(4, 5));
+// CHECK-NEXT:     println!("{}", overwrite_left(3, 8));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

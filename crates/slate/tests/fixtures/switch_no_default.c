@@ -37,7 +37,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", pick(4i32), pick(9i32), pick(2i32));
+// CHECK-NEXT:     println!("{} {} {}", pick(4), pick(9), pick(2));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

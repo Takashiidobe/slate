@@ -60,7 +60,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", adjust(6i32));
+// CHECK-NEXT:     println!("{}", adjust(6));
 // CHECK-NEXT:     println!("{} {} {}", unsafe { counter }, unsafe { zeroed }, unsafe { numbers.0[2] });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

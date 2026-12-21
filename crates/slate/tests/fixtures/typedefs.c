@@ -56,7 +56,7 @@ int main(void) {
 // CHECK-NEXT:     let y: u8 = 200;
 // CHECK-NEXT:     let z: i64 = 9000000000;
 // CHECK-NEXT:     let mut bx: Box = Box::ZERO;
-// CHECK-NEXT:     bx.value = add_alias(x, 2i32);
+// CHECK-NEXT:     bx.value = add_alias(x, 2);
 // CHECK-NEXT:     bx.tag = y;
 // CHECK-NEXT:     println!("{}", bx.value);
 // CHECK-NEXT:     println!("{}", bx.tag as i32);

@@ -102,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:         let total: i32 = read_pair(pair);
 // CHECK-NEXT:         total + 1
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         write_pair(pair, 8i32)
+// CHECK-NEXT:         write_pair(pair, 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     value
 // CHECK-NEXT: }
@@ -112,8 +112,8 @@ int main(void) {
 // CHECK-NEXT:     let mut exclusive: [i32; 2] = [3, 5];
 // CHECK-NEXT:     let pair: Pair = Pair { left: 4, right: 7 };
 // CHECK-NEXT:     fill(exclusive.as_mut_slice());
-// CHECK-NEXT:     let zero: i32 = select_value(0i32, pair);
-// CHECK-NEXT:     let one: i32 = select_value(1i32, pair);
+// CHECK-NEXT:     let zero: i32 = select_value(0, pair);
+// CHECK-NEXT:     let one: i32 = select_value(1, pair);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {}",
 // CHECK-NEXT:         sum(shared.as_slice()),

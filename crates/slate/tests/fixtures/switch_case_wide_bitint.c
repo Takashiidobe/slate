@@ -93,13 +93,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         classify(0i32),
-// CHECK-NEXT:         classify(2i32),
-// CHECK-NEXT:         classify(9i32),
-// CHECK-NEXT:         classify(5i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {} {}", classify(0), classify(2), classify(9), classify(5));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

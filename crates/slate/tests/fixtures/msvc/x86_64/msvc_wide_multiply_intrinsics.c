@@ -66,16 +66,16 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     if check_signed(
 // CHECK-NEXT:         -9223372036854775807i64 - 1i64,
-// CHECK-NEXT:         3i64,
-// CHECK-NEXT:         -2i64,
+// CHECK-NEXT:         3,
+// CHECK-NEXT:         -2,
 // CHECK-NEXT:         -9223372036854775807i64 - 1i64,
 // CHECK-NEXT:     ) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if check_signed(
 // CHECK-NEXT:         -9223372036854775807i64 - 1i64,
-// CHECK-NEXT:         -1i64,
-// CHECK-NEXT:         0i64,
+// CHECK-NEXT:         -1,
+// CHECK-NEXT:         0,
 // CHECK-NEXT:         -9223372036854775807i64 - 1i64,
 // CHECK-NEXT:     ) != 0 {
 // CHECK-NEXT:         return 2;
@@ -84,15 +84,15 @@ int main(void) {
 // CHECK-NEXT:         -9223372036854775807i64 - 1i64,
 // CHECK-NEXT:         -9223372036854775807i64 - 1i64,
 // CHECK-NEXT:         1i64 << 62i32,
-// CHECK-NEXT:         0i64,
+// CHECK-NEXT:         0,
 // CHECK-NEXT:     ) != 0 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if check_unsigned(
-// CHECK-NEXT:         0xffffffffffffffffu64,
-// CHECK-NEXT:         0xffffffffffffffffu64,
+// CHECK-NEXT:         0xffffffffffffffff,
+// CHECK-NEXT:         0xffffffffffffffff,
 // CHECK-NEXT:         0xffffffffffffffffu64.wrapping_sub(1u64),
-// CHECK-NEXT:     ) != 0 || check_unsigned(1u64 << 63i32, 2u64, 1u64) != 0 {
+// CHECK-NEXT:     ) != 0 || check_unsigned(1u64 << 63i32, 2, 1) != 0 {
 // CHECK-NEXT:         return 4;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

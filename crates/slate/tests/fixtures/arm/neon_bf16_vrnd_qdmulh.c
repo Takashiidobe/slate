@@ -179,17 +179,13 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::vqdmulhq_lane_s16::<{ 1i32 }>(s16aq, s16b) },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vqdmulh_lane_s16".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(q16) as *const (),
-// CHECK-NEXT:             8i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vqdmulh_lane_s16".as_ptr(), core::ptr::addr_of_mut!(q16) as *const (), 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vqdmulhq_lane_s16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(q16q) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut raw32: [i32; 4] = [100000000, -200000000, 300000000, -400000000];
@@ -209,17 +205,13 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::vqdmulhq_lane_s32::<{ 0i32 }>(s32aq, s32b) },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vqdmulh_lane_s32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(q32) as *const (),
-// CHECK-NEXT:             8i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vqdmulh_lane_s32".as_ptr(), core::ptr::addr_of_mut!(q32) as *const (), 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vqdmulhq_lane_s32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(q32q) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -264,35 +256,25 @@ int main(void) {
 // CHECK-NEXT:     let mut rq_x: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe { slate_support::vrndxq_f32(q) },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe { dump(c"vrnd_f32".as_ptr(), core::ptr::addr_of_mut!(r_z) as *const (), 8) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrnd_f32".as_ptr(), core::ptr::addr_of_mut!(r_z) as *const (), 8i32)
+// CHECK-NEXT:         dump(c"vrndq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_z) as *const (), 16)
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vrnda_f32".as_ptr(), core::ptr::addr_of_mut!(r_a) as *const (), 8) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_z) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vrndaq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_a) as *const (), 16)
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vrndm_f32".as_ptr(), core::ptr::addr_of_mut!(r_m) as *const (), 8) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrnda_f32".as_ptr(), core::ptr::addr_of_mut!(r_a) as *const (), 8i32)
+// CHECK-NEXT:         dump(c"vrndmq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_m) as *const (), 16)
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vrndp_f32".as_ptr(), core::ptr::addr_of_mut!(r_p) as *const (), 8) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndaq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_a) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vrndpq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_p) as *const (), 16)
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vrndx_f32".as_ptr(), core::ptr::addr_of_mut!(r_x) as *const (), 8) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndm_f32".as_ptr(), core::ptr::addr_of_mut!(r_m) as *const (), 8i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndmq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_m) as *const (), 16i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndp_f32".as_ptr(), core::ptr::addr_of_mut!(r_p) as *const (), 8i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndpq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_p) as *const (), 16i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndx_f32".as_ptr(), core::ptr::addr_of_mut!(r_x) as *const (), 8i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vrndxq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_x) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vrndxq_f32".as_ptr(), core::ptr::addr_of_mut!(rq_x) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -360,10 +342,10 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"bf16_mem".as_ptr(), core::ptr::addr_of_mut!(ld_q) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"bf16_mem".as_ptr(), core::ptr::addr_of_mut!(ld_q) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"bf16_dup".as_ptr(), core::ptr::addr_of_mut!(dup_d) as *const (), 8i32)
+// CHECK-NEXT:         dump(c"bf16_dup".as_ptr(), core::ptr::addr_of_mut!(dup_d) as *const (), 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut back_d: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe { slate_support::vcvt_f32_bf16(ld_d) },
@@ -381,31 +363,27 @@ int main(void) {
 // CHECK-NEXT:         slate_support::vcvtah_f32_bf16(slate_support::bf16::to_bits(scalar_bf))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vcvt_f32_bf16".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(back_d) as *const (),
-// CHECK-NEXT:             16i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vcvt_f32_bf16".as_ptr(), core::ptr::addr_of_mut!(back_d) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vcvtq_low_f32_bf16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(back_lo) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vcvtq_high_f32_bf16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(back_hi) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vcvtah_f32_bf16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(scalar_f) as *const (),
-// CHECK-NEXT:             4i32,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let acc2: core::arch::arm::float32x2_t = unsafe {
@@ -444,35 +422,21 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe { dump(c"vbfdot_f32".as_ptr(), core::ptr::addr_of_mut!(d1) as *const (), 8) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbfdot_f32".as_ptr(), core::ptr::addr_of_mut!(d1) as *const (), 8i32)
+// CHECK-NEXT:         dump(c"vbfdot_lane_f32".as_ptr(), core::ptr::addr_of_mut!(d2) as *const (), 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbfdot_lane_f32".as_ptr(), core::ptr::addr_of_mut!(d2) as *const (), 8i32)
+// CHECK-NEXT:         dump(c"vbfdot_laneq_f32".as_ptr(), core::ptr::addr_of_mut!(d3) as *const (), 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vbfdot_laneq_f32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(d3) as *const (),
-// CHECK-NEXT:             8i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vbfdotq_f32".as_ptr(), core::ptr::addr_of_mut!(d4) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbfdotq_f32".as_ptr(), core::ptr::addr_of_mut!(d4) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vbfdotq_lane_f32".as_ptr(), core::ptr::addr_of_mut!(d5) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vbfdotq_lane_f32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(d5) as *const (),
-// CHECK-NEXT:             16i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vbfdotq_laneq_f32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(d6) as *const (),
-// CHECK-NEXT:             16i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vbfdotq_laneq_f32".as_ptr(), core::ptr::addr_of_mut!(d6) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut mb1: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe {
@@ -526,41 +490,41 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbfmlalbq_f32".as_ptr(), core::ptr::addr_of_mut!(mb1) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vbfmlalbq_f32".as_ptr(), core::ptr::addr_of_mut!(mb1) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vbfmlalbq_lane_f32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(mb2) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vbfmlalbq_laneq_f32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(mb3) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbfmlaltq_f32".as_ptr(), core::ptr::addr_of_mut!(mt1) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vbfmlaltq_f32".as_ptr(), core::ptr::addr_of_mut!(mt1) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vbfmlaltq_lane_f32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(mt2) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vbfmlaltq_laneq_f32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(mt3) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbfmmlaq_f32".as_ptr(), core::ptr::addr_of_mut!(mm) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vbfmmlaq_f32".as_ptr(), core::ptr::addr_of_mut!(mm) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

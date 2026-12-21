@@ -32,7 +32,7 @@ int main() {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", classify(-5i32), classify(0i32), classify(42i32));
+// CHECK-NEXT:     println!("{} {} {}", classify(-5), classify(0), classify(42));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

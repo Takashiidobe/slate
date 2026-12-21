@@ -191,20 +191,14 @@ int main(void) {
 // CHECK-NEXT:                 (state_size() > 8) as i32,
 // CHECK-NEXT:                 nested(),
 // CHECK-NEXT:                 joint(),
-// CHECK-NEXT:                 shape(2i32),
+// CHECK-NEXT:                 shape(2),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {}",
-// CHECK-NEXT:             (state_size() > 8) as i32,
-// CHECK-NEXT:             nested(),
-// CHECK-NEXT:             joint(),
-// CHECK-NEXT:             shape(2i32)
-// CHECK-NEXT:         );
+// CHECK-NEXT:         println!("{} {} {} {}", (state_size() > 8) as i32, nested(), joint(), shape(2));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -59,7 +59,7 @@ int main(void) {
 // CHECK-NEXT:     let b: f16 = 4f16;
 // CHECK-NEXT:     println!("{}", add16(a, b) as i32);
 // CHECK-NEXT:     println!("{}", mul16(a, b) as i32);
-// CHECK-NEXT:     println!("{}", unsafe { sum_variadic(3i32, 1f16, 2f16, 3f16) as i32 });
+// CHECK-NEXT:     println!("{}", unsafe { sum_variadic(3, 1f16, 2f16, 3f16) as i32 });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

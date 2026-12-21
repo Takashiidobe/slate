@@ -51,9 +51,9 @@ int main(void) {
 // CHECK-NEXT:     let mut y: [i8; 4] = slate_support::__slate_chars(b"abd\0");
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         cmp_texts(x.as_ptr(), 3i32, y.as_ptr(), 3i32),
-// CHECK-NEXT:         cmp_texts(y.as_ptr(), 3i32, x.as_ptr(), 3i32),
-// CHECK-NEXT:         cmp_texts(x.as_ptr(), 3i32, x.as_ptr(), 3i32)
+// CHECK-NEXT:         cmp_texts(x.as_ptr(), 3, y.as_ptr(), 3),
+// CHECK-NEXT:         cmp_texts(y.as_ptr(), 3, x.as_ptr(), 3),
+// CHECK-NEXT:         cmp_texts(x.as_ptr(), 3, x.as_ptr(), 3)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -549,7 +549,7 @@ int main(void) {
 // CHECK-NEXT:         mbrtoc8(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(character),
 // CHECK-NEXT:             c"A".as_ptr(),
-// CHECK-NEXT:             1u64,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(input_state),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -595,7 +595,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         memset_explicit(
 // CHECK-NEXT:             secret.as_mut_ptr() as *mut (),
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:             core::mem::size_of::<[i8; 7]>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -708,8 +708,8 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(local),
 // CHECK-NEXT:         ) as *mut slate_support::tm
 // CHECK-NEXT:     }) == core::ptr::addr_of_mut!(local)) as i32;
-// CHECK-NEXT:     total += ((unsafe { timespec_getres(core::ptr::addr_of_mut!(resolution), 1i32) })
-// CHECK-NEXT:         == 1) as i32;
+// CHECK-NEXT:     total += ((unsafe { timespec_getres(core::ptr::addr_of_mut!(resolution), 1) }) == 1)
+// CHECK-NEXT:         as i32;
 // CHECK-NEXT:     total += (resolution.tv_sec > 0 || resolution.tv_nsec > 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { timegm(core::ptr::addr_of_mut!(utc)) as i64 }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
@@ -729,7 +729,7 @@ int main(void) {
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         wcsftime(
 // CHECK-NEXT:             wide_month.0.as_mut_ptr(),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             32,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(__slate_str281) as *const i32,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(utc) as *const slate_support::tm,
 // CHECK-NEXT:         )
@@ -741,10 +741,9 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     let const_month: *const i32 = wide_month.0.as_mut_ptr() as *const i32;
-// CHECK-NEXT:     total += !unsafe { wcschr(const_month, 110i32).is_null() } as i32;
-// CHECK-NEXT:     total += !unsafe {
-// CHECK-NEXT:         wcschr(wide_month.0.as_mut_ptr() as *const i32, 110i32).is_null()
-// CHECK-NEXT:     } as i32;
+// CHECK-NEXT:     total += !unsafe { wcschr(const_month, 110).is_null() } as i32;
+// CHECK-NEXT:     total += !unsafe { wcschr(wide_month.0.as_mut_ptr() as *const i32, 110).is_null() }
+// CHECK-NEXT:         as i32;
 // CHECK-NEXT:     total += !unsafe {
 // CHECK-NEXT:         wcsstr(const_month, core::ptr::addr_of_mut!(__slate_str287) as *const i32)
 // CHECK-NEXT:             .is_null()

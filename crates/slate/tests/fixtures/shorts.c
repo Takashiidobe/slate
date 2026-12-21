@@ -28,7 +28,7 @@ int main(void) {
 // CHECK-NEXT:     let s: i16 = 30000;
 // CHECK-NEXT:     let us: u16 = 60000;
 // CHECK-NEXT:     let neg: i16 = -12345;
-// CHECK-NEXT:     println!("{}", sadd(s, -30000i16) as i32);
+// CHECK-NEXT:     println!("{}", sadd(s, -30000) as i32);
 // CHECK-NEXT:     println!("{}", us as i32);
 // CHECK-NEXT:     println!("{}", neg as i32);
 // CHECK-NEXT:     0

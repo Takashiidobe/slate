@@ -262,7 +262,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %lld\n".as_ptr(),
 // CHECK-NEXT:             c"max".as_ptr() as *mut i8,
-// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -285,7 +285,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %lld\n".as_ptr(),
 // CHECK-NEXT:             c"umax".as_ptr() as *mut i8,
-// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -308,7 +308,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %lld\n".as_ptr(),
 // CHECK-NEXT:             c"min".as_ptr() as *mut i8,
-// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -340,7 +340,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %lld\n".as_ptr(),
 // CHECK-NEXT:             c"bytemax".as_ptr() as *mut i8,
-// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 16i32),
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -375,7 +375,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"hi %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2i32),
+// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -390,7 +390,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"lo %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2i32),
+// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -497,7 +497,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"x4 %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -512,7 +512,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"x4 %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

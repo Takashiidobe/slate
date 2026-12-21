@@ -127,7 +127,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut dw: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cvtepi32_epi16(vd) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovdw".as_ptr(), core::ptr::addr_of_mut!(dw) as *const (), 32i32);
+// CHECK-NEXT:     print_bytes(c"pmovdw".as_ptr(), core::ptr::addr_of_mut!(dw) as *const (), 32);
 // CHECK-NEXT:     let mut db: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_mask_cvtepi32_epi8(
@@ -137,15 +137,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovdb".as_ptr(), core::ptr::addr_of_mut!(db) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovdb".as_ptr(), core::ptr::addr_of_mut!(db) as *const (), 16);
 // CHECK-NEXT:     let mut qd: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_maskz_cvtepi64_epi32(mask as u8, vq) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqd".as_ptr(), core::ptr::addr_of_mut!(qd) as *const (), 32i32);
+// CHECK-NEXT:     print_bytes(c"pmovqd".as_ptr(), core::ptr::addr_of_mut!(qd) as *const (), 32);
 // CHECK-NEXT:     let mut qw: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cvtepi64_epi16(vq) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqw".as_ptr(), core::ptr::addr_of_mut!(qw) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovqw".as_ptr(), core::ptr::addr_of_mut!(qw) as *const (), 16);
 // CHECK-NEXT:     let mut qb: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_mask_cvtepi64_epi8(
@@ -155,11 +155,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqb".as_ptr(), core::ptr::addr_of_mut!(qb) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovqb".as_ptr(), core::ptr::addr_of_mut!(qb) as *const (), 16);
 // CHECK-NEXT:     let mut wb: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cvtepi16_epi8(vw) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovwb".as_ptr(), core::ptr::addr_of_mut!(wb) as *const (), 32i32);
+// CHECK-NEXT:     print_bytes(c"pmovwb".as_ptr(), core::ptr::addr_of_mut!(wb) as *const (), 32);
 // CHECK-NEXT:     let mut dw256: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_mask_cvtepi32_epi16(
@@ -169,11 +169,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(
-// CHECK-NEXT:         c"pmovdw256".as_ptr(),
-// CHECK-NEXT:         core::ptr::addr_of_mut!(dw256) as *const (),
-// CHECK-NEXT:         16i32,
-// CHECK-NEXT:     );
+// CHECK-NEXT:     print_bytes(c"pmovdw256".as_ptr(), core::ptr::addr_of_mut!(dw256) as *const (), 16);
 // CHECK-NEXT:     let xd: core::arch::x86_64::__m128i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_castsi512_si128(vd)
 // CHECK-NEXT:     };
@@ -195,39 +191,39 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_mask_cvtepi32_epi8(fill, mask as u8, xd) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovdb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovdb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_mask_cvtepi32_epi8(fill, mask as u8, yd) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovdb256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovdb256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_mask_cvtepi32_epi16(fill, mask as u8, xd) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovdw128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovdw128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_cvtepi64_epi8(xq) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovqb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_maskz_cvtepi64_epi8(mask as u8, yq) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqb256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovqb256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_mask_cvtepi64_epi32(fill, mask as u8, xq) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqd128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovqd128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_cvtepi64_epi16(xq) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqw128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovqw128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_mask_cvtepi64_epi16(fill, mask as u8, yq) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovqw256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovqw256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT:     r = <core::simd::Simd<i64, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_mask_cvtepi16_epi8(fill, mask as u8, xw) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     print_bytes(c"pmovwb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     print_bytes(c"pmovwb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {

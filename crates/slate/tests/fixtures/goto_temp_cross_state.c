@@ -56,7 +56,7 @@ int main(void) {
 // CHECK-NEXT:     ou.r#in = inr;
 // CHECK-NEXT:     let mut s: __SlateRecord_goto_temp_cross_state_c_15 = __SlateRecord_goto_temp_cross_state_c_15::ZERO;
 // CHECK-NEXT:     s.dict = core::ptr::addr_of_mut!(ou);
-// CHECK-NEXT:     println!("{} {}", compute(&s, 0i32), compute(&s, 1i32));
+// CHECK-NEXT:     println!("{} {}", compute(&s, 0), compute(&s, 1));
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

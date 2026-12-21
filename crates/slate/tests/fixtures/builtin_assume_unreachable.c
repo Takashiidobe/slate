@@ -89,13 +89,13 @@ int main(void) {
 // CHECK-NEXT:     let x: i32 = 5;
 // CHECK-NEXT:     unsafe { core::hint::assert_unchecked(true) };
 // CHECK-NEXT:     unsafe { core::hint::assert_unchecked(true) };
-// CHECK-NEXT:     println!("{} {} {}", x, counter, positive_half(9i32));
+// CHECK-NEXT:     println!("{} {} {}", x, counter, positive_half(9));
 // CHECK-NEXT:     for i in 0i32..6i32 {
 // CHECK-NEXT:         print!("{} ", classify(i));
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"\n%u\n".as_ptr(), checked(7u32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"\n%u\n".as_ptr(), checked(7)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

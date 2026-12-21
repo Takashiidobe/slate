@@ -236,7 +236,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"unsigned %04x %04x\n".as_ptr(),
 // CHECK-NEXT:             bits(from_unsigned(0xffffffffffffffff / ((argc as u32) as u64))),
-// CHECK-NEXT:             bits(from_unsigned(0x8080000000000000u64)),
+// CHECK-NEXT:             bits(from_unsigned(0x8080000000000000)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

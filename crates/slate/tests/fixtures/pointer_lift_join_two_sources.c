@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT:     let r: i32 = read_then_store(
 // CHECK-NEXT:         core::ptr::addr_of_mut!(a) as *const i32,
 // CHECK-NEXT:         core::ptr::addr_of_mut!(b),
-// CHECK-NEXT:         1i32,
+// CHECK-NEXT:         1,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {}", r, a, b);
 // CHECK-NEXT:     0

@@ -152,8 +152,7 @@ int main(void) {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_2:__slate_compound_[0-9]+]]: core::simd::Simd<u32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut failures: i32 = check17(1u32, 2u32, 18u32)
-// CHECK-NEXT:         + 8 * check_signed17(-1i32, 0i32, 3i32);
+// CHECK-NEXT:     let mut failures: i32 = check17(1, 2, 18) + 8 * check_signed17(-1, 0, 3);
 // CHECK-NEXT:     failures += 2
 // CHECK-NEXT:         * check65(
 // CHECK-NEXT:             <bitint::BUint<65, 2, 16, bitint::A8>>::from_u128(1),

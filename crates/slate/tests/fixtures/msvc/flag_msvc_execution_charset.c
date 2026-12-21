@@ -35,9 +35,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     check(core::mem::size_of::<[i8; 3]>() as i32, 3i32);
-// CHECK-NEXT:     check((text[0] as u8) as i32, 0xe9i32);
-// CHECK-NEXT:     check((text[1] as u8) as i32, 0x80i32);
+// CHECK-NEXT:     check(core::mem::size_of::<[i8; 3]>() as i32, 3);
+// CHECK-NEXT:     check((text[0] as u8) as i32, 0xe9);
+// CHECK-NEXT:     check((text[1] as u8) as i32, 0x80);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

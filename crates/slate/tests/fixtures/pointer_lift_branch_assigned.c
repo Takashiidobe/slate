@@ -293,18 +293,18 @@ int main(void) {
 // CHECK-NEXT:         [[T_4]].next = core::ptr::addr_of_mut!(d);
 // CHECK-NEXT:         [[T_4]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{} {}", pick(&a, &b, 1i32), pick(&a, &b, 0i32));
-// CHECK-NEXT:     println!("{}", pick_after_call(&a, &b, 1i32));
-// CHECK-NEXT:     println!("{}", pick_after_call(&a, &b, 0i32));
-// CHECK-NEXT:     println!("{} {}", pick_or_null(Some(&a), 1i32), pick_or_null(Some(&a), 0i32));
-// CHECK-NEXT:     println!("{}", pick_or_null_after_call(Some(&a), 1i32));
-// CHECK-NEXT:     println!("{}", pick_or_null_after_call(Some(&a), 0i32));
-// CHECK-NEXT:     pick_and_bump(core::ptr::addr_of_mut!(c), core::ptr::addr_of_mut!(d), 1i32);
-// CHECK-NEXT:     pick_and_bump(core::ptr::addr_of_mut!(c), core::ptr::addr_of_mut!(d), 0i32);
+// CHECK-NEXT:     println!("{} {}", pick(&a, &b, 1), pick(&a, &b, 0));
+// CHECK-NEXT:     println!("{}", pick_after_call(&a, &b, 1));
+// CHECK-NEXT:     println!("{}", pick_after_call(&a, &b, 0));
+// CHECK-NEXT:     println!("{} {}", pick_or_null(Some(&a), 1), pick_or_null(Some(&a), 0));
+// CHECK-NEXT:     println!("{}", pick_or_null_after_call(Some(&a), 1));
+// CHECK-NEXT:     println!("{}", pick_or_null_after_call(Some(&a), 0));
+// CHECK-NEXT:     pick_and_bump(core::ptr::addr_of_mut!(c), core::ptr::addr_of_mut!(d), 1);
+// CHECK-NEXT:     pick_and_bump(core::ptr::addr_of_mut!(c), core::ptr::addr_of_mut!(d), 0);
 // CHECK-NEXT:     println!("{} {}", c.n, d.n);
-// CHECK-NEXT:     println!("{} {}", pick_then_step(&head, &a, 1i32), pick_then_step(&head, &a, 0i32));
-// CHECK-NEXT:     println!("{} {}", pick_one_arm(&a, 1i32), pick_one_arm(&a, 0i32));
-// CHECK-NEXT:     println!("{} {}", apply(3i32, 1i32), apply(3i32, 0i32));
+// CHECK-NEXT:     println!("{} {}", pick_then_step(&head, &a, 1), pick_then_step(&head, &a, 0));
+// CHECK-NEXT:     println!("{} {}", pick_one_arm(&a, 1), pick_one_arm(&a, 0));
+// CHECK-NEXT:     println!("{} {}", apply(3, 1), apply(3, 0));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

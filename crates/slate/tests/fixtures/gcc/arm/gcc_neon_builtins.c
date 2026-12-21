@@ -70,31 +70,31 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<f32, 2> = <core::simd::Simd<f32, 2>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vadd_f32(fa, fb) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vadd_f32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vadd_f32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8);
 // CHECK-NEXT:     let mut q: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vqadd_u8(a, b) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vqadd_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vqadd_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8);
 // CHECK-NEXT:     q = <core::simd::Simd<u8, 8>>::from(unsafe { core::arch::arm::vabd_u8(a, b) });
-// CHECK-NEXT:     dump(c"vabd_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vabd_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8);
 // CHECK-NEXT:     let mut s: core::simd::Simd<i8, 8> = <core::simd::Simd<i8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vabs_s8(core::arch::arm::vreinterpret_s8_u8(a)) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vabs_s8".as_ptr(), core::ptr::addr_of_mut!(s) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vabs_s8".as_ptr(), core::ptr::addr_of_mut!(s) as *const (), 8);
 // CHECK-NEXT:     q = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vshr_n_u8::<{ 3i32 }>(a) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vshr_n_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vshr_n_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8);
 // CHECK-NEXT:     q = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vsra_n_u8::<{ 2i32 }>(a, b) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vsra_n_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vsra_n_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8);
 // CHECK-NEXT:     q = <core::simd::Simd<u8, 8>>::from(unsafe { core::arch::arm::vmla_u8(a, b, a) });
-// CHECK-NEXT:     dump(c"vmla_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vmla_u8".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 8);
 // CHECK-NEXT:     let mut l: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vmovl_u8(a) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vmovl_u8".as_ptr(), core::ptr::addr_of_mut!(l) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vmovl_u8".as_ptr(), core::ptr::addr_of_mut!(l) as *const (), 16);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

@@ -61,10 +61,7 @@ int main(void) {
 // CHECK-NEXT: fn use_volatile_fields(input: f64) -> f64 {
 // CHECK-NEXT:     let mut fields: VolatileFields = VolatileFields::ZERO;
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::write_volatile(
-// CHECK-NEXT:             core::ptr::addr_of_mut!(fields.count),
-// CHECK-NEXT:             bump_return(4i32),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         core::ptr::write_volatile(core::ptr::addr_of_mut!(fields.count), bump_return(4))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_volatile(

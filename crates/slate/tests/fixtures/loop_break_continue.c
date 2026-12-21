@@ -49,8 +49,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", grid(8i32, 8i32));
-// CHECK-NEXT:     println!("{}", grid(3i32, 3i32));
+// CHECK-NEXT:     println!("{}", grid(8, 8));
+// CHECK-NEXT:     println!("{}", grid(3, 3));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

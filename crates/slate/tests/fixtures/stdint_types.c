@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT:     let byte: u8 = 250;
 // CHECK-NEXT:     let short_value: i16 = 1200;
 // CHECK-NEXT:     let ushort_value: u16 = 65000;
-// CHECK-NEXT:     let signed_value: i32 = add_i32(100000i32, short_value);
+// CHECK-NEXT:     let signed_value: i32 = add_i32(100000, short_value);
 // CHECK-NEXT:     let wide: u64 = widen_u32(unsafe { global_u32 });
 // CHECK-NEXT:     let mut pair: FixedPair = FixedPair::ZERO;
 // CHECK-NEXT:     pair.left = short_value;
@@ -95,8 +95,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", add_i32(10i32, 20i16));
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), widen_u32(5u32)) };
+// CHECK-NEXT:     println!("{}", add_i32(10, 20));
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), widen_u32(5)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", use_fixed_types());
 // CHECK-NEXT:     0

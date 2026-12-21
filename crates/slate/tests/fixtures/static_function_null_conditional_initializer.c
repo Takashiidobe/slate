@@ -126,7 +126,7 @@ int main(void) {
 // CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
 // CHECK-NEXT:                         table.0[i as usize].data,
 // CHECK-NEXT:                     )
-// CHECK-NEXT:                     .unwrap()(10i32),
+// CHECK-NEXT:                     .unwrap()(10),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();

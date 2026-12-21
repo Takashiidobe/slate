@@ -61,7 +61,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn argument(flag: i32) -> i32 {
-// CHECK-NEXT:     bump(if flag != 0 { bump(1i32) } else { 2i32 }) + 1
+// CHECK-NEXT:     bump(if flag != 0 { bump(1) } else { 2i32 }) + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn stored(flag: i32, out: &mut i32) -> i32 {
@@ -79,16 +79,16 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn both_arms(flag: i32) -> i32 {
-// CHECK-NEXT:     if flag != 0 { bump(3i32) } else { bump(4i32) }
+// CHECK-NEXT:     if flag != 0 { bump(3) } else { bump(4) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn kept(flag: i32) -> i32 {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if flag != 0 {
-// CHECK-NEXT:         bump(5i32)
+// CHECK-NEXT:         bump(5)
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         6
 // CHECK-NEXT:     };
-// CHECK-NEXT:     bump(7i32);
+// CHECK-NEXT:     bump(7);
 // CHECK-NEXT:     [[V_0]] + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -109,21 +109,21 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut out: i32 = 0;
-// CHECK-NEXT:     println!("{} {}", returned(0i32), returned(4i32));
-// CHECK-NEXT:     println!("{} {}", argument(0i32), argument(1i32));
-// CHECK-NEXT:     let __slate_printf_arg0 = stored(0i32, &mut out);
-// CHECK-NEXT:     let __slate_printf_arg1 = stored(9i32, &mut out);
+// CHECK-NEXT:     println!("{} {}", returned(0), returned(4));
+// CHECK-NEXT:     println!("{} {}", argument(0), argument(1));
+// CHECK-NEXT:     let __slate_printf_arg0 = stored(0, &mut out);
+// CHECK-NEXT:     let __slate_printf_arg1 = stored(9, &mut out);
 // CHECK-NEXT:     println!("{} {} {}", __slate_printf_arg0, __slate_printf_arg1, out);
-// CHECK-NEXT:     println!("{} {}", arm_statements(0i32, 5i32), arm_statements(1i32, 5i32));
-// CHECK-NEXT:     println!("{} {}", both_arms(0i32), both_arms(1i32));
-// CHECK-NEXT:     println!("{} {}", kept(0i32), kept(1i32));
+// CHECK-NEXT:     println!("{} {}", arm_statements(0, 5), arm_statements(1, 5));
+// CHECK-NEXT:     println!("{} {}", both_arms(0), both_arms(1));
+// CHECK-NEXT:     println!("{} {}", kept(0), kept(1));
 // CHECK-NEXT:     let mut hit: i32 = 0;
-// CHECK-NEXT:     let __slate_printf_arg0 = guarded_macro(0i32, &mut hit);
+// CHECK-NEXT:     let __slate_printf_arg0 = guarded_macro(0, &mut hit);
 // CHECK-NEXT:     print!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     print!(" {}", hit);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     let __slate_printf_arg0 = guarded_macro(1i32, &mut hit);
+// CHECK-NEXT:     let __slate_printf_arg0 = guarded_macro(1, &mut hit);
 // CHECK-NEXT:     print!(" {}", __slate_printf_arg0);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     println!(" {}", hit);

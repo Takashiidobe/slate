@@ -62,13 +62,13 @@ int main(void) {
 // CHECK-NEXT:         h: 3,
 // CHECK-NEXT:         d: 4.5f64,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     check(core::mem::size_of::<mixed>() as i32, 16i32);
-// CHECK-NEXT:     check(2i32, 2i32);
-// CHECK-NEXT:     check(8i32, 8i32);
-// CHECK-NEXT:     check(m.c as i32, 1i32);
-// CHECK-NEXT:     check(m.i, 2i32);
-// CHECK-NEXT:     check(m.h as i32, 3i32);
-// CHECK-NEXT:     check((m.d == 4.5f64) as i32, 1i32);
+// CHECK-NEXT:     check(core::mem::size_of::<mixed>() as i32, 16);
+// CHECK-NEXT:     check(2i32, 2);
+// CHECK-NEXT:     check(8i32, 8);
+// CHECK-NEXT:     check(m.c as i32, 1);
+// CHECK-NEXT:     check(m.i, 2);
+// CHECK-NEXT:     check(m.h as i32, 3);
+// CHECK-NEXT:     check((m.d == 4.5f64) as i32, 1);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

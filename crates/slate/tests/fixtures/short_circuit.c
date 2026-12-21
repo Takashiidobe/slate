@@ -73,17 +73,17 @@ int main(void) {
 // CHECK-NEXT:     let mut n: i32 = 0;
 // CHECK-NEXT:     let mut b: i32 = 0;
 // CHECK-NEXT:     let mut i: i32 = 0;
-// CHECK-NEXT:     let r1: i32 = (n > 5 && bump(&mut n, 1i32) != 0) as i32;
-// CHECK-NEXT:     let r2: i32 = (n < 5 || bump(&mut n, 1i32) != 0) as i32;
-// CHECK-NEXT:     let r3: i32 = (bump(&mut n, 0i32) != 0
+// CHECK-NEXT:     let r1: i32 = (n > 5 && bump(&mut n, 1) != 0) as i32;
+// CHECK-NEXT:     let r2: i32 = (n < 5 || bump(&mut n, 1) != 0) as i32;
+// CHECK-NEXT:     let r3: i32 = (bump(&mut n, 0) != 0
 // CHECK-NEXT:         && {
-// CHECK-NEXT:             let [[V_0:__v[0-9]+]]: i32 = bump(&mut n, 7i32);
+// CHECK-NEXT:             let [[V_0:__v[0-9]+]]: i32 = bump(&mut n, 7);
 // CHECK-NEXT:             b = [[V_0]];
 // CHECK-NEXT:             [[V_0]] != 0
 // CHECK-NEXT:         }) as i32;
-// CHECK-NEXT:     let r4: i32 = (bump(&mut n, 0i32) != 0
+// CHECK-NEXT:     let r4: i32 = (bump(&mut n, 0) != 0
 // CHECK-NEXT:         || {
-// CHECK-NEXT:             let [[V_1:__v[0-9]+]]: i32 = bump(&mut n, 9i32);
+// CHECK-NEXT:             let [[V_1:__v[0-9]+]]: i32 = bump(&mut n, 9);
 // CHECK-NEXT:             b = [[V_1]];
 // CHECK-NEXT:             [[V_1]] != 0
 // CHECK-NEXT:         }) as i32;
@@ -96,44 +96,29 @@ int main(void) {
 // CHECK-NEXT:             [[V_3]] > 0
 // CHECK-NEXT:         }) as i32;
 // CHECK-NEXT:     println!("{} {} {} {} {} n={} b={} i={}", r1, r2, r3, r4, r5, n, b, i);
-// CHECK-NEXT:     if bump(&mut n, 1i32) != 0 && bump(&mut n, 2i32) != 0 {
+// CHECK-NEXT:     if bump(&mut n, 1) != 0 && bump(&mut n, 2) != 0 {
 // CHECK-NEXT:         println!("both n={}", n);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if bump(&mut n, 0i32) != 0 || bump(&mut n, 0i32) != 0 {
+// CHECK-NEXT:     if bump(&mut n, 0) != 0 || bump(&mut n, 0) != 0 {
 // CHECK-NEXT:         println!("unreachable");
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("n={}", n);
-// CHECK-NEXT:     while i < 10 && bump(&mut n, 1i32) != 0 {
+// CHECK-NEXT:     while i < 10 && bump(&mut n, 1) != 0 {
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("i={} n={}", i, n);
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         safe_ratio(9i32, 0i32),
-// CHECK-NEXT:         safe_ratio(9i32, 2i32),
-// CHECK-NEXT:         safe_ratio(3i32, 2i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         either_zero(0i32, 5i32),
-// CHECK-NEXT:         either_zero(5i32, 0i32),
-// CHECK-NEXT:         either_zero(2i32, 3i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {}", safe_ratio(9, 0), safe_ratio(9, 2), safe_ratio(3, 2));
+// CHECK-NEXT:     println!("{} {} {}", either_zero(0, 5), either_zero(5, 0), either_zero(2, 3));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         mixed(0i32, 0i32, 1i32),
-// CHECK-NEXT:         mixed(0i32, 1i32, 1i32),
-// CHECK-NEXT:         mixed(1i32, 0i32, 0i32),
-// CHECK-NEXT:         mixed(1i32, 1i32, 1i32)
+// CHECK-NEXT:         mixed(0, 0, 1),
+// CHECK-NEXT:         mixed(0, 1, 1),
+// CHECK-NEXT:         mixed(1, 0, 0),
+// CHECK-NEXT:         mixed(1, 1, 1)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         grouped(0i32, 1i32, 1i32),
-// CHECK-NEXT:         grouped(1i32, 0i32, 1i32),
-// CHECK-NEXT:         grouped(1i32, 0i32, 0i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {} {}", negated(1i32, 1i32), negated(0i32, 1i32), negated(1i32, 0i32));
-// CHECK-NEXT:     safe_ratio(4i32, 1i32) + mixed(1i32, 0i32, 1i32)
+// CHECK-NEXT:     println!("{} {} {}", grouped(0, 1, 1), grouped(1, 0, 1), grouped(1, 0, 0));
+// CHECK-NEXT:     println!("{} {} {}", negated(1, 1), negated(0, 1), negated(1, 0));
+// CHECK-NEXT:     safe_ratio(4, 1) + mixed(1, 0, 1)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

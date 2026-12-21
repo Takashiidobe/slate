@@ -140,12 +140,12 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {}",
-// CHECK-NEXT:         classify(0i32),
-// CHECK-NEXT:         classify(13i32),
-// CHECK-NEXT:         classify(19i32),
-// CHECK-NEXT:         classify(5i32),
-// CHECK-NEXT:         probe(2i32),
-// CHECK-NEXT:         probe(9i32)
+// CHECK-NEXT:         classify(0),
+// CHECK-NEXT:         classify(13),
+// CHECK-NEXT:         classify(19),
+// CHECK-NEXT:         classify(5),
+// CHECK-NEXT:         probe(2),
+// CHECK-NEXT:         probe(9)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

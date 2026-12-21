@@ -151,9 +151,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     run(0i32);
-// CHECK-NEXT:     run(1i32);
-// CHECK-NEXT:     println!("{}", forwarding_cycle(1i32));
+// CHECK-NEXT:     run(0);
+// CHECK-NEXT:     run(1);
+// CHECK-NEXT:     println!("{}", forwarding_cycle(1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

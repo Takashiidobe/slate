@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut buf: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// CHECK-NEXT:     fill(buf.0.as_mut_slice(), 7i32);
+// CHECK-NEXT:     fill(buf.0.as_mut_slice(), 7);
 // CHECK-NEXT:     println!("{} {} {} {}", buf.0[0], buf.0[1], buf.0[2], buf.0[3]);
 // CHECK-NEXT:     buf.0[0] + buf.0[1] + buf.0[2] + buf.0[3]
 // CHECK-NEXT: }

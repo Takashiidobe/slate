@@ -58,7 +58,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %d %f\n".as_ptr(),
-// CHECK-NEXT:             add_noopt(1i32, 2i32),
+// CHECK-NEXT:             add_noopt(1, 2),
 // CHECK-NEXT:             hidden_fn(),
 // CHECK-NEXT:             loop_sum(),
 // CHECK-NEXT:             fma_like(2.0f64, 3.0f64, 4.0f64),

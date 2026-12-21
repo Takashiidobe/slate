@@ -138,9 +138,9 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:         ) as *mut ()) as *mut i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let aligned: *mut () = unsafe { memalign(64u64, 80u64) };
-// CHECK-NEXT:     let page: *mut () = unsafe { valloc(1u64) };
-// CHECK-NEXT:     let rounded: *mut () = unsafe { pvalloc(1u64) };
+// CHECK-NEXT:     let aligned: *mut () = unsafe { memalign(64, 80) };
+// CHECK-NEXT:     let page: *mut () = unsafe { valloc(1) };
+// CHECK-NEXT:     let rounded: *mut () = unsafe { pvalloc(1) };
 // CHECK-NEXT:     let page_size: i64 = unsafe { sysconf(slate_support::_SC_PAGESIZE as i32) as i64 };
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     for index in 0i32..4i32 {
@@ -157,7 +157,7 @@ int main(void) {
 // CHECK-NEXT:     total += (!page.is_null() && (page as u64) % (page_size as u64) == 0) as i32;
 // CHECK-NEXT:     total += (!rounded.is_null() && (rounded as u64) % (page_size as u64) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { malloc_usable_size(rounded) }) >= (page_size as u64)) as i32;
-// CHECK-NEXT:     total += ((unsafe { mallopt(-5i32, 1i32) }) != 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { mallopt(-5, 1) }) != 0) as i32;
 // CHECK-NEXT:     unsafe { free(values as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free(aligned as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free(page as *mut core::ffi::c_void) };
@@ -171,8 +171,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _obstack_begin(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(storage),
-// CHECK-NEXT:             0i32,
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             0,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(u64) -> *mut ()>, Option<unsafe extern "C-unwind" fn(i64) -> *mut ()>>(
 // CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(u64) -> *mut ()>>(
 // CHECK-NEXT:                     malloc as *const (),

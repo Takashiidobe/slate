@@ -112,7 +112,7 @@ int main(void) {
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.panicky_callback")]
 // CHECK-NEXT: extern "C-unwind" fn panicky_callback(x: i32) {
 // CHECK-NEXT:     if x == 2 {
-// CHECK-NEXT:         unsafe { longjmp(core::ptr::addr_of_mut!(env.0) as *mut __jmp_buf_tag, 1i32) };
+// CHECK-NEXT:         unsafe { longjmp(core::ptr::addr_of_mut!(env.0) as *mut __jmp_buf_tag, 1) };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("panicky {}", x);
@@ -138,7 +138,7 @@ int main(void) {
 // CHECK-NEXT:             println!("recovered quiet {}", i);
 // CHECK-NEXT:             continue;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe { c.run.unwrap()(i, 0i32) };
+// CHECK-NEXT:         unsafe { c.run.unwrap()(i, 0) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g_callback = Some(panicky_callback);
@@ -152,7 +152,7 @@ int main(void) {
 // CHECK-NEXT:             println!("recovered panicky {}", i);
 // CHECK-NEXT:             continue;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe { c.run.unwrap()(i, 0i32) };
+// CHECK-NEXT:         unsafe { c.run.unwrap()(i, 0) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("failures={}", unsafe { failures });
 // CHECK-NEXT:     0

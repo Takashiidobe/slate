@@ -91,11 +91,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     signed_add(slate_support::INT_MAX as i32, 1i32)
-// CHECK-NEXT:         + 2 * signed_sub(-0x7fffffffffffffffi64 - 1i64, 1i64)
-// CHECK-NEXT:         + 4 * signed_mul(-0x7fffffffffffffffi64 - 1i64, -1i64)
-// CHECK-NEXT:         + 8 * unsigned_add(0x7fffffffu32.wrapping_mul(2u32).wrapping_add(1), 1u32)
-// CHECK-NEXT:         + 16 * unsigned_sub(0u64, 1u64)
+// CHECK-NEXT:     signed_add(slate_support::INT_MAX as i32, 1)
+// CHECK-NEXT:         + 2 * signed_sub(-0x7fffffffffffffffi64 - 1i64, 1)
+// CHECK-NEXT:         + 4 * signed_mul(-0x7fffffffffffffffi64 - 1i64, -1)
+// CHECK-NEXT:         + 8 * unsigned_add(0x7fffffffu32.wrapping_mul(2u32).wrapping_add(1), 1)
+// CHECK-NEXT:         + 16 * unsigned_sub(0, 1)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

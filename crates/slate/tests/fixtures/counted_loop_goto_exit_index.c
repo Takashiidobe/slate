@@ -119,14 +119,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut node: i32 = 0;
-// CHECK-NEXT:     let __slate_printf_arg0 = read_map(2i32, &mut node);
+// CHECK-NEXT:     let __slate_printf_arg0 = read_map(2, &mut node);
 // CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, node);
-// CHECK-NEXT:     let __slate_printf_arg0 = read_map(5i32, &mut node);
+// CHECK-NEXT:     let __slate_printf_arg0 = read_map(5, &mut node);
 // CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, node);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         calls = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let __slate_printf_arg0 = read_map(0i32, &mut node);
+// CHECK-NEXT:     let __slate_printf_arg0 = read_map(0, &mut node);
 // CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, node);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

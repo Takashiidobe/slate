@@ -120,8 +120,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let a: i32 = step(1i32);
-// CHECK-NEXT:     let b: i32 = step(1i32);
+// CHECK-NEXT:     let a: i32 = step(1);
+// CHECK-NEXT:     let b: i32 = step(1);
 // CHECK-NEXT:     let mut thread: u64 = 0;
 // CHECK-NEXT:     let mut bump: i32 = 3;
 // CHECK-NEXT:     let mut worker_result: i32 = -1;
@@ -137,7 +137,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let c: i32 = step(1i32);
+// CHECK-NEXT:     let c: i32 = step(1);
 // CHECK-NEXT:     println!("{} {} {} {} {} {}", a, b, c, worker_result, created, joined);
 // CHECK-NEXT:     let [[V_0]]: i32 = unsafe { *pair_a().add(0) + *pair_b().add(1) };
 // CHECK-NEXT:     let [[V_1]]: i32 = unsafe { (*point()).y };

@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vusdotq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vusdotq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut r2: core::simd::Simd<i32, 2> = <core::simd::Simd<i32, 2>>::from(
 // CHECK-NEXT:         unsafe {
@@ -94,9 +94,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vusdot_s32".as_ptr(), core::ptr::addr_of_mut!(r2) as *const (), 8i32)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vusdot_s32".as_ptr(), core::ptr::addr_of_mut!(r2) as *const (), 8) };
 // CHECK-NEXT:     r = <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vusmmlaq_s32(
@@ -107,23 +105,21 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vusmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vusmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     r = <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vmmlaq_s32(core::arch::aarch64::vdupq_n_s32(3i32), s, s)
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16) };
 // CHECK-NEXT:     let mut ur: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vmmlaq_u32(core::arch::aarch64::vdupq_n_u32(0u32), u, u)
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vmmlaq_u32".as_ptr(), core::ptr::addr_of_mut!(ur) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vmmlaq_u32".as_ptr(), core::ptr::addr_of_mut!(ur) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let a: core::arch::aarch64::float32x4_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vld1q_f32(f)
@@ -135,21 +131,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vcaddq_rot90_f32(a, b) },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vcaddq_rot90_f32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(c) as *const (),
-// CHECK-NEXT:             16i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vcaddq_rot90_f32".as_ptr(), core::ptr::addr_of_mut!(c) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     c = <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vcaddq_rot270_f32(a, b) },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vcaddq_rot270_f32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(c) as *const (),
-// CHECK-NEXT:             16i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vcaddq_rot270_f32".as_ptr(), core::ptr::addr_of_mut!(c) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut c2: core::simd::Simd<f32, 2> = <core::simd::Simd<f32, 2>>::from(
 // CHECK-NEXT:         unsafe {
@@ -160,7 +148,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vcadd_rot90_f32".as_ptr(), core::ptr::addr_of_mut!(c2) as *const (), 8i32)
+// CHECK-NEXT:         dump(c"vcadd_rot90_f32".as_ptr(), core::ptr::addr_of_mut!(c2) as *const (), 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

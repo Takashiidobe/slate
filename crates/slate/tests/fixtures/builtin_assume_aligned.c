@@ -42,7 +42,7 @@ int main(void) {
 // CHECK-NEXT:     let a: *mut () = first_word(unsafe { core::ptr::addr_of_mut!(buf.0) as *mut () });
 // CHECK-NEXT:     let b: *mut () = first_word_offset(
 // CHECK-NEXT:         unsafe { (core::ptr::addr_of_mut!(buf.0) as *mut u8).add(8) as *mut () },
-// CHECK-NEXT:         8u64,
+// CHECK-NEXT:         8,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",

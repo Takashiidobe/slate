@@ -146,9 +146,9 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"tzcnt0 %u %u %llu\n".as_ptr(),
-// CHECK-NEXT:             __tzcnt_u16(0u16) as i32,
-// CHECK-NEXT:             __tzcnt_u32(0u32),
-// CHECK-NEXT:             __tzcnt_u64(0u64),
+// CHECK-NEXT:             __tzcnt_u16(0) as i32,
+// CHECK-NEXT:             __tzcnt_u32(0),
+// CHECK-NEXT:             __tzcnt_u64(0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -335,7 +335,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             0x0123456789abcdefu64.wrapping_mul(argc as u64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { carries(0x80000000u32.wrapping_mul(argc as u32), 0xffffffffffffffffu64) };
+// CHECK-NEXT:     unsafe { carries(0x80000000u32.wrapping_mul(argc as u32), 0xffffffffffffffff) };
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("rdrand")
 // CHECK-NEXT:         && std::arch::is_x86_feature_detected!("rdseed") {
 // CHECK-NEXT:         unsafe { randoms() };

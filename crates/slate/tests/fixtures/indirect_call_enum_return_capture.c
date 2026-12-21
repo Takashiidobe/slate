@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT:             };
 // CHECK-NEXT:             [[T_0]]
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let result: u32 = unsafe { p.processor.unwrap()(5i32) };
+// CHECK-NEXT:         let result: u32 = unsafe { p.processor.unwrap()(5) };
 // CHECK-NEXT:         if result == E_OK {
 // CHECK-NEXT:             println!("ok");
 // CHECK-NEXT:         } else {

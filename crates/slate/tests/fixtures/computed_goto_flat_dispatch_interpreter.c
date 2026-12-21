@@ -4126,8 +4126,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ld %ld\n".as_ptr(),
-// CHECK-NEXT:             run(code.0.as_mut_ptr() as *const u8, 7i64),
-// CHECK-NEXT:             run(code.0.as_mut_ptr().add(100) as *const u8, 12345i64),
+// CHECK-NEXT:             run(code.0.as_mut_ptr() as *const u8, 7),
+// CHECK-NEXT:             run(code.0.as_mut_ptr().add(100) as *const u8, 12345),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

@@ -84,9 +84,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut buf: [i8; 8] = [0i8; 8];
-// CHECK-NEXT:     let left: u64 = fill_until_fault(buf.as_mut_ptr(), 8u64, 5u64);
-// CHECK-NEXT:     let none: u64 = fill_until_fault(buf.as_mut_ptr(), 0u64, 0u64);
-// CHECK-NEXT:     let all: u64 = fill_until_fault(buf.as_mut_ptr(), 3u64, 99u64);
+// CHECK-NEXT:     let left: u64 = fill_until_fault(buf.as_mut_ptr(), 8, 5);
+// CHECK-NEXT:     let none: u64 = fill_until_fault(buf.as_mut_ptr(), 0, 0);
+// CHECK-NEXT:     let all: u64 = fill_until_fault(buf.as_mut_ptr(), 3, 99);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

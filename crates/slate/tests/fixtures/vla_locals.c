@@ -316,13 +316,13 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), wrap_objects(4i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), wrap_objects(4)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", format_port(6379i32));
+// CHECK-NEXT:     println!("{}", format_port(6379));
 // CHECK-NEXT:     println!("{}", const_bound());
-// CHECK-NEXT:     println!("{}", matrix(3i32, 4i32));
-// CHECK-NEXT:     println!("{}", per_iteration(6i32));
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%.1f\n".as_ptr(), half_steps(4i32)) };
+// CHECK-NEXT:     println!("{}", matrix(3, 4));
+// CHECK-NEXT:     println!("{}", per_iteration(6));
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%.1f\n".as_ptr(), half_steps(4)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let __slate_printf_arg0 = sum_row(
 // CHECK-NEXT:         length,

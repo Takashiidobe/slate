@@ -117,28 +117,28 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     if shift_by_promoted_types(0i32) != 1024 {
+// CHECK-NEXT:     if shift_by_promoted_types(0) != 1024 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if shift_across_limbs(0i32) != 2 {
+// CHECK-NEXT:     if shift_across_limbs(0) != 2 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if shift_signed_arithmetic(0i32) != -512 {
+// CHECK-NEXT:     if shift_signed_arithmetic(0) != -512 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if shift_by_bitint(0i32) != 3 {
+// CHECK-NEXT:     if shift_by_bitint(0) != 3 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         shift_by_promoted_types(1i32),
-// CHECK-NEXT:         shift_across_limbs(2i32),
-// CHECK-NEXT:         shift_signed_arithmetic(3i32),
-// CHECK-NEXT:         shift_by_bitint(4i32)
+// CHECK-NEXT:         shift_by_promoted_types(1),
+// CHECK-NEXT:         shift_across_limbs(2),
+// CHECK-NEXT:         shift_signed_arithmetic(3),
+// CHECK-NEXT:         shift_by_bitint(4)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

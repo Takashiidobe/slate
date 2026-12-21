@@ -809,11 +809,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         c11_evaluation_total = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let evaluation_total: i32 = c11_evaluation_step(2i32) + c11_evaluation_step(3i32)
+// CHECK-NEXT:     let evaluation_total: i32 = c11_evaluation_step(2) + c11_evaluation_step(3)
 // CHECK-NEXT:         + unsafe { c11_evaluation_total };
 // CHECK-NEXT:     let temporary_total: i32 = unsafe {
 // CHECK-NEXT:         *(*{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_0]] = c11_make_temporary(43i32);
+// CHECK-NEXT:                 [[SLATE_COMPOUND_0]] = c11_make_temporary(43);
 // CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:             }).values
 // CHECK-NEXT:             .as_mut_ptr()
@@ -887,23 +887,23 @@ int main(void) {
 // CHECK-NEXT:         (mbrtoc16(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(converted16),
 // CHECK-NEXT:             c"A".as_ptr(),
-// CHECK-NEXT:             1u64,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(utf16_state),
 // CHECK-NEXT:         ) as i32)
 // CHECK-NEXT:             + (c16rtomb(
 // CHECK-NEXT:                 multibyte16.0.as_mut_ptr(),
-// CHECK-NEXT:                 65u16,
+// CHECK-NEXT:                 65,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(utf16_state),
 // CHECK-NEXT:             ) as i32)
 // CHECK-NEXT:             + (mbrtoc32(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(converted32),
 // CHECK-NEXT:                 c"B".as_ptr(),
-// CHECK-NEXT:                 1u64,
+// CHECK-NEXT:                 1,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(utf32_state),
 // CHECK-NEXT:             ) as i32)
 // CHECK-NEXT:             + (c32rtomb(
 // CHECK-NEXT:                 multibyte32.0.as_mut_ptr(),
-// CHECK-NEXT:                 66u32,
+// CHECK-NEXT:                 66,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(utf32_state),
 // CHECK-NEXT:             ) as i32)
 // CHECK-NEXT:     }) + (converted16 as i32) + (converted32 as i32) + (multibyte16.0[0] as i32)
@@ -935,7 +935,7 @@ int main(void) {
 // CHECK-NEXT:         remove(c"slate-c11-exclusive.tmp".as_ptr() as *const core::ffi::c_char) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let timespec_total: i32 = ((unsafe {
-// CHECK-NEXT:         timespec_get(core::ptr::addr_of_mut!(current_time), 1i32)
+// CHECK-NEXT:         timespec_get(core::ptr::addr_of_mut!(current_time), 1)
 // CHECK-NEXT:     }) == 1 && current_time.tv_nsec >= 0 && current_time.tv_nsec < 1000000000) as i32;
 // CHECK-NEXT:     let complex_value: num_complex::Complex<f64> = num_complex::Complex {
 // CHECK-NEXT:         re: 2.0f64,
@@ -951,7 +951,7 @@ int main(void) {
 // CHECK-NEXT:         + (true as i32) + (true as i32);
 // CHECK-NEXT:     limits_total += 0;
 // CHECK-NEXT:     if (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(c11_never_flag)) }) != 0 {
-// CHECK-NEXT:         c11_never_return(99i32);
+// CHECK-NEXT:         c11_never_return(99);
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     print!(

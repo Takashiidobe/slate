@@ -26,7 +26,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.die")]
 // CHECK-NEXT: extern "C-unwind" fn die() -> i32 {
-// CHECK-NEXT:     unsafe { _Exit(0i32) };
+// CHECK-NEXT:     unsafe { _Exit(0) };
 // CHECK-NEXT:     unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -49,10 +49,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     if pick(1i32) != 42 {
+// CHECK-NEXT:     if pick(1) != 42 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     pick(0i32)
+// CHECK-NEXT:     pick(0)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

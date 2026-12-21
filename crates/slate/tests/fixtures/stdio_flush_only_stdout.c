@@ -124,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:     if f.is_null() {
 // CHECK-NEXT:         return;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let written: u64 = put(f, c"abcd".as_ptr(), 4u64);
+// CHECK-NEXT:     let written: u64 = put(f, c"abcd".as_ptr(), 4);
 // CHECK-NEXT:     let mut flushed: i32 = unsafe { fflush(f) };
 // CHECK-NEXT:     println!("full {} {}", written as i32, flushed);
 // CHECK-NEXT:     unsafe { slate_support::fprintf(f, c"%s".as_ptr(), c"abcd".as_ptr() as *mut i8) };
@@ -139,7 +139,7 @@ int main(void) {
 // CHECK-NEXT:     if f.is_null() {
 // CHECK-NEXT:         return;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { setvbuf(f, core::ptr::null_mut::<i8>(), 0i32, 4096u64) };
+// CHECK-NEXT:     unsafe { setvbuf(f, core::ptr::null_mut::<i8>(), 0, 4096) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { fwrite(b"a\0".as_ptr() as *const (), 1u64, 1u64, f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -155,7 +155,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::putc(b'd' as i32, f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     put(f, c"ef".as_ptr(), 2u64);
+// CHECK-NEXT:     put(f, c"ef".as_ptr(), 2);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"before %ld\n".as_ptr(), on_disk(f)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -171,7 +171,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::fputs(c"two\n".as_ptr(), slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("three {}", 3i32);
-// CHECK-NEXT:     put(slate_support::stdout(), c"four\n".as_ptr(), 5u64);
+// CHECK-NEXT:     put(slate_support::stdout(), c"four\n".as_ptr(), 5);
 // CHECK-NEXT:     println!("five");
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -184,7 +184,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: fn fill_one(slots: *mut *mut i32) -> bool {
-// CHECK-NEXT:     fill__const3(1u64, slots, 2i32)
+// CHECK-NEXT:     fill__const3(1, slots, 2)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
@@ -195,11 +195,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         [[T_0]].value = 4i32;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         source_read__const4(&source, 0i32),
-// CHECK-NEXT:         source_read__const5(&source, 2i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", source_read__const4(&source, 0), source_read__const5(&source, 2));
 // CHECK-NEXT:     let mut a: i32 = 1;
 // CHECK-NEXT:     let mut b: i32 = 2;
 // CHECK-NEXT:     let mut slots: __SlateAlign16<[*mut i32; 2]> = __SlateAlign16(
@@ -207,7 +203,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(fill_bulk_entry))
-// CHECK-NEXT:             .unwrap()(2u64, slots.0.as_mut_ptr(), argc) as i32
+// CHECK-NEXT:             .unwrap()(2, slots.0.as_mut_ptr(), argc) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let __slate_printf_arg1 = fill_one(slots.0.as_mut_ptr()) as i32;
 // CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);

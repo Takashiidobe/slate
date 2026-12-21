@@ -33,11 +33,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let left: i32 = 11;
 // CHECK-NEXT:     let right: i32 = 3;
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         combine(&left, 2i32, &right, None),
-// CHECK-NEXT:         difference(&left, 2i32, &right)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", combine(&left, 2, &right, None), difference(&left, 2, &right));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

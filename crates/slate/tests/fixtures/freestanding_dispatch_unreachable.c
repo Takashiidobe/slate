@@ -101,8 +101,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %d\n".as_ptr(),
 // CHECK-NEXT:             jump_probe(core::ptr::read_volatile(core::ptr::addr_of!(input))),
-// CHECK-NEXT:             retry(&mut slot, 4i32),
-// CHECK-NEXT:             retry(&mut other, 1i32),
+// CHECK-NEXT:             retry(&mut slot, 4),
+// CHECK-NEXT:             retry(&mut other, 1),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     0

@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "collapse {} trapped {}",
-// CHECK-NEXT:         collapse(values.0.as_slice(), 0i32),
+// CHECK-NEXT:         collapse(values.0.as_slice(), 0),
 // CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(trapped)) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

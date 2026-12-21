@@ -128,7 +128,7 @@ int main(void) {
 // CHECK-NEXT:                 slate_support::printf(
 // CHECK-NEXT:                     c"%s %lu\n".as_ptr(),
 // CHECK-NEXT:                     (*p).name,
-// CHECK-NEXT:                     (*p).func.unwrap()(2u64, 3u64),
+// CHECK-NEXT:                     (*p).func.unwrap()(2, 3),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             };
 // CHECK-NEXT:             slate_support::__slate_flush_stdout();
@@ -158,7 +158,7 @@ int main(void) {
 // CHECK-NEXT:             c"%lu\n".as_ptr(),
 // CHECK-NEXT:             (*(core::ptr::addr_of_mut!(poisoned_hook)
 // CHECK-NEXT:                     as *mut __SlateImage_poisoned_hook))
-// CHECK-NEXT:                 .unwrap()(4u64, 5u64),
+// CHECK-NEXT:                 .unwrap()(4, 5),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

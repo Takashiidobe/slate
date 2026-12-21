@@ -70,7 +70,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = observe(1i32);
+// CHECK-NEXT:     let [[V_0]]: i32 = observe(1);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g = 1;
 // CHECK-NEXT:     }
@@ -78,21 +78,21 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g = 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let args: i32 = pair(observe(2i32), 2i32);
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = observe(4i32);
-// CHECK-NEXT:     let both: i32 = pair(observe(3i32), [[V_1]]);
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: Option<unsafe extern "C-unwind" fn(i32, i32) -> i32> = pick(5i32);
+// CHECK-NEXT:     let args: i32 = pair(observe(2), 2);
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = observe(4);
+// CHECK-NEXT:     let both: i32 = pair(observe(3), [[V_1]]);
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: Option<unsafe extern "C-unwind" fn(i32, i32) -> i32> = pick(5);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g = 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let indirect: i32 = unsafe { [[V_2]].unwrap()(observe(6i32), 3i32) };
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = observe(8i32);
-// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = observe(7i32);
+// CHECK-NEXT:     let indirect: i32 = unsafe { [[V_2]].unwrap()(observe(6), 3) };
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = observe(8);
+// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = observe(7);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g = 4;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let nested: i32 = pair([[V_4]] + 4, [[V_3]]);
-// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = observe(9i32);
+// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = observe(9);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g = 5;
 // CHECK-NEXT:     }

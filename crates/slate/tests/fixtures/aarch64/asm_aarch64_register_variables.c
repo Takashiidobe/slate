@@ -108,8 +108,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     unsafe { fflush(slate_support::stdout()) };
 // CHECK-NEXT:     let written: i64 = syscall3(
-// CHECK-NEXT:         64i64,
-// CHECK-NEXT:         1i64,
+// CHECK-NEXT:         64,
+// CHECK-NEXT:         1,
 // CHECK-NEXT:         (core::ptr::addr_of!(message) as *const u8) as i64,
 // CHECK-NEXT:         (core::mem::size_of::<[u8; 16]>() as u64).wrapping_sub(1) as i64,
 // CHECK-NEXT:     );
@@ -118,17 +118,13 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ld %d\n".as_ptr(),
 // CHECK-NEXT:             written,
-// CHECK-NEXT:             (syscall0(172i64) == ((getpid() as i32) as i64)) as i32,
+// CHECK-NEXT:             (syscall0(172) == ((getpid() as i32) as i64)) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %.1f\n".as_ptr(),
-// CHECK-NEXT:             add_w1(40i32, 2i32),
-// CHECK-NEXT:             double_d3(1.25f64),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%d %.1f\n".as_ptr(), add_w1(40, 2), double_d3(1.25f64))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

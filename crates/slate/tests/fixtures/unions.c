@@ -55,8 +55,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", pick_left(7i32));
-// CHECK-NEXT:     println!("{}", overwrite(3i32, 9i32));
+// CHECK-NEXT:     println!("{}", pick_left(7));
+// CHECK-NEXT:     println!("{}", overwrite(3, 9));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

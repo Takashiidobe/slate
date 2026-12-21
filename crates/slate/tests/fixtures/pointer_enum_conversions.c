@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{} {} {}", as_int(RED), as_int(GREEN), as_int(BLUE));
-// CHECK-NEXT:     let mut color: u32 = from_int(6i32);
+// CHECK-NEXT:     let mut color: u32 = from_int(6);
 // CHECK-NEXT:     println!("{} {}", (color == BLUE) as i32, color.wrapping_add(1));
 // CHECK-NEXT:     color = (42i32 as u32) as u32;
 // CHECK-NEXT:     println!("{}", color as i32);

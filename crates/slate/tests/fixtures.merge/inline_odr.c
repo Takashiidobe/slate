@@ -66,9 +66,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"other twice %d\n".as_ptr(), twice_counted(1i32))
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"other twice %d\n".as_ptr(), twice_counted(1)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
@@ -76,14 +74,14 @@ int main(void) {
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"other thrice %d\n".as_ptr(), thrice_counted(1i32))
+// CHECK-NEXT:             slate_support::printf(c"other thrice %d\n".as_ptr(), thrice_counted(1))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("other twice {}", unsafe { twice_counted(1i32) });
-// CHECK-NEXT:         println!("other thrice {}", unsafe { thrice_counted(1i32) });
+// CHECK-NEXT:         println!("other twice {}", unsafe { twice_counted(1) });
+// CHECK-NEXT:         println!("other thrice {}", unsafe { thrice_counted(1) });
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { next_ticket() }
 // CHECK-NEXT: }
@@ -233,21 +231,21 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"twice %d\n".as_ptr(), twice_counted(3i32)) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"twice %d\n".as_ptr(), twice_counted(3)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"thrice %d\n".as_ptr(), thrice_counted(5i32)) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"thrice %d\n".as_ptr(), thrice_counted(5)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("tickets {} {} {}", first, second, third);
-// CHECK-NEXT:         println!("twice {}", twice_counted(3i32));
-// CHECK-NEXT:         println!("thrice {}", thrice_counted(5i32));
+// CHECK-NEXT:         println!("twice {}", twice_counted(3));
+// CHECK-NEXT:         println!("thrice {}", thrice_counted(5));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

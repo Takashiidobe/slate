@@ -93,7 +93,7 @@ int main(void) {
 // CHECK-NEXT:     if (if x > 2 { (y > 2) as i32 } else { (y < 2) as i32 }) != 0 {
 // CHECK-NEXT:         total += 1000;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {} {} {}", total, clamp_add(3i32, 8i32), clamp_add(9i32, -1i32), seq);
+// CHECK-NEXT:     println!("{} {} {} {}", total, clamp_add(3, 8), clamp_add(9, -1), seq);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %.1f %lu %d\n".as_ptr(), nested, half, wide, *cursor)
 // CHECK-NEXT:     };
@@ -102,8 +102,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %s\n".as_ptr(),
-// CHECK-NEXT:             pick(1i32, c"left".as_ptr(), c"right".as_ptr()),
-// CHECK-NEXT:             pick(0i32, c"left".as_ptr(), c"right".as_ptr()),
+// CHECK-NEXT:             pick(1, c"left".as_ptr(), c"right".as_ptr()),
+// CHECK-NEXT:             pick(0, c"left".as_ptr(), c"right".as_ptr()),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

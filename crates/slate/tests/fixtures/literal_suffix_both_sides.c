@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut buffer: [i8; 4] = [0i8; 4];
-// CHECK-NEXT:     let mut total: i64 = widen(7i64);
+// CHECK-NEXT:     let mut total: i64 = widen(7);
 // CHECK-NEXT:     let written: i32 = ((127i32 as i8) as i32) + ((200i32 as u8) as i32);
 // CHECK-NEXT:     buffer[0usize..4usize].fill(1i8);
 // CHECK-NEXT:     total += 5i32 as i64;

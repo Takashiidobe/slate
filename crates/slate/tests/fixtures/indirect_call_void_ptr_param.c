@@ -47,10 +47,10 @@ int main(void) {
 // CHECK-NEXT:     d: *mut Data,
 // CHECK-NEXT: ) {
 // CHECK-NEXT:     if flag != 0 {
-// CHECK-NEXT:         unsafe { handler.unwrap()(core::ptr::addr_of!(c) as *const (), 0i32) };
+// CHECK-NEXT:         unsafe { handler.unwrap()(core::ptr::addr_of!(c) as *const (), 0) };
 // CHECK-NEXT:         return;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { handler.unwrap()(d as *const (), 42i32) };
+// CHECK-NEXT:     unsafe { handler.unwrap()(d as *const (), 42) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static c: i8 = b'\0' as i8;
@@ -67,8 +67,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut d: Data = Data { value: 7 };
-// CHECK-NEXT:     process(1i32, Some(print_handler), core::ptr::addr_of_mut!(d));
-// CHECK-NEXT:     process(0i32, Some(print_handler), core::ptr::addr_of_mut!(d));
+// CHECK-NEXT:     process(1, Some(print_handler), core::ptr::addr_of_mut!(d));
+// CHECK-NEXT:     process(0, Some(print_handler), core::ptr::addr_of_mut!(d));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

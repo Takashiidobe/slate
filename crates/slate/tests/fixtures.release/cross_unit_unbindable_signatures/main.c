@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_1:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
-// CHECK-NEXT:             unsafe { meter_sum(&meter_ref, [[T_1]], 3i32) }
+// CHECK-NEXT:             unsafe { meter_sum(&meter_ref, [[T_1]], 3) }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
@@ -127,7 +127,7 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", unsafe { item_name(&item_ref, c"item".as_ptr()) });
 // CHECK-NEXT:     println!("{}", unsafe { labeled_name(c"label".as_ptr()) });
-// CHECK-NEXT:     println!("{}", unsafe { pass_args(1i32, 40i32) });
+// CHECK-NEXT:     println!("{}", unsafe { pass_args(1, 40i32) });
 // CHECK-NEXT:     println!("{}", unsafe { lanes_name(&value, c"lanes".as_ptr()) });
 // CHECK-NEXT:     println!("{}", plain_name(c"plain"));
 // CHECK-NEXT:     println!("{}", plain_sum(values.as_slice()));

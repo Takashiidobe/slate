@@ -248,7 +248,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 1i32..(6i32 + 1) {
 // CHECK-NEXT:         history(i * 10);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let slots__0: *mut i32 = history(70i32);
+// CHECK-NEXT:     let slots__0: *mut i32 = history(70);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         unsafe { *slots__0.add(0) },
@@ -256,21 +256,21 @@ int main(void) {
 // CHECK-NEXT:         unsafe { *slots__0.add(2) },
 // CHECK-NEXT:         unsafe { *slots__0.add(3) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     moved(3i32);
-// CHECK-NEXT:     let point__1: *mut Point = moved(4i32);
+// CHECK-NEXT:     moved(3);
+// CHECK-NEXT:     let point__1: *mut Point = moved(4);
 // CHECK-NEXT:     println!("{} {}", unsafe { (*point__1).x }, unsafe { (*point__1).y });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*point__1).x = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{}", unsafe { (*moved(1i32)).x });
+// CHECK-NEXT:     println!("{}", unsafe { (*moved(1)).x });
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i32 = base_pointer();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *[[V_1]] += 5;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let through: i32 = unsafe { *base_pointer() };
 // CHECK-NEXT:     println!("{} {}", unsafe { global_base }, through);
-// CHECK-NEXT:     let deep1: i32 = depth(4i32);
-// CHECK-NEXT:     let deep2: i32 = depth(2i32);
+// CHECK-NEXT:     let deep1: i32 = depth(4);
+// CHECK-NEXT:     let deep2: i32 = depth(2);
 // CHECK-NEXT:     println!("{} {}", deep1, deep2);
 // CHECK-NEXT:     running_mean(1.0f64);
 // CHECK-NEXT:     running_mean(2.0f64);
@@ -278,7 +278,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%g\n".as_ptr(), running_mean(6.0f64)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), name_of(2i32), name_of(0i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), name_of(2), name_of(0)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let first: i32 = loop_scoped();
 // CHECK-NEXT:     let second: i32 = loop_scoped();

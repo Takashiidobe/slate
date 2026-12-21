@@ -144,12 +144,12 @@ int main(void) {
 // CHECK-NEXT:         "nonzero {} {}",
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_2:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ui)) };
-// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = fallback(-1i32);
+// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = fallback(-1);
 // CHECK-NEXT:             if [[T_2]] == 0 { [[T_3]] } else { [[T_2]].leading_zeros() as i32 }
 // CHECK-NEXT:         },
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_4:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ui)) };
-// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = fallback(99i32);
+// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = fallback(99);
 // CHECK-NEXT:             if [[T_4]] == 0 { [[T_5]] } else { [[T_4]].trailing_zeros() as i32 }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );

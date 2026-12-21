@@ -176,14 +176,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<f64, 8> = <core::simd::Simd<f64, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_mask_add_pd(src, mask as u8, a, b) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_d(c"mask_add_pd".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8i32);
+// CHECK-NEXT:     show_d(c"mask_add_pd".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8);
 // CHECK-NEXT:     r = <core::simd::Simd<f64, 8>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_mask_add_round_pd::<{ (0x03i32 | 0x08i32)
 // CHECK-NEXT:                 as i32 }>(src, !mask as u8, a, b)
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_d(c"mask_add_round_pd".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8i32);
+// CHECK-NEXT:     show_d(c"mask_add_round_pd".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8);
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: core::arch::x86_64::__m512 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_set1_ps(4i32 as f32)
 // CHECK-NEXT:     };
@@ -200,7 +200,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_i(c"mask_mul_ps_bits".as_ptr(), core::ptr::addr_of_mut!(s) as *const (), 16i32);
+// CHECK-NEXT:     show_i(c"mask_mul_ps_bits".as_ptr(), core::ptr::addr_of_mut!(s) as *const (), 16);
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: core::arch::x86_64::__m256d = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_set1_pd((seed as f64) - 1.0f64)
 // CHECK-NEXT:     };
@@ -222,7 +222,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_d(c"mask_max_pd".as_ptr(), core::ptr::addr_of_mut!(m) as *const (), 4i32);
+// CHECK-NEXT:     show_d(c"mask_max_pd".as_ptr(), core::ptr::addr_of_mut!(m) as *const (), 4);
 // CHECK-NEXT:     let x: core::arch::x86_64::__m128i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_setr_epi32(1i32, -2i32, 3i32, seed)
 // CHECK-NEXT:     };
@@ -235,7 +235,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_i(c"mask_slli_epi32".as_ptr(), core::ptr::addr_of_mut!(sl) as *const (), 4i32);
+// CHECK-NEXT:     show_i(c"mask_slli_epi32".as_ptr(), core::ptr::addr_of_mut!(sl) as *const (), 4);
 // CHECK-NEXT:     let h: core::arch::x86_64::__m512i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_set1_epi16((-1000 * seed) as i16)
 // CHECK-NEXT:     };
@@ -248,7 +248,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_h(c"mask_srai_epi16".as_ptr(), core::ptr::addr_of_mut!(sr) as *const (), 32i32);
+// CHECK-NEXT:     show_h(c"mask_srai_epi16".as_ptr(), core::ptr::addr_of_mut!(sr) as *const (), 32);
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: core::arch::x86_64::__m256d = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_setr_pd(
 // CHECK-NEXT:             1i32 as f64,
@@ -270,7 +270,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_d(c"maskz_fmaddsub_pd".as_ptr(), core::ptr::addr_of_mut!(f) as *const (), 4i32);
+// CHECK-NEXT:     show_d(c"maskz_fmaddsub_pd".as_ptr(), core::ptr::addr_of_mut!(f) as *const (), 4);
 // CHECK-NEXT:     let [[V_6:__v[0-9]+]]: core::arch::x86_64::__m256d = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_setr_pd(
 // CHECK-NEXT:             1i32 as f64,
@@ -292,7 +292,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_d(c"mask3_fmaddsub_pd".as_ptr(), core::ptr::addr_of_mut!(f) as *const (), 4i32);
+// CHECK-NEXT:     show_d(c"mask3_fmaddsub_pd".as_ptr(), core::ptr::addr_of_mut!(f) as *const (), 4);
 // CHECK-NEXT:     let [[V_8:__v[0-9]+]]: core::arch::x86_64::__m256i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_setr_epi32(
 // CHECK-NEXT:             10i32,
@@ -323,7 +323,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     show_i(
 // CHECK-NEXT:         c"mask_permutexvar_epi32".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(p) as *const (),
-// CHECK-NEXT:         8i32,
+// CHECK-NEXT:         8,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_10:__v[0-9]+]]: core::arch::x86_64::__m512i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_setr_epi32(
@@ -355,11 +355,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_i(
-// CHECK-NEXT:         c"mask_shuffle_epi32".as_ptr(),
-// CHECK-NEXT:         core::ptr::addr_of_mut!(q) as *const (),
-// CHECK-NEXT:         16i32,
-// CHECK-NEXT:     );
+// CHECK-NEXT:     show_i(c"mask_shuffle_epi32".as_ptr(), core::ptr::addr_of_mut!(q) as *const (), 16);
 // CHECK-NEXT:     let [[V_11:__v[0-9]+]]: core::arch::x86_64::__m256d = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_setr_pd(1.5f64, -2.5f64, 3.7f64, seed as f64)
 // CHECK-NEXT:     };
@@ -372,7 +368,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_i(c"mask_cvtpd_epi32".as_ptr(), core::ptr::addr_of_mut!(c) as *const (), 4i32);
+// CHECK-NEXT:     show_i(c"mask_cvtpd_epi32".as_ptr(), core::ptr::addr_of_mut!(c) as *const (), 4);
 // CHECK-NEXT:     let [[V_12:__v[0-9]+]]: core::arch::x86_64::__m512i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_set1_epi32(
 // CHECK-NEXT:             0x80000001u32.wrapping_add(seed as u32) as i32,
@@ -387,7 +383,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_i(c"mask_rol_epi32".as_ptr(), core::ptr::addr_of_mut!(rl) as *const (), 16i32);
+// CHECK-NEXT:     show_i(c"mask_rol_epi32".as_ptr(), core::ptr::addr_of_mut!(rl) as *const (), 16);
 // CHECK-NEXT:     let [[V_13:__v[0-9]+]]: core::arch::x86_64::__m128i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_setr_epi32(-1i32, 32768i32, -32769i32, 0i32)
 // CHECK-NEXT:     };
@@ -404,7 +400,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show_h(c"mask_packs_epi32".as_ptr(), core::ptr::addr_of_mut!(pk) as *const (), 8i32);
+// CHECK-NEXT:     show_h(c"mask_packs_epi32".as_ptr(), core::ptr::addr_of_mut!(pk) as *const (), 8);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {

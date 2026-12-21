@@ -42,10 +42,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", from_int(0i32) as i32);
-// CHECK-NEXT:     println!("{}", from_int(42i32) as i32);
-// CHECK-NEXT:     println!("{}", from_compare(2i32, 5i32) as i32);
-// CHECK-NEXT:     println!("{}", from_compare(9i32, 5i32) as i32);
+// CHECK-NEXT:     println!("{}", from_int(0) as i32);
+// CHECK-NEXT:     println!("{}", from_int(42) as i32);
+// CHECK-NEXT:     println!("{}", from_compare(2, 5) as i32);
+// CHECK-NEXT:     println!("{}", from_compare(9, 5) as i32);
 // CHECK-NEXT:     println!("{}", use_bool(true));
 // CHECK-NEXT:     println!("{}", use_bool(false));
 // CHECK-NEXT:     0

@@ -239,12 +239,12 @@ int main(void) {
 // CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
 // CHECK-NEXT:         unsafe { gnu_basic_asm_function() },
 // CHECK-NEXT:         gnu_function_basic_asm(),
-// CHECK-NEXT:         gnu_extended_asm(7i32),
-// CHECK-NEXT:         gnu_numeric_operands(19i32, 4i32),
+// CHECK-NEXT:         gnu_extended_asm(7),
+// CHECK-NEXT:         gnu_numeric_operands(19, 4),
 // CHECK-NEXT:         gnu_local_label(),
-// CHECK-NEXT:         gnu_asm_goto(0i32),
-// CHECK-NEXT:         gnu_asm_goto_output(5i32),
-// CHECK-NEXT:         gnu_asm_goto_output(0i32)
+// CHECK-NEXT:         gnu_asm_goto(0),
+// CHECK-NEXT:         gnu_asm_goto_output(5),
+// CHECK-NEXT:         gnu_asm_goto_output(0)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

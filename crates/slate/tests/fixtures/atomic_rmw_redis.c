@@ -640,8 +640,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe { *before }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut slot: u64 = 0;
-// CHECK-NEXT:     let first: i32 = try_claim(core::ptr::addr_of_mut!(slot), 42u64);
-// CHECK-NEXT:     let second: i32 = try_claim(core::ptr::addr_of_mut!(slot), 43u64);
+// CHECK-NEXT:     let first: i32 = try_claim(core::ptr::addr_of_mut!(slot), 42);
+// CHECK-NEXT:     let second: i32 = try_claim(core::ptr::addr_of_mut!(slot), 43);
 // CHECK-NEXT:     let mut seen: u64 = 5;
 // CHECK-NEXT:     let strong: bool = {
 // CHECK-NEXT:         let [[T_19:__t[0-9]+]] = core::ptr::addr_of_mut!(seen);

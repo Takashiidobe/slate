@@ -140,9 +140,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 kind(1i32),
+// CHECK-NEXT:                 kind(1),
 // CHECK-NEXT:                 checked(n),
-// CHECK-NEXT:                 ndebug_unit(0i32),
+// CHECK-NEXT:                 ndebug_unit(0),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -152,7 +152,7 @@ int main(void) {
 // CHECK-NEXT:         assert!(n > 0);
 // CHECK-NEXT:         assert!(n + 1 > 0, "positive");
 // CHECK-NEXT:         assert!(n < 20);
-// CHECK-NEXT:         println!("{} {} {}", kind(1i32), checked(n), unsafe { ndebug_unit(0i32) });
+// CHECK-NEXT:         println!("{} {} {}", kind(1), checked(n), unsafe { ndebug_unit(0) });
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

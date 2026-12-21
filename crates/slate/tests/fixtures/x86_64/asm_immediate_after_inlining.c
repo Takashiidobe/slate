@@ -117,7 +117,7 @@ int main(void) {
 // CHECK-NEXT:         branch__const5(core::ptr::addr_of_mut!(k2), false),
 // CHECK-NEXT:         branch__const4(core::ptr::addr_of_mut!(k1), true)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {}", bit__const6(9i32), bit__const7(3i32));
+// CHECK-NEXT:     println!("{} {}", bit__const6(9), bit__const7(3));
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
 // CHECK-NEXT:     let __flags: i32 = 0x100 | 3;
 // CHECK-NEXT:     let mut __out: i32 = 0;

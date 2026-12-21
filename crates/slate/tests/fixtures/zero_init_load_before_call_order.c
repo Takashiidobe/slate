@@ -97,8 +97,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut d: dev = dev { flags: 8, gflags: 0 };
-// CHECK-NEXT:     set_flags(&mut d, 9u32);
-// CHECK-NEXT:     set_flags(&mut d, 8u32);
+// CHECK-NEXT:     set_flags(&mut d, 9);
+// CHECK-NEXT:     set_flags(&mut d, 8);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -19,7 +19,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]].tv_sec = 0i64;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let result: i32 = unsafe { timespec_get(core::ptr::addr_of_mut!(value), 1i32) };
+// CHECK-NEXT:     let result: i32 = unsafe { timespec_get(core::ptr::addr_of_mut!(value), 1) };
 // CHECK-NEXT:     let nanoseconds_in_range: i32 = (value.tv_nsec >= 0 && value.tv_nsec < 1000000000)
 // CHECK-NEXT:         as i32;
 // CHECK-NEXT:     println!("{} {}", (result == 1) as i32, nanoseconds_in_range);

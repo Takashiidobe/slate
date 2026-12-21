@@ -36,9 +36,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let p: *mut () = unsafe { malloc(16) as *mut () };
-// CHECK-NEXT:     unsafe { free_sized(p, 16u64) };
+// CHECK-NEXT:     unsafe { free_sized(p, 16) };
 // CHECK-NEXT:     let q: *mut () = unsafe { aligned_alloc(16, 32) as *mut () };
-// CHECK-NEXT:     unsafe { free_aligned_sized(q, 16u64, 32u64) };
+// CHECK-NEXT:     unsafe { free_aligned_sized(q, 16, 32) };
 // CHECK-NEXT:     let r: *mut () = unsafe {
 // CHECK-NEXT:         realloc(core::ptr::null_mut::<()>() as *mut core::ffi::c_void, 0) as *mut ()
 // CHECK-NEXT:     };

@@ -73,9 +73,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let a: i32 = use_expect(1i32);
-// CHECK-NEXT:     let b: i32 = use_expect_with_probability(1i32);
-// CHECK-NEXT:     let c: i32 = use_unpredictable(1i32);
+// CHECK-NEXT:     let a: i32 = use_expect(1);
+// CHECK-NEXT:     let b: i32 = use_expect_with_probability(1);
+// CHECK-NEXT:     let c: i32 = use_unpredictable(1);
 // CHECK-NEXT:     println!("{} {} {} {}", a, b, c, unsafe { side_effect_calls });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

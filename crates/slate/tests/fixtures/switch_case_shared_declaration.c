@@ -91,7 +91,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     for kind in 0i32..4i32 {
-// CHECK-NEXT:         println!("{} {}", branch(kind, 2i32), fallthrough(kind));
+// CHECK-NEXT:         println!("{} {}", branch(kind, 2), fallthrough(kind));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -79,11 +79,11 @@ int main(void) {
 // CHECK-NEXT:     let other: i32 = if [[V_1]] != 0 { [[V_1]] } else { c };
 // CHECK-NEXT:     let tail: u64 = 13;
 // CHECK-NEXT:     let tag: u64 = 12;
-// CHECK-NEXT:     println!("{} {}", self_(4i32), crate_());
+// CHECK-NEXT:     println!("{} {}", self_(4), crate_());
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         shifted(5i32),
-// CHECK-NEXT:         divided(20i32),
+// CHECK-NEXT:         shifted(5),
+// CHECK-NEXT:         divided(20),
 // CHECK-NEXT:         (({
 // CHECK-NEXT:             let __slate_function: Option<unsafe extern "C-unwind" fn() -> i32> = Some(
 // CHECK-NEXT:                 same,

@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-NEXT:             1 as i128,
 // CHECK-NEXT:         )
 // CHECK-NEXT:         .shl_bits(63 as usize);
-// CHECK-NEXT:     ((abs17(-65535i32) as i32) != 65535 || (abs17(-65536i32) as i32) != -65536
+// CHECK-NEXT:     ((abs17(-65535) as i32) != 65535 || (abs17(-65536) as i32) != -65536
 // CHECK-NEXT:         || abs65(high.wrapping_neg()).compare(high) != 0) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

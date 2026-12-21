@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", placed(1i32), placed_static(2i32), elsewhere(3i32));
+// CHECK-NEXT:     println!("{} {} {}", placed(1), placed_static(2), elsewhere(3));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         inside(Some(placed)),

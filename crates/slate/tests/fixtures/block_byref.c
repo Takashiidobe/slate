@@ -504,7 +504,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { _Block_release(read as *const ()) };
-// CHECK-NEXT:     let c: *mut core::ffi::c_void = make_counter(10i32);
+// CHECK-NEXT:     let c: *mut core::ffi::c_void = make_counter(10);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         {

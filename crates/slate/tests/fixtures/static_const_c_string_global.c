@@ -117,7 +117,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d\n".as_ptr(),
-// CHECK-NEXT:             ((core::ptr::addr_of!(compared) as *const i8) == pick(0i32)) as i32,
+// CHECK-NEXT:             ((core::ptr::addr_of!(compared) as *const i8) == pick(0)) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { slate_support::puts(core::ptr::addr_of!(compared) as *const i8) };
@@ -129,7 +129,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { slate_support::puts(core::ptr::addr_of_mut!(writable) as *const i8) };
 // CHECK-NEXT:     unsafe { slate_support::puts(core::ptr::addr_of!(exported) as *const i8) };
-// CHECK-NEXT:     unsafe { slate_support::puts(pick(1i32)) };
+// CHECK-NEXT:     unsafe { slate_support::puts(pick(1)) };
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), second(sliced.as_slice())) };
 // CHECK-NEXT:     unsafe { slate_support::puts(core::ptr::addr_of!(sliced) as *const i8) };
 // CHECK-NEXT:     0

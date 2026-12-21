@@ -100,9 +100,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         unsafe { g.inner.scanners[0].unwrap()(10i32) },
-// CHECK-NEXT:         unsafe { g.inner.scanners[1].unwrap()(10i32) },
-// CHECK-NEXT:         unsafe { g.inner.scanners[2].unwrap()(10i32) },
+// CHECK-NEXT:         unsafe { g.inner.scanners[0].unwrap()(10) },
+// CHECK-NEXT:         unsafe { g.inner.scanners[1].unwrap()(10) },
+// CHECK-NEXT:         unsafe { g.inner.scanners[2].unwrap()(10) },
 // CHECK-NEXT:         unsafe { g.inner.tag }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     for i in 0i32..8i32 {
@@ -112,8 +112,8 @@ int main(void) {
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         unsafe { g.trailing1.unwrap()(10i32) },
-// CHECK-NEXT:         unsafe { g.trailing2.unwrap()(10i32) },
+// CHECK-NEXT:         unsafe { g.trailing1.unwrap()(10) },
+// CHECK-NEXT:         unsafe { g.trailing2.unwrap()(10) },
 // CHECK-NEXT:         unsafe { g.trailing3 }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

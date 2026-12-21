@@ -90,7 +90,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     two_values() + two_statements(1i32) + (mixed_types(3u64, 1i32) as i32) - 34 - 1 - 4
+// CHECK-NEXT:     two_values() + two_statements(1) + (mixed_types(3, 1) as i32) - 34 - 1 - 4
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

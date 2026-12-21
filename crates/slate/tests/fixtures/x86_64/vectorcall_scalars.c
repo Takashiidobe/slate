@@ -68,11 +68,11 @@ int main(void) {
 // CHECK-NEXT:     let fp: Option<unsafe extern "vectorcall-unwind" fn(i32, f64, f32, i64, f64, f32, f64, i32, f64) -> f64> = Some(
 // CHECK-NEXT:         mix,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{}", add_ints(1i32, 2i64, 3u8, 4i16, 5i32));
+// CHECK-NEXT:     println!("{}", add_ints(1, 2, 3, 4, 5));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.2f\n".as_ptr(),
-// CHECK-NEXT:             mix(1i32, 2.5f64, 3.25f32, 4i64, 5.5f64, 6.75f32, 7.0f64, 8i32, 9.125f64),
+// CHECK-NEXT:             mix(1, 2.5f64, 3.25f32, 4, 5.5f64, 6.75f32, 7.0f64, 8, 9.125f64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -80,10 +80,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.2f\n".as_ptr(),
-// CHECK-NEXT:             fp
-// CHECK-NEXT:                 .unwrap()(
-// CHECK-NEXT:                 -1i32, 0.5f64, 0.25f32, -4i64, 1.5f64, 2.0f32, 3.0f64, -8i32, 0.125f64,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             fp.unwrap()(-1, 0.5f64, 0.25f32, -4, 1.5f64, 2.0f32, 3.0f64, -8, 0.125f64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

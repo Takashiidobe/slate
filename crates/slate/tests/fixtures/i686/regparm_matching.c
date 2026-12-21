@@ -19,7 +19,7 @@ int main(void) { return bump(add(1, 2)) != 4; }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     (bump(add(1i32, 2i32)) != 4) as i32
+// CHECK-NEXT:     (bump(add(1, 2)) != 4) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

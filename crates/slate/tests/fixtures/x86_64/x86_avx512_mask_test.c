@@ -130,7 +130,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             0x0000ffff0000ffffu64.wrapping_mul(scale),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { mask_tests(0u64, 0u64) };
+// CHECK-NEXT:     unsafe { mask_tests(0, 0) };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         mask_tests(
 // CHECK-NEXT:             0x00ff00ff00ff00ffu64.wrapping_mul(scale),

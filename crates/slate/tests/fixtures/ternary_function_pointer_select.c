@@ -58,9 +58,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         unsafe { op.unwrap()(10i32, 3i32) },
-// CHECK-NEXT:         apply(0i32, 10i32, 3i32),
-// CHECK-NEXT:         apply(1i32, 4i32, 4i32),
+// CHECK-NEXT:         unsafe { op.unwrap()(10, 3) },
+// CHECK-NEXT:         apply(0, 10, 3),
+// CHECK-NEXT:         apply(1, 4, 4),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                     let [[T_1:__t[0-9]+]]: Option<unsafe extern "C-unwind" fn(i32, i32) -> i32> = if useAdd {
@@ -70,7 +70,7 @@ int main(void) {
 // CHECK-NEXT:                     };
 // CHECK-NEXT:                     [[T_1]]
 // CHECK-NEXT:                 }
-// CHECK-NEXT:                 .unwrap()(9i32, 2i32)
+// CHECK-NEXT:                 .unwrap()(9, 2)
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

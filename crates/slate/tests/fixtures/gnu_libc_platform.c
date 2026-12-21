@@ -499,19 +499,15 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let error: *const i8 = unsafe {
-// CHECK-NEXT:         re_compile_pattern(
-// CHECK-NEXT:             c"sl(a|e)te".as_ptr(),
-// CHECK-NEXT:             9u64,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(expression),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         re_compile_pattern(c"sl(a|e)te".as_ptr(), 9, core::ptr::addr_of_mut!(expression))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     total += error.is_null() as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         re_match(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(expression),
 // CHECK-NEXT:             c"slate".as_ptr(),
-// CHECK-NEXT:             5i32,
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             5,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:             core::ptr::null_mut::<re_registers>(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }) == 5) as i32;
@@ -551,7 +547,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let page_size: i64 = unsafe { sysconf(slate_support::_SC_PAGESIZE as i32) as i64 };
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     total += ((unsafe { getauxval(6u64) }) == (page_size as u64)) as i32;
+// CHECK-NEXT:     total += ((unsafe { getauxval(6) }) == (page_size as u64)) as i32;
 // CHECK-NEXT:     total += unsafe { (gettid() == ((syscall(186) as i64) as i32)) as i32 };
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         getentropy(
@@ -559,10 +555,10 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<[u8; 8]>() as u64) as usize,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
-// CHECK-NEXT:     total += ((unsafe { arc4random_uniform(1u32) }) == 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { arc4random_uniform(1) }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { get_nprocs() }) > 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { get_phys_pages() }) > 0) as i32;
-// CHECK-NEXT:     total += ((unsafe { backtrace(frames.0.as_mut_ptr(), 8i32) }) > 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { backtrace(frames.0.as_mut_ptr(), 8) }) > 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         dladdr(
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i32>, *mut ()>(

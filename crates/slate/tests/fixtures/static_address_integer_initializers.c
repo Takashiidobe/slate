@@ -331,7 +331,7 @@ int main(void) {
 // CHECK-NEXT:                     (*(core::ptr::addr_of_mut!(kernels)
 // CHECK-NEXT:                         as *mut __SlateImage_kernels)).0[i as usize] as usize,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .unwrap()(10i32, i + 1)
+// CHECK-NEXT:                 .unwrap()(10, i + 1)
 // CHECK-NEXT:         };
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
@@ -340,12 +340,12 @@ int main(void) {
 // CHECK-NEXT:                 (*(core::ptr::addr_of_mut!(exported_kernels)
 // CHECK-NEXT:                     as *mut __SlateImage_exported_kernels)).0[0] as usize,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .unwrap()(9i32, 4i32)
+// CHECK-NEXT:             .unwrap()(9, 4)
 // CHECK-NEXT:             + core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(
 // CHECK-NEXT:                     (*(core::ptr::addr_of_mut!(exported_kernels)
 // CHECK-NEXT:                         as *mut __SlateImage_exported_kernels)).0[1] as usize,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .unwrap()(9i32, 4i32)
+// CHECK-NEXT:                 .unwrap()(9, 4)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     sum += (unsafe {
 // CHECK-NEXT:         core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(
@@ -353,7 +353,7 @@ int main(void) {
 // CHECK-NEXT:                     as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .unwrap()(
-// CHECK-NEXT:             1i32,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             (*(core::ptr::addr_of_mut!(aligned) as *mut __SlateImage_aligned)).0[1]
 // CHECK-NEXT:                 as i32,
 // CHECK-NEXT:         )
@@ -366,7 +366,7 @@ int main(void) {
 // CHECK-NEXT:         core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(
 // CHECK-NEXT:                 *(core::ptr::addr_of_mut!(scalar) as *mut __SlateImage_scalar) as usize,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .unwrap()(1i32, 2i32)
+// CHECK-NEXT:             .unwrap()(1, 2)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     sum += unsafe {
 // CHECK-NEXT:         *(*(core::ptr::addr_of_mut!(third) as *mut __SlateImage_third) as *mut i32)
@@ -380,7 +380,7 @@ int main(void) {
 // CHECK-NEXT:                 *(core::ptr::addr_of_mut!(constant_handle)
 // CHECK-NEXT:                     as *mut __SlateImage_constant_handle) as usize,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .unwrap()(20i32, 6i32)
+// CHECK-NEXT:             .unwrap()(20, 6)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for i in 0i32..2i32 {
 // CHECK-NEXT:         sum += unsafe {
@@ -423,7 +423,7 @@ int main(void) {
 // CHECK-NEXT:         core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(
 // CHECK-NEXT:                 *cursor.add(1) as usize,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .unwrap()(5i32, 1i32)
+// CHECK-NEXT:             .unwrap()(5, 1)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*(core::ptr::addr_of_mut!(kernels) as *mut __SlateImage_kernels)).0[2] = core::mem::transmute::<Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>, usize>(

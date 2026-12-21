@@ -223,16 +223,10 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", classify(-2), classify(-1), classify(2), classify(200));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         classify(-2i32),
-// CHECK-NEXT:         classify(-1i32),
-// CHECK-NEXT:         classify(2i32),
-// CHECK-NEXT:         classify(200i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         shadowed(1i32),
+// CHECK-NEXT:         shadowed(1),
 // CHECK-NEXT:         local_kinds(),
 // CHECK-NEXT:         conflicting_a(),
 // CHECK-NEXT:         conflicting_b()

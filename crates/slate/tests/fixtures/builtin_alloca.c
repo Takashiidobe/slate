@@ -422,7 +422,7 @@ int main(void) {
 // CHECK-NEXT: fn repeated_large() -> i64 {
 // CHECK-NEXT:     let mut total: i64 = 0;
 // CHECK-NEXT:     for i in 0i32..4i32 {
-// CHECK-NEXT:         total += large_alloca(1i32);
+// CHECK-NEXT:         total += large_alloca(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
@@ -430,19 +430,19 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut argv: [i32; 2] = [4, 5];
 // CHECK-NEXT:     let mut scratch: [i8; 8] = [0i8; 8];
-// CHECK-NEXT:     println!("{} {} {}", const_alloca(), dyn_alloca(10i32), uninitialized_alloca(12i32));
-// CHECK-NEXT:     println!("{}", loop_alloca(8i32));
-// CHECK-NEXT:     let __slate_printf_arg0 = branch_alloca(2i32, argv.as_mut_ptr() as *const i32, 5i32);
-// CHECK-NEXT:     let __slate_printf_arg1 = branch_alloca(2i32, argv.as_mut_ptr() as *const i32, 1i32);
+// CHECK-NEXT:     println!("{} {} {}", const_alloca(), dyn_alloca(10), uninitialized_alloca(12));
+// CHECK-NEXT:     println!("{}", loop_alloca(8));
+// CHECK-NEXT:     let __slate_printf_arg0 = branch_alloca(2, argv.as_mut_ptr() as *const i32, 5);
+// CHECK-NEXT:     let __slate_printf_arg1 = branch_alloca(2, argv.as_mut_ptr() as *const i32, 1);
 // CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
-// CHECK-NEXT:     let __slate_printf_arg0 = ternary_alloca(scratch.as_mut_ptr(), 8i32);
+// CHECK-NEXT:     let __slate_printf_arg0 = ternary_alloca(scratch.as_mut_ptr(), 8);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         __slate_printf_arg0,
-// CHECK-NEXT:         ternary_alloca(core::ptr::null_mut::<i8>(), 20i32)
+// CHECK-NEXT:         ternary_alloca(core::ptr::null_mut::<i8>(), 20)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", zero_alloca(), aligned_alloca());
-// CHECK-NEXT:     println!("{}", recursive_alloca(100i32));
+// CHECK-NEXT:     println!("{}", recursive_alloca(100));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), repeated_large()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

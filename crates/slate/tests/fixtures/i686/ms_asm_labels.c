@@ -107,13 +107,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         loop_label(4i32),
-// CHECK-NEXT:         forward(0i32),
-// CHECK-NEXT:         forward(5i32),
-// CHECK-NEXT:         two_blocks(2i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {} {}", loop_label(4), forward(0), forward(5), two_blocks(2));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

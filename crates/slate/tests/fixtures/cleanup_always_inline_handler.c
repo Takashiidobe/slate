@@ -79,10 +79,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", guarded(3i32, 0i32));
-// CHECK-NEXT:     println!("{}", guarded(4i32, 1i32));
-// CHECK-NEXT:     println!("{}", skipped(5i32));
-// CHECK-NEXT:     println!("{}", skipped(1i32));
+// CHECK-NEXT:     println!("{}", guarded(3, 0));
+// CHECK-NEXT:     println!("{}", guarded(4, 1));
+// CHECK-NEXT:     println!("{}", skipped(5));
+// CHECK-NEXT:     println!("{}", skipped(1));
 // CHECK-NEXT:     println!("{}", unsafe { released });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

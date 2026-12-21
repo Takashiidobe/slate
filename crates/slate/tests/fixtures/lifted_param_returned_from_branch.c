@@ -63,9 +63,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if pick(core::ptr::addr_of_mut!(a) as *mut ())
 // CHECK-NEXT:         != (core::ptr::addr_of_mut!(b) as *mut ())
-// CHECK-NEXT:         || pick_int(core::ptr::addr_of_mut!(a), 2i32) != core::ptr::addr_of_mut!(a)
-// CHECK-NEXT:         || !pick_int(core::ptr::addr_of_mut!(a), 1i32).is_null()
-// CHECK-NEXT:         || pick_int(core::ptr::addr_of_mut!(a), 0i32) != core::ptr::addr_of_mut!(b) {
+// CHECK-NEXT:         || pick_int(core::ptr::addr_of_mut!(a), 2) != core::ptr::addr_of_mut!(a)
+// CHECK-NEXT:         || !pick_int(core::ptr::addr_of_mut!(a), 1).is_null()
+// CHECK-NEXT:         || pick_int(core::ptr::addr_of_mut!(a), 0) != core::ptr::addr_of_mut!(b) {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

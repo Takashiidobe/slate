@@ -46,9 +46,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     check(201112i32, 201112i32);
-// CHECK-NEXT:     check(core::mem::align_of::<aligned>() as i32, 16i32);
-// CHECK-NEXT:     check(1i32, 1i32);
+// CHECK-NEXT:     check(201112, 201112);
+// CHECK-NEXT:     check(core::mem::align_of::<aligned>() as i32, 16);
+// CHECK-NEXT:     check(1, 1);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -93,7 +93,7 @@ int main(void) {
 // CHECK-NEXT:     if (unsafe { present_flag }) != 1 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if wmemcpy(target.as_mut_ptr(), source.as_mut_ptr() as *const u16, 5u64)
+// CHECK-NEXT:     if wmemcpy(target.as_mut_ptr(), source.as_mut_ptr() as *const u16, 5)
 // CHECK-NEXT:         != target.as_mut_ptr()
 // CHECK-NEXT:         || (unsafe {
 // CHECK-NEXT:             wcscmp(

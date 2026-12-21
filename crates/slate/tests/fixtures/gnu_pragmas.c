@@ -100,7 +100,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { gnu_pragma_outer_macro },
 // CHECK-NEXT:         core::mem::size_of::<GNUPragmaPacked>() as i32,
 // CHECK-NEXT:         core::mem::offset_of!(GNUPragmaPacked, value) as i32,
-// CHECK-NEXT:         gnu_pragma_hidden(37i32),
+// CHECK-NEXT:         gnu_pragma_hidden(37),
 // CHECK-NEXT:         gnu_pragma_weak_target(),
 // CHECK-NEXT:         gnu_pragma_renamed() + gnu_pragma_diagnostic() + (packed.tag as i32)
 // CHECK-NEXT:             + (packed.value as i32)

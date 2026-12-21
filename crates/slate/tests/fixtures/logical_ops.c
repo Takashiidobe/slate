@@ -49,19 +49,19 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         hits = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", logical_and(0i32, 1i32), unsafe { hits });
+// CHECK-NEXT:     println!("{} {}", logical_and(0, 1), unsafe { hits });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         hits = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", logical_and(2i32, 3i32), unsafe { hits });
+// CHECK-NEXT:     println!("{} {}", logical_and(2, 3), unsafe { hits });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         hits = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", logical_or(5i32, 0i32), unsafe { hits });
+// CHECK-NEXT:     println!("{} {}", logical_or(5, 0), unsafe { hits });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         hits = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", logical_or(0i32, 7i32), unsafe { hits });
+// CHECK-NEXT:     println!("{} {}", logical_or(0, 7), unsafe { hits });
 // CHECK-NEXT:     println!("{} {} {}", true as i32, false as i32, true as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

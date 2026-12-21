@@ -47,7 +47,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { putchar(32i32) };
+// CHECK-NEXT:     unsafe { putchar(32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -61,7 +61,7 @@ int main(void) {
 // CHECK-NEXT:     put_hex((-127i32 as u8) as u32);
 // CHECK-NEXT:     put_hex(((b'%' as i32) as u8) as u32);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { putchar(10i32) };
+// CHECK-NEXT:     unsafe { putchar(10) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

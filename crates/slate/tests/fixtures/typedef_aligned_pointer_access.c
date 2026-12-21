@@ -93,7 +93,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     buffer.0[0usize..64usize].fill(0i8);
-// CHECK-NEXT:     store(unsafe { buffer.0.as_mut_ptr().add(1) as *mut i32 }, 42i32);
+// CHECK-NEXT:     store(unsafe { buffer.0.as_mut_ptr().add(1) as *mut i32 }, 42);
 // CHECK-NEXT:     let __slate_printf_arg0 = load(unsafe { buffer.0.as_mut_ptr().add(1) as *mut i32 });
 // CHECK-NEXT:     println!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     set(unsafe { buffer.0.as_mut_ptr().add(3) as *mut S });
@@ -105,14 +105,14 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     put(unsafe { buffer.0.as_mut_ptr().add(17) as *mut W }, 1i32, 5i64);
-// CHECK-NEXT:     put(unsafe { buffer.0.as_mut_ptr().add(17) as *mut W }, 0i32, 4i64);
+// CHECK-NEXT:     put(unsafe { buffer.0.as_mut_ptr().add(17) as *mut W }, 1, 5);
+// CHECK-NEXT:     put(unsafe { buffer.0.as_mut_ptr().add(17) as *mut W }, 0, 4);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld %lld\n".as_ptr(),
-// CHECK-NEXT:             lane(buffer.0.as_mut_ptr().add(17) as *mut W, 0i32),
-// CHECK-NEXT:             lane(buffer.0.as_mut_ptr().add(17) as *mut W, 1i32),
+// CHECK-NEXT:             lane(buffer.0.as_mut_ptr().add(17) as *mut W, 0),
+// CHECK-NEXT:             lane(buffer.0.as_mut_ptr().add(17) as *mut W, 1),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

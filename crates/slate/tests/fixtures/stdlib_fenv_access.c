@@ -39,14 +39,14 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(x))
 // CHECK-NEXT:             + core::ptr::read_volatile(core::ptr::addr_of!(y))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fesetround(0x400i32) };
+// CHECK-NEXT:     unsafe { fesetround(0x400) };
 // CHECK-NEXT:     let contended: f64 = unsafe {
 // CHECK-NEXT:         __slate_fenv_div_f64(
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(x)),
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(y)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fesetround(0i32) };
+// CHECK-NEXT:     unsafe { fesetround(0) };
 // CHECK-NEXT:     let after: f64 = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(x))
 // CHECK-NEXT:             + core::ptr::read_volatile(core::ptr::addr_of!(y))

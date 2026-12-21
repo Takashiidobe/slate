@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT: fn report(h: Handlers) -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     if h.onEvent != None {
-// CHECK-NEXT:         total += unsafe { h.onEvent.unwrap()(1i32) };
+// CHECK-NEXT:         total += unsafe { h.onEvent.unwrap()(1) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if !h.counter.is_null() {
 // CHECK-NEXT:         total += unsafe { *h.counter };

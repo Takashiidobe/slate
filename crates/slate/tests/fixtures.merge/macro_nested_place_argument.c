@@ -99,8 +99,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%c %c\n".as_ptr(),
-// CHECK-NEXT:             *lookup(&plain, 2 as c_long, 0i32) as i32,
-// CHECK-NEXT:             *lookup(&indirect, 1 as c_long, 0i32) as i32,
+// CHECK-NEXT:             *lookup(&plain, 2, 0) as i32,
+// CHECK-NEXT:             *lookup(&indirect, 1, 0) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

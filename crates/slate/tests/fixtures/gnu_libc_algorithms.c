@@ -313,7 +313,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort_r(
 // CHECK-NEXT:             values.0.as_mut_ptr() as *mut (),
-// CHECK-NEXT:             4u64,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:             core::mem::size_of::<i32>() as u64,
 // CHECK-NEXT:             Some(gnu_compare_with_direction),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(direction) as *mut (),
@@ -445,7 +445,7 @@ int main(void) {
 // CHECK-NEXT:     let result: i32 = unsafe {
 // CHECK-NEXT:         argp_parse(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(parser) as *const argp,
-// CHECK-NEXT:             3i32,
+// CHECK-NEXT:             3,
 // CHECK-NEXT:             arguments.0.as_mut_ptr(),
 // CHECK-NEXT:             (0x20i32 | 0x10i32) as u32,
 // CHECK-NEXT:             core::ptr::null_mut::<i32>(),
@@ -472,7 +472,7 @@ int main(void) {
 // CHECK-NEXT:     let mut tree: *mut () = core::ptr::null_mut::<()>();
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 4]> = __SlateAlign16([3i32, 1i32, 4i32, 2i32]);
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     total += ((unsafe { hcreate_r(8u64, core::ptr::addr_of_mut!(table)) }) != 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { hcreate_r(8, core::ptr::addr_of_mut!(table)) }) != 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         hsearch_r(
 // CHECK-NEXT:             inserted,

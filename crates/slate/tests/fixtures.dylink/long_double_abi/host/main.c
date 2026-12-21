@@ -301,13 +301,13 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:                 LongDouble([0, 0, 0, 0, 0, 128, 255, 255, 244, 63]),
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             mix
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 .unwrap()(
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 -123456789i64, 192.0f64, 34.2755555555555555258262501183708082f128,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 12345u32, -0.199444444444452528841793537139892578f128, 0.75f32, 514f128,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 -77i32, -0.125f64, 9.76555049419403076171875E-4f128,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 -123456789, 192.0f64, 34.2755555555555555258262501183708082f128, 12345,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 -0.199444444444452528841793537139892578f128, 0.75f32, 514f128, -77,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 -0.125f64, 9.76555049419403076171875E-4f128,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             mix
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 .unwrap()(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 -123456789i64, 192.0f64, 34.275555555555556f64, 12345u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 -0.19944444444445253f64, 0.75f32, 514.0f64, -77i32, -0.125f64,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 -123456789, 192.0f64, 34.275555555555556f64, 12345,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 -0.19944444444445253f64, 0.75f32, 514.0f64, -77, -0.125f64,
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 0.0009765550494194031f64,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
@@ -428,10 +428,10 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         },
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     );
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     dump(c"call".as_ptr(), unsafe { call.unwrap()(Some(fused), a, b) });
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     dump(c"vsum".as_ptr(), unsafe { vsum.unwrap()(1.5f128, 3i32, a, 7.5f128, b) });
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     dump(c"vsum".as_ptr(), unsafe { vsum.unwrap()(1.5f128, 3, a, 7.5f128, b) });
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     dump(c"vcall".as_ptr(), unsafe { vcall.unwrap()(Some(scaled_sum), a, b) });
 // X86_64-PC-WINDOWS-MSVC-NEXT:     dump(c"call".as_ptr(), unsafe { call.unwrap()(Some(fused), a, b) });
-// X86_64-PC-WINDOWS-MSVC-NEXT:     dump(c"vsum".as_ptr(), unsafe { vsum.unwrap()(1.5f64, 3i32, a, 7.5f64, b) });
+// X86_64-PC-WINDOWS-MSVC-NEXT:     dump(c"vsum".as_ptr(), unsafe { vsum.unwrap()(1.5f64, 3, a, 7.5f64, b) });
 // X86_64-PC-WINDOWS-MSVC-NEXT:     dump(c"vcall".as_ptr(), unsafe { vcall.unwrap()(Some(scaled_sum), a, b) });
 // CHECK-NEXT:     let mut x: u64 = 0;
 // CHECK-NEXT:     let mut tail: u64 = 0;

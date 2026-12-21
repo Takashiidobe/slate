@@ -54,12 +54,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         equal_rw(3i32, 3i32),
-// CHECK-NEXT:         equal_rw(3i32, 4i32),
-// CHECK-NEXT:         carry_rw(0xffffffffu32, 1u32) as i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {}", equal_rw(3, 3), equal_rw(3, 4), carry_rw(0xffffffff, 1) as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

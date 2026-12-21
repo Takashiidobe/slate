@@ -191,8 +191,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %d %d %u %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             span_sum(core::ptr::addr_of!(spans.0) as *const width, 4i32),
-// CHECK-NEXT:             span_sum(core::ptr::addr_of_mut!(exported.0) as *const width, 2i32),
+// CHECK-NEXT:             span_sum(core::ptr::addr_of!(spans.0) as *const width, 4),
+// CHECK-NEXT:             span_sum(core::ptr::addr_of_mut!(exported.0) as *const width, 2),
 // CHECK-NEXT:             (names.0[0].span.w as i32) + (names.0[1].flags as i32)
 // CHECK-NEXT:                 + ((strlen(names.0[1].name as *const core::ffi::c_char) as u64) as i32),
 // CHECK-NEXT:             names.0[1].span.first,
@@ -202,7 +202,7 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             empty.first + (empty.w as i32),
 // CHECK-NEXT:             counter(),
-// CHECK-NEXT:             local_partial(4i32),
+// CHECK-NEXT:             local_partial(4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

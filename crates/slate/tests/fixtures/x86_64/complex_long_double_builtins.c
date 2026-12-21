@@ -279,8 +279,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let a: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 0, 64]);
 // CHECK-NEXT:     let b: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 224, 1, 192]);
-// CHECK-NEXT:     let im: LongDouble = make(5i32).im;
-// CHECK-NEXT:     let re: LongDouble = make(5i32).re;
+// CHECK-NEXT:     let im: LongDouble = make(5).im;
+// CHECK-NEXT:     let re: LongDouble = make(5).re;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

@@ -130,12 +130,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %u %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             count_down(0i32),
-// CHECK-NEXT:             count_down(7i32),
-// CHECK-NEXT:             clamp_sum(16u32),
+// CHECK-NEXT:             count_down(0),
+// CHECK-NEXT:             count_down(7),
+// CHECK-NEXT:             clamp_sum(16),
 // CHECK-NEXT:             first_char(),
-// CHECK-NEXT:             with_own_label(-42i32),
-// CHECK-NEXT:             with_own_label(500i32),
+// CHECK-NEXT:             with_own_label(-42),
+// CHECK-NEXT:             with_own_label(500),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

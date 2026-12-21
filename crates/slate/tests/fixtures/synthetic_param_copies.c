@@ -134,16 +134,16 @@ int main(void) {
 // CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(first)) },
 // CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(second)) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{}", conditional_update(core::ptr::addr_of_mut!(first), 1i32));
+// CHECK-NEXT:     println!("{}", conditional_update(core::ptr::addr_of_mut!(first), 1));
 // CHECK-NEXT:     let mut c: counter = counter {
 // CHECK-NEXT:         hits: 1,
 // CHECK-NEXT:         inner: __SlateRecord_synthetic_param_copies_c_5 {
 // CHECK-NEXT:             total: 2,
 // CHECK-NEXT:         },
 // CHECK-NEXT:     };
-// CHECK-NEXT:     field_update(&mut c, 5i32);
+// CHECK-NEXT:     field_update(&mut c, 5);
 // CHECK-NEXT:     println!("{} {}", c.hits, c.inner.total);
-// CHECK-NEXT:     println!("{}", old_value(7i32));
+// CHECK-NEXT:     println!("{}", old_value(7));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

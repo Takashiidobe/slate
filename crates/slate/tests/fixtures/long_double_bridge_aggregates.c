@@ -410,7 +410,7 @@ int main(void) {
 // CHECK-NEXT:                 + (*{
 // CHECK-NEXT:                     [[SLATE_COMPOUND_1]] = make(
 // CHECK-NEXT:                         LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63]),
-// CHECK-NEXT:                         0i32,
+// CHECK-NEXT:                         0,
 // CHECK-NEXT:                     );
 // CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
 // CHECK-NEXT:                 }).value

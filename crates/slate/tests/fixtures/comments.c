@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let holder: Holder = Holder { mode: MODE_ON };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = holder.mode == MODE_ON && increment(1i32) == 2;
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = holder.mode == MODE_ON && increment(1) == 2;
 // CHECK-NEXT:     !([[V_0]] && (unsafe { completed_count }) == 2) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

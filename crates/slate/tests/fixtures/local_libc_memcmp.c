@@ -46,9 +46,9 @@ int main(void) {
 // CHECK-NEXT:     let z: [u8; 3] = [1, 2, 3];
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         cmp_bytes(x.as_slice(), 3i32, y.as_slice(), 3i32),
-// CHECK-NEXT:         cmp_bytes(y.as_slice(), 3i32, x.as_slice(), 3i32),
-// CHECK-NEXT:         cmp_bytes(x.as_slice(), 3i32, z.as_slice(), 3i32)
+// CHECK-NEXT:         cmp_bytes(x.as_slice(), 3, y.as_slice(), 3),
+// CHECK-NEXT:         cmp_bytes(y.as_slice(), 3, x.as_slice(), 3),
+// CHECK-NEXT:         cmp_bytes(x.as_slice(), 3, z.as_slice(), 3)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

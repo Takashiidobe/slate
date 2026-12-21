@@ -372,7 +372,7 @@ again:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: mallinfo2 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: mallinfo2 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     println!("self {}", self_referential(5i32));
+// CHECK-NEXT:     println!("self {}", self_referential(5));
 // CHECK-NEXT:     let mut n_byref: core::mem::MaybeUninit<__slate_blocks::Byref<i32>> = core::mem::MaybeUninit::uninit();
 // CHECK-NEXT:     let n: *mut __slate_blocks::Byref<i32> = unsafe {
 // CHECK-NEXT:         __slate_blocks::byref(core::ptr::addr_of_mut!(n_byref))
@@ -401,7 +401,7 @@ again:
 // CHECK-NEXT:     }) >= 3) {}
 // CHECK-NEXT:     println!("n={}", unsafe { *__slate_blocks::value(n) });
 // CHECK-NEXT:     unsafe { _Block_release(inc as *const ()) };
-// CHECK-NEXT:     println!("redeclare {}", redeclare(4i32));
+// CHECK-NEXT:     println!("redeclare {}", redeclare(4));
 // CHECK-NEXT:     let start: u64 = unsafe {
 // CHECK-NEXT:         (*{
 // CHECK-NEXT:             [[SLATE_COMPOUND_0]] = mallinfo2();
@@ -410,7 +410,7 @@ again:
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut sum: i64 = 0;
 // CHECK-NEXT:     for i in 0i32..1000i32 {
-// CHECK-NEXT:         sum += redeclare(100i32) as i64;
+// CHECK-NEXT:         sum += redeclare(100) as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

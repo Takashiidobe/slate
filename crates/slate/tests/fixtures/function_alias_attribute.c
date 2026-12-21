@@ -30,9 +30,9 @@ int main(void) {
 // CHECK-NEXT:     let through: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(target);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         target(83i32),
-// CHECK-NEXT:         hidden(5i32),
-// CHECK-NEXT:         unsafe { through.unwrap()(1i32) },
+// CHECK-NEXT:         target(83),
+// CHECK-NEXT:         hidden(5),
+// CHECK-NEXT:         unsafe { through.unwrap()(1) },
 // CHECK-NEXT:         (through == Some(target)) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

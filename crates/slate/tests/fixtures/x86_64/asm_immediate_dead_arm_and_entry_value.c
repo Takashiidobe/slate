@@ -109,8 +109,8 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     let h: *mut () = core::ptr::null_mut::<()>();
-// CHECK-NEXT:     println!("{} {}", hook(argc as u8, 1u32), hook(1u8, 2u32));
-// CHECK-NEXT:     println!("{} {} {}", test_bit((argc + 2) as i64), test_bit(3i64), test_bit(4i64));
+// CHECK-NEXT:     println!("{} {}", hook(argc as u8, 1), hook(1, 2));
+// CHECK-NEXT:     println!("{} {} {}", test_bit((argc + 2) as i64), test_bit(3), test_bit(4));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         (rip_rel__const1((core::ptr::addr_of_mut!(page) as u64) as *mut ())

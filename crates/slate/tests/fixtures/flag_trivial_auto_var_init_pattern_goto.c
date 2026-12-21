@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     unsafe { printf(c"%d\n".as_ptr(), walk(3i32)) };
+// CHECK-NEXT:     unsafe { printf(c"%d\n".as_ptr(), walk(3)) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

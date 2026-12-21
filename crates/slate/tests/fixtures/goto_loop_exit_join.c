@@ -129,8 +129,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     scan(3i32, 0i32);
-// CHECK-NEXT:     scan(3i32, 1i32);
+// CHECK-NEXT:     scan(3, 0);
+// CHECK-NEXT:     scan(3, 1);
 // CHECK-NEXT:     flags(b'-' as i32);
 // CHECK-NEXT:     flags(b'l' as i32);
 // CHECK-NEXT:     flags(b'1' as i32);

@@ -36,9 +36,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let a: i32 = old_api(1i32);
-// CHECK-NEXT:     let b: i32 = old_api_msg(2i32);
-// CHECK-NEXT:     let c: i32 = must_check(3i32);
+// CHECK-NEXT:     let a: i32 = old_api(1);
+// CHECK-NEXT:     let b: i32 = old_api_msg(2);
+// CHECK-NEXT:     let c: i32 = must_check(3);
 // CHECK-NEXT:     println!("{} {} {}", a, b, c);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

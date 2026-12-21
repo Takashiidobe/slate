@@ -88,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %ld\n".as_ptr(),
 // CHECK-NEXT:             fire(core::ptr::addr_of_mut!(o)),
-// CHECK-NEXT:             wrap(2i64, core::ptr::addr_of_mut!(p)),
+// CHECK-NEXT:             wrap(2, core::ptr::addr_of_mut!(p)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

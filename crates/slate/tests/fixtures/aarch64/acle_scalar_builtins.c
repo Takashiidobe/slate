@@ -131,7 +131,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             __clz(x),
 // CHECK-NEXT:             __clzl(y),
 // CHECK-NEXT:             __clzll(y >> 7i32),
-// CHECK-NEXT:             __clz(0u32),
+// CHECK-NEXT:             __clz(0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -141,7 +141,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             c"cls %u %u %u\n".as_ptr(),
 // CHECK-NEXT:             __cls(x),
 // CHECK-NEXT:             __clsll(y),
-// CHECK-NEXT:             __cls(0xffffffffu32),
+// CHECK-NEXT:             __cls(0xffffffff),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

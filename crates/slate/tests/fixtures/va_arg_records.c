@@ -265,7 +265,7 @@ int main(void) {
 // CHECK-NEXT:     let ud: UD = UD { e: [7.5f64, -8.25f64] };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             3i32,
+// CHECK-NEXT:             3,
 // CHECK-NEXT:             t,
 // CHECK-NEXT:             p,
 // CHECK-NEXT:             11i32,

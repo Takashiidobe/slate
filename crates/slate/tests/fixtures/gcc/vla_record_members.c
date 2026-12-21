@@ -463,15 +463,15 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let sum: i32 = trailing(3i32) + trailing(10i32);
+// CHECK-NEXT:     let sum: i32 = trailing(3) + trailing(10);
 // CHECK-NEXT:     println!("sum {}", sum);
-// CHECK-NEXT:     grid(2i32, 3i32);
-// CHECK-NEXT:     grid(3i32, 1i32);
-// CHECK-NEXT:     only_member(1i32);
-// CHECK-NEXT:     only_member(5i32);
+// CHECK-NEXT:     grid(2, 3);
+// CHECK-NEXT:     grid(3, 1);
+// CHECK-NEXT:     only_member(1);
+// CHECK-NEXT:     only_member(5);
 // CHECK-NEXT:     per_iteration();
-// CHECK-NEXT:     heap(4i32);
-// CHECK-NEXT:     captured_once(6i32);
+// CHECK-NEXT:     heap(4);
+// CHECK-NEXT:     captured_once(6);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

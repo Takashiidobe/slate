@@ -391,7 +391,7 @@ int main(void) {
 // CHECK-NEXT:     SET_LOCAL_THEN!(ro);
 // CHECK-NEXT:     writes_through(core::ptr::addr_of_mut!(deref_target));
 // CHECK-NEXT:     increments(&mut deref_target);
-// CHECK-NEXT:     increments_element(array.as_mut_slice(), 2i32);
+// CHECK-NEXT:     increments_element(array.as_mut_slice(), 2);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -406,7 +406,7 @@ int main(void) {
 // CHECK-NEXT:     DOUBLE_READ!(n);
 // CHECK-NEXT:     let mut buffer: __SlateAlignLargeArray<[i32; 4]> = __SlateAlignLargeArray([0i32; 4]);
 // CHECK-NEXT:     fill(buffer.0.as_mut_slice());
-// CHECK-NEXT:     SHOW!(sum(buffer.0.as_mut_ptr() as *const i32, 4i32));
+// CHECK-NEXT:     SHOW!(sum(buffer.0.as_mut_ptr() as *const i32, 4));
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -483,8 +483,8 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(shaky)),
 // CHECK-NEXT:                 ro,
 // CHECK-NEXT:                 deref_target,
-// CHECK-NEXT:                 reads_only(3i32),
-// CHECK-NEXT:                 writes_param(3i32),
+// CHECK-NEXT:                 reads_only(3),
+// CHECK-NEXT:                 writes_param(3),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -496,8 +496,8 @@ int main(void) {
 // CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(shaky)) },
 // CHECK-NEXT:             ro,
 // CHECK-NEXT:             deref_target,
-// CHECK-NEXT:             reads_only(3i32),
-// CHECK-NEXT:             writes_param(3i32)
+// CHECK-NEXT:             reads_only(3),
+// CHECK-NEXT:             writes_param(3)
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

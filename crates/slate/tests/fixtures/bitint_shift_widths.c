@@ -466,33 +466,33 @@ int main(void) {
 // CHECK-NEXT: static g_small: i16 = (((3i32 as i16) << 7 >> 7).wrapping_shl(7u32) as i16) << 7 >> 7;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     s5(5i8, 2i32, 1u8);
-// CHECK-NEXT:     s5(-7i8, 1i32, 3u8);
-// CHECK-NEXT:     u5(21u8, 3i32, 2u8);
-// CHECK-NEXT:     u5(31u8, 1i32, 4u8);
-// CHECK-NEXT:     s9(100i16, 3i32, 2u8);
-// CHECK-NEXT:     s9(-200i16, 2i32, 5u8);
-// CHECK-NEXT:     u9(300u16, 2i32, 1u8);
-// CHECK-NEXT:     u9(511u16, 4i32, 3u8);
-// CHECK-NEXT:     s33(4294967295i64, 3i32, 2u8);
-// CHECK-NEXT:     u33(8589934591u64, 4i32, 1u8);
-// CHECK-NEXT:     s64(-9223372036854775807i64, 1i32, 2u8);
-// CHECK-NEXT:     u64(18446744073709551615u64, 5i32, 3u8);
-// CHECK-NEXT:     s100(<bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(-123456789), 40i32, 20u8);
-// CHECK-NEXT:     u100(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(123456789), 40i32, 20u8);
-// CHECK-NEXT:     s128(<bitint::BInt<128, 2, 16, bitint::A8>>::from_i128(-123456789), 70i32, 3u8);
-// CHECK-NEXT:     u128(<bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(123456789), 70i32, 3u8);
+// CHECK-NEXT:     s5(5, 2, 1);
+// CHECK-NEXT:     s5(-7, 1, 3);
+// CHECK-NEXT:     u5(21, 3, 2);
+// CHECK-NEXT:     u5(31, 1, 4);
+// CHECK-NEXT:     s9(100, 3, 2);
+// CHECK-NEXT:     s9(-200, 2, 5);
+// CHECK-NEXT:     u9(300, 2, 1);
+// CHECK-NEXT:     u9(511, 4, 3);
+// CHECK-NEXT:     s33(4294967295, 3, 2);
+// CHECK-NEXT:     u33(8589934591, 4, 1);
+// CHECK-NEXT:     s64(-9223372036854775807, 1, 2);
+// CHECK-NEXT:     u64(18446744073709551615, 5, 3);
+// CHECK-NEXT:     s100(<bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(-123456789), 40, 20);
+// CHECK-NEXT:     u100(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(123456789), 40, 20);
+// CHECK-NEXT:     s128(<bitint::BInt<128, 2, 16, bitint::A8>>::from_i128(-123456789), 70, 3);
+// CHECK-NEXT:     u128(<bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(123456789), 70, 3);
 // CHECK-NEXT:     s200(
 // CHECK-NEXT:         <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(-123456789 as i128),
-// CHECK-NEXT:         130i32,
-// CHECK-NEXT:         100u8,
+// CHECK-NEXT:         130,
+// CHECK-NEXT:         100,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     u200(
 // CHECK-NEXT:         <bitint::BUint<200, 4, 32, bitint::A8>>::from_bint(
 // CHECK-NEXT:             <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(123456789 as i128),
 // CHECK-NEXT:         ),
-// CHECK-NEXT:         130i32,
-// CHECK-NEXT:         100u8,
+// CHECK-NEXT:         130,
+// CHECK-NEXT:         100,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

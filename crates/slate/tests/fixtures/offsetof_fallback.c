@@ -477,7 +477,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut inner: Inner = Inner { tag: 1, value: 41 };
-// CHECK-NEXT:     report_folded(3i32);
+// CHECK-NEXT:     report_folded(3);
 // CHECK-NEXT:     report_kept();
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<[i8; 4]>() as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), global_offset) };

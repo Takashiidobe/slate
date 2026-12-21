@@ -135,7 +135,7 @@ int main(void) {
 // CHECK-NEXT:             5i32, 5i32, 5i32,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let r: core::simd::Simd<i32, 16> = unsafe { zreg_mul_add(a, b, 100i32) };
+// CHECK-NEXT:     let r: core::simd::Simd<i32, 16> = unsafe { zreg_mul_add(a, b, 100) };
 // CHECK-NEXT:     let x: core::simd::Simd<f64, 8> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [0.5f64, 1.5f64, 2.5f64, 3.5f64, 4.5f64, 5.5f64, 6.5f64, 7.5f64],
 // CHECK-NEXT:     );

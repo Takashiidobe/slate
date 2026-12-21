@@ -73,7 +73,7 @@ int main(void) {
 // CHECK-NEXT:         step(i);
 // CHECK-NEXT:         println!("stage {}", unsafe { stage });
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { finisher.unwrap()(9i32) };
+// CHECK-NEXT:     unsafe { finisher.unwrap()(9) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

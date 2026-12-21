@@ -22,14 +22,14 @@ int main(void) {
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
 // CHECK-NEXT:     let dead: i32 = 1 + 2;
 // CHECK-NEXT:     let __v99: i32 = 3;
-// CHECK-NEXT:     let kept: i32 = noisy(5i32);
-// CHECK-NEXT:     noisy(9i32);
-// CHECK-NEXT:     if noisy(1i32) != 0 {
-// CHECK-NEXT:         noisy(6i32);
+// CHECK-NEXT:     let kept: i32 = noisy(5);
+// CHECK-NEXT:     noisy(9);
+// CHECK-NEXT:     if noisy(1) != 0 {
+// CHECK-NEXT:         noisy(6);
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         noisy(7i32);
+// CHECK-NEXT:         noisy(7);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     noisy(0i32) != 0 || noisy(8i32) != 0;
+// CHECK-NEXT:     noisy(0) != 0 || noisy(8) != 0;
 // CHECK-NEXT:     println!("{}", kept);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}

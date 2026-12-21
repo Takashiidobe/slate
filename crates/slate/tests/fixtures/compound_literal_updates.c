@@ -361,9 +361,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     discarded();
-// CHECK-NEXT:     variable(3i32);
+// CHECK-NEXT:     variable(3);
 // CHECK-NEXT:     results();
-// CHECK-NEXT:     println!("loop {}", r#loop(4i32));
+// CHECK-NEXT:     println!("loop {}", r#loop(4));
 // CHECK-NEXT:     println!("calls {}", unsafe { calls });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

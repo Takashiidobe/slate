@@ -141,9 +141,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     direct(4i32);
-// CHECK-NEXT:     nested(core::ptr::addr_of!(tree) as *const code, 0i32);
-// CHECK-NEXT:     nested(core::ptr::addr_of!(tree) as *const code, 1i32);
+// CHECK-NEXT:     direct(4);
+// CHECK-NEXT:     nested(core::ptr::addr_of!(tree) as *const code, 0);
+// CHECK-NEXT:     nested(core::ptr::addr_of!(tree) as *const code, 1);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]

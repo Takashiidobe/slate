@@ -319,7 +319,7 @@ int main(void) {
 // CHECK-NEXT:             out.0.as_mut_ptr(),
 // CHECK-NEXT:             a.0.as_mut_ptr() as *const i32,
 // CHECK-NEXT:             b.0.as_mut_ptr() as *const i32,
-// CHECK-NEXT:             45u64,
+// CHECK-NEXT:             45,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut sum: i64 = 0;

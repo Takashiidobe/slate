@@ -57,7 +57,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %u\n".as_ptr(),
-// CHECK-NEXT:             add_via_asm(37i32),
+// CHECK-NEXT:             add_via_asm(37),
 // CHECK-NEXT:             cpuid_leaf7_feature(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

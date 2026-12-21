@@ -30,11 +30,11 @@ int main(void) { printf("%d %d\n", pick("ab", 1), pick("ab", 0)); return 0; }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let w: *mut i8 = z as *mut i8;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = unsafe { *w as i32 };
-// CHECK-NEXT:     [[V_0]] + if f != None { unsafe { f.unwrap()(1i32) } } else { 0 }
+// CHECK-NEXT:     [[V_0]] + if f != None { unsafe { f.unwrap()(1) } } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {}", pick(c"ab".as_ptr(), 1i32), pick(c"ab".as_ptr(), 0i32));
+// CHECK-NEXT:     println!("{} {}", pick(c"ab".as_ptr(), 1), pick(c"ab".as_ptr(), 0));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

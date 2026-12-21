@@ -143,7 +143,7 @@ int main(void) {
 // CHECK-NEXT:                 .load(core::sync::atomic::Ordering::Acquire),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = (unsafe { *cpv }) != c || (unsafe { fnv.unwrap()(7i32) }) != 12;
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = (unsafe { *cpv }) != c || (unsafe { fnv.unwrap()(7) }) != 12;
 // CHECK-NEXT:     if [[V_0]]
 // CHECK-NEXT:         || !unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicBool::load_volatile(

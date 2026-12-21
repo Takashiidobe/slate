@@ -207,9 +207,9 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"element 0 1 3: %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             element(heap, 0i32),
-// CHECK-NEXT:             element(heap, 1i32),
-// CHECK-NEXT:             element(heap, 3i32),
+// CHECK-NEXT:             element(heap, 0),
+// CHECK-NEXT:             element(heap, 1),
+// CHECK-NEXT:             element(heap, 3),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

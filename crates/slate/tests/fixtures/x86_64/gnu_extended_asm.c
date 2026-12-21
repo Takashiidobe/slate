@@ -114,8 +114,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         gnu_extended_asm(7i32),
-// CHECK-NEXT:         gnu_numeric_operands(19i32, 4i32),
+// CHECK-NEXT:         gnu_extended_asm(7),
+// CHECK-NEXT:         gnu_numeric_operands(19, 4),
 // CHECK-NEXT:         gnu_multiple_outputs()
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

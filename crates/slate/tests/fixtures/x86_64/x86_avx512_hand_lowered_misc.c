@@ -509,7 +509,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     argv;
 // CHECK-NEXT:     unsafe { scalar_masks(argc as u32) };
-// CHECK-NEXT:     unsafe { scalar_masks(0u32) };
+// CHECK-NEXT:     unsafe { scalar_masks(0) };
 // CHECK-NEXT:     unsafe { vector_misc(0x6du32.wrapping_mul(argc as u32), argc) };
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("avx512vp2intersect") {
 // CHECK-NEXT:         unsafe { intersect() };

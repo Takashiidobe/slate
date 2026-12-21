@@ -64,8 +64,8 @@ int main(void) {
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         bumped,
 // CHECK-NEXT:         unsafe { counter },
-// CHECK-NEXT:         unsafe { toplevel_twice(21i32) },
-// CHECK-NEXT:         add(2i32, 3i32)
+// CHECK-NEXT:         unsafe { toplevel_twice(21) },
+// CHECK-NEXT:         add(2, 3)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

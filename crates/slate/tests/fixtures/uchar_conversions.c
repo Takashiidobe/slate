@@ -82,23 +82,23 @@ int main(void) {
 // CHECK-NEXT:         mbrtoc16(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(converted16),
 // CHECK-NEXT:             c"A".as_ptr(),
-// CHECK-NEXT:             1u64,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(state16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let write16: u64 = unsafe {
-// CHECK-NEXT:         c16rtomb(multibyte16.as_mut_ptr(), 65u16, core::ptr::addr_of_mut!(state16))
+// CHECK-NEXT:         c16rtomb(multibyte16.as_mut_ptr(), 65, core::ptr::addr_of_mut!(state16))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let read32: u64 = unsafe {
 // CHECK-NEXT:         mbrtoc32(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(converted32),
 // CHECK-NEXT:             c"B".as_ptr(),
-// CHECK-NEXT:             1u64,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(state32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let write32: u64 = unsafe {
-// CHECK-NEXT:         c32rtomb(multibyte32.as_mut_ptr(), 66u32, core::ptr::addr_of_mut!(state32))
+// CHECK-NEXT:         c32rtomb(multibyte32.as_mut_ptr(), 66, core::ptr::addr_of_mut!(state32))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

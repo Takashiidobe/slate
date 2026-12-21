@@ -157,7 +157,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     CHECK!(n);
 // CHECK-NEXT:     load(&n);
 // CHECK-NEXT:     debug_assert!(limit != 16);
-// CHECK-NEXT:     println!("after {} {}", pick(n, 3i32), n);
+// CHECK-NEXT:     println!("after {} {}", pick(n, 3), n);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

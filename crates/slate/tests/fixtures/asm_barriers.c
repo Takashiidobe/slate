@@ -216,8 +216,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %llu\n".as_ptr(),
-// CHECK-NEXT:             value_barrier(7u32),
-// CHECK-NEXT:             value_barrier_memory(41u64) as u64,
+// CHECK-NEXT:             value_barrier(7),
+// CHECK-NEXT:             value_barrier_memory(41) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -226,8 +226,8 @@ int main(void) {
 // CHECK-NEXT:     let floats: [f32; 3] = [1.5f32, 2.5f32, 3.0f32];
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         verify_volatile(bytes.as_slice(), bytes.as_slice(), 4i32),
-// CHECK-NEXT:         verify_volatile(bytes.as_slice(), zeros.as_slice(), 4i32)
+// CHECK-NEXT:         verify_volatile(bytes.as_slice(), bytes.as_slice(), 4),
+// CHECK-NEXT:         verify_volatile(bytes.as_slice(), zeros.as_slice(), 4)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",

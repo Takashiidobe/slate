@@ -155,12 +155,12 @@ int main(void) {
 // CHECK-NEXT:             *entries.0[0].value,
 // CHECK-NEXT:             *entries.0[1].value,
 // CHECK-NEXT:             entries.0[0].name,
-// CHECK-NEXT:             callback.unwrap()(6i32),
-// CHECK-NEXT:             external.unwrap()(-9i32),
+// CHECK-NEXT:             callback.unwrap()(6),
+// CHECK-NEXT:             external.unwrap()(-9),
 // CHECK-NEXT:             *group.nested[0].value,
 // CHECK-NEXT:             *group.tail,
 // CHECK-NEXT:             *(addresses.0[0] as *mut i32),
-// CHECK-NEXT:             local.unwrap()(4i32),
+// CHECK-NEXT:             local.unwrap()(4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

@@ -83,11 +83,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn finalized() -> bool {
-// CHECK-NEXT:     has_cap__const1(0u64)
+// CHECK-NEXT:     has_cap__const1(0)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn dead_cap_path() -> bool {
-// CHECK-NEXT:     false && final_cap__const5(2i32)
+// CHECK-NEXT:     false && final_cap__const5(2)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -96,8 +96,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%#lx %d %d %d\n".as_ptr(),
 // CHECK-NEXT:             permissions(),
-// CHECK-NEXT:             final_cap__const6(3i32) as i32,
-// CHECK-NEXT:             final_cap__const7(7i32) as i32,
+// CHECK-NEXT:             final_cap__const6(3) as i32,
+// CHECK-NEXT:             final_cap__const7(7) as i32,
 // CHECK-NEXT:             dead_cap_path() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

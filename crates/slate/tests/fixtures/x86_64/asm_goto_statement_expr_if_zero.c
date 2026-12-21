@@ -55,7 +55,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {}", classify_zero(0i32), classify_zero(9i32));
+// CHECK-NEXT:     println!("{} {}", classify_zero(0), classify_zero(9));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

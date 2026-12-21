@@ -20,9 +20,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", inot(0i32));
-// CHECK-NEXT:     println!("{}", inot(12i32));
-// CHECK-NEXT:     println!("{}", inot(-1i32));
+// CHECK-NEXT:     println!("{}", inot(0));
+// CHECK-NEXT:     println!("{}", inot(12));
+// CHECK-NEXT:     println!("{}", inot(-1));
 // CHECK-NEXT:     let u: u32 = 0xf0;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), !u) };

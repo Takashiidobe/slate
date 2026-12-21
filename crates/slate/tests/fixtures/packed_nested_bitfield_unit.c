@@ -167,8 +167,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *heap.add(1) = table.0[1];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     mark(unsafe { heap.add(1) }, 2u32);
-// CHECK-NEXT:     mark(unsafe { (core::ptr::addr_of_mut!(table.0) as *mut alt).add(0) }, 4u32);
+// CHECK-NEXT:     mark(unsafe { heap.add(1) }, 2);
+// CHECK-NEXT:     mark(unsafe { (core::ptr::addr_of_mut!(table.0) as *mut alt).add(0) }, 4);
 // CHECK-NEXT:     let mut local: alt = unsafe { table.0[1] };
 // CHECK-NEXT:     let [[T_0]] = 21u32;
 // CHECK-NEXT:     let mut [[T_1]] = unsafe {

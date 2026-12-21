@@ -66,7 +66,7 @@ int main(void) {
 // CHECK-NEXT:             slot2,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{} {}", unsafe { cb.unwrap()(41i32) }, unsafe { cb2.unwrap()(99i32) });
+// CHECK-NEXT:     println!("{} {}", unsafe { cb.unwrap()(41) }, unsafe { cb2.unwrap()(99) });
 // CHECK-NEXT:     let address: u64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn(i32) -> i32>, usize>(
 // CHECK-NEXT:             Some(add_one),
@@ -79,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         unsafe { cb3.unwrap()(1i32) },
+// CHECK-NEXT:         unsafe { cb3.unwrap()(1) },
 // CHECK-NEXT:         (address
 // CHECK-NEXT:             == unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<Option<unsafe extern "C-unwind" fn(i32) -> i32>, *mut ()>(
@@ -97,7 +97,7 @@ int main(void) {
 // CHECK-NEXT:             other,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{}", unsafe { cb4.unwrap()(7i32) });
+// CHECK-NEXT:     println!("{}", unsafe { cb4.unwrap()(7) });
 // CHECK-NEXT:     let none: Option<unsafe extern "C-unwind" fn(i32) -> i32> = None;
 // CHECK-NEXT:     let gone: *mut () = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn(i32) -> i32>, *mut ()>(

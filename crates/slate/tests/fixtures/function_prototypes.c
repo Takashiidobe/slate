@@ -43,8 +43,8 @@ int square(int x) { return x * x; }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {}", is_odd(7i32), is_even(10i32));
-// CHECK-NEXT:     println!("{}", square(5i32));
+// CHECK-NEXT:     println!("{} {}", is_odd(7), is_even(10));
+// CHECK-NEXT:     println!("{}", square(5));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

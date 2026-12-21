@@ -35,9 +35,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", sum_odds(10i32));
-// CHECK-NEXT:     println!("{}", sum_odds(1i32));
-// CHECK-NEXT:     println!("{}", sum_odds(0i32));
+// CHECK-NEXT:     println!("{}", sum_odds(10));
+// CHECK-NEXT:     println!("{}", sum_odds(1));
+// CHECK-NEXT:     println!("{}", sum_odds(0));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

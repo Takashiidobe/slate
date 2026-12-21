@@ -486,7 +486,7 @@ int main(void) {
 // CHECK-NEXT:     let types: [i32; 3] = [SDS_TYPE_8, SDS_TYPE_16, SDS_TYPE_64];
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
-// CHECK-NEXT:         sdsinclen(s, 2u64);
+// CHECK-NEXT:         sdsinclen(s, 2);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(

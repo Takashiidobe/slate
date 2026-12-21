@@ -187,13 +187,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     check(asm_to_c(4i32), 4i32);
-// CHECK-NEXT:     check(asm_to_c(40i32), 1040i32);
-// CHECK-NEXT:     check(c_to_asm(9i32), 9i32);
-// CHECK-NEXT:     check(c_to_asm_loop(3i32), 3i32);
-// CHECK-NEXT:     check(both(0i32), 12i32);
-// CHECK-NEXT:     check(both(7i32), 7i32);
-// CHECK-NEXT:     check(both(70i32), -7i32);
+// CHECK-NEXT:     check(asm_to_c(4), 4);
+// CHECK-NEXT:     check(asm_to_c(40), 1040);
+// CHECK-NEXT:     check(c_to_asm(9), 9);
+// CHECK-NEXT:     check(c_to_asm_loop(3), 3);
+// CHECK-NEXT:     check(both(0), 12);
+// CHECK-NEXT:     check(both(7), 7);
+// CHECK-NEXT:     check(both(70), -7);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

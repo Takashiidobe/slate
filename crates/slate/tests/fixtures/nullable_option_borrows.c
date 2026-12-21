@@ -140,7 +140,7 @@ int main(void) {
 // CHECK-NEXT:     *hit
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn either(xs: &[i32]) -> i32 {
-// CHECK-NEXT:     let hit: Option<&i32> = find(xs, 3i32);
+// CHECK-NEXT:     let hit: Option<&i32> = find(xs, 3);
 // CHECK-NEXT:     if let Some(hit) = hit { *hit } else { 0 }
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn second(xs: &[i32]) -> &i32 {
@@ -192,8 +192,8 @@ int main(void) {
 // CHECK-NEXT:     let xs: [i32; 3] = [1, 2, 3];
 // CHECK-NEXT:     let value: i32 = 6;
 // CHECK-NEXT:     let mut slot: i32 = 0;
-// CHECK-NEXT:     store(Some(&mut slot), 5i32);
-// CHECK-NEXT:     store(None, 8i32);
+// CHECK-NEXT:     store(Some(&mut slot), 5);
+// CHECK-NEXT:     store(None, 8);
 // CHECK-NEXT:     lookup(xs.as_slice(), key) + either(xs.as_slice()) + *second(xs.as_slice())
 // CHECK-NEXT:         + defensive(&value) + optional(None) + optional(Some(&value)) + slot
 // CHECK: {{^}}}
@@ -207,7 +207,7 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn mutated(key: i32) -> i32 {
 // CHECK-NEXT:     let mut xs: [i32; 3] = [7, 8, 9];
-// CHECK-NEXT:     let hit: *const i32 = find_written(xs.as_mut_ptr() as *const i32, 3i32, key);
+// CHECK-NEXT:     let hit: *const i32 = find_written(xs.as_mut_ptr() as *const i32, 3, key);
 // CHECK-NEXT:     xs[0] = 1;
 // CHECK-NEXT:     if !hit.is_null() { (unsafe { *hit }) + xs[0] } else { xs[0] }
 // CHECK: {{^}}}

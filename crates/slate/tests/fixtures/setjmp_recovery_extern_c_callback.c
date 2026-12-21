@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT: static mut failures: i32 = 0;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn fail_now() {
-// CHECK-NEXT:     unsafe { longjmp(core::ptr::addr_of_mut!(env.0) as *mut __jmp_buf_tag, 1i32) };
+// CHECK-NEXT:     unsafe { longjmp(core::ptr::addr_of_mut!(env.0) as *mut __jmp_buf_tag, 1) };
 // CHECK-NEXT:     unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -88,7 +88,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let r#fn: Option<unsafe extern "C-unwind" fn(i32)> = Some(check);
-// CHECK-NEXT:     run_case(r#fn, 0i32);
+// CHECK-NEXT:     run_case(r#fn, 0);
 // CHECK-NEXT:     println!("failures: {}", unsafe { failures });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

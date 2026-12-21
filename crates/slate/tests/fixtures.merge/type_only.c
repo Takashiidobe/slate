@@ -83,14 +83,14 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
 // CHECK-NEXT:                 (state_size() > 4) as i32,
-// CHECK-NEXT:                 unrelated(1i32),
+// CHECK-NEXT:                 unrelated(1),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", (state_size() > 4) as i32, unrelated(1i32));
+// CHECK-NEXT:         println!("{} {}", (state_size() > 4) as i32, unrelated(1));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

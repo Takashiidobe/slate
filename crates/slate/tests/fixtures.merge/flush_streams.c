@@ -143,7 +143,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"eight".as_ptr()) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     report(8i32);
+// CHECK-NEXT:     report(8);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]

@@ -73,8 +73,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %u\n".as_ptr(),
 // CHECK-NEXT:             write_r6(),
-// CHECK-NEXT:             read_write_r6(-5i32),
-// CHECK-NEXT:             r6_and_other(3u32, 4u32),
+// CHECK-NEXT:             read_write_r6(-5),
+// CHECK-NEXT:             r6_and_other(3, 4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

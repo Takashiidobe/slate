@@ -268,7 +268,7 @@ int main(void) {
 // CHECK-NEXT:         id: 1,
 // CHECK-NEXT:         values: [2, 3, 4, 5],
 // CHECK-NEXT:     };
-// CHECK-NEXT:     set_first(core::ptr::addr_of_mut!(empty), 1i32);
+// CHECK-NEXT:     set_first(core::ptr::addr_of_mut!(empty), 1);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         first(core::ptr::addr_of_mut!(empty)),
@@ -299,7 +299,7 @@ int main(void) {
 // CHECK-NEXT:     if full.is_null() {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     heap_set(full, 7i32);
+// CHECK-NEXT:     heap_set(full, 7);
 // CHECK-NEXT:     println!("{}", heap_get(full));
 // CHECK-NEXT:     unsafe { free(full as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0

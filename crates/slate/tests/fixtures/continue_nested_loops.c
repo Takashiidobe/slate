@@ -44,9 +44,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", sum_grid(5i32));
-// CHECK-NEXT:     println!("{}", sum_grid(1i32));
-// CHECK-NEXT:     println!("{}", sum_grid(0i32));
+// CHECK-NEXT:     println!("{}", sum_grid(5));
+// CHECK-NEXT:     println!("{}", sum_grid(1));
+// CHECK-NEXT:     println!("{}", sum_grid(0));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

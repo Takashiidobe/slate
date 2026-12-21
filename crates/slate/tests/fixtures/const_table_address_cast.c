@@ -175,7 +175,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{} {}", read_mutable(exported_table.as_slice(), 2i32), exported_table[0]);
+// CHECK-NEXT:     println!("{} {}", read_mutable(exported_table.as_slice(), 2), exported_table[0]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %zu %s\n".as_ptr(),

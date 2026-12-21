@@ -102,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{}", unsafe { function.unwrap()(21i32) });
+// CHECK-NEXT:     println!("{}", unsafe { function.unwrap()(21) });
 // CHECK-NEXT:     let mut loaded: i32 = 0;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(

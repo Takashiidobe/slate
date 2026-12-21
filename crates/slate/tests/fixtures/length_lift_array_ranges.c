@@ -47,7 +47,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let __slate_printf_arg6 = previous(
 // CHECK-NEXT:         unsafe { values.0.as_mut_ptr().add(1) as *const i32 },
-// CHECK-NEXT:         0i32,
+// CHECK-NEXT:         0,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {}",

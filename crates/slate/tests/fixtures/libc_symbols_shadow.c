@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT:     let function: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(abs);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         unsafe { function.unwrap()(3i32) },
+// CHECK-NEXT:         unsafe { function.unwrap()(3) },
 // CHECK-NEXT:         O_RDONLY,
 // CHECK-NEXT:         ((unsafe { parent_id() }) > 0) as i32
 // CHECK-NEXT:     );

@@ -24,7 +24,7 @@ int main(void) {
 // CHECK-NEXT:         __builtin_bcopy(
 // CHECK-NEXT:             buf.as_mut_ptr() as *const (),
 // CHECK-NEXT:             buf.as_mut_ptr().add(2) as *mut (),
-// CHECK-NEXT:             4u64,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for i in 0i32..8i32 {

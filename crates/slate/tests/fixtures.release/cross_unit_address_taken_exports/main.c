@@ -48,10 +48,8 @@ int main(void) {
 // CHECK-NEXT:             add as *const (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(c), add(2i32, 3i32));
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         api.bump.unwrap()(core::ptr::addr_of_mut!(c), api.sub.unwrap()(10i32, 4i32))
-// CHECK-NEXT:     };
+// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(c), add(2, 3));
+// CHECK-NEXT:     unsafe { api.bump.unwrap()(core::ptr::addr_of_mut!(c), api.sub.unwrap()(10, 4)) };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         c.value,
@@ -61,10 +59,10 @@ int main(void) {
 // CHECK-NEXT:                     sub as *const (),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
-// CHECK-NEXT:             9i32,
-// CHECK-NEXT:             2i32,
+// CHECK-NEXT:             9,
+// CHECK-NEXT:             2,
 // CHECK-NEXT:         ),
-// CHECK-NEXT:         apply(unsafe { api.add }, 4i32, 5i32)
+// CHECK-NEXT:         apply(unsafe { api.add }, 4, 5)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), name(), api.name.unwrap()()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

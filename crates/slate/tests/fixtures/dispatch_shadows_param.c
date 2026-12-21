@@ -61,12 +61,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let small: fd = fd { name: 3 };
 // CHECK-NEXT:     let big: fd = fd { name: 9 };
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         pick(&small, 2u32, 0i32),
-// CHECK-NEXT:         pick(&big, 2u32, 0i32),
-// CHECK-NEXT:         pick(&small, 2u32, 1i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {}", pick(&small, 2, 0), pick(&big, 2, 0), pick(&small, 2, 1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

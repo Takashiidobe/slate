@@ -102,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:             pick__1,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { printf(c"%d %d\n".as_ptr(), scale__1(2i32), scale__2(2i64)) };
+// CHECK-NEXT:     unsafe { printf(c"%d %d\n".as_ptr(), scale__1(2), scale__2(2)) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

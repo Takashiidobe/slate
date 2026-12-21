@@ -68,7 +68,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut thread: u64 = 0;
 // CHECK-NEXT:     let mut values: [i32; 2] = [11, 13];
-// CHECK-NEXT:     let main_before: i32 = update_values(17i32, 19i32);
+// CHECK-NEXT:     let main_before: i32 = update_values(17, 19);
 // CHECK-NEXT:     let mut worker_result: i32 = 0;
 // CHECK-NEXT:     let created: i32 = unsafe {
 // CHECK-NEXT:         thrd_create(
@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let main_after: i32 = update_values(23i32, 29i32);
+// CHECK-NEXT:     let main_after: i32 = update_values(23, 29);
 // CHECK-NEXT:     println!("{} {} {} {} {}", main_before, worker_result, main_after, created, joined);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

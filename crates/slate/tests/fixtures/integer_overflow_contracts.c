@@ -86,8 +86,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %llu\n".as_ptr(),
-// CHECK-NEXT:             scale(0x80000001u32, 6u32),
-// CHECK-NEXT:             mix(42u64) as u64,
+// CHECK-NEXT:             scale(0x80000001, 6),
+// CHECK-NEXT:             mix(42) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

@@ -783,18 +783,18 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     s5(15i8, 1i8);
-// CHECK-NEXT:     s5(-16i8, 1i8);
-// CHECK-NEXT:     s5(7i8, 7i8);
-// CHECK-NEXT:     u5(31u8, 1u8);
-// CHECK-NEXT:     u5(0u8, 1u8);
-// CHECK-NEXT:     u5(9u8, 9u8);
-// CHECK-NEXT:     s9_mixed(255i16, 127u8);
-// CHECK-NEXT:     s9_mixed(-256i16, 100u8);
-// CHECK-NEXT:     s33(4294967295i64, 4294967295i64);
-// CHECK-NEXT:     s33(-4294967296i64, 1i64);
-// CHECK-NEXT:     s64(9223372036854775807i64, 1i64);
-// CHECK-NEXT:     s64((-9223372036854775807i64 - 1i64) as i64, 2i64);
+// CHECK-NEXT:     s5(15, 1);
+// CHECK-NEXT:     s5(-16, 1);
+// CHECK-NEXT:     s5(7, 7);
+// CHECK-NEXT:     u5(31, 1);
+// CHECK-NEXT:     u5(0, 1);
+// CHECK-NEXT:     u5(9, 9);
+// CHECK-NEXT:     s9_mixed(255, 127);
+// CHECK-NEXT:     s9_mixed(-256, 100);
+// CHECK-NEXT:     s33(4294967295, 4294967295);
+// CHECK-NEXT:     s33(-4294967296, 1);
+// CHECK-NEXT:     s64(9223372036854775807, 1);
+// CHECK-NEXT:     s64((-9223372036854775807i64 - 1i64) as i64, 2);
 // CHECK-NEXT:     s100(
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(9223372036854775807),
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(9223372036854775807),
@@ -821,20 +821,20 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     s200_to_int(
 // CHECK-NEXT:         <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(2147483647 as i128),
-// CHECK-NEXT:         1i32,
+// CHECK-NEXT:         1,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     s200_to_int(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(5 as i128), 6i32);
-// CHECK-NEXT:     int_to_s200(2147483647i32, 2147483647i64);
+// CHECK-NEXT:     s200_to_int(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(5 as i128), 6);
+// CHECK-NEXT:     int_to_s200(2147483647, 2147483647);
 // CHECK-NEXT:     b128(
 // CHECK-NEXT:         <bitint::BInt<128, 2, 16, bitint::A8>>::from_u128(1),
 // CHECK-NEXT:         <bitint::BInt<128, 2, 16, bitint::A8>>::from_u128(2),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     c_u5(0u8);
-// CHECK-NEXT:     c_u5(1u8);
-// CHECK-NEXT:     c_u5(22u8);
-// CHECK-NEXT:     c_u9(256u16);
-// CHECK-NEXT:     c_u33(8589934591u64);
-// CHECK-NEXT:     c_u64(0x8000000000000000u64);
+// CHECK-NEXT:     c_u5(0);
+// CHECK-NEXT:     c_u5(1);
+// CHECK-NEXT:     c_u5(22);
+// CHECK-NEXT:     c_u9(256);
+// CHECK-NEXT:     c_u33(8589934591);
+// CHECK-NEXT:     c_u64(0x8000000000000000);
 // CHECK-NEXT:     c_u100(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(0));
 // CHECK-NEXT:     c_u100(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(12345678901234567));
 // CHECK-NEXT:     c_u200(
@@ -843,15 +843,15 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     c_u200(<bitint::BUint<200, 4, 32, bitint::A8>>::from_u128(3000000000000 as u128));
-// CHECK-NEXT:     c_uint(40u32);
-// CHECK-NEXT:     sat_i(2147483647i32, 5i32);
-// CHECK-NEXT:     sat_i(-2147483647i32 - 1i32, 5i32);
-// CHECK-NEXT:     sat_s5(15i8, 5i8);
-// CHECK-NEXT:     sat_s5(-16i8, 5i8);
-// CHECK-NEXT:     sat_u5(30u8, 5u8);
-// CHECK-NEXT:     sat_u5(3u8, 5u8);
-// CHECK-NEXT:     sat_s9(255i16, 5i16);
-// CHECK-NEXT:     sat_s9(-256i16, 5i16);
+// CHECK-NEXT:     c_uint(40);
+// CHECK-NEXT:     sat_i(2147483647, 5);
+// CHECK-NEXT:     sat_i(-2147483647i32 - 1i32, 5);
+// CHECK-NEXT:     sat_s5(15, 5);
+// CHECK-NEXT:     sat_s5(-16, 5);
+// CHECK-NEXT:     sat_u5(30, 5);
+// CHECK-NEXT:     sat_u5(3, 5);
+// CHECK-NEXT:     sat_s9(255, 5);
+// CHECK-NEXT:     sat_s9(-256, 5);
 // CHECK-NEXT:     sat_s100(
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(9223372036854775807),
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(5),

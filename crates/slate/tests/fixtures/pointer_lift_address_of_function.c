@@ -26,8 +26,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let pick: Option<unsafe extern "C-unwind" fn(*const i8, i32) -> i32> = Some(first);
-// CHECK-NEXT:     let direct: i32 = second(c"xy".as_ptr(), 5i32);
-// CHECK-NEXT:     println!("{} {}", unsafe { pick.unwrap()(c"x".as_ptr(), 4i32) }, direct);
+// CHECK-NEXT:     let direct: i32 = second(c"xy".as_ptr(), 5);
+// CHECK-NEXT:     println!("{} {}", unsafe { pick.unwrap()(c"x".as_ptr(), 4) }, direct);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

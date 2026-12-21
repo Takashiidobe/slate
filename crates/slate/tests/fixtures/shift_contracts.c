@@ -68,15 +68,15 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), shl_mixed(1i64, 40i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), shl_mixed(1, 40)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", shl_by_wide(3i32, 4u64));
-// CHECK-NEXT:     println!("{} {} {}", sar(-1i32, 31u8), sar(-7i32, 1u8), sar(-256i32, 4u8));
+// CHECK-NEXT:     println!("{}", shl_by_wide(3, 4));
+// CHECK-NEXT:     println!("{} {} {}", sar(-1, 31), sar(-7, 1), sar(-256, 4));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u\n".as_ptr(),
-// CHECK-NEXT:             shr(0xffffffffu32, 31i64),
-// CHECK-NEXT:             shr(0x80000000u32, 0i64),
+// CHECK-NEXT:             shr(0xffffffff, 31),
+// CHECK-NEXT:             shr(0x80000000, 0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

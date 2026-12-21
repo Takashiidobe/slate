@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:     a = [[V_1]];
 // CHECK-NEXT:     let d: i32 = [[V_1]] * 2;
 // CHECK-NEXT:     b = 11;
-// CHECK-NEXT:     let e: i32 = twice(11i32);
+// CHECK-NEXT:     let e: i32 = twice(11);
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: *mut i32 = unsafe {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!(slots.0) as *mut i32).offset(idx() as isize)
 // CHECK-NEXT:     };

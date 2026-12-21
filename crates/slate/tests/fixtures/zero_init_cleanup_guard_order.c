@@ -102,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:         port: core::ptr::addr_of_mut!(p),
 // CHECK-NEXT:         nak: 0,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{}", send(&d, 41u8));
+// CHECK-NEXT:     println!("{}", send(&d, 41));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

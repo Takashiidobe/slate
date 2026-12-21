@@ -138,7 +138,7 @@ int main(void) {
 // CHECK-NEXT:         calls.0 += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (unsafe { calls.0 })
-// CHECK-NEXT:         + aligned(unsafe { core::ptr::addr_of_mut!(calls.0) as *const () }, 256u64)
+// CHECK-NEXT:         + aligned(unsafe { core::ptr::addr_of_mut!(calls.0) as *const () }, 256)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut calls: __SlateAlign256<i32> = __SlateAlign256(unsafe { core::mem::zeroed() });
@@ -158,12 +158,12 @@ int main(void) {
 // CHECK-NEXT:     bump();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {}",
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(counter.0) as *const () }, 64u64),
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(values.0) as *const () }, 32u64),
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(weights.0) as *const () }, 128u64),
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(origin.0) as *const () }, 16u64),
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(page.0) as *const () }, 4096u64),
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(small.0) as *const () }, 16u64)
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(counter.0) as *const () }, 64),
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(values.0) as *const () }, 32),
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(weights.0) as *const () }, 128),
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(origin.0) as *const () }, 16),
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(page.0) as *const () }, 4096),
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(small.0) as *const () }, 16)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -172,7 +172,7 @@ int main(void) {
 // CHECK-NEXT:             values.0[0],
 // CHECK-NEXT:             values.0[1],
 // CHECK-NEXT:             values.0[2],
-// CHECK-NEXT:             total(core::ptr::addr_of_mut!(values.0) as *const u32, 3i32),
+// CHECK-NEXT:             total(core::ptr::addr_of_mut!(values.0) as *const u32, 3),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

@@ -61,9 +61,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let left: i32 = 7;
 // CHECK-NEXT:     let right: i32 = 11;
-// CHECK-NEXT:     println!("{}", add_const_param(2i32));
+// CHECK-NEXT:     println!("{}", add_const_param(2));
 // CHECK-NEXT:     println!("{}", add_restrict_pointers(&left, &right));
-// CHECK-NEXT:     println!("{}", add_atomic_value(6i32));
+// CHECK-NEXT:     println!("{}", add_atomic_value(6));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

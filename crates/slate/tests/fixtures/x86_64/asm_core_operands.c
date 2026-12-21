@@ -122,7 +122,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %d %d %ld\n".as_ptr(),
-// CHECK-NEXT:             core(7i32, 2i32),
+// CHECK-NEXT:             core(7, 2),
 // CHECK-NEXT:             x,
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(y)),
 // CHECK-NEXT:             constant,

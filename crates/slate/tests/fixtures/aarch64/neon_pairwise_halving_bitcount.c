@@ -96,43 +96,43 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r8: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vabd_u8(a8, b8) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vabd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vabd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8);
 // CHECK-NEXT:     let mut rf: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vabdq_f32(fa, fb) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vabdq_f32".as_ptr(), core::ptr::addr_of_mut!(rf) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vabdq_f32".as_ptr(), core::ptr::addr_of_mut!(rf) as *const (), 16);
 // CHECK-NEXT:     r8 = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vhadd_u8(a8, b8) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vhadd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vhadd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8);
 // CHECK-NEXT:     let mut r16: core::simd::Simd<i16, 8> = <core::simd::Simd<i16, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vhsubq_s16(a16, b16) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vhsubq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vhsubq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16);
 // CHECK-NEXT:     r8 = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vrhadd_u8(a8, b8) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vrhadd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vrhadd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8);
 // CHECK-NEXT:     r8 = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vpadd_u8(a8, b8) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vpadd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vpadd_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8);
 // CHECK-NEXT:     r16 = <core::simd::Simd<i16, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vpmaxq_s16(a16, b16) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vpmaxq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vpmaxq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16);
 // CHECK-NEXT:     rf = <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vpminq_f32(fa, fb) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vpminq_f32".as_ptr(), core::ptr::addr_of_mut!(rf) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vpminq_f32".as_ptr(), core::ptr::addr_of_mut!(rf) as *const (), 16);
 // CHECK-NEXT:     rf = <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vpmaxnmq_f32(fa, fb) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vpmaxnmq_f32".as_ptr(), core::ptr::addr_of_mut!(rf) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vpmaxnmq_f32".as_ptr(), core::ptr::addr_of_mut!(rf) as *const (), 16);
 // CHECK-NEXT:     let mut w: core::simd::Simd<i32, 4> = <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vpaddlq_s16(a16) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vpaddlq_s16".as_ptr(), core::ptr::addr_of_mut!(w) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vpaddlq_s16".as_ptr(), core::ptr::addr_of_mut!(w) as *const (), 16);
 // CHECK-NEXT:     w = <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vpadalq_s16(
@@ -141,27 +141,27 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vpadalq_s16".as_ptr(), core::ptr::addr_of_mut!(w) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vpadalq_s16".as_ptr(), core::ptr::addr_of_mut!(w) as *const (), 16);
 // CHECK-NEXT:     let mut n: core::simd::Simd<i8, 8> = <core::simd::Simd<i8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vaddhn_s16(a16, b16) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vaddhn_s16".as_ptr(), core::ptr::addr_of_mut!(n) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vaddhn_s16".as_ptr(), core::ptr::addr_of_mut!(n) as *const (), 8);
 // CHECK-NEXT:     n = <core::simd::Simd<i8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vrsubhn_s16(a16, b16) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vrsubhn_s16".as_ptr(), core::ptr::addr_of_mut!(n) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vrsubhn_s16".as_ptr(), core::ptr::addr_of_mut!(n) as *const (), 8);
 // CHECK-NEXT:     r8 = <core::simd::Simd<u8, 8>>::from(unsafe { core::arch::aarch64::vcnt_u8(a8) });
-// CHECK-NEXT:     dump(c"vcnt_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vcnt_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8);
 // CHECK-NEXT:     r16 = <core::simd::Simd<i16, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vclzq_s16(a16) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vclzq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vclzq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16);
 // CHECK-NEXT:     r16 = <core::simd::Simd<i16, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vclsq_s16(a16) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vclsq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vclsq_s16".as_ptr(), core::ptr::addr_of_mut!(r16) as *const (), 16);
 // CHECK-NEXT:     r8 = <core::simd::Simd<u8, 8>>::from(unsafe { core::arch::aarch64::vrbit_u8(a8) });
-// CHECK-NEXT:     dump(c"vrbit_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vrbit_u8".as_ptr(), core::ptr::addr_of_mut!(r8) as *const (), 8);
 // CHECK-NEXT:     let mut px: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vadd_p8(
@@ -170,7 +170,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vadd_p8".as_ptr(), core::ptr::addr_of_mut!(px) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vadd_p8".as_ptr(), core::ptr::addr_of_mut!(px) as *const (), 8);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

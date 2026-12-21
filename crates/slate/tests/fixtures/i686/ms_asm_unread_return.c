@@ -400,38 +400,32 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %llx %d\n".as_ptr(),
-// CHECK-NEXT:             both_arms(2i32),
-// CHECK-NEXT:             both_arms(6i32),
-// CHECK-NEXT:             wide(3i32),
-// CHECK-NEXT:             no_register_written(5i32),
+// CHECK-NEXT:             both_arms(2),
+// CHECK-NEXT:             both_arms(6),
+// CHECK-NEXT:             wide(3),
+// CHECK-NEXT:             no_register_written(5),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {}",
-// CHECK-NEXT:         endless(2i32),
-// CHECK-NEXT:         every_case(0i32),
-// CHECK-NEXT:         every_case(1i32),
-// CHECK-NEXT:         goto_return(1i32),
-// CHECK-NEXT:         goto_return(9i32)
+// CHECK-NEXT:         endless(2),
+// CHECK-NEXT:         every_case(0),
+// CHECK-NEXT:         every_case(1),
+// CHECK-NEXT:         goto_return(1),
+// CHECK-NEXT:         goto_return(9)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {}", irreducible(1i32), irreducible(3i32));
-// CHECK-NEXT:     println!("{} {} {}", break_to_end(-2i32), nested_break(1i32), nested_break(4i32));
+// CHECK-NEXT:     println!("{} {}", irreducible(1), irreducible(3));
+// CHECK-NEXT:     println!("{} {} {}", break_to_end(-2), nested_break(1), nested_break(4));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         goto_end(1i32),
-// CHECK-NEXT:         goto_end(7i32),
-// CHECK-NEXT:         missing_default(1i32),
-// CHECK-NEXT:         missing_default(8i32)
+// CHECK-NEXT:         goto_end(1),
+// CHECK-NEXT:         goto_end(7),
+// CHECK-NEXT:         missing_default(1),
+// CHECK-NEXT:         missing_default(8)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {}", switch_break(1i32), switch_break(2i32));
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         one_arm(2i32),
-// CHECK-NEXT:         one_arm(4i32),
-// CHECK-NEXT:         while_end(3i32),
-// CHECK-NEXT:         while_end(5i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", switch_break(1), switch_break(2));
+// CHECK-NEXT:     println!("{} {} {} {}", one_arm(2), one_arm(4), while_end(3), while_end(5));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

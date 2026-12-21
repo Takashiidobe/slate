@@ -345,20 +345,20 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", direct(5i32));
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f\n".as_ptr(), floating(4i32)) };
+// CHECK-NEXT:     println!("{}", direct(5));
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f\n".as_ptr(), floating(4)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", bytes(10u8));
-// CHECK-NEXT:     println!("{}", jumps(2i32));
-// CHECK-NEXT:     println!("{}", decayed(4i32));
-// CHECK-NEXT:     println!("{}", element_address(3i32));
-// CHECK-NEXT:     println!("{}", macro_index(2i32));
-// CHECK-NEXT:     println!("{}", nested_read(2i32));
-// CHECK-NEXT:     println!("{}", nested_write(2i32));
-// CHECK-NEXT:     println!("{}", through_macro(2i32));
-// CHECK-NEXT:     println!("{}", volatile_elements(1i32));
-// CHECK-NEXT:     println!("{}", pointers(1i32));
-// CHECK-NEXT:     println!("{}", grid(2i32));
+// CHECK-NEXT:     println!("{}", bytes(10));
+// CHECK-NEXT:     println!("{}", jumps(2));
+// CHECK-NEXT:     println!("{}", decayed(4));
+// CHECK-NEXT:     println!("{}", element_address(3));
+// CHECK-NEXT:     println!("{}", macro_index(2));
+// CHECK-NEXT:     println!("{}", nested_read(2));
+// CHECK-NEXT:     println!("{}", nested_write(2));
+// CHECK-NEXT:     println!("{}", through_macro(2));
+// CHECK-NEXT:     println!("{}", volatile_elements(1));
+// CHECK-NEXT:     println!("{}", pointers(1));
+// CHECK-NEXT:     println!("{}", grid(2));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

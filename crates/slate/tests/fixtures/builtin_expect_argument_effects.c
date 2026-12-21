@@ -51,9 +51,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut value: i64 = plain(42i64);
+// CHECK-NEXT:     let mut value: i64 = plain(42);
 // CHECK-NEXT:     let plain_failed: i32 = (value != 42 || (unsafe { calls }) != 1) as i32;
-// CHECK-NEXT:     value = probability(43i64);
+// CHECK-NEXT:     value = probability(43);
 // CHECK-NEXT:     let probability_failed: i32 = (value != 43 || (unsafe { calls }) != 2) as i32;
 // CHECK-NEXT:     plain_failed + 2 * probability_failed
 // CHECK-NEXT: }

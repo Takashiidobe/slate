@@ -110,12 +110,11 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     ((unsafe {
-// CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(left))
-// CHECK-NEXT:             .unwrap()(0x80000003u32, 33i32)
+// CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(left)).unwrap()(0x80000003, 33)
 // CHECK-NEXT:     }) != 7
 // CHECK-NEXT:         || (unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(right))
-// CHECK-NEXT:                 .unwrap()(0x8000000000000003u64, 65i32)
+// CHECK-NEXT:                 .unwrap()(0x8000000000000003, 65)
 // CHECK-NEXT:         }) != 0xc000000000000001) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -124,35 +123,29 @@ int main(void) {
 // CHECK-NEXT:     let v16: u16 = 32771;
 // CHECK-NEXT:     let v32: u32 = 0x80000003;
 // CHECK-NEXT:     let v64: u64 = 0x8000000000000003;
-// CHECK-NEXT:     if check8(v8, 0u8, v8, v8) != 0 || check8(v8, 8u8, v8, v8) != 0
-// CHECK-NEXT:         || check8(v8, 7u8, 193u8, 7u8) != 0 || check8(v8, 9u8, 7u8, 193u8) != 0
-// CHECK-NEXT:         || check8(v8, 255u8, 193u8, 7u8) != 0 {
+// CHECK-NEXT:     if check8(v8, 0, v8, v8) != 0 || check8(v8, 8, v8, v8) != 0
+// CHECK-NEXT:         || check8(v8, 7, 193, 7) != 0 || check8(v8, 9, 7, 193) != 0
+// CHECK-NEXT:         || check8(v8, 255, 193, 7) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if check16(v16, 0u8, v16, v16) != 0 || check16(v16, 16u8, v16, v16) != 0
-// CHECK-NEXT:         || check16(v16, 15u8, 49153u16, 7u16) != 0
-// CHECK-NEXT:         || check16(v16, 17u8, 7u16, 49153u16) != 0
-// CHECK-NEXT:         || check16(v16, 255u8, 49153u16, 7u16) != 0 {
+// CHECK-NEXT:     if check16(v16, 0, v16, v16) != 0 || check16(v16, 16, v16, v16) != 0
+// CHECK-NEXT:         || check16(v16, 15, 49153, 7) != 0 || check16(v16, 17, 7, 49153) != 0
+// CHECK-NEXT:         || check16(v16, 255, 49153, 7) != 0 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = check32(v32, 0i32, v32, v32) != 0
-// CHECK-NEXT:         || check32(v32, 32i32, v32, v32) != 0
-// CHECK-NEXT:         || check32(v32, 31i32, 0xc0000001u32, 7u32) != 0
-// CHECK-NEXT:         || check32(v32, 33i32, 7u32, 0xc0000001u32) != 0
-// CHECK-NEXT:         || check32(v32, -1i32, 0xc0000001u32, 7u32) != 0
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = check32(v32, 0, v32, v32) != 0 || check32(v32, 32, v32, v32) != 0
+// CHECK-NEXT:         || check32(v32, 31, 0xc0000001, 7) != 0 || check32(v32, 33, 7, 0xc0000001) != 0
+// CHECK-NEXT:         || check32(v32, -1, 0xc0000001, 7) != 0
 // CHECK-NEXT:         || check32(v32, slate_support::INT_MIN as i32, v32, v32) != 0;
-// CHECK-NEXT:     if [[V_0]] || check32(v32, slate_support::INT_MAX as i32, 0xc0000001u32, 7u32) != 0 {
+// CHECK-NEXT:     if [[V_0]] || check32(v32, slate_support::INT_MAX as i32, 0xc0000001, 7) != 0 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = check64(v64, 0i32, v64, v64) != 0
-// CHECK-NEXT:         || check64(v64, 64i32, v64, v64) != 0
-// CHECK-NEXT:         || check64(v64, 63i32, 0xc000000000000001u64, 7u64) != 0
-// CHECK-NEXT:         || check64(v64, 65i32, 7u64, 0xc000000000000001u64) != 0
-// CHECK-NEXT:         || check64(v64, -1i32, 0xc000000000000001u64, 7u64) != 0
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = check64(v64, 0, v64, v64) != 0 || check64(v64, 64, v64, v64) != 0
+// CHECK-NEXT:         || check64(v64, 63, 0xc000000000000001, 7) != 0
+// CHECK-NEXT:         || check64(v64, 65, 7, 0xc000000000000001) != 0
+// CHECK-NEXT:         || check64(v64, -1, 0xc000000000000001, 7) != 0
 // CHECK-NEXT:         || check64(v64, slate_support::INT_MIN as i32, v64, v64) != 0;
-// CHECK-NEXT:     if [[V_1]]
-// CHECK-NEXT:         || check64(v64, slate_support::INT_MAX as i32, 0xc000000000000001u64, 7u64)
-// CHECK-NEXT:             != 0 {
+// CHECK-NEXT:     if [[V_1]] || check64(v64, slate_support::INT_MAX as i32, 0xc000000000000001, 7) != 0 {
 // CHECK-NEXT:         return 4;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if check_indirect() != 0 { 5 } else { 0 }

@@ -365,8 +365,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     base = 99;
-// CHECK-NEXT:     println!("{}", apply(add, 1i32, 2i32));
-// CHECK-NEXT:     let bound: *mut core::ffi::c_void = make_adder(100i32);
+// CHECK-NEXT:     println!("{}", apply(add, 1, 2));
+// CHECK-NEXT:     let bound: *mut core::ffi::c_void = make_adder(100);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         {
@@ -378,7 +378,7 @@ int main(void) {
 // CHECK-NEXT:                     .unwrap()([[T_0]], 1i32, 2i32)
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
-// CHECK-NEXT:         apply(bound, 5i32, 5i32)
+// CHECK-NEXT:         apply(bound, 5, 5)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { _Block_release(bound as *const ()) };
 // CHECK-NEXT:     let counter: *mut core::ffi::c_void = make_counter();
@@ -606,13 +606,13 @@ int main(void) {
 // CHECK-NEXT:     c1: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: extern "C-unwind" fn __slate_block_6(__block: *mut core::ffi::c_void, [[V_3:__v[0-9]+]]: i32) -> i32 {
+// CHECK-NEXT: extern "C-unwind" fn __slate_block_6(__block: *mut core::ffi::c_void, [[V_2]]: i32) -> i32 {
 // CHECK-NEXT:     let __captures: __slate_block_6_captures = unsafe {
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_6_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let [[V_1]]: i32 = __captures.c0;
 // CHECK-NEXT:     let base: i32 = __captures.c1;
-// CHECK-NEXT:     [[V_1]] * [[V_3]] + base
+// CHECK-NEXT:     [[V_1]] * [[V_2]] + base
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_6_descriptor: __slate_blocks::Descriptor = __slate_blocks::descriptor::<__slate_block_6_captures>(

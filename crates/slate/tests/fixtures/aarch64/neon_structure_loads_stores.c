@@ -124,41 +124,41 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::arch::aarch64::vld1_u8_x2(p),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld1_u8_x2".as_ptr(), core::ptr::addr_of_mut!(x2) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vld1_u8_x2".as_ptr(), core::ptr::addr_of_mut!(x2) as *const (), 16);
 // CHECK-NEXT:     let mut x3: uint8x16x3_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x16x3_t, uint8x16x3_t>(
 // CHECK-NEXT:             core::arch::aarch64::vld1q_u8_x3(p),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld1q_u8_x3".as_ptr(), core::ptr::addr_of_mut!(x3) as *const (), 48i32);
+// CHECK-NEXT:     dump(c"vld1q_u8_x3".as_ptr(), core::ptr::addr_of_mut!(x3) as *const (), 48);
 // CHECK-NEXT:     let mut d1: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from(
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vld1_dup_u8(p.add(5)) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vld1_dup_u8".as_ptr(), core::ptr::addr_of_mut!(d1) as *const (), 8i32);
+// CHECK-NEXT:     dump(c"vld1_dup_u8".as_ptr(), core::ptr::addr_of_mut!(d1) as *const (), 8);
 // CHECK-NEXT:     let mut d2: uint16x4x2_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x4x2_t, uint16x4x2_t>(
 // CHECK-NEXT:             core::arch::aarch64::vld2_dup_u16(p as *const u16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld2_dup_u16".as_ptr(), core::ptr::addr_of_mut!(d2) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vld2_dup_u16".as_ptr(), core::ptr::addr_of_mut!(d2) as *const (), 16);
 // CHECK-NEXT:     let mut l3: uint8x8x3_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x8x3_t, uint8x8x3_t>(
 // CHECK-NEXT:             core::arch::aarch64::vld3_u8(p),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld3_u8".as_ptr(), core::ptr::addr_of_mut!(l3) as *const (), 24i32);
+// CHECK-NEXT:     dump(c"vld3_u8".as_ptr(), core::ptr::addr_of_mut!(l3) as *const (), 24);
 // CHECK-NEXT:     let mut l4: uint8x16x4_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x16x4_t, uint8x16x4_t>(
 // CHECK-NEXT:             core::arch::aarch64::vld4q_u8(p),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld4q_u8".as_ptr(), core::ptr::addr_of_mut!(l4) as *const (), 64i32);
+// CHECK-NEXT:     dump(c"vld4q_u8".as_ptr(), core::ptr::addr_of_mut!(l4) as *const (), 64);
 // CHECK-NEXT:     let mut f3: float32x4x3_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float32x4x3_t, float32x4x3_t>(
 // CHECK-NEXT:             core::arch::aarch64::vld3q_f32(f),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld3q_f32".as_ptr(), core::ptr::addr_of_mut!(f3) as *const (), 48i32);
+// CHECK-NEXT:     dump(c"vld3q_f32".as_ptr(), core::ptr::addr_of_mut!(f3) as *const (), 48);
 // CHECK-NEXT:     let mut ln: uint8x8x2_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x8x2_t, uint8x8x2_t>(
 // CHECK-NEXT:             core::arch::aarch64::vld2_lane_u8::<{ 3i32 }>(
@@ -167,13 +167,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld2_lane_u8".as_ptr(), core::ptr::addr_of_mut!(ln) as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vld2_lane_u8".as_ptr(), core::ptr::addr_of_mut!(ln) as *const (), 16);
 // CHECK-NEXT:     let mut q4: uint32x4x4_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint32x4x4_t, uint32x4x4_t>(
 // CHECK-NEXT:             core::arch::aarch64::vld4q_dup_u32(p as *const u32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vld4q_dup_u32".as_ptr(), core::ptr::addr_of_mut!(q4) as *const (), 64i32);
+// CHECK-NEXT:     dump(c"vld4q_dup_u32".as_ptr(), core::ptr::addr_of_mut!(q4) as *const (), 64);
 // CHECK-NEXT:     out[0usize..64usize].fill(0u8);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vst1_u8_x2(
@@ -181,21 +181,21 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::mem::transmute::<uint8x8x2_t, core::arch::aarch64::uint8x8x2_t>(x2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vst1_u8_x2".as_ptr(), out.as_mut_ptr() as *const (), 16i32);
+// CHECK-NEXT:     dump(c"vst1_u8_x2".as_ptr(), out.as_mut_ptr() as *const (), 16);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vst3_u8(
 // CHECK-NEXT:             out.as_mut_ptr(),
 // CHECK-NEXT:             core::mem::transmute::<uint8x8x3_t, core::arch::aarch64::uint8x8x3_t>(l3),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vst3_u8".as_ptr(), out.as_mut_ptr() as *const (), 24i32);
+// CHECK-NEXT:     dump(c"vst3_u8".as_ptr(), out.as_mut_ptr() as *const (), 24);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vst4q_u8(
 // CHECK-NEXT:             out.as_mut_ptr(),
 // CHECK-NEXT:             core::mem::transmute::<uint8x16x4_t, core::arch::aarch64::uint8x16x4_t>(l4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vst4q_u8".as_ptr(), out.as_mut_ptr() as *const (), 64i32);
+// CHECK-NEXT:     dump(c"vst4q_u8".as_ptr(), out.as_mut_ptr() as *const (), 64);
 // CHECK-NEXT:     out[0usize..64usize].fill(0u8);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vst2_lane_u8::<{ 6i32 }>(
@@ -203,14 +203,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::mem::transmute::<uint8x8x2_t, core::arch::aarch64::uint8x8x2_t>(x2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vst2_lane_u8".as_ptr(), out.as_mut_ptr() as *const (), 4i32);
+// CHECK-NEXT:     dump(c"vst2_lane_u8".as_ptr(), out.as_mut_ptr() as *const (), 4);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vst3q_f32(
 // CHECK-NEXT:             fout.as_mut_ptr(),
 // CHECK-NEXT:             core::mem::transmute::<float32x4x3_t, core::arch::aarch64::float32x4x3_t>(f3),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vst3q_f32".as_ptr(), fout.as_mut_ptr() as *const (), 48i32);
+// CHECK-NEXT:     dump(c"vst3q_f32".as_ptr(), fout.as_mut_ptr() as *const (), 48);
 // CHECK-NEXT:     let f4: float32x4x4_t = float32x4x4_t {
 // CHECK-NEXT:         val: [f3.val[0], f3.val[1], f3.val[2], f3.val[0]],
 // CHECK-NEXT:     };
@@ -220,7 +220,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::mem::transmute::<float32x4x4_t, core::arch::aarch64::float32x4x4_t>(f4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     dump(c"vst1q_f32_x4".as_ptr(), fout.as_mut_ptr() as *const (), 64i32);
+// CHECK-NEXT:     dump(c"vst1q_f32_x4".as_ptr(), fout.as_mut_ptr() as *const (), 64);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

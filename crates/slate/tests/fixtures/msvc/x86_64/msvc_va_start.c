@@ -271,10 +271,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let one: big = big { a: 1, b: 2, c: 3 };
 // CHECK-NEXT:     let two: big = big { a: 10, b: 20, c: 30 };
-// CHECK-NEXT:     if (unsafe { sum(4i32, 1i32, 2i32, 3i32, 4i32) }) != 10 {
+// CHECK-NEXT:     if (unsafe { sum(4, 1i32, 2i32, 3i32, 4i32) }) != 10 {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (unsafe { mixed(2i32, 0.5f64, one, 1.25f64, two) })
+// CHECK-NEXT:     if (unsafe { mixed(2, 0.5f64, one, 1.25f64, two) })
 // CHECK-NEXT:         != 0.5f64 + (6i32 as f64) + 1.25f64 + (60i32 as f64) + 0.5f64 {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }

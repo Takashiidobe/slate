@@ -86,7 +86,7 @@ int main(void) {
 // CHECK-NEXT:             .unwrap()(
 // CHECK-NEXT:             parser.read_handler_data,
 // CHECK-NEXT:             buffer.as_mut_ptr(),
-// CHECK-NEXT:             3u64,
+// CHECK-NEXT:             3,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(size_read),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

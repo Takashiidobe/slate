@@ -218,7 +218,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let m: core::simd::Simd<i32, 4> = mixed(condition, 3i32);
+// CHECK-NEXT:     let m: core::simd::Simd<i32, 4> = mixed(condition, 3);
 // CHECK-NEXT:     let mut bad: i32 = 0;
 // CHECK-NEXT:     bad |= (f[0] != -1.0f32 || f[1] != -2.0f32 || f[2] != 3.5f32 || f[3] != 4.5f32)
 // CHECK-NEXT:         as i32;

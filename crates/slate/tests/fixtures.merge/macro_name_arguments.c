@@ -123,12 +123,12 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), run(3i32), run(7i32)) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), run(3), run(7)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", run(3i32), run(7i32));
+// CHECK-NEXT:         println!("{} {}", run(3), run(7));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
@@ -159,9 +159,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 2u32, 30 as c_ulong),
-// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 1u32, 20 as c_ulong),
-// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 9u32, 99 as c_ulong),
+// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 2, 30),
+// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 1, 20),
+// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 9, 99),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -194,9 +194,9 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 2u32, 30 as c_ulong),
-// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 1u32, 20 as c_ulong),
-// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 9u32, 99 as c_ulong)
+// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 2, 30),
+// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 1, 20),
+// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 9, 99)
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

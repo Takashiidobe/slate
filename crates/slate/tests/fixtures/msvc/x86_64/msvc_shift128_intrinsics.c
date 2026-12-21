@@ -42,9 +42,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let low: u64 = 0x8000000000000002;
 // CHECK-NEXT:     let high: u64 = 0x4000000000000001;
-// CHECK-NEXT:     (shift_left(low, high, 64u8) != high || shift_right(low, high, 64u8) != low
-// CHECK-NEXT:         || shift_left(low, high, 65u8) != 0x8000000000000003
-// CHECK-NEXT:         || shift_right(low, high, 65u8) != 0xc000000000000001) as i32
+// CHECK-NEXT:     (shift_left(low, high, 64) != high || shift_right(low, high, 64) != low
+// CHECK-NEXT:         || shift_left(low, high, 65) != 0x8000000000000003
+// CHECK-NEXT:         || shift_right(low, high, 65) != 0xc000000000000001) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

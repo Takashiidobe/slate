@@ -85,7 +85,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%g %g %g\n".as_ptr(),
-// CHECK-NEXT:             tied_integer(0x40000000i32) as f64,
+// CHECK-NEXT:             tied_integer(0x40000000) as f64,
 // CHECK-NEXT:             [[V_1]],
 // CHECK-NEXT:             [[V_0]],
 // CHECK-NEXT:         )

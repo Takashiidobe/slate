@@ -127,7 +127,7 @@ int main(void) {
 // CHECK-NEXT:     operation: Option<unsafe extern "C-unwind" fn(c_ulong, c_ulong) -> c_ulong>,
 // CHECK-NEXT:     value: c_ulong,
 // CHECK-NEXT: ) -> c_ulong {
-// CHECK-NEXT:     unsafe { operation.unwrap()(value, 1 as c_ulong) }
+// CHECK-NEXT:     unsafe { operation.unwrap()(value, 1) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -190,9 +190,9 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]].tag = b'a' as c_char;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let total: c_ulong = add_total(unsafe { shared.total }, 41 as c_ulong);
+// CHECK-NEXT:     let total: c_ulong = add_total(unsafe { shared.total }, 41);
 // CHECK-NEXT:     let delta: c_long = negate(unsafe { shared.delta });
-// CHECK-NEXT:     let bytes: size_t = measure(unsafe { shared.name }, 16 as size_t)
+// CHECK-NEXT:     let bytes: size_t = measure(unsafe { shared.name }, 16)
 // CHECK-NEXT:         .wrapping_add(unsafe { shared.bytes });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -201,7 +201,7 @@ int main(void) {
 // CHECK-NEXT:             total,
 // CHECK-NEXT:             delta,
 // CHECK-NEXT:             bytes,
-// CHECK-NEXT:             widen(1u32) as u64,
+// CHECK-NEXT:             widen(1) as u64,
 // CHECK-NEXT:             shared.tag as i32,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shared.label) as *mut c_char,
 // CHECK-NEXT:         )
@@ -220,7 +220,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lu %ld\n".as_ptr(),
-// CHECK-NEXT:             clamp_base(65530 as c_ulong, 200u8, 3 as size_t),
+// CHECK-NEXT:             clamp_base(65530, 200, 3),
 // CHECK-NEXT:             tally_sum(core::ptr::addr_of_mut!(tally) as *const tally),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

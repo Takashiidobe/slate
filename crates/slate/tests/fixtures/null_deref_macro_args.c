@@ -151,7 +151,7 @@ int main(void) {
 // CHECK-NEXT:     let mut slots: [i32; 3] = [0i32; 3];
 // CHECK-NEXT:     let sp: *mut i32 = slots.as_mut_ptr();
 // CHECK-NEXT:     STORE!(sp, 1i32, 6i32);
-// CHECK-NEXT:     store_null(2i32);
+// CHECK-NEXT:     store_null(2);
 // CHECK-NEXT:     println!("{} {} {} {}", a, b, prev as i32, slots[1]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

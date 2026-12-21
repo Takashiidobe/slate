@@ -94,25 +94,20 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {} {} {}",
-// CHECK-NEXT:         classify(1i32),
-// CHECK-NEXT:         classify(2i32),
-// CHECK-NEXT:         classify(4i32),
-// CHECK-NEXT:         classify(5i32),
-// CHECK-NEXT:         classify(7i32),
-// CHECK-NEXT:         classify(8i32),
-// CHECK-NEXT:         classify(9i32),
-// CHECK-NEXT:         classify(10i32),
-// CHECK-NEXT:         classify(11i32),
-// CHECK-NEXT:         classify(12i32),
-// CHECK-NEXT:         classify_direct(-1i32),
-// CHECK-NEXT:         classify_direct(3i32)
+// CHECK-NEXT:         classify(1),
+// CHECK-NEXT:         classify(2),
+// CHECK-NEXT:         classify(4),
+// CHECK-NEXT:         classify(5),
+// CHECK-NEXT:         classify(7),
+// CHECK-NEXT:         classify(8),
+// CHECK-NEXT:         classify(9),
+// CHECK-NEXT:         classify(10),
+// CHECK-NEXT:         classify(11),
+// CHECK-NEXT:         classify(12),
+// CHECK-NEXT:         classify_direct(-1),
+// CHECK-NEXT:         classify_direct(3)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         classify_empty(3i32),
-// CHECK-NEXT:         classify_empty(4i32),
-// CHECK-NEXT:         classify_empty(5i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {}", classify_empty(3), classify_empty(4), classify_empty(5));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

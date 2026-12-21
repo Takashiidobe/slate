@@ -68,11 +68,7 @@ int main(void) {
 // CHECK-NEXT:         sum_both(x.0.as_slice(), y.as_slice()),
 // CHECK-NEXT:         sum_both(y.as_slice(), x.0.as_slice())
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         sum_twice(x.0.as_slice(), 5i32, 2i32),
-// CHECK-NEXT:         sum_twice(x.0.as_slice(), 2i32, 5i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", sum_twice(x.0.as_slice(), 5, 2), sum_twice(x.0.as_slice(), 2, 5));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

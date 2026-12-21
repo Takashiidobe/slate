@@ -404,9 +404,8 @@ int main(void) {
 // CHECK-NEXT:         + (c23_embedded[0] as i32) + (c23_embedded[1] as i32) + (c23_embedded[2] as i32);
 // CHECK-NEXT:     let type_total: i32 = (null_value.is_null() as i32) + (null_pointer.is_none() as i32)
 // CHECK-NEXT:         + (boolean_value as i32) + (!false_value as i32) + unsafe { c23_thread_value };
-// CHECK-NEXT:     let control_total: i32 = c23_unnamed_parameter(89i32, 97i32)
-// CHECK-NEXT:         + c23_label_declaration(101i32) + c23_switch_fallthrough(1i32)
-// CHECK-NEXT:         + unsafe { c23_relaxed_variadic(103i32, 107i32) };
+// CHECK-NEXT:     let control_total: i32 = c23_unnamed_parameter(89, 97) + c23_label_declaration(101)
+// CHECK-NEXT:         + c23_switch_fallthrough(1) + unsafe { c23_relaxed_variadic(103i32, 107i32) };
 // CHECK-NEXT:     let removal_total: i32 = true as i32;
 // CHECK-NEXT:     if (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(c23_never_flag)) }) != 0 {
 // CHECK-NEXT:         c23_never_return();

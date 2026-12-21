@@ -86,8 +86,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         error_one_per_line = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { error(0i32, 0i32, c"first message".as_ptr()) };
-// CHECK-NEXT:     unsafe { error(0i32, 0i32, c"second message".as_ptr()) };
+// CHECK-NEXT:     unsafe { error(0, 0, c"first message".as_ptr()) };
+// CHECK-NEXT:     unsafe { error(0, 0, c"second message".as_ptr()) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"count_after_two:%u\n".as_ptr(), error_message_count)
@@ -97,43 +97,23 @@ int main(void) {
 // CHECK-NEXT:         error_one_per_line = 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         error_at_line(
-// CHECK-NEXT:             0i32,
-// CHECK-NEXT:             0i32,
-// CHECK-NEXT:             c"sample.c".as_ptr(),
-// CHECK-NEXT:             42u32,
-// CHECK-NEXT:             c"deduped message".as_ptr(),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         error_at_line(0, 0, c"sample.c".as_ptr(), 42, c"deduped message".as_ptr())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         error_at_line(
-// CHECK-NEXT:             0i32,
-// CHECK-NEXT:             0i32,
-// CHECK-NEXT:             c"sample.c".as_ptr(),
-// CHECK-NEXT:             42u32,
-// CHECK-NEXT:             c"deduped message".as_ptr(),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         error_at_line(0, 0, c"sample.c".as_ptr(), 42, c"deduped message".as_ptr())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"count_after_dedup:%u\n".as_ptr(), error_message_count)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         error_at_line(
-// CHECK-NEXT:             0i32,
-// CHECK-NEXT:             0i32,
-// CHECK-NEXT:             c"sample.c".as_ptr(),
-// CHECK-NEXT:             43u32,
-// CHECK-NEXT:             c"different line".as_ptr(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { error_at_line(0, 0, c"sample.c".as_ptr(), 43, c"different line".as_ptr()) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"count_after_new_line:%u\n".as_ptr(), error_message_count)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe { error(5i32, 0i32, c"fatal message".as_ptr()) };
+// CHECK-NEXT:     unsafe { error(5, 0, c"fatal message".as_ptr()) };
 // CHECK-NEXT:     println!("unreachable");
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -216,16 +216,11 @@ int main(void) { return mixed(2, 3); }
 // CHECK-NEXT:     }) != 59 {
 // CHECK-NEXT:         return 6;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     check(
-// CHECK-NEXT:         2i32,
-// CHECK-NEXT:         width,
-// CHECK-NEXT:         (a.as_mut_ptr() as *mut {{\[\[}}[i32; 0]; 6]; 0]) as *mut {{\[\[}}i32; 0]; 6],
-// CHECK-NEXT:         p,
-// CHECK-NEXT:     )
+// CHECK-NEXT:     check(2, width, (a.as_mut_ptr() as *mut {{\[\[}}[i32; 0]; 6]; 0]) as *mut {{\[\[}}i32; 0]; 6], p)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     mixed(2i32, 3i32)
+// CHECK-NEXT:     mixed(2, 3)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

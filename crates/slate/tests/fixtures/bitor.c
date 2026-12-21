@@ -19,8 +19,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", ior(12i32, 10i32));
-// CHECK-NEXT:     println!("{}", ior(-8i32, 3i32));
+// CHECK-NEXT:     println!("{}", ior(12, 10));
+// CHECK-NEXT:     println!("{}", ior(-8, 3));
 // CHECK-NEXT:     let u: u32 = 0xf0;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u | 0x0f) };

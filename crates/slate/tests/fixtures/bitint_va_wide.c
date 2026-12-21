@@ -174,7 +174,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld\n".as_ptr(),
 // CHECK-NEXT:             vsum(
-// CHECK-NEXT:                 5i32,
+// CHECK-NEXT:                 5,
 // CHECK-NEXT:                 <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(
 // CHECK-NEXT:                     123456789012345 as i128,
 // CHECK-NEXT:                 ),
@@ -196,7 +196,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld\n".as_ptr(),
 // CHECK-NEXT:             vwide(
-// CHECK-NEXT:                 2i32,
+// CHECK-NEXT:                 2,
 // CHECK-NEXT:                 <bitint::BUint<300, 5, 40, bitint::A8>>::from_bint(
 // CHECK-NEXT:                         <bitint::BInt<300, 5, 40, bitint::A8>>::from_i128(3 as i128),
 // CHECK-NEXT:                     )

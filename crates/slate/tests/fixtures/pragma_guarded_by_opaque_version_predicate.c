@@ -20,7 +20,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", msvc_arm_guarded_pragma(1i32));
+// CHECK-NEXT:     println!("{}", msvc_arm_guarded_pragma(1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

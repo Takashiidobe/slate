@@ -139,7 +139,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut t: table = table::ZERO;
 // CHECK-NEXT:     fill(core::ptr::addr_of_mut!(t));
-// CHECK-NEXT:     fill_via_ptr(core::ptr::addr_of_mut!(t), 2i32);
+// CHECK-NEXT:     fill_via_ptr(core::ptr::addr_of_mut!(t), 2);
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {

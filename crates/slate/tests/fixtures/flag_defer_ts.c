@@ -60,7 +60,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::puts(c"inner".as_ptr()) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", unwind(4i32), true as i32);
+// CHECK-NEXT:     println!("{} {}", unwind(4), true as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

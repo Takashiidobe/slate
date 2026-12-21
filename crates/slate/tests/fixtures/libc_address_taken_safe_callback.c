@@ -45,7 +45,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let p: *mut () = unsafe {
-// CHECK-NEXT:         alloc.realloc_fn.unwrap()(core::ptr::null_mut::<()>(), 8u64)
+// CHECK-NEXT:         alloc.realloc_fn.unwrap()(core::ptr::null_mut::<()>(), 8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { alloc.free_fn.unwrap()(p) };
 // CHECK-NEXT:     println!("ok");

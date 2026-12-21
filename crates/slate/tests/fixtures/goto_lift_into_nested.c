@@ -163,22 +163,17 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {}", into_block(0i32), into_block(1i32));
+// CHECK-NEXT:     println!("{} {}", into_block(0), into_block(1));
+// CHECK-NEXT:     println!("{} {} {}", into_then(3, 0), into_then(1, 0), into_then(0, 1));
+// CHECK-NEXT:     println!("{} {}", into_else_from_then(1), into_else_from_then(2));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         into_then(3i32, 0i32),
-// CHECK-NEXT:         into_then(1i32, 0i32),
-// CHECK-NEXT:         into_then(0i32, 1i32)
+// CHECK-NEXT:         into_returning_arm(1, 0),
+// CHECK-NEXT:         into_returning_arm(0, 0),
+// CHECK-NEXT:         into_returning_arm(0, 1)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {}", into_else_from_then(1i32), into_else_from_then(2i32));
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         into_returning_arm(1i32, 0i32),
-// CHECK-NEXT:         into_returning_arm(0i32, 0i32),
-// CHECK-NEXT:         into_returning_arm(0i32, 1i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {}", into_scoped_tail(0i32), into_scoped_tail(4i32));
-// CHECK-NEXT:     println!("{} {}", forwarded(0i32), forwarded(1i32));
+// CHECK-NEXT:     println!("{} {}", into_scoped_tail(0), into_scoped_tail(4));
+// CHECK-NEXT:     println!("{} {}", forwarded(0), forwarded(1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

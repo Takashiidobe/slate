@@ -152,8 +152,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn counter(start: i32) -> i32 {
 // CHECK-NEXT:     let mut total: i32 = start;
-// CHECK-NEXT:     counter__bump(core::ptr::addr_of_mut!(total), 2i32);
-// CHECK-NEXT:     counter__bump(core::ptr::addr_of_mut!(total), 3i32);
+// CHECK-NEXT:     counter__bump(core::ptr::addr_of_mut!(total), 2);
+// CHECK-NEXT:     counter__bump(core::ptr::addr_of_mut!(total), 3);
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -165,8 +165,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn grandparent(n: i32) -> i32 {
 // CHECK-NEXT:     let mut base: i32 = n * 10;
-// CHECK-NEXT:     grandparent__middle(core::ptr::addr_of_mut!(base), 2i32)
-// CHECK-NEXT:         + grandparent__middle(core::ptr::addr_of_mut!(base), 3i32)
+// CHECK-NEXT:     grandparent__middle(core::ptr::addr_of_mut!(base), 2)
+// CHECK-NEXT:         + grandparent__middle(core::ptr::addr_of_mut!(base), 3)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn grandparent__inner(
@@ -180,7 +180,7 @@ int main(void) {
 // CHECK-NEXT: fn grandparent__middle(__slate_capture_0: *mut i32, k: i32) -> i32 {
 // CHECK-NEXT:     let mut scale: i32 = k + 1;
 // CHECK-NEXT:     grandparent__inner(__slate_capture_0, core::ptr::addr_of_mut!(scale), k)
-// CHECK-NEXT:         + grandparent__inner(__slate_capture_0, core::ptr::addr_of_mut!(scale), 1i32)
+// CHECK-NEXT:         + grandparent__inner(__slate_capture_0, core::ptr::addr_of_mut!(scale), 1)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn parity(n: i32) -> i32 {
@@ -355,15 +355,15 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", counter(1i32));
-// CHECK-NEXT:     println!("{}", grandparent(1i32));
-// CHECK-NEXT:     let [[V_0]]: i32 = parity(5i32);
-// CHECK-NEXT:     println!("{} {}", parity(4i32), [[V_0]]);
+// CHECK-NEXT:     println!("{}", counter(1));
+// CHECK-NEXT:     println!("{}", grandparent(1));
+// CHECK-NEXT:     let [[V_0]]: i32 = parity(5);
+// CHECK-NEXT:     println!("{} {}", parity(4), [[V_0]]);
 // CHECK-NEXT:     println!("{}", aggregates());
-// CHECK-NEXT:     println!("{}", sum_vla(5i32));
-// CHECK-NEXT:     println!("{}", with_goto(4i32));
+// CHECK-NEXT:     println!("{}", sum_vla(5));
+// CHECK-NEXT:     println!("{}", with_goto(4));
 // CHECK-NEXT:     sort_with_nested();
-// CHECK-NEXT:     println!("{}", shadowed(4i32));
+// CHECK-NEXT:     println!("{}", shadowed(4));
 // CHECK-NEXT:     println!("{}", loop_bound());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -75,8 +75,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut a: i32 = 5;
 // CHECK-NEXT:     let mut b: c_long = 7;
-// CHECK-NEXT:     counts(1i32, 0 as c_long, 3u8);
-// CHECK-NEXT:     widths(2i32, 3i16);
+// CHECK-NEXT:     counts(1, 0, 3);
+// CHECK-NEXT:     widths(2, 3);
 // CHECK-NEXT:     clears(core::ptr::addr_of_mut!(a), core::ptr::addr_of_mut!(b));
 // CHECK-NEXT:     clears(core::ptr::null_mut::<i32>(), core::ptr::null_mut::<c_long>());
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

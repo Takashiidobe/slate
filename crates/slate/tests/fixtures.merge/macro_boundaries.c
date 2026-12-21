@@ -95,20 +95,20 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), checked(3i32, 3i32)) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), checked(3, 3)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), checked(3i32, 4i32)) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), checked(3, 4)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", checked(3i32, 3i32));
-// CHECK-NEXT:         println!("{}", checked(3i32, 4i32));
+// CHECK-NEXT:         println!("{}", checked(3, 3));
+// CHECK-NEXT:         println!("{}", checked(3, 4));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

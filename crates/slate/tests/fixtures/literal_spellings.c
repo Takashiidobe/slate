@@ -133,8 +133,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %c %c\n".as_ptr(),
 // CHECK-NEXT:             buffer.0.as_mut_ptr(),
-// CHECK-NEXT:             letter(0i32) as i32,
-// CHECK-NEXT:             letter(1i32) as i32,
+// CHECK-NEXT:             letter(0) as i32,
+// CHECK-NEXT:             letter(1) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -143,8 +143,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %u %d\n".as_ptr(),
 // CHECK-NEXT:             escapes(),
-// CHECK-NEXT:             radixes(0x123u32),
-// CHECK-NEXT:             shifted(0xffi32),
+// CHECK-NEXT:             radixes(0x123),
+// CHECK-NEXT:             shifted(0xff),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

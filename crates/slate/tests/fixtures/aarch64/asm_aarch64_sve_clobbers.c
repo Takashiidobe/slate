@@ -112,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:             out.as_mut_ptr(),
 // CHECK-NEXT:             left.as_mut_ptr() as *const i64,
 // CHECK-NEXT:             right.as_mut_ptr() as *const i64,
-// CHECK-NEXT:             11i64,
+// CHECK-NEXT:             11,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for index in 0i64..11i64 {

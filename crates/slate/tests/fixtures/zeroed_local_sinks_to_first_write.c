@@ -145,7 +145,7 @@ int main(void) {
 // CHECK-NEXT:     for v in 0u32..6u32 {
 // CHECK-NEXT:         inserted += insert(v.wrapping_mul(3).wrapping_add(1));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     inserted += insert(4u32);
+// CHECK-NEXT:     inserted += insert(4);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {}",
 // CHECK-NEXT:         inserted,
@@ -164,7 +164,7 @@ int main(void) {
 // CHECK-NEXT:                     5 as usize,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
-// CHECK-NEXT:             1i32,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         kept(
 // CHECK-NEXT:             unsafe {
@@ -173,7 +173,7 @@ int main(void) {
 // CHECK-NEXT:                     5 as usize,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
-// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             0,
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         position(
 // CHECK-NEXT:             unsafe {
@@ -182,7 +182,7 @@ int main(void) {
 // CHECK-NEXT:                     5 as usize,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
-// CHECK-NEXT:             4i32,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

@@ -191,11 +191,7 @@ int main(void) {
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 read_table(3i32),
-// CHECK-NEXT:                 read_local(10i32),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), read_table(3), read_local(10))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
@@ -217,7 +213,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", read_table(3i32), read_local(10i32));
+// CHECK-NEXT:         println!("{} {}", read_table(3), read_local(10));
 // CHECK-NEXT:         println!("{} {} {}", exported.0[15] as i32, small[1] as i32, read_crossing());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_arch = "x86_64")]

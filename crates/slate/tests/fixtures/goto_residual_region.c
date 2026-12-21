@@ -201,14 +201,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         irreducible(3i32, 0i32),
-// CHECK-NEXT:         irreducible(3i32, 1i32),
-// CHECK-NEXT:         irreducible(1i32, 1i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {} {}", nested(3i32, 0i32), nested(6i32, 1i32), nested(30i32, 0i32));
-// CHECK-NEXT:     println!("{} {} {}", declared(4i32), declared(5i32), declared(1i32));
+// CHECK-NEXT:     println!("{} {} {}", irreducible(3, 0), irreducible(3, 1), irreducible(1, 1));
+// CHECK-NEXT:     println!("{} {} {}", nested(3, 0), nested(6, 1), nested(30, 0));
+// CHECK-NEXT:     println!("{} {} {}", declared(4), declared(5), declared(1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

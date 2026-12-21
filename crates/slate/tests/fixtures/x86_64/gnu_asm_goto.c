@@ -113,15 +113,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         gnu_asm_goto(0i32),
-// CHECK-NEXT:         gnu_asm_goto_output(5i32),
-// CHECK-NEXT:         gnu_asm_goto_output(0i32)
+// CHECK-NEXT:         gnu_asm_goto(0),
+// CHECK-NEXT:         gnu_asm_goto_output(5),
+// CHECK-NEXT:         gnu_asm_goto_output(0)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         gnu_asm_goto_changed_outputs(5i32),
-// CHECK-NEXT:         gnu_asm_goto_changed_outputs(1i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", gnu_asm_goto_changed_outputs(5), gnu_asm_goto_changed_outputs(1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

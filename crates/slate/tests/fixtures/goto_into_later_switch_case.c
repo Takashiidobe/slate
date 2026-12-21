@@ -70,12 +70,12 @@ int main() {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", classify(1i32));
-// CHECK-NEXT:     println!("{}", classify(3i32));
-// CHECK-NEXT:     println!("{}", classify(4i32));
-// CHECK-NEXT:     println!("{}", classify(5i32));
-// CHECK-NEXT:     println!("{}", classify(6i32));
-// CHECK-NEXT:     println!("{}", classify(9i32));
+// CHECK-NEXT:     println!("{}", classify(1));
+// CHECK-NEXT:     println!("{}", classify(3));
+// CHECK-NEXT:     println!("{}", classify(4));
+// CHECK-NEXT:     println!("{}", classify(5));
+// CHECK-NEXT:     println!("{}", classify(6));
+// CHECK-NEXT:     println!("{}", classify(9));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

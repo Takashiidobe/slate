@@ -326,7 +326,7 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let arguments: u64 = unsafe {
-// CHECK-NEXT:         parse_printf_format(c"%2$d %1$s".as_ptr(), 4u64, types.0.as_mut_ptr())
+// CHECK-NEXT:         parse_printf_format(c"%2$d %1$s".as_ptr(), 4, types.0.as_mut_ptr())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     (arguments == 2 && types.0[0] & !0xff00 == (PA_STRING as i32)
 // CHECK-NEXT:         && types.0[1] & !0xff00 == (PA_INT as i32)) as i32

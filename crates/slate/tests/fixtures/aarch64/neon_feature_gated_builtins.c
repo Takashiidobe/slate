@@ -493,8 +493,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%08x %08x\n".as_ptr(),
-// CHECK-NEXT:             crc(0xffffffffu32, 0x61u8),
-// CHECK-NEXT:             crcs(0x12345678u32, 48879u16, 0xdeadbeefu32, 0x0123456789abcdefu64),
+// CHECK-NEXT:             crc(0xffffffff, 0x61),
+// CHECK-NEXT:             crcs(0x12345678, 48879, 0xdeadbeef, 0x0123456789abcdef),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

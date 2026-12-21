@@ -131,8 +131,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     println!("{}", compare(p, &[105i8, 110i8, 105i8, 116i8, 121i8]));
 // CHECK-NEXT:     println!("{} {}", sum(&[97i8, 98i8, 99i8]), sum(&[98i8, 99i8]));
 // CHECK-NEXT:     println!("{} {}", sum(&[]), sum(&[97i8, 98i8, 99i8, 0i8]));
-// CHECK-NEXT:     println!("{}", sum_or_clear(c"abc".as_ptr() as *mut i8, 4u64, 0i32));
-// CHECK-NEXT:     println!("{}", add_or_clear(core::ptr::addr_of!(table) as *mut i32, 3u64, 0i32));
+// CHECK-NEXT:     println!("{}", sum_or_clear(c"abc".as_ptr() as *mut i8, 4, 0));
+// CHECK-NEXT:     println!("{}", add_or_clear(core::ptr::addr_of!(table) as *mut i32, 3, 0));
 // CHECK-NEXT:     println!("{} {}", clear_local(numbers.as_mut_slice()), numbers[0]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

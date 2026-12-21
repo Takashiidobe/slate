@@ -124,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     number() + in_cast() + repeated(NUMBER) - 3 * NUMBER
-// CHECK-NEXT:         + (same_type_everywhere(2 as c_long) as i32) - 4
+// CHECK-NEXT:         + (same_type_everywhere(2) as i32) - 4
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: use core::ffi::c_char;

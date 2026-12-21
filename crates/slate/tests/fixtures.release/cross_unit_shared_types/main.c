@@ -95,7 +95,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let registry: *mut registry = registry_new();
 // CHECK-NEXT:     for i in 0i32..3i32 {
-// CHECK-NEXT:         shape_move(unsafe { shapes.0.as_mut_ptr().offset(i as isize) }, i, 1i32);
+// CHECK-NEXT:         shape_move(unsafe { shapes.0.as_mut_ptr().offset(i as isize) }, i, 1);
 // CHECK-NEXT:         registry_add(registry, unsafe { shapes.0.as_mut_ptr().offset(i as isize) });
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let tag: __SlateRecord_shapes_h_15 = {
@@ -104,10 +104,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_3]].weight = 21i32;
 // CHECK-NEXT:         [[T_3]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg1 = shape_area_sum(
-// CHECK-NEXT:         shapes.0.as_mut_ptr() as *const shape,
-// CHECK-NEXT:         3i32,
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let __slate_printf_arg1 = shape_area_sum(shapes.0.as_mut_ptr() as *const shape, 3);
 // CHECK-NEXT:     println!("{} {}", registry_count(registry as *const registry), __slate_printf_arg1);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

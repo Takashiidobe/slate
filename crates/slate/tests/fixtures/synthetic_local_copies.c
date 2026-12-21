@@ -257,7 +257,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", address_taken());
 // CHECK-NEXT:     println!("{}", global_source());
 // CHECK-NEXT:     println!("{}", shadowed());
-// CHECK-NEXT:     println!("{}", chained(3i32));
+// CHECK-NEXT:     println!("{}", chained(3));
 // CHECK-NEXT:     let mut third: node = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: node = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].value = 5i32;
@@ -277,10 +277,10 @@ int main(void) {
 // CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{}", walk(core::ptr::addr_of_mut!(first)));
-// CHECK-NEXT:     println!("{} {}", elvis(1i32), elvis(4i32));
+// CHECK-NEXT:     println!("{} {}", elvis(1), elvis(4));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
-// CHECK-NEXT:         rows(4i32, unsafe { core::ptr::addr_of_mut!(cells.0) as *mut [i32; 0] })
+// CHECK-NEXT:         rows(4, unsafe { core::ptr::addr_of_mut!(cells.0) as *mut [i32; 0] })
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",

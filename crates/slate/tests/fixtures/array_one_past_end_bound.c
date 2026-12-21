@@ -66,7 +66,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut c: cursor = cursor::ZERO;
-// CHECK-NEXT:     fill(core::ptr::addr_of_mut!(c), 1u8);
+// CHECK-NEXT:     fill(core::ptr::addr_of_mut!(c), 1);
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     for i in 0i32..8i32 {
 // CHECK-NEXT:         total += c.buf[i as usize] as i32;

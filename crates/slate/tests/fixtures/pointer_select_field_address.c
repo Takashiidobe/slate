@@ -52,9 +52,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     add(1i32, 3u64);
-// CHECK-NEXT:     add(0i32, 5u64);
-// CHECK-NEXT:     add(1i32, 7u64);
+// CHECK-NEXT:     add(1, 3);
+// CHECK-NEXT:     add(0, 5);
+// CHECK-NEXT:     add(1, 7);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), acc.direct, acc.indirect) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

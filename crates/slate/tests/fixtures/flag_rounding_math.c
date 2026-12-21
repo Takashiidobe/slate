@@ -291,8 +291,8 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         );
 // I686-UNKNOWN-LINUX-GNU-NEXT:         let fromwide: f64 = 0i32 as f64;
 // I686-UNKNOWN-LINUX-GNU-NEXT:         let fromuwide: f32 = unsafe { __slate_fenv_i64_to_f32(0i32 as i64) };
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0i32) };
-// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0i32) };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0) };
+// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0) };
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         let fromwide: f64 = __slate_rounding::i128_to_f64(
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(wide)) },
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             __slate_fenv_i64_to_f64,
@@ -301,7 +301,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(uwide)) },
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             __slate_fenv_i64_to_f32,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         );
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0x000000i32) };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0x000000) };
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(

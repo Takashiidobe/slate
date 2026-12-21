@@ -228,9 +228,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), mixed(3i32), portable(4i32))
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), mixed(3), portable(4)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
@@ -248,7 +246,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", mixed(3i32), portable(4i32));
+// CHECK-NEXT:         println!("{} {}", mixed(3), portable(4));
 // CHECK-NEXT:         println!("{} {}", unsafe { global_mixed.first }, unsafe { global_fixed.first });
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

@@ -307,7 +307,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     compose(&mut msg, 0x31u32);
+// CHECK-NEXT:     compose(&mut msg, 0x31);
 // CHECK-NEXT:     let mut copy: msi_msg = msg;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

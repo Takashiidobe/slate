@@ -72,7 +72,7 @@ int main(void) {
 // CHECK-NEXT:             c"%u %u %u\n".as_ptr(),
 // CHECK-NEXT:             (core::ptr::addr_of_mut!(h.segs[1].w) as *mut u32).add(2).read_unaligned(),
 // CHECK-NEXT:             (core::ptr::addr_of_mut!(h.segs[0].w) as *mut u32).add(0).read_unaligned(),
-// CHECK-NEXT:             through_pointer(&h, 1i32),
+// CHECK-NEXT:             through_pointer(&h, 1),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

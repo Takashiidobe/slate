@@ -46,11 +46,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     argv;
 // CHECK-NEXT:     let x: u32 = 0x12345678u32.wrapping_mul(argc as u32);
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("bmi1") {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: *mut u32 = unsafe { slot(x, 0x0204u32) };
+// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: *mut u32 = unsafe { slot(x, 0x0204) };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *[[V_0]] = (*[[V_0]]).wrapping_add(7);
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: *mut u32 = unsafe { slot(x, 0x0808u32) };
+// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: *mut u32 = unsafe { slot(x, 0x0808) };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *[[V_1]] = (*[[V_1]]).wrapping_add(1);
 // CHECK-NEXT:         }

@@ -36,7 +36,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         bump(1i32),
+// CHECK-NEXT:         bump(1),
 // CHECK-NEXT:         ((core::ptr::addr_of!(slate_cs_end) as *const i8)
 // CHECK-NEXT:             >= (core::ptr::addr_of!(slate_cs_start) as *const i8)) as i32
 // CHECK-NEXT:     );

@@ -445,7 +445,7 @@ int main(void) {
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         zero_after(
 // CHECK-NEXT:             core::ptr::addr_of!(partial_static) as *const (),
-// CHECK-NEXT:             1u64,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             core::mem::size_of::<partial>() as u64,
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         unsafe { partial_static.small as i32 }
@@ -457,7 +457,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         zero_after(core::ptr::addr_of!(record_static) as *const (), 1u64, 4u64),
+// CHECK-NEXT:         zero_after(core::ptr::addr_of!(record_static) as *const (), 1, 4),
 // CHECK-NEXT:         __slate_f80_to_i32(unsafe { wide_static.wide })
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), bit_static.word) };
@@ -479,7 +479,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { local.code as i32 },
 // CHECK-NEXT:         zero_after(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(local_partial) as *const (),
-// CHECK-NEXT:             1u64,
+// CHECK-NEXT:             1,
 // CHECK-NEXT:             core::mem::size_of::<partial>() as u64,
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         unsafe { local_partial.small as i32 }
@@ -490,7 +490,7 @@ int main(void) {
 // CHECK-NEXT:             local_array.text.as_mut_ptr(),
 // CHECK-NEXT:             zero_after(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(local_array) as *const (),
-// CHECK-NEXT:                 2u64,
+// CHECK-NEXT:                 2,
 // CHECK-NEXT:                 core::mem::size_of::<array_member>() as u64,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )

@@ -1023,18 +1023,18 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     s5(7i8, -3i8);
-// CHECK-NEXT:     s5(-16i8, 15i8);
-// CHECK-NEXT:     u5(31u8, 3u8);
-// CHECK-NEXT:     u5(2u8, 31u8);
-// CHECK-NEXT:     s9(255i16, -256i16);
-// CHECK-NEXT:     s9(-100i16, 7i16);
-// CHECK-NEXT:     u9(511u16, 2u16);
-// CHECK-NEXT:     u9(3u16, 500u16);
-// CHECK-NEXT:     s33(4294967295i64, -5i64);
-// CHECK-NEXT:     u33(8589934591u64, 3u64);
-// CHECK-NEXT:     s64(9223372036854775807i64, 2i64);
-// CHECK-NEXT:     u64(18446744073709551615u64, 5u64);
+// CHECK-NEXT:     s5(7, -3);
+// CHECK-NEXT:     s5(-16, 15);
+// CHECK-NEXT:     u5(31, 3);
+// CHECK-NEXT:     u5(2, 31);
+// CHECK-NEXT:     s9(255, -256);
+// CHECK-NEXT:     s9(-100, 7);
+// CHECK-NEXT:     u9(511, 2);
+// CHECK-NEXT:     u9(3, 500);
+// CHECK-NEXT:     s33(4294967295, -5);
+// CHECK-NEXT:     u33(8589934591, 3);
+// CHECK-NEXT:     s64(9223372036854775807, 2);
+// CHECK-NEXT:     u64(18446744073709551615, 5);
 // CHECK-NEXT:     s100(
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(123456789),
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(-987),

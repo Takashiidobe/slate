@@ -402,19 +402,19 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 sum(numbers.as_mut_ptr() as *const i32, 2i32),
+// CHECK-NEXT:                 sum(numbers.as_mut_ptr() as *const i32, 2),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     let __slate_printf_arg0 = sum(numbers.as_mut_ptr() as *const i32, 2i32);
+// CHECK-NEXT:     let __slate_printf_arg0 = sum(numbers.as_mut_ptr() as *const i32, 2);
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     CALL_BUFFER!(4i32);
-// CHECK-NEXT:     let direct_buffer: *mut i32 = make_buffer(2i32);
+// CHECK-NEXT:     let direct_buffer: *mut i32 = make_buffer(2);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]

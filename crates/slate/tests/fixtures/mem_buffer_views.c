@@ -89,24 +89,24 @@ int main(void) {
 // CHECK-LABEL: {{^}}fn alias_fill() -> i32 {
 // CHECK-NEXT:     let mut buf: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     buf[0usize..8usize].fill(7i8);
-// CHECK-NEXT:     sum(buf.as_mut_ptr() as *const i8, 8i32)
+// CHECK-NEXT:     sum(buf.as_mut_ptr() as *const i8, 8)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn offset_copy() -> i32 {
 // CHECK-NEXT:     let mut src: [i8; 6] = [1, 2, 3, 4, 5, 6];
 // CHECK-NEXT:     let mut dst: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     dst[2usize..8usize].copy_from_slice(&src[0usize..6usize]);
-// CHECK-NEXT:     sum(dst.as_mut_ptr() as *const i8, 8i32)
+// CHECK-NEXT:     sum(dst.as_mut_ptr() as *const i8, 8)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn same_object_move() -> i32 {
 // CHECK-NEXT:     let mut buf: [i8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     buf.copy_within(0usize..6usize, 1usize);
 // CHECK-NEXT:     buf.copy_within(0usize..2usize, 4usize);
-// CHECK-NEXT:     sum(buf.as_mut_ptr() as *const i8, 8i32)
+// CHECK-NEXT:     sum(buf.as_mut_ptr() as *const i8, 8)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn runtime_length(n: i32) -> i32 {
 // CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     buf.0[1usize..(1usize + (n as usize))].fill(9i8);
-// CHECK-NEXT:     sum(buf.0.as_mut_ptr() as *const i8, 16i32)
+// CHECK-NEXT:     sum(buf.0.as_mut_ptr() as *const i8, 16)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn compare() -> i32 {
 // CHECK-NEXT:     let mut a: [u8; 4] = [1, 2, 3, 200];
@@ -118,7 +118,7 @@ int main(void) {
 // CHECK-NEXT:     let p: *mut i8 = buf.as_mut_ptr();
 // CHECK-NEXT:     let mut buf: [i8; 4] = [5, 6, 7, 8];
 // CHECK-NEXT:     unsafe { core::ptr::write_bytes(p as *mut u8, 0u8, 2 as usize) };
-// CHECK-NEXT:     sum(buf.as_mut_ptr() as *const i8, 4i32)
+// CHECK-NEXT:     sum(buf.as_mut_ptr() as *const i8, 4)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn unknown(dst: &mut [i8], src: *const i8) -> i32 {
 // CHECK-NEXT:     unsafe {
@@ -128,6 +128,6 @@ int main(void) {
 // CHECK-NEXT:             3 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     sum(dst.as_mut_ptr() as *const i8, 3i32)
+// CHECK-NEXT:     sum(dst.as_mut_ptr() as *const i8, 3)
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

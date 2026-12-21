@@ -171,7 +171,7 @@ int main(void) {
 // CHECK-NEXT:     let extra: i64 = unsafe { ap.next_arg::<i64>() };
 // CHECK-NEXT:     let mask: u64 = unsafe { ap.next_arg::<u64>() };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         sum_longs(3i32, seed as i64, extra, (mask & 0xff) as i64)
+// CHECK-NEXT:         sum_longs(3, seed as i64, extra, (mask & 0xff) as i64)
 // CHECK-NEXT:             + (ignore_rest(seed, 1i32, 2.0f64, c"three".as_ptr() as *mut i8) as i64)
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -191,11 +191,11 @@ int main(void) {
 // CHECK-NEXT:     let s: i16 = -12;
 // CHECK-NEXT:     let f: f32 = 1.25f32;
 // CHECK-NEXT:     let mut value: i32 = 9;
-// CHECK-NEXT:     println!("{}", unsafe { ignore_rest(14i32) });
+// CHECK-NEXT:     println!("{}", unsafe { ignore_rest(14) });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.3f\n".as_ptr(),
-// CHECK-NEXT:             promoted(2i32, f as f64, 2.5f64, c as i32, s as i32),
+// CHECK-NEXT:             promoted(2, f as f64, 2.5f64, c as i32, s as i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -204,13 +204,13 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %s\n".as_ptr(),
 // CHECK-NEXT:             pick(
-// CHECK-NEXT:                 0i32,
+// CHECK-NEXT:                 0,
 // CHECK-NEXT:                 c"zero".as_ptr() as *mut i8,
 // CHECK-NEXT:                 c"one".as_ptr() as *mut i8,
 // CHECK-NEXT:                 c"two".as_ptr() as *mut i8,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             pick(
-// CHECK-NEXT:                 2i32,
+// CHECK-NEXT:                 2,
 // CHECK-NEXT:                 c"zero".as_ptr() as *mut i8,
 // CHECK-NEXT:                 c"one".as_ptr() as *mut i8,
 // CHECK-NEXT:                 c"two".as_ptr() as *mut i8,
@@ -218,9 +218,9 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", unsafe { dot(3i32, 1i32, 2i32, 3i32, 4i32, 5i32, 6i32) });
+// CHECK-NEXT:     println!("{}", unsafe { dot(3, 1i32, 2i32, 3i32, 4i32, 5i32, 6i32) });
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%ld\n".as_ptr(), chain(5i32, 1000000000i64, 0x1234u64))
+// CHECK-NEXT:         slate_support::printf(c"%ld\n".as_ptr(), chain(5, 1000000000i64, 0x1234u64))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
@@ -232,7 +232,7 @@ int main(void) {
 // CHECK-NEXT:             ) as *mut i32)
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     (unsafe { dot(1i32, 6i32, 7i32) }) % 40
+// CHECK-NEXT:     (unsafe { dot(1, 6i32, 7i32) }) % 40
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

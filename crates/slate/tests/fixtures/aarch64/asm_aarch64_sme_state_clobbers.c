@@ -46,9 +46,7 @@ int main(void){ printf("%ld %ld\n", za_roundtrip(7), fpmr_rw(5)); return 0; }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%ld %ld\n".as_ptr(), za_roundtrip(7i64), fpmr_rw(5i64))
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld %ld\n".as_ptr(), za_roundtrip(7), fpmr_rw(5)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

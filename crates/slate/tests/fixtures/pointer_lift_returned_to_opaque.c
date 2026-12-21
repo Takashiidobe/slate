@@ -42,10 +42,10 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%zu %d\n".as_ptr(),
 // CHECK-NEXT:             strlen(
-// CHECK-NEXT:                 pick(1i32, a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8)
+// CHECK-NEXT:                 pick(1, a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8)
 // CHECK-NEXT:                     as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:             score(&x, &y, 0i32),
+// CHECK-NEXT:             score(&x, &y, 0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

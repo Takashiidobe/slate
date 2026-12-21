@@ -65,7 +65,7 @@ int main(void) {
 // CHECK-NEXT:     for i in flags.iter().copied() {
 // CHECK-NEXT:         set += i as i32;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", set, sieve(64i32));
+// CHECK-NEXT:     println!("{} {}", set, sieve(64));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

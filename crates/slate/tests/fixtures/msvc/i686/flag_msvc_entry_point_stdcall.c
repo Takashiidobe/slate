@@ -63,13 +63,13 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::null_mut::<()>(),
 // CHECK-NEXT:             core::ptr::null_mut::<()>(),
 // CHECK-NEXT:             c"x".as_ptr() as *mut i8,
-// CHECK-NEXT:             4i32,
+// CHECK-NEXT:             4,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }) != 5 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if (unsafe {
-// CHECK-NEXT:         dll.unwrap()(core::ptr::null_mut::<()>(), 3u32, core::ptr::null_mut::<()>())
+// CHECK-NEXT:         dll.unwrap()(core::ptr::null_mut::<()>(), 3, core::ptr::null_mut::<()>())
 // CHECK-NEXT:     }) != 6 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }

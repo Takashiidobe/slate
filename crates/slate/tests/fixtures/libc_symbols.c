@@ -138,7 +138,7 @@ int main(void) {
 // CHECK-NEXT:             written as i64,
 // CHECK-NEXT:             received as i64,
 // CHECK-NEXT:             result as i32,
-// CHECK-NEXT:             limit_value(4u64) as u64,
+// CHECK-NEXT:             limit_value(4) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

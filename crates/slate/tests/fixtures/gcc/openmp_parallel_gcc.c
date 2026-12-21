@@ -255,8 +255,8 @@ int main(void) {
 // CHECK-NEXT: static mut calls: i32 = unsafe { core::mem::zeroed() };
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = vla_sum(4i32);
-// CHECK-NEXT:     println!("vla {} {}", vla_sum(3i32), [[V_0]]);
+// CHECK-NEXT:     let [[V_0]]: i32 = vla_sum(4);
+// CHECK-NEXT:     println!("vla {} {}", vla_sum(3), [[V_0]]);
 // CHECK-NEXT:     let first: i32 = bump();
 // CHECK-NEXT:     let second: i32 = bump();
 // CHECK-NEXT:     println!("static {} {}", first, second);
@@ -294,9 +294,9 @@ int main(void) {
 // CHECK-NEXT:         sizes.0[3],
 // CHECK-NEXT:         sizes.0[4]
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = team_size(3i32);
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = team_size(2i32);
-// CHECK-NEXT:     println!("teams {} {} {}", team_size(1i32), [[V_3]], [[V_2]]);
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = team_size(3);
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = team_size(2);
+// CHECK-NEXT:     println!("teams {} {} {}", team_size(1), [[V_3]], [[V_2]]);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "hits {} {} {} {}",
 // CHECK-NEXT:         unsafe { global_hits.0[0] },

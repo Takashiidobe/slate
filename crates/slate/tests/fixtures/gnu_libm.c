@@ -374,10 +374,10 @@ int main(void) {
 // CHECK-NEXT:     total += ((unsafe { j0(1.0f64) == j0(1.0f64) }) && (unsafe { j0(1.0f64) }) > 0.7f64)
 // CHECK-NEXT:         as i32;
 // CHECK-NEXT:     total += ((unsafe { j1(1.0f64) }) > 0.4f64) as i32;
-// CHECK-NEXT:     total += ((unsafe { jn(2i32, 1.0f64) }) > 0.1f64) as i32;
+// CHECK-NEXT:     total += ((unsafe { jn(2, 1.0f64) }) > 0.1f64) as i32;
 // CHECK-NEXT:     total += ((unsafe { y0(1.0f64) }) > 0.08f64) as i32;
 // CHECK-NEXT:     total += ((unsafe { y1(1.0f64) }) < 0.0f64) as i32;
-// CHECK-NEXT:     total += ((unsafe { yn(2i32, 1.0f64) }) < 0.0f64) as i32;
+// CHECK-NEXT:     total += ((unsafe { yn(2, 1.0f64) }) < 0.0f64) as i32;
 // CHECK-NEXT:     total += ((unsafe { j0f(1.0f32) }) > 0.7f32) as i32;
 // CHECK-NEXT:     total += ((unsafe { y0f(1.0f32) }) > 0.08f32) as i32;
 // CHECK-NEXT:     total
@@ -385,9 +385,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_fenv_extensions() -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     total += ((unsafe { feenableexcept(0x04i32) }) != -1) as i32;
+// CHECK-NEXT:     total += ((unsafe { feenableexcept(0x04) }) != -1) as i32;
 // CHECK-NEXT:     total += ((unsafe { fegetexcept() }) & 0x04 != 0) as i32;
-// CHECK-NEXT:     total += ((unsafe { fedisableexcept(0x04i32) }) != -1) as i32;
+// CHECK-NEXT:     total += ((unsafe { fedisableexcept(0x04) }) != -1) as i32;
 // CHECK-NEXT:     total += ((unsafe { fegetexcept() }) & 0x04 == 0) as i32;
 // CHECK-NEXT:     total
 // CHECK-NEXT: }

@@ -68,7 +68,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let p: pair = make_pair(3i32, 4i32);
+// CHECK-NEXT:     let p: pair = make_pair(3, 4);
 // CHECK-NEXT:     println!("{} {}", p.a, p.b);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

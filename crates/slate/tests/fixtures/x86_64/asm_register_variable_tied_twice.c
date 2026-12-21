@@ -51,11 +51,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld\n".as_ptr(),
-// CHECK-NEXT:             tied_twice(21i64),
-// CHECK-NEXT:             input_twice(50i64),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%ld %ld\n".as_ptr(), tied_twice(21), input_twice(50))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

@@ -125,13 +125,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         add_mem(2i32, 5i32),
-// CHECK-NEXT:         field_and_index(),
-// CHECK-NEXT:         sized(),
-// CHECK-NEXT:         indexed(2i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {} {}", add_mem(2, 5), field_and_index(), sized(), indexed(2));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

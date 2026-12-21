@@ -96,7 +96,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { (*origin).x },
 // CHECK-NEXT:         unsafe { (*origin).y },
 // CHECK-NEXT:         unsafe { *primes.add(3) },
-// CHECK-NEXT:         sum(unsafe { primes as *const i32 }, 4i32)
+// CHECK-NEXT:         sum(unsafe { primes as *const i32 }, 4)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
@@ -132,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:                 })
 // CHECK-NEXT:                 .as_mut_ptr() as *const i32
 // CHECK-NEXT:         },
-// CHECK-NEXT:         4i32,
+// CHECK-NEXT:         4,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {}", copied.x, copied.y, total);
 // CHECK-NEXT:     0

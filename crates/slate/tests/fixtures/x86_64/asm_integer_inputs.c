@@ -644,11 +644,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %ld %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             same_int(-1i32),
-// CHECK-NEXT:             same_typedef(-2i64),
-// CHECK-NEXT:             same_short(-3i16) as i32,
-// CHECK-NEXT:             widened(-4i8, true),
-// CHECK-NEXT:             byte_register(-5i8),
+// CHECK-NEXT:             same_int(-1),
+// CHECK-NEXT:             same_typedef(-2),
+// CHECK-NEXT:             same_short(-3) as i32,
+// CHECK-NEXT:             widened(-4, true),
+// CHECK-NEXT:             byte_register(-5),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -672,18 +672,18 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             chosen(0i32),
-// CHECK-NEXT:             chosen(1i32),
+// CHECK-NEXT:             chosen(0),
+// CHECK-NEXT:             chosen(1),
 // CHECK-NEXT:             negated(1i64 << 33i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{} {} {}", truth(2i32, 2i32), truth(0i32, 1i32), truth(3i32, 4i32));
+// CHECK-NEXT:     println!("{} {} {}", truth(2, 2), truth(0, 1), truth(3, 4));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %ld\n".as_ptr(),
-// CHECK-NEXT:             statement_expression(4i32),
-// CHECK-NEXT:             from_macro(10i32),
+// CHECK-NEXT:             statement_expression(4),
+// CHECK-NEXT:             from_macro(10),
 // CHECK-NEXT:             difference(
 // CHECK-NEXT:                 pair.as_mut_ptr() as *const i32,
 // CHECK-NEXT:                 pair.as_mut_ptr().add(2) as *const i32,
@@ -695,11 +695,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %u %ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             tied_same(1i32),
-// CHECK-NEXT:             tied_sign(-3i32),
+// CHECK-NEXT:             tied_same(1),
+// CHECK-NEXT:             tied_sign(-3),
 // CHECK-NEXT:             tied_pointer(c"a".as_ptr()),
 // CHECK-NEXT:             tied_literal(),
-// CHECK-NEXT:             tied_static(-6i64),
+// CHECK-NEXT:             tied_static(-6),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -707,10 +707,10 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             read_write(1i32),
-// CHECK-NEXT:             pinned_staged_twice(&mut slot, 21i64),
-// CHECK-NEXT:             rbx_input(-11i64),
-// CHECK-NEXT:             rbx_tied(-12i64),
+// CHECK-NEXT:             read_write(1),
+// CHECK-NEXT:             pinned_staged_twice(&mut slot, 21),
+// CHECK-NEXT:             rbx_input(-11),
+// CHECK-NEXT:             rbx_tied(-12),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

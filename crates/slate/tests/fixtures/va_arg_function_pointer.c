@@ -49,7 +49,7 @@ int main(void) {
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             invoke(
-// CHECK-NEXT:                 4i32,
+// CHECK-NEXT:                 4,
 // CHECK-NEXT:                 core::mem::transmute::<Option<unsafe extern "C-unwind" fn(i32) -> i32>, *const u8>(
 // CHECK-NEXT:                     Some(twice),
 // CHECK-NEXT:                 ),
@@ -60,7 +60,7 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             invoke(
-// CHECK-NEXT:                 7i32,
+// CHECK-NEXT:                 7,
 // CHECK-NEXT:                 core::mem::transmute::<Option<unsafe extern "C-unwind" fn(i32) -> i32>, *const u8>(
 // CHECK-NEXT:                     Some(twice),
 // CHECK-NEXT:                 ),

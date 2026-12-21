@@ -51,10 +51,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         classify(810000u32),
-// CHECK-NEXT:         classify(540000u32),
-// CHECK-NEXT:         classify(405000u32),
-// CHECK-NEXT:         classify(7u32)
+// CHECK-NEXT:         classify(810000),
+// CHECK-NEXT:         classify(540000),
+// CHECK-NEXT:         classify(405000),
+// CHECK-NEXT:         classify(7)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

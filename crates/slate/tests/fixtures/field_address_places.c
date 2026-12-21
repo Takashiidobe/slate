@@ -135,17 +135,17 @@ int main(void) {
 // CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     local.link = core::ptr::addr_of_mut!(spare);
-// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(local.id), 5i32);
-// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(local.inner.value), 3i32);
-// CHECK-NEXT:     bump(unsafe { local.items.as_mut_ptr().add(2) }, 100i32);
+// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(local.id), 5);
+// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(local.inner.value), 3);
+// CHECK-NEXT:     bump(unsafe { local.items.as_mut_ptr().add(2) }, 100);
 // CHECK-NEXT:     scale(core::ptr::addr_of_mut!(local.inner.weight), 4.0f64);
-// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!((*local.link).value) }, 9i32);
+// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!((*local.link).value) }, 9);
 // CHECK-NEXT:     scale(unsafe { core::ptr::addr_of_mut!((*local.link).weight) }, 8.0f64);
-// CHECK-NEXT:     let slot: *mut i32 = pick(core::ptr::addr_of_mut!(local), 3i32);
+// CHECK-NEXT:     let slot: *mut i32 = pick(core::ptr::addr_of_mut!(local), 3);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *slot = *slot * 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i32 = pick(core::ptr::addr_of_mut!(local), 0i32);
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i32 = pick(core::ptr::addr_of_mut!(local), 0);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *[[V_0]] += 1000;
 // CHECK-NEXT:     }
@@ -154,8 +154,8 @@ int main(void) {
 // CHECK-NEXT:         (*inner).value += 50;
 // CHECK-NEXT:         global_outer.id = 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!(global_outer.id) }, 4i32);
-// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!(global_outer.inner.value) }, 11i32);
+// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!(global_outer.id) }, 4);
+// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!(global_outer.inner.value) }, 11);
 // CHECK-NEXT:     scale(unsafe { core::ptr::addr_of_mut!(global_outer.inner.weight) }, 2.0f64);
 // CHECK-NEXT:     let global_slot: *mut i32 = unsafe {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!(global_outer.items) as *mut i32).add(1)
@@ -164,7 +164,7 @@ int main(void) {
 // CHECK-NEXT:         *global_slot = 77;
 // CHECK-NEXT:         global_outer.link = core::ptr::addr_of_mut!(global_outer.inner);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!((*global_outer.link).value) }, 1i32);
+// CHECK-NEXT:     bump(unsafe { core::ptr::addr_of_mut!((*global_outer.link).value) }, 1);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {}",
 // CHECK-NEXT:         local.id,

@@ -32,14 +32,14 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         pragma_weak_target(29i32),
+// CHECK-NEXT:         pragma_weak_target(29),
 // CHECK-NEXT:         (({
 // CHECK-NEXT:             let __slate_function: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(
 // CHECK-NEXT:                 pragma_weak_target,
 // CHECK-NEXT:             );
 // CHECK-NEXT:             __slate_function
 // CHECK-NEXT:         }) == Some(pragma_weak_target)) as i32,
-// CHECK-NEXT:         pragma_renamed(13i32)
+// CHECK-NEXT:         pragma_renamed(13)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

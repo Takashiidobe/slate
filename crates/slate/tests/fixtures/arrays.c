@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", sum_array());
-// CHECK-NEXT:     println!("{}", pick_index(1i32));
+// CHECK-NEXT:     println!("{}", pick_index(1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

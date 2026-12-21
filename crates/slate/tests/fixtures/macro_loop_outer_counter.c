@@ -29,7 +29,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! TAKE {
 // CHECK-NEXT:     ($v:expr, $s:expr) => {
 // CHECK-NEXT:         $v = $s;
-// CHECK-NEXT:         bar(0i32, $v.x[0]);
+// CHECK-NEXT:         bar(0, $v.x[0]);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

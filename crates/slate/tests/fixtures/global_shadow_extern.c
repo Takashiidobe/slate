@@ -80,9 +80,9 @@ int late = 99;
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let before: i32 = unsafe { total };
 // CHECK-NEXT:     let mut total__0: i32 = 3;
-// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(total__0), 4i32);
+// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(total__0), 4);
 // CHECK-NEXT:     println!("local {}", total__0);
-// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(total), 5i32);
+// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(total), 5);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         scale = 7;
 // CHECK-NEXT:     }

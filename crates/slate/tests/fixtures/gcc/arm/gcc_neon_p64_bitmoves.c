@@ -120,15 +120,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vbsl_p64".as_ptr(), core::ptr::addr_of_mut!(sel) as *const (), 8) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbsl_p64".as_ptr(), core::ptr::addr_of_mut!(sel) as *const (), 8i32)
+// CHECK-NEXT:         dump(c"vdup_lane_p64".as_ptr(), core::ptr::addr_of_mut!(dup) as *const (), 8)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vdup_lane_p64".as_ptr(), core::ptr::addr_of_mut!(dup) as *const (), 8i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vext_p64".as_ptr(), core::ptr::addr_of_mut!(ext) as *const (), 8i32)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vext_p64".as_ptr(), core::ptr::addr_of_mut!(ext) as *const (), 8) };
 // CHECK-NEXT:     let aq: core::arch::arm::uint64x2_t = core::arch::arm::uint64x2_t::from(
 // CHECK-NEXT:         <core::simd::Simd<u64, 2>>::from(
 // CHECK-NEXT:             unsafe {
@@ -166,17 +162,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { core::arch::arm::vextq_u64::<{ 1i32 }>(aq, bq) },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vbslq_p64".as_ptr(), core::ptr::addr_of_mut!(selq) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vbslq_p64".as_ptr(), core::ptr::addr_of_mut!(selq) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"vdupq_lane_p64".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(dupq) as *const (),
-// CHECK-NEXT:             16i32,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         dump(c"vdupq_lane_p64".as_ptr(), core::ptr::addr_of_mut!(dupq) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vextq_p64".as_ptr(), core::ptr::addr_of_mut!(extq) as *const (), 16i32)
+// CHECK-NEXT:         dump(c"vextq_p64".as_ptr(), core::ptr::addr_of_mut!(extq) as *const (), 16)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -205,14 +197,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vcvtq_low_bf16_f32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(lo_half) as *const (),
-// CHECK-NEXT:             8i32,
+// CHECK-NEXT:             8,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         dump(
 // CHECK-NEXT:             c"vcvtq_high_bf16_f32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(hi) as *const (),
-// CHECK-NEXT:             16i32,
+// CHECK-NEXT:             16,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -223,8 +215,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         test_p64(
 // CHECK-NEXT:             0x0123456789abcdefu64.wrapping_mul(argc as u64),
-// CHECK-NEXT:             0xfedcba9876543210u64,
-// CHECK-NEXT:             0x1122334455667788u64,
+// CHECK-NEXT:             0xfedcba9876543210,
+// CHECK-NEXT:             0x1122334455667788,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { test_bf16_cvt() };

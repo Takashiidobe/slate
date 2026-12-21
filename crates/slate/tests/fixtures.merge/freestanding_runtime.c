@@ -58,11 +58,11 @@ int main(void) {
 // CHECK-NEXT:     let mut buffer: __SlateAlignLargeArray<[i32; 4]> = __SlateAlignLargeArray([0i32; 4]);
 // CHECK-NEXT:     memset(
 // CHECK-NEXT:         buffer.0.as_mut_ptr() as *mut (),
-// CHECK-NEXT:         0i32,
+// CHECK-NEXT:         0,
 // CHECK-NEXT:         core::mem::size_of::<[i32; 4]>() as c_ulong,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     step(3i32);
-// CHECK-NEXT:     step(4i32);
+// CHECK-NEXT:     step(3);
+// CHECK-NEXT:     step(4);
 // CHECK-NEXT:     unsafe { console_put(counter + buffer.0[2]) };
 // CHECK-NEXT:     ((unsafe { counter }) != 7) as i32
 // CHECK-NEXT: }

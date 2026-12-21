@@ -457,8 +457,8 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
 // CHECK-NEXT:         extra.0.hash == core::ptr::addr_of!(vt_a.0)
-// CHECK-NEXT:             && (unsafe { (*extra.0.hash).r#fn.unwrap()(5i32) }) == 15
-// CHECK-NEXT:             && (unsafe { extra.0.fallback.unwrap()(5i32) }) == 12
+// CHECK-NEXT:             && (unsafe { (*extra.0.hash).r#fn.unwrap()(5) }) == 15
+// CHECK-NEXT:             && (unsafe { extra.0.fallback.unwrap()(5) }) == 12
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
 // CHECK-NEXT:         (unsafe { strcmp(extra.0.alg, c"Ed25519".as_ptr()) }) == 0

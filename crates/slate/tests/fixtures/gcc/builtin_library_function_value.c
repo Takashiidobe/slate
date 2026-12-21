@@ -57,14 +57,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = (pick(0i32) == None) as i32;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i64 = unsafe { q.unwrap()(-40i64) };
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = (pick(0) == None) as i32;
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i64 = unsafe { q.unwrap()(-40) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %ld %d\n".as_ptr(), p.unwrap()(-3i32), [[V_1]], [[V_0]])
+// CHECK-NEXT:         slate_support::printf(c"%d %ld %d\n".as_ptr(), p.unwrap()(-3), [[V_1]], [[V_0]])
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", unsafe { pick(1i32).unwrap()(-7i32) });
+// CHECK-NEXT:     println!("{}", unsafe { pick(1).unwrap()(-7) });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -100,7 +100,7 @@ int main(void) {
 // CHECK-NEXT:         printf(
 // CHECK-NEXT:             c"%d %d\n".as_ptr(),
 // CHECK-NEXT:             config_score(&config),
-// CHECK-NEXT:             (*config.funcs).attach.unwrap()(config.pending, 2i32),
+// CHECK-NEXT:             (*config.funcs).attach.unwrap()(config.pending, 2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     0

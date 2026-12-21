@@ -26,7 +26,7 @@ int main(void) {
 // CHECK-NEXT:     let a: i64 = 5000000000;
 // CHECK-NEXT:     let ua: u64 = 9000000000;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), ladd(a, 1i64)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), ladd(a, 1)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), ua) };

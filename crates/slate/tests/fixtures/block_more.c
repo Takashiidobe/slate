@@ -420,7 +420,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let twice: *mut core::ffi::c_void = compose(make_scaler(2i32), make_scaler(3i32));
+// CHECK-NEXT:     let twice: *mut core::ffi::c_void = compose(make_scaler(2), make_scaler(3));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         {

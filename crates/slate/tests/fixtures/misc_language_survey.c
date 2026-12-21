@@ -54,7 +54,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{} {}", escape_e as i32, escape_unknown as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), 1u64) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", add(3i32, 4i32));
+// CHECK-NEXT:     println!("{}", add(3, 4));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

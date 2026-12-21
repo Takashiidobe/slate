@@ -145,7 +145,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let [[T_2:__t[0-9]+]] = next(-300i32);
+// CHECK-NEXT:     let [[T_2:__t[0-9]+]] = next(-300);
 // CHECK-NEXT:     let mut [[T_3:__t[0-9]+]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(*core::ptr::addr_of_mut!(gs.__slate_bits_0)),
@@ -176,7 +176,7 @@ int main(void) {
 // CHECK-NEXT:             [[T_5]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[T_6:__t[0-9]+]] = next(0x1ffffi32) as u32;
+// CHECK-NEXT:     let [[T_6:__t[0-9]+]] = next(0x1ffff) as u32;
 // CHECK-NEXT:     let mut [[T_7:__t[0-9]+]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of_mut!(ls.__slate_bits_0))
 // CHECK-NEXT:     };

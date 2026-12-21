@@ -19,8 +19,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", ishl(1i32, 4i32));
-// CHECK-NEXT:     println!("{}", ishl(3i32, 5i32));
+// CHECK-NEXT:     println!("{}", ishl(1, 4));
+// CHECK-NEXT:     println!("{}", ishl(3, 5));
 // CHECK-NEXT:     let u: u32 = 1;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u << 31i32) };

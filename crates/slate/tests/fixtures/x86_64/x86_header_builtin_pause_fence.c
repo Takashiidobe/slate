@@ -77,7 +77,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { __slate_intrinsic_6f7c5327cf9e8272() };
 // CHECK-NEXT:         sum += i;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let __slate_printf_arg0 = spin_until(&mut flag, 5i32);
+// CHECK-NEXT:     let __slate_printf_arg0 = spin_until(&mut flag, 5);
 // CHECK-NEXT:     println!("spins={} sum={}", __slate_printf_arg0, sum);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

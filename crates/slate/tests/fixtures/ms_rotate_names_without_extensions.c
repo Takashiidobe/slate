@@ -18,7 +18,7 @@ unsigned _rotr(unsigned value, int count) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     ((_rotl8(8u8, 2u8) as i32) != 10 || _rotr(9u32, 3i32) != 6) as i32
+// CHECK-NEXT:     ((_rotl8(8, 2) as i32) != 10 || _rotr(9, 3) != 6) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn _rotl8(value: u8, count: u8) -> u8 {

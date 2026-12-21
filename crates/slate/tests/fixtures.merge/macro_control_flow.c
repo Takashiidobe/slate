@@ -172,30 +172,28 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut text: [c_char; 4] = slate_support::__slate_chars(b"abc\0");
-// CHECK-NEXT:     let buffer: *mut i32 = guarded_buffer(5i32);
+// CHECK-NEXT:     let buffer: *mut i32 = guarded_buffer(5);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), checks(-1i32), checks(1i32))
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), checks(-1), checks(1)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), tail_only(4i32), trace) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), tail_only(4), trace) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", checks(-1i32), checks(1i32));
-// CHECK-NEXT:         println!("{} {}", tail_only(4i32), unsafe { trace });
+// CHECK-NEXT:         println!("{} {}", checks(-1), checks(1));
+// CHECK-NEXT:         println!("{} {}", tail_only(4), unsafe { trace });
 // CHECK-NEXT:     }
-// CHECK-NEXT:     bails(1i32);
-// CHECK-NEXT:     bails(0i32);
+// CHECK-NEXT:     bails(1);
+// CHECK-NEXT:     bails(0);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -203,9 +201,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 nested(0i32),
-// CHECK-NEXT:                 nested(2i32),
-// CHECK-NEXT:                 nested(-1i32),
+// CHECK-NEXT:                 nested(0),
+// CHECK-NEXT:                 nested(2),
+// CHECK-NEXT:                 nested(-1),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -214,13 +212,13 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {}", nested(0i32), nested(2i32), nested(-1i32));
+// CHECK-NEXT:         println!("{} {} {}", nested(0), nested(2), nested(-1));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %d\n".as_ptr(),
-// CHECK-NEXT:             guarded_pointer(text.as_mut_ptr() as *mut c_char, 1i32),
-// CHECK-NEXT:             guarded_pointer(core::ptr::null_mut::<c_char>(), 1i32).is_null() as i32,
+// CHECK-NEXT:             guarded_pointer(text.as_mut_ptr() as *mut c_char, 1),
+// CHECK-NEXT:             guarded_pointer(core::ptr::null_mut::<c_char>(), 1).is_null() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -232,7 +230,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
 // CHECK-NEXT:                 *buffer.add(0),
-// CHECK-NEXT:                 guarded_buffer(-1i32).is_null() as i32,
+// CHECK-NEXT:                 guarded_buffer(-1).is_null() as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -242,11 +240,11 @@ int main(void) {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
 // CHECK-NEXT:             unsafe { *buffer.add(0) },
-// CHECK-NEXT:             guarded_buffer(-1i32).is_null() as i32
+// CHECK-NEXT:             guarded_buffer(-1).is_null() as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut cell: i32 = 1;
-// CHECK-NEXT:     let fresh: *mut i32 = hidden_buffer_return(8i32);
+// CHECK-NEXT:     let fresh: *mut i32 = hidden_buffer_return(8);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -254,8 +252,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 *hidden_null_return(core::ptr::addr_of_mut!(cell), 2i32),
-// CHECK-NEXT:                 hidden_null_return(core::ptr::addr_of_mut!(cell), -1i32).is_null() as i32,
+// CHECK-NEXT:                 *hidden_null_return(core::ptr::addr_of_mut!(cell), 2),
+// CHECK-NEXT:                 hidden_null_return(core::ptr::addr_of_mut!(cell), -1).is_null() as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -268,7 +266,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
 // CHECK-NEXT:                 *fresh.add(0),
-// CHECK-NEXT:                 hidden_buffer_return(-1i32).is_null() as i32,
+// CHECK-NEXT:                 hidden_buffer_return(-1).is_null() as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -277,13 +275,13 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { *hidden_null_return(core::ptr::addr_of_mut!(cell), 2i32) },
-// CHECK-NEXT:             hidden_null_return(core::ptr::addr_of_mut!(cell), -1i32).is_null() as i32
+// CHECK-NEXT:             unsafe { *hidden_null_return(core::ptr::addr_of_mut!(cell), 2) },
+// CHECK-NEXT:             hidden_null_return(core::ptr::addr_of_mut!(cell), -1).is_null() as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
 // CHECK-NEXT:             unsafe { *fresh.add(0) },
-// CHECK-NEXT:             hidden_buffer_return(-1i32).is_null() as i32
+// CHECK-NEXT:             hidden_buffer_return(-1).is_null() as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { free(fresh as *mut core::ffi::c_void) };
@@ -294,8 +292,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 value_position(-1i32),
-// CHECK-NEXT:                 value_position(2i32),
+// CHECK-NEXT:                 value_position(-1),
+// CHECK-NEXT:                 value_position(2),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -307,9 +305,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 in_switch(0i32),
-// CHECK-NEXT:                 in_switch(1i32),
-// CHECK-NEXT:                 in_switch(2i32),
+// CHECK-NEXT:                 in_switch(0),
+// CHECK-NEXT:                 in_switch(1),
+// CHECK-NEXT:                 in_switch(2),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -318,7 +316,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), in_loop(6i32), trace) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), in_loop(6), trace) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
@@ -326,16 +324,16 @@ int main(void) {
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), with_goto(1i32), with_goto(-1i32))
+// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), with_goto(1), with_goto(-1))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", value_position(-1i32), value_position(2i32));
-// CHECK-NEXT:         println!("{} {} {}", in_switch(0i32), in_switch(1i32), in_switch(2i32));
-// CHECK-NEXT:         println!("{} {}", in_loop(6i32), unsafe { trace });
-// CHECK-NEXT:         println!("{} {}", with_goto(1i32), with_goto(-1i32));
+// CHECK-NEXT:         println!("{} {}", value_position(-1), value_position(2));
+// CHECK-NEXT:         println!("{} {} {}", in_switch(0), in_switch(1), in_switch(2));
+// CHECK-NEXT:         println!("{} {}", in_loop(6), unsafe { trace });
+// CHECK-NEXT:         println!("{} {}", with_goto(1), with_goto(-1));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { free(buffer as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0

@@ -75,8 +75,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     compute(1i32);
-// CHECK-NEXT:     compute(0i32);
+// CHECK-NEXT:     compute(1);
+// CHECK-NEXT:     compute(0);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -144,15 +144,15 @@ int main(void) {
 // CHECK-NEXT:     let mut a: [i8; 6] = slate_support::__slate_chars(b"slate\0");
 // CHECK-NEXT:     let mut b: [i8; 6] = slate_support::__slate_chars(b"slatf\0");
 // CHECK-NEXT:     let mut word: u32 = 0;
-// CHECK-NEXT:     set_bit(5i32, core::ptr::addr_of_mut!(word) as *mut ());
+// CHECK-NEXT:     set_bit(5, core::ptr::addr_of_mut!(word) as *mut ());
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %u %u %d %u %.1f\n".as_ptr(),
-// CHECK-NEXT:             bytes_differ(a.as_mut_ptr() as *const (), b.as_mut_ptr() as *const (), 5u32),
-// CHECK-NEXT:             bytes_differ(a.as_mut_ptr() as *const (), b.as_mut_ptr() as *const (), 4u32),
-// CHECK-NEXT:             sum_via_esi(40u32, 2u32),
-// CHECK-NEXT:             clobber_esi(5u32),
+// CHECK-NEXT:             bytes_differ(a.as_mut_ptr() as *const (), b.as_mut_ptr() as *const (), 5),
+// CHECK-NEXT:             bytes_differ(a.as_mut_ptr() as *const (), b.as_mut_ptr() as *const (), 4),
+// CHECK-NEXT:             sum_via_esi(40, 2),
+// CHECK-NEXT:             clobber_esi(5),
 // CHECK-NEXT:             fpu_status(),
 // CHECK-NEXT:             word,
 // CHECK-NEXT:             root(16.0f64),

@@ -48,9 +48,9 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "sse4.2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn crc_bytes() -> u32 {
-// CHECK-NEXT:     let mut crc: u32 = unsafe { __crc32b(0u32, 0x12u8) };
-// CHECK-NEXT:     crc = unsafe { __crc32w(crc, 0x3456u16) };
-// CHECK-NEXT:     unsafe { __crc32d(crc, 0x789abcdeu32) }
+// CHECK-NEXT:     let mut crc: u32 = unsafe { __crc32b(0, 0x12) };
+// CHECK-NEXT:     crc = unsafe { __crc32w(crc, 0x3456) };
+// CHECK-NEXT:     unsafe { __crc32d(crc, 0x789abcde) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

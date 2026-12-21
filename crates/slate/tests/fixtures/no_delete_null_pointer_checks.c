@@ -135,9 +135,9 @@ int main(void) {
 // CHECK-NEXT:     let pair: pair = pair { first: 7, second: 8 };
 // CHECK-NEXT:     let wire: wire = wire { tag: b'w' as i8, length: 9 };
 // CHECK-NEXT:     let mut out: i32 = 0;
-// CHECK-NEXT:     store_then_check(&mut out, 10i32);
+// CHECK-NEXT:     store_then_check(&mut out, 10);
 // CHECK-NEXT:     let __slate_printf_arg0 = load_then_check(unsafe { values.as_mut_ptr().add(1) });
-// CHECK-NEXT:     let __slate_printf_arg2 = index_then_check(values.as_mut_ptr() as *const i32, 3i32);
+// CHECK-NEXT:     let __slate_printf_arg2 = index_then_check(values.as_mut_ptr() as *const i32, 3);
 // CHECK-NEXT:     let __slate_printf_arg5 = call_or_zero(
 // CHECK-NEXT:         Some(unchecked),
 // CHECK-NEXT:         unsafe { values.as_mut_ptr().add(0) },

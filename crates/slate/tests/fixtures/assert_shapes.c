@@ -205,10 +205,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", operands(3i32));
-// CHECK-NEXT:     println!("{}", effects(3i32));
-// CHECK-NEXT:     println!("{}", types(1.5f64, c"text".as_ptr(), true, 4i32));
-// CHECK-NEXT:     println!("{}", macros(3i32));
+// CHECK-NEXT:     println!("{}", operands(3));
+// CHECK-NEXT:     println!("{}", effects(3));
+// CHECK-NEXT:     println!("{}", types(1.5f64, c"text".as_ptr(), true, 4));
+// CHECK-NEXT:     println!("{}", macros(3));
 // CHECK-NEXT:     println!("{}", unsafe { calls });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

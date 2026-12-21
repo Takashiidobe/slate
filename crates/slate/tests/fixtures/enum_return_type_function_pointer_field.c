@@ -73,10 +73,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut d: Dispatcher = Dispatcher::ZERO;
 // CHECK-NEXT:     d.run = Some(succeed);
-// CHECK-NEXT:     unsafe { d.run.unwrap()(1i32) };
+// CHECK-NEXT:     unsafe { d.run.unwrap()(1) };
 // CHECK-NEXT:     let a: i32 = unsafe { lastCode };
 // CHECK-NEXT:     d.run = Some(fail);
-// CHECK-NEXT:     unsafe { d.run.unwrap()(2i32) };
+// CHECK-NEXT:     unsafe { d.run.unwrap()(2) };
 // CHECK-NEXT:     let b: i32 = unsafe { lastCode };
 // CHECK-NEXT:     println!("{} {}", a, b);
 // CHECK-NEXT:     0

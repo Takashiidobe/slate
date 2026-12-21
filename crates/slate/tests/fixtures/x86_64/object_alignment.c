@@ -146,12 +146,12 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..32i32 {
 // CHECK-NEXT:         block.0[i as usize] = (i + depth) as u8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut ok: bool = aligned(row.0.as_mut_ptr() as *const (), 16u64) != 0
-// CHECK-NEXT:         && aligned(line.0.as_mut_ptr() as *const (), 64u64) != 0
-// CHECK-NEXT:         && aligned(block.0.as_mut_ptr() as *const (), 16u64) != 0
-// CHECK-NEXT:         && aligned(core::ptr::addr_of_mut!(word.0) as *const (), 16u64) != 0;
+// CHECK-NEXT:     let mut ok: bool = aligned(row.0.as_mut_ptr() as *const (), 16) != 0
+// CHECK-NEXT:         && aligned(line.0.as_mut_ptr() as *const (), 64) != 0
+// CHECK-NEXT:         && aligned(block.0.as_mut_ptr() as *const (), 16) != 0
+// CHECK-NEXT:         && aligned(core::ptr::addr_of_mut!(word.0) as *const (), 16) != 0;
 // CHECK-NEXT:     ok = ok
-// CHECK-NEXT:         && sum_vectors(row.0.as_mut_ptr() as *const u64, 4i32)
+// CHECK-NEXT:         && sum_vectors(row.0.as_mut_ptr() as *const u64, 4)
 // CHECK-NEXT:             == 6u64.wrapping_add(depth as u64);
 // CHECK-NEXT:     if depth > 0 {
 // CHECK-NEXT:         ok = ok && locals(depth - 1) != 0;
@@ -164,10 +164,10 @@ int main(void) {
 // CHECK-NEXT:     let mut count: i32 = 0;
 // CHECK-NEXT:     let mut values: __SlateAlign16<[u64; 2]> = __SlateAlign16([10u64, 20u64]);
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         if aligned(values.0.as_mut_ptr() as *const (), 16u64) == 0 {
+// CHECK-NEXT:         if aligned(values.0.as_mut_ptr() as *const (), 16) == 0 {
 // CHECK-NEXT:             return -1;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: u64 = sum_vectors(values.0.as_mut_ptr() as *const u64, 2i32);
+// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: u64 = sum_vectors(values.0.as_mut_ptr() as *const u64, 2);
 // CHECK-NEXT:         values.0[0] = values.0[0].wrapping_add([[V_0]]);
 // CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = count + 1;
 // CHECK-NEXT:         count = [[V_1]];
@@ -188,24 +188,24 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "table {}",
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(table.0) as *const () }, 16u64)
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(table.0) as *const () }, 16)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "small {}",
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(small.0) as *const () }, 16u64)
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(small.0) as *const () }, 16)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "aligned32 {}",
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(aligned32.0) as *const () }, 32u64)
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(aligned32.0) as *const () }, 32)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "bytes {}",
-// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(bytes.0) as *const () }, 16u64)
+// CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(bytes.0) as *const () }, 16)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"table sum %llu\n".as_ptr(),
-// CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(table.0[5]) as *const u64, 64i32) as u64,
+// CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(table.0[5]) as *const u64, 64) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -213,12 +213,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"small sum %llu\n".as_ptr(),
-// CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(small.0) as *const u64, 2i32) as u64,
+// CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(small.0) as *const u64, 2) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("locals {}", locals(5i32));
-// CHECK-NEXT:     println!("dispatched {}", dispatched(4i32));
+// CHECK-NEXT:     println!("locals {}", locals(5));
+// CHECK-NEXT:     println!("dispatched {}", dispatched(4));
 // CHECK-NEXT:     unsafe { (pad0 as i32) + (pad1 as i32) + (pad2 as i32) + (pad3 as i32) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

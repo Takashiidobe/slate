@@ -834,7 +834,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     compute(1i64);
+// CHECK-NEXT:     compute(1);
 // CHECK-NEXT:     let mut sum: i64 = 0;
 // CHECK-NEXT:     for i in 0i32..400i32 {
 // CHECK-NEXT:         sum += unsafe { results.0[i as usize] };

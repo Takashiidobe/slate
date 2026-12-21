@@ -64,8 +64,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%08x %d\n".as_ptr(),
-// CHECK-NEXT:             f32_bits(f32_from(0x7fc00001u32)),
-// CHECK-NEXT:             (f32_from(0x7f800000u32) > 1e38f32) as i32,
+// CHECK-NEXT:             f32_bits(f32_from(0x7fc00001)),
+// CHECK-NEXT:             (f32_from(0x7f800000) > 1e38f32) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

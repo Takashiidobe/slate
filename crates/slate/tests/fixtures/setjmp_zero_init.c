@@ -46,9 +46,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     if (unsafe { _setjmp(core::ptr::addr_of_mut!(frame.0) as *mut __jmp_buf_tag) })
 // CHECK-NEXT:         == 0 {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             longjmp(core::ptr::addr_of_mut!(frame.0) as *mut __jmp_buf_tag, 42i32)
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { longjmp(core::ptr::addr_of_mut!(frame.0) as *mut __jmp_buf_tag, 42) };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("returned");

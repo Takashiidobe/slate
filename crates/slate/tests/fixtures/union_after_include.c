@@ -94,10 +94,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", helper(7i32, 2i32));
-// CHECK-NEXT:     println!("{}", loop_sum(2i32));
-// CHECK-NEXT:     println!("{}", array_pick(1i32));
-// CHECK-NEXT:     println!("{}", union_pick(8i32, 9i32));
+// CHECK-NEXT:     println!("{}", helper(7, 2));
+// CHECK-NEXT:     println!("{}", loop_sum(2));
+// CHECK-NEXT:     println!("{}", array_pick(1));
+// CHECK-NEXT:     println!("{}", union_pick(8, 9));
 // CHECK-NEXT:     println!("{}", FuzzSix);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

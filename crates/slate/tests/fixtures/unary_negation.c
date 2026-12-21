@@ -24,8 +24,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", neg_int(7i32));
-// CHECK-NEXT:     println!("{}", neg_int(-12i32));
+// CHECK-NEXT:     println!("{}", neg_int(7));
+// CHECK-NEXT:     println!("{}", neg_int(-12));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), neg_double(1.5f64)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

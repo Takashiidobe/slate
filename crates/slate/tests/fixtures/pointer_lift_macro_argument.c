@@ -569,8 +569,8 @@ int main(void) {
 // CHECK-NEXT:         maybe_branch(core::ptr::null::<R>())
 // CHECK-NEXT:     );
 // CHECK-NEXT:     fill(ys.as_mut_slice());
-// CHECK-NEXT:     let __slate_printf_arg0 = slice(xs.0.as_mut_ptr() as *const i32, 4i32);
-// CHECK-NEXT:     let __slate_printf_arg2 = slice(ys.as_mut_ptr() as *const i32, 3i32);
+// CHECK-NEXT:     let __slate_printf_arg0 = slice(xs.0.as_mut_ptr() as *const i32, 4);
+// CHECK-NEXT:     let __slate_printf_arg2 = slice(ys.as_mut_ptr() as *const i32, 3);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         __slate_printf_arg0,

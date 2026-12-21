@@ -47,7 +47,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", early(1i32), counted(1i32), late(2i32));
+// CHECK-NEXT:     println!("{} {} {}", early(1), counted(1), late(2));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

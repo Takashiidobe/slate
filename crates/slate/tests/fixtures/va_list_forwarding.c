@@ -257,7 +257,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ld\n".as_ptr(),
-// CHECK-NEXT:             sum_ints(5i32, 1i32, 2i32, 3i32, 4i32, 5i32),
+// CHECK-NEXT:             sum_ints(5, 1i32, 2i32, 3i32, 4i32, 5i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -266,7 +266,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.2f\n".as_ptr(),
 // CHECK-NEXT:             mixed(
-// CHECK-NEXT:                 4i32,
+// CHECK-NEXT:                 4,
 // CHECK-NEXT:                 0i32,
 // CHECK-NEXT:                 10i32,
 // CHECK-NEXT:                 1i32,
@@ -279,12 +279,10 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", unsafe { sum_twice(3i32, 4i32, 5i32, 6i32) });
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%u\n".as_ptr(), unsigned_pair(0i32, 4000000000u32))
-// CHECK-NEXT:     };
+// CHECK-NEXT:     println!("{}", unsafe { sum_twice(3, 4i32, 5i32, 6i32) });
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), unsigned_pair(0, 4000000000u32)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     ((unsafe { sum_ints(3i32, 10i32, 20i32, 30i32) }) % 13) as i32
+// CHECK-NEXT:     ((unsafe { sum_ints(3, 10i32, 20i32, 30i32) }) % 13) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

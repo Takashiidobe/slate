@@ -95,8 +95,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %u %u %u\n".as_ptr(),
 // CHECK-NEXT:             (cpuid_vendor_ebx() != 0) as i32,
-// CHECK-NEXT:             add_via_ebx(40u32, 2u32),
-// CHECK-NEXT:             clobber_ebx(21u32),
+// CHECK-NEXT:             add_via_ebx(40, 2),
+// CHECK-NEXT:             clobber_ebx(21),
 // CHECK-NEXT:             load_via_address(core::ptr::addr_of_mut!(word)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

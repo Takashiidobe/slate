@@ -330,19 +330,19 @@ int main(void) {
 // CHECK-NEXT:     short_circuit();
 // CHECK-NEXT:     conditionals();
 // CHECK-NEXT:     structures();
-// CHECK-NEXT:     positions(2i32);
-// CHECK-NEXT:     positions(5i32);
-// CHECK-NEXT:     positions(9i32);
+// CHECK-NEXT:     positions(2);
+// CHECK-NEXT:     positions(5);
+// CHECK-NEXT:     positions(9);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), with_jumps(3i32)) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), with_jumps(3)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", with_jumps(3i32));
+// CHECK-NEXT:         println!("{}", with_jumps(3));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
@@ -429,7 +429,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{} {} {}", nested, k, TWICE!(k));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let total: i32 = note(1i32) + TWICE!(note(2i32)) + note(3i32);
+// CHECK-NEXT:     let total: i32 = note(1) + TWICE!(note(2)) + note(3);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -491,7 +491,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{} {}", chosen, hit);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let inner: i32 = PICK!(TWICE!(hit) != 0, note(7i32), note(8i32));
+// CHECK-NEXT:     let inner: i32 = PICK!(TWICE!(hit) != 0, note(7), note(8));
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -964,7 +964,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 (one != 0 || TWICE!(note(4i32)) != 0) as i32,
+// CHECK-NEXT:                 (one != 0 || TWICE!(note(4)) != 0) as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -976,7 +976,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 (one != 0 && TWICE!(note(5i32)) != 0) as i32,
+// CHECK-NEXT:                 (one != 0 && TWICE!(note(5)) != 0) as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -1030,11 +1030,11 @@ int main(void) {
 // CHECK-NEXT:                 }) as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:         println!("{}", hit);
-// CHECK-NEXT:         println!("{}", (one != 0 || TWICE!(note(4i32)) != 0) as i32);
-// CHECK-NEXT:         println!("{}", (one != 0 && TWICE!(note(5i32)) != 0) as i32);
+// CHECK-NEXT:         println!("{}", (one != 0 || TWICE!(note(4)) != 0) as i32);
+// CHECK-NEXT:         println!("{}", (one != 0 && TWICE!(note(5)) != 0) as i32);
 // CHECK-NEXT:         println!("{}", hit);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_5]]: bool = note(1i32) != 0 && note(0i32) != 0;
+// CHECK-NEXT:     let [[V_5]]: bool = note(1) != 0 && note(0) != 0;
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -1042,14 +1042,14 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 ([[V_5]] as i32) + ((note(0i32) != 0 || note(2i32) != 0) as i32),
+// CHECK-NEXT:                 ([[V_5]] as i32) + ((note(0) != 0 || note(2) != 0) as i32),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", ([[V_5]] as i32) + ((note(0i32) != 0 || note(2i32) != 0) as i32));
+// CHECK-NEXT:         println!("{}", ([[V_5]] as i32) + ((note(0) != 0 || note(2) != 0) as i32));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     show_trace(c"logic".as_ptr());
 // CHECK-NEXT: }

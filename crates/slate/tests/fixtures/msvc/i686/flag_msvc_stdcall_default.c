@@ -33,7 +33,7 @@ int main(void) {
 // CHECK-NEXT:     if false {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if add(2i32, 3i32) != 5 {
+// CHECK-NEXT:     if add(2, 3) != 5 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

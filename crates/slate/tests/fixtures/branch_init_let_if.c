@@ -119,14 +119,8 @@ int main(void) {
 // CHECK-NEXT:         both(core::ptr::null::<i8>()),
 // CHECK-NEXT:         either(&[97i8, 0i8])
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         zeroed(1i32),
-// CHECK-NEXT:         zeroed(9i32),
-// CHECK-NEXT:         one_armed(1i32),
-// CHECK-NEXT:         one_armed(8i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {}", reads_before(1i32), reads_before(9i32));
+// CHECK-NEXT:     println!("{} {} {} {}", zeroed(1), zeroed(9), one_armed(1), one_armed(8));
+// CHECK-NEXT:     println!("{} {}", reads_before(1), reads_before(9));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

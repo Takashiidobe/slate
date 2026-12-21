@@ -317,6 +317,21 @@ impl FunctionLowerer<'_, '_> {
                 let expected = crate::libc_catalog::parameters(&support.shape)[index].to_string();
                 let vector = support.vectors.parameters.get(index).copied().flatten();
                 lowered = self.support_argument(argument, lowered, &expected, vector)?;
+            } else if !variadic
+                && known.is_none()
+                && boundary
+                    .as_ref()
+                    .and_then(|boundary| boundary.argument(index))
+                    .is_none()
+                && let ir::Type::Function { parameters, .. } = self.tables.resolve_type(signature)
+                && let Some(param_ty) = parameters.get(index)
+            {
+                let expected = self.lower_type(param_ty)?;
+                if matches!(expected, rust::Type::Prim(_))
+                    && libc_symbols::unexplicit_integer_literal(argument, self.tables.macro_values)
+                {
+                    lowered = crate::backend::engine::fit_literal(lowered, &expected);
+                }
             }
             args.push(lowered);
         }

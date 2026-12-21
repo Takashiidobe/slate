@@ -235,11 +235,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     for c in 0i32..2i32 {
 // CHECK-NEXT:         println!("{} {}", single_use(c), both_arms(c));
-// CHECK-NEXT:         println!("{} {}", shadows_outer(c), shadows_parameter(c, 5i32));
+// CHECK-NEXT:         println!("{} {}", shadows_outer(c), shadows_parameter(c, 5));
 // CHECK-NEXT:         println!("{} {}", shadows_static(c), keyword(c));
-// CHECK-NEXT:         println!("{} {}", nested(1i32, c), nested(0i32, c));
+// CHECK-NEXT:         println!("{} {}", nested(1, c), nested(0, c));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{}", loop_condition(3i32));
+// CHECK-NEXT:     println!("{}", loop_condition(3));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

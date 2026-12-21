@@ -376,10 +376,19 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 added_statement(1i32),
-// CHECK-NEXT:                 repeated_text(1i32),
-// CHECK-NEXT:                 nested_in_loop(4i32),
+// CHECK-NEXT:                 added_statement(1),
+// CHECK-NEXT:                 repeated_text(1),
+// CHECK-NEXT:                 nested_in_loop(4),
 // CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), gated_local(1), different_tail(1))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
@@ -390,21 +399,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 gated_local(1i32),
-// CHECK-NEXT:                 different_tail(1i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 shifted_names(3i32, 5i32),
-// CHECK-NEXT:                 shifted_names(99i32, 5i32),
+// CHECK-NEXT:                 shifted_names(3, 5),
+// CHECK-NEXT:                 shifted_names(99, 5),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -416,9 +412,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 switched(0i32),
-// CHECK-NEXT:                 switched(1i32),
-// CHECK-NEXT:                 switched(2i32),
+// CHECK-NEXT:                 switched(0),
+// CHECK-NEXT:                 switched(1),
+// CHECK-NEXT:                 switched(2),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -434,15 +430,10 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             added_statement(1i32),
-// CHECK-NEXT:             repeated_text(1i32),
-// CHECK-NEXT:             nested_in_loop(4i32)
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{} {}", gated_local(1i32), different_tail(1i32));
-// CHECK-NEXT:         println!("{} {}", shifted_names(3i32, 5i32), shifted_names(99i32, 5i32));
-// CHECK-NEXT:         println!("{} {} {}", switched(0i32), switched(1i32), switched(2i32));
+// CHECK-NEXT:         println!("{} {} {}", added_statement(1), repeated_text(1), nested_in_loop(4));
+// CHECK-NEXT:         println!("{} {}", gated_local(1), different_tail(1));
+// CHECK-NEXT:         println!("{} {}", shifted_names(3, 5), shifted_names(99, 5));
+// CHECK-NEXT:         println!("{} {} {}", switched(0), switched(1), switched(2));
 // CHECK-NEXT:         println!("{} {}", gamma_value(), field_use());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

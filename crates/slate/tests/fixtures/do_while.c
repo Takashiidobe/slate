@@ -78,10 +78,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", sum_do_while(5i32));
-// CHECK-NEXT:     println!("{}", sum_do_while(0i32));
+// CHECK-NEXT:     println!("{}", sum_do_while(5));
+// CHECK-NEXT:     println!("{}", sum_do_while(0));
 // CHECK-NEXT:     println!("{}", runs_once_when_false());
-// CHECK-NEXT:     println!("{}", continue_checks_condition(6i32));
+// CHECK-NEXT:     println!("{}", continue_checks_condition(6));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

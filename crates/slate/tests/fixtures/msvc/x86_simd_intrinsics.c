@@ -323,8 +323,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(sum, 0i32) != 11 || lane(sum, 3i32) != 14 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if lane(sum, 0i32) != 11 || lane(sum, 3i32) != 14 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(sum, 0) != 11 || lane(sum, 3) != 14 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if lane(sum, 0) != 11 || lane(sum, 3) != 14 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -363,8 +363,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(rotated, 0i32) != 2 || lane(rotated, 3i32) != 1 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if lane(rotated, 0i32) != 2 || lane(rotated, 3i32) != 1 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(rotated, 0) != 2 || lane(rotated, 3) != 1 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if lane(rotated, 0) != 2 || lane(rotated, 3) != 1 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -383,8 +383,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(shifted, 0i32) != 2 || lane(shifted, 3i32) != 0 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if lane(shifted, 0i32) != 2 || lane(shifted, 3i32) != 0 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(shifted, 0) != 2 || lane(shifted, 3) != 0 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if lane(shifted, 0) != 2 || lane(shifted, 3) != 0 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -455,8 +455,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn check_ssse3_sse41() {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check_ssse3_sse41() {
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if has_feature(1i32, 2i32, 9i32) == 0 || has_feature(1i32, 2i32, 19i32) == 0 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if has_feature(1i32, 2i32, 9i32) == 0 || has_feature(1i32, 2i32, 19i32) == 0 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if has_feature(1, 2, 9) == 0 || has_feature(1, 2, 19) == 0 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if has_feature(1, 2, 9) == 0 || has_feature(1, 2, 19) == 0 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         return;
 // I686-PC-WINDOWS-MSVC-NEXT:         return;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -549,8 +549,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn check_aes_clmul() {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check_aes_clmul() {
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if has_feature(1i32, 2i32, 25i32) == 0 || has_feature(1i32, 2i32, 1i32) == 0 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if has_feature(1i32, 2i32, 25i32) == 0 || has_feature(1i32, 2i32, 1i32) == 0 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if has_feature(1, 2, 25) == 0 || has_feature(1, 2, 1) == 0 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if has_feature(1, 2, 25) == 0 || has_feature(1, 2, 1) == 0 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         return;
 // I686-PC-WINDOWS-MSVC-NEXT:         return;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -617,8 +617,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(back, 0i32) == lane(state, 0i32) && lane(round, 0i32) == lane(state, 0i32) {
-// I686-PC-WINDOWS-MSVC-NEXT:     if lane(back, 0i32) == lane(state, 0i32) && lane(round, 0i32) == lane(state, 0i32) {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(back, 0) == lane(state, 0) && lane(round, 0) == lane(state, 0) {
+// I686-PC-WINDOWS-MSVC-NEXT:     if lane(back, 0) == lane(state, 0) && lane(round, 0) == lane(state, 0) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -669,8 +669,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn check_sha() {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check_sha() {
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if has_feature(7i32, 1i32, 29i32) == 0 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if has_feature(7i32, 1i32, 29i32) == 0 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if has_feature(7, 1, 29) == 0 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if has_feature(7, 1, 29) == 0 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         return;
 // I686-PC-WINDOWS-MSVC-NEXT:         return;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -729,8 +729,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(rounds, 0i32) == 0 && lane(rounds, 1i32) == 0 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if lane(rounds, 0i32) == 0 && lane(rounds, 1i32) == 0 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if lane(rounds, 0) == 0 && lane(rounds, 1) == 0 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if lane(rounds, 0) == 0 && lane(rounds, 1) == 0 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }

@@ -2268,42 +2268,37 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn arith(seed: i32) {
 // CHECK-NEXT:     let a: core::simd::Simd<i32, 2> = _mm_set_pi16(
-// CHECK-NEXT:         -32768i16,
-// CHECK-NEXT:         32767i16,
+// CHECK-NEXT:         -32768,
+// CHECK-NEXT:         32767,
 // CHECK-NEXT:         (seed * 1000) as i16,
-// CHECK-NEXT:         -2i16,
+// CHECK-NEXT:         -2,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<i32, 2> = _mm_setr_pi16(
-// CHECK-NEXT:         -1i16,
-// CHECK-NEXT:         300i16,
-// CHECK-NEXT:         32767i16,
-// CHECK-NEXT:         -seed as i16,
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let b: core::simd::Simd<i32, 2> = _mm_setr_pi16(-1, 300, 32767, -seed as i16);
 // CHECK-NEXT:     let c: core::simd::Simd<i32, 2> = _mm_set_pi8(
-// CHECK-NEXT:         -128i8,
-// CHECK-NEXT:         127i8,
-// CHECK-NEXT:         100i8,
-// CHECK-NEXT:         -100i8,
-// CHECK-NEXT:         50i8,
+// CHECK-NEXT:         -128,
+// CHECK-NEXT:         127,
+// CHECK-NEXT:         100,
+// CHECK-NEXT:         -100,
+// CHECK-NEXT:         50,
 // CHECK-NEXT:         seed as i8,
-// CHECK-NEXT:         -1i8,
-// CHECK-NEXT:         0i8,
+// CHECK-NEXT:         -1,
+// CHECK-NEXT:         0,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let d: core::simd::Simd<i32, 2> = _mm_setr_pi8(
-// CHECK-NEXT:         1i8,
-// CHECK-NEXT:         -1i8,
-// CHECK-NEXT:         127i8,
-// CHECK-NEXT:         -128i8,
-// CHECK-NEXT:         90i8,
-// CHECK-NEXT:         -90i8,
-// CHECK-NEXT:         0i8,
+// CHECK-NEXT:         1,
+// CHECK-NEXT:         -1,
+// CHECK-NEXT:         127,
+// CHECK-NEXT:         -128,
+// CHECK-NEXT:         90,
+// CHECK-NEXT:         -90,
+// CHECK-NEXT:         0,
 // CHECK-NEXT:         (seed * 3) as i8,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let e: core::simd::Simd<i32, 2> = _mm_set_pi32(0x7fffffffi32, -seed);
-// CHECK-NEXT:     let f: core::simd::Simd<i32, 2> = _mm_setr_pi32(-0x7fffffffi32, 3i32);
+// CHECK-NEXT:     let e: core::simd::Simd<i32, 2> = _mm_set_pi32(0x7fffffff, -seed);
+// CHECK-NEXT:     let f: core::simd::Simd<i32, 2> = _mm_setr_pi32(-0x7fffffff, 3);
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: core::simd::Simd<i32, 2> = _mm_set1_pi32(seed);
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: core::simd::Simd<i32, 2> = _mm_add_pi16(_mm_set1_pi16(7i16), [[V_0]]);
-// CHECK-NEXT:     show(c"set1".as_ptr(), _mm_add_pi8(_mm_set1_pi8(-3i8), [[V_1]]));
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: core::simd::Simd<i32, 2> = _mm_add_pi16(_mm_set1_pi16(7), [[V_0]]);
+// CHECK-NEXT:     show(c"set1".as_ptr(), _mm_add_pi8(_mm_set1_pi8(-3), [[V_1]]));
 // CHECK-NEXT:     show(c"paddb".as_ptr(), _mm_add_pi8(c, d));
 // CHECK-NEXT:     show(c"paddw".as_ptr(), _mm_add_pi16(a, b));
 // CHECK-NEXT:     show(c"paddd".as_ptr(), _mm_add_pi32(e, f));
@@ -2319,8 +2314,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     show(c"psubusb".as_ptr(), _mm_subs_pu8(c, d));
 // CHECK-NEXT:     show(c"psubusw".as_ptr(), _mm_subs_pu16(a, b));
 // CHECK-NEXT:     show(c"pmaddwd".as_ptr(), _mm_madd_pi16(a, b));
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: core::simd::Simd<i32, 2> = _mm_set1_pi16(-32768i16);
-// CHECK-NEXT:     show(c"pmaddwd_min".as_ptr(), _mm_madd_pi16(_mm_set1_pi16(-32768i16), [[V_2]]));
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: core::simd::Simd<i32, 2> = _mm_set1_pi16(-32768);
+// CHECK-NEXT:     show(c"pmaddwd_min".as_ptr(), _mm_madd_pi16(_mm_set1_pi16(-32768), [[V_2]]));
 // CHECK-NEXT:     show(c"pmulhw".as_ptr(), _mm_mulhi_pi16(a, b));
 // CHECK-NEXT:     show(c"pmullw".as_ptr(), _mm_mullo_pi16(a, b));
 // CHECK-NEXT:     show(c"pmulhuw".as_ptr(), _mm_mulhi_pu16(a, b));
@@ -2330,13 +2325,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     show(c"pxor".as_ptr(), _mm_xor_si64(a, c));
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"pcmpeqb".as_ptr(),
-// CHECK-NEXT:         _mm_cmpeq_pi8(c, _mm_set_pi8(-128i8, 0i8, 100i8, 0i8, 50i8, 0i8, -1i8, 1i8)),
+// CHECK-NEXT:         _mm_cmpeq_pi8(c, _mm_set_pi8(-128, 0, 100, 0, 50, 0, -1, 1)),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     show(
-// CHECK-NEXT:         c"pcmpeqw".as_ptr(),
-// CHECK-NEXT:         _mm_cmpeq_pi16(a, _mm_set_pi16(-32768i16, 0i16, 0i16, -2i16)),
-// CHECK-NEXT:     );
-// CHECK-NEXT:     show(c"pcmpeqd".as_ptr(), _mm_cmpeq_pi32(e, _mm_set_pi32(0x7fffffffi32, 0i32)));
+// CHECK-NEXT:     show(c"pcmpeqw".as_ptr(), _mm_cmpeq_pi16(a, _mm_set_pi16(-32768, 0, 0, -2)));
+// CHECK-NEXT:     show(c"pcmpeqd".as_ptr(), _mm_cmpeq_pi32(e, _mm_set_pi32(0x7fffffff, 0)));
 // CHECK-NEXT:     show(c"pcmpgtb".as_ptr(), _mm_cmpgt_pi8(c, d));
 // CHECK-NEXT:     show(c"pcmpgtw".as_ptr(), _mm_cmpgt_pi16(a, b));
 // CHECK-NEXT:     show(c"pcmpgtd".as_ptr(), _mm_cmpgt_pi32(e, f));
@@ -2357,31 +2349,26 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn shifts(seed: i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<i32, 2> = _mm_set_pi16(
-// CHECK-NEXT:         -32768i16,
-// CHECK-NEXT:         0x1234i16,
-// CHECK-NEXT:         seed as i16,
-// CHECK-NEXT:         -7i16,
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let a: core::simd::Simd<i32, 2> = _mm_set_pi16(-32768, 0x1234, seed as i16, -7);
 // CHECK-NEXT:     let n: core::simd::Simd<i32, 2> = _mm_cvtsi32_si64(seed + 2);
-// CHECK-NEXT:     let big: core::simd::Simd<i32, 2> = _mm_cvtsi32_si64(70i32);
-// CHECK-NEXT:     let wide: core::simd::Simd<i32, 2> = _mm_set_pi32(1i32, 0i32);
+// CHECK-NEXT:     let big: core::simd::Simd<i32, 2> = _mm_cvtsi32_si64(70);
+// CHECK-NEXT:     let wide: core::simd::Simd<i32, 2> = _mm_set_pi32(1, 0);
 // CHECK-NEXT:     show(c"psllw".as_ptr(), _mm_sll_pi16(a, n));
 // CHECK-NEXT:     show(c"psllwi".as_ptr(), _mm_slli_pi16(a, seed + 3));
-// CHECK-NEXT:     show(c"psllw16".as_ptr(), _mm_sll_pi16(a, _mm_cvtsi32_si64(16i32)));
+// CHECK-NEXT:     show(c"psllw16".as_ptr(), _mm_sll_pi16(a, _mm_cvtsi32_si64(16)));
 // CHECK-NEXT:     show(c"pslld".as_ptr(), _mm_sll_pi32(a, n));
-// CHECK-NEXT:     show(c"pslldi".as_ptr(), _mm_slli_pi32(a, 31i32));
+// CHECK-NEXT:     show(c"pslldi".as_ptr(), _mm_slli_pi32(a, 31));
 // CHECK-NEXT:     show(c"psllq".as_ptr(), _mm_sll_si64(a, n));
-// CHECK-NEXT:     show(c"psllqi".as_ptr(), _mm_slli_si64(a, 63i32));
+// CHECK-NEXT:     show(c"psllqi".as_ptr(), _mm_slli_si64(a, 63));
 // CHECK-NEXT:     show(c"psllq64".as_ptr(), _mm_sll_si64(a, big));
 // CHECK-NEXT:     show(c"psrlw".as_ptr(), _mm_srl_pi16(a, n));
-// CHECK-NEXT:     show(c"psrlwi".as_ptr(), _mm_srli_pi16(a, 15i32));
+// CHECK-NEXT:     show(c"psrlwi".as_ptr(), _mm_srli_pi16(a, 15));
 // CHECK-NEXT:     show(c"psrld".as_ptr(), _mm_srl_pi32(a, wide));
 // CHECK-NEXT:     show(c"psrldi".as_ptr(), _mm_srli_pi32(a, seed + 7));
 // CHECK-NEXT:     show(c"psrlq".as_ptr(), _mm_srl_si64(a, n));
-// CHECK-NEXT:     show(c"psrlqi".as_ptr(), _mm_srli_si64(a, 64i32));
+// CHECK-NEXT:     show(c"psrlqi".as_ptr(), _mm_srli_si64(a, 64));
 // CHECK-NEXT:     show(c"psraw".as_ptr(), _mm_sra_pi16(a, n));
-// CHECK-NEXT:     show(c"psrawi".as_ptr(), _mm_srai_pi16(a, 40i32));
+// CHECK-NEXT:     show(c"psrawi".as_ptr(), _mm_srai_pi16(a, 40));
 // CHECK-NEXT:     show(c"psrad".as_ptr(), _mm_sra_pi32(a, big));
 // CHECK-NEXT:     show(c"psradi".as_ptr(), _mm_srai_pi32(a, seed + 4));
 // CHECK-NEXT:     _mm_empty();
@@ -2389,36 +2376,14 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn shuffles(seed: i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<i32, 2> = _mm_setr_pi8(
-// CHECK-NEXT:         1i8,
-// CHECK-NEXT:         2i8,
-// CHECK-NEXT:         3i8,
-// CHECK-NEXT:         4i8,
-// CHECK-NEXT:         5i8,
-// CHECK-NEXT:         6i8,
-// CHECK-NEXT:         7i8,
-// CHECK-NEXT:         seed as i8,
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<i32, 2> = _mm_setr_pi8(
-// CHECK-NEXT:         -1i8, -2i8, -3i8, -4i8, -5i8, -6i8, -7i8, -8i8,
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let w: core::simd::Simd<i32, 2> = _mm_set_pi16(
-// CHECK-NEXT:         400i16,
-// CHECK-NEXT:         -300i16,
-// CHECK-NEXT:         200i16,
-// CHECK-NEXT:         -seed as i16,
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let v: core::simd::Simd<i32, 2> = _mm_set_pi32(-70000i32, 70000i32);
+// CHECK-NEXT:     let a: core::simd::Simd<i32, 2> = _mm_setr_pi8(1, 2, 3, 4, 5, 6, 7, seed as i8);
+// CHECK-NEXT:     let b: core::simd::Simd<i32, 2> = _mm_setr_pi8(-1, -2, -3, -4, -5, -6, -7, -8);
+// CHECK-NEXT:     let w: core::simd::Simd<i32, 2> = _mm_set_pi16(400, -300, 200, -seed as i16);
+// CHECK-NEXT:     let v: core::simd::Simd<i32, 2> = _mm_set_pi32(-70000, 70000);
 // CHECK-NEXT:     let mut stream: core::simd::Simd<i32, 2> = _mm_setzero_si64();
-// CHECK-NEXT:     show(
-// CHECK-NEXT:         c"packsswb".as_ptr(),
-// CHECK-NEXT:         _mm_packs_pi16(w, _mm_set_pi16(-129i16, 128i16, 127i16, -128i16)),
-// CHECK-NEXT:     );
+// CHECK-NEXT:     show(c"packsswb".as_ptr(), _mm_packs_pi16(w, _mm_set_pi16(-129, 128, 127, -128)));
 // CHECK-NEXT:     show(c"packssdw".as_ptr(), _mm_packs_pi32(v, _mm_set_pi32(seed, -seed)));
-// CHECK-NEXT:     show(
-// CHECK-NEXT:         c"packuswb".as_ptr(),
-// CHECK-NEXT:         _mm_packs_pu16(w, _mm_set_pi16(-1i16, 255i16, 256i16, 0i16)),
-// CHECK-NEXT:     );
+// CHECK-NEXT:     show(c"packuswb".as_ptr(), _mm_packs_pu16(w, _mm_set_pi16(-1, 255, 256, 0)));
 // CHECK-NEXT:     show(c"punpckhbw".as_ptr(), _mm_unpackhi_pi8(a, b));
 // CHECK-NEXT:     show(c"punpckhwd".as_ptr(), _mm_unpackhi_pi16(a, b));
 // CHECK-NEXT:     show(c"punpckhdq".as_ptr(), _mm_unpackhi_pi32(a, b));
@@ -2486,8 +2451,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     println!("to_int {}", _mm_cvtsi64_si32(v));
 // CHECK-NEXT:     show(c"from_int".as_ptr(), _mm_cvtsi32_si64(-seed));
 // CHECK-NEXT:     show(c"setzero".as_ptr(), _mm_setzero_si64());
-// CHECK-NEXT:     show(c"setr_pi32".as_ptr(), _mm_setr_pi32(seed, 2i32));
-// CHECK-NEXT:     _mm_stream_pi(core::ptr::addr_of_mut!(stream), _mm_set_pi32(seed, 9i32));
+// CHECK-NEXT:     show(c"setr_pi32".as_ptr(), _mm_setr_pi32(seed, 2));
+// CHECK-NEXT:     _mm_stream_pi(core::ptr::addr_of_mut!(stream), _mm_set_pi32(seed, 9));
 // CHECK-NEXT:     show(c"stream".as_ptr(), stream);
 // CHECK-NEXT:     _mm_empty();
 // CHECK-NEXT: }
@@ -2497,7 +2462,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let x: core::arch::x86_64::__m128 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let i: core::simd::Simd<i32, 2> = _mm_set_pi32(-seed, 123456789i32);
+// CHECK-NEXT:     let i: core::simd::Simd<i32, 2> = _mm_set_pi32(-seed, 123456789);
 // CHECK-NEXT:     show(c"cvtps_pi32".as_ptr(), _mm_cvtps_pi32(<core::simd::Simd<f32, 4>>::from(x)));
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"cvttps_pi32".as_ptr(),
@@ -2527,26 +2492,19 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[target_feature(enable = "ssse3")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn ssse3(seed: i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<i32, 2> = _mm_set_pi16(
-// CHECK-NEXT:         -32768i16,
-// CHECK-NEXT:         32767i16,
-// CHECK-NEXT:         -3i16,
-// CHECK-NEXT:         seed as i16,
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<i32, 2> = _mm_set_pi16(32767i16, 2i16, -32768i16, -5i16);
+// CHECK-NEXT:     let a: core::simd::Simd<i32, 2> = _mm_set_pi16(-32768, 32767, -3, seed as i16);
+// CHECK-NEXT:     let b: core::simd::Simd<i32, 2> = _mm_set_pi16(32767, 2, -32768, -5);
 // CHECK-NEXT:     let c: core::simd::Simd<i32, 2> = _mm_setr_pi8(
-// CHECK-NEXT:         -128i8,
-// CHECK-NEXT:         127i8,
-// CHECK-NEXT:         -3i8,
-// CHECK-NEXT:         0i8,
-// CHECK-NEXT:         5i8,
+// CHECK-NEXT:         -128,
+// CHECK-NEXT:         127,
+// CHECK-NEXT:         -3,
+// CHECK-NEXT:         0,
+// CHECK-NEXT:         5,
 // CHECK-NEXT:         -seed as i8,
-// CHECK-NEXT:         100i8,
-// CHECK-NEXT:         -100i8,
+// CHECK-NEXT:         100,
+// CHECK-NEXT:         -100,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let d: core::simd::Simd<i32, 2> = _mm_setr_pi8(
-// CHECK-NEXT:         -1i8, 0i8, 1i8, -128i8, 127i8, 2i8, -2i8, 0i8,
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let d: core::simd::Simd<i32, 2> = _mm_setr_pi8(-1, 0, 1, -128, 127, 2, -2, 0);
 // CHECK-NEXT:     show(c"abs_pi8".as_ptr(), unsafe { _mm_abs_pi8(c) });
 // CHECK-NEXT:     show(c"abs_pi16".as_ptr(), unsafe { _mm_abs_pi16(a) });
 // CHECK-NEXT:     show(
@@ -2625,23 +2583,18 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     show(c"hsub_pi16".as_ptr(), unsafe { _mm_hsub_pi16(a, b) });
 // CHECK-NEXT:     show(c"hsub_pi32".as_ptr(), unsafe { _mm_hsub_pi32(a, b) });
 // CHECK-NEXT:     show(c"hsubs_pi16".as_ptr(), unsafe { _mm_hsubs_pi16(a, b) });
-// CHECK-NEXT:     let [[V_0]]: core::simd::Simd<i32, 2> = _mm_set1_pi8(127i8);
-// CHECK-NEXT:     show(c"maddubs".as_ptr(), unsafe { _mm_maddubs_pi16(_mm_set1_pi8(-1i8), [[V_0]]) });
-// CHECK-NEXT:     let [[V_1]]: core::simd::Simd<i32, 2> = _mm_set1_pi8(-128i8);
-// CHECK-NEXT:     show(c"maddubs_neg".as_ptr(), unsafe { _mm_maddubs_pi16(_mm_set1_pi8(-1i8), [[V_1]]) });
+// CHECK-NEXT:     let [[V_0]]: core::simd::Simd<i32, 2> = _mm_set1_pi8(127);
+// CHECK-NEXT:     show(c"maddubs".as_ptr(), unsafe { _mm_maddubs_pi16(_mm_set1_pi8(-1), [[V_0]]) });
+// CHECK-NEXT:     let [[V_1]]: core::simd::Simd<i32, 2> = _mm_set1_pi8(-128);
+// CHECK-NEXT:     show(c"maddubs_neg".as_ptr(), unsafe { _mm_maddubs_pi16(_mm_set1_pi8(-1), [[V_1]]) });
 // CHECK-NEXT:     show(c"mulhrs".as_ptr(), unsafe { _mm_mulhrs_pi16(a, b) });
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"shuffle_pi8".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             _mm_shuffle_pi8(
-// CHECK-NEXT:                 c,
-// CHECK-NEXT:                 _mm_setr_pi8(7i8, 6i8, -1i8, 0i8, 9i8, 1i8, 0x83i32 as i8, 2i8),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { _mm_shuffle_pi8(c, _mm_setr_pi8(7, 6, -1, 0, 9, 1, 0x83i32 as i8, 2)) },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show(c"sign_pi8".as_ptr(), unsafe { _mm_sign_pi8(c, d) });
 // CHECK-NEXT:     show(c"sign_pi16".as_ptr(), unsafe { _mm_sign_pi16(a, b) });
-// CHECK-NEXT:     let [[V_2]]: core::simd::Simd<i32, 2> = _mm_set_pi32(-1i32, 0i32);
+// CHECK-NEXT:     let [[V_2]]: core::simd::Simd<i32, 2> = _mm_set_pi32(-1, 0);
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"sign_pi32".as_ptr(),
 // CHECK-NEXT:         unsafe { _mm_sign_pi32(_mm_set_pi32(-0x7fffffffi32 - 1i32, seed), [[V_2]]) },

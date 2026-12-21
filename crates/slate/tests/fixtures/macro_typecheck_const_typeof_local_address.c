@@ -98,8 +98,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lu %lu\n".as_ptr(),
-// CHECK-NEXT:             next_timeout(&req, 5u64),
-// CHECK-NEXT:             next_timeout(&req, 50u64),
+// CHECK-NEXT:             next_timeout(&req, 5),
+// CHECK-NEXT:             next_timeout(&req, 50),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

@@ -133,7 +133,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     bump_local();
 // CHECK-NEXT:     bump_local();
-// CHECK-NEXT:     store_local(9i64);
+// CHECK-NEXT:     store_local(9);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

@@ -53,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:     if !(n > 2) {
 // CHECK-NEXT:         base *= 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     capture_after_label__add(core::ptr::addr_of_mut!(base), 1i32)
+// CHECK-NEXT:     capture_after_label__add(core::ptr::addr_of_mut!(base), 1)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn capture_after_label__add(__slate_capture_0: *mut i32, k: i32) -> i32 {
@@ -73,12 +73,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = called_after_label(1i32);
-// CHECK-NEXT:     println!("{} {}", called_after_label(0i32), [[V_0]]);
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = capture_after_label(5i32);
-// CHECK-NEXT:     println!("{} {}", capture_after_label(1i32), [[V_1]]);
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = address_after_label(4i32);
-// CHECK-NEXT:     println!("{} {}", address_after_label(0i32), [[V_2]]);
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = called_after_label(1);
+// CHECK-NEXT:     println!("{} {}", called_after_label(0), [[V_0]]);
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = capture_after_label(5);
+// CHECK-NEXT:     println!("{} {}", capture_after_label(1), [[V_1]]);
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = address_after_label(4);
+// CHECK-NEXT:     println!("{} {}", address_after_label(0), [[V_2]]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

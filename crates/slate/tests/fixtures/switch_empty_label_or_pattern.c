@@ -91,11 +91,11 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "\n{} {} {} {} {}",
-// CHECK-NEXT:         stacked(0u64),
-// CHECK-NEXT:         stacked(18446744073709551615u64),
-// CHECK-NEXT:         stacked(9223372036854775808u64),
-// CHECK-NEXT:         stacked(3u64),
-// CHECK-NEXT:         stacked(4u64)
+// CHECK-NEXT:         stacked(0),
+// CHECK-NEXT:         stacked(18446744073709551615),
+// CHECK-NEXT:         stacked(9223372036854775808),
+// CHECK-NEXT:         stacked(3),
+// CHECK-NEXT:         stacked(4)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

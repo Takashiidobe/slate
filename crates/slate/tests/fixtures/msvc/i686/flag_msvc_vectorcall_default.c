@@ -44,10 +44,10 @@ int main(void) {
 // CHECK-NEXT:     if false {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if add(2i32, 3i32) != 5 {
+// CHECK-NEXT:     if add(2, 3) != 5 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if mix(1i32, 2.5f64, 0.25f32, 4i32, 8i64) != 15.75f64 {
+// CHECK-NEXT:     if mix(1, 2.5f64, 0.25f32, 4, 8) != 15.75f64 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

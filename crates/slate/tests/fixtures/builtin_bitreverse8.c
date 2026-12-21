@@ -42,9 +42,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     ((reverse_byte(0x12u8) as i32) != 0x48 || (reverse_u16(0x1234u16) as i32) != 0x2c48
-// CHECK-NEXT:         || reverse_u32(0x89abcdefu32) != 0xf7b3d591
-// CHECK-NEXT:         || reverse_u64(0x0123456789abcdefu64) != 0xf7b3d591e6a2c480) as i32
+// CHECK-NEXT:     ((reverse_byte(0x12) as i32) != 0x48 || (reverse_u16(0x1234) as i32) != 0x2c48
+// CHECK-NEXT:         || reverse_u32(0x89abcdef) != 0xf7b3d591
+// CHECK-NEXT:         || reverse_u64(0x0123456789abcdef) != 0xf7b3d591e6a2c480) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

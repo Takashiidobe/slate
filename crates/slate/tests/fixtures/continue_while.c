@@ -37,8 +37,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", sum_skipping_threes(10i32));
-// CHECK-NEXT:     println!("{}", sum_skipping_threes(2i32));
+// CHECK-NEXT:     println!("{}", sum_skipping_threes(10));
+// CHECK-NEXT:     println!("{}", sum_skipping_threes(2));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

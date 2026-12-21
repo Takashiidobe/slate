@@ -83,9 +83,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 widen(1i32),
+// CHECK-NEXT:                 widen(1),
 // CHECK-NEXT:                 (*{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = make_pair(2i32);
+// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = make_pair(2);
 // CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:                 }).first,
 // CHECK-NEXT:                 table_size,
@@ -97,10 +97,10 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             unsafe { widen(1i32) },
+// CHECK-NEXT:             unsafe { widen(1) },
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 (*{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = make_pair(2i32);
+// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = make_pair(2);
 // CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:                 }).first
 // CHECK-NEXT:             },

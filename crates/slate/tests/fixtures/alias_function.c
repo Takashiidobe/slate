@@ -25,7 +25,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {}", real_impl(5i32), call_alias(2i32));
+// CHECK-NEXT:     println!("{} {}", real_impl(5), call_alias(2));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

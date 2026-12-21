@@ -166,8 +166,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lu %lu %d\n".as_ptr(),
 // CHECK-NEXT:             pair_in_high((11i32 as u128) << 64i32 | 12),
-// CHECK-NEXT:             single_a(39u64),
-// CHECK-NEXT:             any_operands(40i32, &big),
+// CHECK-NEXT:             single_a(39),
+// CHECK-NEXT:             any_operands(40, &big),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

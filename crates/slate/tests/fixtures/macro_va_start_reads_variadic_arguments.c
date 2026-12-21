@@ -79,7 +79,7 @@ int main(void) { char b[64]; fmt(b, "%d-%s", 7, "x"); printf("%d %s\n", sum(3, 1
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let r: i32 = unsafe { vsnprintf(buf, 64u64, f, args.clone()) };
+// CHECK-NEXT:     let r: i32 = unsafe { vsnprintf(buf, 64, f, args.clone()) };
 // CHECK-NEXT:     va_end!();
 // CHECK-NEXT:     r
 // CHECK-NEXT: }
@@ -87,9 +87,7 @@ int main(void) { char b[64]; fmt(b, "%d-%s", 7, "x"); printf("%d %s\n", sum(3, 1
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut b: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     unsafe { fmt(b.0.as_mut_ptr(), c"%d-%s".as_ptr(), 7i32, c"x".as_ptr() as *mut i8) };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(c"%d %s\n".as_ptr(), sum(3i32, 1i32, 2i32, 3i32), b.0.as_mut_ptr())
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { printf(c"%d %s\n".as_ptr(), sum(3, 1i32, 2i32, 3i32), b.0.as_mut_ptr()) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -98,50 +98,41 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         to_bool(256i32) as i32,
-// CHECK-NEXT:         to_bool(0i32) as i32,
-// CHECK-NEXT:         to_bool(-7i32) as i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {}", to_bool_u8(0u8) as i32, to_bool_u8(200u8) as i32);
-// CHECK-NEXT:     println!("{} {}", to_bool_ll(1i64 << 40i32) as i32, to_bool_ll(0i64) as i32);
+// CHECK-NEXT:     println!("{} {} {}", to_bool(256) as i32, to_bool(0) as i32, to_bool(-7) as i32);
+// CHECK-NEXT:     println!("{} {}", to_bool_u8(0) as i32, to_bool_u8(200) as i32);
+// CHECK-NEXT:     println!("{} {}", to_bool_ll(1i64 << 40i32) as i32, to_bool_ll(0) as i32);
 // CHECK-NEXT:     let mut b: bool = true;
 // CHECK-NEXT:     println!("{} {}", b as i32, from_bool(b));
-// CHECK-NEXT:     b = to_bool(0i32);
+// CHECK-NEXT:     b = to_bool(0);
 // CHECK-NEXT:     let bi: i32 = b as i32;
 // CHECK-NEXT:     println!("{}", bi);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         trunc_sc(200i32) as i32,
-// CHECK-NEXT:         trunc_uc(-1i32) as i32,
-// CHECK-NEXT:         trunc_s(0x12345678i64) as i32
+// CHECK-NEXT:         trunc_sc(200) as i32,
+// CHECK-NEXT:         trunc_uc(-1) as i32,
+// CHECK-NEXT:         trunc_s(0x12345678) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %lld %llu\n".as_ptr(),
-// CHECK-NEXT:             widen_u(-3i8),
-// CHECK-NEXT:             widen_ll(65535u16),
-// CHECK-NEXT:             widen_ull(-1i32),
+// CHECK-NEXT:             widen_u(-3),
+// CHECK-NEXT:             widen_ll(65535),
+// CHECK-NEXT:             widen_ull(-1),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u\n".as_ptr(),
-// CHECK-NEXT:             reinterp(0xffffffffu32),
-// CHECK-NEXT:             reinterp_u(-2i32),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%d %u\n".as_ptr(), reinterp(0xffffffff), reinterp_u(-2))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{} {}", promote(1u8, 2u8), promote_s(300i16, 300i16));
+// CHECK-NEXT:     println!("{} {}", promote(1, 2), promote_s(300, 300));
 // CHECK-NEXT:     let mut uc: u8 = 255;
 // CHECK-NEXT:     uc = ((uc as i32) + 1) as u8;
 // CHECK-NEXT:     println!("{}", uc as i32);
 // CHECK-NEXT:     let c: bool = !b;
 // CHECK-NEXT:     println!("{} {}", c as i32, (bi == 0) as i32);
-// CHECK-NEXT:     (to_bool(3i32) as i32) + (to_bool(0i32) as i32)
+// CHECK-NEXT:     (to_bool(3) as i32) + (to_bool(0) as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

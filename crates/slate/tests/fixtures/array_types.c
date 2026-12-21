@@ -49,7 +49,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", sum_char_array());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f\n".as_ptr(), pick_double_array(2i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f\n".as_ptr(), pick_double_array(2)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

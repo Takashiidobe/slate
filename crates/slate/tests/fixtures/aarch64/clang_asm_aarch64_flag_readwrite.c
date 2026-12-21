@@ -97,23 +97,15 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", carry_in(0x20000000i32), carry_in(0i32), carry_in(-1i32));
-// CHECK-NEXT:     println!("{} {}", zero_in(0x40000000u32), zero_in(5u32));
+// CHECK-NEXT:     println!("{} {} {}", carry_in(0x20000000), carry_in(0), carry_in(-1));
+// CHECK-NEXT:     println!("{} {}", zero_in(0x40000000), zero_in(5));
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld\n".as_ptr(),
-// CHECK-NEXT:             wide_in(0x80000000i64),
-// CHECK-NEXT:             wide_in(1i64),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%ld %ld\n".as_ptr(), wide_in(0x80000000), wide_in(1))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lx %lx\n".as_ptr(),
-// CHECK-NEXT:             flags_name(3i32, 3i32),
-// CHECK-NEXT:             flags_name(1i32, 2i32),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%lx %lx\n".as_ptr(), flags_name(3, 3), flags_name(1, 2))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

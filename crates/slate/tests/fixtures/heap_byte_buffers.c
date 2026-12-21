@@ -226,7 +226,7 @@ int main(void) {
 // CHECK-NEXT:     let mut grow: Vec<i8> = vec![0; (4 as usize) * (1 as usize)];
 // CHECK-NEXT:     grow.resize(8 as usize, 0);
 // CHECK-NEXT:     grow[7] = 3;
-// CHECK-NEXT:     fill(&mut grow, 4i32, 2i8);
+// CHECK-NEXT:     fill(&mut grow, 4, 2);
 // CHECK-NEXT:     let result: i32 = (grow[0] as i32) + (grow[3] as i32) + (grow[5] as i32)
 // CHECK-NEXT:         + (grow[7] as i32);
 // CHECK-NEXT:     result

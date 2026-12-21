@@ -85,15 +85,8 @@ int main(void) {
 // CHECK-NEXT:             raw,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     if (unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         wc.lpfnWndProc.unwrap()(core::ptr::null_mut::<()>(), 1u32, 2u64, 3i64)
-// I686-PC-WINDOWS-MSVC-NEXT:         wc.lpfnWndProc.unwrap()(core::ptr::null_mut::<()>(), 1u32, 2u32, 3i32)
-// AARCH64-PC-WINDOWS-MSVC-NEXT:         wc.lpfnWndProc.unwrap()(core::ptr::null_mut::<()>(), 1u32, 2u64, 3i64)
-// CHECK-NEXT:     }) != 6
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { back.unwrap()(core::ptr::null_mut::<()>(), 1u32, 2u64, 3i64) })
-// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { back.unwrap()(core::ptr::null_mut::<()>(), 1u32, 2u32, 3i32) })
-// AARCH64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { back.unwrap()(core::ptr::null_mut::<()>(), 1u32, 2u64, 3i64) })
-// CHECK-NEXT:             != 6 {
+// CHECK-NEXT:     if (unsafe { wc.lpfnWndProc.unwrap()(core::ptr::null_mut::<()>(), 1, 2, 3) }) != 6
+// CHECK-NEXT:         || (unsafe { back.unwrap()(core::ptr::null_mut::<()>(), 1, 2, 3) }) != 6 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

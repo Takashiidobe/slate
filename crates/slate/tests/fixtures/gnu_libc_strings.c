@@ -161,8 +161,8 @@ int main(void) {
 // CHECK-NEXT:         token_score = token_score * 10
 // CHECK-NEXT:             + unsafe { (strlen(token as *const core::ffi::c_char) as u64) as i32 };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { memfrob(obscured.as_mut_ptr() as *mut (), 3u64) };
-// CHECK-NEXT:     unsafe { memfrob(obscured.as_mut_ptr() as *mut (), 3u64) };
+// CHECK-NEXT:     unsafe { memfrob(obscured.as_mut_ptr() as *mut (), 3) };
+// CHECK-NEXT:     unsafe { memfrob(obscured.as_mut_ptr() as *mut (), 3) };
 // CHECK-NEXT:     ((((unsafe {
 // CHECK-NEXT:         (end.offset_from(destination.0.as_mut_ptr() as *mut i8) as i64) as i32
 // CHECK-NEXT:     })
@@ -173,7 +173,7 @@ int main(void) {
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32)) as i64)
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (memrchr(repeated.as_ptr() as *const (), b'a' as i32, 4u64) as *const i8)
+// CHECK-NEXT:             (memrchr(repeated.as_ptr() as *const (), b'a' as i32, 4) as *const i8)
 // CHECK-NEXT:                 .offset_from(repeated.as_ptr() as *const i8) as i64
 // CHECK-NEXT:         }
 // CHECK-NEXT:         + unsafe {

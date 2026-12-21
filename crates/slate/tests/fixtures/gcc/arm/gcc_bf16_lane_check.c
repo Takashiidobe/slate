@@ -114,10 +114,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%x %x %x %x\n".as_ptr(),
-// CHECK-NEXT:             bits(vduph_lane_bf16(d, 0i32)),
-// CHECK-NEXT:             bits(vduph_lane_bf16(d, 3i32)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(q, 6i32)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(q, 7i32)),
+// CHECK-NEXT:             bits(vduph_lane_bf16(d, 0)),
+// CHECK-NEXT:             bits(vduph_lane_bf16(d, 3)),
+// CHECK-NEXT:             bits(vduph_laneq_bf16(q, 6)),
+// CHECK-NEXT:             bits(vduph_laneq_bf16(q, 7)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -125,10 +125,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%x %x %x %x\n".as_ptr(),
-// CHECK-NEXT:             bits(vduph_lane_bf16(dup, 0i32)),
-// CHECK-NEXT:             bits(vduph_lane_bf16(dup, 3i32)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(dupq, 0i32)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(dupq, 7i32)),
+// CHECK-NEXT:             bits(vduph_lane_bf16(dup, 0)),
+// CHECK-NEXT:             bits(vduph_lane_bf16(dup, 3)),
+// CHECK-NEXT:             bits(vduph_laneq_bf16(dupq, 0)),
+// CHECK-NEXT:             bits(vduph_laneq_bf16(dupq, 7)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

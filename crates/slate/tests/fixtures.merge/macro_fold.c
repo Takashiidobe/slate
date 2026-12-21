@@ -603,9 +603,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 early(-1i32),
-// CHECK-NEXT:                 early(4i32),
-// CHECK-NEXT:                 comma_return(6i32),
+// CHECK-NEXT:                 early(-1),
+// CHECK-NEXT:                 early(4),
+// CHECK-NEXT:                 comma_return(6),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -617,8 +617,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 with_goto(1i32, 1i32),
-// CHECK-NEXT:                 with_switch(0i32, 0i32),
+// CHECK-NEXT:                 with_goto(1, 1),
+// CHECK-NEXT:                 with_switch(0, 0),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -630,16 +630,16 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 with_switch(1i32, 5i32) + with_switch(9i32, 5i32),
+// CHECK-NEXT:                 with_switch(1, 5) + with_switch(9, 5),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {}", early(-1i32), early(4i32), comma_return(6i32));
-// CHECK-NEXT:         println!("{} {}", with_goto(1i32, 1i32), with_switch(0i32, 0i32));
-// CHECK-NEXT:         println!("{}", with_switch(1i32, 5i32) + with_switch(9i32, 5i32));
+// CHECK-NEXT:         println!("{} {} {}", early(-1), early(4), comma_return(6));
+// CHECK-NEXT:         println!("{} {}", with_goto(1, 1), with_switch(0, 0));
+// CHECK-NEXT:         println!("{}", with_switch(1, 5) + with_switch(9, 5));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

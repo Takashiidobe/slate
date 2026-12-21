@@ -52,12 +52,7 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("g");
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         fwrite_unlocked(
-// CHECK-NEXT:             b"h\n\0".as_ptr() as *const (),
-// CHECK-NEXT:             1u64,
-// CHECK-NEXT:             2u64,
-// CHECK-NEXT:             slate_support::stdout(),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         fwrite_unlocked(b"h\n\0".as_ptr() as *const (), 1, 2, slate_support::stdout())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("i");

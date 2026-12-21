@@ -90,7 +90,7 @@ int main(void) {
 // CHECK-NEXT:     }) == None {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     notify(core::ptr::null_mut::<()>(), 0u32)
+// CHECK-NEXT:     notify(core::ptr::null_mut::<()>(), 0)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

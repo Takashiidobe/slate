@@ -161,7 +161,7 @@ impl ModuleLowerer<'_> {
     }
 }
 
-fn unexplicit_integer_literal(
+pub(super) fn unexplicit_integer_literal(
     mut value: &ir::Value,
     macro_values: &HashMap<slate_parser::ast::NodeId, Vec<slate_ir::MacroWrap>>,
 ) -> bool {

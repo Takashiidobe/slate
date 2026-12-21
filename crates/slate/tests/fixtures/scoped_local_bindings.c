@@ -148,7 +148,7 @@ int read_static_total(void) { return total; }
 // CHECK-NEXT:     let r#mod: i32 = 7;
 // CHECK-NEXT:     let keywords: i32 = r#type + r#match * r#loop + r#ref * r#fn + r#impl - r#mod;
 // CHECK-NEXT:     let mut filled: i32 = 0;
-// CHECK-NEXT:     fill(&mut filled, 77i32);
+// CHECK-NEXT:     fill(&mut filled, 77);
 // CHECK-NEXT:     let mut a: i64 = 0;
 // CHECK-NEXT:     let mut b: i64 = 0;
 // CHECK-NEXT:     fill_pair(&mut a, &mut b);
@@ -170,7 +170,7 @@ int read_static_total(void) { return total; }
 // CHECK-NEXT:         sum += step;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{} {} {} {} {}", x, outer_seen, first, second, third);
-// CHECK-NEXT:     println!("{} {} {}", total__0, keywords, shadow_params(2i32, 3i32));
+// CHECK-NEXT:     println!("{} {} {}", total__0, keywords, shadow_params(2, 3));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %ld %ld %d %d\n".as_ptr(), filled, a, b, chosen, sum)
 // CHECK-NEXT:     };

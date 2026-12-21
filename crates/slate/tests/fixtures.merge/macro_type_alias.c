@@ -94,7 +94,7 @@ int main(void) {
 // CHECK-NEXT:         pos: 10,
 // CHECK-NEXT:         start: 4,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let moved: file_off = advance(&mut cursor, 5 as file_off);
+// CHECK-NEXT:     let moved: file_off = advance(&mut cursor, 5);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {

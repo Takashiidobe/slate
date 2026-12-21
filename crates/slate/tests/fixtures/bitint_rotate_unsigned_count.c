@@ -27,7 +27,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     check_rotate(1u32, 0xffffffffffffffffu64)
+// CHECK-NEXT:     check_rotate(1, 0xffffffffffffffff)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

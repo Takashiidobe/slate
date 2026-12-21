@@ -803,7 +803,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(d) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<f64>() as u32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"long double".as_ptr(), core::ptr::addr_of_mut!(ld) as *const (), 10u32);
+// CHECK-NEXT:     dump(c"long double".as_ptr(), core::ptr::addr_of_mut!(ld) as *const (), 10);
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"pointer".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(p) as *const (),
@@ -860,17 +860,17 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(bf.post) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<i8>() as u32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"bits".as_ptr(), core::ptr::addr_of_mut!(bf) as *const (), 4u32);
+// CHECK-NEXT:     dump(c"bits".as_ptr(), core::ptr::addr_of_mut!(bf) as *const (), 4);
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"union".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(un) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<either>() as u32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"narrow".as_ptr(), core::ptr::addr_of_mut!(nr) as *const (), 1u32);
-// CHECK-NEXT:     dump(c"seven".as_ptr(), core::ptr::addr_of_mut!(sv) as *const (), 1u32);
-// CHECK-NEXT:     dump(c"nine".as_ptr(), core::ptr::addr_of_mut!(nn) as *const (), 2u32);
-// CHECK-NEXT:     dump(c"split".as_ptr(), core::ptr::addr_of_mut!(sp) as *const (), 3u32);
-// CHECK-NEXT:     dump(c"wide".as_ptr(), core::ptr::addr_of_mut!(wd) as *const (), 6u32);
+// CHECK-NEXT:     dump(c"narrow".as_ptr(), core::ptr::addr_of_mut!(nr) as *const (), 1);
+// CHECK-NEXT:     dump(c"seven".as_ptr(), core::ptr::addr_of_mut!(sv) as *const (), 1);
+// CHECK-NEXT:     dump(c"nine".as_ptr(), core::ptr::addr_of_mut!(nn) as *const (), 2);
+// CHECK-NEXT:     dump(c"split".as_ptr(), core::ptr::addr_of_mut!(sp) as *const (), 3);
+// CHECK-NEXT:     dump(c"wide".as_ptr(), core::ptr::addr_of_mut!(wd) as *const (), 6);
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"holes".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(holes) as *const (),

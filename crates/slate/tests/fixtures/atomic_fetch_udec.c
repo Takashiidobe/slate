@@ -32,9 +32,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     (check(0u32, 7u32, 7u32) != 0 || check(8u32, 7u32, 7u32) != 0
-// CHECK-NEXT:         || check(7u32, 7u32, 6u32) != 0 || check(1u32, 7u32, 0u32) != 0
-// CHECK-NEXT:         || check(0xffffffffu32, 0x80000000u32, 0x80000000u32) != 0) as i32
+// CHECK-NEXT:     (check(0, 7, 7) != 0 || check(8, 7, 7) != 0 || check(7, 7, 6) != 0
+// CHECK-NEXT:         || check(1, 7, 0) != 0 || check(0xffffffff, 0x80000000, 0x80000000) != 0) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

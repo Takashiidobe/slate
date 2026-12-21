@@ -90,7 +90,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: fn position_of(fd: i32) -> i64 {
-// CHECK-NEXT:     unsafe { _lseeki64(fd, 0i64, slate_support::SEEK_CUR as i32) }
+// CHECK-NEXT:     unsafe { _lseeki64(fd, 0, slate_support::SEEK_CUR as i32) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
@@ -130,7 +130,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut cursor: cursor = cursor { fd: 0, start: 0, pos: 10 };
-// CHECK-NEXT:     open_at(&mut cursor, 0i32, 4 as c_long);
+// CHECK-NEXT:     open_at(&mut cursor, 0, 4);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
@@ -148,7 +148,7 @@ int main(void) {
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d\n".as_ptr(), (position_of(0i32) >= -1) as i32)
+// CHECK-NEXT:             slate_support::printf(c"%d\n".as_ptr(), (position_of(0) >= -1) as i32)
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
@@ -164,7 +164,7 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", (position_of(0i32) >= -1) as i32);
+// CHECK-NEXT:         println!("{}", (position_of(0) >= -1) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
@@ -186,7 +186,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         (*cursor).start = unsafe { _lseeki64(fd, 0i64, slate_support::SEEK_CUR as i32) };
+// CHECK-NEXT:         (*cursor).start = unsafe { _lseeki64(fd, 0, slate_support::SEEK_CUR as i32) };
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

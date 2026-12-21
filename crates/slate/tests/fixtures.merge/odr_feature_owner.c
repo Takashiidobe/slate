@@ -121,7 +121,7 @@ int main(void) {
 // CHECK-NEXT:         helper_format(
 // CHECK-NEXT:             text.0.as_mut_ptr() as *mut c_char,
 // CHECK-NEXT:             core::mem::size_of::<[c_char; 32]>() as size_t,
-// CHECK-NEXT:             2i32,
+// CHECK-NEXT:             2,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -109,7 +109,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn limit(segments: u32) -> u32 {
-// CHECK-NEXT:     min_segments(segments, 2i32)
+// CHECK-NEXT:     min_segments(segments, 2)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
@@ -157,7 +157,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         total = total.wrapping_add((len & 7) as u32);
 // CHECK-NEXT:         len -= 3;
-// CHECK-NEXT:         mark__const1(1i32);
+// CHECK-NEXT:         mark__const1(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
@@ -175,12 +175,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u %d %d %d %u\n".as_ptr(),
-// CHECK-NEXT:             limit(1u32),
-// CHECK-NEXT:             limit(9u32),
-// CHECK-NEXT:             query(3i32, 1.5f64),
-// CHECK-NEXT:             likely_pick(4i32),
-// CHECK-NEXT:             likely_retry(&mut slot, 5i32),
-// CHECK-NEXT:             drain(10i32),
+// CHECK-NEXT:             limit(1),
+// CHECK-NEXT:             limit(9),
+// CHECK-NEXT:             query(3, 1.5f64),
+// CHECK-NEXT:             likely_pick(4),
+// CHECK-NEXT:             likely_retry(&mut slot, 5),
+// CHECK-NEXT:             drain(10),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

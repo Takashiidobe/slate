@@ -64,12 +64,12 @@ int main(void) {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 let [[T_0:__t[0-9]+]] = core::ptr::addr_of_mut!(value);
 // CHECK-NEXT:                 let [[T_1:__t[0-9]+]] = core::ptr::addr_of_mut!(step) as *mut ();
-// CHECK-NEXT:                 run_extensions([[T_0]], Some(table.0.as_slice()), 1u32, [[T_1]])
+// CHECK-NEXT:                 run_extensions([[T_0]], Some(table.0.as_slice()), 1, [[T_1]])
 // CHECK-NEXT:             },
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 let [[T_2:__t[0-9]+]] = core::ptr::addr_of_mut!(value);
 // CHECK-NEXT:                 let [[T_3:__t[0-9]+]] = core::ptr::addr_of_mut!(step) as *mut ();
-// CHECK-NEXT:                 run_extensions([[T_2]], None, 0u32, [[T_3]])
+// CHECK-NEXT:                 run_extensions([[T_2]], None, 0, [[T_3]])
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

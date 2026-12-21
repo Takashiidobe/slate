@@ -970,7 +970,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", run(2u32, 3i32), run(5u32, 9i32), run(8u32, 1i32));
+// CHECK-NEXT:     println!("{} {} {}", run(2, 3), run(5, 9), run(8, 1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

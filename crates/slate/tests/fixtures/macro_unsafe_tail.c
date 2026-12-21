@@ -25,7 +25,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let value: i32 = 4;
-// CHECK-NEXT:     !(maximum(&value, 3i32) == 4 && maximum(&value, 5i32) == 5) as i32
+// CHECK-NEXT:     !(maximum(&value, 3) == 4 && maximum(&value, 5) == 5) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

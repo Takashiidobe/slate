@@ -360,7 +360,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u %u\n".as_ptr(),
 // CHECK-NEXT:             repeated_destination(),
-// CHECK-NEXT:             repeated_after_staged(1u64),
+// CHECK-NEXT:             repeated_after_staged(1),
 // CHECK-NEXT:             union_member_twice(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

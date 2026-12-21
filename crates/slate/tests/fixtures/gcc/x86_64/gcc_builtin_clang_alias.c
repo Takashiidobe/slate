@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_round_pd::<{ (0x01i32 | 0x08i32) as i32 }>(a),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     show_d(c"round_pd".as_ptr(), d.0.as_mut_ptr() as *const f64, 4i32);
+// CHECK-NEXT:     show_d(c"round_pd".as_ptr(), d.0.as_mut_ptr() as *const f64, 4);
 // CHECK-NEXT:     let x: core::arch::x86_64::__m128d = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_setr_pd(1.0f64, seed as f64)
 // CHECK-NEXT:     };

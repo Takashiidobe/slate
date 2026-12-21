@@ -866,7 +866,7 @@ int main(void) {
 // CHECK-NEXT:             57i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     exit(0i32);
+// CHECK-NEXT:     exit(0);
 // CHECK-NEXT:     if (unsafe { project_state }) == 80 { 1 } else { 58 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

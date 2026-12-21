@@ -140,8 +140,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             bump_x19(41i64),
-// CHECK-NEXT:             read_x19(40i64, 2i64),
+// CHECK-NEXT:             bump_x19(41),
+// CHECK-NEXT:             read_x19(40, 2),
 // CHECK-NEXT:             write_x19(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -150,9 +150,9 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             narrow_w19(39i32),
-// CHECK-NEXT:             bump_x29(41i64),
-// CHECK-NEXT:             both(20i64, 22i64),
+// CHECK-NEXT:             narrow_w19(39),
+// CHECK-NEXT:             bump_x29(41),
+// CHECK-NEXT:             both(20, 22),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

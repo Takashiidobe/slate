@@ -385,10 +385,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {}",
-// CHECK-NEXT:         gnu_statement_expression(3i32),
-// CHECK-NEXT:         gnu_local_label(5i32),
-// CHECK-NEXT:         gnu_computed_goto(0u32) + gnu_computed_goto(1u32),
-// CHECK-NEXT:         gnu_case_range(3i32) + gnu_case_range(7i32) + gnu_case_range(9i32),
+// CHECK-NEXT:         gnu_statement_expression(3),
+// CHECK-NEXT:         gnu_local_label(5),
+// CHECK-NEXT:         gnu_computed_goto(0) + gnu_computed_goto(1),
+// CHECK-NEXT:         gnu_case_range(3) + gnu_case_range(7) + gnu_case_range(9),
 // CHECK-NEXT:         gnu_syntax(),
 // CHECK-NEXT:         gnu_aggregate_types(),
 // CHECK-NEXT:         gnu_pointer_semantics() + gnu_numeric_types() + gnu_function_name()

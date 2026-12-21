@@ -20,8 +20,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", imod(-7i32, 3i32));
-// CHECK-NEXT:     println!("{}", imod(7i32, -3i32));
+// CHECK-NEXT:     println!("{}", imod(-7, 3));
+// CHECK-NEXT:     println!("{}", imod(7, -3));
 // CHECK-NEXT:     let u: u32 = 100;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u % 7) };

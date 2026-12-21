@@ -94,7 +94,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{}", moved);
-// CHECK-NEXT:     store_long(core::ptr::addr_of_mut!(wide), 42i64);
+// CHECK-NEXT:     store_long(core::ptr::addr_of_mut!(wide), 42);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), wide) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

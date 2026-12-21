@@ -194,7 +194,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %.1f %.1f\n".as_ptr(),
-// CHECK-NEXT:             pinned_core(30i32, 12i32),
+// CHECK-NEXT:             pinned_core(30, 12),
 // CHECK-NEXT:             pinned_single(1.25f32) as f64,
 // CHECK-NEXT:             double_register(2.5f64),
 // CHECK-NEXT:         )
@@ -204,13 +204,13 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %.1f\n".as_ptr(),
-// CHECK-NEXT:             reserved_clobbers(40i32),
-// CHECK-NEXT:             core_clobbers(1i32),
+// CHECK-NEXT:             reserved_clobbers(40),
+// CHECK-NEXT:             core_clobbers(1),
 // CHECK-NEXT:             vfp_clobbers(4.0f64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{} {}", immediates(1i32), unused_operands(5i32));
+// CHECK-NEXT:     println!("{} {}", immediates(1), unused_operands(5));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

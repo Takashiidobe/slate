@@ -49,7 +49,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         small = add_char(small, 3i8);
+// CHECK-NEXT:         small = add_char(small, 3);
 // CHECK-NEXT:         byte = ((byte as i32) + 1) as u8;
 // CHECK-NEXT:         ratio = scale(ratio, 2.0f32);
 // CHECK-NEXT:         total = add_double(total, ratio as f64);

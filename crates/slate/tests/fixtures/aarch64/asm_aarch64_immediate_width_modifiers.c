@@ -94,8 +94,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %ld %d %d\n".as_ptr(),
 // CHECK-NEXT:             fault_code(),
-// CHECK-NEXT:             wide_add(100i64),
-// CHECK-NEXT:             narrow_add(3i32),
+// CHECK-NEXT:             wide_add(100),
+// CHECK-NEXT:             narrow_add(3),
 // CHECK-NEXT:             zero_move(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

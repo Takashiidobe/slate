@@ -112,17 +112,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let value: i32 = 7;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%llx\n".as_ptr(), add64(0xffffffffu64, 0x100000001u64))
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%llx\n".as_ptr(), add64(0xffffffff, 0x100000001)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld %lld\n".as_ptr(),
-// CHECK-NEXT:             negate(5i64),
-// CHECK-NEXT:             negate(-0x100000000i64),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%lld %lld\n".as_ptr(), negate(5), negate(-0x100000000))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", modifiers(&value), unsafe { counter });

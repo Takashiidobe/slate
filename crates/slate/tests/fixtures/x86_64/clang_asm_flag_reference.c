@@ -83,12 +83,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {}", same_as_place(4i32, 4i32), same_as_place(4i32, 5i32));
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         wide_place(0x100000005i64, 1i64),
-// CHECK-NEXT:         wide_place(1i64, 0x100000005i64)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", same_as_place(4, 4), same_as_place(4, 5));
+// CHECK-NEXT:     println!("{} {}", wide_place(0x100000005, 1), wide_place(1, 0x100000005));
 // CHECK-NEXT:     println!("{}", scratch_zero());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

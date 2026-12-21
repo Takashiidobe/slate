@@ -61,11 +61,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", classify(-5i32));
-// CHECK-NEXT:     println!("{}", classify(0i32));
-// CHECK-NEXT:     println!("{}", classify(42i32));
-// CHECK-NEXT:     println!("{}", clamp_low(3i32));
-// CHECK-NEXT:     println!("{}", clamp_low(20i32));
+// CHECK-NEXT:     println!("{}", classify(-5));
+// CHECK-NEXT:     println!("{}", classify(0));
+// CHECK-NEXT:     println!("{}", classify(42));
+// CHECK-NEXT:     println!("{}", clamp_low(3));
+// CHECK-NEXT:     println!("{}", clamp_low(20));
 // CHECK-NEXT:     let x: i32 = 7;
 // CHECK-NEXT:     let label: i32 = if x % 2 == 0 {
 // CHECK-NEXT:         100

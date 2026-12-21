@@ -71,9 +71,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vdotq_u32".as_ptr(), core::ptr::addr_of_mut!(d) as *const (), 16i32)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vdotq_u32".as_ptr(), core::ptr::addr_of_mut!(d) as *const (), 16) };
 // CHECK-NEXT:     let mut h: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::arm::vadd_f16(
@@ -90,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { dump(c"vadd_f16".as_ptr(), core::ptr::addr_of_mut!(h) as *const (), 8i32) };
+// CHECK-NEXT:     unsafe { dump(c"vadd_f16".as_ptr(), core::ptr::addr_of_mut!(h) as *const (), 8) };
 // CHECK-NEXT:     let mut m: core::simd::Simd<i32, 4> = <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::arm::vmmlaq_s32(
@@ -104,9 +102,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         dump(c"vmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(m) as *const (), 16i32)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { dump(c"vmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(m) as *const (), 16) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

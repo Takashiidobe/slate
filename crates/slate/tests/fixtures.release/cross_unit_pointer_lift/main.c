@@ -48,7 +48,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut local: counter = counter { value: 1 };
-// CHECK-NEXT:     add_twice(core::ptr::addr_of_mut!(local), 2i32);
+// CHECK-NEXT:     add_twice(core::ptr::addr_of_mut!(local), 2);
 // CHECK-NEXT:     println!("{}", counter_get(core::ptr::addr_of_mut!(local) as *const counter));
 // CHECK-NEXT:     println!("{}", counter_apply(Some(doubled), core::ptr::addr_of_mut!(local)));
 // CHECK-NEXT:     0

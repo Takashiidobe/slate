@@ -67,7 +67,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let x: u32 = 0x12345678u32.wrapping_mul(argc as u32);
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("bmi1") {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"bextr %u\n".as_ptr(), field(x, 4u32, 8u32)) };
+// CHECK-NEXT:         unsafe { slate_support::printf(c"bextr %u\n".as_ptr(), field(x, 4, 8)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

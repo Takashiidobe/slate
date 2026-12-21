@@ -56,8 +56,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", unsafe { sum(4i32, 10i32, 20i32, 30i32, 40i32) });
-// CHECK-NEXT:     println!("{}", unsafe { pick_second(5i32, 7i32, 9i32) });
+// CHECK-NEXT:     println!("{}", unsafe { sum(4, 10i32, 20i32, 30i32, 40i32) });
+// CHECK-NEXT:     println!("{}", unsafe { pick_second(5, 7i32, 9i32) });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

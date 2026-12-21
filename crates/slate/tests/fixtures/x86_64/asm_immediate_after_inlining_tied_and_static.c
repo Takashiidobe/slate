@@ -41,12 +41,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u %d %d %d %u\n".as_ptr(),
-// CHECK-NEXT:             add_imm__const1(40u32, 2i32),
-// CHECK-NEXT:             add_inplace__const2(1u32, 5i32),
-// CHECK-NEXT:             counted__const3(3i32),
-// CHECK-NEXT:             counted__const3(3i32),
-// CHECK-NEXT:             counted__const4(4i32),
-// CHECK-NEXT:             load_g__const5(&v, 3i32),
+// CHECK-NEXT:             add_imm__const1(40, 2),
+// CHECK-NEXT:             add_inplace__const2(1, 5),
+// CHECK-NEXT:             counted__const3(3),
+// CHECK-NEXT:             counted__const3(3),
+// CHECK-NEXT:             counted__const4(4),
+// CHECK-NEXT:             load_g__const5(&v, 3),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

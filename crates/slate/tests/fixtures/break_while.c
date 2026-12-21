@@ -32,8 +32,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", countdown(100i32));
-// CHECK-NEXT:     println!("{}", countdown(0i32));
+// CHECK-NEXT:     println!("{}", countdown(100));
+// CHECK-NEXT:     println!("{}", countdown(0));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

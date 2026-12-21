@@ -242,15 +242,15 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *slate_support::errno_location() = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { getpriority((slate_support::PRIO_PROCESS as i32) as u32, 0u32) };
+// CHECK-NEXT:     unsafe { getpriority((slate_support::PRIO_PROCESS as i32) as u32, 0) };
 // CHECK-NEXT:     println!("getpriority errno: {}", unsafe { *slate_support::errno_location() });
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "setpriority: {}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             setpriority(
 // CHECK-NEXT:                 (slate_support::PRIO_PROCESS as i32) as u32,
-// CHECK-NEXT:                 0u32,
-// CHECK-NEXT:                 getpriority((slate_support::PRIO_PROCESS as i32) as u32, 0u32),
+// CHECK-NEXT:                 0,
+// CHECK-NEXT:                 getpriority((slate_support::PRIO_PROCESS as i32) as u32, 0),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );

@@ -149,8 +149,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%zu %zu %s%s %d\n".as_ptr(),
-// CHECK-NEXT:             total_length(out.0.as_mut_ptr() as *const slate_support::iovec, 2i32),
-// CHECK-NEXT:             total_length(r#in.0.as_mut_ptr() as *const slate_support::iovec, 2i32),
+// CHECK-NEXT:             total_length(out.0.as_mut_ptr() as *const slate_support::iovec, 2),
+// CHECK-NEXT:             total_length(r#in.0.as_mut_ptr() as *const slate_support::iovec, 2),
 // CHECK-NEXT:             a.as_mut_ptr(),
 // CHECK-NEXT:             b.as_mut_ptr(),
 // CHECK-NEXT:             (receive_message.msg_iovlen as u64) as i32,

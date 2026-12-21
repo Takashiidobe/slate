@@ -236,7 +236,7 @@ int main(void) {
 // CHECK-NEXT:         [3i32, 8i32, 1i32, 12i32, 7i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut picked: i32 = 0;
-// CHECK-NEXT:     match next_value(2i32) {
+// CHECK-NEXT:     match next_value(2) {
 // CHECK-NEXT:         1 => {
 // CHECK-NEXT:             picked = 1;
 // CHECK-NEXT:         }
@@ -247,11 +247,11 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {}",
-// CHECK-NEXT:         stacked(2i32),
-// CHECK-NEXT:         stacked(9i32),
-// CHECK-NEXT:         stacked(4i32),
-// CHECK-NEXT:         stacked(42i32),
-// CHECK-NEXT:         stacked(0i32)
+// CHECK-NEXT:         stacked(2),
+// CHECK-NEXT:         stacked(9),
+// CHECK-NEXT:         stacked(4),
+// CHECK-NEXT:         stacked(42),
+// CHECK-NEXT:         stacked(0)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
@@ -259,12 +259,12 @@ int main(void) {
 // CHECK-NEXT:         no_default(b'z' as i8),
 // CHECK-NEXT:         no_default(b'q' as i8)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {} {}", nested(0i32, 0i32), nested(0i32, 5i32), nested(1i32, 0i32));
+// CHECK-NEXT:     println!("{} {} {}", nested(0, 0), nested(0, 5), nested(1, 0));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         run(ops.0.as_slice()),
-// CHECK-NEXT:         first_over(values.0.as_slice(), 10i32),
-// CHECK-NEXT:         first_over(values.0.as_slice(), 50i32)
+// CHECK-NEXT:         first_over(values.0.as_slice(), 10),
+// CHECK-NEXT:         first_over(values.0.as_slice(), 50)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", picked, unsafe { calls });
 // CHECK-NEXT:     0

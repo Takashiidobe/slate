@@ -11,7 +11,7 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", sum3(2i32, 3i32, 4i32));
+// CHECK-NEXT:     println!("{}", sum3(2, 3, 4));
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

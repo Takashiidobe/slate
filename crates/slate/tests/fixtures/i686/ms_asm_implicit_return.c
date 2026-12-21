@@ -121,14 +121,14 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %llx %u %d\n".as_ptr(),
-// CHECK-NEXT:             implicit_return(21i32),
+// CHECK-NEXT:             implicit_return(21),
 // CHECK-NEXT:             implicit_return64(),
-// CHECK-NEXT:             narrow(0x1ffi32) as i32,
-// CHECK-NEXT:             narrow16(0x7fffi32) as i32,
+// CHECK-NEXT:             narrow(0x1ff) as i32,
+// CHECK-NEXT:             narrow16(0x7fff) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{} {}", unsafe { *pointer() }, explicit_wins(3i32));
+// CHECK-NEXT:     println!("{} {}", unsafe { *pointer() }, explicit_wins(3));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -124,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::aarch64::svindex_s32(1i32, 1i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let r: core::arch::aarch64::svint32_t = unsafe {
-// CHECK-NEXT:         mul_add.unwrap()(index, core::arch::aarch64::svdup_n_s32(3i32), 7i32)
+// CHECK-NEXT:         mul_add.unwrap()(index, core::arch::aarch64::svdup_n_s32(3i32), 7)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut lanes: [i32; 64] = [0i32; 64];
 // CHECK-NEXT:     unsafe {
@@ -135,7 +135,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("mul_add: {} {} {}", lanes[0], lanes[1], lanes[2]);
-// CHECK-NEXT:     let pg: core::arch::aarch64::svbool_t = unsafe { first_n.unwrap()(3u32) };
+// CHECK-NEXT:     let pg: core::arch::aarch64::svbool_t = unsafe { first_n.unwrap()(3) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

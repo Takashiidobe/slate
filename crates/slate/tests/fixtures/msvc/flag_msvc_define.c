@@ -37,9 +37,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     check(3i32, 3i32);
-// CHECK-NEXT:     check(4i32, 4i32);
-// CHECK-NEXT:     check(1i32, 1i32);
+// CHECK-NEXT:     check(3, 3);
+// CHECK-NEXT:     check(4, 4);
+// CHECK-NEXT:     check(1, 1);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

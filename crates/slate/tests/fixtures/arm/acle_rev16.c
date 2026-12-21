@@ -38,7 +38,7 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn __rev16(__t: u32) -> u32 {
-// CHECK-NEXT:     __ror(__rev(__t), 16u32)
+// CHECK-NEXT:     __ror(__rev(__t), 16)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
@@ -69,7 +69,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     argv;
 // CHECK-NEXT:     check(
 // CHECK-NEXT:         0x12345678u32.wrapping_mul(argc as u32),
-// CHECK-NEXT:         0x9abcdef0u32,
+// CHECK-NEXT:         0x9abcdef0,
 // CHECK-NEXT:         0x0123456789abcdefu64.wrapping_mul(argc as u64),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

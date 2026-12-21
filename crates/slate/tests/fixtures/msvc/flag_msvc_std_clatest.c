@@ -38,9 +38,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let value: i32 = 7;
 // CHECK-NEXT:     let copy: i32 = value + 1;
-// CHECK-NEXT:     check(202312i32, 202312i32);
-// CHECK-NEXT:     check(copy, 8i32);
-// CHECK-NEXT:     check(core::mem::size_of::<i8>() as i32, 1i32);
+// CHECK-NEXT:     check(202312, 202312);
+// CHECK-NEXT:     check(copy, 8);
+// CHECK-NEXT:     check(core::mem::size_of::<i8>() as i32, 1);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

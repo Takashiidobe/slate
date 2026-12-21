@@ -246,9 +246,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 5i32, 5i32),
-// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 20i32, 20i32),
-// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 0i32, 3i32),
+// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 5, 5),
+// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 20, 20),
+// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 0, 3),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -260,8 +260,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 mode_config_access(config, 1i32),
-// CHECK-NEXT:                 mode_config_access(config, 2i32),
+// CHECK-NEXT:                 mode_config_access(config, 1),
+// CHECK-NEXT:                 mode_config_access(config, 2),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -271,14 +271,14 @@ int main(void) {
 // CHECK-NEXT:         println!("{}", config_score(config as *const mode_config));
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 5i32, 5i32) },
-// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 20i32, 20i32) },
-// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 0i32, 3i32) }
+// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 5, 5) },
+// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 20, 20) },
+// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 0, 3) }
 // CHECK-NEXT:         );
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { mode_config_access(config, 1i32) },
-// CHECK-NEXT:             unsafe { mode_config_access(config, 2i32) }
+// CHECK-NEXT:             unsafe { mode_config_access(config, 1) },
+// CHECK-NEXT:             unsafe { mode_config_access(config, 2) }
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { mode_config_free(config) };

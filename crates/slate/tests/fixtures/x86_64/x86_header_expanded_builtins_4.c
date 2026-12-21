@@ -356,31 +356,19 @@ int main(void) {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 avx512(
-// CHECK-NEXT:                     fs.0.as_slice(),
-// CHECK-NEXT:                     ds.0.as_slice(),
-// CHECK-NEXT:                     [[T_0]],
-// CHECK-NEXT:                     index.0.as_slice(),
-// CHECK-NEXT:                     65535u16,
-// CHECK-NEXT:                 )
+// CHECK-NEXT:                 avx512(fs.0.as_slice(), ds.0.as_slice(), [[T_0]], index.0.as_slice(), 65535)
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_1:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 avx512(
-// CHECK-NEXT:                     fs.0.as_slice(),
-// CHECK-NEXT:                     ds.0.as_slice(),
-// CHECK-NEXT:                     [[T_1]],
-// CHECK-NEXT:                     index.0.as_slice(),
-// CHECK-NEXT:                     42435u16,
-// CHECK-NEXT:                 )
+// CHECK-NEXT:                 avx512(fs.0.as_slice(), ds.0.as_slice(), [[T_1]], index.0.as_slice(), 42435)
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_2:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 avx512(fs.0.as_slice(), ds.0.as_slice(), [[T_2]], index.0.as_slice(), 0u16)
+// CHECK-NEXT:                 avx512(fs.0.as_slice(), ds.0.as_slice(), [[T_2]], index.0.as_slice(), 0)
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }

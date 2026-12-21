@@ -19,7 +19,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", isub(10i32, 25i32));
+// CHECK-NEXT:     println!("{}", isub(10, 25));
 // CHECK-NEXT:     let u: u32 = 3;
 // CHECK-NEXT:     let w: u32 = 10;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

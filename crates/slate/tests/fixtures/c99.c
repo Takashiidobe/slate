@@ -388,9 +388,8 @@ int main(void) {
 // CHECK-NEXT:     let mut qualified_values: [i32; 3] = [2, 3, 5];
 // CHECK-NEXT:     let macro_total: i32 = C99_SUM3!(7i32, 11i32, 13i32);
 // CHECK-NEXT:     let translation_limit_total: i32 = c99_thirty_two_parameters(
-// CHECK-NEXT:         1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32,
-// CHECK-NEXT:         1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32,
-// CHECK-NEXT:         1i32, 1i32, 1i32, 1i32, 1i32, 1i32,
+// CHECK-NEXT:         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+// CHECK-NEXT:         1, 1, 1, 1, 1,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let fenv_clear: i32 = unsafe { feclearexcept(1i32 | 2i32 | 4i32 | 8i32 | 16i32) };
 // CHECK-NEXT:     let fenv_flags: i32 = unsafe { fetestexcept(1i32 | 2i32 | 4i32 | 8i32 | 16i32) };
@@ -420,7 +419,7 @@ int main(void) {
 // CHECK-NEXT:             mixed_order,
 // CHECK-NEXT:             declaration_after_statement,
 // CHECK-NEXT:             for_total,
-// CHECK-NEXT:             c99_inline_square(8i32),
+// CHECK-NEXT:             c99_inline_square(8),
 // CHECK-NEXT:             c99_qualified_array_sum(qualified_values.as_slice()),
 // CHECK-NEXT:             macro_total,
 // CHECK-NEXT:             translation_limit_total,

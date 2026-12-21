@@ -157,7 +157,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn total(c: &mut check) -> i32 {
-// CHECK-NEXT:     note(&mut (*c).msg, 2i32);
+// CHECK-NEXT:     note(&mut (*c).msg, 2);
 // CHECK-NEXT:     (*c).pages + (*c).msg.n + unsafe { *(*c).counts.as_mut_ptr().add(1) as i32 }
 // CHECK-NEXT:         + ((*c).owner.is_null() as i32) + ((*c).msg.err as i32)
 // CHECK-NEXT: }
@@ -185,7 +185,7 @@ int main(void) {
 // CHECK-NEXT: fn whole(k: i32) -> i32 {
 // CHECK-NEXT:     let mut c: check = check::ZERO;
 // CHECK-NEXT:     c.pages = k;
-// CHECK-NEXT:     nested(&mut c, 2i32)
+// CHECK-NEXT:     nested(&mut c, 2)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn reset(k: i32) -> i32 {
@@ -275,9 +275,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {}",
-// CHECK-NEXT:         whole(5i32),
-// CHECK-NEXT:         reset(0i32),
-// CHECK-NEXT:         reset(1i32),
+// CHECK-NEXT:         whole(5),
+// CHECK-NEXT:         reset(0),
+// CHECK-NEXT:         reset(1),
 // CHECK-NEXT:         partial(),
 // CHECK-NEXT:         compared(),
 // CHECK-NEXT:         copied(),

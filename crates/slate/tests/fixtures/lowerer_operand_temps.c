@@ -477,22 +477,22 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: flags = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     call_arguments(5i32);
+// CHECK-NEXT:     call_arguments(5);
 // CHECK-NEXT:     overflow(
-// CHECK-NEXT:         40000i32,
-// CHECK-NEXT:         5u32,
+// CHECK-NEXT:         40000,
+// CHECK-NEXT:         5,
 // CHECK-NEXT:         -9223372036854775807i64 - 1i64,
 // CHECK-NEXT:         9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     overflow(
 // CHECK-NEXT:         slate_support::INT_MAX as i32,
 // CHECK-NEXT:         2147483647u32.wrapping_mul(2u32).wrapping_add(1),
-// CHECK-NEXT:         -3i64,
-// CHECK-NEXT:         4u64,
+// CHECK-NEXT:         -3,
+// CHECK-NEXT:         4,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     overflow(-1i32, 0u32, 9223372036854775807i64, 1u64 << 63i32);
-// CHECK-NEXT:     bit_builtins(0i32, 0u32);
-// CHECK-NEXT:     bit_builtins(-8i32, 12u32);
+// CHECK-NEXT:     overflow(-1, 0, 9223372036854775807, 1u64 << 63i32);
+// CHECK-NEXT:     bit_builtins(0, 0);
+// CHECK-NEXT:     bit_builtins(-8, 12);
 // CHECK-NEXT:     bit_builtins(
 // CHECK-NEXT:         slate_support::INT_MIN as i32,
 // CHECK-NEXT:         2147483647u32.wrapping_mul(2u32).wrapping_add(1),
@@ -511,10 +511,10 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:             })
 // CHECK-NEXT:         },
-// CHECK-NEXT:         4i32,
+// CHECK-NEXT:         4,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     for x in 0i32..4i32 {
-// CHECK-NEXT:         println!("{} {}", dispatch(x, 0i32), dispatch(x, 1i32));
+// CHECK-NEXT:         println!("{} {}", dispatch(x, 0), dispatch(x, 1));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{}", unsafe { calls });
 // CHECK-NEXT:     0

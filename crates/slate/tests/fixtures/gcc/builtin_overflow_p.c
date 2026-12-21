@@ -89,17 +89,17 @@ int main(void) {
 // CHECK-NEXT:         effectful,
 // CHECK-NEXT:         unsafe { counter }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = same(slate_support::INT_MIN as i32, 2i32);
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = same(slate_support::INT_MAX as i32, 1i32);
-// CHECK-NEXT:     println!("{} {} {}", same(1i32, 2i32), [[V_1]], [[V_0]]);
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = same(0i32, 0i32);
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = same(65536i32, 65536i32);
-// CHECK-NEXT:     println!("{} {} {}", same(-1i32, slate_support::INT_MIN as i32), [[V_3]], [[V_2]]);
-// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = narrow(-5i32, 10i64);
-// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = narrow(127i32, 1i64);
-// CHECK-NEXT:     println!("{} {} {}", narrow(1i32, 2i64), [[V_5]], [[V_4]]);
-// CHECK-NEXT:     let [[V_6:__v[0-9]+]]: i32 = narrow(300i32, -1i64 << 40i32);
-// CHECK-NEXT:     println!("{} {}", narrow(32767i32, 1i64), [[V_6]]);
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = same(slate_support::INT_MIN as i32, 2);
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = same(slate_support::INT_MAX as i32, 1);
+// CHECK-NEXT:     println!("{} {} {}", same(1, 2), [[V_1]], [[V_0]]);
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = same(0, 0);
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = same(65536, 65536);
+// CHECK-NEXT:     println!("{} {} {}", same(-1, slate_support::INT_MIN as i32), [[V_3]], [[V_2]]);
+// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = narrow(-5, 10);
+// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = narrow(127, 1);
+// CHECK-NEXT:     println!("{} {} {}", narrow(1, 2), [[V_5]], [[V_4]]);
+// CHECK-NEXT:     let [[V_6:__v[0-9]+]]: i32 = narrow(300, -1i64 << 40i32);
+// CHECK-NEXT:     println!("{} {}", narrow(32767, 1), [[V_6]]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

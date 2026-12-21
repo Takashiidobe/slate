@@ -197,7 +197,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn read_value(lock: *mut i32, slot: &i32) -> i32 {
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let mut scope: guard = guard_take(lock, 1i32);
+// CHECK-NEXT:         let mut scope: guard = guard_take(lock, 1);
 // CHECK-NEXT:         let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
 // CHECK-NEXT:         let __slate_cleanup_0 = ::slate_support::Guard(
 // CHECK-NEXT:             &mut || guard_release(__slate_cleanup_ptr_0 as *mut _),
@@ -220,7 +220,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn locked_by_address(lock: *mut i32, slot: &mut i32) -> i32 {
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let mut scope: guard = guard_take(lock, 1i32);
+// CHECK-NEXT:         let mut scope: guard = guard_take(lock, 1);
 // CHECK-NEXT:         let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
 // CHECK-NEXT:         let __slate_cleanup_0 = ::slate_support::Guard(
 // CHECK-NEXT:             &mut || guard_release(__slate_cleanup_ptr_0 as *mut _),
@@ -279,7 +279,7 @@ int main(void) {
 // CHECK-NEXT: fn nested(outer_lock: *mut i32, inner_lock: *mut i32, mode: i32) -> i32 {
 // CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let mut scope: guard = guard_take(outer_lock, 1i32);
+// CHECK-NEXT:             let mut scope: guard = guard_take(outer_lock, 1);
 // CHECK-NEXT:             let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(scope) as *mut _;
 // CHECK-NEXT:             let __slate_cleanup_1 = ::slate_support::Guard(
 // CHECK-NEXT:                 &mut || guard_release(__slate_cleanup_ptr_1 as *mut _),
@@ -294,7 +294,7 @@ int main(void) {
 // CHECK-NEXT:                         &mut || note(__slate_cleanup_ptr_3 as *mut _),
 // CHECK-NEXT:                     );
 // CHECK-NEXT:                     {
-// CHECK-NEXT:                         let mut scope: guard = guard_take(inner_lock, 1i32);
+// CHECK-NEXT:                         let mut scope: guard = guard_take(inner_lock, 1);
 // CHECK-NEXT:                         let __slate_cleanup_ptr_4 = core::ptr::addr_of_mut!(scope)
 // CHECK-NEXT:                             as *mut _;
 // CHECK-NEXT:                         let __slate_cleanup_4 = ::slate_support::Guard(
@@ -346,7 +346,7 @@ int main(void) {
 // CHECK-NEXT: fn loop_guards(counter: *mut i32, n: i32) -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     '[[SLATE_BREAK_1:__slate_break_[0-9]+]]: for i in 0..n {
-// CHECK-NEXT:         let mut scope: guard = guard_take(counter, 1i32);
+// CHECK-NEXT:         let mut scope: guard = guard_take(counter, 1);
 // CHECK-NEXT:         let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
 // CHECK-NEXT:         let __slate_cleanup_0 = ::slate_support::Guard(
 // CHECK-NEXT:             &mut || guard_release(__slate_cleanup_ptr_0 as *mut _),
@@ -403,7 +403,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         order_len = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let t: i32 = loop_guards(core::ptr::addr_of_mut!(outer), 5i32);
+// CHECK-NEXT:     let t: i32 = loop_guards(core::ptr::addr_of_mut!(outer), 5);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         order.0[order_len as usize] = 0;
 // CHECK-NEXT:     }
@@ -419,16 +419,16 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut lock: i32 = 0;
 // CHECK-NEXT:     let mut slot: i32 = 0;
-// CHECK-NEXT:     let a: i32 = set_value(core::ptr::addr_of_mut!(lock), &mut slot, 7i32, 1i32);
+// CHECK-NEXT:     let a: i32 = set_value(core::ptr::addr_of_mut!(lock), &mut slot, 7, 1);
 // CHECK-NEXT:     println!("{} {} {}", a, lock, slot);
-// CHECK-NEXT:     let b: i32 = set_value(core::ptr::addr_of_mut!(lock), &mut slot, 9i32, 0i32);
+// CHECK-NEXT:     let b: i32 = set_value(core::ptr::addr_of_mut!(lock), &mut slot, 9, 0);
 // CHECK-NEXT:     println!("{} {} {}", b, lock, slot);
 // CHECK-NEXT:     let c: i32 = read_value(core::ptr::addr_of_mut!(lock), &slot);
 // CHECK-NEXT:     println!("{} {}", c, lock);
 // CHECK-NEXT:     let d: i32 = locked_by_address(core::ptr::addr_of_mut!(lock), &mut slot);
 // CHECK-NEXT:     println!("{} {} {}", d, lock, slot);
 // CHECK-NEXT:     let mut r#box: i32 = 5;
-// CHECK-NEXT:     let e: i32 = reassigned(core::ptr::addr_of_mut!(r#box), 1i32);
+// CHECK-NEXT:     let e: i32 = reassigned(core::ptr::addr_of_mut!(r#box), 1);
 // CHECK-NEXT:     println!("{} {}", e, r#box);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

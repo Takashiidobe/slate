@@ -135,10 +135,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), read_bits(0xf0f0u32, 12u32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), read_bits(0xf0f0, 12)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), drop_and_read(9i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), drop_and_read(9)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), read_double()) };

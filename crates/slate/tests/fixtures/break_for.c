@@ -38,8 +38,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", first_multiple(50i32, 7i32));
-// CHECK-NEXT:     println!("{}", first_multiple(3i32, 7i32));
+// CHECK-NEXT:     println!("{}", first_multiple(50, 7));
+// CHECK-NEXT:     println!("{}", first_multiple(3, 7));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

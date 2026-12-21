@@ -199,16 +199,14 @@ int main(void) {
 // CHECK-NEXT:     let mut pair: u64 = 0x123456789abcdef0;
 // CHECK-NEXT:     let value: i32 = 7;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%llx\n".as_ptr(), add64(0xffffffffu64, 0x100000001u64))
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%llx\n".as_ptr(), add64(0xffffffff, 0x100000001)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld %lld\n".as_ptr(),
-// CHECK-NEXT:             increment(-1i64),
-// CHECK-NEXT:             increment(0xffffffffi64),
+// CHECK-NEXT:             increment(-1),
+// CHECK-NEXT:             increment(0xffffffff),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

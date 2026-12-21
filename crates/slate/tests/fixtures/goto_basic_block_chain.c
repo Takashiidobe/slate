@@ -65,47 +65,47 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run(skip: i32) -> i32 {
-// CHECK-NEXT:     let mut result: i32 = mark(1i32);
+// CHECK-NEXT:     let mut result: i32 = mark(1);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         saved = core::ptr::addr_of_mut!(result);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut value: i32 = 0;
 // CHECK-NEXT:     if skip == 0 {
-// CHECK-NEXT:         value = mark(2i32);
+// CHECK-NEXT:         value = mark(2);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     value = mark(3i32);
+// CHECK-NEXT:     value = mark(3);
 // CHECK-NEXT:     result += value;
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = mark(4i32);
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = mark(4);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *saved += [[V_0]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: {
 // CHECK-NEXT:         break '[[SLATE_BREAK_0]];
-// CHECK-NEXT:         result = mark(9i32);
+// CHECK-NEXT:         result = mark(9);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = mark(5i32);
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = mark(5);
 // CHECK-NEXT:     result += [[V_1]];
 // CHECK-NEXT:     println!("{} {}", result, unsafe { trace });
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn straight_line() -> i32 {
-// CHECK-NEXT:     let mut result: i32 = mark(6i32);
+// CHECK-NEXT:     let mut result: i32 = mark(6);
 // CHECK-NEXT:     '[[SLATE_BREAK_1:__slate_break_[0-9]+]]: {
 // CHECK-NEXT:         break '[[SLATE_BREAK_1]];
-// CHECK-NEXT:         result = mark(9i32);
+// CHECK-NEXT:         result = mark(9);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     result += mark(7i32);
-// CHECK-NEXT:     result += mark(8i32);
+// CHECK-NEXT:     result += mark(7);
+// CHECK-NEXT:     result += mark(8);
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     run(0i32);
+// CHECK-NEXT:     run(0);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         trace = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     run(1i32);
+// CHECK-NEXT:     run(1);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         trace = 0;
 // CHECK-NEXT:     }

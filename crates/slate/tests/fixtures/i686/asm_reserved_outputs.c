@@ -87,9 +87,9 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %d %s %u\n".as_ptr(),
 // CHECK-NEXT:             write_esi(),
-// CHECK-NEXT:             read_write_esi(-5i32),
+// CHECK-NEXT:             read_write_esi(-5),
 // CHECK-NEXT:             pointer_esi(c"slate".as_ptr()),
-// CHECK-NEXT:             esi_and_ebx(3u32, 4u32),
+// CHECK-NEXT:             esi_and_ebx(3, 4),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

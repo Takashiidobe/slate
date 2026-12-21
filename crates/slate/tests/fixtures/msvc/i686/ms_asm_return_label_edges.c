@@ -121,12 +121,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     check(asm_goto_to_end(4i32), 5i32);
-// CHECK-NEXT:     check(asm_goto_to_end(40i32), 40i32);
-// CHECK-NEXT:     check(entry_label_to_end(2i32), 1i32);
-// CHECK-NEXT:     check(entry_label_to_end(9i32), 9i32);
-// CHECK-NEXT:     check(entry_label_returns(2i32), 1i32);
-// CHECK-NEXT:     check(entry_label_returns(9i32), 11i32);
+// CHECK-NEXT:     check(asm_goto_to_end(4), 5);
+// CHECK-NEXT:     check(asm_goto_to_end(40), 40);
+// CHECK-NEXT:     check(entry_label_to_end(2), 1);
+// CHECK-NEXT:     check(entry_label_to_end(9), 9);
+// CHECK-NEXT:     check(entry_label_returns(2), 1);
+// CHECK-NEXT:     check(entry_label_returns(9), 11);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

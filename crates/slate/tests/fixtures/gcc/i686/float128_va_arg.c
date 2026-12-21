@@ -74,7 +74,7 @@ int main(void) {
 // CHECK-NEXT:     let big: f128 = 1f128 + 7.88860905221011805411728565282786229E-31f128;
 // CHECK-NEXT:     let total: f128 = unsafe {
 // CHECK-NEXT:         sum(
-// CHECK-NEXT:             3i32,
+// CHECK-NEXT:             3,
 // CHECK-NEXT:             2i32,
 // CHECK-NEXT:             big,
 // CHECK-NEXT:             3i32,

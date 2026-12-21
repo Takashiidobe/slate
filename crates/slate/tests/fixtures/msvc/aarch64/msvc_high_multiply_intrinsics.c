@@ -37,8 +37,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     (signed_high(-9223372036854775807i64 - 1i64, 3i64) != -2
-// CHECK-NEXT:         || unsigned_high(0xffffffffffffffffu64, 0xffffffffffffffffu64)
+// CHECK-NEXT:     (signed_high(-9223372036854775807i64 - 1i64, 3) != -2
+// CHECK-NEXT:         || unsigned_high(0xffffffffffffffff, 0xffffffffffffffff)
 // CHECK-NEXT:             != 0xffffffffffffffffu64.wrapping_sub(1u64)) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

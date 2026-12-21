@@ -78,14 +78,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {} {}",
-// CHECK-NEXT:         sw(1i32, 0i32),
-// CHECK-NEXT:         sw(1i32, 1i32),
-// CHECK-NEXT:         sw(2i32, 5i32),
-// CHECK-NEXT:         sw(2i32, 2i32),
-// CHECK-NEXT:         lp(6i32)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {} {} {}", sw(1, 0), sw(1, 1), sw(2, 5), sw(2, 2), lp(6));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

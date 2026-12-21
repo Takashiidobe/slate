@@ -149,8 +149,8 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let missing: i32 = find(core::ptr::addr_of_mut!(a), 9i32).is_null() as i32;
-// CHECK-NEXT:     let found: i32 = !find(core::ptr::addr_of_mut!(a), 2i32).is_null() as i32;
+// CHECK-NEXT:     let missing: i32 = find(core::ptr::addr_of_mut!(a), 9).is_null() as i32;
+// CHECK-NEXT:     let found: i32 = !find(core::ptr::addr_of_mut!(a), 2).is_null() as i32;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         head = core::ptr::addr_of_mut!(a);
 // CHECK-NEXT:     }

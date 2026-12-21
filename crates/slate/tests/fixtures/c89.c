@@ -556,8 +556,8 @@ int main(void) {
 // CHECK-NEXT:     let comma_value: i32 = automatic_value + 49;
 // CHECK-NEXT:     let string_length: i32 = (core::mem::size_of::<[i8; 3]>() as i32) - 1;
 // CHECK-NEXT:     let static_calls: i32 = c89_static_local() * 10 + c89_static_local();
-// CHECK-NEXT:     let variadic_total: i32 = unsafe { c89_variadic_sum(4i32, 2i32, 3i32, 5i32, 7i32) };
-// CHECK-NEXT:     let control_total: i32 = c89_control_flow(4i32);
+// CHECK-NEXT:     let variadic_total: i32 = unsafe { c89_variadic_sum(4, 2i32, 3i32, 5i32, 7i32) };
+// CHECK-NEXT:     let control_total: i32 = c89_control_flow(4);
 // CHECK-NEXT:     let standard_macro: i32 = 1;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
@@ -581,7 +581,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { number.integer },
 // CHECK-NEXT:         unsafe { *const_pointer.add(0) + *const_pointer.add(3) },
 // CHECK-NEXT:         copied_value,
-// CHECK-NEXT:         unsafe { operation.unwrap()(53i32, 6i32) },
+// CHECK-NEXT:         unsafe { operation.unwrap()(53, 6) },
 // CHECK-NEXT:         arithmetic,
 // CHECK-NEXT:         bitwise,
 // CHECK-NEXT:         logical,

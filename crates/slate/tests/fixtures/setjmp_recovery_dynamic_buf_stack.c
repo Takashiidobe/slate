@@ -103,9 +103,9 @@ int main(void) {
 // CHECK-NEXT:                 .wrapping_mul(MAX_DEPTH as u64) as usize,
 // CHECK-NEXT:         ) as *mut ()) as *mut [__jmp_buf_tag; 1];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     run_case(0i32, 0i32);
-// CHECK-NEXT:     run_case(1i32, 1i32);
-// CHECK-NEXT:     run_case(2i32, 0i32);
+// CHECK-NEXT:     run_case(0, 0);
+// CHECK-NEXT:     run_case(1, 1);
+// CHECK-NEXT:     run_case(2, 0);
 // CHECK-NEXT:     unsafe { free(jb_stack as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

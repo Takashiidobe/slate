@@ -63,7 +63,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let during: i32 = scope(3i32);
+// CHECK-NEXT:     let during: i32 = scope(3);
 // CHECK-NEXT:     println!("{} {}", during, unsafe { slate_support });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

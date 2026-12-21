@@ -24,7 +24,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("main");
-// CHECK-NEXT:     bail(7i32);
+// CHECK-NEXT:     bail(7);
 // CHECK-NEXT:     unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

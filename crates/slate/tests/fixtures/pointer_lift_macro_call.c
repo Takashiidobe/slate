@@ -187,7 +187,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CAST {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         write_cast(($p) as *mut R, 12i32);
+// CHECK-NEXT:         write_cast(($p) as *mut R, 12);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -211,7 +211,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! FIELD {
 // CHECK-NEXT:     ($g:expr) => {
-// CHECK-NEXT:         set(unsafe { core::ptr::addr_of_mut!((*$g).r) }, 3i32);
+// CHECK-NEXT:         set(unsafe { core::ptr::addr_of_mut!((*$g).r) }, 3);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -253,7 +253,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! OBJECT {
 // CHECK-NEXT:     ($x:expr) => {
-// CHECK-NEXT:         set(core::ptr::addr_of_mut!($x), 9i32);
+// CHECK-NEXT:         set(core::ptr::addr_of_mut!($x), 9);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

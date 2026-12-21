@@ -123,15 +123,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu %lu\n".as_ptr(), lookup(3u64), lookup(12u64)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu %lu\n".as_ptr(), lookup(3), lookup(12)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu\n".as_ptr(),
-// CHECK-NEXT:             lookup_direct(5u64),
-// CHECK-NEXT:             lookup_direct(15u64),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%lu %lu\n".as_ptr(), lookup_direct(5), lookup_direct(15))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

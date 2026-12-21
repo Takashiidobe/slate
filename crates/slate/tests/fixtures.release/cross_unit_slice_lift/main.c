@@ -50,7 +50,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 4]> = __SlateAlign16([1i32, 2i32, 3i32, 4i32]);
-// CHECK-NEXT:     table_scale(values.0.as_mut_slice(), 3i32);
+// CHECK-NEXT:     table_scale(values.0.as_mut_slice(), 3);
 // CHECK-NEXT:     let count: i32 = 3;
 // CHECK-NEXT:     let heap: *mut i32 = unsafe {
 // CHECK-NEXT:         (malloc((count as u64).wrapping_mul(core::mem::size_of::<i32>() as u64) as usize)
@@ -61,7 +61,7 @@ int main(void) {
 // CHECK-NEXT:             *heap.offset(i as isize) = i + 10;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     table_scale(unsafe { core::slice::from_raw_parts_mut(heap, count as usize) }, 2i32);
+// CHECK-NEXT:     table_scale(unsafe { core::slice::from_raw_parts_mut(heap, count as usize) }, 2);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         table_sum(values.0.as_slice()),

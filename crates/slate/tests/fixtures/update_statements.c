@@ -257,7 +257,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn effectful_place() {
-// CHECK-NEXT:     let [[V_0]]: *mut i32 = r#where(1i32);
+// CHECK-NEXT:     let [[V_0]]: *mut i32 = r#where(1);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *[[V_0]] += 5;
 // CHECK-NEXT:     }
@@ -365,7 +365,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let cur: *mut node = core::ptr::addr_of_mut!(b);
 // CHECK-NEXT:     address(core::ptr::addr_of_mut!(b));
-// CHECK-NEXT:     element(core::ptr::addr_of_mut!(b), 2i32);
+// CHECK-NEXT:     element(core::ptr::addr_of_mut!(b), 2);
 // CHECK-NEXT:     bit_field(core::ptr::addr_of_mut!(a));
 // CHECK-NEXT:     captured_address(core::ptr::addr_of_mut!(b));
 // CHECK-NEXT:     self_address(&cur);
@@ -425,15 +425,15 @@ int main(void) {
 // CHECK-NEXT:     let mut y: i32 = 9;
 // CHECK-NEXT:     comma(&mut x, &mut y);
 // CHECK-NEXT:     comma_volatile(&mut x, &v);
-// CHECK-NEXT:     conditional(1i32, &mut x, &mut y);
-// CHECK-NEXT:     conditional(0i32, &mut x, &mut y);
+// CHECK-NEXT:     conditional(1, &mut x, &mut y);
+// CHECK-NEXT:     conditional(0, &mut x, &mut y);
 // CHECK-NEXT:     let mut z: i32 = prefix(&mut x);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         x,
 // CHECK-NEXT:         y,
 // CHECK-NEXT:         z,
-// CHECK-NEXT:         counted(unsafe { core::ptr::addr_of_mut!(storage.0) as *mut i32 }, 4i32)
+// CHECK-NEXT:         counted(unsafe { core::ptr::addr_of_mut!(storage.0) as *mut i32 }, 4)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     x = 1;
 // CHECK-NEXT:     z = used(&mut x);

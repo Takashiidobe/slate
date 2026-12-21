@@ -93,17 +93,17 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut rcx: u64 = 0;
-// CHECK-NEXT:     let rbx: u64 = swap_through_rbx(5u64, &mut rcx);
+// CHECK-NEXT:     let rbx: u64 = swap_through_rbx(5, &mut rcx);
 // CHECK-NEXT:     let mut lock: u32 = 7;
 // CHECK-NEXT:     let mut pop: u64 = 99;
 // CHECK-NEXT:     let seen: u32 = try_store(
 // CHECK-NEXT:         core::ptr::addr_of_mut!(lock),
-// CHECK-NEXT:         7u32,
+// CHECK-NEXT:         7,
 // CHECK-NEXT:         core::ptr::addr_of_mut!(pop),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let missed: u32 = try_store(
 // CHECK-NEXT:         core::ptr::addr_of_mut!(lock),
-// CHECK-NEXT:         3u32,
+// CHECK-NEXT:         3,
 // CHECK-NEXT:         core::ptr::addr_of_mut!(pop),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -116,7 +116,7 @@ int main(void) {
 // CHECK-NEXT:             missed,
 // CHECK-NEXT:             lock,
 // CHECK-NEXT:             pop,
-// CHECK-NEXT:             slate_abs_ref.unwrap()(-12i32),
+// CHECK-NEXT:             slate_abs_ref.unwrap()(-12),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

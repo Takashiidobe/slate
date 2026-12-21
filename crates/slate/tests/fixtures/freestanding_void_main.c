@@ -35,8 +35,8 @@ void main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C" fn main() {
-// CHECK-NEXT:     step(3i32);
-// CHECK-NEXT:     step(4i32);
+// CHECK-NEXT:     step(3);
+// CHECK-NEXT:     step(4);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d\n".as_ptr(), counter) };
 // CHECK-NEXT:     unsafe { fflush(slate_support::stdout()) };
 // CHECK-NEXT:     unsafe { exit((counter != 7) as i32) };

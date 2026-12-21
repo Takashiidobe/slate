@@ -62,21 +62,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             full_items(4 as size_t, 0 as size_t),
-// CHECK-NEXT:             full_items(4 as size_t, 6 as size_t),
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::printf(c"%zu %zu\n".as_ptr(), full_items(4, 0), full_items(4, 6))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             kept(4 as size_t, 0 as size_t),
-// CHECK-NEXT:             kept(4 as size_t, 6 as size_t),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu\n".as_ptr(), kept(4, 0), kept(4, 6)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"calls %zu\n".as_ptr(), calls) };
@@ -94,7 +84,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     };
-// CHECK-NEXT:     read_items(1 as size_t);
+// CHECK-NEXT:     read_items(1);
 // CHECK-NEXT:     [[V_0]].wrapping_add(1)
 // CHECK-NEXT: }
 // CHECK-EMPTY:

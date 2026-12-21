@@ -180,8 +180,8 @@ int main(void) {
 // CHECK-NEXT:         n as usize,
 // CHECK-NEXT:         ((32768 as usize) / 8usize).max(16usize),
 // CHECK-NEXT:     ) as *mut ()) as *mut i8;
-// CHECK-NEXT:     ok &= (aligned_to(a as *mut (), 8u64) != 0 && aligned_to(b as *mut (), 64u64) != 0
-// CHECK-NEXT:         && aligned_to(c as *mut (), 4096u64) != 0) as i32;
+// CHECK-NEXT:     ok &= (aligned_to(a as *mut (), 8) != 0 && aligned_to(b as *mut (), 64) != 0
+// CHECK-NEXT:         && aligned_to(c as *mut (), 4096) != 0) as i32;
 // CHECK-NEXT:     unsafe { core::ptr::write_bytes(small as *mut u8, 1u8, 3 as usize) };
 // CHECK-NEXT:     unsafe { core::ptr::write_bytes(a as *mut u8, 2u8, n as usize) };
 // CHECK-NEXT:     unsafe { core::ptr::write_bytes(b as *mut u8, 3u8, n as usize) };
@@ -209,7 +209,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         sum += unsafe { *p.offset(i as isize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     aligned_to(p as *mut (), 128u64) * sum
+// CHECK-NEXT:     aligned_to(p as *mut (), 128) * sum
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn large_with_align() -> i64 {
@@ -221,15 +221,15 @@ int main(void) {
 // CHECK-NEXT:             ((2048 as usize) / 8usize).max(16usize),
 // CHECK-NEXT:         ) as *mut ()) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(p, 5u8, 1100000 as usize) };
-// CHECK-NEXT:         total += (aligned_to(p as *mut (), 256u64) * unsafe { *p.add(1099999) as i32 })
+// CHECK-NEXT:         total += (aligned_to(p as *mut (), 256) * unsafe { *p.add(1099999) as i32 })
 // CHECK-NEXT:             as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {}", with_align(5i32), with_align(33i32));
-// CHECK-NEXT:     println!("{}", with_align_uninitialized(10i32));
+// CHECK-NEXT:     println!("{} {}", with_align(5), with_align(33));
+// CHECK-NEXT:     println!("{}", with_align_uninitialized(10));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), large_with_align()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

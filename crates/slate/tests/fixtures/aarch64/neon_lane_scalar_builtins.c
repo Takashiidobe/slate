@@ -262,14 +262,14 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "rdmh {} {} {}",
-// CHECK-NEXT:         unsafe { rdmh(100i16, 20000i16, 30000i16) as i32 },
-// CHECK-NEXT:         unsafe { rdmh(32767i16, 32767i16, 32767i16) as i32 },
-// CHECK-NEXT:         unsafe { rdmh(-5i16, -32768i16, -32768i16) as i32 }
+// CHECK-NEXT:         unsafe { rdmh(100, 20000, 30000) as i32 },
+// CHECK-NEXT:         unsafe { rdmh(32767, 32767, 32767) as i32 },
+// CHECK-NEXT:         unsafe { rdmh(-5, -32768, -32768) as i32 }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "rdms {} {}",
-// CHECK-NEXT:         unsafe { rdms(7i32, 0x40000000i32, 0x40000000i32) },
-// CHECK-NEXT:         unsafe { rdms(-2147483647i32 - 1i32, 0x7fffffffi32, 0x7fffffffi32) }
+// CHECK-NEXT:         unsafe { rdms(7, 0x40000000, 0x40000000) },
+// CHECK-NEXT:         unsafe { rdms(-2147483647i32 - 1i32, 0x7fffffff, 0x7fffffff) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let a: core::arch::aarch64::uint32x4_t = core::arch::aarch64::uint32x4_t::from(
 // CHECK-NEXT:         core::simd::Simd::from_array(
@@ -279,7 +279,7 @@ int main(void) {
 // CHECK-NEXT:     let w: core::arch::aarch64::uint32x4_t = core::arch::aarch64::uint32x4_t::from(
 // CHECK-NEXT:         core::simd::Simd::from_array([1u32, 0xdeadbeefu32, 0x12345678u32, 0xffffffffu32]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { p32(c"sha1".as_ptr(), sha1(a, 0xc3d2e1f0u32, w)) };
+// CHECK-NEXT:     unsafe { p32(c"sha1".as_ptr(), sha1(a, 0xc3d2e1f0, w)) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
