@@ -1,3 +1,4 @@
+// { dg-options "-fPIE -pie" }
 #include <stdio.h>
 static int values[] = { 17, 29, 41 };
 static int answer(void) { return 53; }
@@ -23,6 +24,7 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: //! { dg-options "-fPIE -pie" }
 // CHECK-NEXT: static mut values: [i32; 3] = [17, 29, 41];
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.answer")]

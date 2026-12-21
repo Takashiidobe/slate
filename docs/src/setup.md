@@ -1,7 +1,48 @@
 # Setup
 
-Run builds and tests from the workspace root. Rustup selects the pinned nightly,
-components, and Rust targets from `rust-toolchain.toml`.
+Run builds and tests from the workspace root. Nix and Rustup both use
+`rust-toolchain.toml` for the nightly, components, and Rust targets.
+
+## Set up with Nix on x86-64 Linux
+
+On the second machine, install Git and Nix with flakes enabled, then clone the
+repository. From the workspace root, point `OSX_CROSS_SDK` at your local macOS
+SDK and run the bootstrap in the devShell:
+
+```sh
+export OSX_CROSS_SDK=/path/to/MacOSX26.1.sdk
+nix develop -c python3 tools/bootstrap_nix.py
+```
+
+Stay at the terminal for the Microsoft license prompts. The bootstrap builds
+Slate, checks its installed compiler headers and sysroots, and installs the
+missing assets. It also installs the MSVC oracle under
+`~/.local/share/msvc-wine/opt/msvc` or the path in `MSVC_WINE_ROOT`. Re-run
+the same command after an interruption. Existing valid installations are
+reused. Keep the macOS SDK at the registered path, since Slate links to it.
+
+Run the release profiles through the same flake:
+
+```sh
+nix develop -c cargo nextest run --release --profile slate
+nix develop -c cargo nextest run --release --profile parser
+nix develop -c cargo nextest run --release --profile targets
+nix develop -c cargo nextest run --release --profile msvc
+```
+
+The `targets` profile runs Linux x86-64, i686, AArch64, and ARMv7 fixtures.
+The `msvc` profile runs x86-64 and i686 Windows fixtures under Wine and
+build-checks ARM64 Windows fixtures. Check the output for skipped toolchains
+when validating a fresh machine.
+Tests that use optional external projects, such as the zlib projection sample,
+still need their separately configured checkout.
+
+The flake uses Nix's standard binary cache. Some locked toolchain outputs may
+need a local build on first use. If you have a signed shared cache, configure
+its URL and public key using `extra-substituters` and
+`extra-trusted-public-keys` in your Nix configuration. Cache Nix store outputs
+only. Keep the Microsoft assets and macOS SDK local.
+[Nix binary cache setup](https://nix.dev/guides/recipes/add-binary-cache.html)
 
 ## Build Slate
 

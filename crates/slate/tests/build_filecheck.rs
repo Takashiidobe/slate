@@ -56,7 +56,8 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
     }
     let _ = std::fs::remove_file(&marker);
     let sysroot = slate_parser::sysroot::root().join(target);
-    let mut clang = Command::new("clang");
+    let mut clang =
+        Command::new(std::env::var_os("SLATE_RAW_CLANG").unwrap_or_else(|| "clang".into()));
     clang.args(["-c", "-std=c23", "-target", target]);
     if target.contains("-apple-") {
         clang.arg("-isysroot").arg(sysroot.join("SDK"));

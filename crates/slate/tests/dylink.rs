@@ -565,8 +565,11 @@ fn dylink_linux_aarch64() {
                 .is_ok(),
         ),
         (
-            "/usr/aarch64-linux-gnu",
-            Path::new("/usr/aarch64-linux-gnu").is_dir(),
+            "aarch64-linux-gnu-gcc",
+            Command::new("aarch64-linux-gnu-gcc")
+                .arg("--version")
+                .output()
+                .is_ok_and(|output| output.status.success()),
         ),
         (
             "rust target aarch64-unknown-linux-gnu",

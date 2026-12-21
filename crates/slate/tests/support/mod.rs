@@ -16,6 +16,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::thread;
 
+const KEEP_LIBGCC_S: &str = "-Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state";
+
 pub struct Run {
     stdout: Vec<u8>,
     stderr: Vec<u8>,
@@ -70,7 +72,7 @@ impl CrossTarget {
             "-Wl,--defsym=rust_eh_personality=0".into(),
         ];
         if linker == "i686-linux-gnu-gcc" {
-            cc_link_args.push("-Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state".into());
+            cc_link_args.push(KEEP_LIBGCC_S.into());
         }
         Self {
             rust_triple: "i686-unknown-linux-gnu",
@@ -78,7 +80,11 @@ impl CrossTarget {
             cc_extra_args,
             cc_link_args,
             cargo_linker_env: "CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER".into(),
-            linker: linker.into(),
+            linker: if linker == "clang" {
+                linker.into()
+            } else {
+                linux_cross_linker(linker)
+            },
             cargo_env,
             qemu: None,
             qemu_args: Vec::new(),
@@ -87,45 +93,65 @@ impl CrossTarget {
     }
 
     pub fn aarch64_linux() -> Self {
-        let sysroot = gcc_sysroot("aarch64-linux-gnu-gcc");
-        let toolchain = gcc_toolchain("aarch64-linux-gnu-gcc");
-        Self {
-            rust_triple: "aarch64-unknown-linux-gnu",
-            cc: "clang".into(),
-            cc_extra_args: vec![
-                "--target=aarch64-linux-gnu".into(),
-                format!("--sysroot={}", sysroot.display()),
-                format!("--gcc-toolchain={}", toolchain.display()),
-            ],
-            cc_link_args: Vec::new(),
-            cargo_linker_env: "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER".into(),
-            linker: "aarch64-linux-gnu-gcc".into(),
-            cargo_env: Vec::new(),
-            qemu: Some("qemu-aarch64-static".into()),
-            qemu_args: vec!["-L".into(), sysroot.display().to_string()],
-            build_only: false,
-        }
+        Self::arm_linux(
+            "aarch64-unknown-linux-gnu",
+            "aarch64-linux-gnu-gcc",
+            "qemu-aarch64-static",
+            "SLATE_AARCH64_CLANG",
+            "--target=aarch64-linux-gnu",
+            Vec::new(),
+        )
     }
 
     pub fn armv7_linux() -> Self {
-        let sysroot = gcc_sysroot("arm-linux-gnueabihf-gcc");
-        let toolchain = gcc_toolchain("arm-linux-gnueabihf-gcc");
-        Self {
-            rust_triple: "armv7-unknown-linux-gnueabihf",
-            cc: "clang".into(),
-            cc_extra_args: vec![
-                "--target=arm-none-linux-gnueabihf".into(),
-                "-march=armv7-a".into(),
-                "-funwind-tables".into(),
+        Self::arm_linux(
+            "armv7-unknown-linux-gnueabihf",
+            "arm-linux-gnueabihf-gcc",
+            "qemu-arm-static",
+            "SLATE_ARMV7_CLANG",
+            "--target=arm-none-linux-gnueabihf",
+            vec!["-march=armv7-a".into(), "-funwind-tables".into()],
+        )
+    }
+
+    fn arm_linux(
+        rust_triple: &'static str,
+        gcc: &str,
+        qemu: &str,
+        clang_env: &str,
+        clang_target: &str,
+        mut cc_extra_args: Vec<String>,
+    ) -> Self {
+        let (cc, cc_link_args, qemu_args) = if let Ok(clang) = std::env::var(clang_env) {
+            if rust_triple == "armv7-unknown-linux-gnueabihf" {
+                cc_extra_args.push("-mfpu=neon".into());
+            }
+            (clang, vec![KEEP_LIBGCC_S.into()], Vec::new())
+        } else {
+            let sysroot = gcc_sysroot(gcc);
+            let toolchain = gcc_toolchain(gcc);
+            cc_extra_args.insert(0, clang_target.into());
+            cc_extra_args.extend([
                 format!("--sysroot={}", sysroot.display()),
                 format!("--gcc-toolchain={}", toolchain.display()),
-            ],
-            cc_link_args: Vec::new(),
-            cargo_linker_env: "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER".into(),
-            linker: "arm-linux-gnueabihf-gcc".into(),
+            ]);
+            (
+                "clang".into(),
+                Vec::new(),
+                vec!["-L".into(), sysroot.display().to_string()],
+            )
+        };
+        let cargo_triple = rust_triple.replace('-', "_").to_ascii_uppercase();
+        Self {
+            rust_triple,
+            cc,
+            cc_extra_args,
+            cc_link_args,
+            cargo_linker_env: format!("CARGO_TARGET_{cargo_triple}_LINKER"),
+            linker: linux_cross_linker(gcc),
             cargo_env: Vec::new(),
-            qemu: Some("qemu-arm-static".into()),
-            qemu_args: vec!["-L".into(), sysroot.display().to_string()],
+            qemu: Some(qemu.into()),
+            qemu_args,
             build_only: false,
         }
     }
@@ -139,12 +165,21 @@ impl CrossTarget {
 
     pub fn gcc(&self) -> Result<(String, Vec<String>), String> {
         match self.rust_triple {
-            "i686-unknown-linux-gnu" if self.linker == "i686-linux-gnu-gcc" => {
+            "i686-unknown-linux-gnu" if self.cc != "clang" => {
                 Ok((self.linker.clone(), vec!["-march=pentium4".into()]))
             }
             "i686-unknown-linux-gnu" => Ok(("gcc".into(), vec!["-m32".into()])),
-            "aarch64-unknown-linux-gnu" => Ok(("aarch64-linux-gnu-gcc".into(), Vec::new())),
-            "armv7-unknown-linux-gnueabihf" => Ok(("arm-linux-gnueabihf-gcc".into(), Vec::new())),
+            "aarch64-unknown-linux-gnu" => Ok((self.linker.clone(), Vec::new())),
+            "armv7-unknown-linux-gnueabihf" if self.qemu_args.is_empty() => Ok((
+                self.linker.clone(),
+                vec![
+                    "-march=armv7-a+simd".into(),
+                    "-mfpu=auto".into(),
+                    "-fno-pie".into(),
+                    "-no-pie".into(),
+                ],
+            )),
+            "armv7-unknown-linux-gnueabihf" => Ok((self.linker.clone(), Vec::new())),
             triple => Err(format!("no gcc oracle configured for {triple}")),
         }
     }
@@ -264,6 +299,13 @@ impl CrossTarget {
     }
 }
 
+fn linux_cross_linker(gcc: &str) -> String {
+    std::env::var("SLATE_NIX_CROSS_BIN").map_or_else(
+        |_| gcc.into(),
+        |bin| Path::new(&bin).join(gcc).display().to_string(),
+    )
+}
+
 fn gcc_query(gcc: &str, flag: &str) -> PathBuf {
     let output = Command::new(gcc)
         .arg(flag)
@@ -329,7 +371,7 @@ pub fn test_targets() -> Vec<String> {
 }
 
 pub fn cc() -> String {
-    "clang".into()
+    std::env::var("SLATE_HOST_CLANG").unwrap_or_else(|_| "clang".into())
 }
 
 fn cargo() -> String {
@@ -520,6 +562,14 @@ pub fn compile_c_with_args_for_target(
         (Some(cross), Some("gcc")) => cross.gcc()?,
         (Some(cross), _) => (cross.cc.clone(), cross.cc_extra_args.clone()),
         (None, Some(cc_bin)) => (cc_bin.to_string(), Vec::new()),
+        (None, None) if std::env::var_os("SLATE_HOST_CLANG").is_some() => (
+            cc(),
+            vec![
+                "-fno-pie".into(),
+                "-no-pie".into(),
+                "-fomit-frame-pointer".into(),
+            ],
+        ),
         (None, None) => (cc(), Vec::new()),
     };
     let cc_link_args = cross

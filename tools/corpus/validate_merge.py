@@ -45,6 +45,20 @@ def gcc_toolchain(gcc):
     return gcc_query(gcc, "-print-libgcc-file-name").parents[4]
 
 
+def arm_toolchain(clang_env, target, extra_args, gcc, runner):
+    wrapped_clang = os.environ.get(clang_env)
+    if wrapped_clang is not None:
+        return {"cc": [wrapped_clang, *extra_args], "linker": gcc, "runner": [runner]}
+    sysroot = gcc_sysroot(gcc)
+    toolchain = gcc_toolchain(gcc)
+    return {
+        "cc": ["clang", f"--target={target}", *extra_args,
+               f"--sysroot={sysroot}", f"--gcc-toolchain={toolchain}"],
+        "linker": gcc,
+        "runner": [runner, "-L", str(sysroot)],
+    }
+
+
 def linux_toolchains():
     i686_clang = os.environ.get("SLATE_I686_CLANG")
     if i686_clang is not None:
@@ -53,20 +67,13 @@ def linux_toolchains():
         i686_args = ["--target=i686-linux-gnu", "-m32"]
         i686 = {"cc": ["clang", *i686_args], "linker": "clang",
                 "rustflags": " ".join(f"-C link-arg={arg}" for arg in i686_args), "runner": []}
-    aarch64_sysroot = gcc_sysroot("aarch64-linux-gnu-gcc")
-    aarch64_toolchain = gcc_toolchain("aarch64-linux-gnu-gcc")
-    arm_sysroot = gcc_sysroot("arm-linux-gnueabihf-gcc")
-    arm_toolchain = gcc_toolchain("arm-linux-gnueabihf-gcc")
     return {
         "linux-x86_64": {"cc": ["clang"], "linker": "clang", "runner": []},
         "linux-i686": i686,
-        "linux-aarch64": {"cc": ["clang", "--target=aarch64-linux-gnu", f"--sysroot={aarch64_sysroot}",
-                                 f"--gcc-toolchain={aarch64_toolchain}"],
-                          "linker": "aarch64-linux-gnu-gcc",
-                          "runner": ["qemu-aarch64-static", "-L", str(aarch64_sysroot)]},
-        "linux-arm32": {"cc": ["clang", "--target=arm-none-linux-gnueabihf", "-march=armv7-a", f"--sysroot={arm_sysroot}",
-                               f"--gcc-toolchain={arm_toolchain}"],
-                        "linker": "arm-linux-gnueabihf-gcc", "runner": ["qemu-arm-static", "-L", str(arm_sysroot)]},
+        "linux-aarch64": arm_toolchain("SLATE_AARCH64_CLANG", "aarch64-linux-gnu", [],
+                                       "aarch64-linux-gnu-gcc", "qemu-aarch64-static"),
+        "linux-arm32": arm_toolchain("SLATE_ARMV7_CLANG", "arm-none-linux-gnueabihf", ["-march=armv7-a"],
+                                     "arm-linux-gnueabihf-gcc", "qemu-arm-static"),
     }
 
 
