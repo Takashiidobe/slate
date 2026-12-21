@@ -1,17 +1,24 @@
 mod types;
 
-use slate_ir::{
-    ast::{MacroExpansionId, NodeId, Span},
+use crate::{
+    ast::{Loc, MacroExpansionId, NodeId, Span},
     *,
 };
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 #[derive(Debug, thiserror::Error, miette::Diagnostic)]
 #[error("{function}{location}: {rule}", location=.node.map_or_else(String::new, |n|format!(" node {}",n.0)))]
 pub struct Violation {
     pub function: String,
     pub node: Option<NodeId>,
+    pub loc: Option<Loc>,
     pub rule: String,
+}
+
+pub fn enabled() -> bool {
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var_os("SLATE_VALIDATE_IR").is_some_and(|v| v != "0"))
 }
 
 pub fn validate(module: &Module) -> Result<(), Violation> {
@@ -29,6 +36,7 @@ pub fn validate(module: &Module) -> Result<(), Violation> {
         nodes: HashSet::new(),
         duplicate: None,
         expansions: Vec::new(),
+        locs: Vec::new(),
         error: None,
     };
     check.module()?;
@@ -49,6 +57,7 @@ struct Check<'a> {
     atomic_byte: Option<NodeId>,
     nodes: HashSet<NodeId>,
     expansions: Vec<MacroExpansionId>,
+    locs: Vec<Loc>,
     error: Option<Violation>,
     duplicate: Option<Violation>,
 }
@@ -97,6 +106,7 @@ impl Check<'_> {
             return Err(Violation {
                 function: "module".into(),
                 node: None,
+                loc: None,
                 rule: "invalid pointer or alloca layout".into(),
             });
         }
@@ -197,6 +207,7 @@ impl Check<'_> {
                 .cloned()
                 .unwrap_or_else(|| "module".into()),
             node: Some(id),
+            loc: self.locs.last().copied(),
             rule: rule.into(),
         });
     }
@@ -210,6 +221,7 @@ impl Check<'_> {
                     .cloned()
                     .unwrap_or_else(|| "module".into()),
                 node: Some(id),
+                loc: self.locs.last().copied(),
                 rule: "duplicate node id".into(),
             });
         }
@@ -273,7 +285,9 @@ impl Check<'_> {
         self.scopes.push((self.locals.len(), self.nested.len()));
     }
     fn close(&mut self) {
-        let (mark, functions) = self.scopes.pop().unwrap();
+        let Some((mark, functions)) = self.scopes.pop() else {
+            return;
+        };
         for f in self.nested.drain(functions..) {
             self.functions.remove(&f);
         }
@@ -281,8 +295,8 @@ impl Check<'_> {
     }
 
     fn retire(&mut self, mark: usize) {
-        while self.locals.len() > mark {
-            self.bindings.remove(&self.locals.pop().unwrap());
+        for local in self.locals.drain(mark.min(self.locals.len())..) {
+            self.bindings.remove(&local);
         }
     }
 }
@@ -326,6 +340,7 @@ impl ReadVisitor for Check<'_> {
     }
 
     fn enter_span(&mut self, s: &Span<Statement>) {
+        self.locs.push(s.expansion);
         self.node(s.id);
         if let Some(&(first, mark)) = self.branches.last()
             && first == s.id
@@ -376,6 +391,7 @@ impl ReadVisitor for Check<'_> {
     }
 
     fn leave_span(&mut self, s: &Span<Statement>) {
+        self.locs.pop();
         if scoped(s) {
             self.close()
         }
@@ -385,6 +401,7 @@ impl ReadVisitor for Check<'_> {
     }
 
     fn value(&mut self, v: &Value) {
+        self.locs.push(v.node.expansion);
         self.enter(v.node.id);
         self.check_value(v);
     }
@@ -396,7 +413,8 @@ impl ReadVisitor for Check<'_> {
         ) {
             self.close()
         }
-        self.exit(v.node.id)
+        self.exit(v.node.id);
+        self.locs.pop();
     }
 
     fn place(&mut self, p: &Place) {

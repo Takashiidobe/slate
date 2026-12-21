@@ -1,2 +1,1 @@
-pub mod validate;
-pub use validate::{Violation, validate};
+pub use slate_ir::validate::{Violation, validate};

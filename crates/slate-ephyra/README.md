@@ -78,7 +78,7 @@ passes, invoke a C compiler or build Rust.
 
 `slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]` prints `valid` or
 the first violation and exits nonzero on failure. Use
-`slate_ephyra::validate(&module)` in-process before interpreting generated IR.
+`slate_ephyra::validate(&module)` (re-exported from `slate_ir::validate`) in-process before interpreting generated IR.
 The diagnostic identifies the function, node when available, and broken rule.
 The checks cover expression and place types, binding scope, node identity,
 macro regions and basic layout consistency. They do not prove that execution

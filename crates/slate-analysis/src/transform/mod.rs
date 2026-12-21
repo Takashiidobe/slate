@@ -281,6 +281,11 @@ impl Passes {
                     run_functions(module, function);
                 }
                 ran = true;
+                if slate_ir::validate::enabled()
+                    && let Err(violation) = slate_ir::validate::validate(module)
+                {
+                    panic!("pass `{}` produced invalid IR: {violation}", pass.name);
+                }
                 after(pass.name, module);
             }
         }

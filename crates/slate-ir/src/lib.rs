@@ -29,6 +29,7 @@ pub mod parse;
 pub mod target;
 pub mod target_info;
 pub mod target_registry;
+pub mod validate;
 pub use macro_strip::{strip_all_macro_structure, strip_all_macro_structure_in_value};
 mod visit;
 pub use visit::{

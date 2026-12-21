@@ -29,7 +29,16 @@ impl super::Sema<'_> {
         self,
         files: &crate::files::Files,
     ) -> Result<(Module, Vec<SemaError>), SemaErrors> {
-        resolve_module(self.unit, self.names, self.items, self.types, files)
+        let (module, diagnostics) =
+            resolve_module(self.unit, self.names, self.items, self.types, files)?;
+        if slate_ir::validate::enabled()
+            && let Err(violation) = slate_ir::validate::validate(&module)
+        {
+            return Err(SemaErrors {
+                errors: vec![SemaError::invalid_ir(&violation, files)],
+            });
+        }
+        Ok((module, diagnostics))
     }
 }
 

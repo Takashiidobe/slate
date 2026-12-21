@@ -326,6 +326,12 @@ impl SemaError {
         resolved.with_source(files)
     }
 
+    pub(super) fn invalid_ir(violation: &slate_ir::validate::Violation, files: &Files) -> Self {
+        let mut invalid = Self::unlocated(format!("sema produced invalid IR: {violation}"));
+        invalid.loc = violation.loc;
+        invalid.with_source(files)
+    }
+
     fn with_source(mut self, files: &Files) -> Self {
         let Some(loc) = self.loc else {
             return self;

@@ -22,8 +22,5 @@ slate-cargo-toml.workspace = true
 slate-ir.workspace = true
 slate-parser = { workspace = true, features = ["test-hooks"] }
 tempfile.workspace = true
-thiserror.workspace = true
 toml.workspace = true
 
-[dev-dependencies]
-rayon.workspace = true

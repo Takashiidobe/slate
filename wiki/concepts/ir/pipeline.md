@@ -253,8 +253,12 @@ nested functions should contribute only their captures. The read-only walker
 brackets each statement with `enter_span` and `leave_span` and calls the
 corresponding leave hooks for functions, values and places.
 
-`slate_ephyra::validate(&module)` checks static IR invariants without executing
-the module. The ephyra fixture gate checks both sides of each transform slot.
+`slate_ir::validate::validate(&module)` checks static IR invariants without
+executing the module. When `SLATE_VALIDATE_IR=1` is set, `Sema::lower` validates
+its result and returns a sema error at the offending C span. `Passes::run`
+validates after each pass and panics with the pass name. `.cargo/config.toml`
+sets the variable for every cargo and nextest run. Binaries run directly do not
+validate unless it is set.
 `slate-ephyra validate FILE.c|FILE.ir` reports the first violation, and
 `refine` treats an invalid target as a violation even on unreachable paths.
 
