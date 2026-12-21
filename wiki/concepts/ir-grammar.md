@@ -347,6 +347,7 @@ convention    = "sysv64" | "win64" | "x86_cdecl" | "x86_win32" | "aapcs64" | "wi
               | "aapcs32" | "aapcs32_hard_float" ;
 abi_pass      = "void" | "scalar" | "direct" | "native_c" | "scalable"
               | "coerce<" chunk { ", " chunk } ">"
+              | "arm_vfp_stack<unused=" int ">"
               | "byval<align=" int ">" | "byref<align=" int ">" | "sret<align=" int ">" ;
 chunk         = "i" digits | float_type | "pair<" float_type ">" | "quad<" float_type ">"
               | "vector<" numeric ", " int ">" ;

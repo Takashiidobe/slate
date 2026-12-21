@@ -48,6 +48,7 @@ callee.
 | `native_c`        | rustc's `extern "C"` already passes the obvious `repr(C)` stand-in like the C compiler |
 | `direct`          | a vector passed in registers as its own type                                           |
 | `coerce<...>`     | direct value pieces                                                                    |
+| `arm_vfp_stack<unused=N>` | packed ARM32 half aggregate on the stack with N unused single-precision registers |
 | `byval` / `byref` | copied memory argument / indirect argument                                             |
 | `sret`            | indirect result                                                                        |
 
@@ -130,6 +131,23 @@ over-aligned; `win64` records) agrees:
   record's size and alignment. This keeps rustc from treating records with
   flexible or zero-length arrays as homogeneous floating-point aggregates.
   A record marked `native_c` keeps its Rust type.
+- On ARM32 hard-float, Clang passes records of one to four `_Float16` members
+  in integer words and returns them in a core register up to four bytes or by
+  `sret` above that. Rust treats these records as homogeneous. Five or more
+  members exceed the homogeneous aggregate limit for both compilers.
+- GCC uses one VFP single register per half in homogeneous arguments. When a
+  group cannot fit, GCC places the original record bytes on the stack. Rust
+  would spill a whole word per half. `arm_vfp_stack<unused=N>` records the
+  unallocated slots at that point. Lowering fills those slots with dummy
+  floats so the replacement argument spills too, then passes the bits in
+  one or two 32-bit float slots. A three-half record needs two padding bytes.
+- GCC 16.2 on ARMv7 returns a two-to-four-half record through s0 alone.
+  For this result, `coerce<f16>` selects the last half on return and repeats
+  that half across the record at the call site. This reproduces a lossy GCC
+  behavior observed with separate translation units at -O0 and -O2.
+  The source record layout stays unchanged.
+  Fixtures include `arm_half_records` and `arm_gcc_half_records` in
+  `crates/slate/tests/fixtures.bidirectional/`.
 
 ### `x86_win32`
 

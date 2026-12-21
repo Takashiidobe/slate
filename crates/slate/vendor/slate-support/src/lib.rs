@@ -355,3 +355,6 @@ pub fn opaque_is_null<T: ?Sized>(pointer: *const T) -> bool {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct ArmRecord<T>(pub T);
+
+#[repr(C)]
+pub struct ArmPadded<T>(pub T, pub u16);

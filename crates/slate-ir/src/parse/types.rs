@@ -343,6 +343,15 @@ impl Parser<'_> {
                 self.cur.expect(">")?;
                 AbiPass::Coerce(chunks)
             }
+            "arm_vfp_stack" => {
+                self.cur.expect("<unused=")?;
+                let unused = self.cur.number()?;
+                self.cur.expect(">")?;
+                if unused > 16 {
+                    return Err(self.cur.error("ARM VFP has only 16 argument registers"));
+                }
+                AbiPass::ArmVfpStack { unused }
+            }
             "byval" | "byref" | "sret" => {
                 self.cur.expect("<align=")?;
                 let align = self.cur.number()?;

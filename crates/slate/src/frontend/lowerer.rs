@@ -291,7 +291,7 @@ struct FunctionLowerer<'a, 'm> {
     reassigned_borrows: HashSet<BindingId>,
     returns: Option<slate_analysis::Borrow>,
     returns_arch: Option<slate_analysis::stdarch::StdarchType>,
-    return_stand_in: Option<(rust::Type, rust::Type)>,
+    return_stand_in: Option<(abi_boundary::StandIn, rust::Type)>,
     lifted_call: Option<slate_parser::ast::NodeId>,
     present: HashSet<BindingId>,
     views: HashMap<BindingId, (BindingId, ir::Value, ir::Value)>,

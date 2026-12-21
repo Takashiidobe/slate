@@ -297,11 +297,7 @@ impl FunctionLowerer<'_, '_> {
             None => self.lower_value_as(value, self.returns_arch),
         }?;
         Ok(match self.return_stand_in.clone() {
-            Some((stand_in, record)) => Expr::Transmute {
-                from: record,
-                to: stand_in,
-                expr: Box::new(returned),
-            },
+            Some((stand_in, record)) => stand_in.encode(record, returned),
             None => returned,
         })
     }

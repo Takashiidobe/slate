@@ -1,0 +1,1 @@
+{ "platforms": ["linux-armv7-gcc"], "args": ["-mfp16-format=ieee", "-fPIC"] }

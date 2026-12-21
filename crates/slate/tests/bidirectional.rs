@@ -588,8 +588,7 @@ fn bidirectional_linux_i686() {
     ));
 }
 
-#[test]
-fn bidirectional_linux_armv7() {
+fn run_armv7(name: &'static str, compiler: Compiler) {
     if !support::rust_target_installed(ARMV7_TRIPLE) {
         eprintln!("bidirectional: skipping linux-armv7, missing rust target {ARMV7_TRIPLE}");
         return;
@@ -599,11 +598,21 @@ fn bidirectional_linux_armv7() {
         return;
     }
     run_platform(&Platform::cross(
-        "linux-armv7",
+        name,
         support::CrossTarget::armv7_linux(),
-        Compiler::Clang,
+        compiler,
         true,
     ));
+}
+
+#[test]
+fn bidirectional_linux_armv7() {
+    run_armv7("linux-armv7", Compiler::Clang);
+}
+
+#[test]
+fn bidirectional_linux_armv7_gcc() {
+    run_armv7("linux-armv7-gcc", Compiler::Gcc);
 }
 
 #[test]

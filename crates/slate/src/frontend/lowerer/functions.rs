@@ -568,7 +568,7 @@ impl FunctionLowerer<'_, '_> {
             .as_ref()
             .and_then(|boundary| boundary.result.clone())
         {
-            Some(stand_in) => Some(stand_in),
+            Some(stand_in) => Some(stand_in.ty),
             None => self.lower_return(function)?,
         };
         let mut attrs: Vec<Attr> = self
@@ -594,11 +594,14 @@ impl FunctionLowerer<'_, '_> {
                         .as_ref()
                         .and_then(|boundary| boundary.argument(index))
                     {
-                        Some(stand_in) => Ok(stand_in.clone()),
+                        Some(stand_in) => Ok(stand_in.ty.clone()),
                         None => self.lower_type(&parameter.ty),
                     }
                 })
                 .collect::<Result<Vec<_>>>()?;
+            if let Some(boundary) = &boundary {
+                boundary.pad(&mut params, |_| rust::Type::Prim(Prim::F32));
+            }
             if variadic {
                 params.push(rust::Type::Variadic);
             }
@@ -650,7 +653,7 @@ impl FunctionLowerer<'_, '_> {
                             .as_ref()
                             .and_then(|boundary| boundary.argument(index)) =>
                         {
-                            Ok(stand_in.clone())
+                            Ok(stand_in.ty.clone())
                         }
                         _ if self.tables.parameter_c_string(function.value.id, index) => {
                             Ok(c_string_type())
@@ -678,6 +681,9 @@ impl FunctionLowerer<'_, '_> {
             noreturn: function.semantics.noreturn,
             safe: false,
         };
+        if let Some(boundary) = &boundary {
+            boundary.pad_params(&mut decl.params);
+        }
         let Some(feature) = vector_feature else {
             return Ok((abi, rust::ExternDecl::Fn(decl), None));
         };
@@ -851,7 +857,7 @@ impl FunctionLowerer<'_, '_> {
                 let Some(stand_in) = boundary.argument(index) else {
                     continue;
                 };
-                let record = std::mem::replace(&mut param.ty, stand_in.clone());
+                let record = std::mem::replace(&mut param.ty, stand_in.ty.clone());
                 let incoming = format!("__slate_abi_{}", param.name);
                 let name = std::mem::replace(&mut param.name, incoming);
                 let mutable = std::mem::replace(&mut param.mutable, false);
@@ -860,11 +866,7 @@ impl FunctionLowerer<'_, '_> {
                     name,
                     mutable,
                     Some(record.clone()),
-                    Some(Expr::Transmute {
-                        from: stand_in.clone(),
-                        to: record,
-                        expr: Box::new(Expr::var(param.name.as_str().into())),
-                    }),
+                    Some(stand_in.decode(record, Expr::var(param.name.as_str().into()))),
                 ));
             }
             statements.splice(0..0, entry);
@@ -904,6 +906,9 @@ impl FunctionLowerer<'_, '_> {
                 !dropped.contains(&(index - 1))
             });
             statements.splice(0..0, lengths);
+        }
+        if let Some(boundary) = &boundary {
+            boundary.pad_params(&mut params);
         }
         if self.uses_alloca {
             statements.insert(
@@ -984,7 +989,7 @@ impl FunctionLowerer<'_, '_> {
         };
         let cold = function.semantics.cold.then_some(rust::Attr::Cold);
         let ret = match &self.return_stand_in {
-            Some((stand_in, _)) => Some(stand_in.clone()),
+            Some((stand_in, _)) => Some(stand_in.ty.clone()),
             None => ret,
         };
         let ret_spelling = self.return_spelling(function, ret.as_ref());

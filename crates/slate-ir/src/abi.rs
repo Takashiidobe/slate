@@ -190,6 +190,7 @@ pub enum AbiPass {
     NativeC,
     Scalable,
     Coerce(Vec<AbiChunk>),
+    ArmVfpStack { unused: u8 },
     ByValue { align: u32 },
     ByReference { align: u32 },
     SRet { align: u32 },
@@ -213,6 +214,7 @@ impl fmt::Display for AbiPass {
                 }
                 f.write_str(">")
             }
+            Self::ArmVfpStack { unused } => write!(f, "arm_vfp_stack<unused={unused}>"),
             Self::ByValue { align } => write!(f, "byval<align={align}>"),
             Self::ByReference { align } => write!(f, "byref<align={align}>"),
             Self::SRet { align } => write!(f, "sret<align={align}>"),

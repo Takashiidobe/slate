@@ -1,27 +1,144 @@
 use super::*;
 
+#[derive(Clone)]
+pub(super) struct StandIn {
+    pub(super) ty: rust::Type,
+    conversion: Conversion,
+}
+
+#[derive(Clone, Copy)]
+enum Conversion {
+    Bits,
+    HalfResult(usize),
+    PadHalf,
+}
+
+impl StandIn {
+    fn bits(ty: rust::Type) -> Self {
+        Self {
+            ty,
+            conversion: Conversion::Bits,
+        }
+    }
+
+    fn halves(count: usize) -> rust::Type {
+        rust::Type::Array {
+            elem: Box::new(rust::Type::Prim(Prim::F16)),
+            len: count as u64,
+        }
+    }
+
+    fn padded(record: rust::Type) -> rust::Type {
+        rust::Type::Generic {
+            name: "slate_support::ArmPadded".into(),
+            args: vec![record],
+        }
+    }
+
+    pub(super) fn encode(&self, record: rust::Type, value: Expr) -> Expr {
+        let (from, expr) = match self.conversion {
+            Conversion::Bits => (record, value),
+            Conversion::HalfResult(n) => {
+                return Expr::Index {
+                    base: Box::new(Expr::Transmute {
+                        from: record,
+                        to: Self::halves(n),
+                        expr: Box::new(value),
+                    }),
+                    index: Box::new(Expr::Value(rust::RustValue::Usize(n - 1))),
+                };
+            }
+            Conversion::PadHalf => (
+                Self::padded(record),
+                Expr::TupleStructLit {
+                    name: "slate_support::ArmPadded".into(),
+                    fields: vec![value, Expr::Value(rust::RustValue::I64(0))],
+                },
+            ),
+        };
+        Expr::Transmute {
+            from,
+            to: self.ty.clone(),
+            expr: Box::new(expr),
+        }
+    }
+
+    pub(super) fn decode(&self, record: rust::Type, value: Expr) -> Expr {
+        let (from, expr) = match self.conversion {
+            Conversion::Bits => (self.ty.clone(), value),
+            Conversion::HalfResult(n) => (
+                Self::halves(n),
+                Expr::ArrayRepeat {
+                    elem: Box::new(value),
+                    len: n,
+                },
+            ),
+            Conversion::PadHalf => {
+                return Expr::TupleField {
+                    base: Box::new(Expr::Transmute {
+                        from: self.ty.clone(),
+                        to: Self::padded(record),
+                        expr: Box::new(value),
+                    }),
+                    index: 0,
+                };
+            }
+        };
+        Expr::Transmute {
+            from,
+            to: record,
+            expr: Box::new(expr),
+        }
+    }
+}
+
 pub(super) struct AbiBoundary {
-    pub(super) arguments: Vec<Option<rust::Type>>,
-    pub(super) result: Option<rust::Type>,
+    padding: Option<(usize, u8)>,
+    arguments: Vec<Option<StandIn>>,
+    pub(super) result: Option<StandIn>,
 }
 
 impl AbiBoundary {
-    pub(super) fn argument(&self, index: usize) -> Option<&rust::Type> {
+    pub(super) fn argument(&self, index: usize) -> Option<&StandIn> {
         self.arguments.get(index).and_then(Option::as_ref)
+    }
+
+    pub(super) fn pad<T>(&self, params: &mut Vec<T>, mut make: impl FnMut(u8) -> T) {
+        if let Some((index, count)) = self.padding {
+            params.splice(index..index, (0..count).map(&mut make));
+        }
+    }
+
+    pub(super) fn pad_params(&self, params: &mut Vec<FnParam>) {
+        self.pad(params, |n| FnParam {
+            comments: Vec::new(),
+            name: format!("__slate_vfp_pad_{n}"),
+            mutable: false,
+            ty: rust::Type::Prim(Prim::F32),
+            spelling: Default::default(),
+        });
     }
 
     pub(super) fn retype(&self, ty: rust::Type) -> rust::Type {
         match ty {
             rust::Type::Option(inner) => rust::Type::Option(Box::new(self.retype(*inner))),
-            rust::Type::FnPtr { abi, params, ret } => rust::Type::FnPtr {
+            rust::Type::FnPtr {
                 abi,
-                params: params
-                    .into_iter()
-                    .enumerate()
-                    .map(|(index, param)| self.argument(index).cloned().unwrap_or(param))
-                    .collect(),
-                ret: self.result.clone().map_or(ret, Box::new),
-            },
+                mut params,
+                ret,
+            } => {
+                for (i, param) in params.iter_mut().enumerate() {
+                    if let Some(arg) = self.argument(i) {
+                        *param = arg.ty.clone();
+                    }
+                }
+                self.pad(&mut params, |_| rust::Type::Prim(Prim::F32));
+                rust::Type::FnPtr {
+                    abi,
+                    params,
+                    ret: self.result.as_ref().map_or(ret, |r| Box::new(r.ty.clone())),
+                }
+            }
             ty => ty,
         }
     }
@@ -37,25 +154,45 @@ impl Tables<'_> {
         reject: bool,
     ) -> Result<Option<AbiBoundary>> {
         let stand_in = |ty: &ir::Type, pass: &ir::AbiPass| match signature.convention {
-            ir::AbiConvention::SysV64 => self.sysv_stand_in(subject, ty, pass, reject),
+            ir::AbiConvention::SysV64 => self
+                .sysv_stand_in(subject, ty, pass, reject)
+                .map(|ty| ty.map(StandIn::bits)),
             ir::AbiConvention::Aapcs32HardFloat
             | ir::AbiConvention::Aapcs64
             | ir::AbiConvention::WinArm64 => Ok(self.arm_stand_in(ty, pass)),
             _ => Ok(None),
         };
+        let mut padding = None;
         let mut stand_ins = Vec::new();
         for (index, (ty, pass)) in arguments.into_iter().zip(&signature.arguments).enumerate() {
+            if let ir::AbiPass::ArmVfpStack { unused } = pass
+                && *unused != 0
+            {
+                padding = Some((index, *unused));
+            }
             if let Some(ty) = stand_in(ty, pass)? {
                 stand_ins.resize(index, None);
                 stand_ins.push(Some(ty));
             }
         }
         let result = match result {
+            Some(ty)
+                if signature.convention == ir::AbiConvention::Aapcs32HardFloat
+                    && matches!(&signature.result, ir::AbiPass::Coerce(chunks) if chunks.as_slice() == [ir::AbiChunk::Float(ir::FloatType::F16)])
+                    && self.record_fields(ty).is_some()
+                    && let Some((size @ (4 | 6 | 8), _)) = self.storage_of(ty) =>
+            {
+                Some(StandIn {
+                    ty: rust::Type::Prim(Prim::F16),
+                    conversion: Conversion::HalfResult((size / 2) as usize),
+                })
+            }
             Some(ty) => stand_in(ty, &signature.result)?,
             None => None,
         };
         Ok(
             (result.is_some() || !stand_ins.is_empty()).then_some(AbiBoundary {
+                padding,
                 arguments: stand_ins,
                 result,
             }),
@@ -84,8 +221,19 @@ impl Tables<'_> {
         )
     }
 
-    fn arm_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<rust::Type> {
+    fn arm_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<StandIn> {
         match pass {
+            ir::AbiPass::ArmVfpStack { .. } => {
+                let (size, _) = self.storage_of(ty)?;
+                return Some(StandIn {
+                    ty: arm_record(Prim::F32, size.div_ceil(4)),
+                    conversion: if size == 6 {
+                        Conversion::PadHalf
+                    } else {
+                        Conversion::Bits
+                    },
+                });
+            }
             ir::AbiPass::Coerce(chunks)
                 if chunks
                     .iter()
@@ -104,13 +252,7 @@ impl Tables<'_> {
             16 => Prim::U128,
             _ => return None,
         };
-        Some(rust::Type::Generic {
-            name: "slate_support::ArmRecord".into(),
-            args: vec![rust::Type::Array {
-                elem: Box::new(rust::Type::Prim(prim)),
-                len: size / align,
-            }],
-        })
+        Some(StandIn::bits(arm_record(prim, size / align)))
     }
 
     fn sysv_stand_in(
@@ -158,5 +300,15 @@ impl Tables<'_> {
                 len: size - 3,
             }],
         }))
+    }
+}
+
+fn arm_record(prim: Prim, len: u64) -> rust::Type {
+    rust::Type::Generic {
+        name: "slate_support::ArmRecord".into(),
+        args: vec![rust::Type::Array {
+            elem: Box::new(rust::Type::Prim(prim)),
+            len,
+        }],
     }
 }

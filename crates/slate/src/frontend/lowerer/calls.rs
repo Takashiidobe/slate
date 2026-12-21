@@ -324,11 +324,7 @@ impl FunctionLowerer<'_, '_> {
                 .as_ref()
                 .and_then(|boundary| boundary.argument(index))
             {
-                lowered = Expr::Transmute {
-                    from: self.lower_type(&argument.ty)?,
-                    to: stand_in.clone(),
-                    expr: Box::new(lowered),
-                };
+                lowered = stand_in.encode(self.lower_type(&argument.ty)?, lowered);
             }
             if !variadic
                 && matches!(callee, ir::Callee::Direct(id) if self.tables.support_functions.contains_key(id))
@@ -399,6 +395,11 @@ impl FunctionLowerer<'_, '_> {
                 self.lower_known_call(known, arguments, &args, signature, discarded)?
         {
             return Ok(lowered);
+        }
+        if let Some(boundary) = &boundary {
+            boundary.pad(&mut args, |_| {
+                Expr::Value(rust::RustValue::Float(0.0.into()))
+            });
         }
         let func = if specialize {
             let mut to = self.promoted_call_type(rust::Abi::CUnwind, arguments, return_type)?;
@@ -490,11 +491,7 @@ impl FunctionLowerer<'_, '_> {
             call
         };
         let call = match (boundary.and_then(|boundary| boundary.result), return_type) {
-            (Some(stand_in), Some(ret)) => Expr::Transmute {
-                from: stand_in,
-                to: self.lower_type(ret)?,
-                expr: Box::new(call),
-            },
+            (Some(stand_in), Some(ret)) => stand_in.decode(self.lower_type(ret)?, call),
             _ => call,
         };
         let names = &self.tables.names;

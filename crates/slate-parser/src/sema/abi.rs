@@ -128,7 +128,7 @@ impl<'a> AbiClassifier<'a> {
             let homogeneous = self
                 .homogeneous_type(
                     ty,
-                    HfaView::c_compiler(convention, !self.types.flavor().is_gcc()),
+                    HfaView::c_compiler(convention, self.types.flavor().is_gcc()),
                 )
                 .and_then(|members| Some((members.format?, members.count)));
             return Ok(match homogeneous {
@@ -310,13 +310,16 @@ impl<'a> AbiClassifier<'a> {
                 result,
             });
         }
+        let mut arm_vfp = u16::MAX;
         let mut free_vector_registers = WIN32_VECTOR_REGISTERS;
         let arguments = operands
             .iter()
             .enumerate()
             .map(|(index, operand)| -> Result<AbiPass, ResolveError> {
                 let pass = self.abi_pass(operand, false, convention)?;
-                if convention == AbiConvention::X86Win32 {
+                if convention == AbiConvention::Aapcs32HardFloat && self.types.flavor().is_gcc() {
+                    self.arm_vfp_argument(operand, pass, &mut arm_vfp)
+                } else if convention == AbiConvention::X86Win32 {
                     self.win32_argument(
                         operand,
                         pass,
@@ -741,6 +744,60 @@ impl<'a> AbiClassifier<'a> {
         })
     }
 
+    fn arm_vfp_argument(
+        &self,
+        operand: &AbiOperand,
+        pass: AbiPass,
+        free: &mut u16,
+    ) -> Result<AbiPass, ResolveError> {
+        let ty = &operand.ty;
+        let (width, count, half_record) = match self.types.unaliased(ty) {
+            Type::Complex(NumericType::Float(format)) => {
+                (if format == FloatType::F64 { 2 } else { 1 }, 2, false)
+            }
+            Type::Vector { .. } => match self.layout(operand)?.size_bytes {
+                8 => (2, 1, false),
+                16 => (4, 1, false),
+                _ => return Ok(pass),
+            },
+            _ => {
+                let Some(members) = self.homogeneous_type(
+                    ty,
+                    HfaView::c_compiler(AbiConvention::Aapcs32HardFloat, true),
+                ) else {
+                    return Ok(pass);
+                };
+                let half = members.format == Some(FloatType::F16) && members.count > 1;
+                (
+                    if members.format == Some(FloatType::F64) {
+                        2
+                    } else {
+                        1
+                    },
+                    members.count,
+                    half,
+                )
+            }
+        };
+        let slots = width * count;
+        if slots == 0 {
+            return Ok(pass);
+        }
+        for start in (0..=16 - slots).step_by(width) {
+            let mask = ((1u16 << slots) - 1) << start;
+            if *free & mask == mask {
+                *free &= !mask;
+                return Ok(pass);
+            }
+        }
+        let unused = free.count_ones() as u8;
+        *free = 0;
+        if half_record && self.layout(operand)?.size_bytes == 2 * count as u64 {
+            return Ok(AbiPass::ArmVfpStack { unused });
+        }
+        Ok(pass)
+    }
+
     fn win32_argument(
         &self,
         operand: &AbiOperand,
@@ -1056,9 +1113,17 @@ impl<'a> AbiClassifier<'a> {
                     self.homogeneous_record(
                         record.kind,
                         record.fields,
-                        HfaView::c_compiler(convention, !self.types.flavor().is_gcc()),
+                        HfaView::c_compiler(convention, self.types.flavor().is_gcc()),
                     )
                 };
+                if result
+                    && convention == AbiConvention::Aapcs32HardFloat
+                    && self.types.flavor().is_gcc()
+                    && let Some((FloatType::F16, count @ 2..=4)) = c
+                    && size == 2 * count as u64
+                {
+                    return Ok(AbiPass::Coerce(vec![AbiChunk::Float(FloatType::F16)]));
+                }
                 if c == self.rust_homogeneous_record(record.kind, record.fields, convention) {
                     AbiPass::NativeC
                 } else {
@@ -1192,7 +1257,7 @@ impl<'a> AbiClassifier<'a> {
         if convention == AbiConvention::Aapcs32HardFloat && self.target.os == TargetOs::Windows {
             return None;
         }
-        self.homogeneous_record(kind, fields, HfaView::RUST)
+        self.homogeneous_record(kind, fields, HfaView::rust(convention))
     }
 
     fn rust_passes_in_float_registers(&self, ty: &Type) -> bool {
@@ -1649,21 +1714,33 @@ struct HfaView {
 }
 
 impl HfaView {
-    const RUST: Self = Self {
-        base: |format| matches!(format, FloatType::F32 | FloatType::F64),
-        skip_zero_arrays: true,
-        reject_atomic: false,
-    };
+    fn arm_float(format: FloatType) -> bool {
+        matches!(format, FloatType::F16 | FloatType::F32 | FloatType::F64)
+    }
 
-    fn c_compiler(convention: AbiConvention, reject_atomic: bool) -> Self {
+    fn rust(convention: AbiConvention) -> Self {
         Self {
             base: if convention == AbiConvention::Aapcs32HardFloat {
-                |format| matches!(format, FloatType::F32 | FloatType::F64)
+                Self::arm_float
             } else {
+                |format| matches!(format, FloatType::F32 | FloatType::F64)
+            },
+            skip_zero_arrays: true,
+            reject_atomic: false,
+        }
+    }
+
+    fn c_compiler(convention: AbiConvention, gcc: bool) -> Self {
+        Self {
+            base: if convention != AbiConvention::Aapcs32HardFloat {
                 |format| !format.is_decimal()
+            } else if gcc {
+                Self::arm_float
+            } else {
+                |format| matches!(format, FloatType::F32 | FloatType::F64)
             },
             skip_zero_arrays: false,
-            reject_atomic,
+            reject_atomic: !gcc,
         }
     }
 }
