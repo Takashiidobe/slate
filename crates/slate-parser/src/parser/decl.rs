@@ -384,6 +384,8 @@ impl Parser {
             filter_translation_unit(&unit, root_file, &self.forced_roots, &macros)
         };
         let macro_type_arguments = super::macro_nodes::map_macro_nodes(&input, &unit, &mut macros);
+        self.input = Rc::default();
+        drop(input);
         Ok(TranslationUnit {
             macros,
             macro_type_arguments,

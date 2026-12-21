@@ -140,7 +140,23 @@ struct SysrootRawArgs {
 const MAIN_STACK_BYTES: usize = 256 << 20;
 
 #[cfg(not(target_family = "wasm"))]
+const MI_OPTION_PURGE_DELAY: core::ffi::c_int = 15;
+
+#[cfg(not(target_family = "wasm"))]
+fn configure_allocator() {
+    let enabled = std::env::var_os("SLATE_PURGE_MEMORY")
+        .is_some_and(|value| !value.is_empty() && value != "0");
+    if enabled {
+        // SAFETY: mi_option_set takes a valid mimalloc option id and delay in ms.
+        unsafe {
+            libmimalloc_sys::mi_option_set(MI_OPTION_PURGE_DELAY, 0);
+        }
+    }
+}
+
+#[cfg(not(target_family = "wasm"))]
 fn main() -> ExitCode {
+    configure_allocator();
     std::thread::Builder::new()
         .stack_size(MAIN_STACK_BYTES)
         .spawn(run_cli)

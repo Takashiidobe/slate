@@ -739,9 +739,10 @@ impl Elaborator<'_> {
         let id = self.recorded_expr(e.id).ok_or(missing.clone())?;
         let (evaluations, early) = match &mut self.hir[id].kind {
             ExprKind::CompoundLiteral(_) => return Ok(()),
-            ExprKind::PendingCompoundLiteral { evaluations, plan } => {
-                (std::mem::take(evaluations), plan.as_ref().ok().cloned())
-            }
+            ExprKind::PendingCompoundLiteral(pending) => (
+                std::mem::take(&mut pending.evaluations),
+                pending.plan.as_ref().ok().cloned(),
+            ),
             _ => return Err(missing.into()),
         };
         let plan = early.map_or_else(|| self.initializer_plan(c, source), Ok);

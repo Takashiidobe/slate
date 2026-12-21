@@ -19,13 +19,12 @@ impl TypeResolver {
         let site = self.hir[id].site.clone();
         let c = self.hir[id].ty;
         match &self.hir[id].kind {
-            HirKind::Constant {
-                value,
-                spelling,
-                x87_extended,
-            } => {
-                let (value, spelling, x87_extended) =
-                    (value.clone(), spelling.clone(), *x87_extended);
+            HirKind::Constant(constant) => {
+                let (value, spelling, x87_extended) = (
+                    constant.value.clone(),
+                    constant.spelling.clone(),
+                    constant.x87_extended,
+                );
                 if let Some(bits) = x87_extended
                     && let Some(wide) = context.x87_literal(&site, bits, &value.value.ty)
                 {
@@ -79,8 +78,8 @@ impl TypeResolver {
                 let value = self.fold_initializer(context, &site, c, &plan)?;
                 Ok(Operand { c, value })
             }
-            HirKind::PendingCompoundLiteral { plan, .. } => {
-                let plan = plan.clone()?;
+            HirKind::PendingCompoundLiteral(pending) => {
+                let plan = pending.plan.clone()?;
                 let value = self.fold_initializer(context, &site, c, &plan)?;
                 Ok(Operand { c, value })
             }
@@ -100,8 +99,8 @@ impl TypeResolver {
                 }
                 self.arithmetic_conversion(context, operand, step.to, step.reason)
             }
-            HirKind::Layout { value, .. } => {
-                let value = match value {
+            HirKind::Layout(layout) => {
+                let value = match &layout.value {
                     ValueKind::LayoutQuery { amount, .. } => {
                         ValueKind::Constant(Number::Integer((*amount).into()))
                     }
@@ -278,7 +277,7 @@ impl TypeResolver {
                 let kind = self.fold_vector_conversion(context, source, c, &site)?;
                 Ok(self.operand(&site, c, kind))
             }
-            HirKind::Builtin { .. } => {
+            HirKind::Builtin(_) => {
                 let kind = self.fold_builtin(context, id)?;
                 Ok(self.operand(&site, c, kind))
             }
@@ -308,9 +307,9 @@ impl TypeResolver {
                 self.fold(context, update.target)?;
                 Err(ResolveError::Rejected("nonconstant unary expression"))
             }
-            &HirKind::LibraryAssert { expansion, .. }
-            | &HirKind::DiscardedAssert { expansion, .. }
-            | &HirKind::LibraryCall { expansion, .. } => self.fold(context, expansion),
+            HirKind::LibraryAssert(assert) => self.fold(context, assert.expansion),
+            HirKind::DiscardedAssert(assert) => self.fold(context, assert.expansion),
+            HirKind::LibraryCall(call) => self.fold(context, call.expansion),
             HirKind::Null
             | HirKind::Assign { .. }
             | HirKind::Update(_)
@@ -320,8 +319,8 @@ impl TypeResolver {
             | HirKind::BitCast(_)
             | HirKind::LabelAddress(_)
             | HirKind::LvalueCast { .. }
-            | HirKind::StatementExpression { .. }
-            | HirKind::BlockLiteral { .. } => {
+            | HirKind::StatementExpression(_)
+            | HirKind::BlockLiteral(_) => {
                 Err(ResolveError::Rejected("nonliteral numeric expression"))
             }
         }
@@ -335,10 +334,10 @@ impl TypeResolver {
     }
 
     fn fold_builtin(&mut self, context: &Context, id: ExprId) -> Result<ValueKind, ResolveError> {
-        let HirKind::Builtin { builtin, arguments } = &self.hir[id].kind else {
+        let HirKind::Builtin(builtin) = &self.hir[id].kind else {
             return Err(ResolveError::Internal("expected builtin call"));
         };
-        let (builtin, arguments) = (builtin.clone(), arguments.clone());
+        let (builtin, arguments) = (builtin.builtin.clone(), builtin.arguments.clone());
         let ty = self.ir_type(self.hir[id].ty);
         let integer = |n| ValueKind::Constant(super::fold::integer_number(&ty, n));
         match (&builtin, arguments.as_slice()) {
@@ -551,10 +550,10 @@ impl TypeResolver {
             Some(constant)
         };
         match &self.hir[id].kind {
-            HirKind::Constant { .. } | HirKind::Layout { .. } => Some(true),
-            HirKind::OffsetOf {
-                runtime_indices, ..
-            } => all(&mut runtime_indices.iter().map(|&(index, _)| index)),
+            HirKind::Constant(_) | HirKind::Layout(_) => Some(true),
+            HirKind::OffsetOf(offsetof) => {
+                all(&mut offsetof.runtime_indices.iter().map(|&(index, _)| index))
+            }
             HirKind::Var(_)
             | HirKind::Function(_)
             | HirKind::Null
@@ -605,14 +604,17 @@ impl TypeResolver {
             } => all(&mut [Some(*condition), *then_value, Some(*else_value)]
                 .into_iter()
                 .flatten()),
-            HirKind::Builtin {
-                builtin:
+            HirKind::Builtin(builtin)
+                if matches!(
+                    builtin.builtin,
                     Builtin::Clang {
                         fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
                         ..
-                    },
-                arguments,
-            } => all(&mut arguments.iter().copied()).map(|_| false),
+                    }
+                ) =>
+            {
+                all(&mut builtin.arguments.iter().copied()).map(|_| false)
+            }
             #[expect(
                 slate::sensitive_wildcard,
                 reason = "every remaining kind calls, stores, reads va_list state, or evaluates a type or statement"

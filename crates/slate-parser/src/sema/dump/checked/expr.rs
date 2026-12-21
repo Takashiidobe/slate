@@ -151,23 +151,19 @@ impl Printer<'_> {
         match &e.kind {
             Var(b) => self.push(format_args!("var<{ty}>(%{})", b.0)),
             Function(b) => self.push(format_args!("fn_ref<{ty}>(%{})", b.0)),
-            Constant {
-                value,
-                x87_extended,
-                ..
-            } => {
-                let text = match &value.value.node.value {
+            Constant(constant) => {
+                let text = match &constant.value.value.node.value {
                     ValueKind::Constant(Number::Integer(n)) => n.to_string(),
                     ValueKind::Constant(Number::SignedInteger(n)) => n.to_string(),
                     ValueKind::Constant(Number::Bool(b)) => b.to_string(),
                     ValueKind::Constant(Number::FloatBits(bits)) => {
-                        crate::ir::float_text(&value.value.ty, *bits)
+                        crate::ir::float_text(&constant.value.value.ty, *bits)
                     }
                     ValueKind::Constant(Number::DecimalFloat(s)) => s.clone(),
-                    _ => value.value.display(false).to_string(),
+                    _ => constant.value.value.display(false).to_string(),
                 };
                 self.push(format_args!("const<{ty}>({text})"));
-                if let Some(bits) = x87_extended {
+                if let Some(bits) = constant.x87_extended {
                     self.attr("x87", format_args!("{bits:#x}"))
                 }
             }
@@ -267,18 +263,18 @@ impl Printer<'_> {
                     &args,
                 )
             }
-            Builtin { builtin, arguments } => {
+            Builtin(builtin) => {
                 let mut header = ty.clone();
                 if let CheckedBuiltin::Clang {
                     signature: Some(t), ..
-                } = builtin
+                } = &builtin.builtin
                 {
                     let _ = write!(header, ", signature={}", self.ty(*t));
                 }
-                let mut args = vec![Arg::Text(format!("@{}", builtin_name(builtin)))];
-                args.extend(exprs(arguments));
+                let mut args = vec![Arg::Text(format!("@{}", builtin_name(&builtin.builtin)))];
+                args.extend(exprs(&builtin.arguments));
                 self.operation("builtin", &header, &args);
-                self.builtin_facts(builtin);
+                self.builtin_facts(&builtin.builtin);
             }
             Deref(x) => self.operation("deref", &ty, &[Arg::Expr(*x)]),
             AddressOf(x) => self.operation("address_of", &ty, &[Arg::Expr(*x)]),
@@ -339,10 +335,10 @@ impl Printer<'_> {
                 );
                 self.evaluations(evaluations)
             }
-            PendingCompoundLiteral { evaluations, plan } => {
+            PendingCompoundLiteral(pending) => {
                 self.push(format_args!("pending_compound_literal<{ty}>"));
-                self.evaluations(evaluations);
-                self.recorded_plan(plan)
+                self.evaluations(&pending.evaluations);
+                self.recorded_plan(&pending.plan)
             }
             CompoundLiteral(c) => {
                 self.push(format_args!("compound_literal<{ty}>"));
@@ -352,9 +348,9 @@ impl Printer<'_> {
                 self.evaluations(&c.evaluations);
                 self.recorded_plan(&c.plan)
             }
-            Layout { value, annotation } => {
+            Layout(layout) => {
                 self.push(format_args!("layout<{ty}>("));
-                match value {
+                match &layout.value {
                     ValueKind::LayoutQuery { query, amount } => {
                         match query {
                             LayoutQuery::SizeOf { c, .. } => {
@@ -375,7 +371,7 @@ impl Printer<'_> {
                     _ => self.error(&ResolveError::Internal("unexpected HIR layout value")),
                 }
                 self.push(")");
-                if let Some((key, value)) = annotation {
+                if let Some((key, value)) = &layout.annotation {
                     self.attr(key, quoted(value))
                 }
             }
@@ -396,14 +392,14 @@ impl Printer<'_> {
                 );
                 self.evaluations(evaluations);
             }
-            OffsetOf {
-                offset,
-                detail,
-                runtime_indices,
-            } => {
-                let mut args = vec![Arg::Text(quoted(detail)), Arg::Text(offset.to_string())];
+            OffsetOf(offsetof) => {
+                let mut args = vec![
+                    Arg::Text(quoted(&offsetof.detail)),
+                    Arg::Text(offsetof.offset.to_string()),
+                ];
                 args.extend(
-                    runtime_indices
+                    offsetof
+                        .runtime_indices
                         .iter()
                         .map(|(index, stride)| Arg::Scaled(*index, *stride)),
                 );
@@ -426,16 +422,16 @@ impl Printer<'_> {
                 self.operation("convert_vector", &ty, &[Arg::Expr(*operand)])
             }
             LabelAddress(b) => self.push(format_args!("label_address<{ty}>(%{})", b.0)),
-            StatementExpression { body, result } => {
+            StatementExpression(statement) => {
                 self.push(format_args!("statement_expr<{ty}>"));
-                match body {
+                match &statement.body {
                     Ok(b) => {
                         self.open();
                         self.stmts(&b.leading);
                         self.stmts(b.labels.as_slice());
-                        if let Some(x) = result {
+                        if let Some(x) = statement.result {
                             self.start("yield ");
-                            self.expr(*x);
+                            self.expr(x);
                             self.end()
                         }
                         self.stmts(&b.trailing);
@@ -447,17 +443,13 @@ impl Printer<'_> {
                     }
                 }
             }
-            BlockLiteral {
-                signature,
-                outer,
-                body,
-            } => {
+            BlockLiteral(block) => {
                 self.push(format_args!(
                     "block<{ty}, signature={}>",
-                    self.ty(*signature)
+                    self.ty(block.signature)
                 ));
-                self.ids("outer", outer);
-                match body {
+                self.ids("outer", &block.outer);
+                match &block.body {
                     Ok(b) => {
                         self.parameters(&b.parameters);
                         self.body(&b.statements)
@@ -468,23 +460,24 @@ impl Printer<'_> {
                     }
                 }
             }
-            LibraryAssert { assert, expansion } => {
-                self.operation("library_assert", &ty, &[Arg::Expr(*expansion)]);
-                self.assertion(assert)
+            LibraryAssert(assert) => {
+                self.operation("library_assert", &ty, &[Arg::Expr(assert.expansion)]);
+                self.assertion(&assert.assert)
             }
-            DiscardedAssert { assert, expansion } => {
-                self.operation("discarded_assert", &ty, &[Arg::Expr(*expansion)]);
-                if let Some(a) = assert {
+            DiscardedAssert(assert) => {
+                self.operation("discarded_assert", &ty, &[Arg::Expr(assert.expansion)]);
+                if let Some(a) = &assert.assert {
                     self.assertion(a)
                 }
             }
-            LibraryCall {
-                function,
-                signature,
-                returned,
-                arguments,
-                expansion,
-            } => {
+            LibraryCall(call) => {
+                let super::super::hir::LibraryCall {
+                    function,
+                    signature,
+                    returned,
+                    arguments,
+                    expansion,
+                } = call.as_ref();
                 self.operation(
                     "library_call",
                     &format!(

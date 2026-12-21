@@ -4,7 +4,7 @@ use super::ctype::QualType;
 use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::hir::{
     Builtin, BuiltinFold, Callee, Category, CountedArgument, Expr as HirExpr, ExprId,
-    ExprKind as HirKind, FactCall, Macros, Site, UnaryArith, Update,
+    ExprKind as HirKind, FactCall, Site, UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
@@ -144,11 +144,11 @@ impl Elaborator<'_> {
     ) -> Result<(), ResolveError> {
         self.resolve_macro_type_arguments(e.id);
         let typed = Typed::rvalue(self.ctypes.block_pointer(signature));
-        let kind = HirKind::BlockLiteral {
+        let kind = HirKind::BlockLiteral(Box::new(super::hir::BlockLiteral {
             signature,
             outer,
             body,
-        };
+        }));
         let id = self.add_node(e, typed.c, Category::RValue, kind)?;
         self.finish_hir(e, typed, id).map(|_| ())
     }
@@ -165,12 +165,19 @@ impl Elaborator<'_> {
         let resolver: &mut TypeResolver = self;
         let values = resolver.macro_structure.value_expansions(e.id);
         let holes = resolver.macro_structure.holes(e.id);
-        let wraps = &mut resolver.hir[id].macros.wraps;
-        wraps.extend(values.iter().rev().copied().map(MacroWrap::Value));
-        wraps.extend(holes.iter().map(|hole| MacroWrap::Argument {
-            expansion: hole.expansion,
-            argument: hole.argument,
-        }));
+        let wraps_len = values.len() + holes.len();
+        if wraps_len > 0 {
+            let wraps = &mut resolver.hir[id]
+                .macros
+                .get_or_insert_with(Default::default)
+                .wraps;
+            wraps.reserve(wraps_len);
+            wraps.extend(values.iter().rev().copied().map(MacroWrap::Value));
+            wraps.extend(holes.iter().map(|hole| MacroWrap::Argument {
+                expansion: hole.expansion,
+                argument: hole.argument,
+            }));
+        }
         let expr = TypedExpr { typed, id };
         self.typed_expressions.insert(e.id, expr);
         Ok(expr)
@@ -187,7 +194,7 @@ impl Elaborator<'_> {
             ty,
             category,
             site: Site::new(owner),
-            macros: Macros::default(),
+            macros: None,
             kind,
         })
     }
@@ -200,7 +207,9 @@ impl Elaborator<'_> {
     ) -> Result<Option<HirKind>, ResolveError> {
         if let Some(assert) = self.library_asserts.at(e.id) {
             let assert = self.elaborated_assert(&assert)?;
-            return Ok(Some(HirKind::LibraryAssert { assert, expansion }));
+            return Ok(Some(HirKind::LibraryAssert(Box::new(
+                super::hir::LibraryAssert { assert, expansion },
+            ))));
         }
         if let Some(discarded) = self.library_asserts.discarded_at(e.id) {
             let kept = discarded.filter(|_| self.checked_discarded_asserts.contains(&e.id));
@@ -213,19 +222,23 @@ impl Elaborator<'_> {
                 Err(error) if error.is_rejection() => None,
                 assert => assert?,
             };
-            return Ok(Some(HirKind::DiscardedAssert { assert, expansion }));
+            return Ok(Some(HirKind::DiscardedAssert(Box::new(
+                super::hir::DiscardedAssert { assert, expansion },
+            ))));
         }
         if let Some(call) = self.library_calls.at(e.id)
             && let Some((signature, returned, arguments)) =
                 self.library_call_arguments(&call, typed)?
         {
-            return Ok(Some(HirKind::LibraryCall {
-                function: call.function(),
-                signature,
-                returned,
-                arguments,
-                expansion,
-            }));
+            return Ok(Some(HirKind::LibraryCall(Box::new(
+                super::hir::LibraryCall {
+                    function: call.function(),
+                    signature,
+                    returned,
+                    arguments,
+                    expansion,
+                },
+            ))));
         }
         Ok(None)
     }
@@ -273,11 +286,11 @@ impl Elaborator<'_> {
             }
             ExprKind::CharLiteral(literal) => {
                 let (c, number) = self.character_constant(literal)?;
-                HirKind::Constant {
+                HirKind::Constant(Box::new(super::hir::Constant {
                     value: self.operand(&Site::new(e), c, ValueKind::Constant(number)),
                     spelling: Some(super::ir_attributes::character(literal)),
                     x87_extended: None,
-                }
+                }))
             }
             ExprKind::NullPtrLiteral => HirKind::Null,
             ExprKind::StaticAssert(_) => {
@@ -295,11 +308,11 @@ impl Elaborator<'_> {
                 let value = pending.constant.take().ok_or(ResolveError::Internal(
                     "integer type limit typed without a value",
                 ))?;
-                HirKind::Constant {
+                HirKind::Constant(Box::new(super::hir::Constant {
                     value,
                     spelling: None,
                     x87_extended: None,
-                }
+                }))
             }
             ExprKind::LabelAddress(label) => HirKind::LabelAddress(
                 self.references
@@ -352,12 +365,12 @@ impl Elaborator<'_> {
             },
             ExprKind::CompoundLiteral { ty, initializer } => {
                 let source = super::initializer::InitializerSource::CompoundLiteral(initializer);
-                HirKind::PendingCompoundLiteral {
+                HirKind::PendingCompoundLiteral(Box::new(super::hir::PendingCompoundLiteral {
                     evaluations: self.type_evaluations(ty)?,
                     plan: self
                         .initializer_plan(typed.c, source)
                         .map_err(|error| error.error),
-                }
+                }))
             }
             ExprKind::StringLiteral(literal) => {
                 let mut units = literal.execution_units(self.target_info());
@@ -526,21 +539,21 @@ impl Elaborator<'_> {
                         Some(_) => self.call_arguments(arguments, pending)?,
                         None => self.builtin_arguments(arguments, pending)?,
                     };
-                    HirKind::Builtin {
+                    HirKind::Builtin(Box::new(super::hir::BuiltinExpr {
                         builtin: self.checked_builtin(builtin, signature, callee, arguments)?,
                         arguments: built,
-                    }
+                    }))
                 }
                 None => return Err(ResolveError::Internal("call typed without a callee kind")),
             },
             ExprKind::StatementExpression(body) => {
                 let (_, _, result, _) = super::expression::statement_expression_parts(body);
-                HirKind::StatementExpression {
+                HirKind::StatementExpression(Box::new(super::hir::StatementExpression {
                     body: Err(ResolveError::Internal("unevaluated statement expression")),
                     result: result
                         .map(|value| self.operand_id(value, Vec::new()))
                         .transpose()?,
-                }
+                }))
             }
             ExprKind::Block(_) | ExprKind::Paren(_) | ExprKind::Generic { .. } => {
                 return Err(ResolveError::Internal("expected a prebuilt HIR expression"));
@@ -815,20 +828,20 @@ impl Elaborator<'_> {
             }
             _ => None,
         };
-        Ok(HirKind::Constant {
+        Ok(HirKind::Constant(Box::new(super::hir::Constant {
             value,
             spelling,
             x87_extended,
-        })
+        })))
     }
 
     fn constant_hir(&mut self, e: &Expr, value: Operand) -> HirKind {
         let value = self.operand(&Site::new(e), value.c, value.value.node.value);
-        HirKind::Constant {
+        HirKind::Constant(Box::new(super::hir::Constant {
             value,
             spelling: None,
             x87_extended: None,
-        }
+        }))
     }
 
     fn identifier_hir(&mut self, e: &Expr, typed: Typed) -> Result<HirKind, ResolveError> {
@@ -846,11 +859,11 @@ impl Elaborator<'_> {
                 .get(&binding)
                 .cloned()
                 .ok_or(ResolveError::Internal("enumerator without a constant"))?;
-            return Ok(HirKind::Constant {
+            return Ok(HirKind::Constant(Box::new(super::hir::Constant {
                 value,
                 spelling: self.enumerator_spellings.get(&binding).cloned(),
                 x87_extended: None,
-            });
+            })));
         }
         Ok(if self.ctypes.is_function(typed.c) {
             HirKind::Function(binding)
@@ -878,7 +891,7 @@ impl Elaborator<'_> {
             .ok_or(ResolveError::Internal(
                 "update typed without a result conversion",
             ))?;
-        Ok(HirKind::Update(Update {
+        Ok(HirKind::Update(Box::new(Update {
             op,
             target: self.place_id(target)?,
             value,
@@ -888,7 +901,7 @@ impl Elaborator<'_> {
             back,
             postfix,
             stored_bits: typed.source_bits,
-        }))
+        })))
     }
 
     pub(super) fn place_id(&mut self, e: &Expr) -> Result<ExprId, ResolveError> {

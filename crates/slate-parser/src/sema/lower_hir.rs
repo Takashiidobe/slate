@@ -1,8 +1,8 @@
 use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
-    Assert, Builtin, Callee as HirCallee, Category, ExprId, ExprKind as HirKind, Extent, Macros,
-    Measure, Site, TypeEvaluation, UnaryArith, Update,
+    Assert, Builtin, Callee as HirCallee, Category, ExprId, ExprKind as HirKind, Extent, Measure,
+    Site, TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
 use super::numeric::ResolveError;
@@ -31,7 +31,8 @@ impl Lowerer {
             HirKind::Decay(operand) => return self.expr(operand),
             HirKind::Load(operand) => {
                 let object = &self.types.hir[operand];
-                if object.category == Category::LValue && self.holes_whole_arguments(&object.macros)
+                if object.category == Category::LValue
+                    && self.holes_whole_arguments(object.macro_wraps())
                 {
                     return self.read_argument_place(operand);
                 }
@@ -44,11 +45,13 @@ impl Lowerer {
         }
         let macros = self.types.hir[id].macros.clone();
         let enclosing_hole = self.macro_value_hole;
-        if macros.has_holes() {
+        if macros.as_deref().is_some_and(|m| m.has_holes()) {
             self.macro_value_hole = Some(id);
         }
         let open = self.open_macros.len();
-        self.open_macros.extend(macros.values().rev());
+        if let Some(macros) = &macros {
+            self.open_macros.extend(macros.values().rev());
+        }
         let lowered = self.lower_node(id);
         self.macro_value_hole = enclosing_hole;
         let expansion = self.types.hir[id].site.expansion;
@@ -59,7 +62,10 @@ impl Lowerer {
             self.copy_macro_type_arguments(self.open_macros[index]);
         }
         self.open_macros.truncate(open);
-        lowered.map(|lowered| self.macro_value_holes(&macros.wraps, lowered))
+        lowered.map(|lowered| {
+            let wraps = macros.as_deref().map_or(&[][..], |m| m.wraps.as_slice());
+            self.macro_value_holes(wraps, lowered)
+        })
     }
 
     pub(super) fn place(&mut self, id: ExprId) -> Result<Lvalue, ResolveError> {
@@ -77,7 +83,8 @@ impl Lowerer {
         if self.macro_value_hole == Some(id) {
             return place;
         }
-        let wraps = self.open_wraps(&self.types.hir[id].macros.wraps.clone(), false);
+        let wraps = self.types.hir[id].macro_wraps().to_vec();
+        let wraps = self.open_wraps(&wraps, false);
         if !wraps.is_empty() {
             self.module
                 .macro_values
@@ -134,8 +141,8 @@ impl Lowerer {
             lvalue: node.category == Category::LValue,
             bits: self.field_bits(id),
             source_bits: match &node.kind {
-                HirKind::Assign { stored_bits, .. }
-                | HirKind::Update(Update { stored_bits, .. }) => *stored_bits,
+                HirKind::Assign { stored_bits, .. } => *stored_bits,
+                HirKind::Update(update) => update.stored_bits,
                 _ => None,
             },
         }
@@ -188,14 +195,14 @@ impl Lowerer {
         let node = &self.types.hir[id];
         matches!(node.kind, HirKind::Binary { left, .. }
             if matches!(self.types.hir[self.unconverted(left).0].kind, HirKind::Binary { .. }))
-            && !node.macros.has_values()
+            && !node.has_macro_values()
     }
 
     fn binary_chain(&mut self, id: ExprId) -> Result<Operand, ResolveError> {
         let mut spine = Vec::new();
         let mut node = id;
         while let HirKind::Binary { op, left, right } = self.types.hir[node].kind {
-            if !spine.is_empty() && self.types.hir[node].macros.has_values() {
+            if !spine.is_empty() && self.types.hir[node].has_macro_values() {
                 break;
             }
             let (left, left_steps) = self.unconverted(left);
@@ -217,7 +224,7 @@ impl Lowerer {
                 })
                 .map_err(|error| error.at(expansion))?;
             let finished = self.finish_node(node, lowered)?;
-            let wraps = self.types.hir[node].macros.wraps.clone();
+            let wraps = self.types.hir[node].macro_wraps().to_vec();
             accumulated = self.macro_value_holes(&wraps, finished);
         }
         Ok(accumulated)
@@ -245,8 +252,8 @@ impl Lowerer {
         }
         let site = self.site(id);
         match &self.types.hir[id].kind {
-            HirKind::StatementExpression { body, result } => {
-                let (body, result) = (body.clone()?, *result);
+            HirKind::StatementExpression(statement) => {
+                let (body, result) = (statement.body.clone()?, statement.result);
                 let (statements, value) = self.compound(|lower| {
                     let mut statements = lower.hir_statements(&body.leading, lower.return_type)?;
                     if let Some(label) = body.labels {
@@ -277,17 +284,13 @@ impl Lowerer {
                     value: self.context.narrow_x87_excess(evaluation, ty)?,
                 })
             }
-            HirKind::BlockLiteral {
-                signature,
-                body,
-                outer,
-            } => {
-                let (signature, outer) = (*signature, outer.clone());
-                let body = body.clone()?;
+            HirKind::BlockLiteral(block) => {
+                let (signature, outer) = (block.signature, block.outer.clone());
+                let body = block.body.clone()?;
                 self.block_literal(&site, signature, &body, outer)
             }
-            HirKind::Builtin { builtin, arguments } => {
-                let (builtin, arguments) = (builtin.clone(), arguments.clone());
+            HirKind::Builtin(builtin) => {
+                let (builtin, arguments) = (builtin.builtin.clone(), builtin.arguments.clone());
                 if let Some(name) = builtin.initializer_fold_name(arguments.len())
                     && let Some(constant) = self.initializer_constant(id)
                 {
@@ -299,12 +302,12 @@ impl Lowerer {
                 }
                 self.builtin_node(id, &site, builtin, &arguments)
             }
-            HirKind::Constant {
-                value,
-                spelling,
-                x87_extended,
-            } => {
-                let (value, spelling, bits) = (value.clone(), spelling.clone(), *x87_extended);
+            HirKind::Constant(constant) => {
+                let (value, spelling, bits) = (
+                    constant.value.clone(),
+                    constant.spelling.clone(),
+                    constant.x87_extended,
+                );
                 if let Some(bits) = bits
                     && let Some(wide) = self.context.x87_literal(&site, bits, &value.value.ty)
                 {
@@ -334,8 +337,8 @@ impl Lowerer {
                 let c = self.rvalue_c(id);
                 Ok(self.operand(&site, c, ValueKind::LabelAddress(label)))
             }
-            HirKind::Layout { value, annotation } => {
-                let (value, annotation) = (value.clone(), annotation.clone());
+            HirKind::Layout(layout) => {
+                let (value, annotation) = (layout.value.clone(), layout.annotation.clone());
                 let c = self.rvalue_c(id);
                 let operand = self.operand(&site, c, value);
                 if let Some((key, detail)) = annotation {
@@ -422,7 +425,7 @@ impl Lowerer {
                 let update = Update {
                     old: update.old.clone(),
                     right: update.right.clone(),
-                    ..*update
+                    ..**update
                 };
                 let rhs = match update.value {
                     Some(value) => self.expr(value)?,
@@ -535,13 +538,12 @@ impl Lowerer {
                 let evaluations = evaluations.clone();
                 self.vla_size(&site, of, measure, operand, &evaluations)
             }
-            HirKind::OffsetOf {
-                offset,
-                detail,
-                runtime_indices,
-            } => {
-                let (offset, detail, runtime_indices) =
-                    (*offset, detail.clone(), runtime_indices.clone());
+            HirKind::OffsetOf(offsetof) => {
+                let (offset, detail, runtime_indices) = (
+                    offsetof.offset,
+                    offsetof.detail.clone(),
+                    offsetof.runtime_indices.clone(),
+                );
                 let offset = self.layout_constant(&site, offset, "offset_of", detail);
                 runtime_indices
                     .into_iter()
@@ -661,12 +663,12 @@ impl Lowerer {
                     c: resolved,
                 })
             }
-            HirKind::LibraryAssert { assert, .. } => {
-                let assert = assert.clone();
+            HirKind::LibraryAssert(assert) => {
+                let assert = assert.assert.clone();
                 self.library_assert(&site, assert)
             }
-            HirKind::DiscardedAssert { assert, .. } => {
-                let assert = assert.clone();
+            HirKind::DiscardedAssert(assert) => {
+                let assert = assert.assert.clone();
                 let Some(assert) = assert else {
                     let void = self.types.ctypes.qual(CTypeKind::Void);
                     return Ok(self.operand(&site, void, ValueKind::Void));
@@ -676,15 +678,13 @@ impl Lowerer {
                 self.types.diagnostics.truncate(diagnostics);
                 lowered
             }
-            HirKind::LibraryCall {
-                function,
-                signature,
-                returned,
-                arguments,
-                ..
-            } => {
-                let (function, signature, returned, arguments) =
-                    (*function, *signature, *returned, arguments.clone());
+            HirKind::LibraryCall(call) => {
+                let (function, signature, returned, arguments) = (
+                    call.function,
+                    call.signature,
+                    call.returned,
+                    call.arguments.clone(),
+                );
                 let mut lowered = Vec::with_capacity(arguments.len());
                 for argument in arguments {
                     lowered.push(self.expr(argument)?.value);
@@ -1652,7 +1652,7 @@ impl Lowerer {
         let (base, steps) = self.unconverted(id);
         if let HirKind::Decay(object) = self.types.hir[base].kind
             && self.types.hir[object].category == Category::LValue
-            && self.holes_whole_arguments(&self.types.hir[object].macros)
+            && self.holes_whole_arguments(self.types.hir[object].macro_wraps())
         {
             let value = self.read_argument_place(object)?;
             return self.apply_steps(value, &steps);
@@ -1660,9 +1660,11 @@ impl Lowerer {
         self.expr(id)
     }
 
-    fn holes_whole_arguments(&self, macros: &Macros) -> bool {
-        macros.has_holes()
-            && macros.wraps.iter().all(|wrap| match *wrap {
+    fn holes_whole_arguments(&self, wraps: &[MacroWrap]) -> bool {
+        wraps
+            .iter()
+            .any(|wrap| matches!(wrap, MacroWrap::Argument { .. }))
+            && wraps.iter().all(|wrap| match *wrap {
                 MacroWrap::Argument {
                     expansion,
                     argument,
@@ -1677,7 +1679,9 @@ impl Lowerer {
     fn read_argument_place(&mut self, object: ExprId) -> Result<Operand, ResolveError> {
         let macros = self.types.hir[object].macros.clone();
         let open = self.open_macros.len();
-        self.open_macros.extend(macros.values().rev());
+        if let Some(macros) = &macros {
+            self.open_macros.extend(macros.values().rev());
+        }
         let expansion = self.types.hir[object].site.expansion;
         let lowered = self
             .place(object)
@@ -1689,7 +1693,8 @@ impl Lowerer {
         }
         self.open_macros.truncate(open);
         let values: Vec<MacroWrap> = macros
-            .wraps
+            .as_deref()
+            .map_or(&[][..], |m| m.wraps.as_slice())
             .iter()
             .copied()
             .filter(|wrap| matches!(wrap, MacroWrap::Value(_)))

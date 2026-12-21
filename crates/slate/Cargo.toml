@@ -57,6 +57,7 @@ slate-sysroots = { workspace = true, optional = true }
 stacker = "0.1.25"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+libmimalloc-sys.workspace = true
 mimalloc.workspace = true
 
 [features]

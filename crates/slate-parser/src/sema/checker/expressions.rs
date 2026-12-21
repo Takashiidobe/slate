@@ -116,14 +116,15 @@ impl Checker<'_, '_> {
         self.context.statement_expressions.pop();
 
         if let Ok(mut id) = self.types.place_id(expr) {
-            if let HirKind::LibraryAssert { expansion, .. }
-            | HirKind::DiscardedAssert { expansion, .. }
-            | HirKind::LibraryCall { expansion, .. } = self.types.hir[id].kind
-            {
-                id = expansion;
+            if let HirKind::LibraryAssert(assert) = &self.types.hir[id].kind {
+                id = assert.expansion;
+            } else if let HirKind::DiscardedAssert(assert) = &self.types.hir[id].kind {
+                id = assert.expansion;
+            } else if let HirKind::LibraryCall(call) = &self.types.hir[id].kind {
+                id = call.expansion;
             }
-            if let HirKind::StatementExpression { body, .. } = &mut self.types.hir[id].kind {
-                *body = leading.and_then(|leading| {
+            if let HirKind::StatementExpression(statement) = &mut self.types.hir[id].kind {
+                statement.body = leading.and_then(|leading| {
                     Ok(StatementBody {
                         leading,
                         labels: labels?,
@@ -359,11 +360,12 @@ impl Checker<'_, '_> {
         let Some(mut id) = self.types.recorded_expr(expr.id) else {
             return;
         };
-        if let HirKind::LibraryAssert { expansion, .. }
-        | HirKind::DiscardedAssert { expansion, .. }
-        | HirKind::LibraryCall { expansion, .. } = self.types.hir[id].kind
-        {
-            id = expansion;
+        if let HirKind::LibraryAssert(assert) = &self.types.hir[id].kind {
+            id = assert.expansion;
+        } else if let HirKind::DiscardedAssert(assert) = &self.types.hir[id].kind {
+            id = assert.expansion;
+        } else if let HirKind::LibraryCall(call) = &self.types.hir[id].kind {
+            id = call.expansion;
         }
         let HirKind::Call {
             callee,

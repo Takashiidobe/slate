@@ -41,7 +41,9 @@ cargo run --release -p slate-c2rust -- translate-project \
 - `SLATE_TARGET` sets the default target. Explicit compiler arguments take
   precedence; [target queries](slate-target-queries.md) documents configuration.
 - `SLATE_JOBS` controls project worker parallelism; `SLATE_CARGO` selects the
-  generated-code compiler.
+  generated-code compiler; `SLATE_PURGE_MEMORY=1` sets mimalloc's purge delay
+  to `0` so freed pages are returned to the OS immediately (lower peak RSS at
+  some wall-time cost).
 - Published package: `slate-c2rust`; executable and library target: `slate`.
   [Release setup](../../RELEASING.md).
 - Embedded support manifests use `Cargo.toml.template`; Cargo always excludes

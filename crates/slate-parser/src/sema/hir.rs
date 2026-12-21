@@ -147,9 +147,8 @@ impl Hir {
 
     fn argument(&self, call: ExprId, index: usize) -> Option<ExprId> {
         match &self[call].kind {
-            ExprKind::Call { arguments, .. } | ExprKind::Builtin { arguments, .. } => {
-                arguments.get(index).copied()
-            }
+            ExprKind::Call { arguments, .. } => arguments.get(index).copied(),
+            ExprKind::Builtin(builtin) => builtin.arguments.get(index).copied(),
             _ => None,
         }
     }
@@ -231,8 +230,80 @@ pub(super) struct Expr {
     pub ty: QualType,
     pub category: Category,
     pub site: Site,
-    pub macros: Macros,
+    pub macros: Option<Box<Macros>>,
     pub kind: ExprKind,
+}
+
+impl Expr {
+    pub(super) fn has_macro_values(&self) -> bool {
+        self.macros.as_deref().is_some_and(Macros::has_values)
+    }
+
+    pub(super) fn has_macro_holes(&self) -> bool {
+        self.macros.as_deref().is_some_and(Macros::has_holes)
+    }
+
+    pub(super) fn macro_wraps(&self) -> &[MacroWrap] {
+        self.macros
+            .as_deref()
+            .map_or(&[], |macros| macros.wraps.as_slice())
+    }
+}
+
+pub(super) struct Constant {
+    pub value: Operand,
+    pub spelling: Option<LiteralSpelling>,
+    pub x87_extended: Option<u128>,
+}
+
+pub(super) struct Layout {
+    pub value: ValueKind,
+    pub annotation: Option<(&'static str, String)>,
+}
+
+pub(super) struct BuiltinExpr {
+    pub builtin: Builtin,
+    pub arguments: Vec<ExprId>,
+}
+
+pub(super) struct PendingCompoundLiteral {
+    pub evaluations: Vec<TypeEvaluation>,
+    pub plan: super::initializer::RecordedPlan,
+}
+
+pub(super) struct OffsetOf {
+    pub offset: u64,
+    pub detail: String,
+    pub runtime_indices: Vec<(ExprId, u64)>,
+}
+
+pub(super) struct StatementExpression {
+    pub body: Result<StatementBody, ResolveError>,
+    pub result: Option<ExprId>,
+}
+
+pub(super) struct BlockLiteral {
+    pub signature: QualType,
+    pub outer: Vec<BindingId>,
+    pub body: Result<Arc<BlockBody>, ResolveError>,
+}
+
+pub(super) struct LibraryAssert {
+    pub assert: Assert,
+    pub expansion: ExprId,
+}
+
+pub(super) struct DiscardedAssert {
+    pub assert: Option<Assert>,
+    pub expansion: ExprId,
+}
+
+pub(super) struct LibraryCall {
+    pub function: BindingId,
+    pub signature: QualType,
+    pub returned: QualType,
+    pub arguments: Vec<ExprId>,
+    pub expansion: ExprId,
 }
 
 #[derive(Clone)]
@@ -254,11 +325,7 @@ pub(super) struct CompoundLiteral {
 pub(super) enum ExprKind {
     Var(BindingId),
     Function(BindingId),
-    Constant {
-        value: Operand,
-        spelling: Option<LiteralSpelling>,
-        x87_extended: Option<u128>,
-    },
+    Constant(Box<Constant>),
     Null,
     StringLiteral(Vec<u32>),
     PredefinedName(Vec<u32>),
@@ -283,7 +350,7 @@ pub(super) enum ExprKind {
         value: ExprId,
         stored_bits: Option<u32>,
     },
-    Update(Update),
+    Update(Box<Update>),
     Conditional {
         condition: ExprId,
         then_value: Option<ExprId>,
@@ -299,10 +366,7 @@ pub(super) enum ExprKind {
         arguments: Vec<ExprId>,
         signature: QualType,
     },
-    Builtin {
-        builtin: Builtin,
-        arguments: Vec<ExprId>,
-    },
+    Builtin(Box<BuiltinExpr>),
     Deref(ExprId),
     AddressOf(ExprId),
     LvalueCast {
@@ -338,26 +402,16 @@ pub(super) enum ExprKind {
         operand: ExprId,
         evaluations: Vec<TypeEvaluation>,
     },
-    PendingCompoundLiteral {
-        evaluations: Vec<TypeEvaluation>,
-        plan: super::initializer::RecordedPlan,
-    },
+    PendingCompoundLiteral(Box<PendingCompoundLiteral>),
     CompoundLiteral(Box<CompoundLiteral>),
-    Layout {
-        value: ValueKind,
-        annotation: Option<(&'static str, String)>,
-    },
+    Layout(Box<Layout>),
     VlaSize {
         of: QualType,
         measure: Measure,
         operand: Option<ExprId>,
         evaluations: Vec<TypeEvaluation>,
     },
-    OffsetOf {
-        offset: u64,
-        detail: String,
-        runtime_indices: Vec<(ExprId, u64)>,
-    },
+    OffsetOf(Box<OffsetOf>),
     VaArg {
         list: ExprId,
         convention: VaConvention,
@@ -368,30 +422,11 @@ pub(super) enum ExprKind {
         operand: ExprId,
     },
     LabelAddress(BindingId),
-    StatementExpression {
-        body: Result<StatementBody, ResolveError>,
-        result: Option<ExprId>,
-    },
-    BlockLiteral {
-        signature: QualType,
-        outer: Vec<BindingId>,
-        body: Result<Arc<BlockBody>, ResolveError>,
-    },
-    LibraryAssert {
-        assert: Assert,
-        expansion: ExprId,
-    },
-    DiscardedAssert {
-        assert: Option<Assert>,
-        expansion: ExprId,
-    },
-    LibraryCall {
-        function: BindingId,
-        signature: QualType,
-        returned: QualType,
-        arguments: Vec<ExprId>,
-        expansion: ExprId,
-    },
+    StatementExpression(Box<StatementExpression>),
+    BlockLiteral(Box<BlockLiteral>),
+    LibraryAssert(Box<LibraryAssert>),
+    DiscardedAssert(Box<DiscardedAssert>),
+    LibraryCall(Box<LibraryCall>),
 }
 
 #[derive(Clone)]

@@ -252,7 +252,7 @@ impl Elaborator<'_> {
                 if !self.ctypes.quals(resolved).is_atomic
                     && let Some(members) = super::expression::offsetof_member_names(member)
                 {
-                    HirKind::Layout {
+                    HirKind::Layout(Box::new(super::hir::Layout {
                         value: ValueKind::LayoutQuery {
                             query: LayoutQuery::OffsetOf {
                                 ty: object,
@@ -262,30 +262,30 @@ impl Elaborator<'_> {
                             amount: path.offset,
                         },
                         annotation: None,
-                    }
+                    }))
                 } else if path.runtime_indices.is_empty() {
-                    HirKind::Layout {
+                    HirKind::Layout(Box::new(super::hir::Layout {
                         value: size_constant(path.offset),
                         annotation: Some(("offset_of", format!("{object}.{member}"))),
-                    }
+                    }))
                 } else {
                     let mut runtime_indices = Vec::with_capacity(path.runtime_indices.len());
                     for (index, size) in path.runtime_indices {
                         runtime_indices.push((self.operand_id(index, Vec::new())?, size));
                     }
-                    HirKind::OffsetOf {
+                    HirKind::OffsetOf(Box::new(super::hir::OffsetOf {
                         offset: path.offset,
                         detail: format!("{object}.{member}"),
                         runtime_indices,
-                    }
+                    }))
                 }
             }
             ExprKind::TypesCompatible { left_ty, right_ty } => {
                 let (compatible, compared) = self.types_compatible(left_ty, right_ty)?;
-                HirKind::Layout {
+                HirKind::Layout(Box::new(super::hir::Layout {
                     value: ValueKind::Constant(Number::SignedInteger(u8::from(compatible).into())),
                     annotation: Some(("types_compatible", compared)),
-                }
+                }))
             }
             _ => {
                 return Err(ResolveError::Internal(
@@ -369,10 +369,10 @@ impl Visitor for BoundSizes<'_> {
 }
 
 fn query(query: LayoutQuery, amount: u64) -> HirKind {
-    HirKind::Layout {
+    HirKind::Layout(Box::new(super::hir::Layout {
         value: ValueKind::LayoutQuery { query, amount },
         annotation: None,
-    }
+    }))
 }
 
 fn size_constant(amount: u64) -> ValueKind {
@@ -380,15 +380,15 @@ fn size_constant(amount: u64) -> ValueKind {
 }
 
 fn annotated_size(amount: u64, sizeof: bool, ty: &Type) -> HirKind {
-    HirKind::Layout {
+    HirKind::Layout(Box::new(super::hir::Layout {
         value: size_constant(amount),
         annotation: Some((if sizeof { "size_of" } else { "align_of" }, ty.to_string())),
-    }
+    }))
 }
 
 fn annotated_count(count: u64, ty: &Type) -> HirKind {
-    HirKind::Layout {
+    HirKind::Layout(Box::new(super::hir::Layout {
         value: size_constant(count),
         annotation: Some(("count_of", ty.to_string())),
-    }
+    }))
 }
