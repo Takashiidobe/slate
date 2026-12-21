@@ -38,9 +38,9 @@ impl Tables<'_> {
     ) -> Result<Option<AbiBoundary>> {
         let stand_in = |ty: &ir::Type, pass: &ir::AbiPass| match signature.convention {
             ir::AbiConvention::SysV64 => self.sysv_stand_in(subject, ty, pass, reject),
-            ir::AbiConvention::Aapcs64 | ir::AbiConvention::WinArm64 => {
-                Ok(self.arm64_stand_in(ty, pass))
-            }
+            ir::AbiConvention::Aapcs32HardFloat
+            | ir::AbiConvention::Aapcs64
+            | ir::AbiConvention::WinArm64 => Ok(self.arm_stand_in(ty, pass)),
             _ => Ok(None),
         };
         let mut stand_ins = Vec::new();
@@ -84,7 +84,7 @@ impl Tables<'_> {
         )
     }
 
-    fn arm64_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<rust::Type> {
+    fn arm_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<rust::Type> {
         match pass {
             ir::AbiPass::Coerce(chunks)
                 if chunks
@@ -105,7 +105,7 @@ impl Tables<'_> {
             _ => return None,
         };
         Some(rust::Type::Generic {
-            name: "slate_support::Arm64Record".into(),
+            name: "slate_support::ArmRecord".into(),
             args: vec![rust::Type::Array {
                 elem: Box::new(rust::Type::Prim(prim)),
                 len: size / align,

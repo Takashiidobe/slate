@@ -354,4 +354,4 @@ pub fn opaque_is_null<T: ?Sized>(pointer: *const T) -> bool {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Arm64Record<T>(pub T);
+pub struct ArmRecord<T>(pub T);

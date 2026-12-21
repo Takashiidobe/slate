@@ -1,1 +1,1 @@
-{ "platforms": ["linux-aarch64", "linux-aarch64-gcc"] }
+{ "platforms": ["linux-aarch64", "linux-aarch64-gcc", "linux-armv7"] }

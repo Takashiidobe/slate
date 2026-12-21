@@ -86,7 +86,7 @@ over-aligned; `win64` records) agrees:
 | `_Atomic` record/complex, clang and msvc flavors                                            | `sysv64`, `x86_cdecl`, `x86_win32`, `aapcs64`, `win_arm64`, `aapcs32_hard_float` | memory, integer, or non-HFA form of the qualified layout |
 | record containing a non-zero-length `_Atomic` field, clang (and non-gcc for HFA)            | `sysv64`, `aapcs64`, `win_arm64`, `aapcs32_hard_float`                           | `byval`/`sret` on `sysv64`; non-HFA on AAPCS             |
 | flexible array member, also through a record member, clang and msvc (gcc agrees with rustc) | `sysv64` (≤ 16 bytes), `win64` (1/2/4/8 bytes)                                   | `byval`/`byref` + `sret`                                 |
-| zero-length or flexible array in an otherwise homogeneous float record                      | `aapcs64`, `win_arm64`, `aapcs32_hard_float`                                     | integer pieces                                           |
+| zero-length or flexible array in an otherwise homogeneous float record                      | `aapcs64`, `win_arm64`, `aapcs32_hard_float`                                     | integer pieces or indirect result                        |
 | `_Float16`, `__bf16`, `long double`, `__float128` members setting the register class        | `sysv64`, `aapcs64`, `win_arm64`                                                 | SysV eightbyte classes or HFA                            |
 | complex with such a component                                                               | `sysv64`, `aapcs64`, `win_arm64`                                                 | same                                                     |
 | GNU empty record result                                                                     | `x86_cdecl`                                                                      | `sret`                                                   |
@@ -118,9 +118,9 @@ over-aligned; `win64` records) agrees:
   function address, and a non-internal definition
   (`crates/slate/src/frontend/lowerer/abi_boundary.rs`, dylink
   `abi_flexible_array`).
-- On `aapcs64` and `win_arm64`, a record with integer-only `coerce`,
-  `byref` or `sret` uses the same boundary conversions. The stand-in is a
-  `slate_support::Arm64Record` wrapping an integer array that matches the
+- On `aapcs32_hard_float`, `aapcs64` and `win_arm64`, a record with integer-only
+  `coerce`, `byref` or `sret` uses the same boundary conversions. The stand-in is a
+  `slate_support::ArmRecord` wrapping an integer array that matches the
   record's size and alignment. This keeps rustc from treating records with
   flexible or zero-length arrays as homogeneous floating-point aggregates.
   A record marked `native_c` keeps its Rust type.
