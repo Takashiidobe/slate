@@ -326,7 +326,12 @@ impl Runtime {
         Ok(Some(library))
     }
 
-    pub fn run(&self, binary: &Path, timeout: Duration) -> Result<Option<Output>, String> {
+    pub fn run(
+        &self,
+        binary: &Path,
+        arg: Option<&str>,
+        timeout: Duration,
+    ) -> Result<Option<Output>, String> {
         let mut command = match self.toolchain.runner {
             [runner, args @ ..] => {
                 let mut command = Command::new(runner);
@@ -335,6 +340,7 @@ impl Runtime {
             }
             [] => Command::new(binary),
         };
+        command.args(arg);
         if let Some(dir) = binary.parent() {
             command.current_dir(dir);
         }
@@ -485,8 +491,74 @@ fn rustc_args(
     Ok(args)
 }
 
+struct Unit {
+    name: String,
+    source: String,
+    members: Vec<(String, Option<String>)>,
+}
+
+fn stem(path: &Path) -> String {
+    path.file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+fn single_units(files: &[PathBuf], bench: &Bench) -> Vec<Unit> {
+    let targets = [bench.triple.clone()];
+    parallel(files, bench.jobs, |path| {
+        let source = c2rust::api::translate_targets_with_args(path, &[], &targets).ok()?;
+        Some(Unit {
+            name: stem(path),
+            source,
+            members: vec![(stem(path), None)],
+        })
+    })
+    .into_iter()
+    .flatten()
+    .collect()
+}
+
+fn packed_units(files: &[PathBuf], bench: &Bench, size: usize) -> Vec<Unit> {
+    let args = [format!("--target={}", bench.triple)];
+    let cases: Vec<crate::pack::Case> = parallel(files, bench.jobs, |path| {
+        let name = stem(path);
+        let (module, sources) = c2rust::api::slate_ir_with_args(path, &args).ok()?;
+        let program = c2rust::api::lower_module_entry(&module, &sources, &name).ok()?;
+        Some(crate::pack::Case { name, program })
+    })
+    .into_iter()
+    .flatten()
+    .collect();
+    let mut singles = 0;
+    let units: Vec<Unit> = crate::pack::pack(cases, size)
+        .into_iter()
+        .enumerate()
+        .map(|(index, batch)| {
+            if batch.alone.is_some() {
+                singles += 1;
+            }
+            Unit {
+                name: format!("batch{index}"),
+                source: batch.source,
+                members: batch
+                    .names
+                    .into_iter()
+                    .enumerate()
+                    .map(|(case, name)| (name, Some(case.to_string())))
+                    .collect(),
+            }
+        })
+        .collect();
+    println!(
+        "packed {} crates, {singles} of them cases that cannot share a binary",
+        units.len()
+    );
+    units
+}
+
 struct Bench {
     paths: Vec<PathBuf>,
+    pack: Option<usize>,
     triple: String,
     emit: Emit,
     jobs: usize,
@@ -498,6 +570,7 @@ struct Bench {
 fn parse_bench(mut raw: impl Iterator<Item = String>) -> Result<Bench, String> {
     let mut bench = Bench {
         paths: Vec::new(),
+        pack: None,
         triple: "x86_64-unknown-linux-gnu".into(),
         emit: Emit::Build,
         jobs: std::thread::available_parallelism().map_or(1, usize::from),
@@ -514,6 +587,14 @@ fn parse_bench(mut raw: impl Iterator<Item = String>) -> Result<Bench, String> {
                     .parse::<usize>()
                     .map_err(|e| format!("--jobs: {e}"))?
                     .max(1)
+            }
+            "--pack" => {
+                bench.pack = Some(
+                    value("--pack")?
+                        .parse::<usize>()
+                        .map_err(|e| format!("--pack: {e}"))?
+                        .max(1),
+                )
             }
             "--out" => bench.out = Some(PathBuf::from(value("--out")?)),
             "--check" => bench.emit = Emit::Check,
@@ -601,22 +682,15 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
     );
 
     let started = Instant::now();
-    let targets = [bench.triple.clone()];
-    let translated = parallel(&files, bench.jobs, |path| {
-        c2rust::api::translate_targets_with_args(path, &[], &targets).ok()
-    });
-    let cases: Vec<(String, String)> = files
-        .iter()
-        .zip(translated)
-        .filter_map(|(path, source)| {
-            let stem = path.file_stem()?.to_string_lossy().into_owned();
-            Some((stem, source?))
-        })
-        .collect();
+    let units = match bench.pack {
+        Some(size) => packed_units(&files, &bench, size),
+        None => single_units(&files, &bench),
+    };
+    let cases: usize = units.iter().map(|unit| unit.members.len()).sum();
     println!(
-        "translated {}/{} in {:.2}s",
-        cases.len(),
+        "translated {cases}/{} into {} crates in {:.2}s",
         files.len(),
+        units.len(),
         started.elapsed().as_secs_f64()
     );
 
@@ -632,52 +706,53 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
         }
     };
     let started = Instant::now();
-    let compiled = parallel(&cases, bench.jobs, |(name, source)| {
-        runtime.compile(bench.emit, source, &dir, name)
+    let compiled = parallel(&units, bench.jobs, |unit| {
+        runtime.compile(bench.emit, &unit.source, &dir, &unit.name)
     });
     let elapsed = started.elapsed().as_secs_f64();
     let mut failed = 0;
-    for ((name, _), compiled) in cases.iter().zip(&compiled) {
-        match compiled {
-            Ok(compiled) if compiled.ok() => {}
-            Ok(compiled) => {
-                failed += 1;
-                println!("FAIL {name}: {}", first_error(&compiled.output.stderr));
-            }
-            Err(error) => {
-                failed += 1;
-                println!("FAIL {name}: {}", error.lines().next().unwrap_or(""));
-            }
-        }
+    for (unit, compiled) in units.iter().zip(&compiled) {
+        let error = match compiled {
+            Ok(compiled) if compiled.ok() => continue,
+            Ok(compiled) => first_error(&compiled.output.stderr),
+            Err(error) => error.lines().next().unwrap_or("").to_string(),
+        };
+        failed += unit.members.len();
+        println!("FAIL {} ({} cases): {error}", unit.name, unit.members.len());
     }
     println!(
-        "{} {} cases in {elapsed:.2}s ({:.1}/s, jobs={}), {failed} failed",
+        "{} {cases} cases in {} crates in {elapsed:.2}s ({:.1}/s, jobs={}), {failed} failed",
         if bench.emit == Emit::Check {
             "checked"
         } else {
             "built"
         },
-        cases.len(),
-        cases.len() as f64 / elapsed,
+        units.len(),
+        cases as f64 / elapsed,
         bench.jobs,
     );
 
     if bench.run {
-        let binaries: Vec<(&str, &Path)> = cases
+        let runs: Vec<(&str, &Path, Option<String>)> = units
             .iter()
             .zip(&compiled)
-            .filter_map(|((name, _), compiled)| match compiled {
-                Ok(compiled) if compiled.ok() => Some((name.as_str(), compiled.binary.as_deref()?)),
+            .filter_map(|(unit, compiled)| match compiled {
+                Ok(compiled) if compiled.ok() => Some((unit, compiled.binary.as_deref()?)),
                 _ => None,
+            })
+            .flat_map(|(unit, binary)| {
+                unit.members
+                    .iter()
+                    .map(move |(name, arg)| (name.as_str(), binary, arg.clone()))
             })
             .collect();
         let started = Instant::now();
-        let outputs = parallel(&binaries, bench.jobs, |(_, binary)| {
-            runtime.run(binary, Duration::from_secs(5))
+        let outputs = parallel(&runs, bench.jobs, |(_, binary, arg)| {
+            runtime.run(binary, arg.as_deref(), Duration::from_secs(5))
         });
         let elapsed = started.elapsed().as_secs_f64();
         let mut timeouts = 0;
-        for ((name, _), output) in binaries.iter().zip(outputs) {
+        for ((name, _, _), output) in runs.iter().zip(outputs) {
             match output? {
                 Some(output) => {
                     let code = output
@@ -695,8 +770,8 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
         }
         println!(
             "ran {} cases in {elapsed:.2}s ({:.1}/s), {timeouts} timed out",
-            binaries.len(),
-            binaries.len() as f64 / elapsed
+            runs.len(),
+            runs.len() as f64 / elapsed
         );
     }
     Ok(())

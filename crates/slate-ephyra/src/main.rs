@@ -6,6 +6,7 @@ mod fuzz_ir;
 mod interp;
 mod lift;
 mod native;
+mod pack;
 mod passes;
 mod program;
 mod refine;
@@ -37,7 +38,7 @@ const USAGE: &str = "usage:
   slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
                       [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
                       [COMPILER ARGS..]
-  slate-ephyra rustc-bench FILE.c|DIR.. [--target T] [--check] [--run] [--jobs N]
+  slate-ephyra rustc-bench FILE.c|DIR.. [--target T] [--check] [--run] [--jobs N] [--pack N]
                            [--debug-assertions] [--out DIR]
   slate-ephyra repro FIXTURE.c
   slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]

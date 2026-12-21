@@ -156,6 +156,7 @@ struct Tables<'m> {
     macro_place_reads: HashMap<slate_parser::ast::NodeId, Vec<slate_parser::ast::MacroExpansionId>>,
     unit: &'m str,
     odr_symbols: &'m BTreeMap<String, String>,
+    module_entry: bool,
     types: HashMap<TypeId, &'m Span<ir::TypeDefinition>>,
     record_names: HashMap<TypeId, String>,
     stdio: stdio::StdioBindings,
@@ -354,6 +355,7 @@ pub struct LowerOptions {
     pub unit: String,
     pub named_c_types: bool,
     pub odr_symbols: BTreeMap<String, String>,
+    pub module_entry: bool,
 }
 
 pub struct Lowered {
@@ -1231,6 +1233,7 @@ impl<'m> ModuleLowerer<'m> {
             macro_place_reads: macro_sites::macro_place_reads(module),
             unit: &options.unit,
             odr_symbols: &options.odr_symbols,
+            module_entry: options.module_entry,
             types: module
                 .types
                 .iter()
@@ -2213,6 +2216,7 @@ impl<'m> ModuleLowerer<'m> {
                     arity,
                     dependencies.huge_stack,
                     main.return_type.is_none(),
+                    tables.module_entry,
                 ));
             }
         } else if self.module.functions.iter().any(|function| {

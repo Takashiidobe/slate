@@ -57,6 +57,25 @@ pub fn translate_ir(
     format_program(backend::apply(program))
 }
 
+/// Lower a parsed module as one case of a crate that holds many: C `main` becomes a `pub fn main`
+/// module entry instead of the exported `main` symbol, and `unit` names the unit's own symbols.
+pub fn lower_module_entry(
+    module: &slate_ir::Module,
+    files: &slate_parser::files::Files,
+    unit: &str,
+) -> Result<rust_ast::Program, Error> {
+    let options = frontend::lowerer::LowerOptions {
+        unit: unit.to_string(),
+        module_entry: true,
+        ..Default::default()
+    };
+    let mut program = backend::apply(frontend::lower_single_module(
+        module, files, &options, unit,
+    )?);
+    backend::assign_template_names(std::iter::once(&mut program));
+    Ok(program)
+}
+
 pub fn translate(path: &Path) -> Result<String, Error> {
     translate_with_args(path, &[])
 }

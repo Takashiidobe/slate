@@ -136,7 +136,12 @@ pub(super) fn runtime_export(
     })
 }
 
-pub(super) fn main_wrapper(arity: usize, huge_stack: bool, returns_void: bool) -> Item {
+pub(super) fn main_wrapper(
+    arity: usize,
+    huge_stack: bool,
+    returns_void: bool,
+    module_entry: bool,
+) -> Item {
     let c_strings = || rust::Type::Ptr {
         mutable: true,
         inner: Box::new(rust::Type::Ptr {
@@ -241,8 +246,16 @@ pub(super) fn main_wrapper(arity: usize, huge_stack: bool, returns_void: bool) -
     }
     Item::Fn(FnDef {
         comments: Vec::new(),
-        attrs: vec![Attr::NoMangle],
-        vis: rust::Visibility::Private,
+        attrs: if module_entry {
+            Vec::new()
+        } else {
+            vec![Attr::NoMangle]
+        },
+        vis: if module_entry {
+            rust::Visibility::Pub
+        } else {
+            rust::Visibility::Private
+        },
         unsafe_: true,
         abi: Some(rust::Abi::CUnwind),
         name: "main".into(),

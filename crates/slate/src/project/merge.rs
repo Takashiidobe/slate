@@ -392,6 +392,7 @@ pub fn translate_units(
                 unit: unit.stem.clone(),
                 named_c_types: for_merge,
                 odr_symbols: symbol_owners.symbols.clone(),
+                module_entry: false,
             };
             (unit, module, options, unit_facts)
         })
