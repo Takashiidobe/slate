@@ -12,7 +12,15 @@ pub const STACK_SIZE: usize = 256 << 20;
 
 pub fn disable_diagnostics_color() {
     let _ = miette::set_hook(Box::new(|_| {
-        Box::new(miette::MietteHandlerOpts::new().color(false).build())
+        Box::new(
+            miette::MietteHandlerOpts::new()
+                .color(false)
+                .unicode(true)
+                .terminal_links(false)
+                .without_syntax_highlighting()
+                .width(80)
+                .build(),
+        )
     }));
 }
 
