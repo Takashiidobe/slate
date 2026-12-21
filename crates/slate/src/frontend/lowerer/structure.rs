@@ -3,8 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::HashMap;
 use crate::backend::engine::{child_exprs, stmt_exprs};
 use crate::backend::rust_ast::{
-    BinOp, Block as RustBlock, Expr, Ident, Label, LocalOrigin, MatchArm, Pattern, Prim, RustValue,
-    Stmt, Type, UnaryOp,
+    AsmOption, BinOp, Block as RustBlock, Expr, Ident, Label, LocalOrigin, MatchArm, Pattern, Prim,
+    RustValue, Stmt, Type, UnaryOp,
 };
 
 pub(super) struct Structured {
@@ -132,6 +132,13 @@ fn negate(cond: &Expr) -> Expr {
 }
 
 pub(super) fn is_exit_path(expr: &Expr) -> bool {
+    if let Expr::Block(block) = expr
+        && block.tail.is_none()
+        && let Some(Stmt::InlineAsm(asm)) = block.stmts.last()
+        && asm.options.contains(&AsmOption::NoReturn)
+    {
+        return true;
+    }
     let Expr::Call { func, .. } = expr else {
         return false;
     };
@@ -150,6 +157,7 @@ pub(super) fn is_exit_path(expr: &Expr) -> bool {
 fn diverges(stmt: &Stmt) -> bool {
     match stmt {
         Stmt::Return(_) => true,
+        Stmt::InlineAsm(asm) => asm.options.contains(&AsmOption::NoReturn),
         Stmt::Expr(Expr::Macro { name, .. }) => name == "unreachable" || name == "panic",
         Stmt::Expr(expr) => is_exit_path(expr),
         Stmt::If {

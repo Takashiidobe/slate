@@ -88,7 +88,10 @@ pub(super) fn bit_count_method(builtin: &str) -> Option<&'static str> {
         | "__builtin_clzg"
         | "__builtin_elementwise_clzg"
         | "__builtin_arm_clz"
-        | "__builtin_arm_clz64" => Some("leading_zeros"),
+        | "__builtin_arm_clz64"
+        | "__lzcnt16"
+        | "__lzcnt"
+        | "__lzcnt64" => Some("leading_zeros"),
         "__builtin_ctz"
         | "__builtin_ctzl"
         | "__builtin_ctzll"
@@ -97,7 +100,10 @@ pub(super) fn bit_count_method(builtin: &str) -> Option<&'static str> {
         "__builtin_popcount"
         | "__builtin_popcountl"
         | "__builtin_popcountll"
-        | "__builtin_popcountg" => Some("count_ones"),
+        | "__builtin_popcountg"
+        | "__popcnt16"
+        | "__popcnt"
+        | "__popcnt64" => Some("count_ones"),
         _ => None,
     }
 }
@@ -190,6 +196,13 @@ pub(super) fn open_coded_builtin(builtin: &str) -> bool {
                 | "__pldx"
                 | "__builtin_setjmp"
                 | "__builtin_longjmp"
+                | "_ReadWriteBarrier"
+                | "_ReadBarrier"
+                | "_WriteBarrier"
+                | "__readgsqword"
+                | "__readfsdword"
+                | "__debugbreak"
+                | "__fastfail"
         )
 }
 
@@ -2776,6 +2789,147 @@ impl FunctionLowerer<'_, '_> {
                 ..
             } if let Some(op) = self.tables.builtin_name(*id).and_then(shift128_op) => {
                 self.lower_shift128(value, op, arguments)?
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if matches!(
+                self.tables.builtin_name(*id),
+                Some("_ReadWriteBarrier" | "_ReadBarrier" | "_WriteBarrier")
+            ) =>
+            {
+                if !arguments.is_empty() {
+                    return Err(unsupported_value(value));
+                }
+                Expr::Call {
+                    func: Box::new(Expr::var("core::sync::atomic::compiler_fence".into())),
+                    args: vec![Expr::var("core::sync::atomic::Ordering::SeqCst".into())],
+                    binding: CallBinding::Generated,
+                    unsafe_: rust::Unsafe(false),
+                }
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if matches!(
+                self.tables.builtin_name(*id),
+                Some("__readgsqword" | "__readfsdword")
+            ) =>
+            {
+                let [offset] = arguments.as_slice() else {
+                    return Err(unsupported_value(value));
+                };
+                let (segment, width) =
+                    match (self.tables.builtin_name(*id), self.tables.target.family) {
+                        (Some("__readgsqword"), TargetFamily::X86_64) => {
+                            (", qword ptr gs:[", Prim::U64)
+                        }
+                        (Some("__readfsdword"), TargetFamily::X86) => {
+                            (", dword ptr fs:[", Prim::U32)
+                        }
+                        _ => return Err(unsupported_value(value)),
+                    };
+                let offset = cast_integer(self.lower_value(offset)?, rust::Type::Prim(width));
+                let temp = self.next_temp();
+                let mut line = asm_out::Passthrough::new();
+                line.text("mov ")
+                    .operand(asm_out::Operand::new(0))
+                    .text(segment)
+                    .operand(asm_out::Operand::new(1))
+                    .text("]");
+                Expr::Block(Box::new(rust::Block {
+                    stmts: vec![
+                        Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            temp.clone(),
+                            false,
+                            Some(rust::Type::Prim(width)),
+                            None,
+                        ),
+                        Stmt::InlineAsm(rust::InlineAsm {
+                            template: AsmTemplate::new().with(line),
+                            operands: vec![
+                                rust::AsmOperand::Out {
+                                    reg: rust::AsmReg::Class("reg".into()),
+                                    late: true,
+                                    value: Expr::var(temp.as_str().into()),
+                                },
+                                rust::AsmOperand::In {
+                                    reg: rust::AsmReg::Class("reg".into()),
+                                    value: offset,
+                                },
+                            ],
+                            options: vec![
+                                rust::AsmOption::ReadOnly,
+                                rust::AsmOption::NoStack,
+                                rust::AsmOption::PreservesFlags,
+                            ],
+                            kind: rust::AsmKind::Statement,
+                        }),
+                    ],
+                    tail: Some(Box::new(Expr::var(temp.as_str().into()))),
+                }))
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if self.tables.builtin_name(*id) == Some("__debugbreak") => {
+                if !arguments.is_empty()
+                    || !matches!(
+                        self.tables.target.family,
+                        TargetFamily::X86 | TargetFamily::X86_64
+                    )
+                {
+                    return Err(unsupported_value(value));
+                }
+                let mut line = asm_out::Passthrough::new();
+                line.text("int3");
+                Expr::Block(Box::new(rust::Block {
+                    stmts: vec![Stmt::InlineAsm(rust::InlineAsm {
+                        template: AsmTemplate::new().with(line),
+                        operands: Vec::new(),
+                        options: vec![rust::AsmOption::NoStack, rust::AsmOption::PreservesFlags],
+                        kind: rust::AsmKind::Statement,
+                    })],
+                    tail: None,
+                }))
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if self.tables.builtin_name(*id) == Some("__fastfail") => {
+                let [code] = arguments.as_slice() else {
+                    return Err(unsupported_value(value));
+                };
+                if !matches!(
+                    self.tables.target.family,
+                    TargetFamily::X86 | TargetFamily::X86_64
+                ) {
+                    return Err(unsupported_value(value));
+                }
+                let code = cast_integer(self.lower_value(code)?, rust::Type::Prim(Prim::U32));
+                let mut line = asm_out::Passthrough::new();
+                line.text("int 0x29");
+                Expr::Block(Box::new(rust::Block {
+                    stmts: vec![Stmt::InlineAsm(rust::InlineAsm {
+                        template: AsmTemplate::new().with(line),
+                        operands: vec![rust::AsmOperand::In {
+                            reg: rust::AsmReg::Explicit("ecx".into()),
+                            value: code,
+                        }],
+                        options: vec![
+                            rust::AsmOption::NoReturn,
+                            rust::AsmOption::NoMem,
+                            rust::AsmOption::NoStack,
+                        ],
+                        kind: rust::AsmKind::Statement,
+                    })],
+                    tail: None,
+                }))
             }
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),

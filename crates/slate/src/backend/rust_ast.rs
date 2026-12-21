@@ -1017,6 +1017,7 @@ pub enum AsmOption {
     ReadOnly,
     NoStack,
     PreservesFlags,
+    NoReturn,
     MayUnwind,
     AttSyntax,
 }
@@ -1029,6 +1030,7 @@ impl AsmOption {
             Self::ReadOnly => "readonly",
             Self::NoStack => "nostack",
             Self::PreservesFlags => "preserves_flags",
+            Self::NoReturn => "noreturn",
             Self::MayUnwind => "may_unwind",
             Self::AttSyntax => "att_syntax",
         }
