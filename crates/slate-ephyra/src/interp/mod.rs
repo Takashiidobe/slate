@@ -17,7 +17,7 @@ use slate_ir::{
     Contraction, ConversionKind, ConversionSema, Evaluation, Fallthrough, FloatType, Function,
     LogicalOp, Module, Number, NumericType, Overflow, Parameters, Place, PlaceKind, ReadVisitor,
     Rounding, Statement, StorageDuration, Type, TypeDefinitionKind, UnaryArithOp, Value, ValueKind,
-    walk_function_body_ref,
+    Variable, walk_function_body_ref,
 };
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -220,6 +220,13 @@ enum Flow {
     Break(BindingId),
     Continue(BindingId),
     Return(Option<Val>),
+}
+
+#[derive(Clone, Copy)]
+enum SwitchStep {
+    Index(usize),
+    Then,
+    Else,
 }
 
 enum ResolvedPlace {
@@ -1039,6 +1046,493 @@ impl<'m> Interpreter<'m> {
         }
     }
 
+    fn init_static(
+        &mut self,
+        variable: &'m Variable,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<(), Stop> {
+        self.memory_dirty = true;
+        if !self.memory.statics.contains_key(&variable.id) {
+            let layout = layout_of(self.module, &variable.ty)?;
+            let align = variable.alignment.unwrap_or(layout.align).max(layout.align);
+            let alloc = self.memory.alloc(layout.size, align, Byte::zero(), false)?;
+            self.memory.statics.insert(variable.id, alloc);
+            if let Some(value) = &variable.initializer {
+                let val = self.require_val(value, obs)?;
+                self.init_alloc(alloc, &variable.ty, &val, site(value, "static-init"))?;
+            }
+            if variable.is_const
+                && let Some(slot) = self.memory.get_mut(alloc)
+            {
+                slot.readonly = true;
+            }
+        }
+        Ok(())
+    }
+
+    fn case_int(&self, value: &'m Value) -> Result<BigInt, Stop> {
+        match &value.node.value {
+            ValueKind::Constant(number) => match number {
+                Number::Bool(_) | Number::Integer(_) | Number::SignedInteger(_) => {
+                    let ty = self.int_type(&value.ty)?;
+                    let Some(fast) = FastInt::from_number(number, ty)? else {
+                        return unsupported(format!("case constant does not fit {}", value.ty));
+                    };
+                    Ok(fast.to_int().value)
+                }
+                Number::FloatBits(_) | Number::DecimalFloat(_) => {
+                    unsupported("non-integer case constant")
+                }
+            },
+            _ => unsupported("non-constant case value"),
+        }
+    }
+
+    fn find_switch_target(
+        &self,
+        switch: BindingId,
+        disc: &BigInt,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        path: &mut Vec<SwitchStep>,
+        default: &mut Option<Vec<SwitchStep>>,
+    ) -> Result<Option<Vec<SwitchStep>>, Stop> {
+        for (idx, span) in statements.iter().enumerate() {
+            path.push(SwitchStep::Index(idx));
+            match &span.value {
+                Statement::Case {
+                    switch: owner,
+                    start,
+                    end,
+                    body,
+                } if *owner == switch => {
+                    let lo = self.case_int(start)?;
+                    let hi = match end {
+                        Some(end) => self.case_int(end)?,
+                        None => lo.clone(),
+                    };
+                    if *disc >= lo && *disc <= hi {
+                        return Ok(Some(path.clone()));
+                    }
+                    if let Some(found) =
+                        self.find_switch_target(switch, disc, body, path, default)?
+                    {
+                        return Ok(Some(found));
+                    }
+                }
+                Statement::Default {
+                    switch: owner,
+                    body,
+                } if *owner == switch => {
+                    *default = Some(path.clone());
+                    if let Some(found) =
+                        self.find_switch_target(switch, disc, body, path, default)?
+                    {
+                        return Ok(Some(found));
+                    }
+                }
+                Statement::Block(body)
+                | Statement::LabeledBlock { body, .. }
+                | Statement::MacroExpansion { body, .. }
+                | Statement::While { body, .. }
+                | Statement::DoWhile { body, .. }
+                | Statement::For { body, .. } => {
+                    if let Some(found) =
+                        self.find_switch_target(switch, disc, body, path, default)?
+                    {
+                        return Ok(Some(found));
+                    }
+                }
+                Statement::If {
+                    then_body,
+                    else_body,
+                    ..
+                } => {
+                    path.push(SwitchStep::Then);
+                    let found = self.find_switch_target(switch, disc, then_body, path, default)?;
+                    path.pop();
+                    if found.is_some() {
+                        return Ok(found);
+                    }
+                    if let Some(else_body) = else_body {
+                        path.push(SwitchStep::Else);
+                        let found =
+                            self.find_switch_target(switch, disc, else_body, path, default)?;
+                        path.pop();
+                        if found.is_some() {
+                            return Ok(found);
+                        }
+                    }
+                }
+                Statement::Switch { .. } => {}
+                _ => {}
+            }
+            path.pop();
+        }
+        Ok(None)
+    }
+
+    fn declare_skipped(
+        &mut self,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<(), Stop> {
+        for span in statements {
+            match &span.value {
+                Statement::Let(variable) => match variable.storage {
+                    StorageDuration::Automatic => {
+                        if self.slot_of(variable.id).is_none()
+                            && !self.frame.locals.contains_key(&variable.id)
+                        {
+                            self.alloc_local(
+                                variable.id,
+                                &variable.ty,
+                                variable.alignment,
+                                Byte::UNINIT,
+                            )?;
+                        }
+                    }
+                    StorageDuration::Static => self.init_static(variable, obs)?,
+                    StorageDuration::Thread => {
+                        return unsupported(format!("thread-local {}", variable.name));
+                    }
+                },
+                Statement::Temporary { id, ty, .. } => {
+                    if self.slot_of(*id).is_none() && !self.frame.locals.contains_key(id) {
+                        self.alloc_local(*id, ty, None, Byte::UNINIT)?;
+                    }
+                }
+                Statement::MacroExpansion { body, .. }
+                | Statement::Case { body, .. }
+                | Statement::Default { body, .. } => self.declare_skipped(body, obs)?,
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    fn enter_switch_scoped_block(
+        &mut self,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        target: &[SwitchStep],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        self.frame.push_scope();
+        let result = self.enter_switch_block(statements, target, obs);
+        self.frame.pop_scope(&mut self.memory);
+        result
+    }
+
+    fn enter_switch_block(
+        &mut self,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        target: &[SwitchStep],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        let Some((&SwitchStep::Index(idx), rest)) = target.split_first() else {
+            return unsupported("invalid switch target path");
+        };
+        let Some(span) = statements.get(idx) else {
+            return unsupported("switch target out of range");
+        };
+        self.declare_skipped(&statements[..idx], obs)?;
+        let flow = if rest.is_empty() {
+            self.statement(&span.value, obs)?
+        } else {
+            self.enter_switch_stmt(&span.value, rest, obs)?
+        };
+        match flow {
+            Flow::Next => self.block(&statements[idx + 1..], obs),
+            flow => Ok(flow),
+        }
+    }
+
+    fn enter_switch_stmt(
+        &mut self,
+        statement: &'m Statement,
+        target: &[SwitchStep],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        match statement {
+            Statement::Block(body) => self.enter_switch_scoped_block(body, target, obs),
+            Statement::LabeledBlock { id, body } => {
+                match self.enter_switch_scoped_block(body, target, obs)? {
+                    Flow::Break(target) if target == *id => Ok(Flow::Next),
+                    flow => Ok(flow),
+                }
+            }
+            Statement::MacroExpansion { body, .. }
+            | Statement::Case { body, .. }
+            | Statement::Default { body, .. } => self.enter_switch_block(body, target, obs),
+            Statement::If {
+                init,
+                then_body,
+                else_body,
+                ..
+            } => {
+                let Some((&branch, rest)) = target.split_first() else {
+                    return unsupported("invalid switch target in if");
+                };
+                self.frame.push_scope();
+                let result = (|| {
+                    self.declare_skipped(init, obs)?;
+                    match branch {
+                        SwitchStep::Then => self.enter_switch_scoped_block(then_body, rest, obs),
+                        SwitchStep::Else => match else_body {
+                            Some(else_body) => self.enter_switch_scoped_block(else_body, rest, obs),
+                            None => unsupported("invalid switch target in else"),
+                        },
+                        SwitchStep::Index(_) => unsupported("invalid switch target in if"),
+                    }
+                })();
+                self.frame.pop_scope(&mut self.memory);
+                result
+            }
+            Statement::While {
+                id,
+                condition,
+                body,
+            } => {
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_scope_enter(*id);
+                    o.on_loop_enter(*id);
+                    o.on_loop_iter(*id);
+                }
+                self.burn()?;
+                let first = self.enter_switch_scoped_block(body, target, obs)?;
+                self.run_while_loop(*id, condition, body, Some(first), obs)
+            }
+            Statement::DoWhile {
+                id,
+                body,
+                condition,
+            } => {
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_scope_enter(*id);
+                    o.on_loop_enter(*id);
+                    o.on_loop_iter(*id);
+                }
+                self.burn()?;
+                let first = self.enter_switch_scoped_block(body, target, obs)?;
+                self.run_do_while_loop(*id, body, condition, Some(first), obs)
+            }
+            Statement::For {
+                id,
+                init,
+                condition,
+                increment,
+                body,
+            } => {
+                self.frame.push_scope();
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_scope_enter(*id);
+                }
+                let result = (|| {
+                    self.declare_skipped(init, obs)?;
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_enter(*id);
+                        o.on_loop_iter(*id);
+                    }
+                    self.burn()?;
+                    let first = self.enter_switch_scoped_block(body, target, obs)?;
+                    self.run_for_tail(
+                        *id,
+                        condition.as_ref(),
+                        increment.as_ref(),
+                        body,
+                        Some(first),
+                        obs,
+                    )
+                })();
+                self.frame.pop_scope(&mut self.memory);
+                result
+            }
+            _ => unsupported("invalid switch target statement"),
+        }
+    }
+
+    fn run_while_loop(
+        &mut self,
+        id: BindingId,
+        condition: &'m Evaluation,
+        body: &'m [slate_ir::ast::Span<Statement>],
+        first: Option<Flow>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        let mut normal = true;
+        if let Some(flow) = first {
+            match flow {
+                Flow::Break(target) if target == id => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(id, false);
+                    }
+                    return Ok(Flow::Next);
+                }
+                Flow::Next => {}
+                Flow::Continue(target) if target == id => {}
+                flow => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(id, false);
+                    }
+                    return Ok(flow);
+                }
+            }
+        }
+        while {
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_loop_cond_begin(id);
+            }
+            let c = self.condition(condition, obs)?;
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_loop_cond_end(id);
+            }
+            c
+        } {
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_loop_iter(id);
+            }
+            match self.looped(id, body, obs)? {
+                None => {
+                    normal = false;
+                    break;
+                }
+                Some(Flow::Next) => {}
+                Some(flow) => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(id, false);
+                    }
+                    return Ok(flow);
+                }
+            }
+        }
+        if let Some(o) = obs.as_deref_mut() {
+            o.on_loop_exit(id, normal);
+        }
+        Ok(Flow::Next)
+    }
+
+    fn run_do_while_loop(
+        &mut self,
+        id: BindingId,
+        body: &'m [slate_ir::ast::Span<Statement>],
+        condition: &'m Evaluation,
+        first: Option<Flow>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        let mut normal = true;
+        let mut pending = first;
+        loop {
+            let outcome = match pending.take() {
+                Some(Flow::Break(target)) if target == id => None,
+                Some(Flow::Next) => Some(Flow::Next),
+                Some(Flow::Continue(target)) if target == id => Some(Flow::Next),
+                Some(flow) => Some(flow),
+                None => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_iter(id);
+                    }
+                    self.looped(id, body, obs)?
+                }
+            };
+            match outcome {
+                None => {
+                    normal = false;
+                    break;
+                }
+                Some(Flow::Next) => {}
+                Some(flow) => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(id, false);
+                    }
+                    return Ok(flow);
+                }
+            }
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_loop_cond_begin(id);
+            }
+            let c = self.condition(condition, obs)?;
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_loop_cond_end(id);
+            }
+            if !c {
+                break;
+            }
+        }
+        if let Some(o) = obs.as_deref_mut() {
+            o.on_loop_exit(id, normal);
+        }
+        Ok(Flow::Next)
+    }
+
+    fn run_for_tail(
+        &mut self,
+        id: BindingId,
+        condition: Option<&'m Evaluation>,
+        increment: Option<&'m Evaluation>,
+        body: &'m [slate_ir::ast::Span<Statement>],
+        first: Option<Flow>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        let mut normal = true;
+        if let Some(flow) = first {
+            match flow {
+                Flow::Break(target) if target == id => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(id, false);
+                    }
+                    return Ok(Flow::Next);
+                }
+                Flow::Next => {}
+                Flow::Continue(target) if target == id => {}
+                flow => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(id, false);
+                    }
+                    return Ok(flow);
+                }
+            }
+            if let Some(increment) = increment {
+                self.evaluation(increment, obs)?;
+            }
+        }
+        loop {
+            if let Some(condition) = condition {
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_cond_begin(id);
+                }
+                let c = self.condition(condition, obs)?;
+                if let Some(o) = obs.as_deref_mut() {
+                    o.on_loop_cond_end(id);
+                }
+                if !c {
+                    break;
+                }
+            }
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_loop_iter(id);
+            }
+            match self.looped(id, body, obs)? {
+                None => {
+                    normal = false;
+                    break;
+                }
+                Some(Flow::Next) => {}
+                Some(flow) => {
+                    if let Some(o) = obs.as_deref_mut() {
+                        o.on_loop_exit(id, false);
+                    }
+                    return Ok(flow);
+                }
+            }
+            if let Some(increment) = increment {
+                self.evaluation(increment, obs)?;
+            }
+        }
+        if let Some(o) = obs.as_deref_mut() {
+            o.on_loop_exit(id, normal);
+        }
+        Ok(Flow::Next)
+    }
+
     fn looped(
         &mut self,
         id: BindingId,
@@ -1143,22 +1637,7 @@ impl<'m> Interpreter<'m> {
                     Ok(Flow::Next)
                 }
                 StorageDuration::Static => {
-                    self.memory_dirty = true;
-                    if !self.memory.statics.contains_key(&variable.id) {
-                        let layout = layout_of(self.module, &variable.ty)?;
-                        let align = variable.alignment.unwrap_or(layout.align).max(layout.align);
-                        let alloc = self.memory.alloc(layout.size, align, Byte::zero(), false)?;
-                        self.memory.statics.insert(variable.id, alloc);
-                        if let Some(value) = &variable.initializer {
-                            let val = self.require_val(value, obs)?;
-                            self.init_alloc(alloc, &variable.ty, &val, site(value, "static-init"))?;
-                        }
-                        if variable.is_const
-                            && let Some(slot) = self.memory.get_mut(alloc)
-                        {
-                            slot.readonly = true;
-                        }
-                    }
+                    self.init_static(variable, obs)?;
                     Ok(Flow::Next)
                 }
                 StorageDuration::Thread => unsupported(format!("thread-local {}", variable.name)),
@@ -1255,38 +1734,7 @@ impl<'m> Interpreter<'m> {
                     o.on_loop_scope_enter(*id);
                     o.on_loop_enter(*id);
                 }
-                let mut normal = true;
-                while {
-                    if let Some(o) = obs.as_deref_mut() {
-                        o.on_loop_cond_begin(*id);
-                    }
-                    let c = self.condition(condition, obs)?;
-                    if let Some(o) = obs.as_deref_mut() {
-                        o.on_loop_cond_end(*id);
-                    }
-                    c
-                } {
-                    if let Some(o) = obs.as_deref_mut() {
-                        o.on_loop_iter(*id);
-                    }
-                    match self.looped(*id, body, obs)? {
-                        None => {
-                            normal = false;
-                            break;
-                        }
-                        Some(Flow::Next) => {}
-                        Some(flow) => {
-                            if let Some(o) = obs.as_deref_mut() {
-                                o.on_loop_exit(*id, false);
-                            }
-                            return Ok(flow);
-                        }
-                    }
-                }
-                if let Some(o) = obs.as_deref_mut() {
-                    o.on_loop_exit(*id, normal);
-                }
-                Ok(Flow::Next)
+                self.run_while_loop(*id, condition, body, None, obs)
             }
             Statement::DoWhile {
                 id,
@@ -1297,39 +1745,7 @@ impl<'m> Interpreter<'m> {
                     o.on_loop_scope_enter(*id);
                     o.on_loop_enter(*id);
                 }
-                let mut normal = true;
-                loop {
-                    if let Some(o) = obs.as_deref_mut() {
-                        o.on_loop_iter(*id);
-                    }
-                    match self.looped(*id, body, obs)? {
-                        None => {
-                            normal = false;
-                            break;
-                        }
-                        Some(Flow::Next) => {}
-                        Some(flow) => {
-                            if let Some(o) = obs.as_deref_mut() {
-                                o.on_loop_exit(*id, false);
-                            }
-                            return Ok(flow);
-                        }
-                    }
-                    if let Some(o) = obs.as_deref_mut() {
-                        o.on_loop_cond_begin(*id);
-                    }
-                    let c = self.condition(condition, obs)?;
-                    if let Some(o) = obs.as_deref_mut() {
-                        o.on_loop_cond_end(*id);
-                    }
-                    if !c {
-                        break;
-                    }
-                }
-                if let Some(o) = obs.as_deref_mut() {
-                    o.on_loop_exit(*id, normal);
-                }
-                Ok(Flow::Next)
+                self.run_do_while_loop(*id, body, condition, None, obs)
             }
             Statement::For {
                 id,
@@ -1354,44 +1770,7 @@ impl<'m> Interpreter<'m> {
                     if let Some(o) = obs.as_deref_mut() {
                         o.on_loop_enter(*id);
                     }
-                    let mut normal = true;
-                    loop {
-                        if let Some(condition) = condition {
-                            if let Some(o) = obs.as_deref_mut() {
-                                o.on_loop_cond_begin(*id);
-                            }
-                            let c = self.condition(condition, obs)?;
-                            if let Some(o) = obs.as_deref_mut() {
-                                o.on_loop_cond_end(*id);
-                            }
-                            if !c {
-                                break;
-                            }
-                        }
-                        if let Some(o) = obs.as_deref_mut() {
-                            o.on_loop_iter(*id);
-                        }
-                        match self.looped(*id, body, obs)? {
-                            None => {
-                                normal = false;
-                                break;
-                            }
-                            Some(Flow::Next) => {}
-                            Some(flow) => {
-                                if let Some(o) = obs.as_deref_mut() {
-                                    o.on_loop_exit(*id, false);
-                                }
-                                return Ok(flow);
-                            }
-                        }
-                        if let Some(increment) = increment {
-                            self.evaluation(increment, obs)?;
-                        }
-                    }
-                    if let Some(o) = obs.as_deref_mut() {
-                        o.on_loop_exit(*id, normal);
-                    }
-                    Ok(Flow::Next)
+                    self.run_for_tail(*id, condition.as_ref(), increment.as_ref(), body, None, obs)
                 })();
                 self.frame.pop_scope(&mut self.memory);
                 result
@@ -1400,9 +1779,38 @@ impl<'m> Interpreter<'m> {
             Statement::Continue(id) => Ok(Flow::Continue(*id)),
             Statement::Write { .. } => unsupported("atomic write"),
             Statement::Fence { .. } => unsupported("fence"),
-            Statement::Switch { .. } | Statement::Case { .. } | Statement::Default { .. } => {
-                unsupported("switch")
+            Statement::Switch {
+                id,
+                init,
+                discriminant,
+                body,
+                ..
+            } => {
+                self.frame.push_scope();
+                let result = (|| {
+                    if let flow @ (Flow::Break(_) | Flow::Continue(_) | Flow::Return(_)) =
+                        self.block(init, obs)?
+                    {
+                        return Ok(flow);
+                    }
+                    let disc = self.int(discriminant, obs)?.to_int().value;
+                    let mut path = Vec::new();
+                    let mut default = None;
+                    let target = self
+                        .find_switch_target(*id, &disc, body, &mut path, &mut default)?
+                        .or(default);
+                    let Some(target) = target else {
+                        return Ok(Flow::Next);
+                    };
+                    match self.enter_switch_block(body, &target, obs)? {
+                        Flow::Break(target) if target == *id => Ok(Flow::Next),
+                        flow => Ok(flow),
+                    }
+                })();
+                self.frame.pop_scope(&mut self.memory);
+                result
             }
+            Statement::Case { body, .. } | Statement::Default { body, .. } => self.block(body, obs),
             Statement::Goto(_) | Statement::ComputedGoto(_) | Statement::Label { .. } => {
                 unsupported("goto")
             }

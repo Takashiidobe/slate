@@ -46,7 +46,7 @@ int infinite_recursion(void) {
 }
 
 // CHECK: @reads_global: return i32 3
-// CHECK-NEXT: @switch_statement: unsupported: switch
+// CHECK-NEXT: @switch_statement: return i32 4
 // CHECK-NEXT: @address_taken: return i32 1
 // CHECK-NEXT: @floating: return i32 1
 // CHECK-NEXT: @sizeof_query: return i32 4
