@@ -1,0 +1,703 @@
+use slate_cargo_toml as cargo_toml;
+use std::collections::BTreeSet;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
+
+const VENDORED: &[&str] = &[
+    "aligned",
+    "bitfields",
+    "bitfields-impl",
+    "bitint",
+    "libc",
+    "mach2",
+    "num-complex",
+    "num-traits",
+    "slate-blocks",
+    "slate-support",
+];
+
+const DIRECT: &[&str] = &[
+    "aligned",
+    "bitfields",
+    "bitint",
+    "num-complex",
+    "slate-blocks",
+    "slate-support",
+];
+
+struct Toolchain {
+    linker: Option<&'static str>,
+    link_args: &'static [&'static str],
+    cc: &'static str,
+    cc_args: &'static [&'static str],
+    ar: &'static str,
+    runner: &'static [&'static str],
+}
+
+fn toolchain(triple: &str) -> Result<Toolchain, String> {
+    match triple {
+        "x86_64-unknown-linux-gnu" => Ok(Toolchain {
+            linker: None,
+            link_args: &[],
+            cc: "clang",
+            cc_args: &[],
+            ar: "ar",
+            runner: &[],
+        }),
+        "i686-unknown-linux-gnu" => Ok(Toolchain {
+            linker: Some("clang"),
+            link_args: &["--target=i686-linux-gnu"],
+            cc: "clang",
+            cc_args: &["--target=i686-linux-gnu", "-m32"],
+            ar: "ar",
+            runner: &[],
+        }),
+        "aarch64-unknown-linux-gnu" => Ok(Toolchain {
+            linker: Some("aarch64-linux-gnu-gcc"),
+            link_args: &[],
+            cc: "aarch64-linux-gnu-gcc",
+            cc_args: &[],
+            ar: "aarch64-linux-gnu-ar",
+            runner: &["qemu-aarch64-static", "-L", "/usr/aarch64-linux-gnu"],
+        }),
+        _ => Err(format!("rustc: no toolchain for {triple}")),
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Emit {
+    Check,
+    Build,
+}
+
+pub struct Runtime {
+    triple: String,
+    toolchain: Toolchain,
+    rustc: PathBuf,
+    rustc_args: Vec<OsString>,
+    empty_shim: String,
+}
+
+pub struct Compiled {
+    pub output: Output,
+    pub binary: Option<PathBuf>,
+}
+
+impl Compiled {
+    pub fn ok(&self) -> bool {
+        self.output.status.success()
+    }
+}
+
+fn write_if_changed(path: &Path, contents: &[u8]) -> Result<(), String> {
+    if std::fs::read(path).is_ok_and(|current| current == contents) {
+        return Ok(());
+    }
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("create {}: {e}", parent.display()))?;
+    }
+    std::fs::write(path, contents).map_err(|e| format!("write {}: {e}", path.display()))
+}
+
+fn vendor_crate(name: &str, dest: &Path) -> Result<PathBuf, String> {
+    let source = crate::workspace().join("crates/slate/vendor").join(name);
+    let template = source.join("Cargo.toml.template");
+    let text = std::fs::read_to_string(&template)
+        .map_err(|e| format!("read {}: {e}", template.display()))?;
+    let mut manifest = text
+        .parse::<toml::Table>()
+        .map_err(|e| format!("parse {}: {e}", template.display()))?;
+    let lib = manifest
+        .entry("lib")
+        .or_insert_with(|| toml::Value::Table(toml::Table::new()))
+        .as_table_mut()
+        .ok_or_else(|| format!("invalid lib table in {}", template.display()))?;
+    lib.insert(
+        "path".into(),
+        toml::Value::String(source.join("src/lib.rs").display().to_string()),
+    );
+    let dest = dest.join(name);
+    let manifest = toml::to_string(&manifest).map_err(|e| format!("serialize {name}: {e}"))?;
+    write_if_changed(&dest.join("Cargo.toml"), manifest.as_bytes())?;
+    {
+        let extra = "build.rs";
+        if let Ok(contents) = std::fs::read(source.join(extra)) {
+            write_if_changed(&dest.join(extra), &contents)?;
+        }
+    }
+    if let Ok(entries) = std::fs::read_dir(source.join("c")) {
+        for entry in entries {
+            let path = entry.map_err(|e| format!("read {name}/c: {e}"))?.path();
+            let contents =
+                std::fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
+            write_if_changed(&dest.join("c").join(path.file_name().unwrap()), &contents)?;
+        }
+    }
+    Ok(dest)
+}
+
+fn runtime_manifest(vendor: &Path, debug_assertions: bool) -> Result<String, String> {
+    let mut manifest =
+        cargo_toml::Manifest::new("ephyra_runtime", "0.0.0", cargo_toml::Edition::E2024);
+    manifest.workspace = Some(cargo_toml::Workspace {});
+    for name in DIRECT {
+        let mut dependency = cargo_toml::Dependency::path(vendor.join(name));
+        if *name == "num-complex" {
+            dependency = dependency.without_default_features();
+        }
+        manifest.dependencies.insert(name.to_string(), dependency);
+    }
+    if debug_assertions {
+        manifest
+            .cargo_features
+            .push(cargo_toml::CargoFeature::ProfileRustflags);
+        manifest.profile_mut("dev").rustflags = vec!["-Zub-checks=no".to_string()];
+    }
+    let dev = manifest.profile_mut("dev");
+    dev.debug = Some(false);
+    dev.overflow_checks = Some(false);
+    dev.debug_assertions = Some(debug_assertions);
+    dev.panic = Some(cargo_toml::Panic::Unwind);
+    dev.codegen_units = Some(256);
+    manifest
+        .to_toml()
+        .map_err(|e| format!("serialize runtime manifest: {e}"))
+}
+
+impl Runtime {
+    pub fn prepare(triple: &str, debug_assertions: bool) -> Result<Self, String> {
+        let toolchain = toolchain(triple)?;
+        let root = crate::workspace()
+            .join("target/test-cache/ephyra-runtime")
+            .join(if debug_assertions {
+                format!("{triple}-debug-assertions")
+            } else {
+                triple.to_string()
+            });
+        let vendor = root.join("vendor");
+        for name in VENDORED {
+            vendor_crate(name, &vendor)?;
+        }
+        let project = root.join("runtime");
+        write_if_changed(
+            &project.join("Cargo.toml"),
+            runtime_manifest(&vendor, debug_assertions)?.as_bytes(),
+        )?;
+        write_if_changed(&project.join("src/lib.rs"), b"")?;
+        let mut cargo = Command::new(std::env::var("SLATE_CARGO").unwrap_or("cargo".into()));
+        cargo
+            .args([
+                "build",
+                "--quiet",
+                "--message-format=json",
+                "--manifest-path",
+            ])
+            .arg(project.join("Cargo.toml"))
+            .arg("--target-dir")
+            .arg(root.join("target"))
+            .arg("--target")
+            .arg(triple)
+            .env_remove("CARGO_INCREMENTAL");
+        if let Some(linker) = toolchain.linker {
+            let env = triple.replace('-', "_");
+            cargo
+                .env(
+                    format!("CARGO_TARGET_{}_LINKER", env.to_uppercase()),
+                    linker,
+                )
+                .env(format!("CC_{env}"), toolchain.cc);
+        }
+        let output = cargo.output().map_err(|e| format!("spawn cargo: {e}"))?;
+        if !output.status.success() {
+            return Err(format!(
+                "build runtime for {triple}:\n{}",
+                String::from_utf8_lossy(&output.stderr)
+            ));
+        }
+        let rustc_args = rustc_args(&output.stdout, &toolchain, triple, debug_assertions)?;
+        Ok(Self {
+            rustc: toolchain_rustc()?,
+            triple: triple.to_string(),
+            toolchain,
+            rustc_args,
+            empty_shim: c2rust::frontend::c_shim::render_shim_c_source_for_names(&BTreeSet::new()),
+        })
+    }
+
+    pub fn compile(
+        &self,
+        emit: Emit,
+        source: &str,
+        dir: &Path,
+        name: &str,
+    ) -> Result<Compiled, String> {
+        let source_path = dir.join(format!("{name}.rs"));
+        std::fs::write(&source_path, source)
+            .map_err(|e| format!("write {}: {e}", source_path.display()))?;
+        let crate_name = name.replace(|c: char| !c.is_ascii_alphanumeric(), "_");
+        let mut rustc = Command::new(&self.rustc);
+        rustc
+            .args(&self.rustc_args)
+            .arg("--crate-name")
+            .arg(&crate_name);
+        let binary = match emit {
+            Emit::Check => {
+                rustc
+                    .arg("--emit=metadata")
+                    .arg("-o")
+                    .arg(dir.join(format!("{name}.rmeta")));
+                None
+            }
+            Emit::Build => {
+                if let Some(library) = self.shim(source, dir, name, &crate_name)? {
+                    let mut search = OsString::from("-Lnative=");
+                    search.push(dir);
+                    rustc
+                        .arg(search)
+                        .arg(format!("-lstatic={library}"))
+                        .arg("-Clink-arg=-Wl,-z,nostart-stop-gc");
+                }
+                let binary = dir.join(name);
+                rustc.arg("-o").arg(&binary);
+                Some(binary)
+            }
+        };
+        let output = rustc
+            .arg(&source_path)
+            .output()
+            .map_err(|e| format!("spawn rustc: {e}"))?;
+        Ok(Compiled { output, binary })
+    }
+
+    fn shim(
+        &self,
+        source: &str,
+        dir: &Path,
+        name: &str,
+        crate_name: &str,
+    ) -> Result<Option<String>, String> {
+        let shim = c2rust::frontend::c_shim::render_shim_c_source_for_names(&shim_names(source));
+        if shim == self.empty_shim {
+            return Ok(None);
+        }
+        let c = dir.join(format!("{name}.shim.c"));
+        let object = dir.join(format!("{name}.shim.o"));
+        std::fs::write(&c, shim).map_err(|e| format!("write {}: {e}", c.display()))?;
+        let output = Command::new(self.toolchain.cc)
+            .args(self.toolchain.cc_args)
+            .args([
+                "-c",
+                "-O0",
+                "-fPIC",
+                "-ffunction-sections",
+                "-fdata-sections",
+            ])
+            .arg(&c)
+            .arg("-o")
+            .arg(&object)
+            .output()
+            .map_err(|e| format!("spawn {}: {e}", self.toolchain.cc))?;
+        if !output.status.success() {
+            return Err(format!(
+                "compile {}:\n{}",
+                c.display(),
+                String::from_utf8_lossy(&output.stderr)
+            ));
+        }
+        let library = format!("{crate_name}_shim");
+        let archive = dir.join(format!("lib{library}.a"));
+        let _ = std::fs::remove_file(&archive);
+        let output = Command::new(self.toolchain.ar)
+            .arg("crs")
+            .arg(&archive)
+            .arg(&object)
+            .output()
+            .map_err(|e| format!("spawn {}: {e}", self.toolchain.ar))?;
+        if !output.status.success() {
+            return Err(format!(
+                "archive {}:\n{}",
+                object.display(),
+                String::from_utf8_lossy(&output.stderr)
+            ));
+        }
+        Ok(Some(library))
+    }
+
+    pub fn run(&self, binary: &Path, timeout: Duration) -> Result<Option<Output>, String> {
+        let mut command = match self.toolchain.runner {
+            [runner, args @ ..] => {
+                let mut command = Command::new(runner);
+                command.args(args).arg(binary);
+                command
+            }
+            [] => Command::new(binary),
+        };
+        if let Some(dir) = binary.parent() {
+            command.current_dir(dir);
+        }
+        let mut child = command
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| format!("spawn {}: {e}", binary.display()))?;
+        let deadline = Instant::now() + timeout;
+        loop {
+            if child
+                .try_wait()
+                .map_err(|e| format!("wait {}: {e}", binary.display()))?
+                .is_some()
+            {
+                return child
+                    .wait_with_output()
+                    .map(Some)
+                    .map_err(|e| format!("read {}: {e}", binary.display()));
+            }
+            if Instant::now() >= deadline {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Ok(None);
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    }
+}
+
+// the rustup proxy adds ~15 ms to every rustc call
+fn toolchain_rustc() -> Result<PathBuf, String> {
+    let output = Command::new("rustc")
+        .args(["--print", "sysroot"])
+        .output()
+        .map_err(|e| format!("spawn rustc: {e}"))?;
+    let sysroot = String::from_utf8_lossy(&output.stdout);
+    let rustc = Path::new(sysroot.trim()).join("bin/rustc");
+    if !output.status.success() || !rustc.exists() {
+        return Err(format!(
+            "rustc --print sysroot gave no rustc: {}",
+            sysroot.trim()
+        ));
+    }
+    Ok(rustc)
+}
+
+fn shim_names(source: &str) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    let mut rest = source;
+    while let Some(start) = rest.find("__slate_") {
+        let token = &rest[start..];
+        let end = token
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .unwrap_or(token.len());
+        names.insert(token[..end].to_string());
+        rest = &token[end.max(1)..];
+    }
+    names
+}
+
+fn rustc_args(
+    cargo_json: &[u8],
+    toolchain: &Toolchain,
+    triple: &str,
+    debug_assertions: bool,
+) -> Result<Vec<OsString>, String> {
+    let mut search = BTreeSet::new();
+    let mut externs = Vec::new();
+    for line in cargo_json
+        .split(|&b| b == b'\n')
+        .filter(|line| !line.is_empty())
+    {
+        let message: serde_json::Value =
+            serde_json::from_slice(line).map_err(|e| format!("parse cargo message: {e}"))?;
+        if message["reason"] != "compiler-artifact" {
+            continue;
+        }
+        let package = message["package_id"].as_str().unwrap_or_default();
+        let crate_name = message["target"]["name"].as_str().unwrap_or_default();
+        let direct = DIRECT.iter().any(|name| {
+            name.replace('-', "_") == crate_name && package.contains(&format!("/vendor/{name}"))
+        });
+        for file in message["filenames"].as_array().into_iter().flatten() {
+            let Some(file) = file.as_str().map(PathBuf::from) else {
+                continue;
+            };
+            if !matches!(
+                file.extension().and_then(|ext| ext.to_str()),
+                Some("rlib" | "rmeta" | "so")
+            ) {
+                continue;
+            }
+            if let Some(parent) = file.parent() {
+                search.insert(parent.to_path_buf());
+            }
+            if direct {
+                externs.push((crate_name.to_string(), file));
+            }
+        }
+    }
+    for name in DIRECT {
+        let name = name.replace('-', "_");
+        if !externs.iter().any(|(crate_name, _)| *crate_name == name) {
+            return Err(format!("runtime build produced no artifact for {name}"));
+        }
+    }
+    let mut args: Vec<OsString> = [
+        "--edition=2024",
+        "--crate-type=bin",
+        "-Copt-level=0",
+        "-Cdebuginfo=0",
+        "-Coverflow-checks=off",
+        "-Cpanic=unwind",
+        "-Ccodegen-units=1",
+    ]
+    .into_iter()
+    .map(OsString::from)
+    .collect();
+    args.push(
+        format!(
+            "-Cdebug-assertions={}",
+            if debug_assertions { "on" } else { "off" }
+        )
+        .into(),
+    );
+    if debug_assertions {
+        args.push("-Zub-checks=no".into());
+    }
+    args.push(format!("--target={triple}").into());
+    if let Some(linker) = toolchain.linker {
+        args.push(format!("-Clinker={linker}").into());
+    }
+    for arg in toolchain.link_args {
+        args.push(format!("-Clink-arg={arg}").into());
+    }
+    for dir in search {
+        let mut arg = OsString::from("-Ldependency=");
+        arg.push(dir);
+        args.push(arg);
+    }
+    for (name, file) in externs {
+        let mut arg = OsString::from(format!("--extern={name}="));
+        arg.push(file);
+        args.push(arg);
+    }
+    Ok(args)
+}
+
+struct Bench {
+    paths: Vec<PathBuf>,
+    triple: String,
+    emit: Emit,
+    jobs: usize,
+    run: bool,
+    debug_assertions: bool,
+    out: Option<PathBuf>,
+}
+
+fn parse_bench(mut raw: impl Iterator<Item = String>) -> Result<Bench, String> {
+    let mut bench = Bench {
+        paths: Vec::new(),
+        triple: "x86_64-unknown-linux-gnu".into(),
+        emit: Emit::Build,
+        jobs: std::thread::available_parallelism().map_or(1, usize::from),
+        run: false,
+        debug_assertions: false,
+        out: None,
+    };
+    while let Some(arg) = raw.next() {
+        let mut value = |flag: &str| raw.next().ok_or_else(|| format!("{flag} needs a value"));
+        match arg.as_str() {
+            "--target" => bench.triple = value("--target")?,
+            "--jobs" => {
+                bench.jobs = value("--jobs")?
+                    .parse::<usize>()
+                    .map_err(|e| format!("--jobs: {e}"))?
+                    .max(1)
+            }
+            "--out" => bench.out = Some(PathBuf::from(value("--out")?)),
+            "--check" => bench.emit = Emit::Check,
+            "--run" => bench.run = true,
+            "--debug-assertions" => bench.debug_assertions = true,
+            flag if flag.starts_with("--") => {
+                return Err(format!("unknown rustc-bench option {flag}"));
+            }
+            path => bench.paths.push(PathBuf::from(path)),
+        }
+    }
+    if bench.run && bench.emit == Emit::Check {
+        return Err("--run needs a build, not --check".into());
+    }
+    Ok(bench)
+}
+
+fn c_files(paths: &[PathBuf]) -> Result<Vec<PathBuf>, String> {
+    let mut files = Vec::new();
+    for path in paths {
+        if path.is_dir() {
+            let mut entries: Vec<PathBuf> = std::fs::read_dir(path)
+                .map_err(|e| format!("read {}: {e}", path.display()))?
+                .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+                .filter(|path| path.extension().is_some_and(|ext| ext == "c"))
+                .collect();
+            entries.sort();
+            files.extend(entries);
+        } else {
+            files.push(path.clone());
+        }
+    }
+    Ok(files)
+}
+
+fn parallel<T: Sync, R: Send>(items: &[T], jobs: usize, f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let next = AtomicUsize::new(0);
+    let mut results: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..jobs.min(items.len()).max(1))
+            .map(|_| {
+                std::thread::Builder::new()
+                    .stack_size(crate::STACK_SIZE)
+                    .spawn_scoped(scope, || {
+                        let mut done = Vec::new();
+                        loop {
+                            let index = next.fetch_add(1, Ordering::Relaxed);
+                            let Some(item) = items.get(index) else {
+                                return done;
+                            };
+                            done.push((index, f(item)));
+                        }
+                    })
+                    .expect("spawn worker")
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|worker| worker.join().expect("worker panicked"))
+            .collect()
+    });
+    results.sort_by_key(|(index, _)| *index);
+    results.into_iter().map(|(_, result)| result).collect()
+}
+
+fn first_error(stderr: &[u8]) -> String {
+    String::from_utf8_lossy(stderr)
+        .lines()
+        .find(|line| line.starts_with("error"))
+        .unwrap_or("")
+        .to_string()
+}
+
+pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
+    let bench = parse_bench(raw)?;
+    let files = c_files(&bench.paths)?;
+    if files.is_empty() {
+        return Err("rustc-bench: no C files".into());
+    }
+    let started = Instant::now();
+    let runtime = Runtime::prepare(&bench.triple, bench.debug_assertions)?;
+    println!(
+        "runtime {} ready in {:.2}s",
+        runtime.triple,
+        started.elapsed().as_secs_f64()
+    );
+
+    let started = Instant::now();
+    let targets = [bench.triple.clone()];
+    let translated = parallel(&files, bench.jobs, |path| {
+        c2rust::api::translate_targets_with_args(path, &[], &targets).ok()
+    });
+    let cases: Vec<(String, String)> = files
+        .iter()
+        .zip(translated)
+        .filter_map(|(path, source)| {
+            let stem = path.file_stem()?.to_string_lossy().into_owned();
+            Some((stem, source?))
+        })
+        .collect();
+    println!(
+        "translated {}/{} in {:.2}s",
+        cases.len(),
+        files.len(),
+        started.elapsed().as_secs_f64()
+    );
+
+    let scratch;
+    let dir = match &bench.out {
+        Some(out) => {
+            std::fs::create_dir_all(out).map_err(|e| format!("create {}: {e}", out.display()))?;
+            out.clone()
+        }
+        None => {
+            scratch = tempfile::tempdir().map_err(|e| format!("tempdir: {e}"))?;
+            scratch.path().to_path_buf()
+        }
+    };
+    let started = Instant::now();
+    let compiled = parallel(&cases, bench.jobs, |(name, source)| {
+        runtime.compile(bench.emit, source, &dir, name)
+    });
+    let elapsed = started.elapsed().as_secs_f64();
+    let mut failed = 0;
+    for ((name, _), compiled) in cases.iter().zip(&compiled) {
+        match compiled {
+            Ok(compiled) if compiled.ok() => {}
+            Ok(compiled) => {
+                failed += 1;
+                println!("FAIL {name}: {}", first_error(&compiled.output.stderr));
+            }
+            Err(error) => {
+                failed += 1;
+                println!("FAIL {name}: {}", error.lines().next().unwrap_or(""));
+            }
+        }
+    }
+    println!(
+        "{} {} cases in {elapsed:.2}s ({:.1}/s, jobs={}), {failed} failed",
+        if bench.emit == Emit::Check {
+            "checked"
+        } else {
+            "built"
+        },
+        cases.len(),
+        cases.len() as f64 / elapsed,
+        bench.jobs,
+    );
+
+    if bench.run {
+        let binaries: Vec<(&str, &Path)> = cases
+            .iter()
+            .zip(&compiled)
+            .filter_map(|((name, _), compiled)| match compiled {
+                Ok(compiled) if compiled.ok() => Some((name.as_str(), compiled.binary.as_deref()?)),
+                _ => None,
+            })
+            .collect();
+        let started = Instant::now();
+        let outputs = parallel(&binaries, bench.jobs, |(_, binary)| {
+            runtime.run(binary, Duration::from_secs(5))
+        });
+        let elapsed = started.elapsed().as_secs_f64();
+        let mut timeouts = 0;
+        for ((name, _), output) in binaries.iter().zip(outputs) {
+            match output? {
+                Some(output) => {
+                    let code = output
+                        .status
+                        .code()
+                        .map_or_else(|| "signal".to_string(), |code| code.to_string());
+                    write_if_changed(&dir.join(format!("{name}.stdout")), &output.stdout)?;
+                    write_if_changed(&dir.join(format!("{name}.exit")), code.as_bytes())?;
+                }
+                None => {
+                    timeouts += 1;
+                    write_if_changed(&dir.join(format!("{name}.exit")), b"timeout")?;
+                }
+            }
+        }
+        println!(
+            "ran {} cases in {elapsed:.2}s ({:.1}/s), {timeouts} timed out",
+            binaries.len(),
+            binaries.len() as f64 / elapsed
+        );
+    }
+    Ok(())
+}

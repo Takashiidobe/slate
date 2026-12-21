@@ -1908,10 +1908,13 @@ dependencies = [
  "serde_json",
  "shlex",
  "slate-analysis",
+ "slate-c2rust",
+ "slate-cargo-toml",
  "slate-ir",
  "slate-parser",
  "tempfile",
  "thiserror",
+ "toml",
 ]
 
 [[package]]

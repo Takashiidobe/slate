@@ -10,6 +10,7 @@ mod passes;
 mod program;
 mod refine;
 mod run;
+mod rustc;
 mod slate;
 
 use config::{CaseConfig, Flavor, TARGETS};
@@ -36,6 +37,8 @@ const USAGE: &str = "usage:
   slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
                       [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
                       [COMPILER ARGS..]
+  slate-ephyra rustc-bench FILE.c|DIR.. [--target T] [--check] [--run] [--jobs N]
+                           [--debug-assertions] [--out DIR]
   slate-ephyra repro FIXTURE.c
   slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]
   slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]
@@ -692,6 +695,13 @@ fn main() -> ExitCode {
                     }
                     _ => {
                         eprintln!("{USAGE}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("rustc-bench") => match rustc::bench(raw) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("{error}");
                         ExitCode::FAILURE
                     }
                 },

@@ -16,11 +16,14 @@ rustc_apfloat.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 shlex.workspace = true
+c2rust = { package = "slate-c2rust", path = "../slate", default-features = false }
 slate-analysis.workspace = true
+slate-cargo-toml.workspace = true
 slate-ir.workspace = true
 slate-parser = { workspace = true, features = ["test-hooks"] }
 tempfile.workspace = true
 thiserror.workspace = true
+toml.workspace = true
 
 [dev-dependencies]
 rayon.workspace = true
