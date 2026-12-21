@@ -1,0 +1,1 @@
+{ "platforms": ["linux-armv7"], "args": ["-std=gnu17"] }

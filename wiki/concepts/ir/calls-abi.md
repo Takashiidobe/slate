@@ -57,6 +57,12 @@ callee.
   is ill-formed.
 - ARM32 hard-float comes from the resolved float ABI (triple default or
   `-mfloat-abi`); hard-float variadic signatures use base AAPCS, as rustc does.
+  An unprototyped declaration such as `double f();` keeps hard-float AAPCS.
+  Slate declares it with zero fixed arguments and calls it directly for `f()`.
+  For `f(x)`, Slate casts the address to a fixed function pointer using the
+  promoted argument types and the call site's ABI passes. This keeps floating
+  arguments and results in VFP registers
+  (`fixtures.bidirectional/unprototyped_hard_float`).
   Slate translates only the triple's own float ABI, since rustc builds
   `gnueabihf` hard-float and `gnueabi` soft-float: `-mfloat-abi=soft|softfp` or
   `-msoft-float` on `gnueabihf`, and `-mfloat-abi=hard` on `gnueabi`, reject the

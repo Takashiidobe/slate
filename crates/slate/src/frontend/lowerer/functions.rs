@@ -526,6 +526,24 @@ fn rustc_spells_shapes(signature: &ir::AbiSignature) -> bool {
         && (native(&signature.result) || signature.result == ir::AbiPass::Void)
 }
 
+pub(super) fn unprototyped_hard_float(function: &ir::Function) -> bool {
+    matches!(function.parameters, ir::Parameters::Unprototyped)
+        && function.body.is_none()
+        && function
+            .abi
+            .as_ref()
+            .is_some_and(|abi| abi.convention == ir::AbiConvention::Aapcs32HardFloat)
+}
+
+pub(super) fn lowered_variadic(function: &ir::Function) -> bool {
+    match function.parameters {
+        ir::Parameters::Prototype { variadic, .. } => variadic,
+        ir::Parameters::Unprototyped => {
+            function.body.is_none() && !unprototyped_hard_float(function)
+        }
+    }
+}
+
 pub(super) fn ifunc_symbol(function: &ir::Function) -> Option<String> {
     function.symbol.ifunc.as_ref()?;
     Some(match function.linkage {
@@ -539,10 +557,8 @@ impl FunctionLowerer<'_, '_> {
         &mut self,
         function: &slate_parser::ast::Span<ir::Function>,
     ) -> Result<(rust::Abi, rust::ExternDecl, Option<FnDef>)> {
-        let (fixed, variadic) = match &function.parameters {
-            ir::Parameters::Prototype { fixed, variadic } => (fixed.as_slice(), variadic),
-            ir::Parameters::Unprototyped => (&[][..], &true),
-        };
+        let fixed = types::fixed_parameters(&function.parameters);
+        let variadic = lowered_variadic(function);
         self.tables.reject_sme_state(function)?;
         let abi = self.tables.function_abi(function)?;
         self.dependencies.vectorcall |= abi == rust::Abi::VectorcallUnwind;
@@ -583,7 +599,7 @@ impl FunctionLowerer<'_, '_> {
                     }
                 })
                 .collect::<Result<Vec<_>>>()?;
-            if *variadic {
+            if variadic {
                 params.push(rust::Type::Variadic);
             }
             return Ok((
@@ -657,7 +673,7 @@ impl FunctionLowerer<'_, '_> {
                     })
                 })
                 .collect::<Result<Vec<_>>>()?,
-            variadic: *variadic,
+            variadic,
             ret,
             noreturn: function.semantics.noreturn,
             safe: false,

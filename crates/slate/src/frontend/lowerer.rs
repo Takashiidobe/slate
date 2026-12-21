@@ -964,10 +964,7 @@ impl<'m> ModuleLowerer<'m> {
                                 function.parameters,
                                 ir::Parameters::Prototype { variadic: true, .. }
                             ),
-                        is_variadic: match function.parameters {
-                            ir::Parameters::Prototype { variadic, .. } => variadic,
-                            ir::Parameters::Unprototyped => function.body.is_none(),
-                        },
+                        is_variadic: lowered_variadic(function),
                         exported: function.body.is_some()
                             && exports_symbol(options, module, function),
                         noreturn: function.semantics.noreturn,

@@ -99,6 +99,27 @@ pub(super) fn clone_va_list(list: Expr) -> Expr {
 }
 
 impl FunctionLowerer<'_, '_> {
+    fn promoted_call_type(
+        &mut self,
+        abi: rust::Abi,
+        arguments: &[ir::Value],
+        return_type: Option<&ir::Type>,
+    ) -> Result<rust::Type> {
+        let params = arguments
+            .iter()
+            .map(|arg| self.lower_type(&arg.ty))
+            .collect::<Result<Vec<_>>>()?;
+        let ret = match return_type {
+            Some(ret) => self.lower_type(ret)?,
+            None => rust::Type::Unit,
+        };
+        Ok(rust::Type::FnPtr {
+            abi,
+            params,
+            ret: Box::new(ret),
+        })
+    }
+
     pub(super) fn lower_call(
         &mut self,
         callee: &ir::Callee,
@@ -111,9 +132,23 @@ impl FunctionLowerer<'_, '_> {
             ir::Type::Function { return_type, .. } => return_type.as_deref(),
             _ => None,
         };
+        let specialize = match callee {
+            ir::Callee::Direct(id)
+                if !arguments.is_empty()
+                    && abi.convention == ir::AbiConvention::Aapcs32HardFloat =>
+            {
+                self.tables
+                    .abi_functions
+                    .get(id)
+                    .is_some_and(|f| unprototyped_hard_float(f))
+            }
+            _ => false,
+        };
         let boundary = match callee {
-            ir::Callee::Direct(id) => self.tables.function_abi_boundary(*id, false)?,
-            ir::Callee::Indirect(_) => self.tables.abi_boundary(
+            ir::Callee::Direct(id) if !specialize => {
+                self.tables.function_abi_boundary(*id, false)?
+            }
+            ir::Callee::Direct(_) | ir::Callee::Indirect(_) => self.tables.abi_boundary(
                 &self.owner,
                 abi,
                 arguments.iter().map(|argument| &argument.ty),
@@ -191,19 +226,7 @@ impl FunctionLowerer<'_, '_> {
                     let rust::Type::FnPtr { abi, .. } = from else {
                         return Err(unsupported_type(&pointer.ty));
                     };
-                    let params = arguments
-                        .iter()
-                        .map(|argument| self.lower_type(&argument.ty))
-                        .collect::<Result<Vec<_>>>()?;
-                    let ret = match return_type {
-                        Some(ret) => self.lower_type(ret)?,
-                        None => rust::Type::Unit,
-                    };
-                    let to = rust::Type::FnPtr {
-                        abi,
-                        params,
-                        ret: Box::new(ret),
-                    };
+                    let to = self.promoted_call_type(abi, arguments, return_type.as_deref())?;
                     if to != from {
                         recv_ty = Some(to.clone());
                         recv = Expr::Transmute {
@@ -377,18 +400,41 @@ impl FunctionLowerer<'_, '_> {
         {
             return Ok(lowered);
         }
+        let func = if specialize {
+            let mut to = self.promoted_call_type(rust::Abi::CUnwind, arguments, return_type)?;
+            if let Some(boundary) = &boundary {
+                to = boundary.retype(to);
+            }
+            let from = rust::Type::Ptr {
+                mutable: false,
+                inner: Box::new(rust::Type::Unit),
+            };
+            let recv = Expr::Transmute {
+                expr: Box::new(Expr::cast(func, from.clone())),
+                from,
+                to,
+            };
+            Expr::MethodCall {
+                recv: Box::new(recv),
+                method: "unwrap".into(),
+                args: Vec::new(),
+                unsafe_: rust::Unsafe(false),
+            }
+        } else {
+            func
+        };
         let names = &self.tables.names;
         let call = Expr::Call {
             func: Box::new(func),
             args,
             binding: match callee {
-                ir::Callee::Direct(id) => CallBinding::Direct {
+                ir::Callee::Direct(id) if !specialize => CallBinding::Direct {
                     identity: names[id].identity,
                     canonical_type: None,
                     trusted_declaration: None,
                     trusted_headers: Default::default(),
                 },
-                ir::Callee::Indirect(_) => CallBinding::Indirect,
+                ir::Callee::Direct(_) | ir::Callee::Indirect(_) => CallBinding::Indirect,
             },
             unsafe_: rust::Unsafe(false),
         };
