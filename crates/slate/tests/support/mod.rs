@@ -72,33 +72,29 @@ impl CrossTarget {
     }
 
     pub fn aarch64_linux() -> Self {
+        let sysroot = gcc_sysroot("aarch64-linux-gnu-gcc");
+        let toolchain = gcc_toolchain("aarch64-linux-gnu-gcc");
         Self {
             rust_triple: "aarch64-unknown-linux-gnu",
             cc: "clang".into(),
             cc_extra_args: vec![
                 "--target=aarch64-linux-gnu".into(),
-                "--sysroot=/usr/aarch64-linux-gnu".into(),
-                "--gcc-toolchain=/usr".into(),
+                format!("--sysroot={}", sysroot.display()),
+                format!("--gcc-toolchain={}", toolchain.display()),
             ],
             cc_link_args: Vec::new(),
             cargo_linker_env: "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER".into(),
             linker: "aarch64-linux-gnu-gcc".into(),
             cargo_env: Vec::new(),
             qemu: Some("qemu-aarch64-static".into()),
-            qemu_args: vec!["-L".into(), "/usr/aarch64-linux-gnu".into()],
+            qemu_args: vec!["-L".into(), sysroot.display().to_string()],
             build_only: false,
         }
     }
 
     pub fn armv7_linux() -> Self {
-        let sysroot = Command::new("arm-linux-gnueabihf-gcc")
-            .arg("-print-sysroot")
-            .output()
-            .ok()
-            .and_then(|output| String::from_utf8(output.stdout).ok())
-            .and_then(|sysroot| Path::new(sysroot.trim()).canonicalize().ok())
-            .expect("arm-linux-gnueabihf-gcc -print-sysroot");
-        let toolchain = sysroot.ancestors().nth(2).unwrap();
+        let sysroot = gcc_sysroot("arm-linux-gnueabihf-gcc");
+        let toolchain = gcc_toolchain("arm-linux-gnueabihf-gcc");
         Self {
             rust_triple: "armv7-unknown-linux-gnueabihf",
             cc: "clang".into(),
@@ -248,6 +244,36 @@ impl CrossTarget {
         });
         ok.then_some(candidate)
     }
+}
+
+fn gcc_query(gcc: &str, flag: &str) -> PathBuf {
+    let output = Command::new(gcc)
+        .arg(flag)
+        .output()
+        .unwrap_or_else(|e| panic!("spawn {gcc} {flag}: {e}"));
+    let raw = String::from_utf8(output.stdout).expect("utf-8 gcc query output");
+    let trimmed = raw.trim();
+    assert!(
+        output.status.success() && !trimmed.is_empty(),
+        "{gcc} {flag} failed or returned empty output"
+    );
+    Path::new(trimmed)
+        .canonicalize()
+        .unwrap_or_else(|e| panic!("canonicalize {gcc} {flag} path {trimmed}: {e}"))
+}
+
+fn gcc_sysroot(gcc: &str) -> PathBuf {
+    gcc_query(gcc, "-print-sysroot")
+}
+
+fn gcc_toolchain(gcc: &str) -> PathBuf {
+    let libgcc = gcc_query(gcc, "-print-libgcc-file-name");
+    // <prefix>/lib/gcc/<triple>/<version>/libgcc.a -> <prefix>
+    libgcc
+        .ancestors()
+        .nth(5)
+        .unwrap_or_else(|| panic!("unexpected libgcc path from {gcc}: {}", libgcc.display()))
+        .to_path_buf()
 }
 
 fn msvc_arch_name(arch: &str) -> &'static str {

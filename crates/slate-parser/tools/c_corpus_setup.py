@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 FLAVORS = ("gcc", "msvc", "clang", "clang-aarch64")
-CROSS = {"clang-aarch64": ("aarch64-linux-gnu", "aarch64", Path("/usr/aarch64-linux-gnu"))}
+CROSS = {"clang-aarch64": ("aarch64-linux-gnu", "aarch64", "aarch64-linux-gnu-gcc")}
 MSVC_BIN = (
     Path(os.environ.get("MSVC_WINE_ROOT", Path.home() / ".local/share/msvc-wine/opt/msvc"))
     / "bin"
@@ -253,8 +253,17 @@ def setup(corpus: Path, project: str, flavor: str) -> str:
     return "ok" if built else "database written, build incomplete"
 
 
+def gcc_sysroot(gcc: str) -> Path:
+    output = subprocess.run([gcc, "-print-sysroot"], capture_output=True, text=True, check=True)
+    value = output.stdout.strip()
+    if not value:
+        raise RuntimeError(f"{gcc} -print-sysroot returned empty output")
+    return Path(value).resolve()
+
+
 def meson_cross_file(build: Path, flavor: str, properties: dict[str, str]) -> Path:
-    triple, cpu, sysroot = CROSS[flavor]
+    triple, cpu, gcc = CROSS[flavor]
+    sysroot = gcc_sysroot(gcc)
     tool = f"'--target={triple}', '--sysroot={sysroot}']"
     lines = [
         "[binaries]",

@@ -28,24 +28,39 @@ RUN_TIMEOUT = 300
 VERBOSE_INPUT_BYTES = 1 << 14
 
 
-def arm_sysroot():
-    output = subprocess.run(["arm-linux-gnueabihf-gcc", "-print-sysroot"], capture_output=True, text=True, check=True)
-    return Path(output.stdout.strip()).resolve()
+def gcc_query(gcc, flag):
+    output = subprocess.run([gcc, flag], capture_output=True, text=True, check=True)
+    value = output.stdout.strip()
+    if not value:
+        raise RuntimeError(f"{gcc} {flag} returned empty output")
+    return Path(value).resolve()
+
+
+def gcc_sysroot(gcc):
+    return gcc_query(gcc, "-print-sysroot")
+
+
+def gcc_toolchain(gcc):
+    # <prefix>/lib/gcc/<triple>/<version>/libgcc.a -> <prefix>
+    return gcc_query(gcc, "-print-libgcc-file-name").parents[4]
 
 
 def linux_toolchains():
-    sysroot = arm_sysroot()
+    aarch64_sysroot = gcc_sysroot("aarch64-linux-gnu-gcc")
+    aarch64_toolchain = gcc_toolchain("aarch64-linux-gnu-gcc")
+    arm_sysroot = gcc_sysroot("arm-linux-gnueabihf-gcc")
+    arm_toolchain = gcc_toolchain("arm-linux-gnueabihf-gcc")
     return {
         "linux-x86_64": {"cc": ["clang"], "linker": "clang", "runner": []},
         "linux-i686": {"cc": ["clang", "--target=i686-linux-gnu", "-m32"], "linker": "clang",
                        "rustflags": "-C link-arg=--target=i686-linux-gnu -C link-arg=-m32", "runner": []},
-        "linux-aarch64": {"cc": ["clang", "--target=aarch64-linux-gnu", "--sysroot=/usr/aarch64-linux-gnu",
-                                 "--gcc-toolchain=/usr"],
+        "linux-aarch64": {"cc": ["clang", "--target=aarch64-linux-gnu", f"--sysroot={aarch64_sysroot}",
+                                 f"--gcc-toolchain={aarch64_toolchain}"],
                           "linker": "aarch64-linux-gnu-gcc",
-                          "runner": ["qemu-aarch64-static", "-L", "/usr/aarch64-linux-gnu"]},
-        "linux-arm32": {"cc": ["clang", "--target=arm-none-linux-gnueabihf", "-march=armv7-a", f"--sysroot={sysroot}",
-                               f"--gcc-toolchain={sysroot.parents[1]}"],
-                        "linker": "arm-linux-gnueabihf-gcc", "runner": ["qemu-arm-static", "-L", str(sysroot)]},
+                          "runner": ["qemu-aarch64-static", "-L", str(aarch64_sysroot)]},
+        "linux-arm32": {"cc": ["clang", "--target=arm-none-linux-gnueabihf", "-march=armv7-a", f"--sysroot={arm_sysroot}",
+                               f"--gcc-toolchain={arm_toolchain}"],
+                        "linker": "arm-linux-gnueabihf-gcc", "runner": ["qemu-arm-static", "-L", str(arm_sysroot)]},
     }
 
 
