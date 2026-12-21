@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 const EDGE_LIMIT: usize = 32;
+const MULTI_TIMEOUT: Duration = Duration::from_secs(60);
 
 struct Options {
     seed: u64,
@@ -18,6 +19,7 @@ struct Options {
     inputs: usize,
     pack: usize,
     jobs: usize,
+    target: String,
     debug_assertions: bool,
     out: Option<PathBuf>,
 }
@@ -31,6 +33,7 @@ fn parse(mut raw: impl Iterator<Item = String>) -> Result<Options, String> {
         inputs: 8,
         pack: 70,
         jobs: std::thread::available_parallelism().map_or(1, usize::from),
+        target: "x86_64-unknown-linux-gnu".into(),
         debug_assertions: false,
         out: None,
     };
@@ -48,6 +51,7 @@ fn parse(mut raw: impl Iterator<Item = String>) -> Result<Options, String> {
             "--inputs" => options.inputs = number(value()?)? as usize,
             "--pack" => options.pack = number(value()?)?.max(1) as usize,
             "--jobs" => options.jobs = number(value()?)?.max(1) as usize,
+            "--target" => options.target = value()?,
             "--out" => options.out = Some(PathBuf::from(value()?)),
             "--debug-assertions" => options.debug_assertions = true,
             _ => return Err(format!("unknown fuzz-lowering option {flag}")),
@@ -142,12 +146,54 @@ fn prepare(generator: &Generator, options: &Options, seed: u64) -> Prepared {
     }
 }
 
+fn sections(stdout: &str) -> HashMap<usize, Vec<&str>> {
+    let mut sections: HashMap<usize, Vec<&str>> = HashMap::new();
+    let mut current = None;
+    for line in stdout.lines() {
+        if let Some(case) = line.strip_prefix('#').and_then(|case| case.parse().ok()) {
+            current = Some(case);
+            sections.entry(case).or_default();
+        } else if let Some(case) = current {
+            sections.entry(case).or_default().push(line);
+        }
+    }
+    sections
+}
+
+fn compare(expect: &Expected, lines: &[&str], success: bool, stderr: &str) -> Option<String> {
+    let first = expect
+        .lines
+        .iter()
+        .zip(&expect.inputs)
+        .enumerate()
+        .find(|(index, (line, _))| lines.get(*index) != Some(&line.as_str()));
+    if let Some((index, (line, input))) = first {
+        let input: Vec<String> = input.iter().map(ToString::to_string).collect();
+        return Some(format!(
+            "input ({}) expected {line}, got {}",
+            input.join(", "),
+            lines.get(index).copied().unwrap_or("nothing"),
+        ));
+    }
+    (!success || lines.len() != expect.lines.len()).then(|| {
+        format!(
+            "{} lines for {} inputs: {stderr}",
+            lines.len(),
+            expect.lines.len()
+        )
+    })
+}
+
 pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     let options = parse(raw)?;
-    let runtime = Runtime::prepare("x86_64-unknown-linux-gnu", options.debug_assertions)?;
+    let target = slate_ir::target_info::TargetInfo::for_triple(&options.target)
+        .map_err(|e| format!("--target {}: {e}", options.target))?;
+    let total = Instant::now();
+    let runtime = Runtime::prepare(&options.target, options.debug_assertions)?;
     let replay = |seed: u64| {
         format!(
-            "replay: slate-ephyra fuzz-ir --seed {seed} --depth {} --mode {} --dump",
+            "replay: slate-ephyra fuzz-lowering --target {} --seed {seed} --cases 1 --depth {} --mode {} --out DIR",
+            options.target,
             options.depth,
             options.mode.name()
         )
@@ -155,7 +201,7 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     let mut findings = Vec::new();
 
     let started = Instant::now();
-    let generator = Generator::new();
+    let generator = Generator::for_target(target);
     let seeds: Vec<u64> = (0..options.cases)
         .map(|offset| options.seed.wrapping_add(offset))
         .collect();
@@ -223,58 +269,58 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     }
 
     let started = Instant::now();
-    let runs: Vec<(&str, PathBuf, Vec<String>)> = outcomes
+    let binaries: Vec<(&pack::Built, PathBuf)> = outcomes
         .iter()
         .flat_map(|outcome| &outcome.built)
         .filter_map(|built| Some((built, built.binary.clone()?)))
-        .flat_map(|(built, binary)| {
-            let expected = &expected;
-            built.names.iter().enumerate().map(move |(index, name)| {
-                let mut arguments = vec![index.to_string()];
-                arguments.extend(expected[name].arguments.iter().cloned());
-                (name.as_str(), binary.clone(), arguments)
-            })
-        })
         .collect();
-    let outputs = parallel(&runs, options.jobs, |(_, binary, arguments)| {
+    let batched = parallel(&binaries, options.jobs, |(built, binary)| {
+        let mut arguments = vec!["multi".to_string()];
+        for (index, name) in built.names.iter().enumerate() {
+            let case = &expected[name].arguments;
+            arguments.extend([index.to_string(), case.len().to_string()]);
+            arguments.extend(case.iter().cloned());
+        }
+        runtime.run(binary, &arguments, MULTI_TIMEOUT)
+    });
+    let mut processes = binaries.len();
+    let mut suspects: Vec<(&str, PathBuf, Vec<String>)> = Vec::new();
+    let mut inputs = 0;
+    let mut cases_run = 0;
+    for ((built, binary), output) in binaries.iter().zip(batched) {
+        cases_run += built.names.len();
+        let output = output?.filter(|output| output.status.success());
+        let stdout = output
+            .as_ref()
+            .map(|output| String::from_utf8_lossy(&output.stdout).into_owned());
+        let sections = stdout.as_deref().map(sections).unwrap_or_default();
+        for (index, name) in built.names.iter().enumerate() {
+            let expect = &expected[name];
+            inputs += expect.inputs.len();
+            let clean = sections
+                .get(&index)
+                .is_some_and(|lines| compare(expect, lines, true, "").is_none());
+            if !clean {
+                let mut arguments = vec![index.to_string()];
+                arguments.extend(expect.arguments.iter().cloned());
+                suspects.push((name.as_str(), binary.clone(), arguments));
+            }
+        }
+    }
+    processes += suspects.len();
+    let alone = parallel(&suspects, options.jobs, |(_, binary, arguments)| {
         runtime.run(binary, arguments, Duration::from_secs(5))
     });
-    let mut inputs = 0;
-    for ((name, _, _), output) in runs.iter().zip(outputs) {
+    for ((name, _, _), output) in suspects.iter().zip(alone) {
         let expect = &expected[*name];
-        inputs += expect.inputs.len();
         let mismatch = match output? {
             None => Some("timed out".to_string()),
             Some(output) => {
                 let stdout = String::from_utf8_lossy(&output.stdout);
                 let lines: Vec<&str> = stdout.lines().collect();
-                let first = expect
-                    .lines
-                    .iter()
-                    .zip(&expect.inputs)
-                    .enumerate()
-                    .find(|(index, (line, _))| lines.get(*index) != Some(&line.as_str()));
-                match first {
-                    Some((index, (line, input))) => Some(format!(
-                        "input ({}) expected {line}, got {}",
-                        input
-                            .iter()
-                            .map(ToString::to_string)
-                            .collect::<Vec<_>>()
-                            .join(", "),
-                        lines.get(index).copied().unwrap_or("nothing"),
-                    )),
-                    None if !output.status.success() || lines.len() != expect.lines.len() => {
-                        Some(format!(
-                            "exit {}, {} lines for {} inputs: {}",
-                            output.status,
-                            lines.len(),
-                            expect.lines.len(),
-                            String::from_utf8_lossy(&output.stderr).trim()
-                        ))
-                    }
-                    None => None,
-                }
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                compare(expect, &lines, output.status.success(), stderr.trim())
+                    .map(|mismatch| format!("{mismatch} (exit {})", output.status))
             }
         };
         if let Some(mismatch) = mismatch {
@@ -287,9 +333,17 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     }
     let elapsed = started.elapsed().as_secs_f64();
     println!(
-        "ran {} cases ({inputs} inputs) in {elapsed:.2}s ({:.1} cases/s)",
-        runs.len(),
-        runs.len() as f64 / elapsed
+        "ran {cases_run} cases ({inputs} inputs, {processes} processes) in {elapsed:.2}s ({:.1} cases/s)",
+        cases_run as f64 / elapsed
+    );
+    let total = total.elapsed().as_secs_f64();
+    println!(
+        "{}: {} seeds end to end in {total:.2}s ({:.1} seeds/s, {:.1} run cases/s), {} findings",
+        options.target,
+        options.cases,
+        options.cases as f64 / total,
+        cases_run as f64 / total,
+        findings.len()
     );
     for finding in &findings {
         println!("FINDING {finding}");

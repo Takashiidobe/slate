@@ -142,17 +142,22 @@ where the source is defined. That file is the lifted source module, with a
 
 ## Lowering fuzz
 
-`slate-ephyra fuzz-lowering [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
-generates integer IR (as `fuzz-ir`), runs the interpreter on edge and random
-inputs, and lowers each case to Rust with `lower_module_entry`. It then builds
-`--pack` cases per crate with rustc against prebuilt runtime rlibs and runs
-each case once over all its inputs. The dispatcher `main` takes the case index
-and then the arguments, and prints one `{:?}` result per input. Inputs on which
+`slate-ephyra fuzz-lowering [--target T] [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
+generates integer IR for `--target` (x86_64, i686 or aarch64 Linux), runs the
+interpreter on edge and random inputs, and lowers each case to Rust with
+`lower_module_entry`. It then builds `--pack` cases per crate with rustc against
+prebuilt runtime rlibs. Each binary runs once for all its cases:
+`BINARY multi <case> <count> <args..> ..` prints `#<case>` and then one `{:?}`
+result per input. Any case that is not clean in that run (a mismatch, a missing
+section, a bad exit, a timeout) is rerun alone as `BINARY <case> <args..>`, and
+only that solo run is reported. On aarch64 this cuts qemu process starts from
+one per case to one per crate. Inputs on which
 the interpreter stops (UB, trap, unsupported, out of fuel) are dropped, and so
 is a case with no defined input left. Findings, each with a `fuzz-ir` replay
 line, are lowering errors, Rust that rustc rejects (attributed per case by
 `pack::build`), a nonzero exit or timeout, and a printed value that differs from
-the interpreter's. It is x86_64 only, because the generator targets x86_64.
+the interpreter's. Each finding's replay line is the `fuzz-lowering --seed S --cases 1`
+command that rebuilds that case.
 
 ## Fixtures
 

@@ -91,6 +91,10 @@ struct Tree<'a> {
 
 impl Generator {
     pub(crate) fn new() -> Self {
+        Self::for_target(TargetInfo::for_triple("x86_64-unknown-linux-gnu").unwrap())
+    }
+
+    pub(crate) fn for_target(target: TargetInfo) -> Self {
         let mut values = HashMap::new();
         for width in WIDTHS {
             for signed in [false, true] {
@@ -103,10 +107,7 @@ impl Generator {
                 values.insert((width, signed), edges(ty));
             }
         }
-        Self {
-            target: TargetInfo::for_triple("x86_64-unknown-linux-gnu").unwrap(),
-            values,
-        }
+        Self { target, values }
     }
 
     pub(crate) fn generate_mode(&self, mode: Mode, seed: u64, depth: u32) -> (Module, Vec<Int>) {

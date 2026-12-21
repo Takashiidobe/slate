@@ -379,42 +379,66 @@ fn call_arm(index: usize, call: &Call) -> String {
         arguments.join(", ")
     );
     if call.arity == 0 {
-        return format!("        {index} => {{ {invoke}; 0 }}\n");
+        return format!("        {index} => {{ let _ = (start, end); {invoke}; }}\n");
     }
     format!(
         "        {index} => {{
-            let mut at = 2;
-            while at + {arity} <= argc as usize {{
+            let mut at = start;
+            while at + {arity} <= end {{
                 {invoke};
                 at += {arity};
             }}
-            0
         }}\n",
         arity = call.arity
     )
 }
 
 fn dispatcher(cases: &[Case]) -> String {
-    let mut calls = false;
+    let mut calls = String::new();
     let mut arms = String::new();
     for (index, case) in cases.iter().enumerate() {
         if let Some(call) = &case.call {
-            calls = true;
-            arms.push_str(&call_arm(index, call));
+            calls.push_str(&call_arm(index, call));
+            arms.push_str(&format!(
+                "        {index} => {{ __slate_ephyra_call({index}, argv, 2, argc as usize); 0 }}\n"
+            ));
         } else if has_entry(&case.program) {
             arms.push_str(&format!(
                 "        {index} => unsafe {{ case_{index}::main(argc - 1, argv.add(1), envp) }},\n"
             ));
         }
     }
-    let argument = if calls {
-        "
-fn __slate_ephyra_arg(argv: *mut *mut core::ffi::c_char, at: usize) -> &'static str {
-    unsafe { core::ffi::CStr::from_ptr(*argv.add(at)) }.to_str().unwrap()
-}
-"
+    let (multi, helpers) = if calls.is_empty() {
+        (String::new(), String::new())
     } else {
-        ""
+        (
+            "    if __slate_ephyra_arg(argv, 1) == \"multi\" {
+        let mut at = 2;
+        while at + 1 < argc as usize {
+            let case: usize = __slate_ephyra_arg(argv, at).parse().unwrap();
+            let count: usize = __slate_ephyra_arg(argv, at + 1).parse().unwrap();
+            println!(\"#{case}\");
+            __slate_ephyra_call(case, argv, at + 2, at + 2 + count);
+            at += 2 + count;
+        }
+        return 0;
+    }
+"
+            .to_string(),
+            format!(
+                "
+fn __slate_ephyra_arg(argv: *mut *mut core::ffi::c_char, at: usize) -> &'static str {{
+    unsafe {{ core::ffi::CStr::from_ptr(*argv.add(at)) }}.to_str().unwrap()
+}}
+
+fn __slate_ephyra_call(case: usize, argv: *mut *mut core::ffi::c_char, start: usize, end: usize) {{
+    match case {{
+{calls}        _ => {{}}
+    }}
+}}
+"
+            ),
+        )
     };
     format!(
         "
@@ -427,7 +451,7 @@ unsafe extern \"C-unwind\" fn main(
     if argc < 2 {{
         return 99;
     }}
-    let case: usize = unsafe {{ core::ffi::CStr::from_ptr(*argv.add(1)) }}
+{multi}    let case: usize = unsafe {{ core::ffi::CStr::from_ptr(*argv.add(1)) }}
         .to_str()
         .ok()
         .and_then(|case| case.parse().ok())
@@ -437,6 +461,6 @@ unsafe extern \"C-unwind\" fn main(
 {arms}        _ => 99,
     }}
 }}
-{argument}"
+{helpers}"
     )
 }
