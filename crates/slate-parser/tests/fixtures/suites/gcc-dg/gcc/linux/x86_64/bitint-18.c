@@ -73,7 +73,7 @@ main ()
 // DEFAULT-NEXT:     alloca [padding=8, align=16];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: atomic i15b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: atomic i15b [storage=static] [linkage=external];
-// DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: atomic i115b [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: atomic i115b [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: atomic i192b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_e:[0-9]+]] e: atomic i575b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f:[0-9]+]] f: u575b [storage=static] [linkage=external];

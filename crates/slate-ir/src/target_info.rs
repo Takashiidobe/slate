@@ -628,6 +628,26 @@ impl TargetInfo {
         }
     }
 
+    // GCC promotes alignment of power-of-two _Atomic objects up to 16 bytes
+    // (8 on ARM32) without padding non-power-of-two sizes.
+    pub fn gcc_atomic_storage(&self, layout: StorageLayout) -> StorageLayout {
+        let size = layout.size_bytes;
+        let max_bytes = match self.family {
+            TargetFamily::Arm32 => 8,
+            TargetFamily::X86 | TargetFamily::X86_64 | TargetFamily::AArch64 => 16,
+        };
+        if size > 1 && size <= max_bytes && size.is_power_of_two() {
+            StorageLayout {
+                size_bytes: size,
+                alignment_bytes: u32::try_from(size)
+                    .unwrap_or(layout.alignment_bytes)
+                    .max(layout.alignment_bytes),
+            }
+        } else {
+            layout
+        }
+    }
+
     pub fn msvc_atomic_storage(&self, layout: StorageLayout) -> StorageLayout {
         let size = layout.size_bytes.max(1);
         if matches!(size, 1 | 2 | 4 | 8) {

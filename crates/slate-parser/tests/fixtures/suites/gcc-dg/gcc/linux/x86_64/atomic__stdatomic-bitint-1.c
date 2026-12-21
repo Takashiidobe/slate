@@ -478,7 +478,7 @@ main ()
 // DEFAULT-NEXT:         %[[VALUE_memory_order_seq_cst:[0-9]+]] memory_order_seq_cst = const<i32>(5);
 // DEFAULT-NEXT:     } [size=4, align=4];
 // DEFAULT-NEXT:     type @type[[TYPE_memory_order:[0-9]+]] memory_order = @type[[TYPE0]];
-// DEFAULT-NEXT:     global %[[VALUE_v:[0-9]+]] v: atomic i127b [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_v:[0-9]+]] v: atomic i127b [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_count:[0-9]+]] count: i127b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_res:[0-9]+]] res: i127b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_init:[0-9]+]] init: i127b [storage=static] [const] = not<i127b>(widen<i127b, reason=explicit>(const<i2b>(0))) [linkage=external];

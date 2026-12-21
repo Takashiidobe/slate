@@ -22,7 +22,7 @@ reaching the IR are already adjusted.
 | Flavor                            | Rule                                                                                                                                    | `char a[3]` | `char a[16]` |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
 | clang                             | pad to a power of two and align to it, up to the widest lock-free width (16 on x86-64/AArch64, 8 on i686/ARM32); zero-sized gets 1 byte | 4/4         | 16/16        |
-| gcc                               | no change; non-lock-free accesses go through libatomic                                                                                  | 3/1         | 16/1         |
+| gcc                               | promote alignment of power-of-two sizes up to 16 bytes (8 on ARM32) without padding non-power-of-two sizes; non-lock-free accesses go through libatomic | 3/1         | 16/16 (16/8 on ARM32) |
 | msvc (`/experimental:c11atomics`) | sizes 1/2/4/8 keep size, aligned to it; else `struct { int lock; T value; }`                                                            | 8/4         | 20/4         |
 
 - `_Atomic` never qualifies an array; an array of atomics adjusts each element.

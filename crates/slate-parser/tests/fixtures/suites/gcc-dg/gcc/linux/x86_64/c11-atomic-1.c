@@ -314,8 +314,8 @@ func10 (_Atomic int *p)
 // DEFAULT-NEXT:     global %[[VALUE_ald1:[0-9]+]] ald1: volatile atomic f80 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ald2:[0-9]+]] ald2: atomic f80 [storage=static] [const] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ld1:[0-9]+]] ld1: f80 [storage=static] [linkage=external];
-// DEFAULT-NEXT:     global %[[VALUE_acd1:[0-9]+]] acd1: atomic complex<f64> [storage=static] [linkage=external];
-// DEFAULT-NEXT:     global %[[VALUE_acd2:[0-9]+]] acd2: atomic complex<f64> [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_acd1:[0-9]+]] acd1: atomic complex<f64> [storage=static] [align=16] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_acd2:[0-9]+]] acd2: atomic complex<f64> [storage=static] [align=16] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_d1:[0-9]+]] d1: complex<f64> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_ab1:[0-9]+]] ab1: volatile atomic bool [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p:[0-9]+]] p: ptr<i32> [storage=static] [linkage=external];

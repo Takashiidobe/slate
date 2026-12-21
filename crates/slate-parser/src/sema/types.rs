@@ -4193,7 +4193,7 @@ impl TypeResolver {
 
     fn atomic_layout(&self, layout: StorageLayout) -> StorageLayout {
         match self.dialect.flavor() {
-            CompilerFlavor::Gcc => layout,
+            CompilerFlavor::Gcc => self.dialect.target().gcc_atomic_storage(layout),
             CompilerFlavor::Clang => self.dialect.target().atomic_storage(layout),
             CompilerFlavor::Msvc => self.dialect.target().msvc_atomic_storage(layout),
         }
