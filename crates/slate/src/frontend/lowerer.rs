@@ -11,6 +11,7 @@ use slate_parser::ast::Span;
 use slate_parser::files::Files;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod abi_boundary;
 mod arithmetic;
 mod asm;
 mod atomics;
@@ -55,7 +56,6 @@ mod structure;
 mod sve;
 mod sve_table;
 mod switch;
-mod sysv_memory;
 mod target_features;
 mod types;
 mod values;
@@ -291,7 +291,7 @@ struct FunctionLowerer<'a, 'm> {
     reassigned_borrows: HashSet<BindingId>,
     returns: Option<slate_analysis::Borrow>,
     returns_arch: Option<slate_analysis::stdarch::StdarchType>,
-    returns_memory: Option<(rust::Type, rust::Type)>,
+    return_stand_in: Option<(rust::Type, rust::Type)>,
     lifted_call: Option<slate_parser::ast::NodeId>,
     present: HashSet<BindingId>,
     views: HashMap<BindingId, (BindingId, ir::Value, ir::Value)>,

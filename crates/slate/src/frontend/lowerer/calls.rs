@@ -112,8 +112,8 @@ impl FunctionLowerer<'_, '_> {
             _ => None,
         };
         let boundary = match callee {
-            ir::Callee::Direct(id) => self.tables.function_memory_boundary(*id, false)?,
-            ir::Callee::Indirect(_) => self.tables.memory_boundary(
+            ir::Callee::Direct(id) => self.tables.function_abi_boundary(*id, false)?,
+            ir::Callee::Indirect(_) => self.tables.abi_boundary(
                 &self.owner,
                 abi,
                 arguments.iter().map(|argument| &argument.ty),

@@ -351,3 +351,7 @@ pub fn opaque_is_null<T: ?Sized>(pointer: *const T) -> bool {
     };
     address.is_null()
 }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Arm64Record<T>(pub T);

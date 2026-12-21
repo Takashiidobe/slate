@@ -116,8 +116,14 @@ over-aligned; `win64` records) agrees:
   `coerce<...>`, `byref`, and 1–2 byte records have no stand-in, and are a
   `Construct::Function` barrier on an extern declaration, an indirect call, a
   function address, and a non-internal definition
-  (`crates/slate/src/frontend/lowerer/sysv_memory.rs`, dylink
+  (`crates/slate/src/frontend/lowerer/abi_boundary.rs`, dylink
   `abi_flexible_array`).
+- On `aapcs64` and `win_arm64`, a record with integer-only `coerce`,
+  `byref` or `sret` uses the same boundary conversions. The stand-in is a
+  `slate_support::Arm64Record` wrapping an integer array that matches the
+  record's size and alignment. This keeps rustc from treating records with
+  flexible or zero-length arrays as homogeneous floating-point aggregates.
+  A record marked `native_c` keeps its Rust type.
 
 ### `x86_win32`
 

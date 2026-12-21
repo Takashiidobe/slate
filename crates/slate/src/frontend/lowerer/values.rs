@@ -484,7 +484,7 @@ impl FunctionLowerer<'_, '_> {
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 };
-                match self.tables.function_memory_boundary(id, true)? {
+                match self.tables.function_abi_boundary(id, true)? {
                     Some(boundary) => {
                         let declared = self.lower_type(&value.ty)?;
                         Expr::Transmute {

@@ -296,7 +296,7 @@ impl FunctionLowerer<'_, '_> {
             Some(borrow) => self.lower_borrow(value, borrow),
             None => self.lower_value_as(value, self.returns_arch),
         }?;
-        Ok(match self.returns_memory.clone() {
+        Ok(match self.return_stand_in.clone() {
             Some((stand_in, record)) => Expr::Transmute {
                 from: record,
                 to: stand_in,

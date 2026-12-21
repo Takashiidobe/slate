@@ -542,9 +542,7 @@ impl FunctionLowerer<'_, '_> {
         let abi = self.tables.function_abi(function)?;
         self.dependencies.vectorcall |= abi == rust::Abi::VectorcallUnwind;
         let vector_feature = self.tables.vector_abi_feature(function)?;
-        let boundary = self
-            .tables
-            .function_memory_boundary(function.value.id, true)?;
+        let boundary = self.tables.function_abi_boundary(function.value.id, true)?;
         let ret = match boundary
             .as_ref()
             .and_then(|boundary| boundary.result.clone())
@@ -795,11 +793,11 @@ impl FunctionLowerer<'_, '_> {
                 ret_spelling: Default::default(),
             }));
         }
-        let boundary = self.tables.function_memory_boundary(
+        let boundary = self.tables.function_abi_boundary(
             function.value.id,
             !matches!(function.linkage, ir::Linkage::Internal),
         )?;
-        self.returns_memory = boundary
+        self.return_stand_in = boundary
             .as_ref()
             .and_then(|boundary| boundary.result.clone())
             .zip(ret.clone());
@@ -833,7 +831,7 @@ impl FunctionLowerer<'_, '_> {
                     continue;
                 };
                 let record = std::mem::replace(&mut param.ty, stand_in.clone());
-                let incoming = format!("__slate_sysv_{}", param.name);
+                let incoming = format!("__slate_abi_{}", param.name);
                 let name = std::mem::replace(&mut param.name, incoming);
                 let mutable = std::mem::replace(&mut param.mutable, false);
                 entry.push(Stmt::local(
@@ -964,7 +962,7 @@ impl FunctionLowerer<'_, '_> {
             Some(ir::Inlining::Hint) | None => None,
         };
         let cold = function.semantics.cold.then_some(rust::Attr::Cold);
-        let ret = match &self.returns_memory {
+        let ret = match &self.return_stand_in {
             Some((stand_in, _)) => Some(stand_in.clone()),
             None => ret,
         };

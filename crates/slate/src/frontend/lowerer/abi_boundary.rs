@@ -1,11 +1,11 @@
 use super::*;
 
-pub(super) struct MemoryBoundary {
+pub(super) struct AbiBoundary {
     pub(super) arguments: Vec<Option<rust::Type>>,
     pub(super) result: Option<rust::Type>,
 }
 
-impl MemoryBoundary {
+impl AbiBoundary {
     pub(super) fn argument(&self, index: usize) -> Option<&rust::Type> {
         self.arguments.get(index).and_then(Option::as_ref)
     }
@@ -28,42 +28,52 @@ impl MemoryBoundary {
 }
 
 impl Tables<'_> {
-    pub(super) fn memory_boundary<'t>(
+    pub(super) fn abi_boundary<'t>(
         &self,
         subject: &str,
         signature: &ir::AbiSignature,
         arguments: impl IntoIterator<Item = &'t ir::Type>,
         result: Option<&ir::Type>,
         reject: bool,
-    ) -> Result<Option<MemoryBoundary>> {
-        if signature.convention != ir::AbiConvention::SysV64 {
-            return Ok(None);
+    ) -> Result<Option<AbiBoundary>> {
+        let stand_in = |ty: &ir::Type, pass: &ir::AbiPass| match signature.convention {
+            ir::AbiConvention::SysV64 => self.sysv_stand_in(subject, ty, pass, reject),
+            ir::AbiConvention::Aapcs64 | ir::AbiConvention::WinArm64 => {
+                Ok(self.arm64_stand_in(ty, pass))
+            }
+            _ => Ok(None),
+        };
+        let mut stand_ins = Vec::new();
+        for (index, (ty, pass)) in arguments.into_iter().zip(&signature.arguments).enumerate() {
+            if let Some(ty) = stand_in(ty, pass)? {
+                stand_ins.resize(index, None);
+                stand_ins.push(Some(ty));
+            }
         }
-        let arguments = arguments
-            .into_iter()
-            .zip(&signature.arguments)
-            .map(|(ty, pass)| self.memory_stand_in(subject, ty, pass, reject))
-            .collect::<Result<Vec<_>>>()?;
         let result = match result {
-            Some(ty) => self.memory_stand_in(subject, ty, &signature.result, reject)?,
+            Some(ty) => stand_in(ty, &signature.result)?,
             None => None,
         };
-        Ok((result.is_some() || arguments.iter().any(Option::is_some))
-            .then_some(MemoryBoundary { arguments, result }))
+        Ok(
+            (result.is_some() || !stand_ins.is_empty()).then_some(AbiBoundary {
+                arguments: stand_ins,
+                result,
+            }),
+        )
     }
 
-    pub(super) fn function_memory_boundary(
+    pub(super) fn function_abi_boundary(
         &self,
         id: BindingId,
         reject: bool,
-    ) -> Result<Option<MemoryBoundary>> {
+    ) -> Result<Option<AbiBoundary>> {
         let Some(function) = self.abi_functions.get(&id) else {
             return Ok(None);
         };
         let Some(signature) = &function.abi else {
             return Ok(None);
         };
-        self.memory_boundary(
+        self.abi_boundary(
             &function.name,
             signature,
             types::fixed_parameters(&function.parameters)
@@ -74,7 +84,36 @@ impl Tables<'_> {
         )
     }
 
-    fn memory_stand_in(
+    fn arm64_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<rust::Type> {
+        match pass {
+            ir::AbiPass::Coerce(chunks)
+                if chunks
+                    .iter()
+                    .all(|chunk| matches!(chunk, ir::AbiChunk::Integer(_))) => {}
+            ir::AbiPass::ByReference { .. } | ir::AbiPass::SRet { .. } => {}
+            _ => return None,
+        }
+        self.record_fields(ty)?;
+        let (size, align) = self.storage_of(ty)?;
+        // keep the aggregate layout while preventing rustc from choosing floating-point registers.
+        let prim = match align {
+            1 => Prim::U8,
+            2 => Prim::U16,
+            4 => Prim::U32,
+            8 => Prim::U64,
+            16 => Prim::U128,
+            _ => return None,
+        };
+        Some(rust::Type::Generic {
+            name: "slate_support::Arm64Record".into(),
+            args: vec![rust::Type::Array {
+                elem: Box::new(rust::Type::Prim(prim)),
+                len: size / align,
+            }],
+        })
+    }
+
+    fn sysv_stand_in(
         &self,
         subject: &str,
         ty: &ir::Type,
