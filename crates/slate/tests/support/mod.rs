@@ -2268,6 +2268,38 @@ pub fn fixture_environment(c_src: &Path) -> Vec<(String, String)> {
         .collect()
 }
 
+fn hash_all_files(dir: &Path, hasher: &mut std::hash::DefaultHasher) {
+    use std::hash::Hash;
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut paths: Vec<PathBuf> = entries.flatten().map(|entry| entry.path()).collect();
+    paths.sort();
+    for path in paths {
+        if path.is_dir() {
+            hash_all_files(&path, hasher);
+        } else if path.is_file() {
+            path.hash(hasher);
+            std::fs::read(&path).unwrap_or_default().hash(hasher);
+        }
+    }
+}
+
+pub fn project_translation_key(dir: &Path, tag: &str, extra_args: &[String]) -> Option<String> {
+    use std::hash::{Hash, Hasher};
+    let binary = std::fs::metadata(env!("CARGO_BIN_EXE_slate")).ok()?;
+    let mut hasher = std::hash::DefaultHasher::new();
+    1u32.hash(&mut hasher);
+    binary.len().hash(&mut hasher);
+    binary.modified().ok()?.hash(&mut hasher);
+    slate_parser::sysroot::root().hash(&mut hasher);
+    tag.hash(&mut hasher);
+    extra_args.hash(&mut hasher);
+    dir.hash(&mut hasher);
+    hash_all_files(dir, &mut hasher);
+    Some(format!("{:016x}", hasher.finish()))
+}
+
 pub fn translation_key(c_src: &Path, extra_args: &[String]) -> Option<String> {
     use std::hash::{Hash, Hasher};
     let binary = std::fs::metadata(env!("CARGO_BIN_EXE_slate")).ok()?;

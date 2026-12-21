@@ -301,13 +301,25 @@ impl Platform {
     ) -> Result<PathBuf, String> {
         let source = fixture.join(format!("{side}.c"));
         let crate_dir = work.join(side);
-        let previous = support::fresh_tree::set_aside(&crate_dir);
-        std::fs::create_dir_all(&crate_dir).map_err(|e| e.to_string())?;
+        let key_path = work.join(format!("{side}.translate-key"));
         let mut arguments = self.translate_args();
         arguments.extend(config.args.iter().cloned());
         arguments.extend(config.translate_args.iter().cloned());
         arguments.push(self.include(fixture));
         arguments.push(source.display().to_string());
+        let key =
+            support::project_translation_key(fixture, &format!("staticlib:{side}"), &arguments);
+        if crate_dir.join("Cargo.toml").is_file()
+            && crate_dir.join("src/lib.rs").is_file()
+            && key
+                .as_ref()
+                .is_some_and(|key| std::fs::read_to_string(&key_path).is_ok_and(|old| old == *key))
+        {
+            return support::build_project_staticlib_for_target(&crate_dir, self.cross.as_ref());
+        }
+        let _ = std::fs::remove_file(&key_path);
+        let previous = support::fresh_tree::set_aside(&crate_dir);
+        std::fs::create_dir_all(&crate_dir).map_err(|e| e.to_string())?;
         let database = work.join(format!("{side}.json"));
         let entries = serde_json::json!([{
             "directory": fixture, "file": source, "arguments": arguments,
@@ -336,42 +348,59 @@ impl Platform {
                 "slate translate-project {side}.c failed:\n{stderr}"
             ));
         }
+        if crate_dir.join("Cargo.toml").is_file()
+            && crate_dir.join("src/lib.rs").is_file()
+            && let Some(key) = key
+        {
+            let _ = std::fs::write(&key_path, key);
+        }
         support::build_project_staticlib_for_target(&crate_dir, self.cross.as_ref())
     }
 
     fn link(&self, inputs: &[&Path], out: &Path) -> Result<(), String> {
-        let output = if self.is_msvc() {
-            let dir = out.parent().ok_or("executable has no directory")?;
-            self.cl(dir)
-                .arg(format!(
-                    "/Fe:{}",
-                    out.file_name().unwrap().to_string_lossy()
-                ))
-                .args(inputs)
-                .arg("/link")
-                .args(MSVC_RUST_LIBS)
-                .output()
-                .map_err(|e| format!("spawn cl.exe: {e}"))?
+        let what = format!("{} link of {}", self.name, out.display());
+        if self.is_msvc() {
+            let key =
+                serde_json::to_string(&(1u32, self.triple, "cl.exe", &MSVC_RUST_LIBS, inputs))
+                    .map_err(|e| format!("encode bidirectional link cache key: {e}"))?;
+            support::compile_c_cached(inputs, out, &key, &what, |temporary| {
+                let dir = temporary.parent().ok_or("executable has no directory")?;
+                let built = format!("{}.exe", temporary.file_name().unwrap().to_string_lossy());
+                let output = self
+                    .cl(dir)
+                    .arg(format!("/Fe:{built}"))
+                    .args(inputs)
+                    .arg("/link")
+                    .args(MSVC_RUST_LIBS)
+                    .output()
+                    .map_err(|e| format!("spawn cl.exe: {e}"))?;
+                if output.status.success() {
+                    std::fs::rename(dir.join(&built), temporary)
+                        .map_err(|e| format!("rename {built}: {e}"))?;
+                }
+                Ok(output)
+            })
         } else {
             let (cc, cc_args) = self.linker_cc();
-            Command::new(&cc)
-                .args(&cc_args)
-                .arg("-o")
-                .arg(out)
-                .args(inputs)
-                .args(self.cross.iter().flat_map(|cross| &cross.cc_link_args))
-                .args(["-lm", "-lpthread", "-ldl"])
-                .output()
-                .map_err(|e| format!("spawn {cc}: {e}"))?
-        };
-        if output.status.success() {
-            Ok(())
-        } else {
-            Err(format!(
-                "link failed:\n{}{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            ))
+            let link_args: Vec<&str> = self
+                .cross
+                .iter()
+                .flat_map(|cross| cross.cc_link_args.iter().map(String::as_str))
+                .chain(["-lm", "-lpthread", "-ldl"])
+                .collect();
+            let key =
+                serde_json::to_string(&(1u32, self.triple, &cc, &cc_args, &link_args, inputs))
+                    .map_err(|e| format!("encode bidirectional link cache key: {e}"))?;
+            support::compile_c_cached(inputs, out, &key, &what, |temporary| {
+                Command::new(&cc)
+                    .args(&cc_args)
+                    .arg("-o")
+                    .arg(temporary)
+                    .args(inputs)
+                    .args(&link_args)
+                    .output()
+                    .map_err(|e| format!("spawn {cc}: {e}"))
+            })
         }
     }
 
@@ -422,10 +451,8 @@ impl Platform {
                 String::from_utf8_lossy(oracle.stdout())
             ));
         }
-        let translated: Vec<Result<PathBuf, String>> = SIDES
-            .iter()
-            .map(|side| self.translate(fixture, config, &work, side))
-            .collect();
+        let translated: Vec<Result<PathBuf, String>> =
+            support::parallel_map(&SIDES, |side| self.translate(fixture, config, &work, side));
         let pick = |index: usize, side: Side| match side {
             Side::Native => Ok(native[index].clone()),
             Side::Slate => translated[index].clone(),
@@ -467,20 +494,22 @@ impl Platform {
 fn run_platform(platform: &Platform) {
     let supported_root = fixtures_root();
     let unsupported_root = supported_root.with_extension("bidirectional.unsupported");
-    let mut failures = Vec::new();
+    let mut all_fixtures = Vec::new();
     for (root, unsupported) in [(supported_root, false), (unsupported_root, true)] {
-        let fixtures = fixtures(platform, &root, unsupported);
-        failures.extend(
-            support::parallel_map(&fixtures, |(name, path, config)| {
-                platform
-                    .check(path, name, config, unsupported)
-                    .err()
-                    .map(|error| format!("[{}/{name}] {error}", platform.name))
-            })
-            .into_iter()
-            .flatten(),
-        );
+        for (name, path, config) in fixtures(platform, &root, unsupported) {
+            all_fixtures.push((name, path, config, unsupported));
+        }
     }
+    let failures: Vec<String> =
+        support::parallel_map(&all_fixtures, |(name, path, config, unsupported)| {
+            platform
+                .check(path, name, config, *unsupported)
+                .err()
+                .map(|error| format!("[{}/{name}] {error}", platform.name))
+        })
+        .into_iter()
+        .flatten()
+        .collect();
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 
