@@ -204,6 +204,89 @@ fn run_job(job: FixtureJob) {
     }
 }
 
+struct ParserOutput {
+    success: bool,
+    stdout: Vec<u8>,
+    stderr: Vec<u8>,
+}
+
+type PoolJob = (Vec<String>, std::sync::mpsc::Sender<ParserOutput>);
+
+static EXACT_MODE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn run_slate_parser(args: &[String]) -> ParserOutput {
+    use std::sync::{Arc, Mutex, OnceLock, mpsc};
+    if EXACT_MODE.load(std::sync::atomic::Ordering::Relaxed) {
+        let owned = args.to_vec();
+        return std::thread::Builder::new()
+            .stack_size(slate_parser::cli::STACK_SIZE)
+            .spawn(move || {
+                let mut stdout = Vec::new();
+                let mut stderr = Vec::new();
+                let result = slate_parser::cli::run_captured(&owned, &mut stdout, &mut stderr);
+                let success = match result {
+                    Ok(()) => true,
+                    Err(report) => {
+                        let _ = writeln!(&mut stderr, "Error: {report:?}");
+                        false
+                    }
+                };
+                ParserOutput {
+                    success,
+                    stdout,
+                    stderr,
+                }
+            })
+            .expect("spawn slate-parser thread")
+            .join()
+            .expect("join slate-parser thread");
+    }
+    static POOL: OnceLock<mpsc::Sender<PoolJob>> = OnceLock::new();
+    let sender = POOL.get_or_init(|| {
+        let (tx, rx) = mpsc::channel::<PoolJob>();
+        let rx = Arc::new(Mutex::new(rx));
+        let workers = std::thread::available_parallelism()
+            .map(usize::from)
+            .unwrap_or(1);
+        for _ in 0..workers {
+            let rx = Arc::clone(&rx);
+            std::thread::Builder::new()
+                .stack_size(slate_parser::cli::STACK_SIZE)
+                .spawn(move || {
+                    loop {
+                        let job = rx.lock().ok().and_then(|rx| rx.recv().ok());
+                        let Some((args, reply)) = job else {
+                            break;
+                        };
+                        let mut stdout = Vec::new();
+                        let mut stderr = Vec::new();
+                        let result =
+                            slate_parser::cli::run_captured(&args, &mut stdout, &mut stderr);
+                        let success = match result {
+                            Ok(()) => true,
+                            Err(report) => {
+                                let _ = writeln!(&mut stderr, "Error: {report:?}");
+                                false
+                            }
+                        };
+                        let _ = reply.send(ParserOutput {
+                            success,
+                            stdout,
+                            stderr,
+                        });
+                    }
+                })
+                .expect("spawn slate-parser worker thread");
+        }
+        tx
+    });
+    let (reply_tx, reply_rx) = mpsc::channel();
+    sender
+        .send((args.to_vec(), reply_tx))
+        .expect("send slate-parser job");
+    reply_rx.recv().expect("receive slate-parser output")
+}
+
 fn run_fixture(job: &FixtureJob) {
     let fixture = job.fixture.as_path();
     let prefix = job.prefix.as_str();
@@ -216,46 +299,58 @@ fn run_fixture(job: &FixtureJob) {
     let example = original
         .lines()
         .find_map(|line| line.trim().strip_prefix("// SLATE-FILECHECK-EXAMPLE "));
-    let mut command = if let Some(example) = example {
+    let rendered = if let Some(example) = example {
         let mut command = Command::new("cargo");
-        command.current_dir(env!("CARGO_MANIFEST_DIR")).args([
-            "run",
-            "--quiet",
-            "--example",
-            example.trim(),
-            "--",
-        ]);
         command
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .args(["run", "--quiet", "--example", example.trim(), "--"])
+            .env_remove("FORCE_COLOR")
+            .env_remove("CLICOLOR_FORCE")
+            .env("NO_COLOR", "1")
+            .env("SLATE_SYSROOTS", slate_parser::sysroot::root());
+        for define in defines {
+            command.arg(format!("-D{}", define.trim_start_matches("-D")));
+        }
+        for path in isystem {
+            command.arg(format!("-isystem{path}"));
+        }
+        if let Some(standard) = &job.standard {
+            command.arg(format!("-std={standard}"));
+        }
+        if job.show_ids {
+            command.arg("--show-ids");
+        }
+        command.args(fixture_args(fixture, &original, prefix, !job.preprocess));
+        let output = command
+            .output()
+            .expect("run slate-parser filecheck renderer");
+        ParserOutput {
+            success: output.status.success(),
+            stdout: output.stdout,
+            stderr: output.stderr,
+        }
     } else {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_slate-parser"));
-        command
-            .arg(if job.preprocess { "pp" } else { "parse" })
-            .arg(parsed.path());
-        command
+        let mut args = vec![
+            if job.preprocess { "pp" } else { "parse" }.to_string(),
+            parsed.path().to_string_lossy().into_owned(),
+        ];
+        for define in defines {
+            args.push(format!("-D{}", define.trim_start_matches("-D")));
+        }
+        for path in isystem {
+            args.push(format!("-isystem{path}"));
+        }
+        if let Some(standard) = &job.standard {
+            args.push(format!("-std={standard}"));
+        }
+        if job.show_ids {
+            args.push("--show-ids".to_string());
+        }
+        args.extend(fixture_args(fixture, &original, prefix, !job.preprocess));
+        run_slate_parser(&args)
     };
-    command
-        .env_remove("FORCE_COLOR")
-        .env_remove("CLICOLOR_FORCE")
-        .env("NO_COLOR", "1")
-        .env("SLATE_SYSROOTS", slate_parser::sysroot::root());
-    for define in defines {
-        command.arg(format!("-D{}", define.trim_start_matches("-D")));
-    }
-    for path in isystem {
-        command.arg(format!("-isystem{path}"));
-    }
-    if let Some(standard) = &job.standard {
-        command.arg(format!("-std={standard}"));
-    }
-    if job.show_ids {
-        command.arg("--show-ids");
-    }
-    command.args(fixture_args(fixture, &original, prefix, !job.preprocess));
-    let rendered = command
-        .output()
-        .expect("run slate-parser filecheck renderer");
     assert!(
-        rendered.status.success(),
+        rendered.success,
         "renderer failed for {}:\n{}",
         fixture.display(),
         String::from_utf8_lossy(&rendered.stderr)
@@ -330,31 +425,27 @@ fn run_expected_failure_fixture(
 ) {
     let file_name = fixture.file_name().unwrap().to_string_lossy();
     let parsed = Scratch::new(fixture, &fixture_source(fixture));
-    let mut command = Command::new(env!("CARGO_BIN_EXE_slate-parser"));
-    command.arg("parse").arg(parsed.path());
+    let mut args = vec![
+        "parse".to_string(),
+        parsed.path().to_string_lossy().into_owned(),
+    ];
     for define in defines {
-        command.arg(format!("-D{}", define.trim_start_matches("-D")));
+        args.push(format!("-D{}", define.trim_start_matches("-D")));
     }
     for path in isystem {
-        command.arg(format!("-isystem{path}"));
+        args.push(format!("-isystem{path}"));
     }
     if let Some(standard) = standard {
-        command.arg(format!("-std={standard}"));
+        args.push(format!("-std={standard}"));
     }
     if show_ids {
-        command.arg("--show-ids");
+        args.push("--show-ids".to_string());
     }
     let original = decode_source_bytes(&std::fs::read(fixture).expect("read failing fixture"));
-    let output = command
-        .args(fixture_args(fixture, &original, prefix, ir))
-        .env_remove("FORCE_COLOR")
-        .env_remove("CLICOLOR_FORCE")
-        .env("NO_COLOR", "1")
-        .env("SLATE_SYSROOTS", slate_parser::sysroot::root())
-        .output()
-        .expect("run slate-parser failing fixture");
+    args.extend(fixture_args(fixture, &original, prefix, ir));
+    let output = run_slate_parser(&args);
     assert!(
-        !output.status.success(),
+        !output.success,
         "fixture unexpectedly succeeded: {}",
         fixture.display()
     );
@@ -983,7 +1074,9 @@ fn tag_name(kind: TagKind) -> &'static str {
 }
 
 fn main() {
+    slate_parser::cli::disable_diagnostics_color();
     let arguments = libtest_mimic::Arguments::from_args();
+    EXACT_MODE.store(arguments.exact, std::sync::atomic::Ordering::Relaxed);
     let fixtures_root = fixtures_dir();
     let fixtures = match arguments.filter.as_deref() {
         Some(name) if arguments.exact => name

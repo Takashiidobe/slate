@@ -3232,7 +3232,35 @@ fn long_double_flag(argument: &str) -> Option<LongDoubleFormat> {
     }
 }
 
+thread_local! {
+    static CAPTURED_UNSUPPORTED_FLAGS: std::cell::RefCell<Option<Vec<String>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+pub(crate) fn with_captured_unsupported_flags<R>(f: impl FnOnce() -> R) -> (R, Vec<String>) {
+    let previous = CAPTURED_UNSUPPORTED_FLAGS.with(|slot| slot.replace(Some(Vec::new())));
+    let result = f();
+    let captured = CAPTURED_UNSUPPORTED_FLAGS
+        .with(|slot| slot.replace(previous))
+        .unwrap_or_default();
+    (result, captured)
+}
+
 fn report_unsupported_flag(argument: &str) {
+    let captured = CAPTURED_UNSUPPORTED_FLAGS.with(|slot| {
+        if let Ok(mut guard) = slot.try_borrow_mut()
+            && let Some(flags) = guard.as_mut()
+        {
+            if !flags.iter().any(|existing| existing == argument) {
+                flags.push(argument.to_string());
+            }
+            return true;
+        }
+        false
+    });
+    if captured {
+        return;
+    }
     static REPORTED: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::default);
     if let Ok(mut reported) = REPORTED.lock()
         && reported.insert(argument.to_string())

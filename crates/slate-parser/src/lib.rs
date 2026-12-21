@@ -14,6 +14,7 @@ pub mod ast;
 pub use slate_ir as ir;
 pub use slate_ir::{charset, target, target_info, target_registry};
 pub mod attribute_support;
+pub mod cli;
 pub mod compiler_args;
 pub mod compiler_headers;
 pub mod compiler_options;

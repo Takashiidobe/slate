@@ -13,8 +13,19 @@ pub fn root() -> PathBuf {
         .unwrap_or_default()
 }
 
+thread_local! {
+    static FORCE_PINNED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub fn with_pinned<R>(f: impl FnOnce() -> R) -> R {
+    let previous = FORCE_PINNED.with(|flag| flag.replace(true));
+    let result = f();
+    FORCE_PINNED.with(|flag| flag.set(previous));
+    result
+}
+
 pub fn pinned() -> bool {
-    std::env::var_os("SLATE_SYSROOTS").is_some()
+    FORCE_PINNED.with(std::cell::Cell::get) || std::env::var_os("SLATE_SYSROOTS").is_some()
 }
 
 pub fn path(target: &str) -> PathBuf {
