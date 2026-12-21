@@ -284,7 +284,13 @@ impl Passes {
                 if slate_ir::validate::enabled()
                     && let Err(violation) = slate_ir::validate::validate(module)
                 {
-                    panic!("pass `{}` produced invalid IR: {violation}", pass.name);
+                    #[expect(
+                        clippy::panic,
+                        reason = "IR validation intentionally aborts when a transform produces invalid IR"
+                    )]
+                    {
+                        panic!("pass `{}` produced invalid IR: {violation}", pass.name);
+                    }
                 }
                 after(pass.name, module);
             }
