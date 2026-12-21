@@ -320,6 +320,8 @@ impl Tables<'_> {
                 | ir::CallConv::X86Thiscall
                 | ir::CallConv::X86Regparm { .. }
                 | ir::CallConv::X86Regcall
+                | ir::CallConv::Aarch64VectorPcs
+                | ir::CallConv::Aarch64SvePcs
                 | ir::CallConv::PreserveMost
                 | ir::CallConv::PreserveAll
                 | ir::CallConv::PreserveNone
@@ -332,7 +334,10 @@ impl Tables<'_> {
 
     fn callee_saves_superset(convention: ir::CallConv) -> bool {
         match convention {
-            ir::CallConv::PreserveMost | ir::CallConv::PreserveAll => true,
+            ir::CallConv::Aarch64VectorPcs
+            | ir::CallConv::Aarch64SvePcs
+            | ir::CallConv::PreserveMost
+            | ir::CallConv::PreserveAll => true,
             ir::CallConv::C
             | ir::CallConv::X86Stdcall
             | ir::CallConv::X86Fastcall

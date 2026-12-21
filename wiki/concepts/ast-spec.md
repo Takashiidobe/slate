@@ -748,12 +748,13 @@ Designator indices are unevaluated.
 ## Calling conventions and `__declspec`
 
 - `Attribute::CallingConvention`: `Cdecl`, `Stdcall`, `Fastcall`, `Vectorcall`,
-  `Regcall`, `Thiscall`, `MsAbi`, `SysVAbi`, `RegParm(Expr)`, and
+  `Regcall`, `Thiscall`, `MsAbi`, `SysVAbi`, `PreserveMost`, `PreserveAll`,
+  `PreserveNone`, `Aarch64VectorPcs`, `Aarch64SvePcs`, `RegParm(Expr)`, and
   `Pcs(Aapcs | AapcsVfp)`. GNU attributes and convention keywords such as
   `__regcall` produce the same node. Specifier positions apply to the
   declaration. Nested positions stay on `Attributed` or `Pointer`, and trailing
   positions stay in declarator attributes. `regparm` stays unevaluated. Sema
-  checks support and conflicts and puts x86 conventions in the function type
+  checks support and conflicts and puts supported conventions in the function type
   ([calling conventions](ir/calls-abi.md#calling-conventions)).
 - `__declspec(...)`: single parentheses, space-separated entries.
   `dllimport`/`dllexport` → `DllImport`/`DllExport`; `align(expr)` →

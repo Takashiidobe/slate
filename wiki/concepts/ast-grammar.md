@@ -700,6 +700,7 @@ AlignAsOperand    = Type { ty: TypeName } | "Expr(" expr ")" ;
 CallingConvention = "Cdecl" | "Stdcall" | "Fastcall" | "Vectorcall" | "Regcall"
                   | "Thiscall" | "MsAbi" | "SysVAbi" | "PreserveMost"
                   | "PreserveAll" | "PreserveNone"
+                  | "Aarch64VectorPcs" | "Aarch64SvePcs"
                   | "RegParm(" expr ")"
                   | "Pcs(" ( "Aapcs" | "AapcsVfp" ) ")" ;
 ```

@@ -44,6 +44,8 @@ pub enum CallConv {
     X86Thiscall,
     Win64,
     SysV64,
+    Aarch64VectorPcs,
+    Aarch64SvePcs,
     PreserveMost,
     PreserveAll,
     PreserveNone,
@@ -63,6 +65,8 @@ impl CallConv {
             Self::X86Thiscall => "thiscall",
             Self::Win64 => "ms_abi",
             Self::SysV64 => "sysv_abi",
+            Self::Aarch64VectorPcs => "aarch64_vector_pcs",
+            Self::Aarch64SvePcs => "aarch64_sve_pcs",
             Self::PreserveMost => "preserve_most",
             Self::PreserveAll => "preserve_all",
             Self::PreserveNone => "preserve_none",
@@ -76,6 +80,8 @@ impl CallConv {
             Self::C
             | Self::Win64
             | Self::SysV64
+            | Self::Aarch64VectorPcs
+            | Self::Aarch64SvePcs
             | Self::PreserveMost
             | Self::PreserveAll
             | Self::PreserveNone

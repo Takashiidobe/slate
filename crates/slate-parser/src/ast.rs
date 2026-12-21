@@ -777,6 +777,8 @@ pub enum CallingConvention {
     Thiscall,
     MsAbi,
     SysVAbi,
+    Aarch64VectorPcs,
+    Aarch64SvePcs,
     PreserveMost,
     PreserveAll,
     PreserveNone,

@@ -2423,6 +2423,12 @@ impl Elaborator<'_> {
                     Convention::SysVAbi if !windows => Some(CallConv::C),
                     Convention::SysVAbi if family == TargetFamily::X86_64 => Some(CallConv::SysV64),
                     Convention::MsAbi | Convention::SysVAbi => None,
+                    Convention::Aarch64VectorPcs if family == TargetFamily::AArch64 => {
+                        Some(CallConv::Aarch64VectorPcs)
+                    }
+                    Convention::Aarch64SvePcs if family == TargetFamily::AArch64 => {
+                        Some(CallConv::Aarch64SvePcs)
+                    }
                     Convention::PreserveMost if preserve_family => Some(CallConv::PreserveMost),
                     Convention::PreserveAll if preserve_family => Some(CallConv::PreserveAll),
                     Convention::PreserveNone if preserve_family => Some(CallConv::PreserveNone),
@@ -2444,7 +2450,9 @@ impl Elaborator<'_> {
                         regparm = Some(count);
                         None
                     }
-                    Convention::PreserveMost
+                    Convention::Aarch64VectorPcs
+                    | Convention::Aarch64SvePcs
+                    | Convention::PreserveMost
                     | Convention::PreserveAll
                     | Convention::PreserveNone
                     | Convention::RegParm(_)

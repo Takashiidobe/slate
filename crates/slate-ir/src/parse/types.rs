@@ -252,6 +252,8 @@ impl Parser<'_> {
             "thiscall" => CallConv::X86Thiscall,
             "ms_abi" => CallConv::Win64,
             "sysv_abi" => CallConv::SysV64,
+            "aarch64_vector_pcs" => CallConv::Aarch64VectorPcs,
+            "aarch64_sve_pcs" => CallConv::Aarch64SvePcs,
             "preserve_most" => CallConv::PreserveMost,
             "preserve_all" => CallConv::PreserveAll,
             "preserve_none" => CallConv::PreserveNone,

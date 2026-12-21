@@ -157,8 +157,9 @@ CONVENTIONS = [
 ]
 CALL_LEGS = ("native-slate", "slate-native", "slate-slate")
 SLATE_CALLEE = ("native-slate", "slate-slate")
-# calling preserve_most/all as C is sound: the callee preserves a superset
 MUST_REJECT = {
+    "aarch64_vector_pcs": SLATE_CALLEE,
+    "aarch64_sve_pcs": SLATE_CALLEE,
     "preserve_most": SLATE_CALLEE,
     "preserve_all": SLATE_CALLEE,
     "preserve_none": CALL_LEGS,

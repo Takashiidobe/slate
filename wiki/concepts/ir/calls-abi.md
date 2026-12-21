@@ -272,6 +272,12 @@ across an extern boundary (`transparent_union_call.c`).
   can carry a translated function's address. `preserve_none` passes arguments
   in other registers (r12, r13, ... on x86-64), so Slate rejects it everywhere
   (`fixtures.dylink.unsupported/preserve_{none,all}_boundary`).
+- On AArch64, `aarch64_vector_pcs` and `aarch64_sve_pcs` stay on function
+  types and call signatures, including variadic ones. Native vector PCS callees
+  preserve v8–v23 and SVE PCS callees preserve z8–z23 and p4–p15. Slate can
+  call native declarations with the C ABI for ordinary arguments. As with
+  `preserve_most`, it rejects definitions and function pointers because Rust
+  cannot guarantee the extra register saves.
 - `pcs("aapcs")` and `pcs("aapcs-vfp")` are function type conventions on 32-bit
   Arm off Windows (`fn aapcs(f32) -> f32`, `aapcs_vfp`), distinct from the
   default even where the registers match, and ignored on other targets. They

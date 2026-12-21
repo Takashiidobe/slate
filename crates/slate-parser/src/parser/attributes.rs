@@ -563,7 +563,8 @@ fn parse_attribute_value(
         "ms_struct" if arguments.is_empty() => Ok(Attribute::MsStruct),
         "swiftcall" => Err(format!("unsupported calling convention `{canonical_name}`")),
         "cdecl" | "stdcall" | "fastcall" | "vectorcall" | "regcall" | "thiscall" | "ms_abi"
-        | "sysv_abi" | "preserve_most" | "preserve_all" | "preserve_none"
+        | "aarch64_vector_pcs" | "aarch64_sve_pcs" | "sysv_abi" | "preserve_most"
+        | "preserve_all" | "preserve_none"
             if arguments.is_empty() =>
         {
             let convention = match canonical_name {
@@ -574,6 +575,8 @@ fn parse_attribute_value(
                 "regcall" => CallingConvention::Regcall,
                 "thiscall" => CallingConvention::Thiscall,
                 "ms_abi" => CallingConvention::MsAbi,
+                "aarch64_vector_pcs" => CallingConvention::Aarch64VectorPcs,
+                "aarch64_sve_pcs" => CallingConvention::Aarch64SvePcs,
                 "preserve_most" => CallingConvention::PreserveMost,
                 "preserve_all" => CallingConvention::PreserveAll,
                 "preserve_none" => CallingConvention::PreserveNone,
