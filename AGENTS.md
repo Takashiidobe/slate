@@ -47,6 +47,14 @@ cargo nextest r --release --profile merge    # crates/slate: merge_filecheck (te
 cargo nextest r --release --profile targets  # crates/slate: generated_differential on x86_64, i686, aarch64 and armv7
 ```
 
+For a faster full `slate-parser` FileCheck run (~6.6s vs ~15.7s under nextest),
+use the single-process in-process runner (it runs every fixture without
+fail-fast and prints the full `failures:` list):
+
+```bash
+cargo test --release -p slate-parser --test filecheck -- --quiet
+```
+
 Run the profile for each crate you changed, and `merge` when you touched
 `--merge` or `tests/fixtures.merge/` (the `slate` profile skips
 `merge_filecheck`). Run `targets` as well as `slate` for any lowering or rewrite

@@ -60,8 +60,13 @@ generated. Add the `SLATE-FILECHECK-*` directives first (error fixtures need
 generator silently skips a fixture without them. Then run:
 
 ```bash
+cargo build --release -p slate-parser --bin slate-parser
 python3 crates/slate-parser/tools/update_filecheck.py --in-place <fixture>
 ```
+
+`update_filecheck.py` invokes `target/test-cache/release/slate-parser` directly;
+`cargo test --release -p slate-parser --test filecheck` runs the parser
+in-process and does not rebuild that binary.
 
 Never write `CHECK` lines by hand. Oracles: native `clang` and `gcc`, and
 `crates/slate-parser/tools/cl.exe` for MSVC.
