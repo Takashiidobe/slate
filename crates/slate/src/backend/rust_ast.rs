@@ -1518,6 +1518,31 @@ struct Retargeted {
     conversion: ImplicitConversion,
 }
 
+fn restore_literal(expr: Expr, ty: &Type) -> Expr {
+    let inner = match expr {
+        Expr::Unary {
+            op: UnaryOp::Neg,
+            expr,
+        } => match *expr {
+            Expr::Value(RustValue::I64(n)) => Expr::Value(RustValue::I128(-i128::from(n))),
+            Expr::Value(RustValue::U128(n)) if n <= i128::MAX.unsigned_abs() + 1 => {
+                Expr::Value(RustValue::I128(0i128.wrapping_sub(n as i128)))
+            }
+            other => Expr::Unary {
+                op: UnaryOp::Neg,
+                expr: Box::new(other),
+            },
+        },
+        other => other,
+    };
+    Expr::Cast {
+        expr: Box::new(inner),
+        ty: ty.clone(),
+        origin: CastOrigin::Written,
+        spelling: Spelling::default(),
+    }
+}
+
 fn retarget(expr: Expr, ty: &Type) -> Result<Retargeted, Expr> {
     match expr {
         Expr::Cast {
@@ -1528,11 +1553,18 @@ fn retarget(expr: Expr, ty: &Type) -> Result<Retargeted, Expr> {
                     conversion,
                 },
             ..
-        } if conversion.composes_with(ty) => Ok(Retargeted {
-            operand: *inner,
-            operand_ty: operand,
-            conversion,
-        }),
+        } if conversion.composes_with(ty) => {
+            let inner = if crate::backend::engine::is_bare(&inner) {
+                restore_literal(*inner, &operand)
+            } else {
+                *inner
+            };
+            Ok(Retargeted {
+                operand: inner,
+                operand_ty: operand,
+                conversion,
+            })
+        }
         expr => Err(expr),
     }
 }
@@ -1558,17 +1590,23 @@ impl Expr {
         operand: Type,
         conversion: ImplicitConversion,
     ) -> Expr {
-        let (expr, operand, conversion) = match retarget(expr, &ty) {
+        let (expr, operand, conversion, retargeted) = match retarget(expr, &ty) {
             Ok(earlier) => (
                 earlier.operand,
                 earlier.operand_ty,
                 earlier.conversion.then(conversion),
+                true,
             ),
-            Err(expr) => (expr, operand, conversion),
+            Err(expr) => (expr, operand, conversion, false),
         };
         if operand == ty {
             return expr;
         }
+        let expr = if retargeted {
+            crate::backend::engine::untyped_literal(expr, &ty)
+        } else {
+            expr
+        };
         Expr::Cast {
             expr: Box::new(expr),
             ty,

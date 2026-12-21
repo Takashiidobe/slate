@@ -110,7 +110,7 @@ pub(crate) fn cast_integer(expr: Expr, ty: Type) -> Expr {
     }
 }
 
-fn is_bare(expr: &Expr) -> bool {
+pub(crate) fn is_bare(expr: &Expr) -> bool {
     match expr {
         Expr::Unary {
             op: UnaryOp::Neg,
