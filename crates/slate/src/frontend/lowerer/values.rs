@@ -2220,6 +2220,33 @@ impl FunctionLowerer<'_, '_> {
                 }
             }
             ValueKind::Arith {
+                op: op @ (ir::ArithOp::Add | ir::ArithOp::Sub | ir::ArithOp::Mul),
+                left,
+                right,
+                semantics:
+                    ir::ArithSema::Integer {
+                        overflow: ir::Overflow::Trap,
+                    },
+            } if !matches!(self.tables.resolve_type(&value.ty), ir::Type::Vector { .. }) => {
+                let (method, message) = match op {
+                    ir::ArithOp::Add => ("checked_add", "attempt to add with overflow"),
+                    ir::ArithOp::Sub => ("checked_sub", "attempt to subtract with overflow"),
+                    ir::ArithOp::Mul => ("checked_mul", "attempt to multiply with overflow"),
+                    _ => return Err(unsupported_value(value)),
+                };
+                Expr::MethodCall {
+                    recv: Box::new(Expr::MethodCall {
+                        recv: Box::new(self.lower_value(left)?),
+                        method: method.into(),
+                        args: vec![self.lower_value(right)?],
+                        unsafe_: rust::Unsafe(false),
+                    }),
+                    method: "expect".into(),
+                    args: vec![Expr::Str(message.into())],
+                    unsafe_: rust::Unsafe(false),
+                }
+            }
+            ValueKind::Arith {
                 op,
                 left,
                 right,

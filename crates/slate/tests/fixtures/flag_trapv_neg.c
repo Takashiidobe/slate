@@ -37,7 +37,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn neg_const() -> i32 {
-// CHECK-NEXT:     (-127i32 - 1i32).checked_neg().expect("attempt to negate with overflow")
+// CHECK-NEXT:     (-127i32)
+// CHECK-NEXT:         .checked_sub(1i32)
+// CHECK-NEXT:         .expect("attempt to subtract with overflow")
+// CHECK-NEXT:         .checked_neg()
+// CHECK-NEXT:         .expect("attempt to negate with overflow")
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
