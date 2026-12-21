@@ -36,7 +36,7 @@ fn c_type_for_tag(tag: &str) -> Type {
         "f80" => "__slate_f80",
         "cf80" => "__slate_cf80",
         "lq" => "__float128",
-        tag if memory_aggregate(tag).is_some() => return Type::Struct(format!("__slate_{tag}")),
+        tag if is_aggregate_tag(tag) => return Type::Struct(format!("__slate_{tag}")),
         _ => return Type::Named("void").pointer(),
     })
 }
@@ -49,6 +49,10 @@ fn split_tags(tags: &str) -> impl Iterator<Item = &str> {
     })
 }
 
+fn is_aggregate_tag(tag: &str) -> bool {
+    memory_aggregate(tag).is_some() || classified_aggregate(tag).is_some()
+}
+
 fn memory_aggregate(tag: &str) -> Option<(u64, u64)> {
     let rest = tag.strip_prefix('m')?;
     let (size, align) = match rest.split_once('a') {
@@ -56,6 +60,96 @@ fn memory_aggregate(tag: &str) -> Option<(u64, u64)> {
         None => (rest.parse().ok()?, 16),
     };
     (size > 0 && u64::is_power_of_two(align) && size % align == 0).then_some((size, align))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SysvChunk {
+    Int(u64),
+    F32,
+    F32Pair,
+    F64,
+}
+
+fn classified_aggregate(tag: &str) -> Option<(Vec<SysvChunk>, u64)> {
+    let rest = tag.strip_prefix('c')?;
+    let (chunk_str, align_str) = rest.split_once('a')?;
+    let align: u64 = align_str.parse().ok()?;
+    if !u64::is_power_of_two(align) {
+        return None;
+    }
+    let mut bytes = chunk_str.as_bytes();
+    let mut chunks = Vec::new();
+    while !bytes.is_empty() {
+        let chunk = match bytes[0] {
+            b'i' => {
+                let len = *bytes.get(1)?;
+                if !(b'1'..=b'8').contains(&len) {
+                    return None;
+                }
+                bytes = &bytes[2..];
+                SysvChunk::Int(u64::from(len - b'0'))
+            }
+            b'f' => {
+                bytes = &bytes[1..];
+                SysvChunk::F32
+            }
+            b'p' => {
+                bytes = &bytes[1..];
+                SysvChunk::F32Pair
+            }
+            b'd' => {
+                bytes = &bytes[1..];
+                SysvChunk::F64
+            }
+            _ => return None,
+        };
+        chunks.push(chunk);
+    }
+    if !(1..=2).contains(&chunks.len()) {
+        return None;
+    }
+    Some((chunks, align))
+}
+
+fn aggregate_fields(tag: &str) -> Option<Vec<Field>> {
+    if let Some((size, align)) = memory_aggregate(tag) {
+        return Some(vec![Field {
+            align: Some(align),
+            ty: Type::Named("unsigned char"),
+            name: "v".into(),
+            len: Some(size),
+        }]);
+    }
+    let (chunks, align) = classified_aggregate(tag)?;
+    let needs_second_align =
+        chunks.len() == 2 && chunks[0] == SysvChunk::F32 && chunks[1] != SysvChunk::F64;
+    Some(
+        chunks
+            .into_iter()
+            .enumerate()
+            .map(|(index, chunk)| {
+                let field_align = if index == 0 {
+                    Some(align)
+                } else if needs_second_align {
+                    Some(8)
+                } else {
+                    None
+                };
+                let (ty, len) = match chunk {
+                    SysvChunk::Int(size) => (Type::Named("unsigned char"), Some(size)),
+                    SysvChunk::F32 => (Type::Named("float"), None),
+                    SysvChunk::F32Pair => (Type::Named("float"), Some(2)),
+                    SysvChunk::F64 => (Type::Named("double"), None),
+                };
+                Field {
+                    align: field_align,
+                    ty,
+                    name: format!("v{index}"),
+                    len,
+                }
+            })
+            .collect(),
+    )
 }
 
 fn native_c_type(tag: &str) -> Type {
@@ -457,21 +551,14 @@ pub fn render_shim_c_source_for_names(names: &BTreeSet<String>) -> String {
         .iter()
         .flat_map(|name| name.split('_'))
         .map(|tag| tag.strip_prefix('r').unwrap_or(tag))
-        .filter_map(|tag| memory_aggregate(tag).map(|layout| (tag, layout)))
+        .filter(|tag| is_aggregate_tag(tag))
         .collect::<BTreeSet<_>>();
-    unit.extend(
-        aggregates
-            .into_iter()
-            .map(|(tag, (size, align))| c::Item::Struct {
-                tag: format!("__slate_{tag}"),
-                fields: vec![Field {
-                    align: Some(align),
-                    ty: Type::Named("unsigned char"),
-                    name: "v".into(),
-                    len: Some(size),
-                }],
-            }),
-    );
+    unit.extend(aggregates.into_iter().filter_map(|tag| {
+        Some(c::Item::Struct {
+            tag: format!("__slate_{tag}"),
+            fields: aggregate_fields(tag)?,
+        })
+    }));
     unit.extend(
         names
             .iter()

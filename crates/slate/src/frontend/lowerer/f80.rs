@@ -132,8 +132,229 @@ impl Tables<'_> {
                 _ => None,
             },
             TargetFamily::X86_64 if size > 16 => Some(format!("m{size}a{align}")),
+            TargetFamily::X86_64 if size > 0 => self.sysv_small_aggregate_tag(ty, size, align),
             _ => None,
         }
+    }
+
+    fn sysv_small_aggregate_tag(&self, ty: &ir::Type, size: u64, align: u64) -> Option<String> {
+        #[derive(Clone, Copy, PartialEq, Eq)]
+        enum Class {
+            Empty,
+            Sse,
+            Integer,
+        }
+        #[derive(Clone, Copy, PartialEq, Eq)]
+        enum LeafKind {
+            BitField,
+            Integer,
+            F32,
+            F64,
+        }
+        struct Leaf {
+            offset: u64,
+            size: u64,
+            kind: LeafKind,
+        }
+        fn collect(
+            tables: &Tables<'_>,
+            ty: &ir::Type,
+            offset: u64,
+            leaves: &mut Vec<Leaf>,
+        ) -> Option<()> {
+            let resolved = tables.resolve_type(ty);
+            match resolved {
+                ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F32))
+                | ir::Type::Imaginary(ir::FloatType::F32) => leaves.push(Leaf {
+                    offset,
+                    size: 4,
+                    kind: LeafKind::F32,
+                }),
+                ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F64))
+                | ir::Type::Imaginary(ir::FloatType::F64) => leaves.push(Leaf {
+                    offset,
+                    size: 8,
+                    kind: LeafKind::F64,
+                }),
+                ir::Type::Bool
+                | ir::Type::Numeric(ir::NumericType::Integer { .. })
+                | ir::Type::FixedPoint(_)
+                | ir::Type::Pointer { .. }
+                | ir::Type::BlockPointer { .. } => {
+                    let (leaf_size, _) = tables.storage_of(resolved)?;
+                    leaves.push(Leaf {
+                        offset,
+                        size: leaf_size,
+                        kind: LeafKind::Integer,
+                    });
+                }
+                ir::Type::Complex(
+                    component @ ir::NumericType::Float(ir::FloatType::F32 | ir::FloatType::F64),
+                ) => {
+                    let part = ir::Type::Numeric(*component);
+                    let (part_size, _) = tables.storage_of(&part)?;
+                    collect(tables, &part, offset, leaves)?;
+                    collect(tables, &part, offset + part_size, leaves)?;
+                }
+                ir::Type::Array {
+                    element,
+                    length: Some(length),
+                } => {
+                    let (element_size, _) = tables.storage_of(element)?;
+                    for index in 0..*length {
+                        collect(tables, element, offset + index * element_size, leaves)?;
+                    }
+                }
+                ir::Type::Array { length: None, .. } => {}
+                ir::Type::Defined(id) => match &tables.types.get(id)?.kind {
+                    ir::TypeDefinitionKind::Alias(inner) => {
+                        return collect(tables, inner, offset, leaves);
+                    }
+                    ir::TypeDefinitionKind::Enum { .. } => {
+                        let (leaf_size, _) = tables.storage_of(resolved)?;
+                        leaves.push(Leaf {
+                            offset,
+                            size: leaf_size,
+                            kind: LeafKind::Integer,
+                        });
+                    }
+                    ir::TypeDefinitionKind::Record {
+                        fields: Some(fields),
+                        layout: Some(layout),
+                        ..
+                    } => {
+                        for (index, field) in fields.iter().enumerate() {
+                            match (
+                                field.bit_width,
+                                layout.bit_offsets.get(index).copied().flatten(),
+                            ) {
+                                (Some(0), _) => {}
+                                (Some(width), Some(bit_offset)) => leaves.push(Leaf {
+                                    offset: offset + bit_offset / 8,
+                                    size: (bit_offset % 8 + u64::from(width)).div_ceil(8),
+                                    kind: LeafKind::BitField,
+                                }),
+                                _ => {
+                                    let field_offset = *layout.offsets.get(index)?;
+                                    collect(tables, &field.ty, offset + field_offset, leaves)?;
+                                }
+                            }
+                        }
+                    }
+                    _ => return None,
+                },
+                _ => return None,
+            }
+            Some(())
+        }
+
+        if !align.is_power_of_two() || size > 16 {
+            return None;
+        }
+        let mut leaves = Vec::new();
+        collect(self, ty, 0, &mut leaves)?;
+        let words = size.div_ceil(8) as usize;
+        let mut classes = [Class::Empty; 2];
+        for leaf in &leaves {
+            let natural = match leaf.kind {
+                LeafKind::BitField => 1,
+                _ => leaf.size.max(1),
+            };
+            if leaf.offset % natural != 0 {
+                // `m<size>a<align>` is a byte-array struct, which is INTEGER class for size <= 16.
+                return None;
+            }
+            let first = (leaf.offset / 8) as usize;
+            let last = ((leaf.offset + leaf.size).div_ceil(8) as usize).max(first + 1);
+            if last > words {
+                return None;
+            }
+            let class = match leaf.kind {
+                LeafKind::Integer | LeafKind::BitField => Class::Integer,
+                LeafKind::F32 | LeafKind::F64 => Class::Sse,
+            };
+            for slot in &mut classes[first..last] {
+                *slot = match (*slot, class) {
+                    (Class::Integer, _) | (_, Class::Integer) => Class::Integer,
+                    (Class::Sse, _) | (_, Class::Sse) => Class::Sse,
+                    (Class::Empty, Class::Empty) => Class::Empty,
+                };
+            }
+        }
+        if classes[0] == Class::Empty {
+            return None;
+        }
+        let word_count = if words == 2 && classes[1] != Class::Empty {
+            2
+        } else {
+            if words == 2 && size > align {
+                return None;
+            }
+            1
+        };
+        let mut chunks = Vec::with_capacity(word_count);
+        for (index, &class) in classes[..word_count].iter().enumerate() {
+            let start = index as u64 * 8;
+            match class {
+                Class::Integer => {
+                    let bytes = (size - start).min(8);
+                    chunks.push(format!("i{bytes}"));
+                }
+                Class::Sse => {
+                    let mut floats: Vec<(u64, u64, LeafKind)> = Vec::new();
+                    for leaf in leaves
+                        .iter()
+                        .filter(|leaf| leaf.offset < start + 8 && leaf.offset + leaf.size > start)
+                    {
+                        if floats.iter().any(|&(off, sz, _)| {
+                            off <= leaf.offset && leaf.offset + leaf.size <= off + sz
+                        }) {
+                            continue;
+                        }
+                        floats.retain(|&(off, sz, _)| {
+                            !(leaf.offset <= off && off + sz <= leaf.offset + leaf.size)
+                        });
+                        floats.push((leaf.offset, leaf.size, leaf.kind));
+                    }
+                    let chunk = match floats.as_slice() {
+                        [(off, _, LeafKind::F32)] if *off == start && align >= 4 => {
+                            if index == 0 && (word_count == 2 || size == 8) && align < 8 {
+                                "p"
+                            } else {
+                                "f"
+                            }
+                        }
+                        [(_, _, LeafKind::F64)] if align >= 8 => "d",
+                        [(_, _, LeafKind::F64)] if align >= 4 => "p",
+                        [(_, _, LeafKind::F32), (_, _, LeafKind::F32)] if align >= 4 => "p",
+                        _ => return None,
+                    };
+                    chunks.push(chunk.to_string());
+                }
+                Class::Empty => return None,
+            }
+        }
+        // Check that the emitted C struct matches the original record size for transmutable reuse.
+        let emitted_size = {
+            let chunk_size = |c: &str| match c {
+                "f" => 4,
+                "p" | "d" => 8,
+                s => s
+                    .strip_prefix('i')
+                    .and_then(|n| n.parse::<u64>().ok())
+                    .unwrap_or(0),
+            };
+            let raw = if word_count == 2 {
+                8 + chunk_size(&chunks[1])
+            } else {
+                chunk_size(&chunks[0])
+            };
+            raw.next_multiple_of(align)
+        };
+        if emitted_size != size {
+            return None;
+        }
+        Some(format!("c{}a{align}", chunks.join("")))
     }
 
     fn holds_vector(&self, ty: &ir::Type) -> bool {
@@ -503,7 +724,7 @@ impl FunctionLowerer<'_, '_> {
         args: Vec<Expr>,
         identity: FunctionIdentity,
     ) -> Expr {
-        let (params, args) = params
+        let (params, args): (Vec<_>, Vec<_>) = params
             .into_iter()
             .zip(args)
             .map(|(ty, arg)| {
@@ -519,7 +740,70 @@ impl FunctionLowerer<'_, '_> {
                 }
             })
             .unzip();
-        self.call_c_bridge(name, params, ret, args, identity)
+        let ret_opt = (!matches!(ret, rust::Type::Unit)).then_some(&ret);
+        let matches_decl = |decl: &rust::ExternFnDecl| {
+            decl.params.len() == params.len()
+                && decl
+                    .params
+                    .iter()
+                    .zip(&params)
+                    .all(|(param, ty)| &param.ty == ty)
+                && decl.ret.as_ref() == ret_opt
+        };
+        let rust_name = match self.dependencies.bridges.get(&name) {
+            None => name.clone(),
+            Some(decl) if matches_decl(decl) => name.clone(),
+            Some(_) => {
+                // Multiple distinct Rust structs can share one ABI tag (e.g. `m8a4` or `ci8a4`).
+                // Emit a distinct Rust declaration with `#[link_name]` rather than transmuting
+                // through another struct whose padding bytes LLVM may drop.
+                let mut suffix = 1usize;
+                loop {
+                    let candidate = format!("{name}__{suffix}");
+                    match self.dependencies.bridges.get(&candidate) {
+                        Some(decl) if matches_decl(decl) => break candidate,
+                        Some(_) => suffix += 1,
+                        None => {
+                            self.dependencies.bridges.insert(
+                                candidate.clone(),
+                                rust::ExternFnDecl {
+                                    attrs: vec![Attr::LinkName(name.clone())],
+                                    name: candidate.clone(),
+                                    identity,
+                                    declared_type: None,
+                                    trusted_headers: Default::default(),
+                                    params: params
+                                        .iter()
+                                        .enumerate()
+                                        .map(|(index, ty)| FnParam {
+                                            comments: Vec::new(),
+                                            name: format!("_{index}"),
+                                            mutable: false,
+                                            ty: ty.clone(),
+                                            spelling: Default::default(),
+                                        })
+                                        .collect(),
+                                    variadic: false,
+                                    ret: (!matches!(ret, rust::Type::Unit)).then(|| ret.clone()),
+                                    noreturn: false,
+                                    safe: false,
+                                },
+                            );
+                            break candidate;
+                        }
+                    }
+                }
+            }
+        };
+        if rust_name == name {
+            return self.call_c_bridge(name, params, ret, args, identity);
+        }
+        unsafe_op(Expr::Call {
+            func: Box::new(Expr::var(rust_name.into())),
+            args,
+            binding: CallBinding::Generated,
+            unsafe_: rust::Unsafe(false),
+        })
     }
 }
 
