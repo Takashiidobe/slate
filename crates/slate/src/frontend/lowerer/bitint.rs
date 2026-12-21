@@ -627,18 +627,7 @@ impl FunctionLowerer<'_, '_> {
         op: ir::ArithOp,
         left: &ir::Value,
         right: &ir::Value,
-        semantics: &ir::ArithSema,
     ) -> Result<Option<Expr>> {
-        if is_trap_overflow(semantics)
-            && let Some((method, message)) = checked_trap_method(op)
-        {
-            return Ok(Some(checked_expect(
-                self.lower_value(left)?,
-                method,
-                vec![self.lower_value(right)?],
-                message,
-            )));
-        }
         let method = match op {
             ir::ArithOp::Add => "wrapping_add",
             ir::ArithOp::Sub => "wrapping_sub",
@@ -859,12 +848,7 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
-    pub(super) fn lower_small_bitint_trap(
-        &mut self,
-        exact: Expr,
-        ty: &ir::Type,
-        message: &str,
-    ) -> Result<Expr> {
+    pub(super) fn lower_small_bitint_trap(&mut self, exact: Expr, ty: &ir::Type) -> Result<Expr> {
         let Some((_, _, container)) = odd_width(self.tables.resolve_type(ty)) else {
             return Ok(exact);
         };
@@ -888,17 +872,16 @@ impl FunctionLowerer<'_, '_> {
                     Some(container_ty),
                     Some(narrowed),
                 ),
+                Stmt::Expr(Expr::Macro {
+                    name: "assert_eq".into(),
+                    args: vec![
+                        var(&narrow_temp),
+                        var(&exact_temp),
+                        Expr::Str("_BitInt overflow".into()),
+                    ],
+                }),
             ],
-            tail: Some(Box::new(checked_expect(
-                Expr::Binary {
-                    op: BinOp::Eq,
-                    lhs: Box::new(var(&narrow_temp)),
-                    rhs: Box::new(var(&exact_temp)),
-                },
-                "then_some",
-                vec![var(&narrow_temp)],
-                message,
-            ))),
+            tail: Some(Box::new(var(&narrow_temp))),
         })))
     }
 
@@ -908,21 +891,7 @@ impl FunctionLowerer<'_, '_> {
         op: ir::ArithOp,
         left: &ir::Value,
         right: &ir::Value,
-        semantics: &ir::ArithSema,
     ) -> Result<Option<Expr>> {
-        if is_trap_overflow(semantics)
-            && let Some((method, message)) = checked_trap_method(op)
-        {
-            let exact = checked_expect(
-                self.lower_value(left)?,
-                method,
-                vec![self.lower_value(right)?],
-                message,
-            );
-            return self
-                .lower_small_bitint_trap(exact, &value.ty, message)
-                .map(Some);
-        }
         let method = match op {
             ir::ArithOp::Add => "wrapping_add",
             ir::ArithOp::Sub => "wrapping_sub",

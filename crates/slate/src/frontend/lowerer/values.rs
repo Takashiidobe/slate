@@ -1,3 +1,4 @@
+use super::libc_calls::method_call;
 use super::*;
 use rustc_apfloat::{
     Float,
@@ -2197,21 +2198,33 @@ impl FunctionLowerer<'_, '_> {
                 op,
                 left,
                 right,
-                semantics,
+                semantics:
+                    ir::ArithSema::Integer {
+                        overflow: ir::Overflow::Trap,
+                    },
+            } if let Some(method) = overflow_method(*op)
+                && !matches!(self.tables.resolve_type(&value.ty), ir::Type::Vector { .. }) =>
+            {
+                let exact = Expr::MethodCall {
+                    recv: Box::new(self.lower_value(left)?),
+                    method: format!("strict_{method}"),
+                    args: vec![self.lower_value(right)?],
+                    unsafe_: rust::Unsafe(false),
+                };
+                self.lower_small_bitint_trap(exact, &value.ty)?
+            }
+            ValueKind::Arith {
+                op, left, right, ..
             } if self.tables.wide_int(&value.ty).is_some()
-                && let Some(lowered) =
-                    self.lower_wide_int_arith(*op, left, right, semantics)? =>
+                && let Some(lowered) = self.lower_wide_int_arith(*op, left, right)? =>
             {
                 lowered
             }
             ValueKind::Arith {
-                op,
-                left,
-                right,
-                semantics,
+                op, left, right, ..
             } if is_small_bit_precise(self.tables.resolve_type(&value.ty))
                 && let Some(lowered) =
-                    self.lower_small_bitint_arith(value, *op, left, right, semantics)? =>
+                    self.lower_small_bitint_arith(value, *op, left, right)? =>
             {
                 lowered
             }
@@ -2238,24 +2251,6 @@ impl FunctionLowerer<'_, '_> {
                     args: vec![self.lower_value(right)?],
                     unsafe_: rust::Unsafe(false),
                 }
-            }
-            ValueKind::Arith {
-                op: op @ (ir::ArithOp::Add | ir::ArithOp::Sub | ir::ArithOp::Mul),
-                left,
-                right,
-                semantics:
-                    ir::ArithSema::Integer {
-                        overflow: ir::Overflow::Trap,
-                    },
-            } if !matches!(self.tables.resolve_type(&value.ty), ir::Type::Vector { .. }) => {
-                let (method, message) =
-                    checked_trap_method(*op).ok_or_else(|| unsupported_value(value))?;
-                checked_expect(
-                    self.lower_value(left)?,
-                    method,
-                    vec![self.lower_value(right)?],
-                    message,
-                )
             }
             ValueKind::Arith {
                 op,
@@ -2354,76 +2349,35 @@ impl FunctionLowerer<'_, '_> {
                 }
             }
             ValueKind::Unary {
-                op,
+                op: ir::UnaryArithOp::Neg,
                 operand,
-                semantics,
-            } if self.tables.wide_int(&value.ty).is_some() => {
-                let operand = self.lower_value(operand)?;
-                match (op, semantics) {
-                    (
-                        ir::UnaryArithOp::Neg,
-                        ir::ArithSema::Integer {
-                            overflow: ir::Overflow::Trap,
-                        },
-                    ) => checked_expect(
-                        operand,
-                        "checked_neg",
-                        Vec::new(),
-                        "attempt to negate with overflow",
-                    ),
-                    _ => Expr::MethodCall {
-                        recv: Box::new(operand),
-                        method: match op {
-                            ir::UnaryArithOp::Neg => "wrapping_neg",
-                            ir::UnaryArithOp::Not => "bitnot",
-                        }
-                        .into(),
-                        args: Vec::new(),
-                        unsafe_: rust::Unsafe(false),
+                semantics:
+                    ir::ArithSema::Integer {
+                        overflow: ir::Overflow::Trap,
                     },
-                }
+            } if !matches!(self.tables.resolve_type(&value.ty), ir::Type::Vector { .. }) => {
+                let exact = method_call(self.lower_value(operand)?, "strict_neg", Vec::new());
+                self.lower_small_bitint_trap(exact, &value.ty)?
             }
-            ValueKind::Unary {
-                op,
-                operand,
-                semantics,
-            } if is_small_bit_precise(self.tables.resolve_type(&value.ty)) => {
+            ValueKind::Unary { op, operand, .. } if self.tables.wide_int(&value.ty).is_some() => {
+                let method = match op {
+                    ir::UnaryArithOp::Neg => "wrapping_neg",
+                    ir::UnaryArithOp::Not => "bitnot",
+                };
+                method_call(self.lower_value(operand)?, method, Vec::new())
+            }
+            ValueKind::Unary { op, operand, .. }
+                if is_small_bit_precise(self.tables.resolve_type(&value.ty)) =>
+            {
                 let operand = self.lower_value(operand)?;
-                match (op, semantics) {
-                    (
-                        ir::UnaryArithOp::Neg,
-                        ir::ArithSema::Integer {
-                            overflow: ir::Overflow::Trap,
-                        },
-                    ) => {
-                        let exact = checked_expect(
-                            operand,
-                            "checked_neg",
-                            Vec::new(),
-                            "attempt to negate with overflow",
-                        );
-                        self.lower_small_bitint_trap(
-                            exact,
-                            &value.ty,
-                            "attempt to negate with overflow",
-                        )?
-                    }
-                    _ => {
-                        let unary = match op {
-                            ir::UnaryArithOp::Neg => Expr::MethodCall {
-                                recv: Box::new(operand),
-                                method: "wrapping_neg".into(),
-                                args: Vec::new(),
-                                unsafe_: rust::Unsafe(false),
-                            },
-                            ir::UnaryArithOp::Not => Expr::Unary {
-                                op: rust::UnaryOp::Not,
-                                expr: Box::new(operand),
-                            },
-                        };
-                        self.narrow_integer(unary, &value.ty)?
-                    }
-                }
+                let unary = match op {
+                    ir::UnaryArithOp::Neg => method_call(operand, "wrapping_neg", Vec::new()),
+                    ir::UnaryArithOp::Not => Expr::Unary {
+                        op: rust::UnaryOp::Not,
+                        expr: Box::new(operand),
+                    },
+                };
+                self.narrow_integer(unary, &value.ty)?
             }
             ValueKind::Unary {
                 op: ir::UnaryArithOp::Not,
@@ -2466,23 +2420,7 @@ impl FunctionLowerer<'_, '_> {
                         ir::ArithSema::Integer {
                             overflow: ir::Overflow::Wrap,
                         },
-                    ) => Expr::MethodCall {
-                        recv: Box::new(operand),
-                        method: "wrapping_neg".into(),
-                        args: Vec::new(),
-                        unsafe_: rust::Unsafe(false),
-                    },
-                    (
-                        ir::UnaryArithOp::Neg,
-                        ir::ArithSema::Integer {
-                            overflow: ir::Overflow::Trap,
-                        },
-                    ) => checked_expect(
-                        operand,
-                        "checked_neg",
-                        Vec::new(),
-                        "attempt to negate with overflow",
-                    ),
+                    ) => method_call(operand, "wrapping_neg", Vec::new()),
                     _ => {
                         return Err(unsupported_value(value));
                     }

@@ -25,23 +25,19 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-ftrapv" }
 // CHECK-NEXT: fn neg_i32(x: i32) -> i32 {
-// CHECK-NEXT:     x.checked_neg().expect("attempt to negate with overflow")
+// CHECK-NEXT:     x.strict_neg()
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn neg_i64(x: i64) -> i64 {
-// CHECK-NEXT:     x.checked_neg().expect("attempt to negate with overflow")
+// CHECK-NEXT:     x.strict_neg()
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn neg_i8(x: i8) -> i8 {
-// CHECK-NEXT:     (x as i32).checked_neg().expect("attempt to negate with overflow") as i8
+// CHECK-NEXT:     (x as i32).strict_neg() as i8
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn neg_const() -> i32 {
-// CHECK-NEXT:     (-127i32)
-// CHECK-NEXT:         .checked_sub(1i32)
-// CHECK-NEXT:         .expect("attempt to subtract with overflow")
-// CHECK-NEXT:         .checked_neg()
-// CHECK-NEXT:         .expect("attempt to negate with overflow")
+// CHECK-NEXT:     (-127i32).strict_sub(1i32).strict_neg()
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

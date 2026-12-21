@@ -32,31 +32,31 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-ftrapv" }
 // CHECK-NEXT: fn add_i32(a: i32, b: i32) -> i32 {
-// CHECK-NEXT:     a.checked_add(b).expect("attempt to add with overflow")
+// CHECK-NEXT:     a.strict_add(b)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sub_i32(a: i32, b: i32) -> i32 {
-// CHECK-NEXT:     a.checked_sub(b).expect("attempt to subtract with overflow")
+// CHECK-NEXT:     a.strict_sub(b)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mul_i32(a: i32, b: i32) -> i32 {
-// CHECK-NEXT:     a.checked_mul(b).expect("attempt to multiply with overflow")
+// CHECK-NEXT:     a.strict_mul(b)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn add_i64(a: i64, b: i64) -> i64 {
-// CHECK-NEXT:     a.checked_add(b).expect("attempt to add with overflow")
+// CHECK-NEXT:     a.strict_add(b)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn add_const() -> i32 {
-// CHECK-NEXT:     20i32.checked_add(22i32).expect("attempt to add with overflow")
+// CHECK-NEXT:     20i32.strict_add(22i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn update_ops(mut x: i32) -> i32 {
-// CHECK-NEXT:     x = x.checked_add(3i32).expect("attempt to add with overflow");
-// CHECK-NEXT:     x = x.checked_sub(1i32).expect("attempt to subtract with overflow");
-// CHECK-NEXT:     x = x.checked_mul(2i32).expect("attempt to multiply with overflow");
-// CHECK-NEXT:     x = x.checked_add(1i32).expect("attempt to add with overflow");
-// CHECK-NEXT:     x = x.checked_sub(1i32).expect("attempt to subtract with overflow");
+// CHECK-NEXT:     x = x.strict_add(3i32);
+// CHECK-NEXT:     x = x.strict_sub(1i32);
+// CHECK-NEXT:     x = x.strict_mul(2i32);
+// CHECK-NEXT:     x = x.strict_add(1i32);
+// CHECK-NEXT:     x = x.strict_sub(1i32);
 // CHECK-NEXT:     x
 // CHECK-NEXT: }
 // CHECK-EMPTY:

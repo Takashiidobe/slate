@@ -9,38 +9,6 @@ pub(super) fn overflow_method(op: ir::ArithOp) -> Option<&'static str> {
     }
 }
 
-pub(super) fn checked_trap_method(op: ir::ArithOp) -> Option<(&'static str, &'static str)> {
-    Some(match op {
-        ir::ArithOp::Add => ("checked_add", "attempt to add with overflow"),
-        ir::ArithOp::Sub => ("checked_sub", "attempt to subtract with overflow"),
-        ir::ArithOp::Mul => ("checked_mul", "attempt to multiply with overflow"),
-        _ => return None,
-    })
-}
-
-pub(super) fn is_trap_overflow(semantics: &ir::ArithSema) -> bool {
-    matches!(
-        semantics,
-        ir::ArithSema::Integer {
-            overflow: ir::Overflow::Trap,
-        }
-    )
-}
-
-pub(super) fn checked_expect(recv: Expr, method: &str, args: Vec<Expr>, message: &str) -> Expr {
-    Expr::MethodCall {
-        recv: Box::new(Expr::MethodCall {
-            recv: Box::new(recv),
-            method: method.into(),
-            args,
-            unsafe_: rust::Unsafe(false),
-        }),
-        method: "expect".into(),
-        args: vec![Expr::Str(message.into())],
-        unsafe_: rust::Unsafe(false),
-    }
-}
-
 impl FunctionLowerer<'_, '_> {
     pub(super) fn lower_overflow(
         &mut self,

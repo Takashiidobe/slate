@@ -31,33 +31,37 @@ int main(void) {
 // CHECK-NEXT: //! { dg-options "-std=c23 -ftrapv" }
 // CHECK-NEXT: fn add24(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i32 = a.checked_add(b).expect("attempt to add with overflow");
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i32 = a.strict_add(b);
 // CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i32 = ([[T_0]] as i32) << 8 >> 8;
-// CHECK-NEXT:         ([[T_1]] == [[T_0]]).then_some([[T_1]]).expect("attempt to add with overflow")
+// CHECK-NEXT:         assert_eq!([[T_1]], [[T_0]], "_BitInt overflow");
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sub24(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: i32 = a.checked_sub(b).expect("attempt to subtract with overflow");
+// CHECK-NEXT:         let [[T_0]]: i32 = a.strict_sub(b);
 // CHECK-NEXT:         let [[T_1]]: i32 = ([[T_0]] as i32) << 8 >> 8;
-// CHECK-NEXT:         ([[T_1]] == [[T_0]]).then_some([[T_1]]).expect("attempt to subtract with overflow")
+// CHECK-NEXT:         assert_eq!([[T_1]], [[T_0]], "_BitInt overflow");
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mul24(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: i32 = a.checked_mul(b).expect("attempt to multiply with overflow");
+// CHECK-NEXT:         let [[T_0]]: i32 = a.strict_mul(b);
 // CHECK-NEXT:         let [[T_1]]: i32 = ([[T_0]] as i32) << 8 >> 8;
-// CHECK-NEXT:         ([[T_1]] == [[T_0]]).then_some([[T_1]]).expect("attempt to multiply with overflow")
+// CHECK-NEXT:         assert_eq!([[T_1]], [[T_0]], "_BitInt overflow");
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn neg24(a: i32) -> i32 {
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: i32 = a.checked_neg().expect("attempt to negate with overflow");
+// CHECK-NEXT:         let [[T_0]]: i32 = a.strict_neg();
 // CHECK-NEXT:         let [[T_1]]: i32 = ([[T_0]] as i32) << 8 >> 8;
-// CHECK-NEXT:         ([[T_1]] == [[T_0]]).then_some([[T_1]]).expect("attempt to negate with overflow")
+// CHECK-NEXT:         assert_eq!([[T_1]], [[T_0]], "_BitInt overflow");
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -65,27 +69,27 @@ int main(void) {
 // CHECK-NEXT:     a: bitint::BInt<128, 2, 16, bitint::A8>,
 // CHECK-NEXT:     b: bitint::BInt<128, 2, 16, bitint::A8>,
 // CHECK-NEXT: ) -> bitint::BInt<128, 2, 16, bitint::A8> {
-// CHECK-NEXT:     return a.checked_add(b).expect("attempt to add with overflow");
+// CHECK-NEXT:     return a.strict_add(b);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sub128(
 // CHECK-NEXT:     a: bitint::BInt<128, 2, 16, bitint::A8>,
 // CHECK-NEXT:     b: bitint::BInt<128, 2, 16, bitint::A8>,
 // CHECK-NEXT: ) -> bitint::BInt<128, 2, 16, bitint::A8> {
-// CHECK-NEXT:     return a.checked_sub(b).expect("attempt to subtract with overflow");
+// CHECK-NEXT:     return a.strict_sub(b);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mul128(
 // CHECK-NEXT:     a: bitint::BInt<128, 2, 16, bitint::A8>,
 // CHECK-NEXT:     b: bitint::BInt<128, 2, 16, bitint::A8>,
 // CHECK-NEXT: ) -> bitint::BInt<128, 2, 16, bitint::A8> {
-// CHECK-NEXT:     return a.checked_mul(b).expect("attempt to multiply with overflow");
+// CHECK-NEXT:     return a.strict_mul(b);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn neg128(
 // CHECK-NEXT:     a: bitint::BInt<128, 2, 16, bitint::A8>,
 // CHECK-NEXT: ) -> bitint::BInt<128, 2, 16, bitint::A8> {
-// CHECK-NEXT:     return a.checked_neg().expect("attempt to negate with overflow");
+// CHECK-NEXT:     return a.strict_neg();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

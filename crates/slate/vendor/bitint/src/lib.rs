@@ -49,6 +49,54 @@ pub struct BUint<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: A
     bytes: [u8; BYTES],
 }
 
+macro_rules! checked_and_strict_arithmetic {
+    () => {
+        pub fn checked_add(self, rhs: Self) -> Option<Self> {
+            let (out, overflow) = self.overflowing_add(rhs);
+            (!overflow).then_some(out)
+        }
+
+        pub fn checked_sub(self, rhs: Self) -> Option<Self> {
+            let (out, overflow) = self.overflowing_sub(rhs);
+            (!overflow).then_some(out)
+        }
+
+        pub fn checked_mul(self, rhs: Self) -> Option<Self> {
+            let (out, overflow) = self.overflowing_mul(rhs);
+            (!overflow).then_some(out)
+        }
+
+        pub fn checked_neg(self) -> Option<Self> {
+            let (out, overflow) = self.overflowing_neg();
+            (!overflow).then_some(out)
+        }
+
+        pub fn strict_add(self, rhs: Self) -> Self {
+            let (out, overflow) = self.overflowing_add(rhs);
+            assert!(!overflow, "attempt to add with overflow");
+            out
+        }
+
+        pub fn strict_sub(self, rhs: Self) -> Self {
+            let (out, overflow) = self.overflowing_sub(rhs);
+            assert!(!overflow, "attempt to subtract with overflow");
+            out
+        }
+
+        pub fn strict_mul(self, rhs: Self) -> Self {
+            let (out, overflow) = self.overflowing_mul(rhs);
+            assert!(!overflow, "attempt to multiply with overflow");
+            out
+        }
+
+        pub fn strict_neg(self) -> Self {
+            let (out, overflow) = self.overflowing_neg();
+            assert!(!overflow, "attempt to negate with overflow");
+            out
+        }
+    };
+}
+
 macro_rules! byte_traits {
     ($name:ident) => {
         impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> PartialEq
@@ -450,25 +498,7 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BU
         (self.wrapping_neg(), self != Self::ZERO)
     }
 
-    pub fn checked_add(self, rhs: Self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_add(rhs);
-        (!overflow).then_some(out)
-    }
-
-    pub fn checked_sub(self, rhs: Self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_sub(rhs);
-        (!overflow).then_some(out)
-    }
-
-    pub fn checked_mul(self, rhs: Self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_mul(rhs);
-        (!overflow).then_some(out)
-    }
-
-    pub fn checked_neg(self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_neg();
-        (!overflow).then_some(out)
-    }
+    checked_and_strict_arithmetic!();
 
     pub fn saturating_add(self, rhs: Self) -> Self {
         let (out, overflow) = self.overflowing_add(rhs);
@@ -957,25 +987,7 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BI
         (self.wrapping_neg(), self == Self::min_value())
     }
 
-    pub fn checked_add(self, rhs: Self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_add(rhs);
-        (!overflow).then_some(out)
-    }
-
-    pub fn checked_sub(self, rhs: Self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_sub(rhs);
-        (!overflow).then_some(out)
-    }
-
-    pub fn checked_mul(self, rhs: Self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_mul(rhs);
-        (!overflow).then_some(out)
-    }
-
-    pub fn checked_neg(self) -> Option<Self> {
-        let (out, overflow) = self.overflowing_neg();
-        (!overflow).then_some(out)
-    }
+    checked_and_strict_arithmetic!();
 
     fn saturated_bound(self) -> Self {
         if self.to_limbs().is_negative() {
