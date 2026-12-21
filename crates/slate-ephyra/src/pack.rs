@@ -23,12 +23,15 @@ pub struct Batch {
     pub cases: Vec<Case>,
     pub source: String,
     lines: Vec<Range<usize>>,
+    pub rustflags: Vec<String>,
+    pub dispatched: bool,
     pub alone: Option<&'static str>,
 }
 
 pub struct Built {
     pub names: Vec<String>,
     pub binary: Option<PathBuf>,
+    pub dispatched: bool,
 }
 
 pub struct Failure {
@@ -69,12 +72,13 @@ fn settle(
     name: &str,
     outcome: &mut Outcome,
 ) -> Result<(), String> {
-    let compiled = runtime.compile(kind, &batch.source, dir, name)?;
+    let compiled = runtime.compile(kind, &batch.source, &batch.rustflags, dir, name)?;
     outcome.compiles += 1;
     if compiled.ok() {
         outcome.built.push(Built {
             names: batch.cases.iter().map(|case| case.name.clone()).collect(),
             binary: compiled.binary,
+            dispatched: batch.dispatched,
         });
         return Ok(());
     }
@@ -93,7 +97,13 @@ fn settle(
     let mut failing = BTreeSet::new();
     for &index in &suspects {
         let alone = self::emit(vec![batch.cases[index].clone()], batch.alone);
-        let compiled = runtime.compile(kind, &alone.source, dir, &format!("{name}_{index}"))?;
+        let compiled = runtime.compile(
+            kind,
+            &alone.source,
+            &alone.rustflags,
+            dir,
+            &format!("{name}_{index}"),
+        )?;
         outcome.compiles += 1;
         if !compiled.ok() {
             outcome.failures.push(Failure {
@@ -239,6 +249,12 @@ fn classify(program: &Program) -> Result<(Key, Symbols), &'static str> {
     Ok((Key::of(program), symbols))
 }
 
+fn exports_main(program: &Program) -> bool {
+    program.items.iter().any(|item| {
+        matches!(item, Item::Fn(FnDef { name, attrs, .. }) if symbol(attrs, name) == Some("main"))
+    })
+}
+
 fn has_entry(program: &Program) -> bool {
     program.items.iter().any(
         |item| matches!(item, Item::Fn(FnDef { name, vis: Visibility::Pub, .. }) if name == "main"),
@@ -343,13 +359,24 @@ fn emit(cases: Vec<Case>, alone: Option<&'static str>) -> Batch {
         .items
         .push(Item::CrateAttrs(crate_attrs.into_iter().collect()));
     packed.items.extend(modules);
+    let units = [(String::new(), packed)];
+    let rustflags = c2rust::project::rustflags::crate_codegen_rustflags(&units).unwrap_or_default();
+    let [(_, packed)] = units;
     let mut source = packed.emit();
     let lines = case_lines(&source, cases.len());
-    source.push_str(&dispatcher(&cases));
+    let dispatched = !cases.iter().any(|case| exports_main(&case.program));
+    if dispatched {
+        source.push_str(&dispatcher(
+            &cases,
+            packed.regparm > 0 && packed.runtime.has_std(),
+        ));
+    }
     Batch {
         cases,
         source,
         lines,
+        rustflags,
+        dispatched,
         alone,
     }
 }
@@ -393,7 +420,7 @@ fn call_arm(index: usize, call: &Call) -> String {
     )
 }
 
-fn dispatcher(cases: &[Case]) -> String {
+fn dispatcher(cases: &[Case], std_arguments: bool) -> String {
     let mut calls = String::new();
     let mut arms = String::new();
     for (index, case) in cases.iter().enumerate() {
@@ -440,6 +467,25 @@ fn __slate_ephyra_call(case: usize, argv: *mut *mut core::ffi::c_char, start: us
             ),
         )
     };
+    let prologue = if std_arguments {
+        "    let arguments: Vec<std::ffi::CString> = std::env::args_os()
+        .map(|argument| std::ffi::CString::new(std::os::unix::ffi::OsStringExt::into_vec(argument)).unwrap())
+        .collect();
+    let mut pointers: Vec<*mut core::ffi::c_char> = arguments
+        .iter()
+        .map(|argument| argument.as_ptr().cast_mut())
+        .chain(core::iter::once(core::ptr::null_mut()))
+        .collect();
+    let argc = arguments.len() as i32;
+    let argv = pointers.as_mut_ptr();
+    unsafe extern \"C\" {
+        static mut environ: *mut *mut core::ffi::c_char;
+    }
+    let envp = unsafe { environ };
+"
+    } else {
+        ""
+    };
     format!(
         "
 #[unsafe(no_mangle)]
@@ -448,7 +494,7 @@ unsafe extern \"C-unwind\" fn main(
     argv: *mut *mut core::ffi::c_char,
     envp: *mut *mut core::ffi::c_char,
 ) -> i32 {{
-    if argc < 2 {{
+{prologue}    if argc < 2 {{
         return 99;
     }}
 {multi}    let case: usize = unsafe {{ core::ffi::CStr::from_ptr(*argv.add(1)) }}

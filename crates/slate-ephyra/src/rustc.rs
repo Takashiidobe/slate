@@ -284,6 +284,7 @@ impl Runtime {
         &self,
         emit: Emit,
         source: &str,
+        rustflags: &[String],
         dir: &Path,
         name: &str,
     ) -> Result<Compiled, String> {
@@ -294,6 +295,7 @@ impl Runtime {
         let mut rustc = Command::new(&self.rustc);
         rustc
             .args(&self.rustc_args)
+            .args(rustflags)
             .arg("--error-format=json")
             .arg("--crate-name")
             .arg(&crate_name);
@@ -575,7 +577,7 @@ impl Unit {
             }
             Unit::Single { name, source } => (name, source),
         };
-        let compiled = runtime.compile(emit, source, dir, name)?;
+        let compiled = runtime.compile(emit, source, &[], dir, name)?;
         let mut outcome = Outcome {
             compiles: 1,
             ..Outcome::default()
@@ -584,6 +586,7 @@ impl Unit {
             outcome.built.push(Built {
                 names: vec![name.clone()],
                 binary: compiled.binary,
+                dispatched: false,
             });
         } else {
             outcome.failures.push(Failure {
@@ -595,6 +598,21 @@ impl Unit {
     }
 }
 
+fn dg_options(path: &Path) -> Vec<String> {
+    let source = std::fs::read_to_string(path).unwrap_or_default();
+    source
+        .lines()
+        .filter_map(|line| {
+            let rest = line
+                .split_once("{ dg-options \"")
+                .or_else(|| line.split_once("{ dg-additional-options \""))?
+                .1;
+            Some(rest.split_once('"')?.0)
+        })
+        .flat_map(|flags| shlex::split(flags).unwrap_or_default())
+        .collect()
+}
+
 fn stem(path: &Path) -> String {
     path.file_stem()
         .map(|stem| stem.to_string_lossy().into_owned())
@@ -604,7 +622,8 @@ fn stem(path: &Path) -> String {
 fn single_units(files: &[PathBuf], bench: &Bench) -> Vec<Unit> {
     let targets = [bench.triple.clone()];
     parallel(files, bench.jobs, |path| {
-        let source = c2rust::api::translate_targets_with_args(path, &[], &targets).ok()?;
+        let source =
+            c2rust::api::translate_targets_with_args(path, &dg_options(path), &targets).ok()?;
         Some(Unit::Single {
             name: stem(path),
             source,
@@ -616,9 +635,11 @@ fn single_units(files: &[PathBuf], bench: &Bench) -> Vec<Unit> {
 }
 
 fn packed_units(files: &[PathBuf], bench: &Bench, size: usize) -> Vec<Unit> {
-    let args = [format!("--target={}", bench.triple)];
+    let target = format!("--target={}", bench.triple);
     let cases: Vec<crate::pack::Case> = parallel(files, bench.jobs, |path| {
         let name = stem(path);
+        let mut args = dg_options(path);
+        args.push(target.clone());
         let (module, sources) = c2rust::api::slate_ir_with_args(path, &args).ok()?;
         let program = c2rust::api::lower_module_entry(&module, &sources, &name).ok()?;
         Some(crate::pack::Case {
@@ -826,14 +847,17 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
     );
 
     if bench.run {
-        let dispatched = bench.pack.is_some();
         let runs: Vec<(&str, &Path, Option<String>)> = outcomes
             .iter()
             .flat_map(|outcome| &outcome.built)
             .filter_map(|built| Some((built, built.binary.as_deref()?)))
             .flat_map(|(built, binary)| {
                 built.names.iter().enumerate().map(move |(case, name)| {
-                    (name.as_str(), binary, dispatched.then(|| case.to_string()))
+                    (
+                        name.as_str(),
+                        binary,
+                        built.dispatched.then(|| case.to_string()),
+                    )
                 })
             })
             .collect();

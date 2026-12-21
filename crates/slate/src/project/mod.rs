@@ -5,5 +5,6 @@ pub mod manifest;
 pub mod matrix;
 pub mod merge;
 pub mod plan;
+pub mod rustflags;
 pub mod splice;
 pub mod target_spec;
