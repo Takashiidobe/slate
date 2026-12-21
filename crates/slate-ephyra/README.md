@@ -140,6 +140,20 @@ where the source is defined. That file is the lifted source module, with a
 `crates/slate/tests/fixtures` differential fixture to check and promote by hand:
 `refine ... --emit-c target/ephyra/refine`.
 
+## Lowering fuzz
+
+`slate-ephyra fuzz-lowering [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
+generates integer IR (as `fuzz-ir`), runs the interpreter on edge and random
+inputs, and lowers each case to Rust with `lower_module_entry`. It then builds
+`--pack` cases per crate with rustc against prebuilt runtime rlibs and runs
+each case once over all its inputs. The dispatcher `main` takes the case index
+and then the arguments, and prints one `{:?}` result per input. Inputs on which
+the interpreter stops (UB, trap, unsupported, out of fuel) are dropped, and so
+is a case with no defined input left. Findings, each with a `fuzz-ir` replay
+line, are lowering errors, Rust that rustc rejects (attributed per case by
+`pack::build`), a nonzero exit or timeout, and a printed value that differs from
+the interpreter's. It is x86_64 only, because the generator targets x86_64.
+
 ## Fixtures
 
 `tests/fixtures/interp/*.c` (`// INTERP-ARGS:`) and `tests/fixtures/refine/*.c`

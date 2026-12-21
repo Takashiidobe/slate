@@ -10,6 +10,13 @@ use std::path::{Path, PathBuf};
 pub struct Case {
     pub name: String,
     pub program: Program,
+    pub call: Option<Call>,
+}
+
+#[derive(Clone)]
+pub struct Call {
+    pub function: String,
+    pub arity: usize,
 }
 
 pub struct Batch {
@@ -315,11 +322,7 @@ fn emit(cases: Vec<Case>, alone: Option<&'static str>) -> Batch {
     };
     let mut crate_attrs = BTreeSet::from([CrateAttr::NoMain]);
     let mut modules = Vec::new();
-    let mut entries = Vec::new();
     for (index, case) in cases.iter().enumerate() {
-        if has_entry(&case.program) {
-            entries.push(index);
-        }
         let mut items = Vec::new();
         for item in &case.program.items {
             match item {
@@ -342,7 +345,7 @@ fn emit(cases: Vec<Case>, alone: Option<&'static str>) -> Batch {
     packed.items.extend(modules);
     let mut source = packed.emit();
     let lines = case_lines(&source, cases.len());
-    source.push_str(&dispatcher(&entries));
+    source.push_str(&dispatcher(&cases));
     Batch {
         cases,
         source,
@@ -366,15 +369,53 @@ fn case_lines(source: &str, cases: usize) -> Vec<Range<usize>> {
     starts.windows(2).map(|pair| pair[0]..pair[1]).collect()
 }
 
-fn dispatcher(entries: &[usize]) -> String {
-    let arms: String = entries
-        .iter()
-        .map(|index| {
-            format!(
-                "        {index} => unsafe {{ case_{index}::main(argc - 1, argv.add(1), envp) }},\n"
-            )
-        })
+fn call_arm(index: usize, call: &Call) -> String {
+    let arguments: Vec<String> = (0..call.arity)
+        .map(|k| format!("__slate_ephyra_arg(argv, at + {k}).parse().unwrap()"))
         .collect();
+    let invoke = format!(
+        "println!(\"{{:?}}\", unsafe {{ case_{index}::{}({}) }})",
+        call.function,
+        arguments.join(", ")
+    );
+    if call.arity == 0 {
+        return format!("        {index} => {{ {invoke}; 0 }}\n");
+    }
+    format!(
+        "        {index} => {{
+            let mut at = 2;
+            while at + {arity} <= argc as usize {{
+                {invoke};
+                at += {arity};
+            }}
+            0
+        }}\n",
+        arity = call.arity
+    )
+}
+
+fn dispatcher(cases: &[Case]) -> String {
+    let mut calls = false;
+    let mut arms = String::new();
+    for (index, case) in cases.iter().enumerate() {
+        if let Some(call) = &case.call {
+            calls = true;
+            arms.push_str(&call_arm(index, call));
+        } else if has_entry(&case.program) {
+            arms.push_str(&format!(
+                "        {index} => unsafe {{ case_{index}::main(argc - 1, argv.add(1), envp) }},\n"
+            ));
+        }
+    }
+    let argument = if calls {
+        "
+fn __slate_ephyra_arg(argv: *mut *mut core::ffi::c_char, at: usize) -> &'static str {
+    unsafe { core::ffi::CStr::from_ptr(*argv.add(at)) }.to_str().unwrap()
+}
+"
+    } else {
+        ""
+    };
     format!(
         "
 #[unsafe(no_mangle)]
@@ -396,6 +437,6 @@ unsafe extern \"C-unwind\" fn main(
 {arms}        _ => 99,
     }}
 }}
-"
+{argument}"
     )
 }

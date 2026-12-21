@@ -5,6 +5,7 @@ mod facts;
 mod fuzz_ir;
 mod interp;
 mod lift;
+mod lowering;
 mod native;
 mod pack;
 mod passes;
@@ -31,6 +32,8 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                            [--passes P,..|all] [--slot before|after|both] [--inputs N]
                            [--edge-limit N] [--exhaustive-bits N] [--jobs N]
+  slate-ephyra fuzz-lowering [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
+                             [--inputs N] [--pack N] [--jobs N] [--debug-assertions] [--out DIR]
   slate-ephyra fuzz-facts [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                           [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--jobs N]
   slate-ephyra check-facts FILE.c|FILE.ir [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--seed N]
@@ -609,6 +612,13 @@ fn main() -> ExitCode {
             let mut raw = std::env::args().skip(1);
             match raw.next().as_deref() {
                 Some("fuzz-ir") => match fuzz_ir::run(raw) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("{error}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("fuzz-lowering") => match lowering::fuzz(raw) {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(error) => {
                         eprintln!("{error}");

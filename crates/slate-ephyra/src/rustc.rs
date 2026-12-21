@@ -387,7 +387,7 @@ impl Runtime {
     pub fn run(
         &self,
         binary: &Path,
-        arg: Option<&str>,
+        args: &[String],
         timeout: Duration,
     ) -> Result<Option<Output>, String> {
         let mut command = match self.toolchain.runner {
@@ -398,7 +398,7 @@ impl Runtime {
             }
             [] => Command::new(binary),
         };
-        command.args(arg);
+        command.args(args);
         if let Some(dir) = binary.parent() {
             command.current_dir(dir);
         }
@@ -621,7 +621,11 @@ fn packed_units(files: &[PathBuf], bench: &Bench, size: usize) -> Vec<Unit> {
         let name = stem(path);
         let (module, sources) = c2rust::api::slate_ir_with_args(path, &args).ok()?;
         let program = c2rust::api::lower_module_entry(&module, &sources, &name).ok()?;
-        Some(crate::pack::Case { name, program })
+        Some(crate::pack::Case {
+            name,
+            program,
+            call: None,
+        })
     })
     .into_iter()
     .flatten()
@@ -721,7 +725,11 @@ fn c_files(paths: &[PathBuf]) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-fn parallel<T: Sync, R: Send>(items: &[T], jobs: usize, f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+pub(crate) fn parallel<T: Sync, R: Send>(
+    items: &[T],
+    jobs: usize,
+    f: impl Fn(&T) -> R + Sync,
+) -> Vec<R> {
     let next = AtomicUsize::new(0);
     let mut results: Vec<(usize, R)> = std::thread::scope(|scope| {
         let workers: Vec<_> = (0..jobs.min(items.len()).max(1))
@@ -831,7 +839,7 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
             .collect();
         let started = Instant::now();
         let outputs = parallel(&runs, bench.jobs, |(_, binary, arg)| {
-            runtime.run(binary, arg.as_deref(), Duration::from_secs(5))
+            runtime.run(binary, arg.as_slice(), Duration::from_secs(5))
         });
         let elapsed = started.elapsed().as_secs_f64();
         let mut timeouts = 0;
