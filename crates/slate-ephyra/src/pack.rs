@@ -1,17 +1,128 @@
+use crate::rustc::{self, Emit};
 use c2rust::backend::rust_ast::{
     Attr, CrateAttr, ExternDecl, FnDef, Item, Program, Runtime, Visibility,
 };
 use std::collections::BTreeSet;
+use std::ops::Range;
+use std::path::{Path, PathBuf};
 
+#[derive(Clone)]
 pub struct Case {
     pub name: String,
     pub program: Program,
 }
 
 pub struct Batch {
-    pub names: Vec<String>,
+    pub cases: Vec<Case>,
     pub source: String,
+    lines: Vec<Range<usize>>,
     pub alone: Option<&'static str>,
+}
+
+pub struct Built {
+    pub names: Vec<String>,
+    pub binary: Option<PathBuf>,
+}
+
+pub struct Failure {
+    pub name: String,
+    pub error: String,
+}
+
+#[derive(Default)]
+pub struct Outcome {
+    pub built: Vec<Built>,
+    pub failures: Vec<Failure>,
+    pub compiles: usize,
+}
+
+impl Batch {
+    fn case_at(&self, line: usize) -> Option<usize> {
+        self.lines.iter().position(|range| range.contains(&line))
+    }
+}
+
+pub fn build(
+    runtime: &rustc::Runtime,
+    emit: Emit,
+    batch: &Batch,
+    dir: &Path,
+    name: &str,
+) -> Result<Outcome, String> {
+    let mut outcome = Outcome::default();
+    settle(runtime, emit, batch, dir, name, &mut outcome)?;
+    Ok(outcome)
+}
+
+fn settle(
+    runtime: &rustc::Runtime,
+    kind: Emit,
+    batch: &Batch,
+    dir: &Path,
+    name: &str,
+    outcome: &mut Outcome,
+) -> Result<(), String> {
+    let compiled = runtime.compile(kind, &batch.source, dir, name)?;
+    outcome.compiles += 1;
+    if compiled.ok() {
+        outcome.built.push(Built {
+            names: batch.cases.iter().map(|case| case.name.clone()).collect(),
+            binary: compiled.binary,
+        });
+        return Ok(());
+    }
+    let errors = compiled.errors();
+    if let [case] = &batch.cases[..] {
+        outcome.failures.push(Failure {
+            name: case.name.clone(),
+            error: errors[0].rendered.clone(),
+        });
+        return Ok(());
+    }
+    let suspects: BTreeSet<usize> = errors
+        .iter()
+        .filter_map(|error| batch.case_at(error.line?))
+        .collect();
+    let mut failing = BTreeSet::new();
+    for &index in &suspects {
+        let alone = self::emit(vec![batch.cases[index].clone()], batch.alone);
+        let compiled = runtime.compile(kind, &alone.source, dir, &format!("{name}_{index}"))?;
+        outcome.compiles += 1;
+        if !compiled.ok() {
+            outcome.failures.push(Failure {
+                name: batch.cases[index].name.clone(),
+                error: compiled.errors()[0].rendered.clone(),
+            });
+            failing.insert(index);
+        }
+    }
+    let mut cases = batch.cases.clone();
+    if failing.is_empty() {
+        let back = cases.split_off(cases.len() / 2);
+        for (half, cases) in [("a", cases), ("b", back)] {
+            let half_batch = self::emit(cases, batch.alone);
+            settle(
+                runtime,
+                kind,
+                &half_batch,
+                dir,
+                &format!("{name}{half}"),
+                outcome,
+            )?;
+        }
+        return Ok(());
+    }
+    let rest: Vec<Case> = cases
+        .into_iter()
+        .enumerate()
+        .filter(|(index, _)| !failing.contains(index))
+        .map(|(_, case)| case)
+        .collect();
+    if rest.is_empty() {
+        return Ok(());
+    }
+    let rest = self::emit(rest, batch.alone);
+    settle(runtime, kind, &rest, dir, &format!("{name}r"), outcome)
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -205,37 +316,54 @@ fn emit(cases: Vec<Case>, alone: Option<&'static str>) -> Batch {
     let mut crate_attrs = BTreeSet::from([CrateAttr::NoMain]);
     let mut modules = Vec::new();
     let mut entries = Vec::new();
-    let mut names = Vec::new();
-    for (index, case) in cases.into_iter().enumerate() {
+    for (index, case) in cases.iter().enumerate() {
         if has_entry(&case.program) {
             entries.push(index);
         }
         let mut items = Vec::new();
-        for item in case.program.items {
+        for item in &case.program.items {
             match item {
-                Item::CrateAttrs(attrs) => crate_attrs.extend(attrs),
-                item => items.push(item),
+                Item::CrateAttrs(attrs) => crate_attrs.extend(attrs.iter().cloned()),
+                item => items.push(item.clone()),
             }
         }
-        packed.macro_outcomes.extend(case.program.macro_outcomes);
+        packed
+            .macro_outcomes
+            .extend(case.program.macro_outcomes.iter().cloned());
         modules.push(Item::InlineMod {
             vis: Visibility::Pub,
             name: format!("case_{index}").into(),
             items,
         });
-        names.push(case.name);
     }
     packed
         .items
         .push(Item::CrateAttrs(crate_attrs.into_iter().collect()));
     packed.items.extend(modules);
     let mut source = packed.emit();
+    let lines = case_lines(&source, cases.len());
     source.push_str(&dispatcher(&entries));
     Batch {
-        names,
+        cases,
         source,
+        lines,
         alone,
     }
+}
+
+fn case_lines(source: &str, cases: usize) -> Vec<Range<usize>> {
+    let mut starts = Vec::with_capacity(cases + 1);
+    for (number, line) in source.lines().enumerate() {
+        if line
+            .strip_prefix("pub mod case_")
+            .and_then(|rest| rest.strip_suffix(" {"))
+            == Some(starts.len().to_string().as_str())
+        {
+            starts.push(number + 1);
+        }
+    }
+    starts.push(source.lines().count() + 1);
+    starts.windows(2).map(|pair| pair[0]..pair[1]).collect()
 }
 
 fn dispatcher(entries: &[usize]) -> String {

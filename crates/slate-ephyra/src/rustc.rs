@@ -1,3 +1,4 @@
+use crate::pack::{Built, Failure, Outcome};
 use slate_cargo_toml as cargo_toml;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
@@ -84,12 +85,64 @@ pub struct Runtime {
 pub struct Compiled {
     pub output: Output,
     pub binary: Option<PathBuf>,
+    source: PathBuf,
+}
+
+pub struct RustcError {
+    pub line: Option<usize>,
+    pub rendered: String,
 }
 
 impl Compiled {
     pub fn ok(&self) -> bool {
         self.output.status.success()
     }
+
+    pub fn errors(&self) -> Vec<RustcError> {
+        let source = self.source.to_string_lossy();
+        let mut errors: Vec<RustcError> = String::from_utf8_lossy(&self.output.stderr)
+            .lines()
+            .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+            .filter(|diagnostic| {
+                diagnostic["level"]
+                    .as_str()
+                    .is_some_and(|level| level.starts_with("error"))
+                    && !diagnostic["message"]
+                        .as_str()
+                        .is_some_and(|message| message.starts_with("aborting due to"))
+            })
+            .map(|diagnostic| RustcError {
+                line: source_line(&diagnostic, &source),
+                rendered: diagnostic["rendered"]
+                    .as_str()
+                    .or(diagnostic["message"].as_str())
+                    .unwrap_or("")
+                    .to_string(),
+            })
+            .collect();
+        if errors.is_empty() {
+            errors.push(RustcError {
+                line: None,
+                rendered: String::from_utf8_lossy(&self.output.stderr).into_owned(),
+            });
+        }
+        errors
+    }
+}
+
+fn source_line(diagnostic: &serde_json::Value, source: &str) -> Option<usize> {
+    let spans = diagnostic["spans"].as_array()?;
+    let primary = spans.iter().filter(|span| span["is_primary"] == true);
+    let secondary = spans.iter().filter(|span| span["is_primary"] != true);
+    primary.chain(secondary).find_map(|span| {
+        let mut span = span;
+        loop {
+            if span["file_name"] == source {
+                return span["line_start"].as_u64().map(|line| line as usize);
+            }
+            span = span.get("expansion")?.get("span")?;
+        }
+    })
 }
 
 fn write_if_changed(path: &Path, contents: &[u8]) -> Result<(), String> {
@@ -241,6 +294,7 @@ impl Runtime {
         let mut rustc = Command::new(&self.rustc);
         rustc
             .args(&self.rustc_args)
+            .arg("--error-format=json")
             .arg("--crate-name")
             .arg(&crate_name);
         let binary = match emit {
@@ -269,7 +323,11 @@ impl Runtime {
             .arg(&source_path)
             .output()
             .map_err(|e| format!("spawn rustc: {e}"))?;
-        Ok(Compiled { output, binary })
+        Ok(Compiled {
+            output,
+            binary,
+            source: source_path,
+        })
     }
 
     fn shim(
@@ -491,10 +549,50 @@ fn rustc_args(
     Ok(args)
 }
 
-struct Unit {
-    name: String,
-    source: String,
-    members: Vec<(String, Option<String>)>,
+enum Unit {
+    Single {
+        name: String,
+        source: String,
+    },
+    Packed {
+        name: String,
+        batch: crate::pack::Batch,
+    },
+}
+
+impl Unit {
+    fn cases(&self) -> usize {
+        match self {
+            Unit::Single { .. } => 1,
+            Unit::Packed { batch, .. } => batch.cases.len(),
+        }
+    }
+
+    fn compile(&self, runtime: &Runtime, emit: Emit, dir: &Path) -> Result<Outcome, String> {
+        let (name, source) = match self {
+            Unit::Packed { name, batch } => {
+                return crate::pack::build(runtime, emit, batch, dir, name);
+            }
+            Unit::Single { name, source } => (name, source),
+        };
+        let compiled = runtime.compile(emit, source, dir, name)?;
+        let mut outcome = Outcome {
+            compiles: 1,
+            ..Outcome::default()
+        };
+        if compiled.ok() {
+            outcome.built.push(Built {
+                names: vec![name.clone()],
+                binary: compiled.binary,
+            });
+        } else {
+            outcome.failures.push(Failure {
+                name: name.clone(),
+                error: compiled.errors().swap_remove(0).rendered,
+            });
+        }
+        Ok(outcome)
+    }
 }
 
 fn stem(path: &Path) -> String {
@@ -507,10 +605,9 @@ fn single_units(files: &[PathBuf], bench: &Bench) -> Vec<Unit> {
     let targets = [bench.triple.clone()];
     parallel(files, bench.jobs, |path| {
         let source = c2rust::api::translate_targets_with_args(path, &[], &targets).ok()?;
-        Some(Unit {
+        Some(Unit::Single {
             name: stem(path),
             source,
-            members: vec![(stem(path), None)],
         })
     })
     .into_iter()
@@ -537,15 +634,9 @@ fn packed_units(files: &[PathBuf], bench: &Bench, size: usize) -> Vec<Unit> {
             if batch.alone.is_some() {
                 singles += 1;
             }
-            Unit {
+            Unit::Packed {
                 name: format!("batch{index}"),
-                source: batch.source,
-                members: batch
-                    .names
-                    .into_iter()
-                    .enumerate()
-                    .map(|(case, name)| (name, Some(case.to_string())))
-                    .collect(),
+                batch,
             }
         })
         .collect();
@@ -659,14 +750,6 @@ fn parallel<T: Sync, R: Send>(items: &[T], jobs: usize, f: impl Fn(&T) -> R + Sy
     results.into_iter().map(|(_, result)| result).collect()
 }
 
-fn first_error(stderr: &[u8]) -> String {
-    String::from_utf8_lossy(stderr)
-        .lines()
-        .find(|line| line.starts_with("error"))
-        .unwrap_or("")
-        .to_string()
-}
-
 pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
     let bench = parse_bench(raw)?;
     let files = c_files(&bench.paths)?;
@@ -686,7 +769,7 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
         Some(size) => packed_units(&files, &bench, size),
         None => single_units(&files, &bench),
     };
-    let cases: usize = units.iter().map(|unit| unit.members.len()).sum();
+    let cases: usize = units.iter().map(Unit::cases).sum();
     println!(
         "translated {cases}/{} into {} crates in {:.2}s",
         files.len(),
@@ -706,44 +789,44 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
         }
     };
     let started = Instant::now();
-    let compiled = parallel(&units, bench.jobs, |unit| {
-        runtime.compile(bench.emit, &unit.source, &dir, &unit.name)
-    });
+    let outcomes = parallel(&units, bench.jobs, |unit| {
+        unit.compile(&runtime, bench.emit, &dir)
+    })
+    .into_iter()
+    .collect::<Result<Vec<_>, _>>()?;
     let elapsed = started.elapsed().as_secs_f64();
     let mut failed = 0;
-    for (unit, compiled) in units.iter().zip(&compiled) {
-        let error = match compiled {
-            Ok(compiled) if compiled.ok() => continue,
-            Ok(compiled) => first_error(&compiled.output.stderr),
-            Err(error) => error.lines().next().unwrap_or("").to_string(),
-        };
-        failed += unit.members.len();
-        println!("FAIL {} ({} cases): {error}", unit.name, unit.members.len());
+    for failure in outcomes.iter().flat_map(|outcome| &outcome.failures) {
+        failed += 1;
+        let error = failure.error.lines().next().unwrap_or("");
+        println!("FAIL {}: {error}", failure.name);
     }
     println!(
-        "{} {cases} cases in {} crates in {elapsed:.2}s ({:.1}/s, jobs={}), {failed} failed",
+        "{} {cases} cases in {} crates ({} rustc runs) in {elapsed:.2}s ({:.1}/s, jobs={}), {failed} failed",
         if bench.emit == Emit::Check {
             "checked"
         } else {
             "built"
         },
         units.len(),
+        outcomes
+            .iter()
+            .map(|outcome| outcome.compiles)
+            .sum::<usize>(),
         cases as f64 / elapsed,
         bench.jobs,
     );
 
     if bench.run {
-        let runs: Vec<(&str, &Path, Option<String>)> = units
+        let dispatched = bench.pack.is_some();
+        let runs: Vec<(&str, &Path, Option<String>)> = outcomes
             .iter()
-            .zip(&compiled)
-            .filter_map(|(unit, compiled)| match compiled {
-                Ok(compiled) if compiled.ok() => Some((unit, compiled.binary.as_deref()?)),
-                _ => None,
-            })
-            .flat_map(|(unit, binary)| {
-                unit.members
-                    .iter()
-                    .map(move |(name, arg)| (name.as_str(), binary, arg.clone()))
+            .flat_map(|outcome| &outcome.built)
+            .filter_map(|built| Some((built, built.binary.as_deref()?)))
+            .flat_map(|(built, binary)| {
+                built.names.iter().enumerate().map(move |(case, name)| {
+                    (name.as_str(), binary, dispatched.then(|| case.to_string()))
+                })
             })
             .collect();
         let started = Instant::now();
