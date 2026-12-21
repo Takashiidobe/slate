@@ -2877,16 +2877,16 @@ impl FunctionLowerer<'_, '_> {
                 arguments,
                 ..
             } if self.tables.builtin_name(*id) == Some("__debugbreak") => {
-                if !arguments.is_empty()
-                    || !matches!(
-                        self.tables.target.family,
-                        TargetFamily::X86 | TargetFamily::X86_64
-                    )
-                {
+                if !arguments.is_empty() {
                     return Err(unsupported_value(value));
                 }
+                let instruction = match self.tables.target.family {
+                    TargetFamily::X86 | TargetFamily::X86_64 => "int3",
+                    TargetFamily::AArch64 => "brk #0xF000",
+                    _ => return Err(unsupported_value(value)),
+                };
                 let mut line = asm_out::Passthrough::new();
-                line.text("int3");
+                line.text(instruction);
                 Expr::Block(Box::new(rust::Block {
                     stmts: vec![Stmt::InlineAsm(rust::InlineAsm {
                         template: AsmTemplate::new().with(line),
@@ -2905,20 +2905,19 @@ impl FunctionLowerer<'_, '_> {
                 let [code] = arguments.as_slice() else {
                     return Err(unsupported_value(value));
                 };
-                if !matches!(
-                    self.tables.target.family,
-                    TargetFamily::X86 | TargetFamily::X86_64
-                ) {
-                    return Err(unsupported_value(value));
-                }
+                let (instruction, register) = match self.tables.target.family {
+                    TargetFamily::X86 | TargetFamily::X86_64 => ("int 0x29", "ecx"),
+                    TargetFamily::AArch64 => ("brk #0xF003", "w0"),
+                    _ => return Err(unsupported_value(value)),
+                };
                 let code = cast_integer(self.lower_value(code)?, rust::Type::Prim(Prim::U32));
                 let mut line = asm_out::Passthrough::new();
-                line.text("int 0x29");
+                line.text(instruction);
                 Expr::Block(Box::new(rust::Block {
                     stmts: vec![Stmt::InlineAsm(rust::InlineAsm {
                         template: AsmTemplate::new().with(line),
                         operands: vec![rust::AsmOperand::In {
-                            reg: rust::AsmReg::Explicit("ecx".into()),
+                            reg: rust::AsmReg::Explicit(register.into()),
                             value: code,
                         }],
                         options: vec![
