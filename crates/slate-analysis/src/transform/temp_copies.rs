@@ -44,7 +44,7 @@ fn forward(
         ..
     } = scan;
     candidates.retain(|copy, _| {
-        !in_macro.contains(copy) && !cx.captured.contains(copy) && def_use.only_read(*copy)
+        !in_macro.contains(copy) && !cx.captured.contains(copy) && def_use.only_plain_reads(*copy)
     });
     if candidates.is_empty() {
         return false;

@@ -1,4 +1,4 @@
-use foldhash::HashMap;
+use foldhash::{HashMap, HashSet};
 use slate_ir::*;
 use slate_parser::ast::{MacroExpansionId, Span};
 use std::ops::Range;
@@ -38,6 +38,7 @@ pub struct BindingMutability {
 #[derive(Default)]
 pub(crate) struct DefUse {
     uses: HashMap<BindingId, Vec<(u32, Access)>>,
+    non_plain_reads: HashSet<BindingId>,
     locals: Vec<BindingId>,
     bodies: HashMap<BindingId, Range<u32>>,
     extents: HashMap<BindingId, Range<u32>>,
@@ -98,24 +99,18 @@ impl DefUse {
             })
     }
 
-    pub fn single_read(&self, binding: BindingId) -> bool {
-        matches!(
-            self.uses.get(&binding).map(Vec::as_slice),
-            Some([(_, Access::Read)])
-        )
-    }
-
-    pub fn written_twice_then_read(&self, binding: BindingId) -> bool {
+    pub fn written_twice_then_plain_read(&self, binding: BindingId) -> bool {
         matches!(
             self.uses.get(&binding).map(Vec::as_slice),
             Some([(_, Access::Write), (_, Access::Write), (_, Access::Read)])
-        )
+        ) && !self.non_plain_reads.contains(&binding)
     }
 
-    pub fn only_read(&self, binding: BindingId) -> bool {
+    pub fn only_plain_reads(&self, binding: BindingId) -> bool {
         self.uses
             .get(&binding)
             .is_some_and(|uses| uses.iter().all(|(_, access)| *access == Access::Read))
+            && !self.non_plain_reads.contains(&binding)
     }
 
     pub fn never_changes(&self, binding: BindingId) -> bool {
@@ -779,7 +774,12 @@ impl Walker<'_> {
         match kind {
             ValueKind::Read { place, ordering } => {
                 match place.kind {
-                    PlaceKind::Binding(id) => self.record(id, Access::Read),
+                    PlaceKind::Binding(id) => {
+                        if ordering.is_some() || !place.access.is_plain() {
+                            self.def_use.non_plain_reads.insert(id);
+                        }
+                        self.record(id, Access::Read);
+                    }
                     _ if ordering.is_none() && place.access.is_plain() => {
                         self.access_place(place, Access::ReadProjection);
                     }

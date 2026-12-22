@@ -327,7 +327,7 @@ impl Context<'_> {
         let Statement::Temporary { id, .. } = statement else {
             return None;
         };
-        if !self.def_use.single_read(*id) {
+        if self.def_use.uses(*id).len() != 1 || !self.def_use.only_plain_reads(*id) {
             return None;
         }
         self.initializer_site(statement, following, tail)
@@ -349,7 +349,7 @@ impl Context<'_> {
             return None;
         };
         let (id, ty) = (*id, ty.clone());
-        if !self.def_use.written_twice_then_read(id) {
+        if !self.def_use.written_twice_then_plain_read(id) {
             return None;
         }
         let branches = body.get(index + 1)?;

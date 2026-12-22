@@ -1,0 +1,60 @@
+// SLOT: after
+
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    fn %0 @volatile_read(%1 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+        let %2: u32 [synthetic] = read<u32>(%1);
+        return read<u32, volatile>(%2);
+    }
+    fn %3 @atomic_read(%4 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+        let %5: u32 [synthetic] = read<u32>(%4);
+        return read<u32, atomic=seq_cst>(%5);
+    }
+    fn %6 @plain_read(%7 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+        let %8: u32 [synthetic] = read<u32>(%7);
+        return read<u32>(%8);
+    }
+    fn %9 @mixed_reads(%10 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+        let %11: u32 [synthetic] = read<u32>(%10);
+        let %12 y: u32 [storage=automatic] = read<u32, volatile>(%11);
+        return read<u32>(%11);
+    }
+}
+
+// CHECK-LABEL:     fn %0 @volatile_read(%1 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %2: u32 [synthetic] = read<u32>(%1);
+// CHECK-NEXT:         return read<u32, volatile>(%2);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %3 @atomic_read(%4 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %5: u32 [synthetic] = read<u32>(%4);
+// CHECK-NEXT:         return read<u32, atomic=seq_cst>(%5);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %6 @plain_read(%7 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         return read<u32>(%7);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %9 @mixed_reads(%10 x: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %11: u32 [synthetic] = read<u32>(%10);
+// CHECK-NEXT:         let %12 y: u32 [storage=automatic] = read<u32, volatile>(%11);
+// CHECK-NEXT:         return read<u32>(%11);
+// CHECK-NEXT:     }

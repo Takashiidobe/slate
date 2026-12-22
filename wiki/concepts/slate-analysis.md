@@ -1052,11 +1052,12 @@ benchmark showed no analysis that SSA would make asymptotically cheaper.
   `Argument` (direct address or fixed-array argument), `Escape` (other address
   uses, place operand, asm operand, OpenMP clause, nested-function or
   `__block` capture, `cleanup`), or `Capture` (a VLA extent named by a type, or
-  a by-value block capture: a read with no value site, so never a
-  `single_read`). DefUse stops at inner functions; it sees their captures at
+  a by-value block capture: a read with no value site, so it cannot
+  be substituted). DefUse stops at inner functions; it sees their captures at
   the literal, not their bodies. An update (`x += 1`,
-  compare-exchange) is both a read and a write. `single_read(b)` is true when
-  `b`'s only use is one `Read`.
+  compare-exchange) is both a read and a write. `only_plain_reads(b)` requires at
+  least one use, all direct reads with plain access and no atomic ordering.
+  Qualified reads still count as reads for other analyses.
 - Each loop and switch records its body's range, so "inside this loop" is a
   range test. Labels, asm, SEH `__try` and OpenMP regions, and every `case` with
   its switch's position, are recorded to reject unstructured regions.
@@ -1127,7 +1128,7 @@ and after the strip, for temporaries inside expansions macro_keep dropped. A
 temporary qualifies when all of these hold:
 
 - the temporary has an initializer, is not
-  `unsequenced`, has the initializer's type, has exactly one `Read`, and no
+  `unsequenced`, has the initializer's type, has exactly one plain read, and no
   record field type captures it;
 - the read is in one of the next 32 sibling statements (or the list's tail
   value), in that sibling's own values (not a nested body), and not inside a
@@ -1186,7 +1187,8 @@ binds an operand it reads more than once (`*p += 1`, the x86 header builtins,
 a temporary is a plain copy of a parameter, local or other temporary, this pass
 replaces its reads with reads of the source and deletes it. The initializer
 must be exactly a plain read of the source with the same type, and the
-temporary must not be `unsequenced` and must be only read (`only_read`).
+temporary must not be `unsequenced` and must have only plain reads
+(`only_plain_reads`). A volatile or atomic read must keep its original binding.
 Neither may be captured by a record field type, and the copy and its uses must
 be outside kept macro regions. The source must also be one of:
 
