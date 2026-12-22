@@ -1,0 +1,106 @@
+// SLOT: after
+
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    fn %0 @volatile_then(%1 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+        let %2: bool [synthetic];
+        let %3 saved: bool [storage=automatic] = read<bool>(%1);
+        if read<bool>(%1)
+            write<bool, volatile>(%2, read<bool>(%1));
+        else
+            write<bool>(%2, const<bool>(false));
+        return read<bool>(%2);
+    }
+    fn %4 @volatile_else(%5 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+        let %6: bool [synthetic];
+        let %7 saved: bool [storage=automatic] = read<bool>(%5);
+        if read<bool>(%5)
+            write<bool>(%6, read<bool>(%5));
+        else
+            write<bool, volatile>(%6, const<bool>(false));
+        return read<bool>(%6);
+    }
+    fn %8 @both_volatile(%9 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+        let %10: bool [synthetic];
+        if read<bool>(%9)
+            write<bool, volatile>(%10, read<bool>(%9));
+        else
+            write<bool, volatile>(%10, const<bool>(false));
+        return read<bool>(%10);
+    }
+    fn %12 @both_plain(%13 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+        let %14: bool [synthetic];
+        if read<bool>(%13)
+            write<bool>(%14, read<bool>(%13));
+        else
+            write<bool>(%14, const<bool>(false));
+        return read<bool>(%14);
+    }
+    fn %16 @prior_volatile(%17 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+        let %18: bool [synthetic];
+        write<bool, volatile>(%18, const<bool>(true));
+        if read<bool>(%17)
+            write<bool>(%18, read<bool>(%17));
+        else
+            write<bool>(%18, const<bool>(false));
+        return read<bool>(%18);
+    }
+}
+
+// CHECK-LABEL:     fn %0 @volatile_then(%1 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %2: bool [synthetic];
+// CHECK-NEXT:         let %3 saved: bool [storage=automatic] = read<bool>(%1);
+// CHECK-NEXT:         if read<bool>(%1)
+// CHECK-NEXT:             write<bool, volatile>(%2, read<bool>(%1));
+// CHECK-NEXT:         else
+// CHECK-NEXT:             write<bool>(%2, const<bool>(false));
+// CHECK-NEXT:         return read<bool>(%2);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %4 @volatile_else(%5 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %6: bool [synthetic];
+// CHECK-NEXT:         let %7 saved: bool [storage=automatic] = read<bool>(%5);
+// CHECK-NEXT:         if read<bool>(%5)
+// CHECK-NEXT:             write<bool>(%6, read<bool>(%5));
+// CHECK-NEXT:         else
+// CHECK-NEXT:             write<bool, volatile>(%6, const<bool>(false));
+// CHECK-NEXT:         return read<bool>(%6);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %8 @both_volatile(%9 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %10: bool [synthetic];
+// CHECK-NEXT:         if read<bool>(%9)
+// CHECK-NEXT:             write<bool, volatile>(%10, read<bool>(%9));
+// CHECK-NEXT:         else
+// CHECK-NEXT:             write<bool, volatile>(%10, const<bool>(false));
+// CHECK-NEXT:         return read<bool>(%10);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %12 @both_plain(%13 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %14: bool [synthetic] = logical_and<bool>(read<bool>(%13), read<bool>(%13));
+// CHECK-NEXT:         return read<bool>(%14);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %16 @prior_volatile(%17 x: bool) -> bool [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %18: bool [synthetic];
+// CHECK-NEXT:         write<bool, volatile>(%18, const<bool>(true));
+// CHECK-NEXT:         write<bool>(%18, logical_and<bool>(read<bool>(%17), read<bool>(%17)));
+// CHECK-NEXT:         return read<bool>(%18);
+// CHECK-NEXT:     }

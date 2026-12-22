@@ -287,9 +287,10 @@ not only a truth context:
   `(c, from_bool(y), 0)` is `from_bool(c && y)`; the same shapes with `bool`
   arms drop the `from_bool`.
 - Sema lowers `a || f()` as `let t: bool; if a { t = true } else { t = f() != 0 }`.
-  When both arms write one `Temporary` of type `bool` this becomes
-  `let t = a || f() != 0`, which `inline-temps` then moves into its use. A
-  user variable written that way stays an `if`.
+  When both arms use plain writes to the same `bool` temporary this becomes
+  `let t = a || f() != 0`, which `inline-temps` then moves into its use.
+  Only a plain write can become the temporary's initializer. A user variable
+  written that way stays an `if`.
 
 Nothing is rewritten that removes an `explicit` conversion or comparison, a
 `Module::macro_values` node, or a node inside a kept expansion.

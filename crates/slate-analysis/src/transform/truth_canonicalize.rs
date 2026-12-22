@@ -62,6 +62,7 @@ fn initialize(body: &mut Vec<Span<Statement>>, written: &HashSet<BindingId>) {
                 place:
                     Place {
                         kind: PlaceKind::Binding(target),
+                        access,
                         ..
                     },
                 value,
@@ -69,6 +70,7 @@ fn initialize(body: &mut Vec<Span<Statement>>, written: &HashSet<BindingId>) {
                 ..
             } = &mut tail[0].value
             && target == id
+            && access.is_plain()
         {
             *initializer = Some(std::mem::replace(
                 value,
@@ -320,6 +322,7 @@ impl Truth<'_> {
                             place:
                                 Place {
                                     kind: PlaceKind::Binding(id),
+                                    access,
                                     ..
                                 },
                             value,
@@ -328,7 +331,9 @@ impl Truth<'_> {
                         },
                     ..
                 },
-            ] if self.temporaries.contains(id) && self.plain(value) => Some((*id, value)),
+            ] if access.is_plain() && self.temporaries.contains(id) && self.plain(value) => {
+                Some((*id, value))
+            }
             _ => None,
         }
     }
