@@ -177,10 +177,11 @@ where the source is defined. That file is the lifted source module, with a
 ## Lowering fuzz
 
 `slate-fuzz fuzz-lowering [--target T] [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
-generates integer IR for `--target` (x86_64, i686, aarch64 or armv7 Linux), runs the
+generates integer IR for `--target`, runs the
 interpreter on edge and random inputs, and lowers each case to Rust with
 `lower_module_entry`. It then builds `--pack` cases per crate with rustc against
-prebuilt runtime rlibs. Each binary runs once for all its cases:
+prebuilt runtime rlibs. On Linux (x86_64, i686, aarch64 or armv7), each
+binary runs once for all its cases:
 `BINARY multi <case> <count> <args..> ..` prints `#<case>` and then one `{:?}`
 result per input. Any case that is not clean in that run (a mismatch, a missing
 section, a bad exit, a timeout) is rerun alone as `BINARY <case> <args..>`, and
@@ -193,7 +194,20 @@ line, are lowering errors, Rust that rustc rejects (attributed per case by
 the interpreter's. Each finding's replay line is the `fuzz-lowering --seed S --cases 1`
 command that rebuilds that case.
 
-Run either Arm differential with the matching Rust target installed:
+For macOS, install the matching Rust target and use `--out` to keep the
+generated Rust and Mach-O objects:
+
+```bash
+target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-apple-darwin --mode expr --cases 100 --out /tmp/slate-arm64
+target/test-cache/release/slate-fuzz fuzz-lowering --target x86_64-apple-darwin --mode expr --cases 100 --out /tmp/slate-x64
+```
+
+Both Darwin targets stop after `rustc --emit=obj`. Findings cover lowering
+and compilation. Linking, execution and comparison with interpreter results
+are skipped. `rustc-bench` also emits objects for these targets by default,
+accepts `--check` for metadata only and rejects `--run`.
+
+Run either Linux Arm differential with the matching Rust target installed:
 
 ```bash
 target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-unknown-linux-gnu --mode expr --cases 100

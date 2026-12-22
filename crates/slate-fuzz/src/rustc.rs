@@ -30,6 +30,7 @@ const DIRECT: &[&str] = &[
 ];
 
 struct Toolchain {
+    build_mode: Emit,
     linker: Option<&'static str>,
     link_args: &'static [&'static str],
     cc: &'static str,
@@ -41,6 +42,7 @@ struct Toolchain {
 fn toolchain(triple: &str) -> Result<Toolchain, String> {
     match triple {
         "x86_64-unknown-linux-gnu" => Ok(Toolchain {
+            build_mode: Emit::Build,
             linker: None,
             link_args: &[],
             cc: "clang",
@@ -49,6 +51,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             runner: vec![],
         }),
         "i686-unknown-linux-gnu" => Ok(Toolchain {
+            build_mode: Emit::Build,
             linker: Some("clang"),
             link_args: &["--target=i686-linux-gnu"],
             cc: "clang",
@@ -57,6 +60,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             runner: vec![],
         }),
         "aarch64-unknown-linux-gnu" => Ok(Toolchain {
+            build_mode: Emit::Build,
             linker: Some("aarch64-linux-gnu-gcc"),
             link_args: &[],
             cc: "aarch64-linux-gnu-gcc",
@@ -87,6 +91,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
                 path => path,
             };
             Ok(Toolchain {
+                build_mode: Emit::Build,
                 linker: Some(cc),
                 link_args: &[],
                 cc,
@@ -95,6 +100,15 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
                 runner: vec!["qemu-arm-static".into(), "-L".into(), prefix.into()],
             })
         }
+        "aarch64-apple-darwin" | "x86_64-apple-darwin" => Ok(Toolchain {
+            build_mode: Emit::Object,
+            linker: None,
+            link_args: &[],
+            cc: "clang",
+            cc_args: &[],
+            ar: "llvm-ar",
+            runner: vec![],
+        }),
         _ => Err(format!("rustc: no toolchain for {triple}")),
     }
 }
@@ -102,6 +116,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Emit {
     Check,
+    Object,
     Build,
 }
 
@@ -311,6 +326,10 @@ impl Runtime {
         })
     }
 
+    pub fn build_mode(&self) -> Emit {
+        self.toolchain.build_mode
+    }
+
     pub fn compile(
         &self,
         emit: Emit,
@@ -336,6 +355,13 @@ impl Runtime {
                     .arg("--emit=metadata")
                     .arg("-o")
                     .arg(dir.join(format!("{name}.rmeta")));
+                None
+            }
+            Emit::Object => {
+                rustc
+                    .arg("--emit=obj")
+                    .arg("-o")
+                    .arg(dir.join(format!("{name}.o")));
                 None
             }
             Emit::Build => {
@@ -811,13 +837,19 @@ pub(crate) fn parallel<T: Sync, R: Send>(
 }
 
 pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
-    let bench = parse_bench(raw)?;
+    let mut bench = parse_bench(raw)?;
     let files = c_files(&bench.paths)?;
     if files.is_empty() {
         return Err("rustc-bench: no C files".into());
     }
     let started = Instant::now();
     let runtime = Runtime::prepare(&bench.triple, bench.debug_assertions)?;
+    if bench.emit == Emit::Build {
+        bench.emit = runtime.build_mode();
+        if bench.run && bench.emit != Emit::Build {
+            return Err(format!("--run is unavailable for {}", bench.triple));
+        }
+    }
     println!(
         "runtime {} ready in {:.2}s",
         runtime.triple,
@@ -863,10 +895,10 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
     }
     println!(
         "{} {cases} cases in {} crates ({} rustc runs) in {elapsed:.2}s ({:.1}/s, jobs={}), {failed} failed",
-        if bench.emit == Emit::Check {
-            "checked"
-        } else {
-            "built"
+        match bench.emit {
+            Emit::Check => "checked",
+            Emit::Object => "emitted objects for",
+            Emit::Build => "built",
         },
         units.len(),
         outcomes

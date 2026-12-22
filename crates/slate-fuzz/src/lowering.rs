@@ -244,8 +244,9 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     let batches = pack::pack(cases, options.pack);
     let names: Vec<String> = (0..batches.len()).map(|i| format!("lower{i}")).collect();
     let jobs: Vec<(&pack::Batch, &String)> = batches.iter().zip(&names).collect();
+    let emit = runtime.build_mode();
     let outcomes = parallel(&jobs, options.jobs, |(batch, name)| {
-        pack::build(&runtime, Emit::Build, batch, &dir, name)
+        pack::build(&runtime, emit, batch, &dir, name)
     })
     .into_iter()
     .collect::<Result<Vec<_>, _>>()?;
@@ -265,6 +266,15 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
             failure.error,
             replay(seed)
         ));
+    }
+
+    if emit == Emit::Object {
+        println!(
+            "{}: object compilation only, no execution, {} findings",
+            options.target,
+            findings.len()
+        );
+        return report(&findings);
     }
 
     let started = Instant::now();
@@ -344,7 +354,11 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
         cases_run as f64 / total,
         findings.len()
     );
-    for finding in &findings {
+    report(&findings)
+}
+
+fn report(findings: &[String]) -> Result<(), String> {
+    for finding in findings {
         println!("FINDING {finding}");
     }
     if findings.is_empty() {
