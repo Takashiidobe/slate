@@ -146,6 +146,7 @@ struct Printer<'m> {
     temps: u32,
     old: Vec<String>,
     loops: Vec<BindingId>,
+    targets: Vec<BindingId>,
     callees: HashSet<BindingId>,
 }
 
@@ -271,18 +272,28 @@ impl<'m> Printer<'m> {
     }
 
     fn jump(&mut self, id: BindingId, keyword: &str) -> Lift<()> {
-        if self.loops.last() != Some(&id) {
-            return Err(format!("{keyword} out of a non-innermost loop"));
+        if keyword == "continue" && !self.loops.contains(&id) {
+            return Err("continue target is not an enclosing loop".to_owned());
         }
-        self.line(format!("{keyword};"));
+        if !self.targets.contains(&id) {
+            return Err(format!("{keyword} target is not enclosing"));
+        }
+        if self.loops.last() == Some(&id) {
+            self.line(format!("{keyword};"));
+        } else {
+            self.line(format!("goto slate_lift_{keyword}_{};", id.0));
+        }
         Ok(())
     }
 
     fn looped(&mut self, id: BindingId, body: &'m [Span<Statement>]) -> Lift<()> {
         self.loops.push(id);
+        self.targets.push(id);
         self.indent += 1;
         let result = self.block(body);
+        self.line(format!("slate_lift_continue_{}: ;", id.0));
         self.indent -= 1;
+        self.targets.pop();
         self.loops.pop();
         result
     }
@@ -380,6 +391,7 @@ impl<'m> Printer<'m> {
                 self.evaluation(condition, "while (", ") {")?;
                 self.looped(*id, body)?;
                 self.line("}");
+                self.line(format!("slate_lift_break_{}: ;", id.0));
                 Ok(())
             }
             Statement::DoWhile {
@@ -389,7 +401,9 @@ impl<'m> Printer<'m> {
             } => {
                 self.line("do {");
                 self.looped(*id, body)?;
-                self.evaluation(condition, "} while (", ");")
+                self.evaluation(condition, "} while (", ");")?;
+                self.line(format!("slate_lift_break_{}: ;", id.0));
+                Ok(())
             }
             Statement::For {
                 id,
@@ -411,13 +425,20 @@ impl<'m> Printer<'m> {
                 }
                 self.looped(*id, body)?;
                 self.line("}");
+                self.line(format!("slate_lift_break_{}: ;", id.0));
                 self.indent -= 1;
                 self.line("}");
                 Ok(())
             }
             Statement::Break(id) => self.jump(*id, "break"),
             Statement::Continue(id) => self.jump(*id, "continue"),
-            Statement::LabeledBlock { .. } => Err("labeled block".to_owned()),
+            Statement::LabeledBlock { id, body } => {
+                self.targets.push(*id);
+                self.braced(body)?;
+                self.targets.pop();
+                self.line(format!("slate_lift_break_{}: ;", id.0));
+                Ok(())
+            }
             Statement::Write { .. } => Err("atomic write".to_owned()),
             Statement::Fence { .. } => Err("fence".to_owned()),
             Statement::Assert { .. } => Err("assert".to_owned()),
@@ -972,6 +993,7 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
             temps: 0,
             old: Vec::new(),
             loops: Vec::new(),
+            targets: Vec::new(),
             callees: HashSet::new(),
         };
         match printer.function(function) {
@@ -1083,4 +1105,148 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     out.push("    return 0;".to_owned());
     out.push("}".to_owned());
     out.join("\n") + "\n"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::interp::Interpreter;
+    use crate::program::Program;
+    use slate_ir::{Visitor, walk_body};
+    use std::process::Command;
+
+    struct Loops(Vec<BindingId>);
+    impl Visitor for Loops {
+        fn statement(&mut self, statement: &Statement) {
+            match statement {
+                Statement::While { id, .. }
+                | Statement::DoWhile { id, .. }
+                | Statement::For { id, .. } => self.0.push(*id),
+                _ => {}
+            }
+        }
+    }
+
+    struct Retarget {
+        from: BindingId,
+        to: BindingId,
+        continued: bool,
+    }
+    impl Visitor for Retarget {
+        fn rewrite_statement(&mut self, statement: &mut Statement) {
+            if matches!(statement, Statement::Break(id) if *id == self.from) {
+                *statement = if self.continued {
+                    Statement::Continue(self.to)
+                } else {
+                    Statement::Break(self.to)
+                };
+            }
+        }
+    }
+
+    #[test]
+    fn outer_jumps_and_labeled_blocks() {
+        let cases = [
+            (
+                "int f(void) { int n = 0; while (n < 4) { n++; while (1) { break; } n += 10; } return n; }",
+                false,
+                false,
+                "return i32 1",
+            ),
+            (
+                "int f(void) { int n = 0; for (int i = 0; i < 4; i++) { n++; while (1) { break; } n += 10; } return n; }",
+                true,
+                false,
+                "return i32 4",
+            ),
+            (
+                "int f(void) { int n = 0; do { n++; while (1) { break; } n += 10; } while (n < 4); return n; }",
+                true,
+                false,
+                "return i32 4",
+            ),
+            (
+                "int f(void) { int n = 0; while (n < 4) { n++; while (1) { break; } n += 10; } return n; }",
+                false,
+                true,
+                "return i32 1",
+            ),
+        ];
+        let dir = tempfile::tempdir().unwrap();
+        for (source, continued, labeled, expected) in cases {
+            let path = dir.path().join("source.c");
+            std::fs::write(&path, source).unwrap();
+            let mut program = Program::load(&path, &[]).unwrap();
+            let function = &mut program.module.functions[0].value;
+            let body = function.body.as_mut().unwrap();
+            let mut loops = Loops(Vec::new());
+            walk_body(body, &mut loops);
+            assert_eq!(loops.0.len(), 2);
+            let target = if labeled {
+                BindingId(1_000_000)
+            } else {
+                loops.0[0]
+            };
+            walk_body(
+                body,
+                &mut Retarget {
+                    from: loops.0[1],
+                    to: target,
+                    continued,
+                },
+            );
+            if labeled {
+                let index = body
+                    .iter()
+                    .position(|s| matches!(s.value, Statement::While { .. }))
+                    .unwrap();
+                let mut wrapper = body[index].clone();
+                wrapper.id = slate_ir::ast::NodeId::next();
+                wrapper.value = Statement::LabeledBlock {
+                    id: target,
+                    body: vec![body[index].clone()],
+                };
+                body[index] = wrapper;
+            }
+            let function = &program.module.functions[0];
+            let result = Interpreter::new(&program.module).run(function, Vec::new());
+            assert_eq!(program.describe(&result), expected);
+            let text = lift(&program.module, None);
+            assert!(!text.contains("not lifted"), "{text}");
+            let lifted = dir.path().join("lifted.c");
+            std::fs::write(&lifted, &text).unwrap();
+            let reparsed = Program::load(&lifted, &[]).unwrap();
+            let function = reparsed
+                .module
+                .functions
+                .iter()
+                .find(|f| f.name == "f")
+                .unwrap();
+            let result = Interpreter::new(&reparsed.module).run(function, Vec::new());
+            assert_eq!(reparsed.describe(&result), expected, "{text}");
+            for compiler in ["clang", "gcc"] {
+                for flags in [&[][..], &["-m32"][..]] {
+                    let binary = dir.path().join("test");
+                    let output = Command::new(compiler)
+                        .args(flags)
+                        .arg(&lifted)
+                        .arg("-o")
+                        .arg(&binary)
+                        .output()
+                        .unwrap();
+                    assert!(
+                        output.status.success(),
+                        "{}\n{text}",
+                        String::from_utf8_lossy(&output.stderr)
+                    );
+                    let output = Command::new(&binary).output().unwrap();
+                    assert!(output.status.success());
+                    assert_eq!(
+                        String::from_utf8_lossy(&output.stdout).trim(),
+                        format!("@f: {expected}")
+                    );
+                }
+            }
+        }
+    }
 }
