@@ -302,7 +302,7 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
             arguments.extend([index.to_string(), case.len().to_string()]);
             arguments.extend(case.iter().cloned());
         }
-        runtime.run(binary, &arguments, MULTI_TIMEOUT)
+        runtime.run_cases(binary, &arguments, MULTI_TIMEOUT)
     });
     let mut processes = binaries.len();
     let mut suspects: Vec<(&str, PathBuf, Vec<String>)> = Vec::new();
@@ -330,7 +330,7 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     }
     processes += suspects.len();
     let alone = parallel(&suspects, options.jobs, |(_, binary, arguments)| {
-        runtime.run(binary, arguments, Duration::from_secs(5))
+        runtime.run_cases(binary, arguments, Duration::from_secs(5))
     });
     for ((name, _, _), output) in suspects.iter().zip(alone) {
         let expect = &expected[*name];

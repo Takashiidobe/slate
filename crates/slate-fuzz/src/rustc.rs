@@ -42,10 +42,48 @@ struct Toolchain {
 enum Runner {
     Native,
     Qemu(&'static str, PathBuf),
-    Darling(PathBuf),
+    Darling(Darling),
 }
 
-fn darling_sdk() -> Option<PathBuf> {
+struct Darling {
+    sdk: PathBuf,
+    arm64: Option<Arm64Emulator>,
+}
+
+struct Arm64Emulator {
+    command: OsString,
+    loader: PathBuf,
+}
+
+fn arm64_emulator() -> Option<Arm64Emulator> {
+    let command = std::env::var_os("DARLING_EMULATOR_ARM64").or_else(|| {
+        (Path::new("/usr/bin/qemu-aarch64").is_file()
+            && Path::new("/usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1").is_file())
+        .then(|| OsString::from("/usr/bin/qemu-aarch64 -L /usr/aarch64-linux-gnu"))
+    })?;
+    let loader = std::env::var_os("DARLING_EMULATOR_ARM64_LOADER")
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::home_dir()
+                .map(|home| home.join(".local/opt"))
+                .into_iter()
+                .chain([PathBuf::from("/opt")])
+                .map(|dir| dir.join("darling-arm64/libexec/darling/bin/mldr"))
+                .find(|path| path.is_file())
+        })?;
+    let status = Command::new("darling")
+        .args(["status", "--json"])
+        .output()
+        .ok()?;
+    let info: serde_json::Value = serde_json::from_slice(&status.stdout).ok()?;
+    info["image"]["slices"]
+        .as_array()?
+        .iter()
+        .any(|arch| arch == "arm64")
+        .then_some(Arm64Emulator { command, loader })
+}
+
+fn darling_sdk(triple: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     if !std::env::split_paths(&path).any(|dir| dir.join("darling").is_file()) {
         return None;
@@ -54,25 +92,35 @@ fn darling_sdk() -> Option<PathBuf> {
         let data = std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
             .or_else(|| std::env::home_dir().map(|home| home.join(".local/share")))?;
-        Some(data.join("slate/sysroots/x86_64-apple-darwin/SDK"))
+        Some(data.join("slate/sysroots").join(triple).join("SDK"))
     })?;
     sdk.join("usr/lib/libSystem.tbd").is_file().then_some(sdk)
 }
 
+fn darling_toolchain(triple: &str) -> Option<Toolchain> {
+    let (link_args, arm64) = match triple {
+        "x86_64-apple-darwin" => (&["--target=x86_64-apple-darwin", "-fuse-ld=lld"], None),
+        "aarch64-apple-darwin" => (
+            &["--target=arm64-apple-darwin", "-fuse-ld=lld"],
+            Some(arm64_emulator()?),
+        ),
+        _ => return None,
+    };
+    let sdk = darling_sdk(triple)?;
+    Some(Toolchain {
+        build_mode: Emit::Build,
+        linker: Some("clang"),
+        link_args,
+        cc: "clang",
+        cc_args: &link_args[..1],
+        ar: "llvm-ar",
+        runner: Runner::Darling(Darling { sdk, arm64 }),
+    })
+}
+
 fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
-    if !object_only
-        && triple == "x86_64-apple-darwin"
-        && let Some(sdk) = darling_sdk()
-    {
-        return Ok(Toolchain {
-            build_mode: Emit::Build,
-            linker: Some("clang"),
-            link_args: &["--target=x86_64-apple-darwin", "-fuse-ld=lld"],
-            cc: "clang",
-            cc_args: &["--target=x86_64-apple-darwin"],
-            ar: "llvm-ar",
-            runner: Runner::Darling(sdk),
-        });
+    if !object_only && let Some(darling) = darling_toolchain(triple) {
+        return Ok(darling);
     }
     match triple {
         "x86_64-unknown-linux-gnu" => Ok(Toolchain {
@@ -410,8 +458,8 @@ impl Runtime {
             .map_err(|e| format!("write {}: {e}", source_path.display()))?;
         let crate_name = name.replace(|c: char| !c.is_ascii_alphanumeric(), "_");
         let mut rustc = Command::new(&self.rustc);
-        if let Runner::Darling(sdk) = &self.toolchain.runner {
-            rustc.env("SDKROOT", sdk);
+        if let Runner::Darling(darling) = &self.toolchain.runner {
+            rustc.env("SDKROOT", &darling.sdk);
         }
         rustc
             .args(&self.rustc_args)
@@ -474,8 +522,8 @@ impl Runtime {
         let object = dir.join(format!("{name}.shim.o"));
         std::fs::write(&c, shim).map_err(|e| format!("write {}: {e}", c.display()))?;
         let mut cc = Command::new(self.toolchain.cc);
-        if let Runner::Darling(sdk) = &self.toolchain.runner {
-            cc.arg("-isysroot").arg(sdk);
+        if let Runner::Darling(darling) = &self.toolchain.runner {
+            cc.arg("-isysroot").arg(&darling.sdk);
         }
         let output = cc
             .args(self.toolchain.cc_args)
@@ -517,11 +565,43 @@ impl Runtime {
         Ok(Some(library))
     }
 
+    pub fn run_cases(
+        &self,
+        binary: &Path,
+        args: &[String],
+        timeout: Duration,
+    ) -> Result<Option<Output>, String> {
+        if matches!(
+            &self.toolchain.runner,
+            Runner::Darling(Darling { arm64: Some(_), .. })
+        ) {
+            // large argv can make arm64 dyld fail loading libSystem under QEMU.
+            use std::io::{Seek, Write};
+            let mut input = tempfile::tempfile().map_err(|e| e.to_string())?;
+            input
+                .write_all(args.join(" ").as_bytes())
+                .and_then(|_| input.rewind())
+                .map_err(|e| format!("write case inputs: {e}"))?;
+            return self.run_with_input(binary, &["stdin".into()], timeout, input.into());
+        }
+        self.run(binary, args, timeout)
+    }
+
     pub fn run(
         &self,
         binary: &Path,
         args: &[String],
         timeout: Duration,
+    ) -> Result<Option<Output>, String> {
+        self.run_with_input(binary, args, timeout, Stdio::null())
+    }
+
+    fn run_with_input(
+        &self,
+        binary: &Path,
+        args: &[String],
+        timeout: Duration,
+        stdin: Stdio,
     ) -> Result<Option<Output>, String> {
         let mut command = match &self.toolchain.runner {
             Runner::Qemu(runner, prefix) => {
@@ -530,11 +610,16 @@ impl Runtime {
                 command
             }
             Runner::Native => Command::new(binary),
-            Runner::Darling(_) => {
+            Runner::Darling(darling) => {
                 let path = binary
                     .canonicalize()
                     .map_err(|e| format!("{}: {e}", binary.display()))?;
                 let mut command = Command::new("darling");
+                if let Some(arm) = &darling.arm64 {
+                    command
+                        .env("DARLING_EMULATOR_ARM64", &arm.command)
+                        .env("DARLING_EMULATOR_ARM64_LOADER", &arm.loader);
+                }
                 // killing the host launcher can leave the guest running.
                 command
                     .env("LC_ALL", "C")
@@ -554,7 +639,7 @@ impl Runtime {
             command.current_dir(dir);
         }
         let mut child = command
-            .stdin(Stdio::null())
+            .stdin(stdin)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
@@ -594,7 +679,18 @@ impl Runtime {
 #[test]
 #[ignore = "requires Darling, the macOS SDK and the x86_64 Darwin Rust target"]
 fn darling_execution() {
-    let runtime = Runtime::prepare("x86_64-apple-darwin", false, false).unwrap();
+    check_darling_execution("x86_64-apple-darwin");
+}
+
+#[test]
+#[ignore = "requires ARM64 Darling, QEMU, the macOS SDK and the AArch64 Darwin Rust target"]
+fn darling_arm64_execution() {
+    check_darling_execution("aarch64-apple-darwin");
+}
+
+#[cfg(test)]
+fn check_darling_execution(triple: &str) {
+    let runtime = Runtime::prepare(triple, false, false).unwrap();
     assert!(matches!(runtime.toolchain.runner, Runner::Darling(_)));
     let dir = tempfile::tempdir().unwrap();
     let source = r#"fn main() {

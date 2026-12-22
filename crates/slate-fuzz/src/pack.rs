@@ -398,7 +398,7 @@ fn case_lines(source: &str, cases: usize) -> Vec<Range<usize>> {
 
 fn call_arm(index: usize, call: &Call) -> String {
     let arguments: Vec<String> = (0..call.arity)
-        .map(|k| format!("__slate_fuzz_arg(argv, at + {k}).parse().unwrap()"))
+        .map(|k| format!("input[{k}].parse().unwrap()"))
         .collect();
     let invoke = format!(
         "println!(\"{{:?}}\", unsafe {{ case_{index}::{}({}) }})",
@@ -406,14 +406,12 @@ fn call_arm(index: usize, call: &Call) -> String {
         arguments.join(", ")
     );
     if call.arity == 0 {
-        return format!("        {index} => {{ let _ = (start, end); {invoke}; }}\n");
+        return format!("        {index} => {{ {invoke}; }}\n");
     }
     format!(
         "        {index} => {{
-            let mut at = start;
-            while at + {arity} <= end {{
+            for input in args.chunks_exact({arity}) {{
                 {invoke};
-                at += {arity};
             }}
         }}\n",
         arity = call.arity
@@ -427,7 +425,7 @@ fn dispatcher(cases: &[Case], std_arguments: bool) -> String {
         if let Some(call) = &case.call {
             calls.push_str(&call_arm(index, call));
             arms.push_str(&format!(
-                "        {index} => {{ __slate_fuzz_call({index}, argv, 2, argc as usize); 0 }}\n"
+                "        {index} => {{ __slate_fuzz_call({index}, &args[1..]); 0 }}\n"
             ));
         } else if has_entry(&case.program) {
             arms.push_str(&format!(
@@ -435,18 +433,32 @@ fn dispatcher(cases: &[Case], std_arguments: bool) -> String {
             ));
         }
     }
+    let selector = if calls.is_empty() {
+        "unsafe { core::ffi::CStr::from_ptr(*argv.add(1)) }.to_str().ok()"
+    } else {
+        "args.first()"
+    };
     let (multi, helpers) = if calls.is_empty() {
         (String::new(), String::new())
     } else {
         (
-            "    if __slate_fuzz_arg(argv, 1) == \"multi\" {
-        let mut at = 2;
-        while at + 1 < argc as usize {
-            let case: usize = __slate_fuzz_arg(argv, at).parse().unwrap();
-            let count: usize = __slate_fuzz_arg(argv, at + 1).parse().unwrap();
+            "    let text;
+    let args: Vec<&str> = if unsafe { core::ffi::CStr::from_ptr(*argv.add(1)) }.to_bytes() == b\"stdin\" {
+        text = std::io::read_to_string(std::io::stdin()).unwrap();
+        text.split_ascii_whitespace().collect()
+    } else {
+        (1..argc as usize)
+            .map(|i| unsafe { core::ffi::CStr::from_ptr(*argv.add(i)) }.to_str().unwrap())
+            .collect()
+    };
+    if args.first() == Some(&\"multi\") {
+        let mut rest = &args[1..];
+        while rest.len() >= 2 {
+            let case: usize = rest[0].parse().unwrap();
+            let count: usize = rest[1].parse().unwrap();
             println!(\"#{case}\");
-            __slate_fuzz_call(case, argv, at + 2, at + 2 + count);
-            at += 2 + count;
+            __slate_fuzz_call(case, &rest[2..2 + count]);
+            rest = &rest[2 + count..];
         }
         return 0;
     }
@@ -454,11 +466,7 @@ fn dispatcher(cases: &[Case], std_arguments: bool) -> String {
             .to_string(),
             format!(
                 "
-fn __slate_fuzz_arg(argv: *mut *mut core::ffi::c_char, at: usize) -> &'static str {{
-    unsafe {{ core::ffi::CStr::from_ptr(*argv.add(at)) }}.to_str().unwrap()
-}}
-
-fn __slate_fuzz_call(case: usize, argv: *mut *mut core::ffi::c_char, start: usize, end: usize) {{
+fn __slate_fuzz_call(case: usize, args: &[&str]) {{
     match case {{
 {calls}        _ => {{}}
     }}
@@ -497,9 +505,7 @@ unsafe extern \"C-unwind\" fn main(
 {prologue}    if argc < 2 {{
         return 99;
     }}
-{multi}    let case: usize = unsafe {{ core::ffi::CStr::from_ptr(*argv.add(1)) }}
-        .to_str()
-        .ok()
+{multi}    let case: usize = {selector}
         .and_then(|case| case.parse().ok())
         .unwrap_or(usize::MAX);
     unsafe {{ *argv.add(1) = *argv }};

@@ -181,7 +181,7 @@ generates integer IR for `--target`, runs the
 interpreter on edge and random inputs, and lowers each case to Rust with
 `lower_module_entry`. It then builds `--pack` cases per crate with rustc against
 prebuilt runtime rlibs. On Linux (x86_64, i686, aarch64 or armv7) and
-x86_64 macOS with Darling, each
+macOS (x86_64 or aarch64) with Darling, each
 binary runs once for all its cases:
 `BINARY multi <case> <count> <args..> ..` prints `#<case>` and then one `{:?}`
 result per input. Any case that is not clean in that run (a mismatch, a missing
@@ -205,13 +205,34 @@ target/test-cache/release/slate-fuzz fuzz-lowering --target x86_64-apple-darwin 
 
 On Linux, x86_64 macOS runs automatically when `darling` is on PATH and
 the SDK contains `usr/lib/libSystem.tbd`. Set `SDKROOT` to the macOS SDK
-or use Slate's registered `x86_64-apple-darwin/SDK` under the XDG data
+or use Slate's registered `slate/sysroots/<triple>/SDK` under the XDG data
 directory. Linking uses clang and ld64.lld. The runner uses Darling's
 guest Perl to set a timeout before executing each binary. Tested with
 AUR `darling-bin` 0.1.20260608-3. A failed startup probe stops the run
 before fuzzing so setup errors are reported once.
 
-Without Darling or the SDK, and on arm64 macOS, the default is object
+For aarch64 macOS on x86_64 Linux, use matching [Darling nightly archives](https://downloads.darlinghq.org/#/nightly/)
+for the x86_64 host, universal Mach-O image and ARM64 host. Extract the
+ARM64 host separately for its Linux loader. Tested with 20261221
+(`a187a99405`). The Intel-only AUR release lacks the ARM64 libraries.
+
+Execution is automatic when `darling status --json` lists `arm64` in
+`image.slices` and the emulator and loader are available. Slate sets
+[Darling's emulator variables](https://docs.darlinghq.org/external-emulators.html)
+on ARM64 child processes. To override either default, prefix a single run:
+
+```bash
+DARLING_EMULATOR_ARM64="/usr/bin/qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+DARLING_EMULATOR_ARM64_LOADER="$HOME/.local/opt/darling-arm64/libexec/darling/bin/mldr" \
+target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-apple-darwin --mode expr --cases 1000
+```
+
+The loader search also checks `/opt/darling-arm64/libexec/darling/bin/mldr`.
+Large argument lists can cause dyld failures under QEMU. The ARM64 runner
+passes the same numeric arguments as whitespace-separated text through
+standard input to `BINARY stdin` for both batches and solo retries.
+
+Without the runner prerequisites or SDK, the default is object
 compilation only. Use `fuzz-lowering --object-only` to force this mode.
 It skips linking, execution and comparison with interpreter results.
 `rustc-bench` accepts `--check` for metadata only and `--run` when a
