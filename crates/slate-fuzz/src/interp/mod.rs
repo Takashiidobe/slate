@@ -4288,6 +4288,9 @@ impl<'m> Interpreter<'m> {
         semantics: ArithSema,
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
+        if matches!(resolve_type(self.module, &value.ty)?, Type::Complex(_)) {
+            return self.complex_arith(value, op, left, right, semantics, obs);
+        }
         if matches!(resolve_type(self.module, &value.ty)?, Type::Vector { .. }) {
             return self.vector_arith(value, op, left, right, semantics, obs);
         }

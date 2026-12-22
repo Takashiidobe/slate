@@ -52,6 +52,75 @@ impl Components {
 }
 
 impl<'m> Interpreter<'m> {
+    pub(super) fn complex_arith(
+        &mut self,
+        value: &Value,
+        op: ArithOp,
+        left: &'m Value,
+        right: &'m Value,
+        semantics: ArithSema,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        if !matches!(op, ArithOp::Add | ArithOp::Sub) {
+            return unsupported(format!("complex {op}"));
+        }
+        let at = site(value, op);
+        let shape = self.components(&value.ty)?;
+        let left_complex = matches!(resolve_type(self.module, &left.ty)?, Type::Complex(_));
+        let right_complex = matches!(resolve_type(self.module, &right.ty)?, Type::Complex(_));
+        let unpack = |this: &mut Self,
+                      operand: &'m Value,
+                      complex: bool,
+                      obs: &mut Option<&mut dyn Observer>|
+         -> Result<(Val, Option<Val>), Stop> {
+            if complex {
+                let parts = this.components(&operand.ty)?;
+                if parts.element != shape.element {
+                    return unsupported("incompatible complex components");
+                }
+                let bytes = this.component_bytes(operand, obs)?;
+                Ok((
+                    this.component(&parts, &bytes, 0, &at)?,
+                    Some(this.component(&parts, &bytes, 1, &at)?),
+                ))
+            } else {
+                Ok((this.require_val(operand, obs)?, None))
+            }
+        };
+        let (a, b) = unpack(self, left, left_complex, obs)?;
+        let (c, d) = unpack(self, right, right_complex, obs)?;
+        let calc = |l: Val, r: Val| -> Result<Val, Stop> {
+            match (l, r, semantics) {
+                (Val::Int(l), Val::Int(r), ArithSema::ComplexInteger { overflow, .. }) => {
+                    super::int_arith(op, l, r, ArithSema::Integer { overflow }, at.clone())
+                        .map(Val::Int)
+                }
+                (Val::Float(l), Val::Float(r), ArithSema::ComplexFloating { floating, .. }) => {
+                    float::arith(op, l, r, self.effective_round(floating.rounding)).map(Val::Float)
+                }
+                _ => unsupported("incompatible complex arithmetic elements"),
+            }
+        };
+        let real = calc(a, c)?;
+        let imag = match (b, d) {
+            (Some(b), Some(d)) => calc(b, d)?,
+            (Some(b), None) => b,
+            (None, Some(d)) if op == ArithOp::Add => d,
+            (None, Some(Val::Float(d))) => Val::Float(float::neg(d)?),
+            (None, Some(Val::Int(d))) => {
+                let ArithSema::ComplexInteger { overflow, .. } = semantics else {
+                    return unsupported("invalid complex integer semantics");
+                };
+                Val::Int(d.neg(overflow, at.clone())?)
+            }
+            _ => return unsupported("invalid complex operands"),
+        };
+        let mut bytes = shape.buffer();
+        self.put_component(&shape, &mut bytes, 0, &real, &at)?;
+        self.put_component(&shape, &mut bytes, 1, &imag, &at)?;
+        Ok(Some(Val::Bytes(bytes)))
+    }
+
     pub(super) fn component_unary(
         &mut self,
         value: &Value,
