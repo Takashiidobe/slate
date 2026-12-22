@@ -41,7 +41,8 @@ pub enum Verdict {
     Mismatch(String),
 }
 
-enum Judgement {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Judgement {
     Refines,
     Inconclusive(String),
     Violation,
@@ -55,7 +56,7 @@ fn outcome_matches(expected: &Option<Scalar>, actual: &Option<Scalar>) -> bool {
     }
 }
 
-fn judge(source: &Outcome, target: &Outcome) -> Judgement {
+pub(crate) fn judge(source: &Outcome, target: &Outcome) -> Judgement {
     let inconclusive = |stop: &Stop| match stop {
         Stop::Unsupported(what) => Some(what.clone()),
         Stop::OutOfFuel => Some("out of fuel".to_owned()),
@@ -458,6 +459,33 @@ pub fn check_cached(
         })
         .collect();
     (verdicts, next_cache)
+}
+
+pub(crate) fn check_pinned(
+    source: &Module,
+    target: &Module,
+    function_name: &str,
+    input: &[Scalar],
+) -> Option<Judgement> {
+    let source_function = defined(source, function_name)?;
+    let target_function = defined(target, function_name)?;
+    let mut source_interp = Interpreter::new(source);
+    let mut target_interp = Interpreter::new(target);
+    let src_params = source_interp.parameter_types(source_function).ok()?;
+    let src_ret = source_interp.return_type(source_function).ok()?;
+    let tgt_params = target_interp.parameter_types(target_function).ok()?;
+    let tgt_ret = target_interp.return_type(target_function).ok()?;
+    if src_params != tgt_params || src_ret != tgt_ret {
+        return None;
+    }
+    source_interp.set_fuse_contraction(false);
+    target_interp.set_fuse_contraction(false);
+    let src_out = source_interp.run(source_function, input.to_vec());
+    if source_interp.saw_contractible() {
+        return None;
+    }
+    let tgt_out = target_interp.run(target_function, input.to_vec());
+    Some(judge(&src_out, &tgt_out))
 }
 
 pub fn check(source: &Module, target: &Module, options: &Options) -> Vec<(String, Verdict)> {

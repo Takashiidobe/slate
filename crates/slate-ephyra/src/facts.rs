@@ -1,6 +1,7 @@
 use crate::fuzz_ir::{Generator, Mode};
 use crate::interp::{Int, IntType, Interpreter, Observer, Scalar, Stop};
 use crate::refine;
+use crate::shrink;
 use num_bigint::BigInt;
 use slate_analysis::{
     BindingMutability, CountedLoop, Program, UnitId, analyze, single_read_initializers,
@@ -596,6 +597,29 @@ pub fn check_module(
     Ok(stats)
 }
 
+fn check_pinned_fact(
+    module: &Module,
+    files: &Files,
+    fact: &'static str,
+    function_name: &str,
+    input: &[Scalar],
+) -> bool {
+    let Some(function) = module
+        .functions
+        .iter()
+        .map(|f| &f.value)
+        .find(|f| f.name == function_name && f.body.is_some())
+    else {
+        return false;
+    };
+    let plan = FactPlan::build(module, files);
+    let mut stats = FactStats::default();
+    let mut interpreter = Interpreter::new(module);
+    let mut observer = FactObserver::new(&plan, &mut stats, &function.name, input);
+    let _ = interpreter.run_observed(function, input.to_vec(), &mut observer);
+    observer.violation.is_some_and(|v| v.fact == fact)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn fuzz_inner(
     mode: Mode,
@@ -605,6 +629,7 @@ fn fuzz_inner(
     inputs: usize,
     edge_limit: usize,
     exhaustive_bits: u32,
+    shrink_budget: usize,
 ) -> Result<FactStats, String> {
     let generator = Generator::new();
     let files = Files::new();
@@ -631,11 +656,28 @@ fn fuzz_inner(
         match check_module(&module, &files, &options) {
             Ok(stats) => total.merge(&stats),
             Err(violation) => {
+                let (shrunk, evals) = if shrink_budget > 0 {
+                    shrink::shrink(&module, shrink_budget, |cand| {
+                        check_pinned_fact(
+                            cand,
+                            &files,
+                            violation.fact,
+                            &violation.function,
+                            &violation.input,
+                        )
+                    })
+                } else {
+                    (module, 0)
+                };
+                let lifted = shrink::try_lift(&shrunk, &violation.function, &violation.input)
+                    .map(|c| format!("\n--- lifted C ---\n{c}"))
+                    .unwrap_or_default();
                 return Err(format!(
                     "{violation} at seed {current} depth {depth}\n\
                      replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
-                     --- IR ---\n{}",
-                    module.display(false)
+                     shrunk: {evals} evals\n\
+                     --- IR ---\n{}{lifted}",
+                    shrunk.display(false)
                 ));
             }
         }
@@ -653,6 +695,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut jobs = 8usize;
     let mut mode = Mode::ControlFlow;
     let mut fixture_paths: Vec<std::path::PathBuf> = Vec::new();
+    let mut shrink_budget = shrink::DEFAULT_BUDGET;
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -672,6 +715,8 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--jobs" => jobs = number(value()?)?.max(1) as usize,
             "--mode" => mode = Mode::parse(&value()?)?,
             "--fixtures" => fixture_paths.push(std::path::PathBuf::from(value()?)),
+            "--no-shrink" => shrink_budget = 0,
+            "--shrink-budget" => shrink_budget = number(value()?)? as usize,
             _ => return Err(format!("unknown fuzz-facts option {flag}")),
         }
     }
@@ -703,7 +748,27 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             match check_module(&program.module, &program.files, &options) {
                 Ok(stats) => total.merge(&stats),
                 Err(violation) => {
-                    failures.push(format!("{}: {violation}", fixture.display()));
+                    let (shrunk, evals) = if shrink_budget > 0 {
+                        shrink::shrink(&program.module, shrink_budget, |cand| {
+                            check_pinned_fact(
+                                cand,
+                                &program.files,
+                                violation.fact,
+                                &violation.function,
+                                &violation.input,
+                            )
+                        })
+                    } else {
+                        (program.module.clone(), 0)
+                    };
+                    let lifted = shrink::try_lift(&shrunk, &violation.function, &violation.input)
+                        .map(|c| format!("\n--- lifted C ---\n{c}"))
+                        .unwrap_or_default();
+                    failures.push(format!(
+                        "{}: {violation} (shrunk in {evals} evals)\n--- IR ---\n{}{lifted}",
+                        fixture.display(),
+                        shrunk.display(false)
+                    ));
                 }
             }
         }
@@ -743,6 +808,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             inputs,
             edge_limit,
             exhaustive_bits,
+            shrink_budget,
         )?
     } else {
         let base = cases / workers as u64;
@@ -766,6 +832,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                                 inputs,
                                 edge_limit,
                                 exhaustive_bits,
+                                shrink_budget,
                             )
                         })
                         .map_err(|e| format!("failed to spawn worker thread: {e}")),
@@ -811,7 +878,7 @@ mod tests {
 
     #[test]
     fn fuzz_facts_checks_all_kinds_without_violations() {
-        let cf = fuzz_inner(Mode::ControlFlow, 0, 120, 5, 16, 32, 6).unwrap();
+        let cf = fuzz_inner(Mode::ControlFlow, 0, 120, 5, 16, 32, 6, 0).unwrap();
         assert!(cf.fits_always_checked > 0, "expected Fits::Always checks");
         assert!(cf.counted_loops_checked > 0, "expected counted_loop checks");
         assert!(cf.range_indices_checked > 0, "expected range_index checks");

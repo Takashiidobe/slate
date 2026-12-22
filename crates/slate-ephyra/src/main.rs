@@ -13,6 +13,7 @@ mod program;
 mod refine;
 mod run;
 mod rustc;
+mod shrink;
 mod slate;
 
 use config::{CaseConfig, Flavor, TARGETS};
@@ -31,11 +32,12 @@ const USAGE: &str = "usage:
   slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow] [--dump]
   slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                            [--fixtures PATH..] [--passes P,..|all] [--slot before|after|both] [--inputs N]
-                           [--edge-limit N] [--exhaustive-bits N] [--jobs N]
+                           [--edge-limit N] [--exhaustive-bits N] [--jobs N] [--no-shrink] [--shrink-budget N]
   slate-ephyra fuzz-lowering [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                              [--inputs N] [--pack N] [--jobs N] [--debug-assertions] [--out DIR]
   slate-ephyra fuzz-facts [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                           [--fixtures PATH..] [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--jobs N]
+                          [--no-shrink] [--shrink-budget N]
   slate-ephyra check-facts FILE.c|FILE.ir [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--seed N]
                            [COMPILER ARGS..]
   slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]

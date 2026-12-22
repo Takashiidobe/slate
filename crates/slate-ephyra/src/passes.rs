@@ -2,6 +2,7 @@ use crate::fuzz_ir::{Generator, Mode};
 use crate::interp::Outcome;
 use crate::program::Program;
 use crate::refine::{self, Verdict};
+use crate::shrink;
 use slate_analysis::transform::{PASSES, Pass, Passes, Slot};
 use slate_ir::Module;
 use std::collections::BTreeMap;
@@ -338,6 +339,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut slot_filter = SlotFilter::Both;
     let mut mode = Mode::ControlFlow;
     let mut fixture_paths: Vec<PathBuf> = Vec::new();
+    let mut shrink_budget = shrink::DEFAULT_BUDGET;
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -359,6 +361,8 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--jobs" => jobs = number(value()?)?.max(1) as usize,
             "--mode" => mode = Mode::parse(&value()?)?,
             "--fixtures" => fixture_paths.push(PathBuf::from(value()?)),
+            "--no-shrink" => shrink_budget = 0,
+            "--shrink-budget" => shrink_budget = number(value()?)? as usize,
             _ => return Err(format!("unknown fuzz-passes option {flag}")),
         }
     }
@@ -375,6 +379,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             exhaustive_bits,
             slot_filter,
             &selected,
+            shrink_budget,
         );
     }
     if !(1..=5).contains(&depth) || cases == 0 {
@@ -392,6 +397,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             exhaustive_bits,
             slot_filter,
             &selected,
+            shrink_budget,
         )?
     } else {
         let started = Instant::now();
@@ -419,6 +425,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                                 exhaustive_bits,
                                 slot_filter,
                                 selected_ref,
+                                shrink_budget,
                             )
                         })
                         .map_err(|e| format!("failed to spawn worker thread: {e}")),
@@ -479,6 +486,56 @@ struct FuzzStats {
     per_pass: BTreeMap<(&'static str, &'static str), PassStats>,
 }
 
+fn shrink_invalid_pass(
+    source: &Module,
+    pass: &'static str,
+    slot: Slot,
+    rule: &str,
+    budget: usize,
+) -> (Module, Module, usize) {
+    let (shrunk, evals) = shrink::shrink(source, budget, |cand| {
+        let Ok(target) = apply_pass(cand, pass, slot) else {
+            return false;
+        };
+        slate_ephyra::validate(&target).is_err_and(|err| err.rule == rule)
+    });
+    let target = apply_pass(&shrunk, pass, slot).unwrap_or_else(|_| shrunk.clone());
+    (shrunk, target, evals)
+}
+
+fn shrink_verdict_pass(
+    source: &Module,
+    pass: &'static str,
+    slot: Slot,
+    fn_name: &str,
+    verdict: &Verdict,
+    budget: usize,
+) -> (Module, Module, usize) {
+    let (shrunk, evals) = match verdict {
+        Verdict::Violation { input, .. } => shrink::shrink(source, budget, |cand| {
+            let Ok(target) = apply_pass(cand, pass, slot) else {
+                return false;
+            };
+            slate_ephyra::validate(&target).is_ok()
+                && refine::check_pinned(cand, &target, fn_name, input)
+                    == Some(refine::Judgement::Violation)
+        }),
+        _ => (source.clone(), 0),
+    };
+    let target = apply_pass(&shrunk, pass, slot).unwrap_or_else(|_| shrunk.clone());
+    (shrunk, target, evals)
+}
+
+fn format_lifted_section(source: &Module, fn_name: &str, verdict: &Verdict) -> String {
+    if let Verdict::Violation { input, .. } = verdict
+        && let Some(c) = shrink::try_lift(source, fn_name, input)
+    {
+        format!("\n--- lifted C ---\n{c}")
+    } else {
+        String::new()
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn fuzz_fixtures(
     paths: &[PathBuf],
@@ -488,6 +545,7 @@ fn fuzz_fixtures(
     exhaustive_bits: u32,
     slot_filter: SlotFilter,
     selected: &[&'static Pass],
+    shrink_budget: usize,
 ) -> Result<(), String> {
     let mut fixtures = Vec::new();
     for path in paths {
@@ -516,11 +574,28 @@ fn fuzz_fixtures(
             exhaustive_bits,
             edge_limit,
         };
-        let mut results = check_each(&program.module, selected, slot_filter, &options, false)?;
+        let mut results: Vec<(Module, StepResult)> =
+            check_each(&program.module, selected, slot_filter, &options, false)?
+                .into_iter()
+                .map(|step| (program.module.clone(), step))
+                .collect();
         if slot_filter == SlotFilter::Both {
-            results.extend(check_pipeline(&program.module, selected, &options, false)?);
+            let mut prev = program.module.clone();
+            for step in check_pipeline(&program.module, selected, &options, false)? {
+                let src = if step.slot == Slot::AfterMacroStrip {
+                    let mut stripped = prev.clone();
+                    stripped.strip_macro_structure(|_| false);
+                    stripped
+                } else {
+                    prev.clone()
+                };
+                if step.changed {
+                    prev = step.target.clone();
+                }
+                results.push((src, step));
+            }
         }
-        for step in results {
+        for (step_source, step) in results {
             steps += 1;
             let entry = per_pass
                 .entry((step.pass, slot_name(step.slot)))
@@ -529,11 +604,23 @@ fn fuzz_fixtures(
                 entry.changed += 1;
             }
             if let Some(error) = &step.invalid {
+                let rule = slate_ephyra::validate(&step.target)
+                    .map_err(|v| v.rule)
+                    .err()
+                    .unwrap_or_default();
+                let (shrunk_src, shrunk_tgt, evals) = if shrink_budget > 0 && !rule.is_empty() {
+                    shrink_invalid_pass(&step_source, step.pass, step.slot, &rule, shrink_budget)
+                } else {
+                    (step_source, step.target, 0)
+                };
                 failures.push(format!(
-                    "{}: pass {} [{}] produced invalid target IR: {error}",
+                    "{}: pass {} [{}] produced invalid target IR: {error} (shrunk in {evals} evals)\n\
+                     --- source ---\n{}\n--- target ---\n{}",
                     fixture.display(),
                     step.pass,
                     slot_name(step.slot),
+                    shrunk_src.display(false),
+                    shrunk_tgt.display(false),
                 ));
                 continue;
             }
@@ -557,11 +644,27 @@ fn fuzz_fixtures(
                             |outcome| program.describe(outcome),
                             describe_outcome,
                         );
+                        let (shrunk_src, shrunk_tgt, evals) = if shrink_budget > 0 {
+                            shrink_verdict_pass(
+                                &step_source,
+                                step.pass,
+                                step.slot,
+                                name,
+                                verdict,
+                                shrink_budget,
+                            )
+                        } else {
+                            (step_source.clone(), step.target.clone(), 0)
+                        };
+                        let lifted = format_lifted_section(&shrunk_src, name, verdict);
                         failures.push(format!(
-                            "{}: pass {} [{}] @{name}: {line}",
+                            "{}: pass {} [{}] @{name}: {line} (shrunk in {evals} evals)\n\
+                             --- source ---\n{}\n--- target ---\n{}{lifted}",
                             fixture.display(),
                             step.pass,
                             slot_name(step.slot),
+                            shrunk_src.display(false),
+                            shrunk_tgt.display(false),
                         ));
                     }
                 }
@@ -603,6 +706,7 @@ fn fuzz_inner(
     exhaustive_bits: u32,
     slot_filter: SlotFilter,
     selected: &[&'static Pass],
+    shrink_budget: usize,
 ) -> Result<FuzzStats, String> {
     let generator = Generator::new();
     let mut per_pass: BTreeMap<(&'static str, &'static str), PassStats> = BTreeMap::new();
@@ -627,11 +731,28 @@ fn fuzz_inner(
             exhaustive_bits,
             edge_limit,
         };
-        let mut results = check_each(&module, selected, slot_filter, &options, false)?;
+        let mut results: Vec<(Module, StepResult)> =
+            check_each(&module, selected, slot_filter, &options, false)?
+                .into_iter()
+                .map(|step| (module.clone(), step))
+                .collect();
         if slot_filter == SlotFilter::Both {
-            results.extend(check_pipeline(&module, selected, &options, false)?);
+            let mut prev = module.clone();
+            for step in check_pipeline(&module, selected, &options, false)? {
+                let src = if step.slot == Slot::AfterMacroStrip {
+                    let mut stripped = prev.clone();
+                    stripped.strip_macro_structure(|_| false);
+                    stripped
+                } else {
+                    prev.clone()
+                };
+                if step.changed {
+                    prev = step.target.clone();
+                }
+                results.push((src, step));
+            }
         }
-        for step in results {
+        for (step_source, step) in results {
             steps += 1;
             let entry = per_pass
                 .entry((step.pass, slot_name(step.slot)))
@@ -640,13 +761,25 @@ fn fuzz_inner(
                 entry.changed += 1;
             }
             if let Some(error) = &step.invalid {
+                let rule = slate_ephyra::validate(&step.target)
+                    .map_err(|v| v.rule)
+                    .err()
+                    .unwrap_or_default();
+                let (shrunk_src, shrunk_tgt, evals) = if shrink_budget > 0 && !rule.is_empty() {
+                    shrink_invalid_pass(&step_source, step.pass, step.slot, &rule, shrink_budget)
+                } else {
+                    (step_source, step.target, 0)
+                };
                 return Err(format!(
                     "pass {} [{}] produced invalid IR at seed {current} depth {depth}: {error}\n\
                      replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
+                     shrunk: {evals} evals\n\
+                     --- source ---\n{}\n\
                      --- target ---\n{}",
                     step.pass,
                     slot_name(step.slot),
-                    step.target.display(false)
+                    shrunk_src.display(false),
+                    shrunk_tgt.display(false)
                 ));
             }
             for (name, verdict) in &step.verdicts {
@@ -665,13 +798,29 @@ fn fuzz_inner(
                     Verdict::Inconclusive(_) => entry.inconclusive += 1,
                     Verdict::Violation { .. } | Verdict::Mismatch(_) => {
                         let line = format_verdict(verdict, describe_outcome, describe_outcome);
+                        let (shrunk_src, shrunk_tgt, evals) = if shrink_budget > 0 {
+                            shrink_verdict_pass(
+                                &step_source,
+                                step.pass,
+                                step.slot,
+                                name,
+                                verdict,
+                                shrink_budget,
+                            )
+                        } else {
+                            (step_source, step.target, 0)
+                        };
+                        let lifted = format_lifted_section(&shrunk_src, name, verdict);
                         return Err(format!(
                             "pass {} [{}] @{name} at seed {current} depth {depth}: {line}\n\
                              replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
-                             --- target ---\n{}",
+                             shrunk: {evals} evals\n\
+                             --- source ---\n{}\n\
+                             --- target ---\n{}{lifted}",
                             step.pass,
                             slot_name(step.slot),
-                            step.target.display(false)
+                            shrunk_src.display(false),
+                            shrunk_tgt.display(false)
                         ));
                     }
                 }
@@ -715,6 +864,7 @@ mod tests {
             6,
             SlotFilter::Both,
             &selected,
+            0,
         )
         .unwrap();
         for pass in ["const-fold", "truth-canonicalize"] {
@@ -736,6 +886,7 @@ mod tests {
             6,
             SlotFilter::Both,
             &selected,
+            0,
         )
         .unwrap();
         for pass in [
@@ -765,6 +916,7 @@ mod tests {
             6,
             SlotFilter::Both,
             &selected,
+            0,
         )
         .unwrap();
         for pass in ["do-while-zero", "block-flatten", "labeled-blocks"] {
