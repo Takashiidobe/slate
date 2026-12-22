@@ -484,12 +484,16 @@ fn shrink_statement_list<F: FnMut(&Module) -> bool>(
                     value,
                     ordering: Some(_),
                     unsequenced,
-                } => Some(Statement::Write {
-                    place: place.clone(),
-                    value: value.clone(),
-                    ordering: None,
-                    unsequenced: *unsequenced,
-                }),
+                } => {
+                    let mut p = place.clone();
+                    p.access.atomic = false;
+                    Some(Statement::Write {
+                        place: p,
+                        value: value.clone(),
+                        ordering: None,
+                        unsequenced: *unsequenced,
+                    })
+                }
                 Statement::Let(var) if var.initializer.is_some() => {
                     let mut v = var.clone();
                     v.initializer = None;

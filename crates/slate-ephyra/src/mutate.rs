@@ -4,10 +4,11 @@ use crate::program::Program;
 use num_bigint::BigInt;
 use slate_ir::ast::{Loc, NodeId, Span};
 use slate_ir::{
-    Access, ArithOp, ArithSema, BindingId, Callee, CompareOp, ConversionReason, ConversionSema,
-    Evaluation, Fits, LogicalOp, Module, Number, NumericType, Overflow, Place, PlaceKind,
-    ReadVisitor, SehHandler, ShiftFill, Statement, Type, UbPolicy, UnaryArithOp, Value, ValueKind,
-    Variable, walk_module_ref, walk_value_ref,
+    Access, AggregateMember, AggregateTarget, ArithOp, ArithSema, Atomicity, BindingId, Callee,
+    CompareOp, ConversionReason, ConversionSema, Evaluation, FenceScope, Fits, Global, Linkage,
+    LogicalOp, MemoryOrder, Module, Number, NumericType, Overflow, Place, PlaceKind, PointerSpace,
+    ReadVisitor, SehHandler, ShiftFill, Statement, StorageDuration, SymbolAttributes, SyncScope,
+    Type, UbPolicy, UnaryArithOp, Value, ValueKind, Variable, walk_module_ref, walk_value_ref,
 };
 use std::collections::HashSet;
 use std::path::Path;
@@ -243,6 +244,362 @@ fn make_read(id: BindingId, ty: Type) -> Value {
             place: Place::new(ty, PlaceKind::Binding(id), Access::default()),
             ordering: None,
         }),
+    }
+}
+
+fn make_atomicity(order: MemoryOrder) -> Atomicity {
+    Atomicity {
+        order,
+        scope: SyncScope::System,
+    }
+}
+
+fn pick_load_ordering(rng: &mut Rng) -> Option<Atomicity> {
+    match rng.below(4) {
+        0 => None,
+        1 => Some(make_atomicity(MemoryOrder::Relaxed)),
+        2 => Some(make_atomicity(MemoryOrder::Acquire)),
+        _ => Some(make_atomicity(MemoryOrder::SeqCst)),
+    }
+}
+
+fn pick_store_ordering(rng: &mut Rng) -> Option<Atomicity> {
+    match rng.below(4) {
+        0 => None,
+        1 => Some(make_atomicity(MemoryOrder::Relaxed)),
+        2 => Some(make_atomicity(MemoryOrder::Release)),
+        _ => Some(make_atomicity(MemoryOrder::SeqCst)),
+    }
+}
+
+fn pick_fence_ordering(rng: &mut Rng) -> (Atomicity, FenceScope) {
+    let order = match rng.below(4) {
+        0 => MemoryOrder::Acquire,
+        1 => MemoryOrder::Release,
+        2 => MemoryOrder::AcqRel,
+        _ => MemoryOrder::SeqCst,
+    };
+    let scope = if rng.bool() {
+        FenceScope::Thread
+    } else {
+        FenceScope::Signal
+    };
+    (make_atomicity(order), scope)
+}
+
+fn pick_int_type_from_scope(rng: &mut Rng, scope: &[(BindingId, Type)]) -> Type {
+    let ints: Vec<_> = scope
+        .iter()
+        .filter(|(_, ty)| int_type_of(ty).is_some())
+        .collect();
+    if !ints.is_empty() {
+        return rng.pick(&ints).1.clone();
+    }
+    match rng.below(4) {
+        0 => Type::integer(8, rng.bool()),
+        1 => Type::integer(16, rng.bool()),
+        2 => Type::integer(32, rng.bool()),
+        _ => Type::integer(64, rng.bool()),
+    }
+}
+
+fn ptr_type(pointee: Type) -> Type {
+    Type::Pointer {
+        pointee: Box::new(pointee),
+        space: PointerSpace::Default,
+        is_const: false,
+        access: Access::default(),
+    }
+}
+
+fn make_scalar_global(
+    module: &mut Module,
+    rng: &mut Rng,
+    next_binding: &mut u32,
+    scope: &[(BindingId, Type)],
+) -> Option<(BindingId, Type)> {
+    let ty = pick_int_type_from_scope(rng, scope);
+    let init = edge_constant(rng, &ty)?;
+    let id = alloc_binding(next_binding);
+    let global = Global {
+        variable: Variable {
+            id,
+            name: format!("mut_g_{}", id.0),
+            ty: ty.clone(),
+            storage: StorageDuration::Static,
+            restrict: false,
+            is_const: false,
+            access: Access::default(),
+            constexpr: false,
+            alignment: None,
+            cleanup: None,
+            register: None,
+            initializer: Some(init),
+            auto_init: None,
+            byref: false,
+        },
+        linkage: Linkage::External,
+        symbol: SymbolAttributes::default(),
+        definition: true,
+        common: false,
+    };
+    module.globals.push(fresh_span(global));
+    Some((id, ty))
+}
+
+fn build_memory_or_atomic_stmts(
+    rng: &mut Rng,
+    scope: &[(BindingId, Type)],
+    globals: &[(BindingId, Type)],
+    next_binding: &mut u32,
+) -> Option<Vec<Span<Statement>>> {
+    let choice = if globals.is_empty() {
+        3 + rng.below(3)
+    } else {
+        rng.below(6)
+    };
+    match choice {
+        // Global write (plain / volatile / atomic).
+        0 => {
+            let (gid, gty) = rng.pick(globals).clone();
+            let mut val = edge_constant(rng, &gty)?;
+            if rng.bool() {
+                let _ = wrap_value(rng, &mut val, scope);
+            }
+            let ordering = pick_store_ordering(rng);
+            let mut access = Access::default();
+            if rng.bool() {
+                access.volatile = true;
+            }
+            if ordering.is_some() {
+                access.atomic = true;
+            }
+            Some(vec![fresh_span(Statement::Write {
+                place: Place::new(gty, PlaceKind::Binding(gid), access),
+                value: val,
+                ordering,
+                unsequenced: false,
+            })])
+        }
+        // Global read (plain / volatile / atomic).
+        1 => {
+            let (gid, gty) = rng.pick(globals).clone();
+            let ordering = pick_load_ordering(rng);
+            let mut access = Access::default();
+            if rng.bool() {
+                access.volatile = true;
+            }
+            if ordering.is_some() {
+                access.atomic = true;
+            }
+            Some(vec![fresh_span(Statement::Expression(Value {
+                ty: gty.clone(),
+                node: fresh_span(ValueKind::Read {
+                    place: Place::new(gty, PlaceKind::Binding(gid), access),
+                    ordering,
+                }),
+            }))])
+        }
+        // Global update (plain / atomic RMW).
+        2 => {
+            let (gid, gty) = rng.pick(globals).clone();
+            let it = int_type_of(&gty)?;
+            let rhs = edge_constant(rng, &gty)?;
+            let op = if rng.bool() {
+                ArithOp::Xor
+            } else {
+                ArithOp::Add
+            };
+            let sema = ArithSema::Integer {
+                overflow: Overflow::Wrap,
+            };
+            let _ = it;
+            let ordering = pick_store_ordering(rng);
+            let mut access = Access::default();
+            if ordering.is_some() {
+                access.atomic = true;
+            }
+            let computation = Value {
+                ty: gty.clone(),
+                node: fresh_span(ValueKind::Arith {
+                    op,
+                    left: Box::new(Value {
+                        ty: gty.clone(),
+                        node: fresh_span(ValueKind::OldValue),
+                    }),
+                    right: Box::new(rhs),
+                    semantics: sema,
+                }),
+            };
+            Some(vec![fresh_span(Statement::Expression(Value {
+                ty: gty.clone(),
+                node: fresh_span(ValueKind::Update {
+                    place: Place::new(gty, PlaceKind::Binding(gid), access),
+                    computation: Box::new(computation),
+                    postfix: rng.bool(),
+                    ordering,
+                }),
+            }))])
+        }
+        // Fence.
+        3 => {
+            let (ordering, scope) = pick_fence_ordering(rng);
+            Some(vec![fresh_span(Statement::Fence { ordering, scope })])
+        }
+        // Local [T; 4] array with ArrayDecay + PointerOffset + Deref/Index round-trip.
+        4 => {
+            let elem_ty = pick_int_type_from_scope(rng, scope);
+            let arr_ty = Type::Array {
+                element: Box::new(elem_ty.clone()),
+                length: Some(4),
+            };
+            let arr_id = alloc_binding(next_binding);
+            let idx_val = Value {
+                ty: Type::integer(32, true),
+                node: fresh_span(ValueKind::Constant(Number::SignedInteger(BigInt::from(
+                    rng.below(4) as i64,
+                )))),
+            };
+            let elem_val = edge_constant(rng, &elem_ty)?;
+            let ptr_ty = ptr_type(elem_ty.clone());
+            let arr_decay = Value {
+                ty: ptr_ty.clone(),
+                node: fresh_span(ValueKind::ArrayDecay {
+                    place: Place::new(
+                        arr_ty.clone(),
+                        PlaceKind::Binding(arr_id),
+                        Access::default(),
+                    ),
+                    length: Some(4),
+                }),
+            };
+            let offset_ptr = Value {
+                ty: ptr_ty.clone(),
+                node: fresh_span(ValueKind::PointerOffset {
+                    pointer: Box::new(clone_value_fresh(&arr_decay)),
+                    amount: Box::new(clone_value_fresh(&idx_val)),
+                    subtract: false,
+                    element: elem_ty.clone(),
+                    overflow: Overflow::Undefined,
+                }),
+            };
+            let write_place = Place::new(
+                elem_ty.clone(),
+                PlaceKind::Index {
+                    base: Box::new(arr_decay),
+                    index: Box::new(idx_val),
+                },
+                Access::default(),
+            );
+            let read_access = if rng.bool() {
+                Access {
+                    volatile: true,
+                    ..Access::default()
+                }
+            } else {
+                Access::default()
+            };
+            let read_place = Place::new(
+                elem_ty.clone(),
+                PlaceKind::Deref(Box::new(offset_ptr)),
+                read_access,
+            );
+            let arr_var = Variable {
+                id: arr_id,
+                name: format!("mut_arr_{}", arr_id.0),
+                ty: arr_ty.clone(),
+                storage: StorageDuration::Automatic,
+                restrict: false,
+                is_const: false,
+                access: Access::default(),
+                constexpr: false,
+                alignment: None,
+                cleanup: None,
+                register: None,
+                initializer: Some(Value {
+                    ty: arr_ty,
+                    node: fresh_span(ValueKind::Aggregate {
+                        members: vec![AggregateMember {
+                            target: AggregateTarget::Index(0),
+                            value: clone_value_fresh(&elem_val),
+                        }],
+                        zero_fill: true,
+                    }),
+                }),
+                auto_init: None,
+                byref: false,
+            };
+            let out_tmp = alloc_binding(next_binding);
+            Some(vec![
+                fresh_span(Statement::Let(arr_var)),
+                fresh_span(Statement::Write {
+                    place: write_place,
+                    value: elem_val,
+                    ordering: None,
+                    unsequenced: false,
+                }),
+                fresh_span(Statement::Temporary {
+                    id: out_tmp,
+                    ty: elem_ty.clone(),
+                    initializer: Some(Value {
+                        ty: elem_ty,
+                        node: fresh_span(ValueKind::Read {
+                            place: read_place,
+                            ordering: None,
+                        }),
+                    }),
+                    unsequenced: false,
+                }),
+            ])
+        }
+        // Escaping scalar local via AddressOf + Deref write.
+        _ => {
+            let local_ty = pick_int_type_from_scope(rng, scope);
+            let init = edge_constant(rng, &local_ty)?;
+            let next_val = edge_constant(rng, &local_ty)?;
+            let local_id = alloc_binding(next_binding);
+            let var = Variable {
+                id: local_id,
+                name: format!("mut_esc_{}", local_id.0),
+                ty: local_ty.clone(),
+                storage: StorageDuration::Automatic,
+                restrict: false,
+                is_const: false,
+                access: Access::default(),
+                constexpr: false,
+                alignment: None,
+                cleanup: None,
+                register: None,
+                initializer: Some(init),
+                auto_init: None,
+                byref: false,
+            };
+            let addr = Value {
+                ty: ptr_type(local_ty.clone()),
+                node: fresh_span(ValueKind::AddressOf(Place::new(
+                    local_ty.clone(),
+                    PlaceKind::Binding(local_id),
+                    Access::default(),
+                ))),
+            };
+            let access = if rng.bool() {
+                Access {
+                    volatile: true,
+                    ..Access::default()
+                }
+            } else {
+                Access::default()
+            };
+            Some(vec![
+                fresh_span(Statement::Let(var)),
+                fresh_span(Statement::Write {
+                    place: Place::new(local_ty, PlaceKind::Deref(Box::new(addr)), access),
+                    value: next_val,
+                    ordering: None,
+                    unsequenced: false,
+                }),
+            ])
+        }
     }
 }
 
@@ -1031,6 +1388,20 @@ fn mutate_value_once(
                 true
             }
         },
+        ValueKind::Read { place, ordering } if is_scalar => {
+            if rng.bool() {
+                place.access.volatile = !place.access.volatile;
+                true
+            } else if ordering.is_some() {
+                *ordering = None;
+                place.access.atomic = false;
+                true
+            } else {
+                *ordering = Some(make_atomicity(MemoryOrder::SeqCst));
+                place.access.atomic = true;
+                true
+            }
+        }
         _ => mutate_value_child(rng, value, scope, allow_wrap),
     }
 }
@@ -1314,6 +1685,7 @@ fn mutate_stmt_list(
     rng: &mut Rng,
     stmts: &mut Vec<Span<Statement>>,
     scope: &mut Vec<(BindingId, Type)>,
+    globals: &[(BindingId, Type)],
     next_binding: &mut u32,
     frozen_bindings: &mut HashSet<BindingId>,
     in_loop: bool,
@@ -1335,12 +1707,13 @@ fn mutate_stmt_list(
             _ => {}
         }
     }
-    let changed = match rng.below(10) {
+    let changed = match rng.below(12) {
         // Recurse into a statement (value mutation or nested block).
         0..=4 => mutate_stmt_once(
             rng,
             &mut stmts[idx],
             scope,
+            globals,
             next_binding,
             frozen_bindings,
             in_loop,
@@ -1462,7 +1835,7 @@ fn mutate_stmt_list(
             }
             _ => false,
         },
-        _ if !stmt_writes_any(&stmts[idx].value, frozen_bindings) => {
+        9 if !stmt_writes_any(&stmts[idx].value, frozen_bindings) => {
             // Forward goto + label (triggers structure-goto).
             let inner = stmts[idx].clone();
             let label_id = alloc_binding(next_binding);
@@ -1484,6 +1857,17 @@ fn mutate_stmt_list(
             ]));
             true
         }
+        10..=11 => {
+            if let Some(inserted) = build_memory_or_atomic_stmts(rng, scope, globals, next_binding)
+            {
+                for (offset, stmt) in inserted.into_iter().enumerate() {
+                    stmts.insert(idx + offset, stmt);
+                }
+                true
+            } else {
+                false
+            }
+        }
         _ => false,
     };
     scope.truncate(saved_len);
@@ -1494,6 +1878,7 @@ fn mutate_stmt_once(
     rng: &mut Rng,
     stmt: &mut Span<Statement>,
     scope: &mut Vec<(BindingId, Type)>,
+    globals: &[(BindingId, Type)],
     next_binding: &mut u32,
     frozen_bindings: &mut HashSet<BindingId>,
     in_loop: bool,
@@ -1522,11 +1907,22 @@ fn mutate_stmt_once(
             if matches!(place.kind, PlaceKind::Binding(id) if frozen_bindings.contains(&id)) {
                 return false;
             }
-            if ordering.is_some() && rng.below(5) == 0 {
-                *ordering = None;
-                true
-            } else {
-                mutate_value_once(rng, value, scope, true)
+            match rng.below(6) {
+                0 if ordering.is_some() => {
+                    *ordering = None;
+                    place.access.atomic = false;
+                    true
+                }
+                1 if ordering.is_none() && is_scalar_int_or_bool(&place.ty) => {
+                    *ordering = Some(make_atomicity(MemoryOrder::SeqCst));
+                    place.access.atomic = true;
+                    true
+                }
+                2 if is_scalar_int_or_bool(&place.ty) => {
+                    place.access.volatile = !place.access.volatile;
+                    true
+                }
+                _ => mutate_value_once(rng, value, scope, true),
             }
         }
         Statement::Expression(v) | Statement::Return(Some(v)) => {
@@ -1538,9 +1934,15 @@ fn mutate_stmt_once(
         Statement::Block(body)
         | Statement::LabeledBlock { body, .. }
         | Statement::Label { body, .. }
-        | Statement::Default { body, .. } => {
-            mutate_stmt_list(rng, body, scope, next_binding, frozen_bindings, in_loop)
-        }
+        | Statement::Default { body, .. } => mutate_stmt_list(
+            rng,
+            body,
+            scope,
+            globals,
+            next_binding,
+            frozen_bindings,
+            in_loop,
+        ),
         Statement::If {
             condition,
             then_body,
@@ -1576,6 +1978,7 @@ fn mutate_stmt_once(
                             rng,
                             then_body,
                             scope,
+                            globals,
                             next_binding,
                             frozen_bindings,
                             in_loop,
@@ -1586,6 +1989,7 @@ fn mutate_stmt_once(
                     rng,
                     then_body,
                     scope,
+                    globals,
                     next_binding,
                     frozen_bindings,
                     in_loop,
@@ -1596,6 +2000,7 @@ fn mutate_stmt_once(
                             rng,
                             else_body,
                             scope,
+                            globals,
                             next_binding,
                             frozen_bindings,
                             in_loop,
@@ -1605,6 +2010,7 @@ fn mutate_stmt_once(
                             rng,
                             then_body,
                             scope,
+                            globals,
                             next_binding,
                             frozen_bindings,
                             in_loop,
@@ -1613,14 +2019,36 @@ fn mutate_stmt_once(
                 }
             }
         }
-        Statement::While { body, .. } | Statement::DoWhile { body, .. } => {
-            mutate_stmt_list(rng, body, scope, next_binding, frozen_bindings, true)
-        }
+        Statement::While { body, .. } | Statement::DoWhile { body, .. } => mutate_stmt_list(
+            rng,
+            body,
+            scope,
+            globals,
+            next_binding,
+            frozen_bindings,
+            true,
+        ),
         Statement::For { init, body, .. } => {
             if rng.below(4) == 0 {
-                mutate_stmt_list(rng, init, scope, next_binding, frozen_bindings, in_loop)
+                mutate_stmt_list(
+                    rng,
+                    init,
+                    scope,
+                    globals,
+                    next_binding,
+                    frozen_bindings,
+                    in_loop,
+                )
             } else {
-                mutate_stmt_list(rng, body, scope, next_binding, frozen_bindings, true)
+                mutate_stmt_list(
+                    rng,
+                    body,
+                    scope,
+                    globals,
+                    next_binding,
+                    frozen_bindings,
+                    true,
+                )
             }
         }
         Statement::Switch {
@@ -1633,12 +2061,26 @@ fn mutate_stmt_once(
                 *folded = None;
                 mutate_value_once(rng, discriminant, scope, true)
             } else {
-                mutate_stmt_list(rng, body, scope, next_binding, frozen_bindings, in_loop)
+                mutate_stmt_list(
+                    rng,
+                    body,
+                    scope,
+                    globals,
+                    next_binding,
+                    frozen_bindings,
+                    in_loop,
+                )
             }
         }
-        Statement::Case { body, .. } => {
-            mutate_stmt_list(rng, body, scope, next_binding, frozen_bindings, in_loop)
-        }
+        Statement::Case { body, .. } => mutate_stmt_list(
+            rng,
+            body,
+            scope,
+            globals,
+            next_binding,
+            frozen_bindings,
+            in_loop,
+        ),
         _ => false,
     }
 }
@@ -1668,15 +2110,36 @@ pub fn mutate_module(source: &Module, seed: u64, steps: usize) -> (Module, Mutat
         stats.attempts += 1;
         let fn_idx = *rng.pick(&fn_indices);
         let saved_body = module.functions[fn_idx].value.body.clone();
+        let saved_globals_len = module.globals.len();
         let saved_next = next_binding;
-        let mut scope: Vec<(BindingId, Type)> = match &module.functions[fn_idx].value.parameters {
-            slate_ir::Parameters::Prototype { fixed, .. } => fixed
-                .iter()
-                .filter(|p| is_scalar_int_or_bool(&p.ty))
-                .map(|p| (p.value.id, p.ty.clone()))
-                .collect(),
-            slate_ir::Parameters::Unprototyped => Vec::new(),
-        };
+        let mut scope: Vec<(BindingId, Type)> = module
+            .globals
+            .iter()
+            .filter(|g| is_scalar_int_or_bool(&g.variable.ty))
+            .map(|g| (g.variable.id, g.variable.ty.clone()))
+            .collect();
+        if let slate_ir::Parameters::Prototype { fixed, .. } =
+            &module.functions[fn_idx].value.parameters
+        {
+            scope.extend(
+                fixed
+                    .iter()
+                    .filter(|p| is_scalar_int_or_bool(&p.ty))
+                    .map(|p| (p.value.id, p.ty.clone())),
+            );
+        }
+        if module.globals.len() < 3
+            && rng.below(4) == 0
+            && let Some(g) = make_scalar_global(&mut module, &mut rng, &mut next_binding, &scope)
+        {
+            scope.push(g);
+        }
+        let globals: Vec<(BindingId, Type)> = module
+            .globals
+            .iter()
+            .filter(|g| is_scalar_int_or_bool(&g.variable.ty))
+            .map(|g| (g.variable.id, g.variable.ty.clone()))
+            .collect();
         let mut frozen = HashSet::new();
         if let Some(body) = module.functions[fn_idx].value.body.as_deref() {
             collect_all_loop_cond_bindings(body, &mut frozen);
@@ -1686,6 +2149,7 @@ pub fn mutate_module(source: &Module, seed: u64, steps: usize) -> (Module, Mutat
                 &mut rng,
                 body,
                 &mut scope,
+                &globals,
                 &mut next_binding,
                 &mut frozen,
                 false,
@@ -1697,6 +2161,7 @@ pub fn mutate_module(source: &Module, seed: u64, steps: usize) -> (Module, Mutat
             stats.applied += 1;
         } else {
             module.functions[fn_idx].value.body = saved_body;
+            module.globals.truncate(saved_globals_len);
             next_binding = saved_next;
             stats.rejected += 1;
         }
@@ -1801,5 +2266,34 @@ mod tests {
             mutated.display(false).to_string(),
             base.display(false).to_string()
         );
+    }
+
+    #[test]
+    fn mutate_introduces_globals_volatile_atomics_and_memory() {
+        let generator = Generator::new();
+        let mut saw_global = false;
+        let mut saw_volatile = false;
+        let mut saw_fence = false;
+        let mut saw_atomic = false;
+        let mut saw_array = false;
+        let mut saw_addr = false;
+        for seed in 0..80u64 {
+            let (base, _) = generator.generate_mode(Mode::Locals, seed, 4);
+            let (mutated, _) = mutate_module(&base, seed.wrapping_mul(17) ^ 3, 8);
+            slate_ephyra::validate(&mutated).unwrap();
+            let text = mutated.display(false).to_string();
+            saw_global |= !mutated.globals.is_empty();
+            saw_volatile |= text.contains("volatile");
+            saw_fence |= text.contains("fence<");
+            saw_atomic |= text.contains("order=seq_cst") || text.contains("order=relaxed");
+            saw_array |= text.contains("array_decay");
+            saw_addr |= text.contains("addr_of<");
+        }
+        assert!(saw_global, "expected mutated IR to include globals");
+        assert!(saw_volatile, "expected mutated IR to include volatile");
+        assert!(saw_fence, "expected mutated IR to include fence");
+        assert!(saw_atomic, "expected mutated IR to include atomics");
+        assert!(saw_array, "expected mutated IR to include array_decay");
+        assert!(saw_addr, "expected mutated IR to include address_of");
     }
 }
