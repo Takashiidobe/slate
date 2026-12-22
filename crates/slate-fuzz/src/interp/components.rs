@@ -52,6 +52,112 @@ impl Components {
 }
 
 impl<'m> Interpreter<'m> {
+    pub(super) fn component_unary(
+        &mut self,
+        value: &Value,
+        op: super::UnaryArithOp,
+        operand: &'m Value,
+        semantics: ArithSema,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        let at = site(value, op);
+        let shape = self.components(&operand.ty)?;
+        let out = self.components(&value.ty)?;
+        if shape.count != out.count || shape.element != out.element {
+            return unsupported("incompatible unary components");
+        }
+        let input = self.component_bytes(operand, obs)?;
+        let mut result = out.buffer();
+        let complex = matches!(resolve_type(self.module, &value.ty)?, Type::Complex(_));
+        for i in 0..out.count {
+            let part = self.component(&shape, &input, i, &at)?;
+            if complex && op == super::UnaryArithOp::Not && i == 0 {
+                self.put_component(&out, &mut result, i, &part, &at)?;
+                continue;
+            }
+            let op = if complex && op == super::UnaryArithOp::Not {
+                super::UnaryArithOp::Neg
+            } else {
+                op
+            };
+            let part = match (op, part, semantics) {
+                (super::UnaryArithOp::Neg, Val::Float(f), _) => Val::Float(float::neg(f)?),
+                (
+                    super::UnaryArithOp::Neg,
+                    Val::Int(n),
+                    ArithSema::Integer { overflow } | ArithSema::ComplexInteger { overflow, .. },
+                ) => Val::Int(n.neg(overflow, at.clone())?),
+                (super::UnaryArithOp::Not, Val::Int(n), ArithSema::Exact) => Val::Int(n.not()),
+                _ => return unsupported("unsupported unary component operation"),
+            };
+            self.put_component(&out, &mut result, i, &part, &at)?;
+        }
+        Ok(Some(Val::Bytes(result)))
+    }
+
+    pub(super) fn component_compare(
+        &mut self,
+        value: &Value,
+        op: super::CompareOp,
+        left: &'m Value,
+        right: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        let at = site(value, op);
+        let shape = self.components(&left.ty)?;
+        let other = self.components(&right.ty)?;
+        if shape.count != other.count || shape.element != other.element {
+            return unsupported("incompatible comparison components");
+        }
+        let vector = matches!(resolve_type(self.module, &left.ty)?, Type::Vector { .. });
+        if !vector && !matches!(op, super::CompareOp::Eq | super::CompareOp::Ne) {
+            return unsupported("ordered complex comparison");
+        }
+        let out = if vector {
+            Some(self.components(&value.ty)?)
+        } else {
+            None
+        };
+        if out.as_ref().is_some_and(|out| out.count != shape.count) {
+            return unsupported("incompatible vector comparison result");
+        }
+        let left = self.component_bytes(left, obs)?;
+        let right = self.component_bytes(right, obs)?;
+        let mut result = out.as_ref().map(Components::buffer);
+        let mut equal = true;
+        for i in 0..shape.count {
+            let l = self.component(&shape, &left, i, &at)?;
+            let r = self.component(&shape, &right, i, &at)?;
+            let cmp = if vector { op } else { super::CompareOp::Eq };
+            let truth = match (l, r) {
+                (Val::Int(l), Val::Int(r)) if l.ty == r.ty => l.compare(&r, cmp),
+                (Val::Float(l), Val::Float(r)) => float::compare(cmp, l, r)?,
+                _ => return unsupported("incompatible comparison elements"),
+            };
+            if let (Some(out), Some(bytes)) = (&out, &mut result) {
+                let ty = self.int_type(&out.element)?;
+                let bits = if truth { -1 } else { 0 };
+                let n = super::Int::new(ty.wrap(&bits.into()), ty);
+                self.put_component(out, bytes, i, &Val::Int(FastInt::from_int(&n)), &at)?;
+            } else {
+                equal &= truth;
+            }
+        }
+        if let Some(bytes) = result {
+            Ok(Some(Val::Bytes(bytes)))
+        } else {
+            let truth = if op == super::CompareOp::Eq {
+                equal
+            } else {
+                !equal
+            };
+            Ok(Some(Val::Int(FastInt::truth(
+                truth,
+                self.int_type(&value.ty)?,
+            ))))
+        }
+    }
+
     pub(super) fn components(&self, ty: &Type) -> Result<Components, Stop> {
         let (element, count) = match resolve_type(self.module, ty)? {
             Type::Complex(element) => (*element, 2),

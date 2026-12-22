@@ -3719,6 +3719,17 @@ impl<'m> Interpreter<'m> {
                 op,
                 operand,
                 semantics,
+            } if matches!(
+                resolve_type(self.module, &value.ty)?,
+                Type::Vector { .. } | Type::Complex(_)
+            ) =>
+            {
+                self.component_unary(value, *op, operand, *semantics, obs)
+            }
+            ValueKind::Unary {
+                op,
+                operand,
+                semantics,
             } => match (op, semantics) {
                 (UnaryArithOp::Neg, ArithSema::Exact | ArithSema::Floating { .. })
                     if self.float_type(&value.ty).is_ok() =>
@@ -3738,6 +3749,15 @@ impl<'m> Interpreter<'m> {
                 }
                 _ => unsupported(format!("{op} with {semantics:?}")),
             },
+            ValueKind::Compare {
+                op, left, right, ..
+            } if matches!(
+                resolve_type(self.module, &left.ty)?,
+                Type::Vector { .. } | Type::Complex(_)
+            ) =>
+            {
+                self.component_compare(value, *op, left, right, obs)
+            }
             ValueKind::Compare {
                 op, left, right, ..
             } => {
