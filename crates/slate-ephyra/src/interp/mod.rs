@@ -13,11 +13,12 @@ use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
 use slate_ir::ast::{Loc, NodeId};
 use slate_ir::{
-    AggregateTarget, ArithOp, ArithSema, AutoInit, BindingId, Callee, CaptureKind, CompareOp,
-    Contraction, ConversionKind, ConversionSema, Evaluation, Fallthrough, FloatType, Function,
-    LogicalOp, Module, Number, NumericType, Overflow, Parameters, Place, PlaceKind, ReadVisitor,
-    Rounding, Statement, StorageDuration, Type, TypeDefinitionKind, UnaryArithOp, Value, ValueKind,
-    Variable, walk_function_body_ref,
+    AggregateTarget, ArithOp, ArithSema, Atomicity, AutoInit, BindingId, Callee, CaptureKind,
+    CompareExchangeForm, CompareOp, Contraction, ConversionKind, ConversionSema, Evaluation,
+    Fallthrough, FloatType, Function, LogicalOp, MemoryOrder, Module, Number, NumericType,
+    Overflow, Parameters, Place, PlaceKind, ReadVisitor, Rounding, Statement, StorageDuration,
+    SyncScope, Type, TypeDefinitionKind, UnaryArithOp, Value, ValueKind, Variable, Weakness,
+    walk_function_body_ref,
 };
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -1797,10 +1798,11 @@ impl<'m> Interpreter<'m> {
             Statement::Write {
                 place,
                 value,
-                ordering: None,
+                ordering,
                 ..
             } => {
-                if let PlaceKind::Binding(id) = &place.kind
+                if ordering.is_none()
+                    && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
                     let val = self.require_val(value, obs)?;
@@ -1813,6 +1815,9 @@ impl<'m> Interpreter<'m> {
                 }
                 let target = self.resolve_place(place, obs)?;
                 let val = self.require_val(value, obs)?;
+                if let Some(atomicity) = ordering {
+                    self.eval_atomicity(atomicity, obs)?;
+                }
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
                     o.on_binding_write(*id, s.as_ref());
@@ -1934,8 +1939,10 @@ impl<'m> Interpreter<'m> {
             }
             Statement::Break(id) => Ok(Flow::Break(*id)),
             Statement::Continue(id) => Ok(Flow::Continue(*id)),
-            Statement::Write { .. } => unsupported("atomic write"),
-            Statement::Fence { .. } => unsupported("fence"),
+            Statement::Fence { ordering, .. } => {
+                self.eval_atomicity(ordering, obs)?;
+                Ok(Flow::Next)
+            }
             Statement::Switch {
                 id,
                 init,
@@ -2831,9 +2838,10 @@ impl<'m> Interpreter<'m> {
             ValueKind::Store {
                 place,
                 value: stored,
-                ordering: None,
+                ordering,
             } => {
-                if let PlaceKind::Binding(id) = &place.kind
+                if ordering.is_none()
+                    && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
                     let val = self.require_val(stored, obs)?;
@@ -2846,6 +2854,9 @@ impl<'m> Interpreter<'m> {
                 }
                 let target = self.resolve_place(place, obs)?;
                 let val = self.require_val(stored, obs)?;
+                if let Some(atomicity) = ordering {
+                    self.eval_atomicity(atomicity, obs)?;
+                }
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
                     o.on_binding_write(*id, s.as_ref());
@@ -2857,9 +2868,10 @@ impl<'m> Interpreter<'m> {
                 place,
                 computation,
                 postfix,
-                ordering: None,
+                ordering,
             } => {
-                if let PlaceKind::Binding(id) = &place.kind
+                if ordering.is_none()
+                    && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
                     let old = match &self.frame.slots[slot] {
@@ -2887,6 +2899,9 @@ impl<'m> Interpreter<'m> {
                     return Ok(Some(if *postfix { old } else { new }));
                 }
                 let target = self.resolve_place(place, obs)?;
+                if let Some(atomicity) = ordering {
+                    self.eval_atomicity(atomicity, obs)?;
+                }
                 let old = self.load_resolved(&target, &place.ty, site(value, "update"))?;
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&old);
@@ -2907,11 +2922,9 @@ impl<'m> Interpreter<'m> {
                 Some(old) => Ok(Some(old.clone())),
                 None => unsupported("old value outside an update"),
             },
-            ValueKind::Read {
-                place,
-                ordering: None,
-            } => {
-                if let PlaceKind::Binding(id) = &place.kind
+            ValueKind::Read { place, ordering } => {
+                if ordering.is_none()
+                    && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
                     return match &self.frame.slots[slot] {
@@ -2929,6 +2942,9 @@ impl<'m> Interpreter<'m> {
                     };
                 }
                 let target = self.resolve_place(place, obs)?;
+                if let Some(atomicity) = ordering {
+                    self.eval_atomicity(atomicity, obs)?;
+                }
                 let val = self.load_resolved(&target, &value.ty, site(value, "read"))?;
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
@@ -3098,11 +3114,75 @@ impl<'m> Interpreter<'m> {
                 };
                 Ok(Some(Val::Int(FastInt::truth(result, ty))))
             }
-            ValueKind::Store { .. }
-            | ValueKind::Update { .. }
-            | ValueKind::Read { .. }
-            | ValueKind::CompareExchange { .. }
-            | ValueKind::Fence { .. } => unsupported("atomic access"),
+            ValueKind::CompareExchange {
+                place,
+                expected,
+                desired,
+                success,
+                failure,
+                sync_scope,
+                weak,
+                form,
+            } => {
+                let target = self.resolve_place(place, obs)?;
+                let exp_ptr = if *form == CompareExchangeForm::WriteBack {
+                    Some(self.ptr(expected, obs)?)
+                } else {
+                    None
+                };
+                let direct_expected = if exp_ptr.is_none() {
+                    Some(self.require_val(expected, obs)?)
+                } else {
+                    None
+                };
+                let desired_val = self.require_val(desired, obs)?;
+                self.eval_order(success, obs)?;
+                self.eval_order(failure, obs)?;
+                self.eval_scope(sync_scope, obs)?;
+                self.eval_weakness(weak, obs)?;
+                let (exp_loc, exp_val) = match exp_ptr {
+                    Some(ptr) => {
+                        let size = layout_of(self.module, &place.ty)?.size;
+                        let exp_at = site(expected, "cmpxchg-expected");
+                        let (alloc, offset) = self.resolve_ptr_memory(ptr, size, exp_at.clone())?;
+                        let exp_place = ResolvedPlace::Memory {
+                            alloc,
+                            offset,
+                            size,
+                        };
+                        let val = self.load_resolved(&exp_place, &place.ty, exp_at.clone())?;
+                        (Some((exp_place, exp_at)), val)
+                    }
+                    None => (None, direct_expected.expect("non-writeback expected value")),
+                };
+                let at = site(value, "compare_exchange");
+                let current = self.load_resolved(&target, &place.ty, at.clone())?;
+                if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                    let s = val_to_scalar(&current);
+                    o.on_binding_read(*id, s.as_ref());
+                }
+                let matched = self.vals_cmpxchg_equal(&current, &exp_val);
+                if matched {
+                    if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
+                        let s = val_to_scalar(&desired_val);
+                        o.on_binding_write(*id, s.as_ref());
+                    }
+                    self.store_resolved(&target, &place.ty, &desired_val, at)?;
+                } else if let Some((exp_place, exp_at)) = exp_loc {
+                    self.store_resolved(&exp_place, &place.ty, &current, exp_at)?;
+                }
+                match form {
+                    CompareExchangeForm::WriteBack | CompareExchangeForm::Success => {
+                        let bool_ty = self.int_type(&value.ty)?;
+                        Ok(Some(Val::Int(FastInt::truth(matched, bool_ty))))
+                    }
+                    CompareExchangeForm::Old => Ok(Some(current)),
+                }
+            }
+            ValueKind::Fence { ordering, .. } => {
+                self.eval_atomicity(ordering, obs)?;
+                Ok(None)
+            }
             ValueKind::LabelAddress(id) => {
                 self.memory_dirty = true;
                 let width = pointer_width(self.module, &value.ty)?;
@@ -3123,6 +3203,122 @@ impl<'m> Interpreter<'m> {
             ValueKind::Intrinsic { name, arguments } => {
                 self.eval_intrinsic(value, name, arguments, obs)
             }
+        }
+    }
+
+    fn eval_order(
+        &mut self,
+        order: &'m MemoryOrder,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<(), Stop> {
+        if let MemoryOrder::Dynamic(value) = order {
+            self.int(value, obs)?;
+        }
+        Ok(())
+    }
+
+    fn eval_scope(
+        &mut self,
+        scope: &'m SyncScope,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<(), Stop> {
+        if let SyncScope::Dynamic(value) = scope {
+            self.int(value, obs)?;
+        }
+        Ok(())
+    }
+
+    fn eval_atomicity(
+        &mut self,
+        atomicity: &'m Atomicity,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<(), Stop> {
+        self.eval_order(&atomicity.order, obs)?;
+        self.eval_scope(&atomicity.scope, obs)
+    }
+
+    fn eval_weakness(
+        &mut self,
+        weak: &'m Weakness,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<(), Stop> {
+        if let Weakness::Dynamic(value) = weak {
+            self.int(value, obs)?;
+        }
+        Ok(())
+    }
+
+    fn vals_cmpxchg_equal(&mut self, left: &Val, right: &Val) -> bool {
+        match (left, right) {
+            (Val::Int(a), Val::Int(b)) => a == b,
+            (Val::Float(a), Val::Float(b)) => a == b,
+            (Val::Ptr(a), Val::Ptr(b)) => {
+                a == b || self.memory.addr_of(*a) == self.memory.addr_of(*b)
+            }
+            (Val::Bytes(a), Val::Bytes(b)) => {
+                if a.len() != b.len() {
+                    return false;
+                }
+                let ptr_width = self.module.target.pointer.size_bytes as u32 * 8;
+                a.iter().zip(b).all(|(x, y)| match (*x, *y) {
+                    (x, y) if x == y => true,
+                    (
+                        Byte::Bits { init: 0xFF, value },
+                        Byte::Ptr {
+                            prov,
+                            offset,
+                            index,
+                        },
+                    )
+                    | (
+                        Byte::Ptr {
+                            prov,
+                            offset,
+                            index,
+                        },
+                        Byte::Bits { init: 0xFF, value },
+                    ) => {
+                        let addr = self.memory.addr_of(Pointer {
+                            prov: Some(prov),
+                            offset,
+                            width: ptr_width,
+                        });
+                        let shift = u32::from(index) * 8;
+                        let byte = if shift < 64 { (addr >> shift) as u8 } else { 0 };
+                        value == byte
+                    }
+                    (
+                        Byte::Ptr {
+                            prov: pa,
+                            offset: oa,
+                            index: ia,
+                        },
+                        Byte::Ptr {
+                            prov: pb,
+                            offset: ob,
+                            index: ib,
+                        },
+                    ) => {
+                        let aa = self.memory.addr_of(Pointer {
+                            prov: Some(pa),
+                            offset: oa,
+                            width: ptr_width,
+                        });
+                        let ab = self.memory.addr_of(Pointer {
+                            prov: Some(pb),
+                            offset: ob,
+                            width: ptr_width,
+                        });
+                        let sa = u32::from(ia) * 8;
+                        let sb = u32::from(ib) * 8;
+                        let ba = if sa < 64 { (aa >> sa) as u8 } else { 0 };
+                        let bb = if sb < 64 { (ab >> sb) as u8 } else { 0 };
+                        ba == bb
+                    }
+                    _ => false,
+                })
+            }
+            _ => false,
         }
     }
 
