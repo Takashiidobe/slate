@@ -1,0 +1,93 @@
+// SLOT: after
+
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    fn %0 @plain_i16(%1 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+        let %2 acc: u16 [storage=automatic];
+        let %3 f3: i16 [storage=automatic] = const<i16>(0);
+        write<i16>(%3, const<i16>(1));
+        write<u16>(%2, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%3), const<i16>(0))));
+        return read<u16>(%2);
+    }
+    fn %4 @volatile_write(%5 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+        let %6 acc: u16 [storage=automatic];
+        let %7 f7: i16 [storage=automatic] = const<i16>(0);
+        write<i16, volatile>(%7, const<i16>(0));
+        write<u16>(%6, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%7), const<i16>(0))));
+        return read<u16>(%6);
+    }
+    fn %8 @atomic_write(%9 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+        let %10 acc: u16 [storage=automatic];
+        let %11 f11: i16 [storage=automatic] = const<i16>(0);
+        write<i16, atomic=seq_cst>(%11, const<i16>(0));
+        write<u16>(%10, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%11), const<i16>(0))));
+        return read<u16>(%10);
+    }
+    fn %12 @volatile_read(%13 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+        let %14 acc: u16 [storage=automatic];
+        let %15 f15: u16 [storage=automatic] = const<u16>(0);
+        write<u16>(%14, from_bool<u16, reason=promotion>(eq<u16>(read<u16, volatile>(%15), const<u16>(0))));
+        return const<u16>(0);
+    }
+    fn %16 @atomic_read(%17 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+        let %18 acc: u16 [storage=automatic];
+        let %19 f19: u16 [storage=automatic] = const<u16>(0);
+        write<u16>(%18, from_bool<u16, reason=promotion>(eq<u16>(read<u16, atomic=seq_cst>(%19), const<u16>(0))));
+        return const<u16>(0);
+    }
+}
+
+// CHECK-LABEL:     fn %0 @plain_i16(%1 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %2 acc: u16 [storage=automatic];
+// CHECK-NEXT:         let %3 f3: bool [storage=automatic] = const<bool>(false);
+// CHECK-NEXT:         write<bool>(%3, const<bool>(true));
+// CHECK-NEXT:         write<u16>(%2, from_bool<u16, reason=promotion>(not<bool>(read<bool>(%3))));
+// CHECK-NEXT:         return read<u16>(%2);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %4 @volatile_write(%5 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %6 acc: u16 [storage=automatic];
+// CHECK-NEXT:         let %7 f7: i16 [storage=automatic] = const<i16>(0);
+// CHECK-NEXT:         write<i16, volatile>(%7, const<i16>(0));
+// CHECK-NEXT:         write<u16>(%6, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%7), const<i16>(0))));
+// CHECK-NEXT:         return read<u16>(%6);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %8 @atomic_write(%9 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %10 acc: u16 [storage=automatic];
+// CHECK-NEXT:         let %11 f11: i16 [storage=automatic] = const<i16>(0);
+// CHECK-NEXT:         write<i16, atomic=seq_cst>(%11, const<i16>(0));
+// CHECK-NEXT:         write<u16>(%10, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%11), const<i16>(0))));
+// CHECK-NEXT:         return read<u16>(%10);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %12 @volatile_read(%13 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %14 acc: u16 [storage=automatic];
+// CHECK-NEXT:         let %15 f15: u16 [storage=automatic] = const<u16>(0);
+// CHECK-NEXT:         write<u16>(%14, from_bool<u16, reason=promotion>(eq<u16>(read<u16, volatile>(%15), const<u16>(0))));
+// CHECK-NEXT:         return const<u16>(0);
+// CHECK-NEXT:     }
+// CHECK-LABEL:     fn %16 @atomic_read(%17 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:         let %18 acc: u16 [storage=automatic];
+// CHECK-NEXT:         let %19 f19: u16 [storage=automatic] = const<u16>(0);
+// CHECK-NEXT:         write<u16>(%18, from_bool<u16, reason=promotion>(eq<u16>(read<u16, atomic=seq_cst>(%19), const<u16>(0))));
+// CHECK-NEXT:         return const<u16>(0);
+// CHECK-NEXT:     }

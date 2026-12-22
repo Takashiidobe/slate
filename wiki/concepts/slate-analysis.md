@@ -189,6 +189,13 @@ function body with `CHECK-LABEL`. Test: `transform_filecheck` in the `slate`
 profile; regenerate with `crates/slate/tools/update_filecheck.py`, which turns
 binding and type numbers into FileCheck variables.
 
+For IR shapes that C cannot express directly (for example, a `volatile` or
+`atomic` access on a plain automatic local), add an IR -> IR FileCheck fixture
+under `crates/slate-analysis/tests/fixtures/transforms/<passes>/*.ir` (with an
+optional `// SLOT: before|after` header) instead of an inline Rust unit test.
+Test: `cargo test --release -p slate-analysis --test transform_ir_filecheck`
+(supports `SLATE_DIFF_FIXTURE=<stem>`).
+
 ### Debug asserts
 
 `debug-asserts` (`transform/debug_asserts.rs`, `slate-gbgp.20`) runs first in
