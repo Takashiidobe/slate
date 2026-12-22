@@ -20,6 +20,7 @@ struct Options {
     pack: usize,
     jobs: usize,
     target: String,
+    object_only: bool,
     debug_assertions: bool,
     out: Option<PathBuf>,
 }
@@ -34,6 +35,7 @@ fn parse(mut raw: impl Iterator<Item = String>) -> Result<Options, String> {
         pack: 70,
         jobs: std::thread::available_parallelism().map_or(1, usize::from),
         target: "x86_64-unknown-linux-gnu".into(),
+        object_only: false,
         debug_assertions: false,
         out: None,
     };
@@ -53,6 +55,7 @@ fn parse(mut raw: impl Iterator<Item = String>) -> Result<Options, String> {
             "--jobs" => options.jobs = number(value()?)?.max(1) as usize,
             "--target" => options.target = value()?,
             "--out" => options.out = Some(PathBuf::from(value()?)),
+            "--object-only" => options.object_only = true,
             "--debug-assertions" => options.debug_assertions = true,
             _ => return Err(format!("unknown fuzz-lowering option {flag}")),
         }
@@ -188,11 +191,20 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     let target = slate_ir::target_info::TargetInfo::for_triple(&options.target)
         .map_err(|e| format!("--target {}: {e}", options.target))?;
     let total = Instant::now();
-    let runtime = Runtime::prepare(&options.target, options.debug_assertions)?;
+    let runtime = Runtime::prepare(
+        &options.target,
+        options.debug_assertions,
+        options.object_only,
+    )?;
     let replay = |seed: u64| {
         format!(
-            "replay: slate-fuzz fuzz-lowering --target {} --seed {seed} --cases 1 --depth {} --mode {} --out DIR",
+            "replay: slate-fuzz fuzz-lowering --target {}{} --seed {seed} --cases 1 --depth {} --mode {} --out DIR",
             options.target,
+            if runtime.build_mode() == Emit::Object {
+                " --object-only"
+            } else {
+                ""
+            },
             options.depth,
             options.mode.name()
         )

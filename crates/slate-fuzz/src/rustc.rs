@@ -36,10 +36,44 @@ struct Toolchain {
     cc: &'static str,
     cc_args: &'static [&'static str],
     ar: &'static str,
-    runner: Vec<OsString>,
+    runner: Runner,
 }
 
-fn toolchain(triple: &str) -> Result<Toolchain, String> {
+enum Runner {
+    Native,
+    Qemu(&'static str, PathBuf),
+    Darling(PathBuf),
+}
+
+fn darling_sdk() -> Option<PathBuf> {
+    let path = std::env::var_os("PATH")?;
+    if !std::env::split_paths(&path).any(|dir| dir.join("darling").is_file()) {
+        return None;
+    }
+    let sdk = std::env::var_os("SDKROOT").map(PathBuf::from).or_else(|| {
+        let data = std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::home_dir().map(|home| home.join(".local/share")))?;
+        Some(data.join("slate/sysroots/x86_64-apple-darwin/SDK"))
+    })?;
+    sdk.join("usr/lib/libSystem.tbd").is_file().then_some(sdk)
+}
+
+fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
+    if !object_only
+        && triple == "x86_64-apple-darwin"
+        && let Some(sdk) = darling_sdk()
+    {
+        return Ok(Toolchain {
+            build_mode: Emit::Build,
+            linker: Some("clang"),
+            link_args: &["--target=x86_64-apple-darwin", "-fuse-ld=lld"],
+            cc: "clang",
+            cc_args: &["--target=x86_64-apple-darwin"],
+            ar: "llvm-ar",
+            runner: Runner::Darling(sdk),
+        });
+    }
     match triple {
         "x86_64-unknown-linux-gnu" => Ok(Toolchain {
             build_mode: Emit::Build,
@@ -48,7 +82,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             cc: "clang",
             cc_args: &[],
             ar: "ar",
-            runner: vec![],
+            runner: Runner::Native,
         }),
         "i686-unknown-linux-gnu" => Ok(Toolchain {
             build_mode: Emit::Build,
@@ -57,7 +91,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             cc: "clang",
             cc_args: &["--target=i686-linux-gnu", "-m32"],
             ar: "ar",
-            runner: vec![],
+            runner: Runner::Native,
         }),
         "aarch64-unknown-linux-gnu" => Ok(Toolchain {
             build_mode: Emit::Build,
@@ -66,11 +100,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             cc: "aarch64-linux-gnu-gcc",
             cc_args: &[],
             ar: "aarch64-linux-gnu-ar",
-            runner: vec![
-                "qemu-aarch64-static".into(),
-                "-L".into(),
-                "/usr/aarch64-linux-gnu".into(),
-            ],
+            runner: Runner::Qemu("qemu-aarch64-static", "/usr/aarch64-linux-gnu".into()),
         }),
         "armv7-unknown-linux-gnueabihf" => {
             let cc = "arm-linux-gnueabihf-gcc";
@@ -97,7 +127,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
                 cc,
                 cc_args: &[],
                 ar: "llvm-ar",
-                runner: vec!["qemu-arm-static".into(), "-L".into(), prefix.into()],
+                runner: Runner::Qemu("qemu-arm-static", prefix.into()),
             })
         }
         "aarch64-apple-darwin" | "x86_64-apple-darwin" => Ok(Toolchain {
@@ -107,7 +137,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             cc: "clang",
             cc_args: &[],
             ar: "llvm-ar",
-            runner: vec![],
+            runner: Runner::Native,
         }),
         _ => Err(format!("rustc: no toolchain for {triple}")),
     }
@@ -267,8 +297,15 @@ fn runtime_manifest(vendor: &Path, debug_assertions: bool) -> Result<String, Str
 }
 
 impl Runtime {
-    pub fn prepare(triple: &str, debug_assertions: bool) -> Result<Self, String> {
-        let toolchain = toolchain(triple)?;
+    pub fn prepare(
+        triple: &str,
+        debug_assertions: bool,
+        object_only: bool,
+    ) -> Result<Self, String> {
+        let mut toolchain = toolchain(triple, object_only)?;
+        if object_only {
+            toolchain.build_mode = Emit::Object;
+        }
         let root = crate::workspace()
             .join("target/test-cache/fuzz-runtime")
             .join(if debug_assertions {
@@ -317,13 +354,43 @@ impl Runtime {
             ));
         }
         let rustc_args = rustc_args(&output.stdout, &toolchain, triple, debug_assertions)?;
-        Ok(Self {
+        let runtime = Self {
             rustc: toolchain_rustc()?,
             triple: triple.to_string(),
             toolchain,
             rustc_args,
             empty_shim: c2rust::frontend::c_shim::render_shim_c_source_for_names(&BTreeSet::new()),
-        })
+        };
+        if matches!(runtime.toolchain.runner, Runner::Darling(_)) {
+            runtime
+                .probe_darling()
+                .map_err(|e| format!("Darling setup failed: {e}"))?;
+        }
+        Ok(runtime)
+    }
+
+    fn probe_darling(&self) -> Result<(), String> {
+        let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let source = r#"fn main() { println!("{}", std::env::args().nth(1).unwrap()); }"#;
+        let probe = self.compile(Emit::Build, source, &[], dir.path(), "probe")?;
+        if !probe.ok() {
+            return Err(String::from_utf8_lossy(&probe.output.stderr).into_owned());
+        }
+        let output = self
+            .run(
+                probe.binary.as_ref().unwrap(),
+                &["slate".into()],
+                Duration::from_secs(15),
+            )?
+            .ok_or("probe timed out")?;
+        if !output.status.success() || output.stdout != b"slate\n" {
+            return Err(format!(
+                "probe exited {}: {}",
+                output.status,
+                String::from_utf8_lossy(&output.stderr)
+            ));
+        }
+        Ok(())
     }
 
     pub fn build_mode(&self) -> Emit {
@@ -343,6 +410,9 @@ impl Runtime {
             .map_err(|e| format!("write {}: {e}", source_path.display()))?;
         let crate_name = name.replace(|c: char| !c.is_ascii_alphanumeric(), "_");
         let mut rustc = Command::new(&self.rustc);
+        if let Runner::Darling(sdk) = &self.toolchain.runner {
+            rustc.env("SDKROOT", sdk);
+        }
         rustc
             .args(&self.rustc_args)
             .args(rustflags)
@@ -368,10 +438,10 @@ impl Runtime {
                 if let Some(library) = self.shim(source, dir, name, &crate_name)? {
                     let mut search = OsString::from("-Lnative=");
                     search.push(dir);
-                    rustc
-                        .arg(search)
-                        .arg(format!("-lstatic={library}"))
-                        .arg("-Clink-arg=-Wl,-z,nostart-stop-gc");
+                    rustc.arg(search).arg(format!("-lstatic={library}"));
+                    if self.triple.contains("-linux-") {
+                        rustc.arg("-Clink-arg=-Wl,-z,nostart-stop-gc");
+                    }
                 }
                 let binary = dir.join(name);
                 rustc.arg("-o").arg(&binary);
@@ -403,7 +473,11 @@ impl Runtime {
         let c = dir.join(format!("{name}.shim.c"));
         let object = dir.join(format!("{name}.shim.o"));
         std::fs::write(&c, shim).map_err(|e| format!("write {}: {e}", c.display()))?;
-        let output = Command::new(self.toolchain.cc)
+        let mut cc = Command::new(self.toolchain.cc);
+        if let Runner::Darling(sdk) = &self.toolchain.runner {
+            cc.arg("-isysroot").arg(sdk);
+        }
+        let output = cc
             .args(self.toolchain.cc_args)
             .args([
                 "-c",
@@ -449,13 +523,31 @@ impl Runtime {
         args: &[String],
         timeout: Duration,
     ) -> Result<Option<Output>, String> {
-        let mut command = match self.toolchain.runner.as_slice() {
-            [runner, args @ ..] => {
+        let mut command = match &self.toolchain.runner {
+            Runner::Qemu(runner, prefix) => {
                 let mut command = Command::new(runner);
-                command.args(args).arg(binary);
+                command.arg("-L").arg(prefix).arg(binary);
                 command
             }
-            [] => Command::new(binary),
+            Runner::Native => Command::new(binary),
+            Runner::Darling(_) => {
+                let path = binary
+                    .canonicalize()
+                    .map_err(|e| format!("{}: {e}", binary.display()))?;
+                let mut command = Command::new("darling");
+                // killing the host launcher can leave the guest running.
+                command
+                    .env("LC_ALL", "C")
+                    .args([
+                        "shell",
+                        "/usr/bin/perl",
+                        "-e",
+                        "alarm shift; exec {$ARGV[0]} @ARGV or die $!",
+                    ])
+                    .arg(timeout.as_secs().max(1).to_string())
+                    .arg(Path::new("/Volumes/SystemRoot").join(path.strip_prefix("/").unwrap()));
+                command
+            }
         };
         command.args(args);
         if let Some(dir) = binary.parent() {
@@ -468,25 +560,66 @@ impl Runtime {
             .spawn()
             .map_err(|e| format!("spawn {}: {e}", binary.display()))?;
         let deadline = Instant::now() + timeout;
+        let kill_at = if matches!(self.toolchain.runner, Runner::Darling(_)) {
+            // allow the guest alarm to fire before stopping the launcher.
+            deadline + Duration::from_secs(2)
+        } else {
+            deadline
+        };
         loop {
-            if child
+            if let Some(status) = child
                 .try_wait()
                 .map_err(|e| format!("wait {}: {e}", binary.display()))?
-                .is_some()
             {
+                if !status.success() && Instant::now() >= deadline {
+                    return Ok(None);
+                }
                 return child
                     .wait_with_output()
                     .map(Some)
                     .map_err(|e| format!("read {}: {e}", binary.display()));
             }
-            if Instant::now() >= deadline {
-                let _ = child.kill();
+            if Instant::now() >= kill_at {
+                child
+                    .kill()
+                    .map_err(|e| format!("kill {}: {e}", binary.display()))?;
                 let _ = child.wait();
                 return Ok(None);
             }
             std::thread::sleep(Duration::from_millis(1));
         }
     }
+}
+
+#[test]
+#[ignore = "requires Darling, the macOS SDK and the x86_64 Darwin Rust target"]
+fn darling_execution() {
+    let runtime = Runtime::prepare("x86_64-apple-darwin", false, false).unwrap();
+    assert!(matches!(runtime.toolchain.runner, Runner::Darling(_)));
+    let dir = tempfile::tempdir().unwrap();
+    let source = r#"fn main() {
+        if let Some(arg) = std::env::args().nth(1) {
+            println!("{arg}");
+            std::process::exit(7);
+        }
+        std::thread::sleep(std::time::Duration::from_secs(10));
+    }"#;
+    let compiled = runtime
+        .compile(Emit::Build, source, &[], dir.path(), "test_cli")
+        .unwrap();
+    let binary = compiled.binary.unwrap();
+    let output = runtime
+        .run(&binary, &["two words".into()], Duration::from_secs(5))
+        .unwrap()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(7));
+    assert_eq!(output.stdout, b"two words\n");
+    assert!(
+        runtime
+            .run(&binary, &[], Duration::from_secs(1))
+            .unwrap()
+            .is_none()
+    );
 }
 
 // the rustup proxy adds ~15 ms to every rustc call
@@ -843,7 +976,11 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
         return Err("rustc-bench: no C files".into());
     }
     let started = Instant::now();
-    let runtime = Runtime::prepare(&bench.triple, bench.debug_assertions)?;
+    let runtime = Runtime::prepare(
+        &bench.triple,
+        bench.debug_assertions,
+        bench.emit == Emit::Check,
+    )?;
     if bench.emit == Emit::Build {
         bench.emit = runtime.build_mode();
         if bench.run && bench.emit != Emit::Build {

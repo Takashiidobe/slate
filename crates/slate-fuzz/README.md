@@ -176,11 +176,12 @@ where the source is defined. That file is the lifted source module, with a
 
 ## Lowering fuzz
 
-`slate-fuzz fuzz-lowering [--target T] [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
+`slate-fuzz fuzz-lowering [--target T] [--object-only] [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
 generates integer IR for `--target`, runs the
 interpreter on edge and random inputs, and lowers each case to Rust with
 `lower_module_entry`. It then builds `--pack` cases per crate with rustc against
-prebuilt runtime rlibs. On Linux (x86_64, i686, aarch64 or armv7), each
+prebuilt runtime rlibs. On Linux (x86_64, i686, aarch64 or armv7) and
+x86_64 macOS with Darling, each
 binary runs once for all its cases:
 `BINARY multi <case> <count> <args..> ..` prints `#<case>` and then one `{:?}`
 result per input. Any case that is not clean in that run (a mismatch, a missing
@@ -195,17 +196,26 @@ the interpreter's. Each finding's replay line is the `fuzz-lowering --seed S --c
 command that rebuilds that case.
 
 For macOS, install the matching Rust target and use `--out` to keep the
-generated Rust and Mach-O objects:
+generated Rust and Mach-O outputs:
 
 ```bash
 target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-apple-darwin --mode expr --cases 100 --out /tmp/slate-arm64
 target/test-cache/release/slate-fuzz fuzz-lowering --target x86_64-apple-darwin --mode expr --cases 100 --out /tmp/slate-x64
 ```
 
-Both Darwin targets stop after `rustc --emit=obj`. Findings cover lowering
-and compilation. Linking, execution and comparison with interpreter results
-are skipped. `rustc-bench` also emits objects for these targets by default,
-accepts `--check` for metadata only and rejects `--run`.
+On Linux, x86_64 macOS runs automatically when `darling` is on PATH and
+the SDK contains `usr/lib/libSystem.tbd`. Set `SDKROOT` to the macOS SDK
+or use Slate's registered `x86_64-apple-darwin/SDK` under the XDG data
+directory. Linking uses clang and ld64.lld. The runner uses Darling's
+guest Perl to set a timeout before executing each binary. Tested with
+AUR `darling-bin` 0.1.20260608-3. A failed startup probe stops the run
+before fuzzing so setup errors are reported once.
+
+Without Darling or the SDK, and on arm64 macOS, the default is object
+compilation only. Use `fuzz-lowering --object-only` to force this mode.
+It skips linking, execution and comparison with interpreter results.
+`rustc-bench` accepts `--check` for metadata only and `--run` when a
+runner is available.
 
 Run either Linux Arm differential with the matching Rust target installed:
 
