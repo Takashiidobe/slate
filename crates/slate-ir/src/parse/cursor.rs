@@ -239,7 +239,8 @@ impl<'a> Cursor<'a> {
         loop {
             let rest = self.rest();
             let line_end = rest.find('\n').map_or(rest.len(), |end| end + 1);
-            if line_end == 0 || !rest[..line_end].trim().is_empty() {
+            let trimmed = rest[..line_end].trim();
+            if line_end == 0 || (!trimmed.is_empty() && !trimmed.starts_with("//")) {
                 return;
             }
             self.pos += line_end;
