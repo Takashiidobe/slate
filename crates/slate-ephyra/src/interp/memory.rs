@@ -446,6 +446,7 @@ pub(crate) enum GlobalSlot {
 pub(crate) struct Memory {
     allocs: Vec<Allocation>,
     fn_addrs: HashMap<BindingId, u64>,
+    addr_fns: HashMap<u64, BindingId>,
     label_addrs: HashMap<BindingId, u64>,
     addr_labels: HashMap<u64, BindingId>,
     next_addr: u64,
@@ -458,6 +459,7 @@ impl Memory {
         Self {
             allocs: Vec::new(),
             fn_addrs: HashMap::new(),
+            addr_fns: HashMap::new(),
             label_addrs: HashMap::new(),
             addr_labels: HashMap::new(),
             next_addr: SYNTHETIC_BASE,
@@ -518,7 +520,31 @@ impl Memory {
         }
         let addr = self.reserve_addr(16, 16);
         self.fn_addrs.insert(id, addr);
+        self.addr_fns.insert(addr, id);
         addr
+    }
+
+    pub(crate) fn resolve_function(&mut self, ptr: Pointer, at: Site) -> Result<BindingId, Stop> {
+        if ptr.is_null() {
+            return Err(Stop::Ub {
+                kind: UbKind::NullDeref,
+                at,
+            });
+        }
+        match ptr.prov {
+            Some(Provenance::Function(id)) if ptr.offset == 0 => Ok(id),
+            Some(Provenance::Function(_)) | None => {
+                let addr = self.addr_of(ptr);
+                self.addr_fns.get(&addr).copied().ok_or(Stop::Ub {
+                    kind: UbKind::InvalidPointer,
+                    at,
+                })
+            }
+            Some(Provenance::Alloc(_) | Provenance::Label(_)) => Err(Stop::Ub {
+                kind: UbKind::InvalidPointer,
+                at,
+            }),
+        }
     }
 
     pub(crate) fn label_addr(&mut self, id: BindingId) -> u64 {

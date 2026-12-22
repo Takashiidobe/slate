@@ -2969,11 +2969,16 @@ impl<'m> Interpreter<'m> {
             }
             ValueKind::StatementExpression(evaluation) => self.evaluation(evaluation, obs),
             ValueKind::Call {
-                callee: Callee::Direct(id),
-                arguments,
-                ..
+                callee, arguments, ..
             } => {
-                let Some(function) = self.functions.get(id).copied() else {
+                let id = match callee {
+                    Callee::Direct(id) => *id,
+                    Callee::Indirect(expr) => {
+                        let ptr = self.ptr(expr, obs)?;
+                        self.memory.resolve_function(ptr, site(expr, "call"))?
+                    }
+                };
+                let Some(function) = self.functions.get(&id).copied() else {
                     return unsupported(format!("call to non-function %{}", id.0));
                 };
                 let arguments = arguments
@@ -3192,7 +3197,6 @@ impl<'m> Interpreter<'m> {
                     width,
                 })))
             }
-            ValueKind::Call { .. } => unsupported("indirect call"),
             ValueKind::Seh(_) => unsupported("seh"),
             ValueKind::VaArg { .. }
             | ValueKind::VaStart { .. }
