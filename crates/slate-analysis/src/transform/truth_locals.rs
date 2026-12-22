@@ -1,4 +1,5 @@
 use super::PassContext;
+use crate::counted_loops::plain_access;
 use foldhash::{HashMap, HashSet};
 use slate_ir::*;
 use slate_parser::ast::MacroExpansionId;
@@ -116,10 +117,11 @@ fn zero_or_one(value: &Value, macro_values: &MacroValues, sources: &mut Vec<Bind
             place:
                 Place {
                     kind: PlaceKind::Binding(source),
+                    access,
                     ..
                 },
             ordering: None,
-        } => {
+        } if plain_access(access) => {
             sources.push(*source);
             true
         }
@@ -149,10 +151,11 @@ fn read_binding(value: &Value) -> Option<BindingId> {
             place:
                 Place {
                     kind: PlaceKind::Binding(id),
+                    access,
                     ..
                 },
             ordering: None,
-        } => Some(*id),
+        } if plain_access(access) => Some(*id),
         _ => None,
     }
 }
@@ -207,8 +210,7 @@ impl Visitor for Scan<'_> {
                 if self.depth == 0
                     && variable.storage == StorageDuration::Automatic
                     && matches!(variable.ty, Type::Numeric(NumericType::Integer { .. }))
-                    && !variable.access.volatile
-                    && !variable.access.atomic
+                    && plain_access(&variable.access)
                     && variable.register.is_none()
                     && variable.cleanup.is_none()
                     && !variable.byref =>
@@ -228,12 +230,13 @@ impl Visitor for Scan<'_> {
                 place:
                     Place {
                         kind: PlaceKind::Binding(id),
+                        access,
                         ..
                     },
                 value,
                 ordering: None,
                 ..
-            } => {
+            } if plain_access(access) => {
                 if let Some(usage) = self.locals.get_mut(id) {
                     usage.writes += 1;
                 }
@@ -255,10 +258,11 @@ impl Visitor for Scan<'_> {
                 place:
                     Place {
                         kind: PlaceKind::Binding(id),
+                        access,
                         ..
                     },
                 ordering: None,
-            } => {
+            } if plain_access(access) => {
                 if let Some(usage) = self.locals.get_mut(id) {
                     usage.reads += 1;
                 }
@@ -425,5 +429,179 @@ fn to_bool(value: &mut Value) {
             to_bool(else_value);
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+#[expect(
+    clippy::expect_used,
+    clippy::panic,
+    reason = "unit tests fail loudly on unexpected fixtures"
+)]
+mod tests {
+    use super::super::{Passes, Slot};
+    use slate_ir::parse::parse_module;
+    use slate_ir::{Module, Statement, ValueKind};
+
+    fn run_truth_locals(module: &mut Module) {
+        Passes::named("truth-locals")
+            .expect("pass exists")
+            .run(module, Slot::AfterMacroStrip);
+    }
+
+    fn base_module(body: &str) -> String {
+        format!(
+            r#"module {{
+    target "x86_64-unknown-linux-gnu" {{
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }}
+    atomic_layout = unchanged;
+    fn %0 @test(%1 x: u16) -> u16 [linkage=external] [fallthrough=ub_if_used] {{
+{body}
+    }}
+}}"#
+        )
+    }
+
+    #[test]
+    fn plain_i16_local_still_retypes_to_bool() {
+        let ir = base_module(
+            "        let %2 acc: u16 [storage=automatic];
+        let %3 f3: i16 [storage=automatic] = const<i16>(0);
+        write<i16>(%3, const<i16>(1));
+        write<u16>(%2, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%3), const<i16>(0))));
+        return read<u16>(%2);",
+        );
+        let mut module = parse_module(&ir).expect("valid IR");
+        run_truth_locals(&mut module);
+        let printed = module.display(false).to_string();
+        assert!(
+            printed.contains("let %3 f3: bool [storage=automatic] = const<bool>(false);"),
+            "expected plain truth local to retype to bool:\n{printed}"
+        );
+        assert!(
+            printed.contains("write<bool>(%3, const<bool>(true));"),
+            "expected plain write to retype to bool:\n{printed}"
+        );
+        assert!(
+            printed.contains("read<bool>(%3)"),
+            "expected plain read to retype to bool:\n{printed}"
+        );
+    }
+
+    #[test]
+    fn volatile_or_atomic_write_keeps_local_width() {
+        for qual in ["volatile", "atomic=seq_cst"] {
+            let ir = base_module(&format!(
+                "        let %2 acc: u16 [storage=automatic];
+        let %3 f3: i16 [storage=automatic] = const<i16>(0);
+        write<i16, {qual}>(%3, const<i16>(0));
+        write<u16>(%2, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%3), const<i16>(0))));
+        return read<u16>(%2);"
+            ));
+            let mut module = parse_module(&ir).expect("valid IR");
+            run_truth_locals(&mut module);
+            let printed = module.display(false).to_string();
+            assert!(
+                printed.contains("let %3 f3: i16 [storage=automatic] = const<i16>(0);"),
+                "{qual} write narrowed local to bool:\n{printed}"
+            );
+            assert!(
+                printed.contains(&format!("write<i16, {qual}>(%3, const<i16>(0));")),
+                "{qual} write changed width:\n{printed}"
+            );
+        }
+    }
+
+    #[test]
+    fn volatile_or_atomic_read_keeps_local_width() {
+        for qual in ["volatile", "atomic=seq_cst"] {
+            let ir = base_module(&format!(
+                "        let %2 acc: u16 [storage=automatic];
+        let %3 f3: u16 [storage=automatic] = const<u16>(0);
+        write<u16>(%2, from_bool<u16, reason=promotion>(eq<u16>(read<u16, {qual}>(%3), const<u16>(0))));
+        return const<u16>(0);"
+            ));
+            let mut module = parse_module(&ir).expect("valid IR");
+            run_truth_locals(&mut module);
+            let printed = module.display(false).to_string();
+            assert!(
+                printed.contains("let %3 f3: u16 [storage=automatic] = const<u16>(0);"),
+                "{qual} read narrowed local to bool:\n{printed}"
+            );
+            assert!(
+                printed.contains(&format!("read<u16, {qual}>(%3)")),
+                "{qual} read changed width:\n{printed}"
+            );
+        }
+    }
+
+    #[test]
+    fn atomic_flag_without_ordering_keeps_local_width() {
+        let write_ir = base_module(
+            "        let %2 acc: u16 [storage=automatic];
+        let %3 f3: i16 [storage=automatic] = const<i16>(0);
+        write<i16>(%3, const<i16>(0));
+        write<u16>(%2, from_bool<u16, reason=promotion>(eq<i16>(read<i16>(%3), const<i16>(0))));
+        return read<u16>(%2);",
+        );
+        let mut module = parse_module(&write_ir).expect("valid IR");
+        let body = module.functions[0].value.body.as_mut().expect("body");
+        let Statement::Write { place, .. } = &mut body[2].value else {
+            panic!("expected write");
+        };
+        place.access.atomic = true;
+        run_truth_locals(&mut module);
+        let printed = module.display(false).to_string();
+        assert!(
+            printed.contains("let %3 f3: i16 [storage=automatic] = const<i16>(0);"),
+            "atomic write without ordering narrowed local to bool:\n{printed}"
+        );
+
+        let read_ir = base_module(
+            "        let %2 acc: u16 [storage=automatic];
+        let %3 f3: u16 [storage=automatic] = const<u16>(0);
+        write<u16>(%2, from_bool<u16, reason=promotion>(eq<u16>(read<u16>(%3), const<u16>(0))));
+        return const<u16>(0);",
+        );
+        let mut module = parse_module(&read_ir).expect("valid IR");
+        let body = module.functions[0].value.body.as_mut().expect("body");
+        let Statement::Write { value, .. } = &mut body[2].value else {
+            panic!("expected write");
+        };
+        let ValueKind::Convert { operand, .. } = &mut value.node.value else {
+            panic!("expected convert");
+        };
+        let ValueKind::Compare { left, .. } = &mut operand.node.value else {
+            panic!("expected compare");
+        };
+        let ValueKind::Read { place, .. } = &mut left.node.value else {
+            panic!("expected read");
+        };
+        place.access.atomic = true;
+        run_truth_locals(&mut module);
+        let printed = module.display(false).to_string();
+        assert!(
+            printed.contains("let %3 f3: u16 [storage=automatic] = const<u16>(0);"),
+            "atomic read without ordering narrowed local to bool:\n{printed}"
+        );
     }
 }
