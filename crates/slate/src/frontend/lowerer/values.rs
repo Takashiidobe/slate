@@ -1889,6 +1889,7 @@ impl FunctionLowerer<'_, '_> {
                         provenance: value.node.provenance,
                         macro_origin: value.node.macro_origin.clone(),
                         macro_nesting: value.node.macro_nesting.clone(),
+                        sequencing: None,
                         leading_space: value.node.leading_space,
                         digraph: value.node.digraph,
                     },

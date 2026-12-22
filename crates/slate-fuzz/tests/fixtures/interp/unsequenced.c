@@ -82,6 +82,81 @@ int atomic_assignments(void) {
   return (x = 13) + (x = 29);
 }
 
+int taken_argument(void) { return conditional_argument(1); }
+
+int overlapping_computed_subscripts(void) { return subscripts(0, 0); }
+
+static int pointer_arguments(int *p, int *q) {
+  return digits((*p)++, (*q)++);
+}
+
+int aliasing_pointers(void) {
+  int i = 1;
+  return pointer_arguments(&i, &i);
+}
+
+int disjoint_pointers(void) {
+  int i = 1, j = 2;
+  return pointer_arguments(&i, &j);
+}
+
+static int pointer_read(int *p, int *q) {
+  return (*p)++ + *q;
+}
+
+int aliasing_read(void) {
+  int i = 1;
+  return pointer_read(&i, &i);
+}
+
+int disjoint_read(void) {
+  int i = 1, j = 2;
+  return pointer_read(&i, &j);
+}
+
+static int counter;
+
+static int increment_counter(int *p) { return (*p)++; }
+
+int sequenced_call_body(void) {
+  counter = 1;
+  return digits(increment_counter(&counter), counter++);
+}
+
+int repeated_group(void) {
+  int i = 1, j = 2;
+  int n = 0;
+  for (int k = 0; k < 2; ++k)
+    n += digits(k ? i++ : j++, k ? j++ : i++);
+  return n;
+}
+
+static int discarded_read(int *p, int *q) {
+  (void)((*p)++ + *q);
+  return *p;
+}
+
+int aliasing_discarded_read(void) {
+  int i = 1;
+  return discarded_read(&i, &i);
+}
+
+int disjoint_discarded_read(void) {
+  int i = 1, j = 2;
+  return discarded_read(&i, &j);
+}
+
+struct bitfields { unsigned a : 4, b : 4; };
+
+static int bitfield_arguments(struct bitfields *p, struct bitfields *q) {
+  return digits(p->a++, q->b++);
+}
+
+int disjoint_bitfields(void) {
+  struct bitfields v = {1, 2};
+  return bitfield_arguments(&v, &v);
+}
+
 // CHECK: @two_updates: ub unsequenced-access in expression at line 9
 // CHECK-NEXT: @comparison: ub unsequenced-access in expression at line 14
 // CHECK-NEXT: @arithmetic: ub unsequenced-access in expression at line 19
@@ -96,3 +171,14 @@ int atomic_assignments(void) {
 // CHECK-NEXT: @distinct_members: return i32 12
 // CHECK-NEXT: @distinct_computed_subscripts: return i32 12
 // CHECK-NEXT: @atomic_assignments: ub unsequenced-access in expression at line 82
+// CHECK-NEXT: @taken_argument: ub unsequenced-access in expression at line 63
+// CHECK-NEXT: @overlapping_computed_subscripts: ub unsequenced-access in expression at line 75
+// CHECK-NEXT: @aliasing_pointers: ub unsequenced-access in expression at line 90
+// CHECK-NEXT: @disjoint_pointers: return i32 12
+// CHECK-NEXT: @aliasing_read: ub unsequenced-access in expression at line 104
+// CHECK-NEXT: @disjoint_read: return i32 3
+// CHECK-NEXT: @sequenced_call_body: return i32 12
+// CHECK-NEXT: @repeated_group: return i32 44
+// CHECK-NEXT: @aliasing_discarded_read: ub unsequenced-access in expression at line 135
+// CHECK-NEXT: @disjoint_discarded_read: return i32 2
+// CHECK-NEXT: @disjoint_bitfields: return i32 12

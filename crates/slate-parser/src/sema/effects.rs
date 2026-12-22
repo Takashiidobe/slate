@@ -1,9 +1,10 @@
 use super::evaluation_order::{EvaluationOrder, Operator};
 use super::footprint::{Footprint, Footprints};
 use super::numeric::{ResolveError, conversion, integer_fits};
-use crate::ast::Span;
+use crate::ast::{Sequencing, Span};
 use crate::ir::*;
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
+use std::sync::Arc;
 
 pub(super) fn has_effects(value: &Value) -> bool {
     Hoister::new(0, 0, HashMap::new(), HashSet::new()).effects(value)
@@ -174,6 +175,7 @@ pub(super) struct Hoister {
     pub(super) next_id: u32,
     old: Vec<Value>,
     unsequenced: bool,
+    next_operand_group: u32,
     pub(super) evaluation_order: EvaluationOrder,
     pub(super) source_ordered_builtins: HashSet<BindingId>,
     pub(super) access: HashMap<BindingId, Access>,
@@ -199,6 +201,7 @@ impl Hoister {
             next_id,
             old: Vec::new(),
             unsequenced: false,
+            next_operand_group: 0,
             evaluation_order: EvaluationOrder::default(),
             source_ordered_builtins: HashSet::new(),
             access,
@@ -238,15 +241,30 @@ impl Hoister {
         }
     }
 
+    fn operand_group<'a>(
+        &mut self,
+        mut operands: impl ExactSizeIterator<Item = &'a Value>,
+    ) -> Option<u32> {
+        (operands.len() > 1 && operands.any(|value| self.effects(value))).then(|| {
+            let group = self.next_operand_group;
+            self.next_operand_group += 1;
+            group
+        })
+    }
+
     fn sequenced(
         &mut self,
         operands: Vec<Value>,
+        group: Option<u32>,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<Vec<Value>, ResolveError> {
         let mut lowered: Vec<Value> = Vec::with_capacity(operands.len());
-        for operand in operands {
+        for (index, operand) in operands.into_iter().enumerate() {
             let mut hoisted = Vec::new();
-            let value = self.value(operand, &mut hoisted)?;
+            let mut value = self.value(operand, &mut hoisted)?;
+            if let Some(group) = group {
+                mark_operand(group, index, &mut value, &mut hoisted);
+            }
             if !hoisted.is_empty() {
                 let later = self.footprints().of_statements(&hoisted);
                 let pending: Vec<_> = lowered
@@ -288,6 +306,7 @@ impl Hoister {
         &mut self,
         operands: Vec<Value>,
         order: &[usize],
+        group: Option<u32>,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<Vec<Value>, ResolveError> {
         const LOST: ResolveError = ResolveError::Internal("evaluation order lost an operand");
@@ -296,7 +315,7 @@ impl Hoister {
             .iter()
             .map(|index| slots.get_mut(*index).and_then(Option::take).ok_or(LOST))
             .collect::<Result<Vec<_>, _>>()?;
-        let mut lowered = self.sequenced(operands, out)?;
+        let mut lowered = self.sequenced(operands, group, out)?;
         let footprints: Vec<_> = lowered
             .iter()
             .map(|operand| self.footprints().of_value(operand))
@@ -321,9 +340,15 @@ impl Hoister {
         right: Value,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<(Value, Value), ResolveError> {
-        let mut lowered = self.sequenced(vec![left, right], out)?.into_iter();
+        let group = self.operand_group([&left, &right].into_iter());
+        let operands = vec![left, right];
+        let before = out.len();
+        let mut lowered = self.sequenced(operands, group, out)?.into_iter();
         match (lowered.next(), lowered.next()) {
-            (Some(left), Some(right)) => Ok((left, right)),
+            (Some(mut left), Some(right)) => {
+                begin_group(group, &mut out[before..], Some(&mut left));
+                Ok((left, right))
+            }
             _ => Err(ResolveError::Internal("sequenced pair lost an operand")),
         }
     }
@@ -338,13 +363,23 @@ impl Hoister {
         if !self.evaluation_order.right_first(operator, &left, &right) {
             return self.sequenced_pair(left, right, out);
         }
+        let before = out.len();
+        let group = self.operand_group([&left, &right].into_iter());
         let later = self.footprints().of_value(&right);
         let left = self.settled_operands(left, &later, out)?;
+        if let Some(group) = group {
+            for statement in &mut out[before..] {
+                mark_sequencing(statement, Sequencing::Operand { group, index: 1 });
+            }
+        }
         let mut lowered = self
-            .evaluated_in(vec![left, right], &[1, 0], out)?
+            .evaluated_in(vec![left, right], &[1, 0], group, out)?
             .into_iter();
         match (lowered.next(), lowered.next()) {
-            (Some(left), Some(right)) => Ok((left, right)),
+            (Some(mut left), Some(right)) => {
+                begin_group(group, &mut out[before..], Some(&mut left));
+                Ok((left, right))
+            }
             _ => Err(ResolveError::Internal("operator pair lost an operand")),
         }
     }
@@ -598,8 +633,12 @@ impl Hoister {
             },
         };
         let had_effects = self.effects(&value);
+        let first_group = self.next_operand_group;
+        let before = out.len();
         let value = self.value(value, out)?;
-        if !(had_effects && !self.effects(&value)) {
+        let reads_may_conflict = self.next_operand_group != first_group
+            && residual_operand_reads(self.footprints(), &value, &out[before..]);
+        if reads_may_conflict || !(had_effects && !self.effects(&value)) {
             let span = span.unwrap_or_else(|| value.node.derive(()));
             out.push(span.with_value(Statement::Expression(value)));
         }
@@ -677,10 +716,20 @@ impl Hoister {
                 index,
                 bits,
             },
-            PlaceKind::Index { base, index } => PlaceKind::Index {
-                base: Box::new(self.value(*base, out)?),
-                index: Box::new(self.value(*index, out)?),
-            },
+            PlaceKind::Index { base, index } => {
+                let group = self.operand_group([base.as_ref(), index.as_ref()].into_iter());
+                let before = out.len();
+                let base = self.value(*base, out)?;
+                let after_base = out.len();
+                let index = self.value(*index, out)?;
+                let (mut base, index) =
+                    mark_pair(group, base, index, &mut out[before..], after_base - before);
+                begin_group(group, &mut out[before..], Some(&mut base));
+                PlaceKind::Index {
+                    base: Box::new(base),
+                    index: Box::new(index),
+                }
+            }
             PlaceKind::Lane { base, index } => PlaceKind::Lane {
                 base: Box::new(self.place(*base, out)?),
                 index: Box::new(self.value(*index, out)?),
@@ -762,10 +811,16 @@ impl Hoister {
                 bits,
             },
             PlaceKind::Index { base, index } => {
+                let group = self.operand_group([base.as_ref(), index.as_ref()].into_iter());
+                let before = out.len();
                 let base = self.value(*base, out)?;
                 let base = self.temporary(base, out);
+                let after_base = out.len();
                 let index = self.value(*index, out)?;
                 let index = self.temporary(index, out);
+                let (base, index) =
+                    mark_pair(group, base, index, &mut out[before..], after_base - before);
+                begin_group(group, &mut out[before..], None);
                 PlaceKind::Index {
                     base: Box::new(base),
                     index: Box::new(index),
@@ -1174,7 +1229,10 @@ impl Hoister {
                     if reversed {
                         order[first..].reverse();
                     }
-                    let mut lowered = this.evaluated_in(operands, &order, out)?;
+                    let group = this.operand_group(operands.iter());
+                    let before = out.len();
+                    let mut lowered = this.evaluated_in(operands, &order, group, out)?;
+                    begin_group(group, &mut out[before..], lowered.first_mut());
                     let callee = match indirect {
                         Err(id) => Callee::Direct(id),
                         Ok(()) => Callee::Indirect(Box::new(lowered.remove(0))),
@@ -1296,10 +1354,13 @@ impl Hoister {
                     lanes => lanes,
                 },
             },
-            ValueKind::Intrinsic { name, arguments } => ValueKind::Intrinsic {
-                name,
-                arguments: self.sequenced(arguments, out)?,
-            },
+            ValueKind::Intrinsic { name, arguments } => {
+                let group = self.operand_group(arguments.iter());
+                let before = out.len();
+                let mut arguments = self.sequenced(arguments, group, out)?;
+                begin_group(group, &mut out[before..], arguments.first_mut());
+                ValueKind::Intrinsic { name, arguments }
+            }
             ValueKind::Convert {
                 kind,
                 operand,
@@ -1322,7 +1383,7 @@ impl Hoister {
                     .unzip();
                 let members = targets
                     .into_iter()
-                    .zip(self.sequenced(values, out)?)
+                    .zip(self.sequenced(values, None, out)?)
                     .map(|(target, value)| AggregateMember { target, value })
                     .collect();
                 ValueKind::Aggregate { members, zero_fill }
@@ -1655,4 +1716,95 @@ fn hoist_escaping_extents(ty: &Type, body: &mut [Span<Statement>], out: &mut Vec
         };
         out.push(declaration);
     }
+}
+
+fn mark_sequencing<T>(span: &mut Span<T>, marker: Sequencing) {
+    Arc::make_mut(span.sequencing.get_or_insert_with(Arc::default)).push(marker);
+}
+
+fn begin_group(group: Option<u32>, statements: &mut [Span<Statement>], first: Option<&mut Value>) {
+    if let Some(group) = group {
+        if let Some(statement) = statements.first_mut() {
+            mark_sequencing(statement, Sequencing::Begin(group));
+        } else if let Some(value) = first {
+            mark_sequencing(&mut value.node, Sequencing::Begin(group));
+        }
+    }
+}
+
+fn mark_operand(group: u32, index: usize, value: &mut Value, statements: &mut [Span<Statement>]) {
+    let marker = Sequencing::Operand { group, index };
+    for statement in statements {
+        mark_sequencing(statement, marker);
+    }
+    mark_sequencing(&mut value.node, marker);
+}
+
+fn mark_pair(
+    group: Option<u32>,
+    mut left: Value,
+    mut right: Value,
+    statements: &mut [Span<Statement>],
+    split: usize,
+) -> (Value, Value) {
+    if let Some(group) = group {
+        let (left_statements, right_statements) = statements.split_at_mut(split);
+        mark_operand(group, 0, &mut left, left_statements);
+        mark_operand(group, 1, &mut right, right_statements);
+    }
+    (left, right)
+}
+
+fn residual_operand_reads(
+    footprints: Footprints<'_>,
+    value: &Value,
+    hoisted: &[Span<Statement>],
+) -> bool {
+    struct Residual<'a> {
+        footprints: Footprints<'a>,
+        hoisted: &'a [Span<Statement>],
+        needed: bool,
+    }
+
+    impl ReadVisitor for Residual<'_> {
+        fn value(&mut self, value: &Value) {
+            let Some(markers) = &value.node.sequencing else {
+                return;
+            };
+            if self.needed {
+                return;
+            }
+            for marker in markers.iter() {
+                let Sequencing::Operand { group, index } = *marker else {
+                    continue;
+                };
+                let reads = self.footprints.of_value(value);
+                self.needed = self.hoisted.iter().any(|statement| {
+                    statement.sequencing.as_ref().is_some_and(|markers| {
+                        markers.iter().any(|marker| {
+                            matches!(
+                                *marker,
+                                Sequencing::Operand { group: other, index: sibling }
+                                    if other == group && sibling != index
+                            )
+                        })
+                    }) && self
+                        .footprints
+                        .of_statements(std::slice::from_ref(statement))
+                        .clobbers(&reads)
+                });
+                if self.needed {
+                    return;
+                }
+            }
+        }
+    }
+
+    let mut residual = Residual {
+        footprints,
+        hoisted,
+        needed: false,
+    };
+    walk_value_ref(value, &mut residual);
+    residual.needed
 }

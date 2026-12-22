@@ -3,6 +3,7 @@ mod error;
 mod fast_int;
 mod float;
 mod memory;
+mod sequencing;
 mod varargs;
 
 pub use error::{Site, Stop, UbKind};
@@ -15,6 +16,7 @@ use memory::{
 };
 use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
+use sequencing::SequencingState;
 use slate_ir::ast::{NodeId, Span};
 use slate_ir::{
     AggregateTarget, ArithOp, ArithSema, Atomicity, AutoInit, BindingId, Callee, CaptureKind,
@@ -674,6 +676,7 @@ struct Frame {
     allocs: Vec<AllocId>,
     scopes: Vec<usize>,
     old: Vec<Val>,
+    sequencing: SequencingState,
     varargs: Option<AllocId>,
     va_cursors: Vec<AllocId>,
 }
@@ -689,6 +692,7 @@ impl Frame {
         self.allocs.clear();
         self.scopes.clear();
         self.old.clear();
+        self.sequencing.reset();
     }
 
     fn record_alloc(&mut self, id: AllocId) {
@@ -2148,6 +2152,20 @@ impl<'m> Interpreter<'m> {
         statement: &'m Span<Statement>,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
+        if statement.sequencing.is_none() {
+            return self.statement_inner(statement, obs);
+        }
+        let saved = self.frame.sequencing.enter(statement);
+        let result = self.statement_inner(statement, obs);
+        self.frame.sequencing.leave(saved);
+        result
+    }
+
+    fn statement_inner(
+        &mut self,
+        statement: &'m Span<Statement>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
         match &statement.value {
             Statement::Temporary {
                 unsequenced: true, ..
@@ -2264,6 +2282,9 @@ impl<'m> Interpreter<'m> {
                     && let Some(slot) = self.slot_of(*id)
                 {
                     let val = self.require_val(value, obs)?;
+                    self.frame
+                        .sequencing
+                        .slot(slot, true, statement.expansion)?;
                     if let Some(o) = obs.as_deref_mut() {
                         let s = val_to_scalar(&val);
                         o.on_binding_write(*id, place.id, s.as_ref());
@@ -2898,6 +2919,7 @@ impl<'m> Interpreter<'m> {
         ty: &Type,
         at: Site,
     ) -> Result<Val, Stop> {
+        self.frame.sequencing.memory(resolved, false, &at)?;
         match *resolved {
             ResolvedPlace::Function(id) => {
                 let width = self.module.target.pointer.size_bytes as u32 * 8;
@@ -2964,6 +2986,7 @@ impl<'m> Interpreter<'m> {
         val: &Val,
         at: Site,
     ) -> Result<(), Stop> {
+        self.frame.sequencing.memory(resolved, true, &at)?;
         match *resolved {
             ResolvedPlace::Function(_) => Err(Stop::Ub {
                 kind: UbKind::ReadOnlyWrite,
@@ -3223,7 +3246,14 @@ impl<'m> Interpreter<'m> {
     }
 
     fn eval_val(&mut self, value: &'m Value, obs: &mut Option<&mut dyn Observer>) -> ValOutcome {
-        let out = self.eval_val_inner(value, obs)?;
+        let out = if value.node.sequencing.is_some() {
+            let saved = self.frame.sequencing.enter(&value.node);
+            let result = self.eval_val_inner(value, obs);
+            self.frame.sequencing.leave(saved);
+            result
+        } else {
+            self.eval_val_inner(value, obs)
+        }?;
         if let (Some(Val::Int(int)), Some(o)) = (&out, obs.as_deref_mut()) {
             o.on_value_int(value.node.id, &int.to_int());
         }
@@ -3454,6 +3484,9 @@ impl<'m> Interpreter<'m> {
                     && let Some(slot) = self.slot_of(*id)
                 {
                     let val = self.require_val(stored, obs)?;
+                    self.frame
+                        .sequencing
+                        .slot(slot, true, value.node.expansion)?;
                     if let Some(o) = obs.as_deref_mut() {
                         let s = val_to_scalar(&val);
                         o.on_binding_write(*id, place.id, s.as_ref());
@@ -3491,6 +3524,9 @@ impl<'m> Interpreter<'m> {
                     && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
+                    self.frame
+                        .sequencing
+                        .slot(slot, false, value.node.expansion)?;
                     let old = match &self.frame.slots[slot] {
                         SlotState::Init(val) => val.clone(),
                         SlotState::Uninit => {
@@ -3508,6 +3544,9 @@ impl<'m> Interpreter<'m> {
                     let new = self.require_val(computation, obs);
                     self.frame.old.pop();
                     let new = new?;
+                    self.frame
+                        .sequencing
+                        .slot(slot, true, value.node.expansion)?;
                     if let Some(o) = obs.as_deref_mut() {
                         let s = val_to_scalar(&new);
                         o.on_binding_write(*id, place.id, s.as_ref());
@@ -3558,6 +3597,9 @@ impl<'m> Interpreter<'m> {
                     && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
+                    self.frame
+                        .sequencing
+                        .slot(slot, false, value.node.expansion)?;
                     return match &self.frame.slots[slot] {
                         SlotState::Init(val) => {
                             if let Some(o) = obs.as_deref_mut() {

@@ -14,7 +14,7 @@ pub(super) struct Footprint {
 }
 
 impl Footprint {
-    fn clobbers(&self, other: &Self) -> bool {
+    pub(super) fn clobbers(&self, other: &Self) -> bool {
         !self.writes.is_disjoint(&other.reads)
             || (self.writes_memory && (other.reads_memory || other.reads_shared))
             || (self.writes_shared && other.reads_memory)

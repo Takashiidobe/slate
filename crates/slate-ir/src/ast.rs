@@ -94,6 +94,12 @@ impl NodeId {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Sequencing {
+    Begin(u32),
+    Operand { group: u32, index: usize },
+}
+
 #[derive(Clone, PartialEq, Eq)]
 pub struct Span<T> {
     pub id: NodeId,
@@ -103,6 +109,7 @@ pub struct Span<T> {
     pub provenance: Provenance,
     pub macro_origin: Option<Arc<MacroOrigin>>,
     pub macro_nesting: Option<Arc<MacroNesting>>,
+    pub sequencing: Option<Arc<Vec<Sequencing>>>,
     pub leading_space: bool,
     pub digraph: bool,
 }
@@ -115,6 +122,7 @@ impl<T: std::hash::Hash> std::hash::Hash for Span<T> {
         self.provenance.hash(state);
         self.macro_origin.hash(state);
         self.macro_nesting.hash(state);
+        self.sequencing.hash(state);
         self.leading_space.hash(state);
         self.digraph.hash(state);
     }
@@ -147,6 +155,7 @@ impl<T> Span<T> {
             provenance: Provenance::default(),
             macro_origin: None,
             macro_nesting: None,
+            sequencing: None,
             leading_space: false,
             digraph: false,
         }
@@ -208,6 +217,7 @@ impl<T> Span<T> {
             provenance: self.provenance,
             macro_origin: self.macro_origin.clone(),
             macro_nesting: self.macro_nesting.clone(),
+            sequencing: self.sequencing.clone(),
             leading_space: self.leading_space,
             digraph: self.digraph,
         }
@@ -222,6 +232,7 @@ impl<T> Span<T> {
             provenance: self.provenance,
             macro_origin: self.macro_origin,
             macro_nesting: self.macro_nesting,
+            sequencing: self.sequencing,
             leading_space: self.leading_space,
             digraph: self.digraph,
         }
@@ -236,6 +247,7 @@ impl<T> Span<T> {
             provenance: self.provenance,
             macro_origin: self.macro_origin.clone(),
             macro_nesting: self.macro_nesting.clone(),
+            sequencing: None,
             leading_space: self.leading_space,
             digraph: self.digraph,
         }
@@ -250,6 +262,7 @@ impl<T> Span<T> {
             provenance: self.provenance,
             macro_origin: self.macro_origin,
             macro_nesting: self.macro_nesting,
+            sequencing: self.sequencing,
             leading_space: self.leading_space,
             digraph: self.digraph,
         }

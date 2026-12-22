@@ -451,6 +451,14 @@ order to reproduce and the oracles disagree. With `i = 1`, `f(i++, i++)` where
   store can conflict with right-hand writes that remain unordered with respect
   to its value computation. A comma's left operand and a call's argument
   effects complete before the assignment stores the result.
+- Effect hoisting annotates the statements and remaining values of effectful
+  call, arithmetic, comparison, pointer arithmetic, subscript, and intrinsic
+  operand groups. The group begins before its first evaluation and retains
+  operand membership when a value spills to a temporary. The interpreter
+  compares executed reads and writes in different operands by frame slot or
+  allocation and bit range. Each evaluation starts a fresh group, and function
+  bodies run in their own frames. Textual IR support is tracked by
+  slate-xw0x.22.23.12.13.
 
 ## Resolved away before the IR
 
