@@ -280,9 +280,14 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
         ));
     }
 
-    if emit == Emit::Object {
+    if !runtime.can_run() {
+        let mode = if emit == Emit::Object {
+            "object compilation"
+        } else {
+            "build"
+        };
         println!(
-            "{}: object compilation only, no execution, {} findings",
+            "{}: {mode} only, no execution, {} findings",
             options.target,
             findings.len()
         );
@@ -377,5 +382,21 @@ fn report(findings: &[String]) -> Result<(), String> {
         Ok(())
     } else {
         Err(format!("{} findings", findings.len()))
+    }
+}
+
+#[test]
+#[ignore = "requires the Windows Rust targets, MSVC, Windows SDK, lld-link and Wine"]
+fn windows_lowering() {
+    for arch in ["x86_64", "i686", "aarch64"] {
+        let triple = format!("{arch}-pc-windows-msvc");
+        fuzz(
+            [
+                "--target", &triple, "--mode", "expr", "--seed", "200", "--cases", "100",
+            ]
+            .into_iter()
+            .map(String::from),
+        )
+        .unwrap();
     }
 }

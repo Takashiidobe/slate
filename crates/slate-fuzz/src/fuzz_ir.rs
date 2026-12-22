@@ -2754,6 +2754,34 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn windows_integer_layouts() {
+        for (arch, pointer) in [("i686", 32), ("x86_64", 64), ("aarch64", 64)] {
+            let target = TargetInfo::for_triple(&format!("{arch}-pc-windows-msvc")).unwrap();
+            let generator = Generator::for_target(target);
+            for mode in [
+                Mode::Expr,
+                Mode::Expressions,
+                Mode::Locals,
+                Mode::ControlFlow,
+            ] {
+                let (module, _) = generator.generate_mode(mode, 200, 4);
+                let t = module.target;
+                assert_eq!(
+                    (
+                        t.int_width,
+                        t.long_width,
+                        t.long_long_width,
+                        t.pointer_width
+                    ),
+                    (32, 32, 64, pointer),
+                    "{arch} {}",
+                    mode.name()
+                );
+            }
+        }
+    }
+
     struct CheckEdges<'a>(&'a Generator);
 
     impl ReadVisitor for CheckEdges<'_> {

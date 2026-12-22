@@ -36,6 +36,7 @@ struct Toolchain {
     cc: String,
     cc_args: &'static [&'static str],
     ar: &'static str,
+    env: Vec<(&'static str, OsString)>,
     runner: Runner,
 }
 
@@ -43,6 +44,8 @@ enum Runner {
     Native,
     Qemu(&'static str, PathBuf),
     Darling(Darling),
+    Wine,
+    BuildOnly,
 }
 
 struct Darling {
@@ -121,7 +124,58 @@ fn darling_toolchain(triple: &str) -> Option<Toolchain> {
         cc: clang,
         cc_args: &link_args[..1],
         ar: "llvm-ar",
+        env: Vec::new(),
         runner: Runner::Darling(Darling { sdk, arm64 }),
+    })
+}
+
+fn msvc_toolchain(arch: &str) -> Result<Toolchain, String> {
+    let root = std::env::var_os("MSVC_WINE_ROOT")
+        .map(PathBuf::from)
+        .or_else(|| std::env::home_dir().map(|home| home.join(".local/share/msvc-wine/opt/msvc")))
+        .ok_or("set MSVC_WINE_ROOT to the MSVC installation")?;
+    let newest = |dir: PathBuf| {
+        std::fs::read_dir(&dir)
+            .map_err(|e| format!("read {}: {e}", dir.display()))?
+            .filter_map(|entry| entry.ok().map(|e| e.path()))
+            .filter(|path| path.is_dir())
+            .max()
+            .ok_or_else(|| format!("no version directory in {}", dir.display()))
+    };
+    let tools = newest(root.join("vc/tools/msvc"))?;
+    let libs = newest(root.join("kits/10/lib"))?;
+    let headers = newest(root.join("kits/10/include"))?;
+    let join = |paths: &[PathBuf]| {
+        paths
+            .iter()
+            .map(|p| p.as_os_str())
+            .collect::<Vec<_>>()
+            .join(std::ffi::OsStr::new(";"))
+    };
+    let lib = join(&[
+        tools.join("lib").join(arch),
+        libs.join("um").join(arch),
+        libs.join("ucrt").join(arch),
+    ]);
+    let include = join(&[
+        tools.join("include"),
+        headers.join("ucrt"),
+        headers.join("um"),
+        headers.join("shared"),
+    ]);
+    Ok(Toolchain {
+        build_mode: Emit::Build,
+        linker: Some("lld-link".into()),
+        link_args: &[],
+        cc: "clang-cl".into(),
+        cc_args: &[],
+        ar: "llvm-lib",
+        env: vec![("LIB", lib), ("INCLUDE", include)],
+        runner: if arch == "arm64" {
+            Runner::BuildOnly
+        } else {
+            Runner::Wine
+        },
     })
 }
 
@@ -130,6 +184,9 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
         return Ok(darling);
     }
     match triple {
+        "x86_64-pc-windows-msvc" => msvc_toolchain("x64"),
+        "i686-pc-windows-msvc" => msvc_toolchain("x86"),
+        "aarch64-pc-windows-msvc" => msvc_toolchain("arm64"),
         "x86_64-unknown-linux-gnu" => Ok(Toolchain {
             build_mode: Emit::Build,
             linker: None,
@@ -137,6 +194,7 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
             cc: "clang".into(),
             cc_args: &[],
             ar: "ar",
+            env: Vec::new(),
             runner: Runner::Native,
         }),
         "i686-unknown-linux-gnu" => Ok(Toolchain {
@@ -146,6 +204,7 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
             cc: "clang".into(),
             cc_args: &["--target=i686-linux-gnu", "-m32"],
             ar: "ar",
+            env: Vec::new(),
             runner: Runner::Native,
         }),
         "aarch64-unknown-linux-gnu" => Ok(Toolchain {
@@ -155,6 +214,7 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
             cc: "aarch64-linux-gnu-gcc".into(),
             cc_args: &[],
             ar: "aarch64-linux-gnu-ar",
+            env: Vec::new(),
             runner: Runner::Qemu("qemu-aarch64-static", "/usr/aarch64-linux-gnu".into()),
         }),
         "armv7-unknown-linux-gnueabihf" => {
@@ -182,6 +242,7 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
                 cc: cc.into(),
                 cc_args: &[],
                 ar: "llvm-ar",
+                env: Vec::new(),
                 runner: Runner::Qemu("qemu-arm-static", prefix.into()),
             })
         }
@@ -192,6 +253,7 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
             cc: "clang".into(),
             cc_args: &[],
             ar: "llvm-ar",
+            env: Vec::new(),
             runner: Runner::Native,
         }),
         _ => Err(format!("rustc: no toolchain for {triple}")),
@@ -391,9 +453,13 @@ impl Runtime {
             .arg(root.join("target"))
             .arg("--target")
             .arg(triple)
+            .envs(toolchain.env.iter().cloned())
             .env_remove("CARGO_INCREMENTAL");
         if let Some(linker) = &toolchain.linker {
             let env = triple.replace('-', "_");
+            if triple.ends_with("-windows-msvc") {
+                cargo.env(format!("AR_{env}"), toolchain.ar);
+            }
             cargo
                 .env(
                     format!("CARGO_TARGET_{}_LINKER", env.to_uppercase()),
@@ -416,15 +482,17 @@ impl Runtime {
             rustc_args,
             empty_shim: c2rust::frontend::c_shim::render_shim_c_source_for_names(&BTreeSet::new()),
         };
-        if matches!(runtime.toolchain.runner, Runner::Darling(_)) {
+        if runtime.can_run()
+            && matches!(runtime.toolchain.runner, Runner::Darling(_) | Runner::Wine)
+        {
             runtime
-                .probe_darling()
-                .map_err(|e| format!("Darling setup failed: {e}"))?;
+                .probe_runner()
+                .map_err(|e| format!("{triple} runner setup failed: {e}"))?;
         }
         Ok(runtime)
     }
 
-    fn probe_darling(&self) -> Result<(), String> {
+    fn probe_runner(&self) -> Result<(), String> {
         let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
         let source = r#"fn main() { println!("{}", std::env::args().nth(1).unwrap()); }"#;
         let probe = self.compile(Emit::Build, source, &[], dir.path(), "probe")?;
@@ -448,6 +516,10 @@ impl Runtime {
         Ok(())
     }
 
+    pub fn can_run(&self) -> bool {
+        self.build_mode() == Emit::Build && !matches!(self.toolchain.runner, Runner::BuildOnly)
+    }
+
     pub fn build_mode(&self) -> Emit {
         self.toolchain.build_mode
     }
@@ -469,6 +541,7 @@ impl Runtime {
             rustc.env("SDKROOT", &darling.sdk);
         }
         rustc
+            .envs(self.toolchain.env.iter().cloned())
             .args(&self.rustc_args)
             .args(rustflags)
             .arg("--error-format=json")
@@ -498,7 +571,11 @@ impl Runtime {
                         rustc.arg("-Clink-arg=-Wl,-z,nostart-stop-gc");
                     }
                 }
-                let binary = dir.join(name);
+                let binary = if self.triple.ends_with("-windows-msvc") {
+                    dir.join(format!("{name}.exe"))
+                } else {
+                    dir.join(name)
+                };
                 rustc.arg("-o").arg(&binary);
                 Some(binary)
             }
@@ -532,18 +609,27 @@ impl Runtime {
         if let Runner::Darling(darling) = &self.toolchain.runner {
             cc.arg("-isysroot").arg(&darling.sdk);
         }
+        let msvc = self.triple.ends_with("-windows-msvc");
+        if msvc {
+            cc.envs(self.toolchain.env.iter().cloned())
+                .arg(format!("--target={}", self.triple))
+                .args(["/c", "/Od", "/MD"])
+                .arg(&c)
+                .arg(format!("/Fo{}", object.display()));
+        } else {
+            cc.args(self.toolchain.cc_args)
+                .args([
+                    "-c",
+                    "-O0",
+                    "-fPIC",
+                    "-ffunction-sections",
+                    "-fdata-sections",
+                ])
+                .arg(&c)
+                .arg("-o")
+                .arg(&object);
+        }
         let output = cc
-            .args(self.toolchain.cc_args)
-            .args([
-                "-c",
-                "-O0",
-                "-fPIC",
-                "-ffunction-sections",
-                "-fdata-sections",
-            ])
-            .arg(&c)
-            .arg("-o")
-            .arg(&object)
             .output()
             .map_err(|e| format!("spawn {}: {e}", self.toolchain.cc))?;
         if !output.status.success() {
@@ -554,11 +640,19 @@ impl Runtime {
             ));
         }
         let library = format!("{crate_name}_shim");
-        let archive = dir.join(format!("lib{library}.a"));
+        let archive = dir.join(if msvc {
+            format!("{library}.lib")
+        } else {
+            format!("lib{library}.a")
+        });
         let _ = std::fs::remove_file(&archive);
-        let output = Command::new(self.toolchain.ar)
-            .arg("crs")
-            .arg(&archive)
+        let mut ar = Command::new(self.toolchain.ar);
+        if msvc {
+            ar.arg(format!("/out:{}", archive.display()));
+        } else {
+            ar.arg("crs").arg(&archive);
+        }
+        let output = ar
             .arg(&object)
             .output()
             .map_err(|e| format!("spawn {}: {e}", self.toolchain.ar))?;
@@ -580,9 +674,9 @@ impl Runtime {
     ) -> Result<Option<Output>, String> {
         if matches!(
             &self.toolchain.runner,
-            Runner::Darling(Darling { arm64: Some(_), .. })
+            Runner::Darling(Darling { arm64: Some(_), .. }) | Runner::Wine
         ) {
-            // large argv can make arm64 dyld fail loading libSystem under QEMU.
+            // large batches exceed Windows argv limits or break arm64 dyld under QEMU.
             use std::io::{Seek, Write};
             let mut input = tempfile::tempfile().map_err(|e| e.to_string())?;
             input
@@ -617,6 +711,14 @@ impl Runtime {
                 command
             }
             Runner::Native => Command::new(binary),
+            Runner::Wine => {
+                let mut command = Command::new("wine");
+                command
+                    .env("WINEDEBUG", "-all")
+                    .arg(binary.canonicalize().map_err(|e| e.to_string())?);
+                command
+            }
+            Runner::BuildOnly => return Err(format!("cannot run {}", self.triple)),
             Runner::Darling(darling) => {
                 let path = binary
                     .canonicalize()
@@ -651,6 +753,12 @@ impl Runtime {
             .stderr(Stdio::piped())
             .spawn()
             .map_err(|e| format!("spawn {}: {e}", binary.display()))?;
+        // a cold Wine prefix can take longer than the solo case timeout.
+        let timeout = if matches!(self.toolchain.runner, Runner::Wine) {
+            timeout.max(Duration::from_secs(15))
+        } else {
+            timeout
+        };
         let deadline = Instant::now() + timeout;
         let kill_at = if matches!(self.toolchain.runner, Runner::Darling(_)) {
             // allow the guest alarm to fire before stopping the launcher.
@@ -1086,7 +1194,7 @@ pub fn bench(raw: impl Iterator<Item = String>) -> Result<(), String> {
     )?;
     if bench.emit == Emit::Build {
         bench.emit = runtime.build_mode();
-        if bench.run && bench.emit != Emit::Build {
+        if bench.run && !runtime.can_run() {
             return Err(format!("--run is unavailable for {}", bench.triple));
         }
     }

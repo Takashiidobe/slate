@@ -180,8 +180,8 @@ where the source is defined. That file is the lifted source module, with a
 generates integer IR for `--target`, runs the
 interpreter on edge and random inputs, and lowers each case to Rust with
 `lower_module_entry`. It then builds `--pack` cases per crate with rustc against
-prebuilt runtime rlibs. On Linux (x86_64, i686, aarch64 or armv7) and
-macOS (x86_64 or aarch64) with Darling, each
+prebuilt runtime rlibs. On Linux (x86_64, i686, aarch64 or armv7),
+Windows MSVC (x86_64 or i686) with Wine, and macOS (x86_64 or aarch64) with Darling, each
 binary runs once for all its cases:
 `BINARY multi <case> <count> <args..> ..` prints `#<case>` and then one `{:?}`
 result per input. Any case that is not clean in that run (a mismatch, a missing
@@ -194,6 +194,20 @@ line, are lowering errors, Rust that rustc rejects (attributed per case by
 `pack::build`), a nonzero exit or timeout, and a printed value that differs from
 the interpreter's. Each finding's replay line is the `fuzz-lowering --seed S --cases 1`
 command that rebuilds that case.
+
+For Windows, install the matching Rust targets and follow the
+[MSVC and Windows SDK setup](../../docs/src/setup.md#install-msvc-and-the-windows-sdk).
+The harness uses `lld-link`, `clang-cl` and `llvm-lib` with the cl.exe
+installation under `MSVC_WINE_ROOT` (default `~/.local/share/msvc-wine/opt/msvc`).
+Wine runs x86_64 and i686 batches with inputs on stdin. AArch64 links
+executables and skips execution. Use `--out` to keep the executables or
+`--object-only` to skip linking and execution.
+
+```bash
+target/test-cache/release/slate-fuzz fuzz-lowering --target x86_64-pc-windows-msvc --mode expr --cases 100
+target/test-cache/release/slate-fuzz fuzz-lowering --target i686-pc-windows-msvc --mode expr --cases 100
+target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-pc-windows-msvc --mode expr --cases 100 --out /tmp/slate-win-arm64
+```
 
 For macOS, install the matching Rust target and use `--out` to keep the
 generated Rust and Mach-O outputs:
