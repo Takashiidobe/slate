@@ -46,6 +46,7 @@ impl Pointer {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Byte {
+    Undef,
     Bits {
         value: u8,
         init: u8,
@@ -374,11 +375,21 @@ fn mark_data(module: &Module, ty: &Type, base: u64, keep: &mut [u8]) -> Result<(
         Type::Numeric(NumericType::Float(FloatType::F80)) | Type::Imaginary(FloatType::F80) => {
             mark_bits(base, 0, X87_DATA_BITS, keep)
         }
-        Type::Complex(NumericType::Float(FloatType::F80)) => {
-            let stride =
-                layout_of(module, &Type::Numeric(NumericType::Float(FloatType::F80)))?.size;
-            mark_bits(base, 0, X87_DATA_BITS, keep)?;
-            mark_bits(base + stride, 0, X87_DATA_BITS, keep)
+        Type::Complex(element) | Type::Vector { element, .. } => {
+            let count = match resolve_type(module, ty)? {
+                Type::Vector { lanes, .. } => u64::from(*lanes),
+                _ => 2,
+            };
+            let element = Type::Numeric(*element);
+            let stride = layout_of(module, &element)?.size;
+            let size = layout_of(module, ty)?.size;
+            if stride == 0 || count > size / stride {
+                return unsupported(format!("inconsistent component layout of {ty}"));
+            }
+            for i in 0..count {
+                mark_data(module, &element, base + stride * i, keep)?;
+            }
+            Ok(())
         }
         Type::Numeric(NumericType::Integer {
             width,
@@ -812,6 +823,7 @@ pub(crate) fn decode_int(
     let mut raw = Vec::with_capacity(bytes.len());
     for &byte in bytes {
         match byte {
+            Byte::Undef => return unsupported("read of an undefined vector lane"),
             Byte::Bits { value, init } => {
                 if init != 0xFF {
                     return Err(Stop::Ub {
@@ -945,6 +957,9 @@ pub(crate) fn read_bitfield(
         } else {
             bytes.len() - 1 - byte_idx
         };
+        if bytes.get(raw_idx) == Some(&Byte::Undef) {
+            return unsupported("read of an undefined vector lane");
+        }
         let Some(&Byte::Bits { value, init }) = bytes.get(raw_idx) else {
             return Err(Stop::Ub {
                 kind: UbKind::UninitializedRead,
@@ -1002,6 +1017,7 @@ pub(crate) fn write_bitfield(
         let (mut cur_val, mut cur_init) = match *slot {
             Byte::Bits { value, init } => (value, init),
             Byte::Ptr { .. } => (0, 0),
+            Byte::Undef => return unsupported("bit-field write into an undefined vector lane"),
         };
         let mask = 1u8 << bit_idx;
         let set = ((&bits >> i) & BigInt::from(1)) != BigInt::from(0);

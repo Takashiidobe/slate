@@ -405,6 +405,7 @@ pub fn decode_float(
     for (i, &byte) in slice.iter().enumerate() {
         match byte {
             Byte::Bits { value, init: 0xFF } => raw[i] = value,
+            Byte::Undef => return unsupported("read of an undefined vector lane"),
             _ => {
                 return Err(Stop::Ub {
                     kind: UbKind::UninitializedRead,

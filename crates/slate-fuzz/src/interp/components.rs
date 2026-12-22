@@ -1,0 +1,386 @@
+use super::{
+    AllocId, ArithOp, ArithSema, Byte, ConversionKind, FastInt, Interpreter, Observer,
+    ResolvedPlace, Round, Site, Stop, Type, UbKind, Val, ValOutcome, check_alloc_size, float,
+    layout_of, resolve_type, site, unsupported,
+};
+use slate_ir::{Place, ShuffleMask, Value};
+use std::ops::Range;
+
+pub(super) struct Components {
+    pub(super) element: Type,
+    pub(super) count: usize,
+    stride: usize,
+    size: usize,
+}
+
+impl Components {
+    fn range(&self, index: usize, at: &Site) -> Result<Range<usize>, Stop> {
+        if index >= self.count {
+            return Err(Stop::Ub {
+                kind: UbKind::OutOfBounds,
+                at: at.clone(),
+            });
+        }
+        let start = index * self.stride;
+        Ok(start..start + self.stride)
+    }
+
+    fn buffer(&self) -> Vec<Byte> {
+        vec![Byte::UNINIT; self.size]
+    }
+
+    fn address(
+        &self,
+        place: &ResolvedPlace,
+        index: usize,
+        at: &Site,
+    ) -> Result<(AllocId, u64), Stop> {
+        let range = self.range(index, at)?;
+        match place {
+            ResolvedPlace::Memory {
+                alloc,
+                offset,
+                size,
+            } if range.end as u64 <= *size => Ok((*alloc, offset + range.start as u64)),
+            ResolvedPlace::Swizzle { alloc, offsets, .. } => offsets
+                .get(index)
+                .map(|&offset| (*alloc, offset))
+                .ok_or_else(|| Stop::Unsupported("swizzle lane out of range".into())),
+            _ => unsupported("numeric component of non-memory place"),
+        }
+    }
+}
+
+impl<'m> Interpreter<'m> {
+    pub(super) fn components(&self, ty: &Type) -> Result<Components, Stop> {
+        let (element, count) = match resolve_type(self.module, ty)? {
+            Type::Complex(element) => (*element, 2),
+            Type::Vector { element, lanes, .. } => (*element, *lanes as usize),
+            _ => return unsupported(format!("numeric components of {ty}")),
+        };
+        let element = Type::Numeric(element);
+        let stride = check_alloc_size(layout_of(self.module, &element)?.size, "component")?;
+        let size = check_alloc_size(layout_of(self.module, ty)?.size, "numeric aggregate")?;
+        if stride == 0 || count == 0 || count > size / stride {
+            return unsupported(format!("inconsistent component layout of {ty}"));
+        }
+        Ok(Components {
+            element,
+            count,
+            stride,
+            size,
+        })
+    }
+
+    fn component_bytes(
+        &mut self,
+        value: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Vec<Byte>, Stop> {
+        let Val::Bytes(bytes) = self.require_val(value, obs)? else {
+            return unsupported(format!("expected numeric aggregate of type {}", value.ty));
+        };
+        Ok(bytes)
+    }
+
+    fn component(
+        &mut self,
+        shape: &Components,
+        bytes: &[Byte],
+        index: usize,
+        at: &Site,
+    ) -> Result<Val, Stop> {
+        let raw = bytes
+            .get(shape.range(index, at)?)
+            .ok_or_else(|| Stop::Unsupported("truncated component".into()))?;
+        self.memory
+            .decode_val(self.module, &shape.element, raw, at.clone())
+    }
+
+    fn put_component(
+        &mut self,
+        shape: &Components,
+        bytes: &mut [Byte],
+        index: usize,
+        val: &Val,
+        at: &Site,
+    ) -> Result<(), Stop> {
+        let raw = self.memory.encode_val(self.module, &shape.element, val)?;
+        bytes[shape.range(index, at)?].copy_from_slice(&raw);
+        Ok(())
+    }
+
+    fn lane_index(
+        &mut self,
+        index: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<usize, Stop> {
+        usize::try_from(self.int(index, obs)?.to_bigint()).map_err(|_| Stop::Ub {
+            kind: UbKind::OutOfBounds,
+            at: site(index, "lane"),
+        })
+    }
+
+    pub(super) fn component_place(
+        &self,
+        place: ResolvedPlace,
+        ty: &Type,
+        index: usize,
+        at: &Site,
+    ) -> Result<ResolvedPlace, Stop> {
+        let shape = self.components(ty)?;
+        let (alloc, offset) = shape.address(&place, index, at)?;
+        Ok(ResolvedPlace::Memory {
+            alloc,
+            offset,
+            size: shape.stride as u64,
+        })
+    }
+
+    pub(super) fn lane_place(
+        &mut self,
+        base: &'m Place,
+        index: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<ResolvedPlace, Stop> {
+        let place = self.resolve_place(base, obs)?;
+        let lane = self.lane_index(index, obs)?;
+        self.component_place(place, &base.ty, lane, &site(index, "lane"))
+    }
+
+    pub(super) fn swizzle_place(
+        &mut self,
+        place: &Place,
+        base: &'m Place,
+        lanes: &[u32],
+        at: &Site,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<ResolvedPlace, Stop> {
+        if place.access.atomic || place.access.volatile {
+            return unsupported("atomic or volatile swizzle");
+        }
+        let shape = self.components(&base.ty)?;
+        let result = self.components(&place.ty)?;
+        if lanes.len() != result.count || shape.element != result.element {
+            return unsupported("incompatible swizzle types");
+        }
+        let base = self.resolve_place(base, obs)?;
+        let alloc = match &base {
+            ResolvedPlace::Memory { alloc, .. } | ResolvedPlace::Swizzle { alloc, .. } => *alloc,
+            _ => return unsupported("swizzle of non-memory place"),
+        };
+        let offsets = lanes
+            .iter()
+            .map(|&lane| {
+                shape
+                    .address(&base, lane as usize, at)
+                    .map(|(_, offset)| offset)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(ResolvedPlace::Swizzle {
+            alloc,
+            offsets,
+            lane_size: shape.stride,
+            size: result.size,
+        })
+    }
+
+    pub(super) fn eval_lane(
+        &mut self,
+        value: &Value,
+        vector: &'m Value,
+        index: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        let bytes = self.component_bytes(vector, obs)?;
+        let index = self.lane_index(index, obs)?;
+        let shape = self.components(&vector.ty)?;
+        self.component(&shape, &bytes, index, &site(value, "lane"))
+            .map(Some)
+    }
+
+    pub(super) fn eval_shuffle(
+        &mut self,
+        value: &Value,
+        left: &'m Value,
+        right: Option<&'m Value>,
+        mask: &'m ShuffleMask,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        let at = site(value, "shuffle");
+        let shape = self.components(&left.ty)?;
+        let result = self.components(&value.ty)?;
+        if shape.element != result.element {
+            return unsupported("incompatible shuffle elements");
+        }
+        let left = self.component_bytes(left, obs)?;
+        let right = right
+            .map(|operand| {
+                let other = self.components(&operand.ty)?;
+                if other.count != shape.count || other.element != shape.element {
+                    return unsupported("incompatible shuffle operands");
+                }
+                self.component_bytes(operand, obs)
+            })
+            .transpose()?;
+        let total = shape.count * (1 + usize::from(right.is_some()));
+        let lanes = match mask {
+            ShuffleMask::Lanes(lanes) => {
+                lanes.iter().map(|lane| lane.map(|n| n as usize)).collect()
+            }
+            ShuffleMask::Dynamic(mask) => {
+                let selectors = self.component_bytes(mask, obs)?;
+                let mask = self.components(&mask.ty)?;
+                if !total.is_power_of_two() || mask.count != result.count {
+                    return unsupported("invalid dynamic shuffle shape");
+                }
+                let low_bits = num_bigint::BigInt::from(total - 1);
+                (0..mask.count)
+                    .map(|index| {
+                        let Val::Int(n) = self.component(&mask, &selectors, index, &at)? else {
+                            return unsupported("dynamic shuffle mask must have integer lanes");
+                        };
+                        usize::try_from(n.to_bigint() & &low_bits)
+                            .map(Some)
+                            .map_err(|_| {
+                                Stop::Unsupported("dynamic shuffle index out of range".into())
+                            })
+                    })
+                    .collect::<Result<Vec<_>, _>>()?
+            }
+        };
+        if lanes.len() != result.count {
+            return unsupported("shuffle mask length does not match result");
+        }
+        let mut bytes = result.buffer();
+        for (i, lane) in lanes.into_iter().enumerate() {
+            let dst = &mut bytes[result.range(i, &at)?];
+            match lane {
+                None => dst.fill(Byte::Undef),
+                Some(lane) => {
+                    let (source, index) = if lane < shape.count {
+                        (&left, lane)
+                    } else {
+                        let Some(right) = &right else {
+                            return unsupported("shuffle references a missing operand");
+                        };
+                        (right, lane - shape.count)
+                    };
+                    let raw = source
+                        .get(shape.range(index, &at)?)
+                        .ok_or_else(|| Stop::Unsupported("truncated shuffle operand".into()))?;
+                    dst.copy_from_slice(raw);
+                }
+            }
+        }
+        Ok(Some(Val::Bytes(bytes)))
+    }
+
+    pub(super) fn convert_components(
+        &mut self,
+        value: &Value,
+        kind: ConversionKind,
+        operand: &'m Value,
+        round: Round,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        let at = site(value, kind);
+        match kind {
+            ConversionKind::RealToComplex | ConversionKind::VectorSplat => {
+                let target = self.components(&value.ty)?;
+                let val = self.require_val(operand, obs)?;
+                let val = if kind == ConversionKind::RealToComplex {
+                    self.convert_component(val, &target.element, round, &at)?
+                } else {
+                    val
+                };
+                let raw = self.memory.encode_val(self.module, &target.element, &val)?;
+                let mut bytes = target.buffer();
+                bytes[..target.stride].copy_from_slice(&raw);
+                if kind == ConversionKind::RealToComplex {
+                    bytes[target.range(1, &at)?].fill(Byte::zero());
+                } else {
+                    for i in 1..target.count {
+                        bytes[target.range(i, &at)?].copy_from_slice(&raw);
+                    }
+                }
+                Ok(Some(Val::Bytes(bytes)))
+            }
+            ConversionKind::ComplexToReal | ConversionKind::ComplexToImag => {
+                let shape = self.components(&operand.ty)?;
+                let bytes = self.component_bytes(operand, obs)?;
+                let index = usize::from(kind == ConversionKind::ComplexToImag);
+                let val = self.component(&shape, &bytes, index, &at)?;
+                self.convert_component(val, &value.ty, round, &at).map(Some)
+            }
+            _ => {
+                let from = self.components(&operand.ty)?;
+                let to = self.components(&value.ty)?;
+                if from.count != to.count {
+                    return unsupported("component count changes in conversion");
+                }
+                let bytes = self.component_bytes(operand, obs)?;
+                let mut result = to.buffer();
+                for i in 0..to.count {
+                    let val = self.component(&from, &bytes, i, &at)?;
+                    let val = self.convert_component(val, &to.element, round, &at)?;
+                    self.put_component(&to, &mut result, i, &val, &at)?;
+                }
+                Ok(Some(Val::Bytes(result)))
+            }
+        }
+    }
+
+    fn convert_component(&self, val: Val, to: &Type, round: Round, at: &Site) -> Result<Val, Stop> {
+        match (val, self.scalar_type(to)?) {
+            (Val::Int(int), super::ScalarType::Int(to)) => Ok(Val::Int(int.convert_to(to))),
+            (Val::Int(int), super::ScalarType::Float(to)) => {
+                float::int_to_float(&int.to_int(), to, round).map(Val::Float)
+            }
+            (Val::Float(val), super::ScalarType::Float(to)) => {
+                float::convert_float(val, to, round).map(Val::Float)
+            }
+            (Val::Float(val), super::ScalarType::Int(to)) => {
+                float::float_to_int(val, to, at.clone())
+                    .map(|int| Val::Int(FastInt::from_int(&int)))
+            }
+            _ => unsupported("non-scalar component conversion"),
+        }
+    }
+
+    pub(super) fn vector_arith(
+        &mut self,
+        value: &Value,
+        op: ArithOp,
+        left: &'m Value,
+        right: &'m Value,
+        semantics: ArithSema,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        let at = site(value, op);
+        let a = self.components(&left.ty)?;
+        let b = self.components(&right.ty)?;
+        let out = self.components(&value.ty)?;
+        if a.count != out.count || b.count != out.count {
+            return unsupported("incompatible vector arithmetic lanes");
+        }
+        let left = self.component_bytes(left, obs)?;
+        let right = self.component_bytes(right, obs)?;
+        let mut bytes = out.buffer();
+        for i in 0..out.count {
+            let l = self.component(&a, &left, i, &at)?;
+            let r = self.component(&b, &right, i, &at)?;
+            let val = match (l, r, semantics) {
+                (Val::Int(l), Val::Int(r), _) => {
+                    Val::Int(super::int_arith(op, l, r, semantics, at.clone())?)
+                }
+                (Val::Float(l), Val::Float(r), ArithSema::Floating { floating, .. }) => Val::Float(
+                    float::arith(op, l, r, self.effective_round(floating.rounding))?,
+                ),
+                _ => return unsupported("incompatible vector arithmetic elements"),
+            };
+            self.put_component(&out, &mut bytes, i, &val, &at)?;
+        }
+        Ok(Some(Val::Bytes(bytes)))
+    }
+}

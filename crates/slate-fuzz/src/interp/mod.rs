@@ -1,3 +1,4 @@
+mod components;
 mod error;
 mod fast_int;
 mod float;
@@ -429,6 +430,12 @@ enum ResolvedPlace {
         alloc: AllocId,
         offset: u64,
         size: u64,
+    },
+    Swizzle {
+        alloc: AllocId,
+        offsets: Vec<u64>,
+        lane_size: usize,
+        size: usize,
     },
     BitField {
         alloc: AllocId,
@@ -880,6 +887,7 @@ impl<'m> Interpreter<'m> {
     fn refine_bytes(&mut self, raw: &[Byte]) -> Vec<RefineByte> {
         raw.iter()
             .map(|byte| match *byte {
+                Byte::Undef => RefineByte::Bits { value: 0, init: 0 },
                 Byte::Bits { value, init } => RefineByte::Bits { value, init },
                 Byte::Ptr {
                     prov,
@@ -915,6 +923,16 @@ impl<'m> Interpreter<'m> {
                 offset,
                 size,
             } => (Some(self.alloc_target(alloc)), offset, size),
+            ResolvedPlace::Swizzle {
+                alloc,
+                ref offsets,
+                size,
+                ..
+            } => (
+                Some(self.alloc_target(alloc)),
+                offsets.first().copied().unwrap_or(0),
+                size as u64,
+            ),
             ResolvedPlace::BitField {
                 alloc,
                 unit_offset,
@@ -2727,9 +2745,16 @@ impl<'m> Interpreter<'m> {
                     size: elem_size,
                 })
             }
-            PlaceKind::ComplexPart { .. } | PlaceKind::Lane { .. } | PlaceKind::Swizzle { .. } => {
-                let _ = at;
-                unsupported("memory place")
+            PlaceKind::ComplexPart { base, imaginary } => {
+                let resolved = self.resolve_place_inner(base, for_addr, obs)?;
+                self.component_place(resolved, &base.ty, usize::from(*imaginary), &at)
+            }
+            PlaceKind::Lane { base, index } if !for_addr => self.lane_place(base, index, obs),
+            PlaceKind::Swizzle { base, lanes } if !for_addr => {
+                self.swizzle_place(place, base, lanes, &at, obs)
+            }
+            PlaceKind::Lane { .. } | PlaceKind::Swizzle { .. } => {
+                unsupported("address of vector lane or swizzle")
             }
         }
     }
@@ -2893,6 +2918,21 @@ impl<'m> Interpreter<'m> {
                     .to_vec();
                 self.memory.decode_val(self.module, ty, &bytes, at)
             }
+            ResolvedPlace::Swizzle {
+                alloc,
+                ref offsets,
+                lane_size,
+                size,
+            } => {
+                let mut bytes = vec![Byte::UNINIT; size];
+                for (dst, &offset) in bytes.chunks_exact_mut(lane_size).zip(offsets) {
+                    let lane =
+                        self.memory
+                            .check_read(alloc, offset, lane_size as u64, at.clone())?;
+                    dst.copy_from_slice(lane);
+                }
+                Ok(Val::Bytes(bytes))
+            }
             ResolvedPlace::BitField {
                 alloc,
                 unit_offset,
@@ -2940,6 +2980,23 @@ impl<'m> Interpreter<'m> {
                 }
                 let dst = self.memory.check_write(alloc, offset, size, at)?;
                 dst.copy_from_slice(&bytes);
+                Ok(())
+            }
+            ResolvedPlace::Swizzle {
+                alloc,
+                ref offsets,
+                lane_size,
+                size,
+            } => {
+                let bytes = self.memory.encode_val(self.module, ty, val)?;
+                if bytes.len() != size {
+                    return unsupported("swizzle store size mismatch");
+                }
+                for (src, &offset) in bytes.chunks_exact(lane_size).zip(offsets) {
+                    self.memory
+                        .check_write(alloc, offset, lane_size as u64, at.clone())?
+                        .copy_from_slice(src);
+                }
                 Ok(())
             }
             ResolvedPlace::BitField {
@@ -3111,40 +3168,58 @@ impl<'m> Interpreter<'m> {
                     }
                 }
             }
-            Type::Array { element, .. } => {
-                let elem_layout = layout_of(self.module, element)?;
-                let elem_size = elem_layout.size as usize;
-                for member in members {
-                    let val = self.require_val(&member.value, obs)?;
-                    let encoded = self.memory.encode_val(self.module, element, &val)?;
-                    match member.target {
-                        AggregateTarget::Index(index) => {
-                            let start = index as usize * elem_size;
-                            let end = start + encoded.len();
-                            let Some(slice) = bytes.get_mut(start..end) else {
-                                return unsupported("array initializer index out of bounds");
-                            };
-                            slice.copy_from_slice(&encoded);
-                        }
-                        AggregateTarget::Range { start, end } => {
-                            for index in start..=end {
-                                let off = index as usize * elem_size;
-                                let stop = off + encoded.len();
-                                let Some(slice) = bytes.get_mut(off..stop) else {
-                                    return unsupported("array initializer range out of bounds");
-                                };
-                                slice.copy_from_slice(&encoded);
-                            }
-                        }
-                        AggregateTarget::Field(_) => {
-                            return unsupported("field target in array aggregate");
-                        }
-                    }
-                }
+            Type::Array {
+                element,
+                length: Some(count),
+            } => {
+                self.init_indexed_members(&mut bytes, element, *count, members, obs)?;
+            }
+            Type::Complex(_) | Type::Vector { .. } => {
+                let shape = self.components(&value.ty)?;
+                self.init_indexed_members(
+                    &mut bytes,
+                    &shape.element,
+                    shape.count as u64,
+                    members,
+                    obs,
+                )?;
             }
             _ => return unsupported(format!("aggregate of type {}", value.ty)),
         }
         Ok(Some(Val::Bytes(bytes)))
+    }
+
+    fn init_indexed_members(
+        &mut self,
+        bytes: &mut [Byte],
+        element: &Type,
+        count: u64,
+        members: &'m [slate_ir::AggregateMember],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<(), Stop> {
+        let elem_size = layout_of(self.module, element)?.size as usize;
+        for member in members {
+            let (start, end) = match member.target {
+                AggregateTarget::Index(index) => (index, index),
+                AggregateTarget::Range { start, end } => (start, end),
+                AggregateTarget::Field(_) => {
+                    return unsupported("field target in indexed aggregate");
+                }
+            };
+            if start > end || end >= count {
+                return unsupported("aggregate initializer index out of bounds");
+            }
+            let val = self.require_val(&member.value, obs)?;
+            let encoded = self.memory.encode_val(self.module, element, &val)?;
+            for index in start..=end {
+                let offset = index as usize * elem_size;
+                let dst = bytes.get_mut(offset..offset + elem_size).ok_or_else(|| {
+                    Stop::Unsupported("aggregate initializer out of bounds".into())
+                })?;
+                dst.copy_from_slice(&encoded);
+            }
+        }
+        Ok(())
     }
 
     fn eval_val(&mut self, value: &'m Value, obs: &mut Option<&mut dyn Observer>) -> ValOutcome {
@@ -3203,6 +3278,7 @@ impl<'m> Interpreter<'m> {
                         width,
                     }))),
                     ResolvedPlace::BitField { .. } => unsupported("address of bit-field"),
+                    ResolvedPlace::Swizzle { .. } => unsupported("address of swizzle"),
                 }
             }
             ValueKind::ArrayDecay { place, .. } => {
@@ -3781,7 +3857,10 @@ impl<'m> Interpreter<'m> {
                 convention,
             } => self.va_copy(value, destination, source, *convention, obs),
             ValueKind::Block(_) | ValueKind::Capture { .. } => unsupported("block"),
-            ValueKind::Lane { .. } | ValueKind::Shuffle { .. } => unsupported("vector"),
+            ValueKind::Lane { vector, index } => self.eval_lane(value, vector, index, obs),
+            ValueKind::Shuffle { left, right, mask } => {
+                self.eval_shuffle(value, left, right.as_deref(), mask, obs)
+            }
             ValueKind::Intrinsic { name, arguments } => {
                 self.eval_intrinsic(value, name, arguments, obs)
             }
@@ -3928,6 +4007,7 @@ impl<'m> Interpreter<'m> {
                     *value &= mask;
                     *init |= !mask;
                 }
+                Byte::Undef => {}
                 Byte::Ptr { .. } => {
                     return unsupported("clear_padding on partial pointer byte");
                 }
@@ -4037,6 +4117,21 @@ impl<'m> Interpreter<'m> {
             }
             _ => Round::NearestTiesToEven,
         };
+        if matches!(
+            kind,
+            ConversionKind::RealToComplex
+                | ConversionKind::ComplexToReal
+                | ConversionKind::ComplexToImag
+                | ConversionKind::ComplexConvert
+                | ConversionKind::VectorSplat
+        ) || (matches!(resolve_type(self.module, &value.ty)?, Type::Vector { .. })
+            && !matches!(
+                kind,
+                ConversionKind::BitCast | ConversionKind::VectorBitCast
+            ))
+        {
+            return self.convert_components(value, kind, operand, sema_round, obs);
+        }
         match kind {
             ConversionKind::FloatWiden | ConversionKind::FloatNarrow => {
                 let to = self.float_type(&value.ty)?;
@@ -4085,7 +4180,7 @@ impl<'m> Interpreter<'m> {
                     width,
                 })))
             }
-            ConversionKind::BitCast => {
+            ConversionKind::BitCast | ConversionKind::VectorBitCast => {
                 let val = self.require_val(operand, obs)?;
                 let bytes = self.memory.encode_val(self.module, &operand.ty, &val)?;
                 let target_size = layout_of(self.module, &value.ty)?.size as usize;
@@ -4131,6 +4226,9 @@ impl<'m> Interpreter<'m> {
         semantics: ArithSema,
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
+        if matches!(resolve_type(self.module, &value.ty)?, Type::Vector { .. }) {
+            return self.vector_arith(value, op, left, right, semantics, obs);
+        }
         if let ArithSema::Floating { floating, contract } = semantics {
             let round = self.effective_round(floating.rounding);
             if matches!(op, ArithOp::Add | ArithOp::Sub) && contract != Contraction::Off {
@@ -4183,30 +4281,37 @@ impl<'m> Interpreter<'m> {
         } else {
             self.typed(right, ty, obs)?
         };
-        let at = site(value, op);
-        let result = match (op, semantics) {
-            (ArithOp::Add | ArithOp::Sub | ArithOp::Mul, ArithSema::Integer { overflow }) => {
-                left.add_sub_mul(&right, op, overflow, at)?
-            }
-            (ArithOp::Div | ArithOp::Rem, ArithSema::Division { min_by_neg_one, .. }) => {
-                left.div_rem(&right, op, min_by_neg_one, at)?
-            }
-            (ArithOp::And | ArithOp::Or | ArithOp::Xor, ArithSema::Exact) => {
-                left.bitwise(&right, op)
-            }
-            (
-                ArithOp::Shl,
-                ArithSema::ShiftLeft {
-                    overflow,
-                    negative_left,
-                    ..
-                },
-            ) => left.shl(&right, overflow, negative_left, at)?,
-            (ArithOp::Shr, ArithSema::ShiftRight { fill, .. }) => left.shr(&right, fill, at)?,
-            _ => return unsupported(format!("{op} with {semantics:?}")),
-        };
-        Ok(Some(Val::Int(result)))
+        int_arith(op, left, right, semantics, site(value, op)).map(|val| Some(Val::Int(val)))
     }
+}
+
+fn int_arith(
+    op: ArithOp,
+    left: FastInt,
+    right: FastInt,
+    semantics: ArithSema,
+    at: Site,
+) -> Result<FastInt, Stop> {
+    let result = match (op, semantics) {
+        (ArithOp::Add | ArithOp::Sub | ArithOp::Mul, ArithSema::Integer { overflow }) => {
+            left.add_sub_mul(&right, op, overflow, at)?
+        }
+        (ArithOp::Div | ArithOp::Rem, ArithSema::Division { min_by_neg_one, .. }) => {
+            left.div_rem(&right, op, min_by_neg_one, at)?
+        }
+        (ArithOp::And | ArithOp::Or | ArithOp::Xor, ArithSema::Exact) => left.bitwise(&right, op),
+        (
+            ArithOp::Shl,
+            ArithSema::ShiftLeft {
+                overflow,
+                negative_left,
+                ..
+            },
+        ) => left.shl(&right, overflow, negative_left, at)?,
+        (ArithOp::Shr, ArithSema::ShiftRight { fill, .. }) => left.shr(&right, fill, at)?,
+        _ => return unsupported(format!("{op} with {semantics:?}")),
+    };
+    Ok(result)
 }
 
 #[cfg(test)]
