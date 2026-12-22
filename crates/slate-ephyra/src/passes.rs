@@ -263,14 +263,19 @@ pub fn format_verdict(
             input,
             source,
             target,
+            detail,
         } => {
             let shown: Vec<String> = input.iter().map(ToString::to_string).collect();
-            format!(
-                "violation at ({}): source {}, target {}",
-                shown.join(", "),
-                describe_source(source),
-                describe_target(target)
-            )
+            if let Some(detail) = detail {
+                format!("violation at ({}): {detail}", shown.join(", "))
+            } else {
+                format!(
+                    "violation at ({}): source {}, target {}",
+                    shown.join(", "),
+                    describe_source(source),
+                    describe_target(target)
+                )
+            }
         }
     }
 }

@@ -179,6 +179,231 @@ pub struct Site {
 
 pub type Outcome = Result<Option<Scalar>, Stop>;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PtrTarget {
+    Global(String),
+    Static(u32),
+    Function(String),
+    Local(u32),
+    Label(u32),
+    Dangling,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RefineByte {
+    Bits {
+        value: u8,
+        init: u8,
+    },
+    Ptr {
+        target: PtrTarget,
+        offset: i128,
+        index: u8,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReturnVal {
+    Void,
+    Scalar(Scalar),
+    Ptr {
+        target: Option<PtrTarget>,
+        offset: i128,
+        width: u32,
+    },
+    Bytes(Vec<RefineByte>),
+}
+
+impl fmt::Display for ReturnVal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Void => f.write_str("void"),
+            Self::Scalar(scalar) => write!(f, "{scalar}"),
+            Self::Ptr {
+                target: None,
+                offset: 0,
+                ..
+            } => f.write_str("null"),
+            Self::Ptr { target, offset, .. } => write!(f, "ptr({target:?}+{offset})"),
+            Self::Bytes(bytes) => write!(f, "bytes(len={})", bytes.len()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TraceEvent {
+    VolatileRead {
+        target: Option<PtrTarget>,
+        offset: u64,
+        size: u64,
+    },
+    VolatileWrite {
+        target: Option<PtrTarget>,
+        offset: u64,
+        size: u64,
+        bytes: Vec<RefineByte>,
+    },
+    AtomicRead {
+        target: Option<PtrTarget>,
+        offset: u64,
+        size: u64,
+        order: String,
+    },
+    AtomicWrite {
+        target: Option<PtrTarget>,
+        offset: u64,
+        size: u64,
+        bytes: Vec<RefineByte>,
+        order: String,
+    },
+    AtomicUpdate {
+        target: Option<PtrTarget>,
+        offset: u64,
+        size: u64,
+        order: String,
+    },
+    CompareExchange {
+        target: Option<PtrTarget>,
+        offset: u64,
+        size: u64,
+        order: String,
+    },
+    Fence {
+        order: String,
+    },
+}
+
+#[derive(Debug, Clone)]
+pub struct RefineResult {
+    pub outcome: Result<ReturnVal, Stop>,
+    pub globals: Vec<(String, Vec<RefineByte>)>,
+    pub trace: Vec<TraceEvent>,
+}
+
+/// Alive2-style bit-level undef/init refinement check:
+/// every bit initialized in `source` must be initialized with the same value
+/// in `target`; uninitialized/padding bits in `source` allow anything in `target`.
+pub fn refine_bytes_match(source: &[RefineByte], target: &[RefineByte]) -> bool {
+    if source.len() != target.len() {
+        return false;
+    }
+    source.iter().zip(target).all(|(s, t)| match (s, t) {
+        (RefineByte::Bits { init: 0, .. }, _) => true,
+        (
+            RefineByte::Bits {
+                value: sv,
+                init: si,
+            },
+            RefineByte::Bits {
+                value: tv,
+                init: ti,
+            },
+        ) => (ti & si) == *si && (tv & si) == (sv & si),
+        (
+            RefineByte::Ptr {
+                target: st,
+                offset: so,
+                index: sx,
+            },
+            RefineByte::Ptr {
+                target: tt,
+                offset: to,
+                index: tx,
+            },
+        ) => st == tt && so == to && sx == tx,
+        _ => false,
+    })
+}
+
+fn trace_events_refine(source: &[TraceEvent], target: &[TraceEvent]) -> Option<usize> {
+    if source.len() != target.len() {
+        return Some(source.len().min(target.len()));
+    }
+    for (i, (s, t)) in source.iter().zip(target).enumerate() {
+        let ok = match (s, t) {
+            (
+                TraceEvent::VolatileWrite {
+                    target: st,
+                    offset: so,
+                    size: ss,
+                    bytes: sb,
+                },
+                TraceEvent::VolatileWrite {
+                    target: tt,
+                    offset: to,
+                    size: ts,
+                    bytes: tb,
+                },
+            ) => st == tt && so == to && ss == ts && refine_bytes_match(sb, tb),
+            (
+                TraceEvent::AtomicWrite {
+                    target: st,
+                    offset: so,
+                    size: ss,
+                    bytes: sb,
+                    order: sr,
+                },
+                TraceEvent::AtomicWrite {
+                    target: tt,
+                    offset: to,
+                    size: ts,
+                    bytes: tb,
+                    order: tr,
+                },
+            ) => st == tt && so == to && ss == ts && sr == tr && refine_bytes_match(sb, tb),
+            _ => s == t,
+        };
+        if !ok {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn refine_state_mismatch(source: &RefineResult, target: &RefineResult) -> Option<String> {
+    if let (Ok(sr), Ok(tr)) = (&source.outcome, &target.outcome) {
+        let ret_ok = match (sr, tr) {
+            (ReturnVal::Void, ReturnVal::Void) => true,
+            (ReturnVal::Scalar(a), ReturnVal::Scalar(b)) => a.same_for_refinement(b),
+            (
+                ReturnVal::Ptr {
+                    target: st,
+                    offset: so,
+                    width: sw,
+                },
+                ReturnVal::Ptr {
+                    target: tt,
+                    offset: to,
+                    width: tw,
+                },
+            ) => st == tt && so == to && sw == tw,
+            (ReturnVal::Bytes(sb), ReturnVal::Bytes(tb)) => refine_bytes_match(sb, tb),
+            _ => false,
+        };
+        if !ret_ok {
+            return Some(format!("return mismatch: source {sr}, target {tr}"));
+        }
+    }
+    if let Some(idx) = trace_events_refine(&source.trace, &target.trace) {
+        return Some(format!(
+            "observable trace mismatch at event {idx}: source {:?}, target {:?}",
+            source.trace.get(idx),
+            target.trace.get(idx)
+        ));
+    }
+    for (name, src_bytes) in &source.globals {
+        match target.globals.iter().find(|(n, _)| n == name) {
+            Some((_, tgt_bytes)) => {
+                if !refine_bytes_match(src_bytes, tgt_bytes) {
+                    return Some(format!("global @{name} memory mismatch"));
+                }
+            }
+            None => return Some(format!("global @{name} missing in target")),
+        }
+    }
+    None
+}
+
 /// Optional runtime observation hook for checking analysis facts against
 /// dynamic interpreter executions. Passing no observer via [`Interpreter::run`]
 /// incurs only a single branch check per hook site.
@@ -388,6 +613,7 @@ impl ReadVisitor for PlanScan<'_> {
                     && var.cleanup.is_none()
                     && !var.byref
                     && !var.access.atomic
+                    && !var.access.volatile
                     && !matches!(var.auto_init, Some(AutoInit::Pattern(_)))
                     && (self.is_scalar)(&var.ty)
                 {
@@ -404,10 +630,8 @@ impl ReadVisitor for PlanScan<'_> {
                 }
             }
             Statement::Write {
-                place,
-                ordering: Some(_),
-                ..
-            } => self.forbid_place(place),
+                place, ordering, ..
+            } if ordering.is_some() || place.access.volatile => self.forbid_place(place),
             _ => {}
         }
     }
@@ -418,20 +642,15 @@ impl ReadVisitor for PlanScan<'_> {
             | ValueKind::ArrayDecay { place, .. }
             | ValueKind::FunctionDecay { place }
             | ValueKind::CompareExchange { place, .. } => self.forbid_place(place),
-            ValueKind::Read {
-                place,
-                ordering: Some(_),
+            ValueKind::Read { place, ordering } if ordering.is_some() || place.access.volatile => {
+                self.forbid_place(place)
             }
-            | ValueKind::Store {
-                place,
-                ordering: Some(_),
-                ..
-            }
-            | ValueKind::Update {
-                place,
-                ordering: Some(_),
-                ..
-            } => self.forbid_place(place),
+            ValueKind::Store {
+                place, ordering, ..
+            } if ordering.is_some() || place.access.volatile => self.forbid_place(place),
+            ValueKind::Update {
+                place, ordering, ..
+            } if ordering.is_some() || place.access.volatile => self.forbid_place(place),
             ValueKind::Overflow { result, .. } => {
                 if let Some(place) = result.place() {
                     self.forbid_place(place);
@@ -534,6 +753,8 @@ pub struct Interpreter<'m> {
     rounding_mode: Round,
     fuse_contraction: bool,
     saw_contractible: bool,
+    trace: Option<Vec<TraceEvent>>,
+    trace_local_ids: HashMap<AllocId, u32>,
 }
 
 impl<'m> Interpreter<'m> {
@@ -556,6 +777,8 @@ impl<'m> Interpreter<'m> {
             rounding_mode: Round::NearestTiesToEven,
             fuse_contraction: false,
             saw_contractible: false,
+            trace: None,
+            trace_local_ids: HashMap::new(),
         }
     }
 
@@ -617,6 +840,14 @@ impl<'m> Interpreter<'m> {
         }
     }
 
+    /// Returns true if `function`'s return type can be executed and compared by `run_refine`.
+    pub fn supports_refine_return(&self, function: &Function) -> bool {
+        match &function.return_type {
+            None | Some(Type::Void) => true,
+            Some(ty) => self.scalar_type(ty).is_ok() || layout_of(self.module, ty).is_ok(),
+        }
+    }
+
     pub fn run(&mut self, function: &'m Function, arguments: Vec<Scalar>) -> Outcome {
         let mut obs = None;
         self.run_inner(function, arguments, &mut obs)
@@ -632,12 +863,225 @@ impl<'m> Interpreter<'m> {
         self.run_inner(function, arguments, &mut obs)
     }
 
-    fn run_inner(
+    fn alloc_target(&mut self, id: AllocId) -> PtrTarget {
+        if let Some(global) = self.module.globals.iter().find(|g| {
+            matches!(
+                self.memory.globals.get(&g.variable.id),
+                Some(GlobalSlot::Alloc(a)) if *a == id
+            )
+        }) {
+            return PtrTarget::Global(global.variable.name.clone());
+        }
+        if let Some((&binding, _)) = self.memory.statics.iter().find(|&(_, &a)| a == id) {
+            return PtrTarget::Static(binding.0);
+        }
+        if let Some(alloc) = self.memory.get(id)
+            && !alloc.live
+        {
+            return PtrTarget::Dangling;
+        }
+        let next = self.trace_local_ids.len() as u32;
+        let seq = *self.trace_local_ids.entry(id).or_insert(next);
+        PtrTarget::Local(seq)
+    }
+
+    fn refine_prov(&mut self, prov: Provenance) -> PtrTarget {
+        match prov {
+            Provenance::Alloc(id) => self.alloc_target(id),
+            Provenance::Function(id) => self
+                .functions
+                .get(&id)
+                .map(|f| PtrTarget::Function(f.name.clone()))
+                .unwrap_or_else(|| PtrTarget::Function(format!("%{}", id.0))),
+            Provenance::Label(id) => PtrTarget::Label(id.0),
+        }
+    }
+
+    fn refine_bytes(&mut self, raw: &[Byte]) -> Vec<RefineByte> {
+        raw.iter()
+            .map(|byte| match *byte {
+                Byte::Bits { value, init } => RefineByte::Bits { value, init },
+                Byte::Ptr {
+                    prov,
+                    offset,
+                    index,
+                } => RefineByte::Ptr {
+                    target: self.refine_prov(prov),
+                    offset,
+                    index,
+                },
+            })
+            .collect()
+    }
+
+    fn refine_val(&mut self, val: Option<Val>) -> ReturnVal {
+        match val {
+            None => ReturnVal::Void,
+            Some(Val::Int(int)) => ReturnVal::Scalar(Scalar::Int(int.to_int())),
+            Some(Val::Float(float)) => ReturnVal::Scalar(Scalar::Float(float)),
+            Some(Val::Ptr(ptr)) => ReturnVal::Ptr {
+                target: ptr.prov.map(|p| self.refine_prov(p)),
+                offset: ptr.offset,
+                width: ptr.width,
+            },
+            Some(Val::Bytes(bytes)) => ReturnVal::Bytes(self.refine_bytes(&bytes)),
+        }
+    }
+
+    fn resolved_target_info(&mut self, resolved: &ResolvedPlace) -> (Option<PtrTarget>, u64, u64) {
+        match *resolved {
+            ResolvedPlace::Memory {
+                alloc,
+                offset,
+                size,
+            } => (Some(self.alloc_target(alloc)), offset, size),
+            ResolvedPlace::BitField {
+                alloc,
+                unit_offset,
+                unit_size,
+                ..
+            } => (Some(self.alloc_target(alloc)), unit_offset, unit_size),
+            ResolvedPlace::Function(id) => (
+                Some(
+                    self.functions
+                        .get(&id)
+                        .map(|f| PtrTarget::Function(f.name.clone()))
+                        .unwrap_or_else(|| PtrTarget::Function(format!("%{}", id.0))),
+                ),
+                0,
+                0,
+            ),
+        }
+    }
+
+    fn record_trace_write(
+        &mut self,
+        resolved: &ResolvedPlace,
+        ty: &Type,
+        val: &Val,
+        volatile: bool,
+        ordering: Option<&Atomicity>,
+    ) {
+        if self.trace.is_none() || (!volatile && ordering.is_none()) {
+            return;
+        }
+        let Ok(raw) = self.memory.encode_val(self.module, ty, val) else {
+            return;
+        };
+        let bytes = self.refine_bytes(&raw);
+        let (target, offset, size) = self.resolved_target_info(resolved);
+        if let Some(trace) = &mut self.trace {
+            if let Some(atomicity) = ordering {
+                trace.push(TraceEvent::AtomicWrite {
+                    target,
+                    offset,
+                    size,
+                    bytes,
+                    order: format!("{:?}", atomicity.order),
+                });
+            } else {
+                trace.push(TraceEvent::VolatileWrite {
+                    target,
+                    offset,
+                    size,
+                    bytes,
+                });
+            }
+        }
+    }
+
+    fn record_trace_read(
+        &mut self,
+        resolved: &ResolvedPlace,
+        volatile: bool,
+        ordering: Option<&Atomicity>,
+    ) {
+        if self.trace.is_none() || (!volatile && ordering.is_none()) {
+            return;
+        }
+        let (target, offset, size) = self.resolved_target_info(resolved);
+        if let Some(trace) = &mut self.trace {
+            if let Some(atomicity) = ordering {
+                trace.push(TraceEvent::AtomicRead {
+                    target,
+                    offset,
+                    size,
+                    order: format!("{:?}", atomicity.order),
+                });
+            } else {
+                trace.push(TraceEvent::VolatileRead {
+                    target,
+                    offset,
+                    size,
+                });
+            }
+        }
+    }
+
+    fn snapshot_globals(&mut self) -> Vec<(String, Vec<RefineByte>)> {
+        if self.memory.globals.is_empty() {
+            return Vec::new();
+        }
+        let mut items: Vec<(String, AllocId)> = self
+            .module
+            .globals
+            .iter()
+            .filter_map(|g| match self.memory.globals.get(&g.variable.id) {
+                Some(GlobalSlot::Alloc(id)) => Some((g.variable.name.clone(), *id)),
+                _ => None,
+            })
+            .collect();
+        items.sort_by(|a, b| a.0.cmp(&b.0));
+        items
+            .into_iter()
+            .filter_map(|(name, id)| {
+                let raw = self.memory.get(id)?.bytes.clone();
+                Some((name, self.refine_bytes(&raw)))
+            })
+            .collect()
+    }
+
+    pub fn run_refine(&mut self, function: &'m Function, arguments: Vec<Scalar>) -> RefineResult {
+        self.trace = Some(Vec::new());
+        self.trace_local_ids.clear();
+        let mut obs = None;
+        let raw_outcome = self.run_inner_val(function, arguments, &mut obs);
+        let outcome = raw_outcome.and_then(|val| match val {
+            None => {
+                if matches!(function.return_type, None | Some(Type::Void)) {
+                    Ok(ReturnVal::Void)
+                } else {
+                    Err(Stop::Ub {
+                        kind: UbKind::MissingReturn,
+                        at: Site {
+                            op: format!("@{}", function.name),
+                            loc: None,
+                        },
+                    })
+                }
+            }
+            Some(v) => Ok(self.refine_val(Some(v))),
+        });
+        let globals = if outcome.is_ok() {
+            self.snapshot_globals()
+        } else {
+            Vec::new()
+        };
+        let trace = self.trace.take().unwrap_or_default();
+        self.trace_local_ids.clear();
+        RefineResult {
+            outcome,
+            globals,
+            trace,
+        }
+    }
+
+    fn run_inner_val(
         &mut self,
         function: &'m Function,
         arguments: Vec<Scalar>,
         obs: &mut Option<&mut dyn Observer>,
-    ) -> Outcome {
+    ) -> ValOutcome {
         self.fuel = FUEL;
         self.depth = 0;
         self.frame.reset(None, 0);
@@ -657,7 +1101,16 @@ impl<'m> Interpreter<'m> {
                 Scalar::Float(float) => Val::Float(float),
             })
             .collect();
-        let result = self.call(function, arguments, obs)?;
+        self.call(function, arguments, obs)
+    }
+
+    fn run_inner(
+        &mut self,
+        function: &'m Function,
+        arguments: Vec<Scalar>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Outcome {
+        let result = self.run_inner_val(function, arguments, obs)?;
         match result {
             None => {
                 if self.return_type(function)?.is_some() {
@@ -1810,6 +2263,7 @@ impl<'m> Interpreter<'m> {
                 ..
             } => {
                 if ordering.is_none()
+                    && !place.access.volatile
                     && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
@@ -1831,6 +2285,13 @@ impl<'m> Interpreter<'m> {
                     o.on_binding_write(*id, place.id, s.as_ref());
                 }
                 self.store_resolved(&target, &place.ty, &val, site(value, "store"))?;
+                self.record_trace_write(
+                    &target,
+                    &place.ty,
+                    &val,
+                    place.access.volatile,
+                    ordering.as_ref(),
+                );
                 Ok(Flow::Next)
             }
             Statement::Assert {
@@ -1949,6 +2410,11 @@ impl<'m> Interpreter<'m> {
             Statement::Continue(id) => Ok(Flow::Continue(*id)),
             Statement::Fence { ordering, .. } => {
                 self.eval_atomicity(ordering, obs)?;
+                if let Some(trace) = &mut self.trace {
+                    trace.push(TraceEvent::Fence {
+                        order: format!("{:?}", ordering.order),
+                    });
+                }
                 Ok(Flow::Next)
             }
             Statement::Switch {
@@ -2929,6 +3395,7 @@ impl<'m> Interpreter<'m> {
                 ordering,
             } => {
                 if ordering.is_none()
+                    && !place.access.volatile
                     && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
@@ -2950,6 +3417,13 @@ impl<'m> Interpreter<'m> {
                     o.on_binding_write(*id, place.id, s.as_ref());
                 }
                 self.store_resolved(&target, &place.ty, &val, site(value, "store"))?;
+                self.record_trace_write(
+                    &target,
+                    &place.ty,
+                    &val,
+                    place.access.volatile,
+                    ordering.as_ref(),
+                );
                 Ok(Some(val))
             }
             ValueKind::Update {
@@ -2959,6 +3433,7 @@ impl<'m> Interpreter<'m> {
                 ordering,
             } => {
                 if ordering.is_none()
+                    && !place.access.volatile
                     && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
@@ -3004,6 +3479,19 @@ impl<'m> Interpreter<'m> {
                     o.on_binding_write(*id, place.id, s.as_ref());
                 }
                 self.store_resolved(&target, &place.ty, &new, site(value, "update"))?;
+                if self.trace.is_some()
+                    && let Some(atomicity) = ordering
+                {
+                    let (t, offset, size) = self.resolved_target_info(&target);
+                    if let Some(trace) = &mut self.trace {
+                        trace.push(TraceEvent::AtomicUpdate {
+                            target: t,
+                            offset,
+                            size,
+                            order: format!("{:?}", atomicity.order),
+                        });
+                    }
+                }
                 Ok(Some(if *postfix { old } else { new }))
             }
             ValueKind::OldValue => match self.frame.old.last() {
@@ -3012,6 +3500,7 @@ impl<'m> Interpreter<'m> {
             },
             ValueKind::Read { place, ordering } => {
                 if ordering.is_none()
+                    && !place.access.volatile
                     && let PlaceKind::Binding(id) = &place.kind
                     && let Some(slot) = self.slot_of(*id)
                 {
@@ -3034,6 +3523,7 @@ impl<'m> Interpreter<'m> {
                     self.eval_atomicity(atomicity, obs)?;
                 }
                 let val = self.load_resolved(&target, &value.ty, site(value, "read"))?;
+                self.record_trace_read(&target, place.access.volatile, ordering.as_ref());
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
                     o.on_binding_read(*id, s.as_ref());
@@ -3264,6 +3754,17 @@ impl<'m> Interpreter<'m> {
                 } else if let Some((exp_place, exp_at)) = exp_loc {
                     self.store_resolved(&exp_place, &place.ty, &current, exp_at)?;
                 }
+                if self.trace.is_some() {
+                    let (t, offset, size) = self.resolved_target_info(&target);
+                    if let Some(trace) = &mut self.trace {
+                        trace.push(TraceEvent::CompareExchange {
+                            target: t,
+                            offset,
+                            size,
+                            order: format!("{success:?}/{failure:?}"),
+                        });
+                    }
+                }
                 match form {
                     CompareExchangeForm::WriteBack | CompareExchangeForm::Success => {
                         let bool_ty = self.int_type(&value.ty)?;
@@ -3274,6 +3775,11 @@ impl<'m> Interpreter<'m> {
             }
             ValueKind::Fence { ordering, .. } => {
                 self.eval_atomicity(ordering, obs)?;
+                if let Some(trace) = &mut self.trace {
+                    trace.push(TraceEvent::Fence {
+                        order: format!("{:?}", ordering.order),
+                    });
+                }
                 Ok(None)
             }
             ValueKind::LabelAddress(id) => {

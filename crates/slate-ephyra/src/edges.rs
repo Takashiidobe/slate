@@ -1,5 +1,91 @@
 use crate::interp::IntType;
 use num_bigint::BigInt;
+use slate_ir::{
+    ArithOp, Function, Number, ReadVisitor, Statement, Value, ValueKind, walk_function_body_ref,
+};
+
+const MAX_IR_CONSTANTS: usize = 64;
+const MAX_IR_EDGES_PER_TYPE: usize = 32;
+
+pub fn collect_ir_constants(function: &Function) -> Vec<BigInt> {
+    struct Collect {
+        constants: Vec<BigInt>,
+    }
+
+    impl Collect {
+        fn push_number(&mut self, number: &Number) {
+            match number {
+                Number::Integer(u) => self.constants.push(BigInt::from(u.clone())),
+                Number::SignedInteger(i) => self.constants.push(i.clone()),
+                _ => {}
+            }
+        }
+    }
+
+    impl ReadVisitor for Collect {
+        fn value(&mut self, value: &Value) {
+            match &value.node.value {
+                ValueKind::Constant(number) => self.push_number(number),
+                ValueKind::Arith {
+                    op: ArithOp::Div | ArithOp::Rem,
+                    right,
+                    ..
+                } => {
+                    if let ValueKind::Constant(number) = &right.node.value
+                        && let Some(c) = match number {
+                            Number::Integer(u) => Some(BigInt::from(u.clone())),
+                            Number::SignedInteger(i) => Some(i.clone()),
+                            _ => None,
+                        }
+                    {
+                        self.constants.push(&c * 2);
+                        self.constants.push(-&c * 2);
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        fn statement(&mut self, statement: &Statement) {
+            if let Statement::Case { start, end, .. } = statement {
+                if let ValueKind::Constant(n) = &start.node.value {
+                    self.push_number(n);
+                }
+                if let Some(end) = end
+                    && let ValueKind::Constant(n) = &end.node.value
+                {
+                    self.push_number(n);
+                }
+            }
+        }
+    }
+
+    let mut collect = Collect {
+        constants: Vec::new(),
+    };
+    if let Some(body) = &function.body {
+        walk_function_body_ref(body, &mut collect);
+    }
+    collect.constants.sort();
+    collect.constants.dedup();
+    collect.constants.truncate(MAX_IR_CONSTANTS);
+    collect.constants
+}
+
+pub fn ir_edges_for_type(constants: &[BigInt], ty: IntType) -> Vec<BigInt> {
+    let mut values = Vec::new();
+    for c in constants {
+        for candidate in [c - 1, c.clone(), c + 1, -c] {
+            if ty.fits(&candidate) {
+                values.push(candidate);
+            }
+        }
+    }
+    values.sort();
+    values.dedup();
+    values.truncate(MAX_IR_EDGES_PER_TYPE);
+    values
+}
 
 pub fn boundaries(ty: IntType) -> Vec<BigInt> {
     let width = BigInt::from(ty.width);
@@ -77,5 +163,24 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn ir_edges_include_neighbors_and_negation() {
+        let constants = vec![BigInt::from(42), BigInt::from(127)];
+        let i8_ty = IntType {
+            width: 8,
+            signed: true,
+            boolean: false,
+            bit_precise: false,
+        };
+        let derived = ir_edges_for_type(&constants, i8_ty);
+        for expected in [-127, -42, 41, 42, 43, 126, 127] {
+            assert!(
+                derived.contains(&BigInt::from(expected)),
+                "missing {expected} in {derived:?}"
+            );
+        }
+        assert!(!derived.contains(&BigInt::from(128)));
     }
 }

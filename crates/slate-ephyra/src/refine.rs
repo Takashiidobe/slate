@@ -1,9 +1,10 @@
-use crate::edges::{boundaries, edges};
+use crate::edges::{boundaries, collect_ir_constants, edges, ir_edges_for_type};
 use crate::interp::{
-    FloatVal, Int, IntType, Interpreter, Outcome, Scalar, ScalarType, Stop, float_edges,
+    FloatVal, Int, IntType, Interpreter, Outcome, RefineResult, ReturnVal, Scalar, ScalarType,
+    Stop, float_edges, refine_state_mismatch,
 };
 use num_bigint::BigInt;
-use slate_ir::{FloatType, Function, Module};
+use slate_ir::{FloatType, Function, Module, Type};
 use std::collections::HashMap;
 
 const EXHAUSTIVE_BITS: u32 = 16;
@@ -27,6 +28,7 @@ impl Options {
     }
 }
 
+#[derive(Debug)]
 pub enum Verdict {
     Refines {
         inputs: usize,
@@ -36,6 +38,7 @@ pub enum Verdict {
         input: Vec<Scalar>,
         source: Outcome,
         target: Outcome,
+        detail: Option<String>,
     },
     Inconclusive(String),
     Mismatch(String),
@@ -48,37 +51,53 @@ pub(crate) enum Judgement {
     Violation,
 }
 
-fn outcome_matches(expected: &Option<Scalar>, actual: &Option<Scalar>) -> bool {
-    match (expected, actual) {
-        (None, None) => true,
-        (Some(a), Some(b)) => a.same_for_refinement(b),
-        _ => false,
+// Kept as a focused helper for refine_state_mismatch unit tests and future callers.
+fn refine_result_to_outcome(res: &RefineResult) -> Outcome {
+    match &res.outcome {
+        Ok(ReturnVal::Void) => Ok(None),
+        Ok(ReturnVal::Scalar(s)) => Ok(Some(s.clone())),
+        Ok(ReturnVal::Ptr { .. }) | Ok(ReturnVal::Bytes(_)) => Ok(None),
+        Err(stop) => Err(stop.clone()),
     }
 }
 
-pub(crate) fn judge(source: &Outcome, target: &Outcome) -> Judgement {
+fn judge_refine(source: &RefineResult, target: &RefineResult) -> (Judgement, Option<String>) {
     let inconclusive = |stop: &Stop| match stop {
         Stop::Unsupported(what) => Some(what.clone()),
         Stop::OutOfFuel => Some("out of fuel".to_owned()),
         Stop::Ub { .. } | Stop::Trap { .. } => None,
     };
-    if let Err(stop) = source {
+    if let Err(stop) = &source.outcome {
         if let Some(reason) = inconclusive(stop) {
-            return Judgement::Inconclusive(reason);
+            return (Judgement::Inconclusive(reason), None);
         }
         if matches!(stop, Stop::Ub { .. }) {
-            return Judgement::Refines;
+            return (Judgement::Refines, None);
         }
     }
-    if let Err(stop) = target
+    if let Err(stop) = &target.outcome
         && let Some(reason) = inconclusive(stop)
     {
-        return Judgement::Inconclusive(reason);
+        return (Judgement::Inconclusive(reason), None);
     }
-    match (source, target) {
-        (Ok(expected), Ok(actual)) if outcome_matches(expected, actual) => Judgement::Refines,
-        (Err(Stop::Trap { .. }), Err(Stop::Trap { .. })) => Judgement::Refines,
-        _ => Judgement::Violation,
+    match (&source.outcome, &target.outcome) {
+        (Err(Stop::Trap { .. }), Err(Stop::Trap { .. })) => (Judgement::Refines, None),
+        (Ok(_), Ok(_)) => match refine_state_mismatch(source, target) {
+            None => (Judgement::Refines, None),
+            Some(detail) => {
+                // Only attach `detail` when it isn't a plain scalar mismatch so
+                // existing scalar Violation lines keep their exact format.
+                let is_plain_scalar = matches!(
+                    (&source.outcome, &target.outcome),
+                    (Ok(ReturnVal::Scalar(_)), Ok(ReturnVal::Scalar(_)))
+                ) && detail.starts_with("return mismatch:");
+                (
+                    Judgement::Violation,
+                    if is_plain_scalar { None } else { Some(detail) },
+                )
+            }
+        },
+        _ => (Judgement::Violation, None),
     }
 }
 
@@ -139,11 +158,17 @@ fn scalar_boundaries(ty: ScalarType) -> Vec<Scalar> {
     }
 }
 
+#[derive(Clone, PartialEq, Eq)]
+enum ReturnSig {
+    Scalar(Option<ScalarType>),
+    NonScalar(String),
+}
+
 pub struct CachedFunction {
     parameters: Vec<ScalarType>,
-    returns: Option<ScalarType>,
+    returns: ReturnSig,
     inputs: Vec<Vec<Scalar>>,
-    outcomes: Vec<Outcome>,
+    outcomes: Vec<RefineResult>,
     contractible: Vec<bool>,
 }
 
@@ -178,6 +203,14 @@ fn scalar_corners(ty: ScalarType) -> Vec<Scalar> {
 }
 
 pub(crate) fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>> {
+    inputs_with_constants(types, &[], options)
+}
+
+pub(crate) fn inputs_with_constants(
+    types: &[ScalarType],
+    ir_constants: &[BigInt],
+    options: &Options,
+) -> Vec<Vec<Scalar>> {
     let all_int: Option<Vec<IntType>> = types
         .iter()
         .map(|ty| match ty {
@@ -203,7 +236,40 @@ pub(crate) fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>
         }
     }
     let mut rng = Rng(options.seed);
-    let edge_sets: Vec<Vec<Scalar>> = types.iter().copied().map(scalar_edges).collect();
+    let edge_sets: Vec<Vec<Scalar>> = types
+        .iter()
+        .copied()
+        .map(|ty| {
+            let mut set = match ty {
+                ScalarType::Int(int_ty) if !ir_constants.is_empty() => {
+                    ir_edges_for_type(ir_constants, int_ty)
+                        .into_iter()
+                        .map(|value| Scalar::Int(Int::new(value, int_ty)))
+                        .collect()
+                }
+                _ => Vec::new(),
+            };
+            for value in scalar_edges(ty) {
+                if !set.contains(&value) {
+                    set.push(value);
+                }
+            }
+            set
+        })
+        .collect();
+    let ir_sets: Vec<Vec<Scalar>> = types
+        .iter()
+        .copied()
+        .map(|ty| match ty {
+            ScalarType::Int(int_ty) if !ir_constants.is_empty() => {
+                ir_edges_for_type(ir_constants, int_ty)
+                    .into_iter()
+                    .map(|value| Scalar::Int(Int::new(value, int_ty)))
+                    .collect()
+            }
+            _ => Vec::new(),
+        })
+        .collect();
     let product = |sets: &[Vec<Scalar>]| {
         sets.iter()
             .try_fold(1usize, |total, values| total.checked_mul(values.len()))
@@ -234,26 +300,55 @@ pub(crate) fn inputs(types: &[ScalarType], options: &Options) -> Vec<Vec<Scalar>
         })
         .collect();
     if full.is_none() && edge_sets.iter().all(|s| !s.is_empty()) {
-        // When even the compact boundary product exceeds edge_limit, seed deterministic
-        // diagonal corners (min, -1, 0, 1, max) before random edge pairs.
-        if out.is_empty() && !types.is_empty() && options.edge_limit > 0 {
-            let corner_sets: Vec<Vec<Scalar>> = types.iter().copied().map(scalar_corners).collect();
-            let count = corner_sets.iter().map(Vec::len).max().unwrap_or(0);
-            for i in 0..count.min(options.edge_limit) {
-                out.push(
-                    corner_sets
+        // Prioritize diagonal tuples built from IR-derived constants before generic corners.
+        if !ir_constants.is_empty() && !types.is_empty() && options.edge_limit > 0 {
+            let max_ir = ir_sets.iter().map(Vec::len).max().unwrap_or(0);
+            if max_ir > 0 {
+                let budget = max_ir.min(options.edge_limit);
+                for i in 0..budget {
+                    let tuple: Vec<Scalar> = ir_sets
                         .iter()
-                        .map(|set| set[i % set.len()].clone())
-                        .collect(),
-                );
+                        .zip(&edge_sets)
+                        .map(|(ir, fallback)| {
+                            if !ir.is_empty() {
+                                ir[i % ir.len()].clone()
+                            } else {
+                                fallback[i % fallback.len()].clone()
+                            }
+                        })
+                        .collect();
+                    if !out.contains(&tuple) {
+                        out.push(tuple);
+                    }
+                }
             }
         }
-        out.extend((out.len()..options.edge_limit).map(|_| {
-            edge_sets
-                .iter()
-                .map(|values| values[rng.below(values.len())].clone())
-                .collect()
-        }));
+        // When even the compact boundary product exceeds edge_limit, seed deterministic
+        // diagonal corners (min, -1, 0, 1, max) before random edge pairs.
+        if out.len() < options.edge_limit && !types.is_empty() {
+            let corner_sets: Vec<Vec<Scalar>> = types.iter().copied().map(scalar_corners).collect();
+            let count = corner_sets.iter().map(Vec::len).max().unwrap_or(0);
+            for i in 0..count {
+                if out.len() >= options.edge_limit {
+                    break;
+                }
+                let tuple: Vec<Scalar> = corner_sets
+                    .iter()
+                    .map(|set| set[i % set.len()].clone())
+                    .collect();
+                if !out.contains(&tuple) {
+                    out.push(tuple);
+                }
+            }
+        }
+        while out.len() < options.edge_limit {
+            out.push(
+                edge_sets
+                    .iter()
+                    .map(|values| values[rng.below(values.len())].clone())
+                    .collect(),
+            );
+        }
     }
     for _ in 0..options.random {
         let values = types
@@ -280,6 +375,23 @@ fn defined<'m>(module: &'m Module, name: &str) -> Option<&'m Function> {
         .find(|function| function.name == name && function.body.is_some())
 }
 
+fn return_sig<'m>(
+    interpreter: &Interpreter<'m>,
+    function: &'m Function,
+) -> Result<ReturnSig, String> {
+    match interpreter.return_type(function) {
+        Ok(sig) => Ok(ReturnSig::Scalar(sig)),
+        Err(_) if interpreter.supports_refine_return(function) => {
+            let label = match &function.return_type {
+                None | Some(Type::Void) => "void".to_owned(),
+                Some(ty) => ty.to_string(),
+            };
+            Ok(ReturnSig::NonScalar(label))
+        }
+        Err(stop) => Err(stop.to_string()),
+    }
+}
+
 fn run_function<'m>(
     interpreter: &mut Interpreter<'m>,
     function: &'m Function,
@@ -288,15 +400,14 @@ fn run_function<'m>(
     let parameters = interpreter
         .parameter_types(function)
         .map_err(|stop| stop.to_string())?;
-    let returns = interpreter
-        .return_type(function)
-        .map_err(|stop| stop.to_string())?;
-    let inputs = inputs(&parameters, options);
+    let returns = return_sig(interpreter, function)?;
+    let ir_constants = collect_ir_constants(function);
+    let inputs = inputs_with_constants(&parameters, &ir_constants, options);
     let mut outcomes = Vec::with_capacity(inputs.len());
     let mut contractible = Vec::with_capacity(inputs.len());
     for input in &inputs {
         interpreter.set_fuse_contraction(false);
-        outcomes.push(interpreter.run(function, input.clone()));
+        outcomes.push(interpreter.run_refine(function, input.clone()));
         contractible.push(interpreter.saw_contractible());
     }
     Ok(CachedFunction {
@@ -315,12 +426,6 @@ fn check_function_cached<'m>(
     options: &Options,
 ) -> (Verdict, Option<CachedFunction>, Option<CachedFunction>) {
     let ((source, source_function), (target, target_function)) = (source, target);
-    let signature = |interpreter: &Interpreter<'m>, function| {
-        Ok::<_, Stop>((
-            interpreter.parameter_types(function)?,
-            interpreter.return_type(function)?,
-        ))
-    };
     let owned_source_cache = match source_cached {
         Some(_) => None,
         None => match run_function(source, source_function, options) {
@@ -332,17 +437,8 @@ fn check_function_cached<'m>(
         .as_ref()
         .or(source_cached)
         .expect("source cache populated");
-    match signature(target, target_function) {
-        Ok((target_parameters, target_returns))
-            if target_parameters == source_data.parameters
-                && target_returns == source_data.returns => {}
-        Ok(_) => {
-            return (
-                Verdict::Mismatch("signature differs".to_owned()),
-                owned_source_cache,
-                None,
-            );
-        }
+    let target_params = match target.parameter_types(target_function) {
+        Ok(params) => params,
         Err(stop) => {
             return (
                 Verdict::Inconclusive(stop.to_string()),
@@ -350,6 +446,17 @@ fn check_function_cached<'m>(
                 None,
             );
         }
+    };
+    let target_returns = match return_sig(target, target_function) {
+        Ok(ret) => ret,
+        Err(reason) => return (Verdict::Inconclusive(reason), owned_source_cache, None),
+    };
+    if target_params != source_data.parameters || target_returns != source_data.returns {
+        return (
+            Verdict::Mismatch("signature differs".to_owned()),
+            owned_source_cache,
+            None,
+        );
     }
     let mut inconclusive = Vec::new();
     let mut target_outcomes = Vec::with_capacity(source_data.inputs.len());
@@ -358,17 +465,18 @@ fn check_function_cached<'m>(
         let expected = &source_data.outcomes[idx];
         let contractible = source_data.contractible[idx];
         target.set_fuse_contraction(false);
-        let actual = target.run(target_function, input.clone());
+        let actual = target.run_refine(target_function, input.clone());
         let actual_contractible = target.saw_contractible();
-        match judge(expected, &actual) {
+        let (judgement, detail) = judge_refine(expected, &actual);
+        match judgement {
             Judgement::Refines => {}
             Judgement::Inconclusive(reason) => inconclusive.push(reason),
             Judgement::Violation => {
                 if contractible {
                     source.set_fuse_contraction(true);
-                    let fused = source.run(source_function, input.clone());
+                    let fused = source.run_refine(source_function, input.clone());
                     source.set_fuse_contraction(false);
-                    if matches!(judge(&fused, &actual), Judgement::Refines) {
+                    if matches!(judge_refine(&fused, &actual).0, Judgement::Refines) {
                         target_outcomes.push(actual);
                         target_contractible.push(actual_contractible);
                         continue;
@@ -377,8 +485,9 @@ fn check_function_cached<'m>(
                 return (
                     Verdict::Violation {
                         input: input.clone(),
-                        source: expected.clone(),
-                        target: actual,
+                        source: refine_result_to_outcome(expected),
+                        target: refine_result_to_outcome(&actual),
+                        detail,
                     },
                     owned_source_cache,
                     None,
@@ -392,7 +501,7 @@ fn check_function_cached<'m>(
     let total = source_data.inputs.len();
     let target_cache = Some(CachedFunction {
         parameters: source_data.parameters.clone(),
-        returns: source_data.returns,
+        returns: source_data.returns.clone(),
         inputs: source_data.inputs.clone(),
         outcomes: target_outcomes,
         contractible: target_contractible,
@@ -472,22 +581,314 @@ pub(crate) fn check_pinned(
     let mut source_interp = Interpreter::new(source);
     let mut target_interp = Interpreter::new(target);
     let src_params = source_interp.parameter_types(source_function).ok()?;
-    let src_ret = source_interp.return_type(source_function).ok()?;
+    let src_ret = return_sig(&source_interp, source_function).ok()?;
     let tgt_params = target_interp.parameter_types(target_function).ok()?;
-    let tgt_ret = target_interp.return_type(target_function).ok()?;
+    let tgt_ret = return_sig(&target_interp, target_function).ok()?;
     if src_params != tgt_params || src_ret != tgt_ret {
         return None;
     }
     source_interp.set_fuse_contraction(false);
     target_interp.set_fuse_contraction(false);
-    let src_out = source_interp.run(source_function, input.to_vec());
+    let src_out = source_interp.run_refine(source_function, input.to_vec());
     if source_interp.saw_contractible() {
         return None;
     }
-    let tgt_out = target_interp.run(target_function, input.to_vec());
-    Some(judge(&src_out, &tgt_out))
+    let tgt_out = target_interp.run_refine(target_function, input.to_vec());
+    Some(judge_refine(&src_out, &tgt_out).0)
 }
 
 pub fn check(source: &Module, target: &Module, options: &Options) -> Vec<(String, Verdict)> {
     check_cached(source, None, target, options).0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::interp::{RefineByte, TraceEvent, refine_bytes_match};
+
+    fn load_ir(text: &str) -> Module {
+        slate_ir::parse::parse_module(text).expect("valid IR")
+    }
+
+    #[test]
+    fn ir_derived_edges_catch_arbitrary_constant_branch_with_zero_random() {
+        let src = load_ir(
+            r#"
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    fn %0 @f(%1 x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        if eq<i32>(read<i32>(%1), const<i32>(123456))
+            return const<i32>(1);
+        return const<i32>(0);
+    }
+}
+"#,
+        );
+        let tgt = load_ir(
+            r#"
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    fn %0 @f(%1 x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        return const<i32>(0);
+    }
+}
+"#,
+        );
+        let options = Options {
+            random: 0,
+            seed: 0,
+            exhaustive_bits: 6,
+            edge_limit: 32,
+        };
+        let verdicts = check(&src, &tgt, &options);
+        assert!(
+            matches!(
+                verdicts.first(),
+                Some((name, Verdict::Violation { .. })) if name == "f"
+            ),
+            "expected IR-derived edge to catch x == 123456"
+        );
+    }
+
+    #[test]
+    fn global_memory_and_volatile_trace_violations_are_detected() {
+        let src = load_ir(
+            r#"
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    global %0 g: i32 [storage=static] = const<i32>(0) [linkage=external];
+    fn %1 @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        write<i32>(%0, const<i32>(7));
+        return const<i32>(0);
+    }
+}
+"#,
+        );
+        let tgt = load_ir(
+            r#"
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    global %0 g: i32 [storage=static] = const<i32>(0) [linkage=external];
+    fn %1 @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        return const<i32>(0);
+    }
+}
+"#,
+        );
+        let verdicts = check(&src, &tgt, &Options::new(0, 0));
+        match verdicts.first() {
+            Some((
+                name,
+                Verdict::Violation {
+                    detail: Some(detail),
+                    ..
+                },
+            )) => {
+                assert_eq!(name, "f");
+                assert!(detail.contains("global @g"), "unexpected detail: {detail}");
+            }
+            other => panic!("expected global memory violation, got {other:?}"),
+        }
+
+        // Fence dropped -> observable trace mismatch
+        let fence_src = load_ir(
+            r#"
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    fn %0 @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        fence<scope=thread, order=seq_cst>;
+        return const<i32>(0);
+    }
+}
+"#,
+        );
+        let fence_tgt = load_ir(
+            r#"
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = unchanged;
+    fn %0 @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        return const<i32>(0);
+    }
+}
+"#,
+        );
+        let verdicts = check(&fence_src, &fence_tgt, &Options::new(0, 0));
+        match verdicts.first() {
+            Some((
+                _,
+                Verdict::Violation {
+                    detail: Some(detail),
+                    ..
+                },
+            )) => assert!(
+                detail.contains("observable trace"),
+                "unexpected detail: {detail}"
+            ),
+            other => panic!("expected trace violation, got {other:?}"),
+        }
+        assert!(matches!(
+            TraceEvent::Fence {
+                order: "SeqCst".into()
+            },
+            TraceEvent::Fence { .. }
+        ));
+    }
+
+    #[test]
+    fn refine_bytes_handles_undef_padding_bits() {
+        let undef = [RefineByte::Bits { value: 0, init: 0 }];
+        let zero = [RefineByte::Bits {
+            value: 0,
+            init: 0xff,
+        }];
+        let one = [RefineByte::Bits {
+            value: 1,
+            init: 0xff,
+        }];
+        assert!(refine_bytes_match(&undef, &zero));
+        assert!(refine_bytes_match(&undef, &one));
+        assert!(!refine_bytes_match(&zero, &undef));
+        assert!(!refine_bytes_match(&zero, &one));
+
+        let partial = [RefineByte::Bits {
+            value: 0x05,
+            init: 0x0f,
+        }];
+        let refined = [RefineByte::Bits {
+            value: 0xa5,
+            init: 0xff,
+        }];
+        let wrong = [RefineByte::Bits {
+            value: 0x06,
+            init: 0x0f,
+        }];
+        assert!(refine_bytes_match(&partial, &refined));
+        assert!(!refine_bytes_match(&partial, &wrong));
+    }
 }
