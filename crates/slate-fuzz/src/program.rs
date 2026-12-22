@@ -1,7 +1,8 @@
 use crate::interp::{Outcome, Stop};
 use crate::slate;
+use miette::{NamedSource, Report};
 use slate_ir::Module;
-use slate_parser::files::Files;
+use slate_parser::files::{Files, decode_source_bytes, display_path};
 use std::path::Path;
 
 pub struct Program {
@@ -37,16 +38,31 @@ impl Program {
             Ok(Some(value)) => format!("return {value}"),
             Ok(None) => "return void".to_owned(),
             Err(stop) => {
-                let line = match stop {
-                    Stop::Ub { at, .. } | Stop::Trap { at } => at
-                        .loc
-                        .filter(|loc| Some(loc.file.0) == self.main_file)
-                        .and_then(|loc| self.text.get(..loc.offset))
-                        .map(|before| format!(" at line {}", before.matches('\n').count() + 1)),
-                    Stop::Unsupported(_) | Stop::OutOfFuel => None,
-                };
+                let line = stop
+                    .location()
+                    .filter(|loc| Some(loc.file.0) == self.main_file)
+                    .and_then(|loc| self.text.get(..loc.offset))
+                    .map(|before| format!(" at line {}", before.matches('\n').count() + 1));
                 format!("{stop}{}", line.unwrap_or_default())
             }
+        }
+    }
+
+    pub fn diagnostic(&self, stop: Stop) -> Report {
+        let source = stop.location().and_then(|loc| {
+            let path = self.files.get_path(loc.file)?;
+            let text = if Some(loc.file.0) == self.main_file {
+                self.text.clone()
+            } else {
+                decode_source_bytes(&std::fs::read(path).ok()?)
+            };
+            text.get(loc.offset..loc.end())?;
+            Some(NamedSource::new(display_path(path), text).with_language("C"))
+        });
+        let report = Report::new(stop);
+        match source {
+            Some(source) => report.with_source_code(source),
+            None => report,
         }
     }
 }

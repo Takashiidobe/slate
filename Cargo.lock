@@ -1861,6 +1861,7 @@ dependencies = [
  "slate-ir",
  "slate-parser",
  "tempfile",
+ "thiserror",
  "toml",
 ]
 

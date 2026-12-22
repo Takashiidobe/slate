@@ -22,6 +22,7 @@ use crate::random::RandomExt;
 use config::{CaseConfig, Flavor, TARGETS};
 use fastrand::Rng;
 use program::Program;
+use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::Instant;
@@ -276,6 +277,7 @@ fn interp(path: &Path, args: &[String]) -> ExitCode {
         }
     };
     let mut interpreter = interp::Interpreter::new(&program.module);
+    let diagnostics = io::stdout().is_terminal();
     for function in &program.module.functions {
         let no_parameters = interpreter
             .parameter_types(function)
@@ -283,8 +285,12 @@ fn interp(path: &Path, args: &[String]) -> ExitCode {
         if function.body.is_none() || !no_parameters {
             continue;
         }
-        let outcome = interpreter.run(function, Vec::new());
-        println!("@{}: {}", function.name, program.describe(&outcome));
+        match interpreter.run(function, Vec::new()) {
+            Err(stop) if diagnostics => {
+                println!("@{}: {:?}", function.name, program.diagnostic(stop));
+            }
+            outcome => println!("@{}: {}", function.name, program.describe(&outcome)),
+        }
     }
     ExitCode::SUCCESS
 }

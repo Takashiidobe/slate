@@ -1,8 +1,10 @@
+mod error;
 mod fast_int;
 mod float;
 mod memory;
 mod varargs;
 
+pub use error::{Site, Stop, UbKind};
 use fast_int::FastInt;
 pub use float::{FloatVal, float_edges, float_type};
 use memory::{
@@ -12,7 +14,7 @@ use memory::{
 };
 use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
-use slate_ir::ast::{Loc, NodeId};
+use slate_ir::ast::NodeId;
 use slate_ir::{
     AggregateTarget, ArithOp, ArithSema, Atomicity, AutoInit, BindingId, Callee, CaptureKind,
     CompareExchangeForm, CompareOp, Contraction, ConversionKind, ConversionSema, Evaluation,
@@ -117,71 +119,6 @@ impl fmt::Display for Scalar {
             Self::Float(float) => write!(f, "{float}"),
         }
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum UbKind {
-    SignedOverflow,
-    DivisionByZero,
-    DivisionOverflow,
-    ShiftAmount,
-    NegativeShift,
-    ShiftOverflow,
-    FloatToIntOverflow,
-    UninitializedRead,
-    MissingReturn,
-    Unreachable,
-    NullDeref,
-    OutOfBounds,
-    UseAfterScope,
-    InvalidPointer,
-    PointerOverflow,
-    PointerDifference,
-    ReadOnlyWrite,
-    InvalidVaList,
-    VariadicArgumentType,
-    VariadicArgumentsExhausted,
-}
-
-impl fmt::Display for UbKind {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::SignedOverflow => "signed-overflow",
-            Self::DivisionByZero => "division-by-zero",
-            Self::DivisionOverflow => "division-overflow",
-            Self::ShiftAmount => "shift-amount",
-            Self::NegativeShift => "negative-shift",
-            Self::ShiftOverflow => "shift-overflow",
-            Self::FloatToIntOverflow => "float-to-int-overflow",
-            Self::UninitializedRead => "uninitialized-read",
-            Self::MissingReturn => "missing-return",
-            Self::Unreachable => "unreachable",
-            Self::NullDeref => "null-deref",
-            Self::OutOfBounds => "out-of-bounds",
-            Self::UseAfterScope => "use-after-scope",
-            Self::InvalidPointer => "invalid-pointer",
-            Self::PointerOverflow => "pointer-overflow",
-            Self::PointerDifference => "pointer-difference",
-            Self::ReadOnlyWrite => "readonly-write",
-            Self::InvalidVaList => "invalid-va-list",
-            Self::VariadicArgumentType => "variadic-argument-type",
-            Self::VariadicArgumentsExhausted => "variadic-arguments-exhausted",
-        })
-    }
-}
-
-#[derive(Debug, Clone)]
-pub enum Stop {
-    Ub { kind: UbKind, at: Site },
-    Trap { at: Site },
-    Unsupported(String),
-    OutOfFuel,
-}
-
-#[derive(Debug, Clone)]
-pub struct Site {
-    pub op: String,
-    pub loc: Option<Loc>,
 }
 
 pub type Outcome = Result<Option<Scalar>, Stop>;
@@ -4261,21 +4198,10 @@ impl<'m> Interpreter<'m> {
     }
 }
 
-impl fmt::Display for Stop {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Ub { kind, at } => write!(f, "ub {kind} in {}", at.op),
-            Self::Trap { at } => write!(f, "trap in {}", at.op),
-            Self::Unsupported(what) => write!(f, "unsupported: {what}"),
-            Self::OutOfFuel => f.write_str("out of fuel"),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use slate_ir::ast::Span;
+    use slate_ir::ast::{Loc, Span};
     use slate_ir::target_info::TargetInfo;
     use slate_ir::{FunctionSemantics, Linkage};
 
