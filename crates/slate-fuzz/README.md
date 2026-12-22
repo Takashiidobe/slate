@@ -131,8 +131,8 @@ IR (or parses printed IR) and runs every defined zero-parameter function,
 printing one line each: `return <type> <value>`, `ub <kind> in <op>`, `trap in
 <op>`, `unsupported: <what>`, or `out of fuel`. It covers integers and bools in
 scalar locals, integer conversions, arithmetic per each node's `ArithSema`,
-structured control flow and direct calls. It follows the IR's semantics only:
-it does not detect unsequenced modifications.
+structured control flow and direct calls. Executing an IR statement marked
+`unsequenced` produces an `unsequenced-access` UB outcome.
 
 ## Refinement checker
 

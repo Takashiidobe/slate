@@ -1226,7 +1226,10 @@ impl Hoister {
                 exceptions,
                 reason,
             } => {
-                let (left, right) = self.operator_pair(Operator::Compare, *left, *right, out)?;
+                let conflict = super::sequencing::unsequenced(&[&left, &right]);
+                let (left, right) = self.grouped(conflict, |this| {
+                    this.operator_pair(Operator::Compare, *left, *right, out)
+                })?;
                 ValueKind::Compare {
                     op,
                     left: Box::new(left),

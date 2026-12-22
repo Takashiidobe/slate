@@ -6,17 +6,14 @@ use crate::ir::*;
 /// The syntactic lvalue an access names: a binding, or the object one pointer
 /// binding points at, plus the member path reached inside it. Distinct members
 /// are distinct objects, so `x.a++` and `x.b++` do not conflict even when they
-/// share a storage unit; a subscript contributes no step, so any two accesses
-/// to one array are treated as the same location.
+/// share a storage unit.
 #[derive(PartialEq)]
 enum Root {
     Binding(BindingId),
     Pointee(BindingId),
 }
 
-/// One step into an object. A subscript keeps its constant index so that
-/// `b[0]` and `b[1]` stay distinct objects; a computed index compares equal
-/// only to another computed one, which is what both Clang and GCC report.
+/// A member or subscript on the path to an object.
 #[derive(PartialEq)]
 enum Step {
     Field(usize),
@@ -28,11 +25,23 @@ type Location = (Root, Vec<Step>);
 #[derive(Default)]
 pub(super) struct Touches {
     reads: Vec<Location>,
-    writes: Vec<Location>,
+    writes: Vec<Write>,
+}
+
+struct Write {
+    location: Location,
+    before_result: bool,
+}
+
+#[derive(Clone, Copy)]
+enum Access {
+    Read,
+    Write,
+    Address,
 }
 
 fn overlaps(left: &Location, right: &Location) -> bool {
-    left.0 == right.0 && left.1.iter().zip(right.1.iter()).all(|(a, b)| a == b)
+    left.0 == right.0 && left.1.iter().zip(&right.1).all(|(a, b)| a == b)
 }
 
 /// What a pointer value points at, seen through the conversions a subscript or
@@ -67,12 +76,16 @@ impl Touches {
     fn modifies_any(&self, other: &[Location]) -> bool {
         self.writes
             .iter()
-            .any(|write| other.iter().any(|touch| overlaps(write, touch)))
+            .any(|write| other.iter().any(|touch| overlaps(&write.location, touch)))
     }
 
     fn conflicts_with(&self, other: &Self) -> bool {
-        self.modifies_any(&other.writes)
-            || self.modifies_any(&other.reads)
+        self.writes.iter().any(|left| {
+            other
+                .writes
+                .iter()
+                .any(|right| overlaps(&left.location, &right.location))
+        }) || self.modifies_any(&other.reads)
             || other.modifies_any(&self.reads)
     }
 }
@@ -94,10 +107,27 @@ pub(super) fn unsequenced(operands: &[&Value]) -> bool {
 /// side effect on the target, and the left operand's own subexpressions
 /// against the right operand.
 pub(super) fn assignment(place: &Place, value: &Value) -> bool {
-    let mut target = Touches::default();
-    walk_place(place, true, &mut target);
     let operand = touches(value);
-    target.modifies_any(&operand.writes) || operand.modifies_any(&target.reads)
+    let mut address = Touches::default();
+    walk_place(place, Access::Address, &mut address);
+    if address.conflicts_with(&operand) {
+        return true;
+    }
+    if operand.writes.iter().all(|write| write.before_result) {
+        return false;
+    }
+    let mut target = Touches::default();
+    walk_place(place, Access::Write, &mut target);
+    operand
+        .writes
+        .iter()
+        .filter(|write| !write.before_result)
+        .any(|write| {
+            target
+                .writes
+                .iter()
+                .any(|target| overlaps(&write.location, &target.location))
+        })
 }
 
 fn touches(value: &Value) -> Touches {
@@ -113,13 +143,13 @@ fn walk(value: &Value, found: &mut Touches) {
 fn walk_value(value: &Value, found: &mut Touches) {
     match &value.node.value {
         ValueKind::Store { place, value, .. } => {
-            walk_place(place, true, found);
+            walk_place(place, Access::Write, found);
             walk(value, found);
         }
         ValueKind::Update {
             place, computation, ..
         } => {
-            walk_place(place, true, found);
+            walk_place(place, Access::Write, found);
             walk(computation, found);
         }
         ValueKind::CompareExchange {
@@ -128,7 +158,7 @@ fn walk_value(value: &Value, found: &mut Touches) {
             desired,
             ..
         } => {
-            walk_place(place, true, found);
+            walk_place(place, Access::Write, found);
             walk(expected, found);
             walk(desired, found);
         }
@@ -141,22 +171,24 @@ fn walk_value(value: &Value, found: &mut Touches) {
             walk(left, found);
             walk(right, found);
             if let OverflowResult::Store(place) = result {
-                walk_place(place, true, found);
+                walk_place(place, Access::Write, found);
             }
         }
         ValueKind::Call {
             callee, arguments, ..
         } => {
+            let first = found.writes.len();
             if let Callee::Indirect(value) = callee {
                 walk(value, found);
             }
             arguments.iter().for_each(|argument| walk(argument, found));
+            for write in &mut found.writes[first..] {
+                write.before_result = true;
+            }
         }
         ValueKind::Arith { left, right, .. }
         | ValueKind::Compare { left, right, .. }
-        | ValueKind::Logical { left, right, .. }
-        | ValueKind::PointerDifference { left, right, .. }
-        | ValueKind::Sequence { left, right } => {
+        | ValueKind::PointerDifference { left, right, .. } => {
             walk(left, found);
             walk(right, found);
         }
@@ -166,14 +198,15 @@ fn walk_value(value: &Value, found: &mut Touches) {
             walk(pointer, found);
             walk(amount, found);
         }
-        ValueKind::Conditional {
-            condition,
-            then_value,
-            else_value,
+        ValueKind::Sequence { left, right } => {
+            walk_before_result(left, found);
+            walk(right, found);
+        }
+        ValueKind::Logical { left, .. }
+        | ValueKind::Conditional {
+            condition: left, ..
         } => {
-            walk(condition, found);
-            walk(then_value, found);
-            walk(else_value, found);
+            walk_before_result(left, found);
         }
         ValueKind::Aggregate { members, .. } => {
             members.iter().for_each(|member| walk(&member.value, found));
@@ -207,20 +240,20 @@ fn walk_value(value: &Value, found: &mut Touches) {
                 walk(condition, found);
             }
         }
-        ValueKind::Read { place, .. }
-        | ValueKind::AddressOf(place)
+        ValueKind::AddressOf(place)
         | ValueKind::ArrayDecay { place, .. }
-        | ValueKind::FunctionDecay { place }
+        | ValueKind::FunctionDecay { place } => walk_place(place, Access::Address, found),
+        ValueKind::Read { place, .. }
         | ValueKind::VaArg { list: place, .. }
         | ValueKind::VaStart { list: place, .. }
-        | ValueKind::VaEnd { list: place, .. } => walk_place(place, false, found),
+        | ValueKind::VaEnd { list: place, .. } => walk_place(place, Access::Read, found),
         ValueKind::VaCopy {
             destination,
             source,
             ..
         } => {
-            walk_place(destination, true, found);
-            walk_place(source, false, found);
+            walk_place(destination, Access::Write, found);
+            walk_place(source, Access::Read, found);
         }
         ValueKind::StatementExpression(_)
         | ValueKind::Block(_)
@@ -236,19 +269,33 @@ fn walk_value(value: &Value, found: &mut Touches) {
     }
 }
 
-fn record(root: Root, write: bool, path: &mut Vec<Step>, found: &mut Touches) {
-    path.reverse();
-    let location = (root, std::mem::take(path));
-    if write {
-        found.writes.push(location);
-    } else {
-        found.reads.push(location);
+fn walk_before_result(value: &Value, found: &mut Touches) {
+    let first = found.writes.len();
+    walk(value, found);
+    for write in &mut found.writes[first..] {
+        write.before_result = true;
     }
 }
 
-fn walk_place(place: &Place, write: bool, found: &mut Touches) {
+fn record(root: Root, access: Access, path: &mut Vec<Step>, found: &mut Touches) {
+    if path.iter().any(|step| matches!(step, Step::Element(None))) {
+        return;
+    }
+    path.reverse();
+    let location = (root, std::mem::take(path));
+    match access {
+        Access::Write => found.writes.push(Write {
+            location,
+            before_result: false,
+        }),
+        Access::Read => found.reads.push(location),
+        Access::Address => {}
+    }
+}
+
+fn walk_place(place: &Place, access: Access, found: &mut Touches) {
     let mut path = Vec::new();
-    walk_path(place, write, &mut path, found);
+    walk_path(place, access, &mut path, found);
 }
 
 /// The constant a subscript adds, if it is one.
@@ -287,24 +334,24 @@ fn offset_root<'a>(
     }
 }
 
-fn walk_path(place: &Place, write: bool, path: &mut Vec<Step>, found: &mut Touches) {
+fn walk_path(place: &Place, access: Access, path: &mut Vec<Step>, found: &mut Touches) {
     match &place.kind {
-        PlaceKind::Binding(id) => record(Root::Binding(*id), write, path, found),
+        PlaceKind::Binding(id) => record(Root::Binding(*id), access, path, found),
         PlaceKind::Deref(value) => {
             walk(value, found);
             if let Some(root) = offset_root(value, path, &mut Vec::new()) {
-                record(root, write, path, found);
+                record(root, access, path, found);
             }
         }
         PlaceKind::CompoundLiteral { initializer, .. }
         | PlaceKind::Temporary { initializer, .. } => walk(initializer, found),
         PlaceKind::Field { base, index, .. } => {
             path.push(Step::Field(*index));
-            walk_path(base, write, path, found);
+            walk_path(base, access, path, found);
         }
         PlaceKind::ComplexPart { base, imaginary } => {
             path.push(Step::Field(usize::from(*imaginary)));
-            walk_path(base, write, path, found);
+            walk_path(base, access, path, found);
         }
         PlaceKind::Index { base, index } => {
             walk(index, found);
@@ -312,15 +359,15 @@ fn walk_path(place: &Place, write: bool, path: &mut Vec<Step>, found: &mut Touch
             let mut amounts = Vec::new();
             if let Some(root) = offset_root(base, path, &mut amounts) {
                 amounts.into_iter().for_each(|amount| walk(amount, found));
-                record(root, write, path, found);
+                record(root, access, path, found);
             } else {
                 walk(base, found);
             }
         }
         PlaceKind::Lane { base, index } => {
-            walk_path(base, write, path, found);
+            walk_path(base, access, path, found);
             walk(index, found);
         }
-        PlaceKind::Swizzle { base, .. } => walk_path(base, write, path, found),
+        PlaceKind::Swizzle { base, .. } => walk_path(base, access, path, found),
     }
 }

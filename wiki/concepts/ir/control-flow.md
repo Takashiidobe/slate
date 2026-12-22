@@ -440,17 +440,17 @@ order to reproduce and the oracles disagree. With `i = 1`, `f(i++, i++)` where
   emulated.
 - Statements committing to the arbitrary order are marked, as other UB is:
   `let %18: i32 [synthetic, unsequenced] = ...`, `write<i32, unsequenced>(..)`.
+  The interpreter reports UB when execution reaches a marked statement.
 - `sema/sequencing.rs` decides it. A location is a binding (or the object a
   pointer binding points at) plus the path of members and constant subscripts,
-  so `x.a++`/`x.b++` and `b[0]`/`b[1]` don't conflict; computed subscripts
-  compare equal only to each other. A conflict is one location a prefix of the
-  other with at least one write. Groups: a call's callee and arguments, both
-  operands of an arithmetic or comparison operator, and an assignment's target
-  against a second effect on it in the value (`i = i + 1` is defined by
-  6.5.16p3).
-- gcc `-Wsequence-point` agrees on all 1963 corpus configurations; clang's
-  `-Wunsequenced` tracks scalars only, so gcc is the detection oracle and clang
-  the order oracle (`ir_unsequenced.c`).
+  so `x.a++`/`x.b++` and `b[0]`/`b[1]` don't conflict. Unknown subscripts
+  and optional branches within an operand are skipped by this check. A
+  conflict is one location a prefix of the other with at least one write.
+  Groups include a call's callee and arguments, both operands of an arithmetic
+  or comparison operator, and both operands of an assignment. The assignment's
+  store can conflict with right-hand writes that remain unordered with respect
+  to its value computation. A comma's left operand and a call's argument
+  effects complete before the assignment stores the result.
 
 ## Resolved away before the IR
 

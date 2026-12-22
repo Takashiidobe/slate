@@ -13,9 +13,9 @@ int load_store_basic(void) {
 }
 
 int store_as_value(void) {
-  _Atomic int x = 0;
-  int r = (x = 13) + (x = 29);
-  return r * 100 + x;
+  _Atomic int x = 0, y = 0;
+  int r = (x = 13) + (y = 29);
+  return r * 100 + y;
 }
 
 int update_ops(void) {

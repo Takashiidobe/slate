@@ -14,7 +14,7 @@ use memory::{
 };
 use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
-use slate_ir::ast::NodeId;
+use slate_ir::ast::{NodeId, Span};
 use slate_ir::{
     AggregateTarget, ArithOp, ArithSema, Atomicity, AutoInit, BindingId, Callee, CaptureKind,
     CompareExchangeForm, CompareOp, Contraction, ConversionKind, ConversionSema, Evaluation,
@@ -1460,7 +1460,7 @@ impl<'m> Interpreter<'m> {
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
         for span in &statements[start..] {
-            match self.statement(&span.value, obs)? {
+            match self.statement(span, obs)? {
                 Flow::Next => {}
                 flow => return Ok(flow),
             }
@@ -1796,7 +1796,7 @@ impl<'m> Interpreter<'m> {
         };
         self.declare_skipped(&statements[..idx], obs)?;
         let flow = if rest.is_empty() {
-            self.statement(&span.value, obs)?
+            self.statement(span, obs)?
         } else {
             self.enter_jump_stmt(&span.value, rest, obs)?
         };
@@ -2128,10 +2128,22 @@ impl<'m> Interpreter<'m> {
 
     fn statement(
         &mut self,
-        statement: &'m Statement,
+        statement: &'m Span<Statement>,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
-        match statement {
+        match &statement.value {
+            Statement::Temporary {
+                unsequenced: true, ..
+            }
+            | Statement::Write {
+                unsequenced: true, ..
+            } => Err(Stop::Ub {
+                kind: UbKind::UnsequencedAccess,
+                at: Site {
+                    op: "expression".to_owned(),
+                    loc: Some(statement.expansion),
+                },
+            }),
             Statement::Comment(_) | Statement::Null => Ok(Flow::Next),
             Statement::Temporary {
                 id,
@@ -4201,7 +4213,7 @@ impl<'m> Interpreter<'m> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use slate_ir::ast::{Loc, Span};
+    use slate_ir::ast::Loc;
     use slate_ir::target_info::TargetInfo;
     use slate_ir::{FunctionSemantics, Linkage};
 

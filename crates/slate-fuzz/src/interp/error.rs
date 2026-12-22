@@ -21,6 +21,8 @@ pub enum UbKind {
     FloatToIntOverflow,
     #[error("The read uses uninitialized bytes or bits")]
     UninitializedRead,
+    #[error("A modification is unsequenced relative to another access to the same object")]
+    UnsequencedAccess,
     #[error("The caller needs a value, but the function returned none")]
     MissingReturn,
     #[error("Control reached an operation declared unreachable")]
@@ -58,6 +60,7 @@ impl UbKind {
             Self::ShiftOverflow => "shift-overflow",
             Self::FloatToIntOverflow => "float-to-int-overflow",
             Self::UninitializedRead => "uninitialized-read",
+            Self::UnsequencedAccess => "unsequenced-access",
             Self::MissingReturn => "missing-return",
             Self::Unreachable => "unreachable",
             Self::NullDeref => "null-deref",
