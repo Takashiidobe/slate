@@ -6,6 +6,7 @@ mod fuzz_ir;
 mod interp;
 mod lift;
 mod lowering;
+mod mutate;
 mod native;
 mod pack;
 mod passes;
@@ -31,8 +32,9 @@ const USAGE: &str = "usage:
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
   slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow] [--dump]
   slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
-                           [--fixtures PATH..] [--passes P,..|all] [--slot before|after|both] [--inputs N]
+                           [--fixtures PATH..] [--mutate N] [--passes P,..|all] [--slot before|after|both] [--inputs N]
                            [--edge-limit N] [--exhaustive-bits N] [--jobs N] [--no-shrink] [--shrink-budget N]
+  slate-ephyra mutate FILE.c|FILE.ir [--seed N] [--steps N] [--dump] [COMPILER ARGS..]
   slate-ephyra fuzz-lowering [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
                              [--inputs N] [--pack N] [--jobs N] [--debug-assertions] [--out DIR]
   slate-ephyra fuzz-facts [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
@@ -628,6 +630,13 @@ fn main() -> ExitCode {
                     }
                 },
                 Some("fuzz-passes") => match passes::fuzz(raw) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("{error}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Some("mutate") => match mutate::run(raw) {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(error) => {
                         eprintln!("{error}");

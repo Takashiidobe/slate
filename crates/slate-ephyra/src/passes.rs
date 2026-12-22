@@ -1,5 +1,6 @@
 use crate::fuzz_ir::{Generator, Mode};
 use crate::interp::Outcome;
+use crate::mutate;
 use crate::program::Program;
 use crate::refine::{self, Verdict};
 use crate::shrink;
@@ -340,6 +341,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut mode = Mode::ControlFlow;
     let mut fixture_paths: Vec<PathBuf> = Vec::new();
     let mut shrink_budget = shrink::DEFAULT_BUDGET;
+    let mut mutate_steps = 0usize;
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -363,6 +365,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--fixtures" => fixture_paths.push(PathBuf::from(value()?)),
             "--no-shrink" => shrink_budget = 0,
             "--shrink-budget" => shrink_budget = number(value()?)? as usize,
+            "--mutate" => mutate_steps = number(value()?)? as usize,
             _ => return Err(format!("unknown fuzz-passes option {flag}")),
         }
     }
@@ -380,6 +383,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             slot_filter,
             &selected,
             shrink_budget,
+            mutate_steps,
         );
     }
     if !(1..=5).contains(&depth) || cases == 0 {
@@ -398,6 +402,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             slot_filter,
             &selected,
             shrink_budget,
+            mutate_steps,
         )?
     } else {
         let started = Instant::now();
@@ -426,6 +431,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                                 slot_filter,
                                 selected_ref,
                                 shrink_budget,
+                                mutate_steps,
                             )
                         })
                         .map_err(|e| format!("failed to spawn worker thread: {e}")),
@@ -546,6 +552,7 @@ fn fuzz_fixtures(
     slot_filter: SlotFilter,
     selected: &[&'static Pass],
     shrink_budget: usize,
+    mutate_steps: usize,
 ) -> Result<(), String> {
     let mut fixtures = Vec::new();
     for path in paths {
@@ -568,20 +575,26 @@ fn fuzz_fixtures(
             }
         };
         loaded += 1;
+        let case_seed = seed.wrapping_add(idx as u64);
+        let module = if mutate_steps > 0 {
+            mutate::mutate_module(&program.module, case_seed, mutate_steps).0
+        } else {
+            program.module.clone()
+        };
         let options = refine::Options {
             random: inputs,
-            seed: seed.wrapping_add(idx as u64),
+            seed: case_seed,
             exhaustive_bits,
             edge_limit,
         };
         let mut results: Vec<(Module, StepResult)> =
-            check_each(&program.module, selected, slot_filter, &options, false)?
+            check_each(&module, selected, slot_filter, &options, false)?
                 .into_iter()
-                .map(|step| (program.module.clone(), step))
+                .map(|step| (module.clone(), step))
                 .collect();
         if slot_filter == SlotFilter::Both {
-            let mut prev = program.module.clone();
-            for step in check_pipeline(&program.module, selected, &options, false)? {
+            let mut prev = module.clone();
+            for step in check_pipeline(&module, selected, &options, false)? {
                 let src = if step.slot == Slot::AfterMacroStrip {
                     let mut stripped = prev.clone();
                     stripped.strip_macro_structure(|_| false);
@@ -707,6 +720,7 @@ fn fuzz_inner(
     slot_filter: SlotFilter,
     selected: &[&'static Pass],
     shrink_budget: usize,
+    mutate_steps: usize,
 ) -> Result<FuzzStats, String> {
     let generator = Generator::new();
     let mut per_pass: BTreeMap<(&'static str, &'static str), PassStats> = BTreeMap::new();
@@ -720,6 +734,16 @@ fn fuzz_inner(
     for offset in 0..cases {
         let current = seed.wrapping_add(offset);
         let (module, _) = generator.generate_mode(mode, current, depth);
+        let module = if mutate_steps > 0 {
+            mutate::mutate_module(
+                &module,
+                current.wrapping_mul(0x9e37_79b9_7f4a_7c15),
+                mutate_steps,
+            )
+            .0
+        } else {
+            module
+        };
         if let Err(error) = slate_ephyra::validate(&module) {
             return Err(format!(
                 "invalid source IR at seed {current} depth {depth}: {error}"
@@ -865,6 +889,7 @@ mod tests {
             SlotFilter::Both,
             &selected,
             0,
+            0,
         )
         .unwrap();
         for pass in ["const-fold", "truth-canonicalize"] {
@@ -886,6 +911,7 @@ mod tests {
             6,
             SlotFilter::Both,
             &selected,
+            0,
             0,
         )
         .unwrap();
@@ -916,6 +942,7 @@ mod tests {
             6,
             SlotFilter::Both,
             &selected,
+            0,
             0,
         )
         .unwrap();
