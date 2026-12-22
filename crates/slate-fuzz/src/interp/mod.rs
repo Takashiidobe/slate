@@ -1,6 +1,7 @@
 mod fast_int;
 mod float;
 mod memory;
+mod varargs;
 
 use fast_int::FastInt;
 pub use float::{FloatVal, float_edges, float_type};
@@ -137,6 +138,9 @@ pub enum UbKind {
     PointerOverflow,
     PointerDifference,
     ReadOnlyWrite,
+    InvalidVaList,
+    VariadicArgumentType,
+    VariadicArgumentsExhausted,
 }
 
 impl fmt::Display for UbKind {
@@ -159,6 +163,9 @@ impl fmt::Display for UbKind {
             Self::PointerOverflow => "pointer-overflow",
             Self::PointerDifference => "pointer-difference",
             Self::ReadOnlyWrite => "readonly-write",
+            Self::InvalidVaList => "invalid-va-list",
+            Self::VariadicArgumentType => "variadic-argument-type",
+            Self::VariadicArgumentsExhausted => "variadic-arguments-exhausted",
         })
     }
 }
@@ -641,7 +648,18 @@ impl ReadVisitor for PlanScan<'_> {
             ValueKind::AddressOf(place)
             | ValueKind::ArrayDecay { place, .. }
             | ValueKind::FunctionDecay { place }
-            | ValueKind::CompareExchange { place, .. } => self.forbid_place(place),
+            | ValueKind::CompareExchange { place, .. }
+            | ValueKind::VaStart { list: place, .. }
+            | ValueKind::VaArg { list: place, .. }
+            | ValueKind::VaEnd { list: place, .. } => self.forbid_place(place),
+            ValueKind::VaCopy {
+                destination,
+                source,
+                ..
+            } => {
+                self.forbid_place(destination);
+                self.forbid_place(source);
+            }
             ValueKind::Read { place, ordering } if ordering.is_some() || place.access.volatile => {
                 self.forbid_place(place)
             }
@@ -690,6 +708,8 @@ struct Frame {
     allocs: Vec<AllocId>,
     scopes: Vec<usize>,
     old: Vec<Val>,
+    varargs: Option<AllocId>,
+    va_cursors: Vec<AllocId>,
 }
 
 impl Frame {
@@ -746,6 +766,7 @@ pub struct Interpreter<'m> {
     plan_index: HashMap<BindingId, usize>,
     frame_pool: Vec<Frame>,
     memory: Memory,
+    varargs: HashMap<AllocId, Vec<(&'m Type, Val)>>,
     memory_dirty: bool,
     frame: Frame,
     fuel: u64,
@@ -770,6 +791,7 @@ impl<'m> Interpreter<'m> {
             plan_index: HashMap::new(),
             frame_pool: Vec::new(),
             memory: Memory::new(),
+            varargs: HashMap::new(),
             memory_dirty: false,
             frame: Frame::default(),
             fuel: FUEL,
@@ -827,9 +849,8 @@ impl<'m> Interpreter<'m> {
                 .iter()
                 .map(|parameter| self.scalar_type(&parameter.ty))
                 .collect(),
-            Parameters::Prototype { variadic: true, .. } | Parameters::Unprototyped => {
-                unsupported(format!("unprototyped or variadic @{}", function.name))
-            }
+            Parameters::Unprototyped if function.body.is_some() => Ok(Vec::new()),
+            _ => unsupported(format!("unprototyped or variadic @{}", function.name)),
         }
     }
 
@@ -1101,7 +1122,7 @@ impl<'m> Interpreter<'m> {
                 Scalar::Float(float) => Val::Float(float),
             })
             .collect();
-        self.call(function, arguments, obs)
+        self.call(function, arguments, &[], obs)
     }
 
     fn run_inner(
@@ -1373,22 +1394,19 @@ impl<'m> Interpreter<'m> {
         &mut self,
         function: &'m Function,
         arguments: Vec<Val>,
+        argument_exprs: &'m [Value],
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
         let Some(body) = &function.body else {
             return unsupported(format!("call to undefined @{}", function.name));
         };
-        let Parameters::Prototype {
-            fixed,
-            variadic: false,
-        } = &function.parameters
-        else {
-            return unsupported(format!(
-                "call to unprototyped or variadic @{}",
-                function.name
-            ));
+        let (fixed, variadic) = match &function.parameters {
+            Parameters::Prototype { fixed, variadic } => (fixed.as_slice(), *variadic),
+            Parameters::Unprototyped => (&[][..], false),
         };
-        if fixed.len() != arguments.len() {
+        if arguments.len() < fixed.len()
+            || (arguments.len() > fixed.len() && (!variadic || argument_exprs.is_empty()))
+        {
             return unsupported(format!("argument count for @{}", function.name));
         }
         if self.depth == MAX_DEPTH {
@@ -1404,7 +1422,8 @@ impl<'m> Interpreter<'m> {
             if let Some(o) = obs.as_deref_mut() {
                 o.on_call_enter();
             }
-            for (parameter, argument) in fixed.iter().zip(arguments) {
+            let mut arguments = arguments.into_iter();
+            for (parameter, argument) in fixed.iter().zip(&mut arguments) {
                 if let Some(o) = obs.as_deref_mut() {
                     let s = val_to_scalar(&argument);
                     o.on_binding_init(parameter.value.id, s.as_ref());
@@ -1422,6 +1441,16 @@ impl<'m> Interpreter<'m> {
                 };
                 self.init_alloc(alloc, &parameter.ty, &argument, at)?;
             }
+            if variadic {
+                self.save_varargs(
+                    argument_exprs
+                        .iter()
+                        .skip(fixed.len())
+                        .zip(arguments)
+                        .map(|(expr, arg)| (&expr.ty, arg))
+                        .collect(),
+                )?;
+            }
             self.depth += 1;
             let flow = self.block(body, obs);
             self.depth -= 1;
@@ -1430,6 +1459,7 @@ impl<'m> Interpreter<'m> {
             }
             flow
         })();
+        self.free_varargs();
         self.frame.free_all(&mut self.memory);
         frame = std::mem::replace(&mut self.frame, caller);
         self.frame_pool.push(frame);
@@ -3559,7 +3589,7 @@ impl<'m> Interpreter<'m> {
                 let Some(function) = self.functions.get(&id).copied() else {
                     return unsupported(format!("call to non-function %{}", id.0));
                 };
-                let arguments = arguments
+                let args = arguments
                     .iter()
                     .map(|argument| self.require_val(argument, obs))
                     .collect::<Result<Vec<_>, _>>()?;
@@ -3571,7 +3601,7 @@ impl<'m> Interpreter<'m> {
                         kind: UbKind::Unreachable,
                         at: site(value, "__builtin_unreachable"),
                     }),
-                    _ => self.call(function, arguments, obs),
+                    _ => self.call(function, args, arguments, obs),
                 }
             }
             ValueKind::Overflow {
@@ -3792,10 +3822,16 @@ impl<'m> Interpreter<'m> {
                 })))
             }
             ValueKind::Seh(_) => unsupported("seh"),
-            ValueKind::VaArg { .. }
-            | ValueKind::VaStart { .. }
-            | ValueKind::VaEnd { .. }
-            | ValueKind::VaCopy { .. } => unsupported("varargs"),
+            ValueKind::VaArg {
+                list, convention, ..
+            } => self.va_arg(value, list, *convention, obs),
+            ValueKind::VaStart { list, convention } => self.va_start(value, list, *convention, obs),
+            ValueKind::VaEnd { list, convention } => self.va_end(value, list, *convention, obs),
+            ValueKind::VaCopy {
+                destination,
+                source,
+                convention,
+            } => self.va_copy(value, destination, source, *convention, obs),
             ValueKind::Block(_) | ValueKind::Capture { .. } => unsupported("block"),
             ValueKind::Lane { .. } | ValueKind::Shuffle { .. } => unsupported("vector"),
             ValueKind::Intrinsic { name, arguments } => {
