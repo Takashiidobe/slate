@@ -101,12 +101,15 @@
           SLATE_AARCH64_CLANG = "${aarch64Clang}/bin/aarch64-unknown-linux-gnu-clang";
           SLATE_ARMV7_CLANG = "${armv7Clang}/bin/armv7l-unknown-linux-gnueabihf-clang";
           SLATE_I686_CLANG = "${i686Clang}/bin/i686-unknown-linux-gnu-clang";
+          # the Linux ARM64 loader needs both glibc and the GCC runtime.
+          SLATE_DARLING_QEMU = "${crossAliases}/bin/qemu-aarch64-static -L ${aarch64Cc.libc} -E LD_LIBRARY_PATH=${aarch64Cc.cc.lib}/aarch64-unknown-linux-gnu/lib";
           SLATE_NIX_CROSS_BIN = "${crossAliases}/bin";
           SLATE_MSVC_WINE_SCRIPTS = "${msvc-wine}";
         };
 
         shellHook = ''
           export CC=${pkgs.gcc16}/bin/gcc
+          export PATH="''${XDG_DATA_HOME:-$HOME/.local/share}/slate/darling/current/bin:$PATH"
         '';
       };
     };

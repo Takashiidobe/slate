@@ -21,6 +21,16 @@ missing assets. It also installs the MSVC oracle under
 the same command after an interruption. Existing valid installations are
 reused. Keep the macOS SDK at the registered path, since Slate links to it.
 
+The bootstrap also installs the pinned rootless Darling nightly for macOS
+lowering fuzz. The shell adds the launcher to PATH, uses unwrapped Clang for
+Mach-O linking and supplies QEMU with the Nix ARM64 glibc and GCC libraries.
+Slate passes the emulator settings only to ARM64 Darling processes. To add
+Darling to an existing setup without rebuilding Slate or installing MSVC,
+run `nix develop -c python3 tools/bootstrap_nix.py --darling-only`.
+
+See [Run macOS lowering fuzz](#run-macos-lowering-fuzz) for host requirements,
+manual installation and verification.
+
 Run the release profiles through the same flake:
 
 ```sh
@@ -142,6 +152,54 @@ append `--sdk /path/to/MacOSX.sdk` to each command to use a local SDK.
 target/test-cache/release/slate sysroot install x86_64-apple-darwin
 target/test-cache/release/slate sysroot install aarch64-apple-darwin
 ```
+
+### Run macOS lowering fuzz
+
+On x86-64 Linux, the [Darling nightly](https://downloads.darlinghq.org/#/nightly/)
+runs Intel macOS binaries directly and ARM64 binaries with QEMU. The
+prebuilt Linux tools need a glibc host with the standard Linux ELF loader,
+libstdc++ and unprivileged user namespaces. The devShell supplies the
+cross-toolchain but the downloaded host binaries still need these host
+facilities. Register the macOS SDK for both targets as described above.
+
+**Without Nix**, install Python 3, GNU tar, xz, Clang, LLD and LLVM tools.
+For ARM64 install QEMU user mode and the ARM64 Linux glibc and GCC runtime
+libraries. Slate looks for `/usr/bin/qemu-aarch64` and
+`/usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1`. Install the same pinned
+runner as the Nix bootstrap and select it for your current shell:
+
+```sh
+python3 tools/bootstrap_nix.py --darling-only
+export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/slate/darling/current/bin:$PATH"
+```
+
+The installer verifies SHA-256 for the universal Mach-O image and the two
+Linux host archives from build `20261221-a187a99405`. It installs them under
+`${XDG_DATA_HOME:-$HOME/.local/share}/slate/darling/<build>`, checks both
+image slices and the ARM64 loader, then switches the `current` symlink.
+The launcher uses a separate rootless prefix unless you set `DPREFIX`.
+It leaves any system Darling installation alone. For an offline install,
+set `SLATE_DARLING_ARCHIVES` to a directory containing the original three
+`darling-20261221-a187a99405-{host-x86_64,host-arm64,macho}.tar.xz` files.
+The same checksums apply.
+
+**Verify either setup** from the workspace root inside `nix develop` or
+the manual shell:
+
+```sh
+darling status --json
+cargo build --release -p slate-fuzz
+target/test-cache/release/slate-fuzz fuzz-lowering --target x86_64-apple-darwin --mode expr --cases 100
+target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-apple-darwin --mode expr --cases 100
+darling shutdown
+```
+
+Check that `image.slices` includes `x86_64` and `arm64` and both summaries
+include a `ran` line with nonzero inputs. A successful object-only run
+does not verify execution. If it falls back to compilation, check the SDK,
+launcher on PATH, QEMU and loader. For nonstandard locations, prefix the
+ARM64 command with `DARLING_EMULATOR_ARM64` and
+`DARLING_EMULATOR_ARM64_LOADER` as shown in `crates/slate-fuzz/README.md`.
 
 ### Install Rust sources
 

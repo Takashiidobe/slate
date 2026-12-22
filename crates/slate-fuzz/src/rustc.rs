@@ -31,9 +31,9 @@ const DIRECT: &[&str] = &[
 
 struct Toolchain {
     build_mode: Emit,
-    linker: Option<&'static str>,
+    linker: Option<String>,
     link_args: &'static [&'static str],
-    cc: &'static str,
+    cc: String,
     cc_args: &'static [&'static str],
     ar: &'static str,
     runner: Runner,
@@ -56,26 +56,32 @@ struct Arm64Emulator {
 }
 
 fn arm64_emulator() -> Option<Arm64Emulator> {
-    let command = std::env::var_os("DARLING_EMULATOR_ARM64").or_else(|| {
-        (Path::new("/usr/bin/qemu-aarch64").is_file()
-            && Path::new("/usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1").is_file())
-        .then(|| OsString::from("/usr/bin/qemu-aarch64 -L /usr/aarch64-linux-gnu"))
-    })?;
-    let loader = std::env::var_os("DARLING_EMULATOR_ARM64_LOADER")
-        .map(PathBuf::from)
+    let command = std::env::var_os("DARLING_EMULATOR_ARM64")
+        .or_else(|| std::env::var_os("SLATE_DARLING_QEMU"))
         .or_else(|| {
-            std::env::home_dir()
-                .map(|home| home.join(".local/opt"))
-                .into_iter()
-                .chain([PathBuf::from("/opt")])
-                .map(|dir| dir.join("darling-arm64/libexec/darling/bin/mldr"))
-                .find(|path| path.is_file())
+            (Path::new("/usr/bin/qemu-aarch64").is_file()
+                && Path::new("/usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1").is_file())
+            .then(|| OsString::from("/usr/bin/qemu-aarch64 -L /usr/aarch64-linux-gnu"))
         })?;
     let status = Command::new("darling")
         .args(["status", "--json"])
         .output()
         .ok()?;
     let info: serde_json::Value = serde_json::from_slice(&status.stdout).ok()?;
+    let adjacent = info["darling"]["install_prefix"]
+        .as_str()
+        .and_then(|prefix| Path::new(prefix).parent());
+    let loader = std::env::var_os("DARLING_EMULATOR_ARM64_LOADER")
+        .map(PathBuf::from)
+        .or_else(|| {
+            adjacent
+                .into_iter()
+                .map(PathBuf::from)
+                .chain(std::env::home_dir().map(|home| home.join(".local/opt")))
+                .chain([PathBuf::from("/opt")])
+                .map(|dir| dir.join("darling-arm64/libexec/darling/bin/mldr"))
+                .find(|path| path.is_file())
+        })?;
     info["image"]["slices"]
         .as_array()?
         .iter()
@@ -107,11 +113,12 @@ fn darling_toolchain(triple: &str) -> Option<Toolchain> {
         _ => return None,
     };
     let sdk = darling_sdk(triple)?;
+    let clang = std::env::var("SLATE_RAW_CLANG").unwrap_or_else(|_| "clang".into());
     Some(Toolchain {
         build_mode: Emit::Build,
-        linker: Some("clang"),
+        linker: Some(clang.clone()),
         link_args,
-        cc: "clang",
+        cc: clang,
         cc_args: &link_args[..1],
         ar: "llvm-ar",
         runner: Runner::Darling(Darling { sdk, arm64 }),
@@ -127,25 +134,25 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
             build_mode: Emit::Build,
             linker: None,
             link_args: &[],
-            cc: "clang",
+            cc: "clang".into(),
             cc_args: &[],
             ar: "ar",
             runner: Runner::Native,
         }),
         "i686-unknown-linux-gnu" => Ok(Toolchain {
             build_mode: Emit::Build,
-            linker: Some("clang"),
+            linker: Some("clang".into()),
             link_args: &["--target=i686-linux-gnu"],
-            cc: "clang",
+            cc: "clang".into(),
             cc_args: &["--target=i686-linux-gnu", "-m32"],
             ar: "ar",
             runner: Runner::Native,
         }),
         "aarch64-unknown-linux-gnu" => Ok(Toolchain {
             build_mode: Emit::Build,
-            linker: Some("aarch64-linux-gnu-gcc"),
+            linker: Some("aarch64-linux-gnu-gcc".into()),
             link_args: &[],
-            cc: "aarch64-linux-gnu-gcc",
+            cc: "aarch64-linux-gnu-gcc".into(),
             cc_args: &[],
             ar: "aarch64-linux-gnu-ar",
             runner: Runner::Qemu("qemu-aarch64-static", "/usr/aarch64-linux-gnu".into()),
@@ -170,9 +177,9 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
             };
             Ok(Toolchain {
                 build_mode: Emit::Build,
-                linker: Some(cc),
+                linker: Some(cc.into()),
                 link_args: &[],
-                cc,
+                cc: cc.into(),
                 cc_args: &[],
                 ar: "llvm-ar",
                 runner: Runner::Qemu("qemu-arm-static", prefix.into()),
@@ -182,7 +189,7 @@ fn toolchain(triple: &str, object_only: bool) -> Result<Toolchain, String> {
             build_mode: Emit::Object,
             linker: None,
             link_args: &[],
-            cc: "clang",
+            cc: "clang".into(),
             cc_args: &[],
             ar: "llvm-ar",
             runner: Runner::Native,
@@ -385,14 +392,14 @@ impl Runtime {
             .arg("--target")
             .arg(triple)
             .env_remove("CARGO_INCREMENTAL");
-        if let Some(linker) = toolchain.linker {
+        if let Some(linker) = &toolchain.linker {
             let env = triple.replace('-', "_");
             cargo
                 .env(
                     format!("CARGO_TARGET_{}_LINKER", env.to_uppercase()),
                     linker,
                 )
-                .env(format!("CC_{env}"), toolchain.cc);
+                .env(format!("CC_{env}"), &toolchain.cc);
         }
         let output = cargo.output().map_err(|e| format!("spawn cargo: {e}"))?;
         if !output.status.success() {
@@ -521,7 +528,7 @@ impl Runtime {
         let c = dir.join(format!("{name}.shim.c"));
         let object = dir.join(format!("{name}.shim.o"));
         std::fs::write(&c, shim).map_err(|e| format!("write {}: {e}", c.display()))?;
-        let mut cc = Command::new(self.toolchain.cc);
+        let mut cc = Command::new(&self.toolchain.cc);
         if let Runner::Darling(darling) = &self.toolchain.runner {
             cc.arg("-isysroot").arg(&darling.sdk);
         }
@@ -818,7 +825,7 @@ fn rustc_args(
         args.push("-Zub-checks=no".into());
     }
     args.push(format!("--target={triple}").into());
-    if let Some(linker) = toolchain.linker {
+    if let Some(linker) = &toolchain.linker {
         args.push(format!("-Clinker={linker}").into());
     }
     for arg in toolchain.link_args {

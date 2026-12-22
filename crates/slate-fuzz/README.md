@@ -211,6 +211,10 @@ guest Perl to set a timeout before executing each binary. Tested with
 AUR `darling-bin` 0.1.20260608-3. A failed startup probe stops the run
 before fuzzing so setup errors are reported once.
 
+The [developer setup](../../docs/src/setup.md#run-macos-lowering-fuzz)
+installs a pinned rootless nightly for both architectures with
+`python3 tools/bootstrap_nix.py --darling-only`. The Nix shell selects
+this launcher and supplies the QEMU command in `SLATE_DARLING_QEMU`.
 For aarch64 macOS on x86_64 Linux, use matching [Darling nightly archives](https://downloads.darlinghq.org/#/nightly/)
 for the x86_64 host, universal Mach-O image and ARM64 host. Extract the
 ARM64 host separately for its Linux loader. Tested with 20261221
@@ -227,7 +231,9 @@ DARLING_EMULATOR_ARM64_LOADER="$HOME/.local/opt/darling-arm64/libexec/darling/bi
 target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-apple-darwin --mode expr --cases 1000
 ```
 
-The loader search also checks `/opt/darling-arm64/libexec/darling/bin/mldr`.
+An explicit emulator command overrides the Nix setting. The loader search
+checks the sibling `darling-arm64` installation beside the active host
+first, then `~/.local/opt/darling-arm64` and `/opt/darling-arm64/libexec/darling/bin/mldr`.
 Large argument lists can cause dyld failures under QEMU. The ARM64 runner
 passes the same numeric arguments as whitespace-separated text through
 standard input to `BINARY stdin` for both batches and solo retries.
