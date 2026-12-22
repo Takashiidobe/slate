@@ -1425,7 +1425,11 @@ fn mutate_stmt_list(
         }
         // Structural tweaks: delete, swap, duplicate, or wrap in if / goto+label.
         8 => match rng.below(4) {
-            0 if !in_loop && stmts.len() >= 2 && !stmt_has_label_or_goto(&stmts[idx].value) => {
+            0 if !in_loop
+                && stmts.len() >= 2
+                && !stmt_has_label_or_goto(&stmts[idx].value)
+                && !stmt_writes_any(&stmts[idx].value, frozen_bindings) =>
+            {
                 stmts.remove(idx);
                 true
             }
@@ -1543,66 +1547,72 @@ fn mutate_stmt_once(
             else_body,
             folded,
             ..
-        } => match rng.below(4) {
-            0 => {
-                *folded = None;
-                mutate_value_once(rng, condition, scope, true)
-            }
-            1 => {
-                *folded = None;
-                if let Some(else_body) = else_body {
-                    std::mem::swap(then_body, else_body);
-                    let inner = clone_value_fresh(condition);
-                    *condition = Value {
-                        ty: Type::Bool,
-                        node: fresh_span(ValueKind::Unary {
-                            op: UnaryArithOp::Not,
-                            operand: Box::new(inner),
-                            semantics: ArithSema::Exact,
-                        }),
-                    };
-                    true
-                } else {
-                    mutate_stmt_list(
-                        rng,
-                        then_body,
-                        scope,
-                        next_binding,
-                        frozen_bindings,
-                        in_loop,
-                    )
+        } => {
+            let guards_goto = then_body
+                .iter()
+                .chain(else_body.iter().flatten())
+                .any(|s| stmt_has_label_or_goto(&s.value));
+            match rng.below(4) {
+                0 if !guards_goto => {
+                    *folded = None;
+                    mutate_value_once(rng, condition, scope, true)
+                }
+                1 if !guards_goto => {
+                    *folded = None;
+                    if let Some(else_body) = else_body {
+                        std::mem::swap(then_body, else_body);
+                        let inner = clone_value_fresh(condition);
+                        *condition = Value {
+                            ty: Type::Bool,
+                            node: fresh_span(ValueKind::Unary {
+                                op: UnaryArithOp::Not,
+                                operand: Box::new(inner),
+                                semantics: ArithSema::Exact,
+                            }),
+                        };
+                        true
+                    } else {
+                        mutate_stmt_list(
+                            rng,
+                            then_body,
+                            scope,
+                            next_binding,
+                            frozen_bindings,
+                            in_loop,
+                        )
+                    }
+                }
+                2 => mutate_stmt_list(
+                    rng,
+                    then_body,
+                    scope,
+                    next_binding,
+                    frozen_bindings,
+                    in_loop,
+                ),
+                _ => {
+                    if let Some(else_body) = else_body {
+                        mutate_stmt_list(
+                            rng,
+                            else_body,
+                            scope,
+                            next_binding,
+                            frozen_bindings,
+                            in_loop,
+                        )
+                    } else {
+                        mutate_stmt_list(
+                            rng,
+                            then_body,
+                            scope,
+                            next_binding,
+                            frozen_bindings,
+                            in_loop,
+                        )
+                    }
                 }
             }
-            2 => mutate_stmt_list(
-                rng,
-                then_body,
-                scope,
-                next_binding,
-                frozen_bindings,
-                in_loop,
-            ),
-            _ => {
-                if let Some(else_body) = else_body {
-                    mutate_stmt_list(
-                        rng,
-                        else_body,
-                        scope,
-                        next_binding,
-                        frozen_bindings,
-                        in_loop,
-                    )
-                } else {
-                    mutate_stmt_list(
-                        rng,
-                        then_body,
-                        scope,
-                        next_binding,
-                        frozen_bindings,
-                        in_loop,
-                    )
-                }
-            }
-        },
+        }
         Statement::While { body, .. } | Statement::DoWhile { body, .. } => {
             mutate_stmt_list(rng, body, scope, next_binding, frozen_bindings, true)
         }
