@@ -164,9 +164,57 @@ pub(super) fn evaluations(statement: &mut Statement) -> Vec<&mut Evaluation> {
     }
 }
 
+fn arith_traps(semantics: ArithSema) -> bool {
+    matches!(
+        semantics,
+        ArithSema::Integer {
+            overflow: Overflow::Trap
+        } | ArithSema::ShiftLeft {
+            overflow: Overflow::Trap,
+            ..
+        } | ArithSema::ComplexInteger {
+            overflow: Overflow::Trap,
+            ..
+        }
+    )
+}
+
+fn arith_may_ub(semantics: ArithSema) -> bool {
+    matches!(
+        semantics,
+        ArithSema::Integer {
+            overflow: Overflow::Undefined
+        } | ArithSema::Division { .. }
+            | ArithSema::ShiftLeft { .. }
+            | ArithSema::ShiftRight { .. }
+            | ArithSema::ComplexInteger {
+                overflow: Overflow::Undefined,
+                ..
+            }
+            | ArithSema::ComplexInteger {
+                by_zero: Some(_),
+                ..
+            }
+            | ArithSema::FixedPoint {
+                overflow: FixedOverflow::Undefined,
+                ..
+            }
+            | ArithSema::FixedPoint {
+                by_zero: Some(_),
+                ..
+            }
+            | ArithSema::FixedPoint {
+                amount_out_of_range: Some(_),
+                ..
+            }
+    )
+}
+
 #[derive(Default)]
 struct Summary {
     effects: bool,
+    traps: bool,
+    may_ub: bool,
     memory: bool,
     reads: HashSet<BindingId>,
     writes: HashSet<BindingId>,
@@ -178,6 +226,9 @@ impl Summary {
     }
 
     fn conflicts(&self, other: &Summary) -> bool {
+        if self.traps && other.may_ub {
+            return true;
+        }
         if self.effectful() {
             other.effectful()
                 || other.memory
@@ -959,6 +1010,9 @@ impl<'c, 'a> Scan<'c, 'a> {
                 if ordering.is_some() {
                     self.summary.effects = true;
                 }
+                if !matches!(place.kind, PlaceKind::Binding(id) if self.temporary == Some(id)) {
+                    self.summary.may_ub = true;
+                }
                 self.read(place);
             }
             ValueKind::AddressOf(place)
@@ -1056,15 +1110,42 @@ impl<'c, 'a> Scan<'c, 'a> {
                     scan.value(else_value);
                 });
             }
-            ValueKind::Arith { left, right, .. }
-            | ValueKind::Compare { left, right, .. }
-            | ValueKind::PointerDifference { left, right, .. }
-            | ValueKind::Sequence { left, right }
-            | ValueKind::PointerOffset {
+            ValueKind::Arith {
+                left,
+                right,
+                semantics,
+                ..
+            } => {
+                if arith_traps(*semantics) {
+                    self.summary.effects = true;
+                    self.summary.traps = true;
+                }
+                if arith_may_ub(*semantics) {
+                    self.summary.may_ub = true;
+                }
+                self.value(left);
+                self.value(right);
+            }
+            ValueKind::PointerOffset {
                 pointer: left,
                 amount: right,
+                overflow,
                 ..
+            } => {
+                match overflow {
+                    Overflow::Trap => {
+                        self.summary.effects = true;
+                        self.summary.traps = true;
+                    }
+                    Overflow::Undefined => self.summary.may_ub = true,
+                    Overflow::Wrap => {}
+                }
+                self.value(left);
+                self.value(right);
             }
+            ValueKind::Compare { left, right, .. }
+            | ValueKind::PointerDifference { left, right, .. }
+            | ValueKind::Sequence { left, right }
             | ValueKind::Lane {
                 vector: left,
                 index: right,
@@ -1090,8 +1171,19 @@ impl<'c, 'a> Scan<'c, 'a> {
                 self.value(extent);
                 self.value(value);
             }
+            ValueKind::Unary {
+                operand, semantics, ..
+            } => {
+                if arith_traps(*semantics) {
+                    self.summary.effects = true;
+                    self.summary.traps = true;
+                }
+                if arith_may_ub(*semantics) {
+                    self.summary.may_ub = true;
+                }
+                self.value(operand);
+            }
             ValueKind::Copy { operand, .. }
-            | ValueKind::Unary { operand, .. }
             | ValueKind::FloatClass { operand, .. }
             | ValueKind::Convert { operand, .. } => self.value(operand),
             ValueKind::StatementExpression(evaluation) => {
