@@ -121,7 +121,7 @@ impl fmt::Display for Scalar {
     }
 }
 
-pub type Outcome = Result<Option<Scalar>, Stop>;
+pub type Outcome = Result<ReturnVal, Stop>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PtrTarget {
@@ -169,7 +169,29 @@ impl fmt::Display for ReturnVal {
                 ..
             } => f.write_str("null"),
             Self::Ptr { target, offset, .. } => write!(f, "ptr({target:?}+{offset})"),
-            Self::Bytes(bytes) => write!(f, "bytes(len={})", bytes.len()),
+            Self::Bytes(bytes) => {
+                f.write_str("bytes[")?;
+                for (index, byte) in bytes.iter().enumerate() {
+                    if index > 0 {
+                        f.write_str(" ")?;
+                    }
+                    match byte {
+                        RefineByte::Bits { init: 0, .. } => f.write_str("??")?,
+                        RefineByte::Bits { value, init: 0xff } => write!(f, "{value:02x}")?,
+                        RefineByte::Bits { value, init } => {
+                            write!(f, "{:02x}/{init:02x}", value & init)?
+                        }
+                        RefineByte::Ptr {
+                            target,
+                            offset,
+                            index,
+                        } => {
+                            write!(f, "ptr({target:?}+{offset})[{index}]")?;
+                        }
+                    }
+                }
+                f.write_str("]")
+            }
         }
     }
 }
@@ -219,7 +241,7 @@ pub enum TraceEvent {
 
 #[derive(Debug, Clone)]
 pub struct RefineResult {
-    pub outcome: Result<ReturnVal, Stop>,
+    pub outcome: Outcome,
     pub globals: Vec<(String, Vec<RefineByte>)>,
     pub trace: Vec<TraceEvent>,
 }
@@ -872,7 +894,7 @@ impl<'m> Interpreter<'m> {
             .collect()
     }
 
-    fn refine_val(&mut self, val: Option<Val>) -> ReturnVal {
+    fn return_value(&mut self, val: Option<Val>) -> ReturnVal {
         match val {
             None => ReturnVal::Void,
             Some(Val::Int(int)) => ReturnVal::Scalar(Scalar::Int(int.to_int())),
@@ -1001,32 +1023,13 @@ impl<'m> Interpreter<'m> {
 
     pub fn run_refine(&mut self, function: &'m Function, arguments: Vec<Scalar>) -> RefineResult {
         self.trace = Some(Vec::new());
-        self.trace_local_ids.clear();
-        let mut obs = None;
-        let raw_outcome = self.run_inner_val(function, arguments, &mut obs);
-        let outcome = raw_outcome.and_then(|val| match val {
-            None => {
-                if matches!(function.return_type, None | Some(Type::Void)) {
-                    Ok(ReturnVal::Void)
-                } else {
-                    Err(Stop::Ub {
-                        kind: UbKind::MissingReturn,
-                        at: Site {
-                            op: format!("@{}", function.name),
-                            loc: None,
-                        },
-                    })
-                }
-            }
-            Some(v) => Ok(self.refine_val(Some(v))),
-        });
+        let outcome = self.run_inner(function, arguments, &mut None);
         let globals = if outcome.is_ok() {
             self.snapshot_globals()
         } else {
             Vec::new()
         };
         let trace = self.trace.take().unwrap_or_default();
-        self.trace_local_ids.clear();
         RefineResult {
             outcome,
             globals,
@@ -1068,25 +1071,21 @@ impl<'m> Interpreter<'m> {
         arguments: Vec<Scalar>,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Outcome {
+        self.trace_local_ids.clear();
         let result = self.run_inner_val(function, arguments, obs)?;
-        match result {
-            None => {
-                if self.return_type(function)?.is_some() {
-                    return Err(Stop::Ub {
-                        kind: UbKind::MissingReturn,
-                        at: Site {
-                            op: format!("@{}", function.name),
-                            loc: None,
-                        },
-                    });
-                }
-                Ok(None)
-            }
-            Some(Val::Int(int)) => Ok(Some(Scalar::Int(int.to_int()))),
-            Some(Val::Float(float)) => Ok(Some(Scalar::Float(float))),
-            Some(Val::Ptr(_)) => unsupported(format!("pointer return from @{}", function.name)),
-            Some(Val::Bytes(_)) => unsupported(format!("aggregate return from @{}", function.name)),
+        if result.is_none()
+            && let Some(ty) = &function.return_type
+            && !matches!(resolve_type(self.module, ty)?, Type::Void)
+        {
+            return Err(Stop::Ub {
+                kind: UbKind::MissingReturn,
+                at: Site {
+                    op: format!("@{}", function.name),
+                    loc: None,
+                },
+            });
         }
+        Ok(self.return_value(result))
     }
 
     fn init_globals(&mut self) {
@@ -4272,7 +4271,7 @@ mod tests {
             interp
                 .run(&pass_stmt.functions[0].value, Vec::new())
                 .unwrap(),
-            Some(Scalar::Int(Int::new(
+            ReturnVal::Scalar(Scalar::Int(Int::new(
                 BigInt::from(7),
                 int_type(&pass_stmt, &Type::integer(32, true)).unwrap()
             )))
@@ -4386,7 +4385,7 @@ mod tests {
             let mut interp = Interpreter::new(m);
             interp.set_rounding_mode(mode);
             match interp.run(&m.functions[0].value, Vec::new()).unwrap() {
-                Some(Scalar::Float(f)) => f.bits as u32,
+                ReturnVal::Scalar(Scalar::Float(f)) => f.bits as u32,
                 other => panic!("unexpected {other:?}"),
             }
         };
@@ -4432,7 +4431,7 @@ mod tests {
             let out_unfused = interp.run(&module.functions[0].value, Vec::new()).unwrap();
             assert_eq!(
                 out_unfused,
-                Some(Scalar::Float(FloatVal::new(
+                ReturnVal::Scalar(Scalar::Float(FloatVal::new(
                     FloatType::F32,
                     u128::from(unfused.to_bits())
                 )))
@@ -4448,7 +4447,7 @@ mod tests {
             };
             assert_eq!(
                 out_fused,
-                Some(Scalar::Float(FloatVal::new(
+                ReturnVal::Scalar(Scalar::Float(FloatVal::new(
                     FloatType::F32,
                     u128::from(expected.to_bits())
                 )))
@@ -4477,7 +4476,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             out,
-            Some(Scalar::Float(FloatVal::new(
+            ReturnVal::Scalar(Scalar::Float(FloatVal::new(
                 FloatType::F32,
                 u128::from((-a).mul_add(b, -c).to_bits())
             )))

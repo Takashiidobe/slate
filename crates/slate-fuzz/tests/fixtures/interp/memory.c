@@ -190,7 +190,7 @@ int write_readonly_global(void) {
 // CHECK-NEXT: @compound_literal_loop: return i32 3
 // CHECK-NEXT: @string_literal_index: return i32 101
 // CHECK-NEXT: @layout_queries: return i32 1244
-// CHECK-NEXT: @escape_local: unsupported: pointer return from @escape_local
+// CHECK-NEXT: @escape_local: return ptr(Some(Dangling)+0)
 // CHECK-NEXT: @use_after_return: ub use-after-scope in deref<ptr<i32>> at line 153
 // CHECK-NEXT: @use_after_block: ub use-after-scope in deref<ptr<i32>> at line 162
 // CHECK-NEXT: @write_readonly_global: ub readonly-write in store<i32> at line 169

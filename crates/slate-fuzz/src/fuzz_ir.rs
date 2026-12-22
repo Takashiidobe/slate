@@ -1,5 +1,5 @@
 use crate::edges::edges;
-use crate::interp::{Int, IntType, Interpreter, Scalar, Stop};
+use crate::interp::{Int, IntType, Interpreter, ReturnVal, Scalar, Stop};
 use crate::random::RandomExt;
 use fastrand::Rng;
 use num_bigint::BigInt;
@@ -2719,14 +2719,13 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             eprintln!(
                 "outcome: {}",
                 match &outcome {
-                    Ok(Some(v)) => v.to_string(),
-                    Ok(None) => "void".into(),
+                    Ok(v) => v.to_string(),
                     Err(stop) => stop.to_string(),
                 }
             );
         }
         match outcome {
-            Ok(Some(_)) => returns += 1,
+            Ok(ReturnVal::Scalar(_)) => returns += 1,
             Err(Stop::Ub { .. }) => ub += 1,
             Err(Stop::Trap { .. }) => traps += 1,
             other => return Err(failure(format!("unexpected outcome: {other:?}"))),
@@ -2822,7 +2821,7 @@ mod tests {
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),
             ) {
-                Ok(Some(v)) => v.to_string(),
+                Ok(ReturnVal::Scalar(v)) => v.to_string(),
                 Err(stop @ (Stop::Trap { .. } | Stop::Ub { .. })) => stop.to_string(),
                 other => panic!("seed {seed}: {other:?}"),
             };
@@ -2848,7 +2847,7 @@ mod tests {
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),
             ) {
-                Ok(Some(v)) => v.to_string(),
+                Ok(ReturnVal::Scalar(v)) => v.to_string(),
                 Err(stop @ (Stop::Trap { .. } | Stop::Ub { .. })) => stop.to_string(),
                 other => panic!("seed {seed}: {other:?}"),
             };
@@ -2874,7 +2873,7 @@ mod tests {
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),
             ) {
-                Ok(Some(v)) => v.to_string(),
+                Ok(ReturnVal::Scalar(v)) => v.to_string(),
                 Err(stop @ (Stop::Trap { .. } | Stop::Ub { .. })) => stop.to_string(),
                 other => panic!("seed {seed}: {other:?}"),
             };
@@ -2900,7 +2899,7 @@ mod tests {
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),
             ) {
-                Ok(Some(v)) => v.to_string(),
+                Ok(ReturnVal::Scalar(v)) => v.to_string(),
                 Err(stop @ (Stop::Trap { .. } | Stop::Ub { .. })) => stop.to_string(),
                 other => panic!("seed {seed}: {other:?}"),
             };

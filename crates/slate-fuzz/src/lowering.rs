@@ -1,5 +1,5 @@
 use crate::fuzz_ir::{Generator, Mode};
-use crate::interp::{Interpreter, Scalar};
+use crate::interp::{Interpreter, ReturnVal, Scalar};
 use crate::pack::{self, Call, Case};
 use crate::refine;
 use crate::rustc::{Emit, Runtime, parallel};
@@ -73,12 +73,11 @@ enum Prepared {
     Finding(String),
 }
 
-fn spell(value: &Option<Scalar>) -> String {
+fn spell(value: &Scalar) -> String {
     match value {
-        None => "()".into(),
-        Some(Scalar::Int(int)) if int.ty.boolean => (int.value != 0.into()).to_string(),
-        Some(Scalar::Int(int)) => int.value.to_string(),
-        Some(Scalar::Float(float)) => float.to_string(),
+        Scalar::Int(int) if int.ty.boolean => (int.value != 0.into()).to_string(),
+        Scalar::Int(int) => int.value.to_string(),
+        Scalar::Float(float) => float.to_string(),
     }
 }
 
@@ -107,13 +106,13 @@ fn prepare(generator: &Generator, options: &Options, seed: u64) -> Prepared {
         edge_limit: EDGE_LIMIT,
     };
     for input in refine::inputs(&parameters, &inputs) {
-        let Ok(value) = interpreter.run(tested, input.clone()) else {
-            continue;
+        let line = match interpreter.run(tested, input.clone()) {
+            Ok(ReturnVal::Scalar(value)) => spell(&value),
+            Ok(ReturnVal::Void) => "()".into(),
+            _ => continue,
         };
-        expected
-            .arguments
-            .extend(input.iter().map(|scalar| spell(&Some(scalar.clone()))));
-        expected.lines.push(spell(&value));
+        expected.arguments.extend(input.iter().map(spell));
+        expected.lines.push(line);
         expected.inputs.push(input);
     }
     if expected.inputs.is_empty() {

@@ -35,8 +35,7 @@ impl Program {
 
     pub fn describe(&self, outcome: &Outcome) -> String {
         match outcome {
-            Ok(Some(value)) => format!("return {value}"),
-            Ok(None) => "return void".to_owned(),
+            Ok(value) => format!("return {value}"),
             Err(stop) => {
                 let line = stop
                     .location()

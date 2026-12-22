@@ -51,16 +51,6 @@ pub(crate) enum Judgement {
     Violation,
 }
 
-// Kept as a focused helper for refine_state_mismatch unit tests and future callers.
-fn refine_result_to_outcome(res: &RefineResult) -> Outcome {
-    match &res.outcome {
-        Ok(ReturnVal::Void) => Ok(None),
-        Ok(ReturnVal::Scalar(s)) => Ok(Some(s.clone())),
-        Ok(ReturnVal::Ptr { .. }) | Ok(ReturnVal::Bytes(_)) => Ok(None),
-        Err(stop) => Err(stop.clone()),
-    }
-}
-
 fn judge_refine(source: &RefineResult, target: &RefineResult) -> (Judgement, Option<String>) {
     let inconclusive = |stop: &Stop| match stop {
         Stop::Unsupported(what) => Some(what.clone()),
@@ -485,8 +475,8 @@ fn check_function_cached<'m>(
                 return (
                     Verdict::Violation {
                         input: input.clone(),
-                        source: refine_result_to_outcome(expected),
-                        target: refine_result_to_outcome(&actual),
+                        source: expected.outcome.clone(),
+                        target: actual.outcome,
                         detail,
                     },
                     owned_source_cache,

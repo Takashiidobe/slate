@@ -128,10 +128,10 @@ is free of undefined behavior.
 
 `slate-fuzz interp FILE.c|FILE.ir [COMPILER ARGS..]` lowers the file to slate
 IR (or parses printed IR) and runs every defined zero-parameter function,
-printing one line each: `return <type> <value>`, `ub <kind> in <op>`, `trap in
-<op>`, `unsupported: <what>`, or `out of fuel`. It covers integers and bools in
-scalar locals, integer conversions, arithmetic per each node's `ArithSema`,
-structured control flow and direct calls. Executing an IR statement marked
+reporting the return value, undefined behavior, a trap, an unsupported
+operation, or exhaustion of interpreter fuel. Pointer results show their
+target and offset. Aggregate results show bytes in memory order, including
+uninitialized bits and pointer provenance. Executing an IR statement marked
 `unsequenced` produces an `unsequenced-access` UB outcome.
 
 ## Refinement checker
@@ -147,7 +147,8 @@ nonzero. So `ub -> wrap` refines and `wrap -> ub` does not. Parameter spaces of
 at most 16 bits run exhaustively. Larger ones get the per-type edge values
 (including power-of-two neighbors and alternating bits) plus `--inputs` random
 tuples (default 2000). `inconclusive` means the interpreter could not run the
-source or target on any input. Only the return value is observed.
+source or target on any input. For successful executions the checker compares
+return values, final global memory, and the volatile, atomic, and fence trace.
 
 ## IR -> C
 
