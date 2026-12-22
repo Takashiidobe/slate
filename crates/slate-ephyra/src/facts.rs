@@ -198,6 +198,12 @@ impl FactPlan {
     }
 }
 
+struct SavedFrame {
+    binding_ints: HashMap<BindingId, BigInt>,
+    assigned_writes: HashMap<BindingId, u32>,
+    branch_writes: HashMap<BindingId, u32>,
+}
+
 struct FactObserver<'a> {
     plan: &'a FactPlan,
     stats: &'a mut FactStats,
@@ -210,6 +216,7 @@ struct FactObserver<'a> {
     binding_ints: HashMap<BindingId, BigInt>,
     assigned_writes: HashMap<BindingId, u32>,
     branch_writes: HashMap<BindingId, u32>,
+    call_stack: Vec<SavedFrame>,
 }
 
 impl<'a> FactObserver<'a> {
@@ -231,6 +238,7 @@ impl<'a> FactObserver<'a> {
             binding_ints: HashMap::new(),
             assigned_writes: HashMap::new(),
             branch_writes: HashMap::new(),
+            call_stack: Vec::new(),
         }
     }
 
@@ -519,6 +527,22 @@ impl Observer for FactObserver<'_> {
         }
     }
 
+    fn on_call_enter(&mut self) {
+        self.call_stack.push(SavedFrame {
+            binding_ints: std::mem::take(&mut self.binding_ints),
+            assigned_writes: std::mem::take(&mut self.assigned_writes),
+            branch_writes: std::mem::take(&mut self.branch_writes),
+        });
+    }
+
+    fn on_call_exit(&mut self) {
+        if let Some(frame) = self.call_stack.pop() {
+            self.binding_ints = frame.binding_ints;
+            self.assigned_writes = frame.assigned_writes;
+            self.branch_writes = frame.branch_writes;
+        }
+    }
+
     fn on_fallthrough(&mut self, function: BindingId) {
         if self.plan.unreachable_end.contains(&function) {
             self.stats.unreachable_end_checked += 1;
@@ -628,6 +652,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut exhaustive_bits = 6u32;
     let mut jobs = 8usize;
     let mut mode = Mode::ControlFlow;
+    let mut fixture_paths: Vec<std::path::PathBuf> = Vec::new();
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -646,8 +671,63 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--exhaustive-bits" => exhaustive_bits = number(value()?)? as u32,
             "--jobs" => jobs = number(value()?)?.max(1) as usize,
             "--mode" => mode = Mode::parse(&value()?)?,
+            "--fixtures" => fixture_paths.push(std::path::PathBuf::from(value()?)),
             _ => return Err(format!("unknown fuzz-facts option {flag}")),
         }
+    }
+    if !fixture_paths.is_empty() {
+        let mut fixtures = Vec::new();
+        for path in &fixture_paths {
+            fixtures.extend(crate::passes::collect_fixtures(path)?);
+        }
+        fixtures.sort();
+        fixtures.dedup();
+        let started = Instant::now();
+        let mut total = FactStats::default();
+        let mut skipped = 0u64;
+        let mut failures = Vec::new();
+        for (idx, fixture) in fixtures.iter().enumerate() {
+            let program = match crate::passes::load_fixture(fixture) {
+                Ok(program) => program,
+                Err(_) => {
+                    skipped += 1;
+                    continue;
+                }
+            };
+            let options = refine::Options {
+                random: inputs,
+                seed: seed.wrapping_add(idx as u64),
+                exhaustive_bits,
+                edge_limit,
+            };
+            match check_module(&program.module, &program.files, &options) {
+                Ok(stats) => total.merge(&stats),
+                Err(violation) => {
+                    failures.push(format!("{}: {violation}", fixture.display()));
+                }
+            }
+        }
+        println!(
+            "fixtures={} loaded={} skipped={skipped} runs={} inconclusive={} violations={} elapsed={:.2}s \
+             checked(loops={} range={} imm={} once={} branch_init={} single_read={} unreach={})",
+            fixtures.len(),
+            total.cases,
+            total.runs,
+            total.inconclusive,
+            failures.len(),
+            started.elapsed().as_secs_f64(),
+            total.counted_loops_checked,
+            total.range_indices_checked,
+            total.mutability_checked,
+            total.assigned_once_checked,
+            total.branch_init_checked,
+            total.single_read_checked,
+            total.unreachable_end_checked,
+        );
+        if !failures.is_empty() {
+            return Err(failures.join("\n"));
+        }
+        return Ok(());
     }
     if !(1..=5).contains(&depth) || cases == 0 {
         return Err("expected depth 1..5 and positive cases".into());

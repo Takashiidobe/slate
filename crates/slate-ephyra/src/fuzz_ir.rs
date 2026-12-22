@@ -1693,6 +1693,294 @@ impl LocalsBuilder<'_> {
         }));
     }
 
+    fn int_expr(&mut self, depth: u32, ty: &Type) -> Value {
+        let d = depth.saturating_sub(2).max(1);
+        self.with_tree(|t| {
+            let v = t.expr(d);
+            if v.ty == Type::Bool {
+                from_bool(v, ty.clone(), t.int_reason())
+            } else {
+                t.expr_cast_to(v, ty)
+            }
+        })
+    }
+
+    fn emit_switch(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        let switch_id = self.fresh();
+        let disc = self.with_tree(|t| t.read());
+        let (width, signed) = ty.integer_bits().unwrap();
+        let pool = &self.generator.values[&(width, signed)];
+        let mut used = Vec::new();
+        let mut cases = Vec::new();
+        let arms = self.source.int(2usize..=3);
+        for _ in 0..arms {
+            let start = pool[self.source.int(0usize..pool.len())].clone();
+            if used.contains(&start) {
+                continue;
+            }
+            used.push(start.clone());
+            let mut arm_body = Vec::new();
+            let val = self.int_expr(depth, &ty);
+            self.mix_into_acc(&mut arm_body, val);
+            if self.source.bool_with(0.75) {
+                arm_body.push(span(Statement::Break(switch_id)));
+            }
+            cases.push(span(Statement::Case {
+                switch: switch_id,
+                start: constant(ty.clone(), start),
+                end: None,
+                body: arm_body,
+            }));
+        }
+        if self.source.bool_with(0.6) {
+            let mut def_body = Vec::new();
+            let val = self.int_expr(depth, &ty);
+            self.mix_into_acc(&mut def_body, val);
+            if self.source.bool_with(0.5) {
+                def_body.push(span(Statement::Break(switch_id)));
+            }
+            cases.push(span(Statement::Default {
+                switch: switch_id,
+                body: def_body,
+            }));
+        }
+        body.push(span(Statement::Switch {
+            id: switch_id,
+            init: Vec::new(),
+            discriminant: disc,
+            body: cases,
+            folded: None,
+        }));
+    }
+
+    fn emit_goto(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        match self.source.int(0u8..=2) {
+            // Forward skip over a statement into a labeled continuation.
+            0 => {
+                let label = self.fresh();
+                let cond = self.with_tree(|t| {
+                    let lhs = t.read();
+                    t.compare(lhs)
+                });
+                let skipped = self.int_expr(depth, &ty);
+                let after = self.int_expr(depth, &ty);
+                body.push(span(Statement::If {
+                    init: Vec::new(),
+                    condition: cond,
+                    then_body: vec![span(Statement::Goto(label))],
+                    else_body: None,
+                    folded: None,
+                }));
+                self.mix_into_acc(body, skipped);
+                let mut labeled = Vec::new();
+                self.mix_into_acc(&mut labeled, after);
+                body.push(span(Statement::Label {
+                    id: label,
+                    name: format!("L{}", label.0),
+                    body: labeled,
+                }));
+            }
+            // Bounded backward goto loop.
+            1 => {
+                let cnt = self.fresh();
+                let label = self.fresh();
+                let limit = self.source.int(1u64..=3);
+                body.push(let_local(
+                    cnt,
+                    format!("g{}_cnt", cnt.0),
+                    ty.clone(),
+                    Some(constant(ty.clone(), 0.into())),
+                    None,
+                    Access::default(),
+                ));
+                let mut loop_body = Vec::new();
+                let val = self.int_expr(depth, &ty);
+                self.mix_into_acc(&mut loop_body, val);
+                loop_body.push(write_binding(
+                    cnt,
+                    ty.clone(),
+                    Access::default(),
+                    value(
+                        ty.clone(),
+                        ValueKind::Arith {
+                            op: ArithOp::Add,
+                            left: Box::new(read_binding(cnt, ty.clone(), Access::default())),
+                            right: Box::new(constant(ty.clone(), 1.into())),
+                            semantics: ArithSema::Integer {
+                                overflow: Overflow::Wrap,
+                            },
+                        },
+                    ),
+                ));
+                let cond = value(
+                    Type::Bool,
+                    ValueKind::Compare {
+                        op: CompareOp::Lt,
+                        left: Box::new(read_binding(cnt, ty.clone(), Access::default())),
+                        right: Box::new(constant(ty, BigInt::from(limit))),
+                        exceptions: None,
+                        reason: None,
+                    },
+                );
+                loop_body.push(span(Statement::If {
+                    init: Vec::new(),
+                    condition: cond,
+                    then_body: vec![span(Statement::Goto(label))],
+                    else_body: None,
+                    folded: None,
+                }));
+                body.push(span(Statement::Label {
+                    id: label,
+                    name: format!("L{}", label.0),
+                    body: loop_body,
+                }));
+            }
+            // Jump out of a nested block/if to a label after it.
+            _ => {
+                let label = self.fresh();
+                let cond = self.with_tree(|t| {
+                    let lhs = t.read();
+                    t.compare(lhs)
+                });
+                let v1 = self.int_expr(depth, &ty);
+                let v2 = self.int_expr(depth, &ty);
+                let mut inner = vec![span(Statement::If {
+                    init: Vec::new(),
+                    condition: cond,
+                    then_body: vec![span(Statement::Goto(label))],
+                    else_body: None,
+                    folded: None,
+                })];
+                self.mix_into_acc(&mut inner, v1);
+                body.push(span(Statement::Block(inner)));
+                let mut labeled = Vec::new();
+                self.mix_into_acc(&mut labeled, v2);
+                body.push(span(Statement::Label {
+                    id: label,
+                    name: format!("L{}", label.0),
+                    body: labeled,
+                }));
+            }
+        }
+    }
+
+    fn emit_atomic(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
+        let ty = self.ty();
+        let a = self.fresh();
+        let atomic_access = Access {
+            atomic: true,
+            ..Access::default()
+        };
+        let init = self.int_expr(depth, &ty);
+        body.push(let_local(
+            a,
+            format!("at{}", a.0),
+            ty.clone(),
+            Some(init),
+            None,
+            atomic_access,
+        ));
+        let orders = [
+            MemoryOrder::Relaxed,
+            MemoryOrder::Acquire,
+            MemoryOrder::Release,
+            MemoryOrder::AcqRel,
+            MemoryOrder::SeqCst,
+        ];
+        let order = orders[self.source.int(0usize..orders.len())].clone();
+        let atomicity = Atomicity {
+            order: order.clone(),
+            scope: SyncScope::System,
+        };
+        let mk_place = || Place::new(ty.clone(), PlaceKind::Binding(a), atomic_access);
+        match self.source.int(0u8..=3) {
+            0 => {
+                let rhs = self.int_expr(depth, &ty);
+                body.push(span(Statement::Write {
+                    place: mk_place(),
+                    value: rhs,
+                    ordering: Some(atomicity.clone()),
+                    unsequenced: false,
+                }));
+            }
+            1 => {
+                let delta = self.int_expr(depth, &ty);
+                let op = match self.source.int(0u8..=2) {
+                    0 => ArithOp::Add,
+                    1 => ArithOp::Xor,
+                    _ => ArithOp::Or,
+                };
+                let semantics = if matches!(op, ArithOp::Add) {
+                    ArithSema::Integer {
+                        overflow: Overflow::Wrap,
+                    }
+                } else {
+                    ArithSema::Exact
+                };
+                let update = value(
+                    ty.clone(),
+                    ValueKind::Update {
+                        place: mk_place(),
+                        computation: Box::new(value(
+                            ty.clone(),
+                            ValueKind::Arith {
+                                op,
+                                left: Box::new(value(ty.clone(), ValueKind::OldValue)),
+                                right: Box::new(delta),
+                                semantics,
+                            },
+                        )),
+                        postfix: self.source.bool_with(0.5),
+                        ordering: Some(atomicity.clone()),
+                    },
+                );
+                self.mix_into_acc(body, update);
+            }
+            2 => {
+                let exp = self.int_expr(depth, &ty);
+                let des = self.int_expr(depth, &ty);
+                let old = value(
+                    ty.clone(),
+                    ValueKind::CompareExchange {
+                        place: mk_place(),
+                        expected: Box::new(exp),
+                        desired: Box::new(des),
+                        success: order,
+                        failure: MemoryOrder::Relaxed,
+                        sync_scope: SyncScope::System,
+                        weak: if self.source.bool_with(0.5) {
+                            Weakness::Weak
+                        } else {
+                            Weakness::Strong
+                        },
+                        form: CompareExchangeForm::Old,
+                    },
+                );
+                self.mix_into_acc(body, old);
+            }
+            _ => {
+                body.push(span(Statement::Fence {
+                    ordering: atomicity.clone(),
+                    scope: if self.source.bool_with(0.5) {
+                        FenceScope::Thread
+                    } else {
+                        FenceScope::Signal
+                    },
+                }));
+            }
+        }
+        let read = value(
+            ty.clone(),
+            ValueKind::Read {
+                place: mk_place(),
+                ordering: Some(atomicity),
+            },
+        );
+        self.mix_into_acc(body, read);
+    }
+
     fn build_control_flow(&mut self, depth: u32) -> Vec<Span<Statement>> {
         let mut body = Vec::new();
         let ty = self.ty();
@@ -1712,7 +2000,7 @@ impl LocalsBuilder<'_> {
         self.acc = Some(acc);
         let count = 2 + self.source.int(0usize..=depth as usize);
         for _ in 0..count {
-            match self.source.int(0u8..=8) {
+            match self.source.int(0u8..=11) {
                 0 => self.emit_do_while_zero(&mut body, depth),
                 1 => self.emit_block_flatten(&mut body, depth),
                 2 => self.emit_labeled_block(&mut body, depth),
@@ -1720,7 +2008,10 @@ impl LocalsBuilder<'_> {
                 4 => self.emit_while_loop(&mut body, depth),
                 5 => self.emit_do_while_bounded(&mut body, depth),
                 6 => self.emit_nested_loops(&mut body),
-                7 => match self.source.int(0u8..=2) {
+                7 => self.emit_switch(&mut body, depth),
+                8 => self.emit_goto(&mut body, depth),
+                9 => self.emit_atomic(&mut body, depth),
+                10 => match self.source.int(0u8..=2) {
                     0 => self.emit_inline_temp(&mut body, depth),
                     1 => self.emit_temp_copy(&mut body),
                     _ => self.emit_dead_temp(&mut body, depth),

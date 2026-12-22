@@ -203,6 +203,8 @@ pub trait Observer {
     fn on_binding_read(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
     fn on_binding_write(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
     fn on_binding_addr_taken(&mut self, _id: BindingId) {}
+    fn on_call_enter(&mut self) {}
+    fn on_call_exit(&mut self) {}
     fn on_fallthrough(&mut self, _function: BindingId) {}
 }
 
@@ -946,6 +948,9 @@ impl<'m> Interpreter<'m> {
         frame.reset(Some(plan_idx), slot_count);
         let caller = std::mem::replace(&mut self.frame, frame);
         let result = (|| {
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_call_enter();
+            }
             for (parameter, argument) in fixed.iter().zip(arguments) {
                 if let Some(o) = obs.as_deref_mut() {
                     let s = val_to_scalar(&argument);
@@ -967,6 +972,9 @@ impl<'m> Interpreter<'m> {
             self.depth += 1;
             let flow = self.block(body, obs);
             self.depth -= 1;
+            if let Some(o) = obs.as_deref_mut() {
+                o.on_call_exit();
+            }
             flow
         })();
         self.frame.free_all(&mut self.memory);
@@ -2025,6 +2033,56 @@ impl<'m> Interpreter<'m> {
         self.resolve_place_inner(place, false, obs)
     }
 
+    fn resolve_read_place(
+        &mut self,
+        place: &'m Place,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<ResolvedPlace, Stop> {
+        if let PlaceKind::Deref(pointer) = &place.kind
+            && let ValueKind::PointerOffset {
+                pointer: base,
+                amount,
+                subtract: false,
+                element,
+                overflow,
+            } = &pointer.node.value
+            && let ValueKind::ArrayDecay {
+                place: array,
+                length: Some(_),
+            } = &base.node.value
+            && let Type::Array {
+                length: Some(1..),
+                element: array_element,
+            } = &array.ty
+            && **array_element == *element
+        {
+            let width = pointer_width(self.module, &base.ty)?;
+            let ResolvedPlace::Memory { alloc, offset, .. } =
+                self.resolve_place_inner(array, true, obs)?
+            else {
+                return unsupported("array decay of non-memory place");
+            };
+            let ptr = Pointer {
+                prov: Some(Provenance::Alloc(alloc)),
+                offset: offset as i128,
+                width,
+            };
+            let count = self.int(amount, obs)?.to_bigint();
+            let elem_size = layout_of(self.module, element)?.size;
+            let delta = count * BigInt::from(elem_size);
+            let target_ptr = self.offset_ptr(ptr, delta, *overflow, site(pointer, "ptr_offset"))?;
+            let size = layout_of(self.module, &place.ty)?.size;
+            let (alloc, offset) =
+                self.resolve_ptr_memory(target_ptr, size, site(pointer, "deref"))?;
+            return Ok(ResolvedPlace::Memory {
+                alloc,
+                offset,
+                size,
+            });
+        }
+        self.resolve_place_inner(place, false, obs)
+    }
+
     fn resolve_place_inner(
         &mut self,
         place: &'m Place,
@@ -2941,7 +2999,7 @@ impl<'m> Interpreter<'m> {
                         }),
                     };
                 }
-                let target = self.resolve_place(place, obs)?;
+                let target = self.resolve_read_place(place, obs)?;
                 if let Some(atomicity) = ordering {
                     self.eval_atomicity(atomicity, obs)?;
                 }

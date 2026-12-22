@@ -1,12 +1,14 @@
 use crate::fuzz_ir::{Generator, Mode};
 use crate::interp::Outcome;
+use crate::program::Program;
 use crate::refine::{self, Verdict};
 use slate_analysis::transform::{PASSES, Pass, Passes, Slot};
 use slate_ir::Module;
 use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-const DEFAULT_SKIP: &[&str] = &["structure-goto"];
+const DEFAULT_SKIP: &[&str] = &[];
 
 #[derive(Default)]
 struct PassStats {
@@ -278,6 +280,52 @@ pub fn default_fuzz_passes() -> Vec<&'static Pass> {
         .collect()
 }
 
+pub(crate) fn collect_fixtures(path: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut out = Vec::new();
+    collect_fixtures_inner(path, &mut out)?;
+    out.sort();
+    Ok(out)
+}
+
+fn collect_fixtures_inner(path: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+    if path.is_file() {
+        let name = path.to_string_lossy();
+        let is_src = path
+            .extension()
+            .is_some_and(|ext| ext == "c" || ext == "ir");
+        if is_src && !name.ends_with(".tgt.c") && !name.ends_with(".tgt.ir") {
+            out.push(path.to_path_buf());
+        }
+        return Ok(());
+    }
+    if !path.is_dir() {
+        return Err(format!("fixture path not found: {}", path.display()));
+    }
+    let entries = std::fs::read_dir(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("{}: {e}", path.display()))?;
+        collect_fixtures_inner(&entry.path(), out)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn load_fixture(path: &Path) -> Result<Program, String> {
+    let mut args = Vec::new();
+    if path.extension().is_some_and(|ext| ext == "c") {
+        let source =
+            std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        args = source
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("// INTERP-ARGS:"))
+            .flat_map(str::split_whitespace)
+            .map(str::to_owned)
+            .collect();
+    }
+    let program = Program::load(path, &args)?;
+    slate_ephyra::validate(&program.module).map_err(|e| format!("invalid source IR: {e}"))?;
+    Ok(program)
+}
+
 pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut seed = 0u64;
     let mut cases = 200u64;
@@ -289,6 +337,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut jobs = 8usize;
     let mut slot_filter = SlotFilter::Both;
     let mut mode = Mode::ControlFlow;
+    let mut fixture_paths: Vec<PathBuf> = Vec::new();
     while let Some(flag) = args.next() {
         let mut value = || {
             args.next()
@@ -309,16 +358,28 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--exhaustive-bits" => exhaustive_bits = number(value()?)? as u32,
             "--jobs" => jobs = number(value()?)?.max(1) as usize,
             "--mode" => mode = Mode::parse(&value()?)?,
+            "--fixtures" => fixture_paths.push(PathBuf::from(value()?)),
             _ => return Err(format!("unknown fuzz-passes option {flag}")),
         }
-    }
-    if !(1..=5).contains(&depth) || cases == 0 {
-        return Err("expected depth 1..5 and positive cases".into());
     }
     let selected = match pass_names {
         Some(names) => select_passes(&names)?,
         None => default_fuzz_passes(),
     };
+    if !fixture_paths.is_empty() {
+        return fuzz_fixtures(
+            &fixture_paths,
+            seed,
+            inputs,
+            edge_limit,
+            exhaustive_bits,
+            slot_filter,
+            &selected,
+        );
+    }
+    if !(1..=5).contains(&depth) || cases == 0 {
+        return Err("expected depth 1..5 and positive cases".into());
+    }
     let workers = jobs.min(cases as usize);
     let stats = if workers <= 1 {
         fuzz_inner(
@@ -416,6 +477,119 @@ struct FuzzStats {
     steps: u64,
     rate: f64,
     per_pass: BTreeMap<(&'static str, &'static str), PassStats>,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn fuzz_fixtures(
+    paths: &[PathBuf],
+    seed: u64,
+    inputs: usize,
+    edge_limit: usize,
+    exhaustive_bits: u32,
+    slot_filter: SlotFilter,
+    selected: &[&'static Pass],
+) -> Result<(), String> {
+    let mut fixtures = Vec::new();
+    for path in paths {
+        fixtures.extend(collect_fixtures(path)?);
+    }
+    fixtures.sort();
+    fixtures.dedup();
+    let started = Instant::now();
+    let mut loaded = 0u64;
+    let mut skipped = 0u64;
+    let mut steps = 0u64;
+    let mut per_pass: BTreeMap<(&'static str, &'static str), PassStats> = BTreeMap::new();
+    let mut failures = Vec::new();
+    for (idx, fixture) in fixtures.iter().enumerate() {
+        let program = match load_fixture(fixture) {
+            Ok(program) => program,
+            Err(_) => {
+                skipped += 1;
+                continue;
+            }
+        };
+        loaded += 1;
+        let options = refine::Options {
+            random: inputs,
+            seed: seed.wrapping_add(idx as u64),
+            exhaustive_bits,
+            edge_limit,
+        };
+        let mut results = check_each(&program.module, selected, slot_filter, &options, false)?;
+        if slot_filter == SlotFilter::Both {
+            results.extend(check_pipeline(&program.module, selected, &options, false)?);
+        }
+        for step in results {
+            steps += 1;
+            let entry = per_pass
+                .entry((step.pass, slot_name(step.slot)))
+                .or_default();
+            if step.changed {
+                entry.changed += 1;
+            }
+            if let Some(error) = &step.invalid {
+                failures.push(format!(
+                    "{}: pass {} [{}] produced invalid target IR: {error}",
+                    fixture.display(),
+                    step.pass,
+                    slot_name(step.slot),
+                ));
+                continue;
+            }
+            for (name, verdict) in &step.verdicts {
+                match verdict {
+                    Verdict::Refines {
+                        inputs,
+                        inconclusive,
+                    } => {
+                        if *inconclusive < *inputs {
+                            entry.checked += 1;
+                        }
+                        if *inconclusive > 0 {
+                            entry.inconclusive += 1;
+                        }
+                    }
+                    Verdict::Inconclusive(_) => entry.inconclusive += 1,
+                    Verdict::Violation { .. } | Verdict::Mismatch(_) => {
+                        let line = format_verdict(
+                            verdict,
+                            |outcome| program.describe(outcome),
+                            describe_outcome,
+                        );
+                        failures.push(format!(
+                            "{}: pass {} [{}] @{name}: {line}",
+                            fixture.display(),
+                            step.pass,
+                            slot_name(step.slot),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    let summary: Vec<String> = per_pass
+        .into_iter()
+        .filter(|(_, s)| s.changed > 0 || s.inconclusive > 0)
+        .map(|((pass, slot), s)| {
+            format!(
+                "{pass}[{slot}]={}/{}/{}",
+                s.changed, s.checked, s.inconclusive
+            )
+        })
+        .collect();
+    println!(
+        "fixtures={} loaded={loaded} skipped={skipped} passes={} steps={steps} violations={} elapsed={:.2}s stats(changed/checked/inconclusive)=[{}]",
+        fixtures.len(),
+        selected.len(),
+        failures.len(),
+        started.elapsed().as_secs_f64(),
+        summary.join(" ")
+    );
+    if !failures.is_empty() {
+        return Err(failures.join("\n"));
+    }
+    Ok(())
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -605,7 +779,7 @@ mod tests {
             }
         }
         assert!(
-            !cf_stats
+            cf_stats
                 .per_pass
                 .keys()
                 .any(|(pass, _)| *pass == "structure-goto")
