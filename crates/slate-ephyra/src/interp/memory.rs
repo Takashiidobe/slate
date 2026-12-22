@@ -2,9 +2,11 @@ use super::fast_int::FastInt;
 use super::float::{FloatVal, decode_float, encode_float, float_type};
 use super::{Int, IntType, Site, Stop, UbKind, int_type, unsupported};
 use num_bigint::{BigInt, Sign};
+use slate_ir::options::ZeroInitPaddingBits;
 use slate_ir::target_info::Endian;
 use slate_ir::{
-    AutoInit, BindingId, Module, PatternFill, PointerSpace, RecordLayout, Type, TypeDefinitionKind,
+    AutoInit, BindingId, FloatType, Module, NumericType, PatternFill, PointerSpace, RecordKind,
+    RecordLayout, Type, TypeDefinitionKind,
 };
 use std::collections::HashMap;
 
@@ -225,6 +227,187 @@ pub(crate) fn layout_of(module: &Module, ty: &Type) -> Result<Layout, Stop> {
                 align: u64::from(s.alignment_bytes),
             })
             .map_err(|_| Stop::Unsupported(format!("layout of {ty}"))),
+    }
+}
+
+pub(crate) fn zeroes_padding(module: &Module, ty: &Type) -> Result<bool, Stop> {
+    match module.zero_init_padding_bits {
+        ZeroInitPaddingBits::Standard => Ok(false),
+        ZeroInitPaddingBits::Unions => {
+            if let Type::Defined(id) = resolve_type(module, ty)?
+                && let Some(def) = module.types.iter().find(|t| t.value.id == *id)
+                && let TypeDefinitionKind::Record {
+                    kind: RecordKind::Union,
+                    ..
+                } = def.kind
+            {
+                return Ok(true);
+            }
+            Ok(false)
+        }
+        ZeroInitPaddingBits::All => Ok(matches!(
+            resolve_type(module, ty)?,
+            Type::Defined(_) | Type::Array { .. }
+        )),
+    }
+}
+
+pub(crate) fn padding_keep(module: &Module, ty: &Type) -> Result<Vec<u8>, Stop> {
+    let layout = layout_of(module, ty)?;
+    let size = usize::try_from(layout.size)
+        .map_err(|_| Stop::Unsupported(format!("type too large: {ty}")))?;
+    let mut keep = vec![0u8; size];
+    mark_data(module, ty, 0, &mut keep)?;
+    Ok(keep)
+}
+
+const X87_DATA_BITS: u64 = 80;
+
+fn mark_bits(base_byte: u64, start_bit: u64, bits: u64, keep: &mut [u8]) -> Result<(), Stop> {
+    for bit in start_bit..start_bit + bits {
+        let byte = usize::try_from(base_byte + bit / 8)
+            .ok()
+            .and_then(|idx| keep.get_mut(idx))
+            .ok_or_else(|| Stop::Unsupported("padding mask out of bounds".to_owned()))?;
+        *byte |= 1 << (bit % 8);
+    }
+    Ok(())
+}
+
+fn mark_data(module: &Module, ty: &Type, base: u64, keep: &mut [u8]) -> Result<(), Stop> {
+    match resolve_type(module, ty)? {
+        Type::Defined(id) => {
+            let Some(def) = module.types.iter().find(|t| t.value.id == *id) else {
+                return unsupported(format!("undefined type @type{}", id.0));
+            };
+            match &def.kind {
+                TypeDefinitionKind::Record {
+                    fields: Some(fields),
+                    layout: Some(layout),
+                    ..
+                } => {
+                    for (index, field) in fields.iter().enumerate() {
+                        match (
+                            field.bit_width,
+                            layout.bit_offsets.get(index).copied().flatten(),
+                        ) {
+                            (Some(width), Some(bit_offset)) if field.name.is_some() => {
+                                if module.target.endian == Endian::Little {
+                                    mark_bits(base, bit_offset, u64::from(width), keep)?;
+                                } else {
+                                    let Some(unit_idx) =
+                                        layout.field_units.get(index).copied().flatten()
+                                    else {
+                                        return unsupported("bit-field without storage unit");
+                                    };
+                                    let Some(unit) = layout.bit_units.get(unit_idx) else {
+                                        return unsupported("bit-field storage unit missing");
+                                    };
+                                    let rel_offset = bit_offset - unit.offset * 8;
+                                    let unit_bits = unit.size * 8;
+                                    let start_bit = unit_bits
+                                        .checked_sub(rel_offset + u64::from(width))
+                                        .ok_or_else(|| {
+                                            Stop::Unsupported(
+                                                "bit-field out of storage unit".to_owned(),
+                                            )
+                                        })?;
+                                    for i in 0..u64::from(width) {
+                                        let abs = start_bit + i;
+                                        let byte_idx = (abs / 8) as usize;
+                                        let bit_idx = (abs % 8) as u8;
+                                        let raw_idx = unit.size as usize - 1 - byte_idx;
+                                        let dst = usize::try_from(base + unit.offset)
+                                            .ok()
+                                            .and_then(|u| keep.get_mut(u + raw_idx))
+                                            .ok_or_else(|| {
+                                                Stop::Unsupported(
+                                                    "bit-field padding out of bounds".to_owned(),
+                                                )
+                                            })?;
+                                        *dst |= 1 << bit_idx;
+                                    }
+                                }
+                            }
+                            (Some(_), _) => {}
+                            (None, _) => {
+                                let Some(&offset) = layout.offsets.get(index) else {
+                                    return unsupported(format!("field offset {index} missing"));
+                                };
+                                mark_data(module, &field.ty, base + offset, keep)?;
+                            }
+                        }
+                    }
+                    Ok(())
+                }
+                TypeDefinitionKind::Enum { .. } => {
+                    let size = layout_of(module, ty)?.size;
+                    let start = usize::try_from(base)
+                        .map_err(|_| Stop::Unsupported("padding offset overflow".to_owned()))?;
+                    let len = usize::try_from(size)
+                        .map_err(|_| Stop::Unsupported("padding size overflow".to_owned()))?;
+                    let slice = keep.get_mut(start..start + len).ok_or_else(|| {
+                        Stop::Unsupported("padding mask out of bounds".to_owned())
+                    })?;
+                    slice.fill(0xFF);
+                    Ok(())
+                }
+                TypeDefinitionKind::Alias(inner) => mark_data(module, inner, base, keep),
+                _ => unsupported(format!("padding layout of @type{}", id.0)),
+            }
+        }
+        Type::Array { element, length } => {
+            let stride = layout_of(module, element)?.size;
+            for index in 0..length.unwrap_or(0) {
+                mark_data(module, element, base + index * stride, keep)?;
+            }
+            Ok(())
+        }
+        Type::Numeric(NumericType::Float(FloatType::F80)) | Type::Imaginary(FloatType::F80) => {
+            mark_bits(base, 0, X87_DATA_BITS, keep)
+        }
+        Type::Complex(NumericType::Float(FloatType::F80)) => {
+            let stride =
+                layout_of(module, &Type::Numeric(NumericType::Float(FloatType::F80)))?.size;
+            mark_bits(base, 0, X87_DATA_BITS, keep)?;
+            mark_bits(base + stride, 0, X87_DATA_BITS, keep)
+        }
+        Type::Numeric(NumericType::Integer {
+            width,
+            bit_precise: true,
+            ..
+        }) => {
+            if module.target.endian == Endian::Little {
+                mark_bits(base, 0, u64::from(*width), keep)
+            } else {
+                let size = layout_of(module, ty)?.size as usize;
+                for bit in 0..u64::from(*width) {
+                    let byte_idx = (bit / 8) as usize;
+                    let bit_idx = (bit % 8) as u8;
+                    let raw_idx = size - 1 - byte_idx;
+                    let dst = usize::try_from(base)
+                        .ok()
+                        .and_then(|u| keep.get_mut(u + raw_idx))
+                        .ok_or_else(|| {
+                            Stop::Unsupported("padding mask out of bounds".to_owned())
+                        })?;
+                    *dst |= 1 << bit_idx;
+                }
+                Ok(())
+            }
+        }
+        other => {
+            let size = layout_of(module, other)?.size;
+            let start = usize::try_from(base)
+                .map_err(|_| Stop::Unsupported("padding offset overflow".to_owned()))?;
+            let len = usize::try_from(size)
+                .map_err(|_| Stop::Unsupported("padding size overflow".to_owned()))?;
+            let slice = keep
+                .get_mut(start..start + len)
+                .ok_or_else(|| Stop::Unsupported("padding mask out of bounds".to_owned()))?;
+            slice.fill(0xFF);
+            Ok(())
+        }
     }
 }
 

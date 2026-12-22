@@ -6,8 +6,8 @@ use fast_int::FastInt;
 pub use float::{FloatVal, float_edges, float_type};
 use memory::{
     AllocId, Byte, GlobalSlot, Memory, Pointer, Provenance, Val, auto_init_bytes, encode_int,
-    layout_of, pointer_width, read_bitfield, record_layout, resolve_type, wrap_unsigned_bits,
-    write_bitfield,
+    layout_of, padding_keep, pointer_width, read_bitfield, record_layout, resolve_type,
+    wrap_unsigned_bits, write_bitfield, zeroes_padding,
 };
 use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
@@ -784,6 +784,14 @@ fn peel_contractible_mul(
 
 fn unsupported<T>(what: impl Into<String>) -> Result<T, Stop> {
     Err(Stop::Unsupported(what.into()))
+}
+
+fn unsigned_bits(int: &Int) -> BigInt {
+    if int.value.sign() == num_bigint::Sign::Minus {
+        &int.value + (BigInt::from(1) << int.ty.width)
+    } else {
+        int.value.clone()
+    }
 }
 
 fn site(value: &Value, op: impl fmt::Display) -> Site {
@@ -1765,7 +1773,10 @@ impl<'m> Interpreter<'m> {
                         Byte::UNINIT,
                     )?;
                     if let Some((val, at)) = init {
-                        self.init_alloc(alloc, &variable.ty, &val, at)?;
+                        self.init_alloc(alloc, &variable.ty, &val, at.clone())?;
+                        if zeroes_padding(self.module, &variable.ty)? {
+                            self.clear_padding_alloc(alloc, 0, &variable.ty, at)?;
+                        }
                     } else if let Some(auto_init) = variable.auto_init {
                         let bytes = auto_init_bytes(self.module, &variable.ty, auto_init)?;
                         let at = Site {
@@ -3109,7 +3120,128 @@ impl<'m> Interpreter<'m> {
             | ValueKind::VaCopy { .. } => unsupported("varargs"),
             ValueKind::Block(_) | ValueKind::Capture { .. } => unsupported("block"),
             ValueKind::Lane { .. } | ValueKind::Shuffle { .. } => unsupported("vector"),
-            ValueKind::Intrinsic { name, .. } => unsupported(format!("intrinsic {name}")),
+            ValueKind::Intrinsic { name, arguments } => {
+                self.eval_intrinsic(value, name, arguments, obs)
+            }
+        }
+    }
+
+    fn clear_padding_alloc(
+        &mut self,
+        alloc: AllocId,
+        offset: u64,
+        ty: &Type,
+        at: Site,
+    ) -> Result<(), Stop> {
+        let keep = padding_keep(self.module, ty)?;
+        let dst = self
+            .memory
+            .check_write(alloc, offset, keep.len() as u64, at)?;
+        for (byte, &mask) in dst.iter_mut().zip(&keep) {
+            if mask == 0xFF {
+                continue;
+            }
+            if mask == 0x00 {
+                *byte = Byte::zero();
+                continue;
+            }
+            match byte {
+                Byte::Bits { value, init } => {
+                    *value &= mask;
+                    *init |= !mask;
+                }
+                Byte::Ptr { .. } => {
+                    return unsupported("clear_padding on partial pointer byte");
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn eval_intrinsic(
+        &mut self,
+        value: &'m Value,
+        name: &'m str,
+        arguments: &'m [Value],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
+        match name {
+            "llvm.fshl" | "llvm.fshr" => {
+                let [high, low, shift] = arguments else {
+                    return unsupported(format!("{name} arity {}", arguments.len()));
+                };
+                let ty = self.int_type(&value.ty)?;
+                let hi = self.int(high, obs)?.to_int();
+                let lo = self.int(low, obs)?.to_int();
+                let amt = self.int(shift, obs)?.to_int();
+                if hi.ty.width != ty.width || lo.ty.width != ty.width {
+                    return unsupported(format!("{name} operand width mismatch"));
+                }
+                let width = ty.width as usize;
+                let shift_amt =
+                    usize::try_from(unsigned_bits(&amt) % BigInt::from(ty.width)).unwrap_or(0);
+                let hi_bits = unsigned_bits(&hi);
+                let lo_bits = unsigned_bits(&lo);
+                let mask = (BigInt::from(1) << width) - 1;
+                let raw = if shift_amt == 0 {
+                    if name == "llvm.fshl" {
+                        hi_bits
+                    } else {
+                        lo_bits
+                    }
+                } else if name == "llvm.fshl" {
+                    ((hi_bits << shift_amt) | (lo_bits >> (width - shift_amt))) & &mask
+                } else {
+                    ((lo_bits >> shift_amt) | (hi_bits << (width - shift_amt))) & &mask
+                };
+                Ok(Some(Val::Int(FastInt::from_int(&Int::new(
+                    ty.wrap(&raw),
+                    ty,
+                )))))
+            }
+            "llvm.smax" | "llvm.smin" | "llvm.umax" | "llvm.umin" => {
+                let [left, right] = arguments else {
+                    return unsupported(format!("{name} arity {}", arguments.len()));
+                };
+                let ty = self.int_type(&value.ty)?;
+                let lhs = self.int(left, obs)?.to_int();
+                let rhs = self.int(right, obs)?.to_int();
+                if lhs.ty.width != ty.width || rhs.ty.width != ty.width {
+                    return unsupported(format!("{name} operand width mismatch"));
+                }
+                let raw = match name {
+                    "llvm.smax" => {
+                        let s_ty = IntType { signed: true, ..ty };
+                        std::cmp::max(s_ty.wrap(&lhs.value), s_ty.wrap(&rhs.value))
+                    }
+                    "llvm.smin" => {
+                        let s_ty = IntType { signed: true, ..ty };
+                        std::cmp::min(s_ty.wrap(&lhs.value), s_ty.wrap(&rhs.value))
+                    }
+                    "llvm.umax" => std::cmp::max(unsigned_bits(&lhs), unsigned_bits(&rhs)),
+                    "llvm.umin" => std::cmp::min(unsigned_bits(&lhs), unsigned_bits(&rhs)),
+                    _ => unreachable!(),
+                };
+                Ok(Some(Val::Int(FastInt::from_int(&Int::new(
+                    ty.wrap(&raw),
+                    ty,
+                )))))
+            }
+            "slate.clear_padding" => {
+                let [pointer] = arguments else {
+                    return unsupported(format!("{name} arity {}", arguments.len()));
+                };
+                let Type::Pointer { pointee, .. } = resolve_type(self.module, &pointer.ty)? else {
+                    return unsupported("slate.clear_padding on non-pointer");
+                };
+                let ptr = self.ptr(pointer, obs)?;
+                let size = layout_of(self.module, pointee)?.size;
+                let at = site(pointer, "clear_padding");
+                let (alloc, offset) = self.resolve_ptr_memory(ptr, size, at.clone())?;
+                self.clear_padding_alloc(alloc, offset, pointee, at)?;
+                Ok(None)
+            }
+            _ => unsupported(format!("intrinsic {name}")),
         }
     }
 
