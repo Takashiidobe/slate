@@ -892,7 +892,7 @@ fn print_result(module: &Module, function: &Function, call: &str) -> Lift<Vec<St
             return Ok(vec![
                 format!("{ct} _fr = {call};"),
                 format!("printf(\"@{name}: return {helper} \");"),
-                format!("ephyra_print_float(\"{helper}\", &_fr, {n}, _fr != _fr);"),
+                format!("fuzz_print_float(\"{helper}\", &_fr, {n}, _fr != _fr);"),
             ]);
         }
     };
@@ -917,13 +917,13 @@ fn print_result(module: &Module, function: &Function, call: &str) -> Lift<Vec<St
         )],
         (_, 65..=128, signed) => vec![
             format!("printf(\"@{name}: return {label} \");"),
-            format!("ephyra_print_128({signed}, (unsigned __int128){call});"),
+            format!("fuzz_print_128({signed}, (unsigned __int128){call});"),
         ],
         (_, width, _) => return Err(format!("{width}-bit result")),
     })
 }
 
-const PRINT_128: &str = "static void ephyra_print_128(int is_signed, unsigned __int128 v) {
+const PRINT_128: &str = "static void fuzz_print_128(int is_signed, unsigned __int128 v) {
     char digits[48];
     int i = 47;
     digits[i] = 0;
@@ -939,7 +939,7 @@ const PRINT_128: &str = "static void ephyra_print_128(int is_signed, unsigned __
 }";
 
 const PRINT_FLOAT: &str =
-    "static void ephyra_print_float(const char *tag, const void *ptr, int n, int is_nan) {
+    "static void fuzz_print_float(const char *tag, const void *ptr, int n, int is_nan) {
     (void)tag;
     if (is_nan) {
         printf(\"nan\\n\");
@@ -1027,8 +1027,8 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     for (function, call, selectable) in calls {
         match print_result(module, function, &call) {
             Ok(lines) => {
-                wide |= lines.iter().any(|line| line.contains("ephyra_print_128"));
-                floats |= lines.iter().any(|line| line.contains("ephyra_print_float"));
+                wide |= lines.iter().any(|line| line.contains("fuzz_print_128"));
+                floats |= lines.iter().any(|line| line.contains("fuzz_print_float"));
                 if selectable {
                     main.push(format!(
                         "    if (!only || !strcmp(only, \"{}\")) {{",

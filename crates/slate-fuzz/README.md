@@ -1,26 +1,66 @@
-# slate-ephyra
+# slate-fuzz
 
-Differential fuzzer for slate-parser's constant evaluation. It generates integer
+Build with `cargo build --release -p slate-fuzz` from the workspace root.
+Run the crate's tests with `cargo nextest r --release --profile fuzz`.
+
+## Target a transformation
+
+Start with a small run and inspect which IR nodes the generator produced.
+Use the same mode, depth and seed range to check a pass on those modules.
+
+```sh
+target/test-cache/release/slate-fuzz fuzz-ir --mode cast-i64-i8 --depth 4 --seed 27 --cases 1000 --coverage-json > /tmp/coverage.json
+target/test-cache/release/slate-fuzz fuzz-passes --mode cast-i64-i8 --depth 4 --seed 27 --cases 1000 --passes const-fold
+target/test-cache/release/slate-fuzz fuzz-ir --mode cast-i64-i8 --depth 4 --seed 27 --dump > /tmp/case.ir
+```
+
+The `coverage` array groups generated nodes by `family`, `operation`, `input`
+and `output`. For binary operations, `input` refers to the left operand.
+Each row includes the total `nodes` and the `first_seed` to replay with
+`--dump`. Counts include nodes in branches the interpreter never takes.
+The top level reports interpreter outcomes across the run. For counts of
+which transforms changed a module, use `fuzz-passes`.
+
+`fuzz-ir`, `fuzz-passes`, `fuzz-facts` and `fuzz-lowering` share these modes.
+
+| Mode | Generated code |
+| --- | --- |
+| `expr` | Small integer expression trees (default) |
+| `expressions` | Integer and Boolean expressions with varied conversion semantics |
+| `locals` | Local bindings, copies, temporaries and branches |
+| `control-flow` | Loops, blocks, switches and jumps |
+| `cast-FROM-TO` | An expression converted to FROM and then TO |
+
+Use distinct types from `i8`, `i16`, `i32`, `i64` and their unsigned
+counterparts. A change of signedness inserts a reinterpretation before any
+width change. The cast mode applies these conversions after generating the
+expression at the requested depth.
+
+Replay seeds with the same generator revision. The switch from Ephyra to
+`fastrand` changes the seed sequence. Keep dumped IR or C fixtures for
+long-lived regressions.
+
+## Constant evaluation
+
+The `fuzz` command generates integer
 constant expressions under a flavor, target, `-std` and up to two flags that
 change constant semantics, evaluates them in-memory with slate-parser, and
 compares against the native compiler (clang, gcc, or cl.exe under wine).
 
-Run from the workspace root after `cargo build --release -p slate-ephyra`:
-
 ```bash
-target/test-cache/release/slate-ephyra fuzz --flavor clang,gcc --configs 96 --jobs 12
-target/test-cache/release/slate-ephyra fuzz --flavor msvc --configs 6 --jobs 3
-target/test-cache/release/slate-ephyra fuzz --pairs --flavor gcc --target i686-unknown-linux-gnu
-target/test-cache/release/slate-ephyra repro target/ephyra/findings/<hash>/fixture.c
+target/test-cache/release/slate-fuzz fuzz --flavor clang,gcc --configs 96 --jobs 12
+target/test-cache/release/slate-fuzz fuzz --flavor msvc --configs 6 --jobs 3
+target/test-cache/release/slate-fuzz fuzz --pairs --flavor gcc --target i686-unknown-linux-gnu
+target/test-cache/release/slate-fuzz repro target/slate-fuzz/findings/<hash>/fixture.c
 ```
 
 ## How it works
 
-1. Per config, ephyra draws batches of checks. Each check is one line:
+1. For each configuration the fuzzer draws batches of checks. Each check is one line:
    `v_N = (unsigned long long)(e)` and `k_N = sizeof(e) * 2 + signedness`.
    slate gets only `v_N = (e)`: `Sema::file_scope_integer_constants` (feature
    `test-hooks`, the same evaluator `_Static_assert` uses) returns its value and
-   C type, and ephyra derives `v` and `k` from them, so each expression is
+   C type, and the fuzzer derives `v` and `k` from them, so each expression is
    parsed once. A batch with sema errors keeps the values of its clean lines,
    unless sema hit its error limit.
 2. All checks of a config go to the native compiler in one `-c` compile. Values
@@ -28,7 +68,7 @@ target/test-cache/release/slate-ephyra repro target/ephyra/findings/<hash>/fixtu
 3. A native error drops its check. A native UB diagnostic marks the check as UB:
    slate may reject it, but must not fold a different value (`ub-value`).
 4. Mismatches shrink to a minimal expression and flag set, are deduplicated by
-   signature, and are written to `target/ephyra/findings/<hash>/`.
+   signature, and are written to `target/slate-fuzz/findings/<hash>/`.
 
 ## Findings
 
@@ -46,20 +86,20 @@ folds, slate says not constant), `ub-value`.
 
 - `--cases` and `--checks` set the batch size per config (default 20 × 100).
 - `--pairs` runs every flag pair once for each flavor and target.
-- `SLATE_EPHYRA_DUMP=<dir>` keeps each native batch and its stderr.
-- `SLATE_EPHYRA_DEBUG=1` prints every mismatch and slate rejection.
+- `SLATE_FUZZ_DUMP=<dir>` keeps each native batch and its stderr.
+- `SLATE_FUZZ_DEBUG=1` prints every mismatch and slate rejection.
 - Add flags to `WEIRD_FLAGS` and targets to `TARGETS` in `src/config.rs`.
 
 ## Integer IR generator
 
 ```sh
-target/test-cache/release/slate-ephyra fuzz-ir --seed 999 --cases 100000
-target/test-cache/release/slate-ephyra fuzz-ir --seed 42 --depth 5 --dump > /tmp/case.ir
+target/test-cache/release/slate-fuzz fuzz-ir --seed 999 --cases 100000
+target/test-cache/release/slate-fuzz fuzz-ir --seed 42 --depth 5 --dump > /tmp/case.ir
 ```
 
 Each case builds one x86_64 Linux function directly in memory, validates it and
 interprets it once. The seed advances by one per case. Replay a case with its
-seed and depth (1–5, default 5). `--dump` prints a single module to stdout and
+mode, seed and depth (1–5, default 5). `--dump` prints a single module to stdout and
 its arguments and outcome to stderr.
 
 The function takes one or two signed or unsigned 8-, 16-, 32- or 64-bit
@@ -76,24 +116,17 @@ passes, invoke a C compiler or build Rust.
 
 ## Static IR validation
 
-`slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]` prints `valid` or
+`slate-fuzz validate FILE.c|FILE.ir [COMPILER ARGS..]` prints `valid` or
 the first violation and exits nonzero on failure. Use
-`slate_ephyra::validate(&module)` (re-exported from `slate_ir::validate`) in-process before interpreting generated IR.
+`slate_fuzz::validate(&module)` (re-exported from `slate_ir::validate`) in-process before interpreting generated IR.
 The diagnostic identifies the function, node when available, and broken rule.
 The checks cover expression and place types, binding scope, node identity,
 macro regions and basic layout consistency. They do not prove that execution
 is free of undefined behavior.
 
-The ephyra profile checks fixture modules from both `slate-parser/tests/fixtures`
-and `slate/tests/fixtures` on either side of both transform slots. Parser jobs
-that expect errors or only check preprocessing or the AST are excluded.
-The gate caps existing duplicate-ID counts and recognizes specific producer
-bugs tracked under `slate-xw0x.22.23.16` through `.20`. The library and CLI
-apply every check, including on those inputs.
-
 ## IR interpreter
 
-`slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]` lowers the file to slate
+`slate-fuzz interp FILE.c|FILE.ir [COMPILER ARGS..]` lowers the file to slate
 IR (or parses printed IR) and runs every defined zero-parameter function,
 printing one line each: `return <type> <value>`, `ub <kind> in <op>`, `trap in
 <op>`, `unsupported: <what>`, or `out of fuel`. It covers integers and bools in
@@ -103,7 +136,7 @@ it does not detect unsequenced modifications.
 
 ## Refinement checker
 
-`slate-ephyra refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`
+`slate-fuzz refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`
 checks, per function defined in SOURCE, that TARGET's function of the same name
 refines it (Alive-tv style, but by running the interpreter, not by proof).
 Invalid source IR aborts the check. Invalid target IR is a violation even on
@@ -118,7 +151,7 @@ source or target on any input. Only the return value is observed.
 
 ## IR -> C
 
-`slate-ephyra lift FILE.c|FILE.ir [COMPILER ARGS..]` prints standalone C for
+`slate-fuzz lift FILE.c|FILE.ir [COMPILER ARGS..]` prints standalone C for
 the interpreter subset. Its `main` prints each zero-parameter function's result
 in `interp`'s format, or only the function named by `argv[1]`. The C is
 deliberately flattened: one typed temporary per value, in the interpreter's
@@ -138,11 +171,11 @@ Functions it cannot lift (and their callers) are listed at the top as
 where the source is defined. That file is the lifted source module, with a
 `main` that calls the function on the counterexample. It is a
 `crates/slate/tests/fixtures` differential fixture to check and promote by hand:
-`refine ... --emit-c target/ephyra/refine`.
+`refine ... --emit-c target/slate-fuzz/refine`.
 
 ## Lowering fuzz
 
-`slate-ephyra fuzz-lowering [--target T] [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
+`slate-fuzz fuzz-lowering [--target T] [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
 generates integer IR for `--target` (x86_64, i686 or aarch64 Linux), runs the
 interpreter on edge and random inputs, and lowers each case to Rust with
 `lower_module_entry`. It then builds `--pack` cases per crate with rustc against
@@ -163,11 +196,11 @@ command that rebuilds that case.
 
 `tests/fixtures/interp/*.c` (`// INTERP-ARGS:`) and `tests/fixtures/refine/*.c`
 (`// REFINE-ARGS:`) are run by `tests/filecheck.rs`, under
-`cargo nextest r --release --profile ephyra`. Each refine fixture is the
+`cargo nextest r --release --profile fuzz`. Each refine fixture is the
 source and holds the CHECK lines, next to its target `NAME.tgt.c` or
 `NAME.tgt.ir`. The `.ir` targets are printed IR, edited by hand to get
 semantics C cannot spell, like `overflow=ub` under `-fwrapv`. Regenerate CHECK
-lines with `python3 crates/slate-ephyra/tools/update_checks.py [FIXTURE..]`.
+lines with `python3 crates/slate-fuzz/tools/update_checks.py [FIXTURE..]`.
 
 `lift_native` lifts every interp fixture and checks the C against the fixture's
 CHECK lines. It runs the C natively (clang and gcc, x86_64 and `-m32`, under

@@ -15,8 +15,8 @@ default-filter = 'package(slate-c2rust) & binary(project_merge) & test(=merge_fi
 [profile.parser]
 default-filter = 'package(slate-parser)'
 
-[profile.ephyra]
-default-filter = 'package(slate-ephyra)'
+[profile.fuzz]
+default-filter = 'package(slate-fuzz)'
 
 [scripts.setup.i686]
 command = [

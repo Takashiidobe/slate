@@ -18,7 +18,7 @@ impl<F: FnMut(&Module) -> bool> Shrinker<F> {
         if self.remaining == 0 {
             return false;
         }
-        if slate_ephyra::validate(module).is_err() {
+        if slate_fuzz::validate(module).is_err() {
             return false;
         }
         self.remaining -= 1;
@@ -1065,7 +1065,7 @@ fn visit_val_mut<'a>(v: &'a mut Value, target: usize, cur: &mut usize) -> Option
 }
 
 /// Shrink `module` while `keeps_bug` returns `true` and `budget` allows.
-/// Every candidate is checked with `slate_ephyra::validate` first.
+/// Every candidate is checked with `slate_fuzz::validate` first.
 /// Returns `(shrunk_module, oracle_evals_used)`.
 pub fn shrink(
     module: &Module,
@@ -1324,7 +1324,7 @@ mod tests {
         module.functions.push(fresh_span(f1));
         module.functions.push(fresh_span(target_fn));
         module.functions.push(fresh_span(f2));
-        slate_ephyra::validate(&module).unwrap();
+        slate_fuzz::validate(&module).unwrap();
 
         let (shrunk, evals) = shrink(&module, DEFAULT_BUDGET, |m| {
             m.functions

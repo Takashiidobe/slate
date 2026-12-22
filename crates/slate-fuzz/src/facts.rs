@@ -667,7 +667,7 @@ fn fuzz_inner(
     for offset in 0..cases {
         let current = seed.wrapping_add(offset);
         let (module, _) = generator.generate_mode(mode, current, depth);
-        if let Err(error) = slate_ephyra::validate(&module) {
+        if let Err(error) = slate_fuzz::validate(&module) {
             return Err(format!(
                 "invalid source IR at seed {current} depth {depth}: {error}"
             ));
@@ -699,7 +699,7 @@ fn fuzz_inner(
                     .unwrap_or_default();
                 return Err(format!(
                     "{violation} at seed {current} depth {depth}\n\
-                     replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
+                     replay: slate-fuzz fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
                      shrunk: {evals} evals\n\
                      --- IR ---\n{}{lifted}",
                     shrunk.display(false)

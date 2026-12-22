@@ -259,7 +259,7 @@ its result and returns a sema error at the offending C span. `Passes::run`
 validates after each pass and panics with the pass name. `.cargo/config.toml`
 sets the variable for every cargo and nextest run. Binaries run directly do not
 validate unless it is set.
-`slate-ephyra validate FILE.c|FILE.ir` reports the first violation, and
+`slate-fuzz validate FILE.c|FILE.ir` reports the first violation, and
 `refine` treats an invalid target as a violation even on unreachable paths.
 
 ## Dumps and CLI

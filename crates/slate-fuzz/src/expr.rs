@@ -1,5 +1,6 @@
 use crate::config::{CaseConfig, Flavor};
-use ephyra::source::Source;
+use crate::random::RandomExt;
+use fastrand::Rng;
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
 
@@ -520,7 +521,7 @@ impl Context<'_> {
         types
     }
 
-    fn int_ty(&self, g: &mut Source) -> IntTy {
+    fn int_ty(&self, g: &mut Rng) -> IntTy {
         if self.gnu() && g.bool_with(0.05) {
             let unsigned = g.bool();
             let width = *g.pick(&[
@@ -529,10 +530,10 @@ impl Context<'_> {
             return IntTy::BitInt(width.max(1 + u16::from(!unsigned)), unsigned);
         }
         let types = self.types();
-        types[g.index(types.len())]
+        types[g.usize(0..types.len())]
     }
 
-    fn literal(&self, g: &mut Source) -> Expr {
+    fn literal(&self, g: &mut Rng) -> Expr {
         if g.bool_with(0.2) {
             return self.char_literal(g);
         }
@@ -562,19 +563,19 @@ impl Context<'_> {
             0x8000_0000_0000_0000,
             u64::MAX,
         ];
-        let value = match g.int(0u8..=9) {
+        let value = match g.u8(0..=9) {
             0..=4 => *g.pick(EDGES),
-            5..=7 => g.int(0u64..=300),
-            _ => g.int(..),
+            5..=7 => g.u64(0..=300),
+            _ => g.u64(..),
         };
-        let radix = match g.int(0u8..=9) {
+        let radix = match g.u8(0..=9) {
             0..=5 => Radix::Dec,
             6 | 7 => Radix::Hex,
             8 => Radix::Oct,
             _ if self.gnu() => Radix::Bin,
             _ => Radix::Hex,
         };
-        let suffix = match g.int(0u8..=19) {
+        let suffix = match g.u8(0..=19) {
             0..=9 => Suffix::None,
             10 | 11 => Suffix::U,
             12 => Suffix::L,
@@ -590,9 +591,9 @@ impl Context<'_> {
         int(value, radix, suffix)
     }
 
-    fn char_literal(&self, g: &mut Source) -> Expr {
+    fn char_literal(&self, g: &mut Rng) -> Expr {
         let year = self.config.std_year();
-        let prefix = match g.int(0u8..=9) {
+        let prefix = match g.u8(0..=9) {
             7 if year >= 2011 => CharPrefix::U16,
             8 if year >= 2011 => CharPrefix::U32,
             9 if year >= 2023 => CharPrefix::U8,
@@ -600,24 +601,24 @@ impl Context<'_> {
             _ => CharPrefix::None,
         };
         let count = if prefix == CharPrefix::None && g.bool_with(0.25) {
-            g.int(2usize..=4)
+            g.usize(2..=4)
         } else {
             1
         };
         let items = (0..count)
-            .map(|_| match g.int(0u8..=3) {
+            .map(|_| match g.u8(0..=3) {
                 0 => CharItem::Ascii(*g.pick(b"aAzZ09 +~")),
                 1 => CharItem::Hex(
                     *g.pick(&[0x7f, 0x80, 0xff, 0x100, 0x7fff, 0x8000, 0xffff, 0x10ffff]),
                 ),
                 2 => CharItem::Oct(*g.pick(&[0, 7, 0o177, 0o200, 0o377])),
-                _ => CharItem::Hex(g.int(0u32..=0xff)),
+                _ => CharItem::Hex(g.u32(0..=0xff)),
             })
             .collect();
         Expr::Lit(Lit::Char { prefix, items })
     }
 
-    fn align(&self, g: &mut Source) -> Align {
+    fn align(&self, g: &mut Rng) -> Align {
         if !self.gnu() {
             Align::Msvc
         } else if g.bool() {
@@ -627,13 +628,13 @@ impl Context<'_> {
         }
     }
 
-    fn leaf(&self, g: &mut Source) -> Expr {
+    fn leaf(&self, g: &mut Rng) -> Expr {
         let enums = &self.prelude.enums;
-        match g.int(0u8..=19) {
+        match g.u8(0..=19) {
             0..=13 => self.literal(g),
             14 | 15 if !enums.is_empty() => {
-                let decl = g.index(enums.len());
-                let index = g.index(enums[decl].values.len());
+                let decl = g.usize(0..enums.len());
+                let index = g.usize(0..enums[decl].values.len());
                 Expr::EnumConst(decl as u8, index as u8)
             }
             16 | 17 => Expr::SizeofTy(self.int_ty(g)),
@@ -642,12 +643,12 @@ impl Context<'_> {
         }
     }
 
-    pub fn expr(&self, g: &mut Source, depth: u32) -> Expr {
+    pub fn expr(&self, g: &mut Rng, depth: u32) -> Expr {
         if depth == 0 || g.bool_with(0.25) {
             return self.leaf(g);
         }
         let next = depth - 1;
-        match g.int(0u8..=19) {
+        match g.u8(0..=19) {
             0..=5 => Expr::Cast(self.int_ty(g), Box::new(self.expr(g, next))),
             6..=7 => {
                 let op = *g.pick(&[UnOp::Neg, UnOp::Plus, UnOp::BitNot, UnOp::LNot]);
@@ -677,7 +678,7 @@ impl Context<'_> {
                 let left = self.expr(g, next);
                 let right = match op {
                     BinOp::Shl | BinOp::Shr if g.bool_with(0.8) => {
-                        int(g.int(0u64..=70), Radix::Dec, Suffix::None)
+                        int(g.u64(0..=70), Radix::Dec, Suffix::None)
                     }
                     BinOp::Div | BinOp::Rem if g.bool_with(0.6) => int(
                         *g.pick(&[1u64, 2, 3, 7, 255, 0xffff_ffff]),
@@ -712,8 +713,8 @@ impl Context<'_> {
     }
 }
 
-pub fn prelude(g: &mut Source, config: &CaseConfig) -> Prelude {
-    let count = g.int(0usize..=3);
+pub fn prelude(g: &mut Rng, config: &CaseConfig) -> Prelude {
+    let count = g.usize(0..=3);
     let empty = Prelude::default();
     let context = Context {
         config,
@@ -734,7 +735,7 @@ pub fn prelude(g: &mut Source, config: &CaseConfig) -> Prelude {
                             IntTy::ULLong,
                         ])
                     });
-            let values = (0..g.int(1usize..=3))
+            let values = (0..g.usize(1..=3))
                 .map(|_| g.bool_with(0.7).then(|| context.literal(g)))
                 .collect();
             EnumDecl { underlying, values }

@@ -2,13 +2,12 @@ use crate::config::CaseConfig;
 use crate::expr::{self, Context, Expr, Prelude};
 use crate::native;
 use crate::slate::{self, Outcome};
-use ephyra::source::Source;
+use fastrand::Rng;
 use num_bigint::BigInt;
 use serde::Serialize;
 use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 pub struct Options {
@@ -141,7 +140,7 @@ fn per_check(args: &[String], prelude: &Prelude, checks: &[Expr]) -> Vec<Slate> 
         Outcome::Rejected(reason) if checks.len() <= 1 => checks
             .iter()
             .inspect(|check| {
-                if std::env::var_os("SLATE_EPHYRA_DEBUG").is_some() {
+                if std::env::var_os("SLATE_FUZZ_DEBUG").is_some() {
                     println!(
                         "  rejected {} | {}",
                         check.text(),
@@ -268,57 +267,41 @@ fn failing(
 
 pub fn fuzz_config(config: &CaseConfig, seed: u64, options: &Options) -> Stats {
     let mut stats = Stats::default();
-    let mut source = Source::new(seed, 8);
+    let mut source = Rng::with_seed(seed);
     let mut prelude = expr::prelude(&mut source, config);
     if let Oracle::Aborted(_) = oracle(config, &prelude, &[]) {
         prelude = Prelude::default();
     }
 
-    let records: Arc<Mutex<Vec<(Expr, Slate)>>> = Arc::default();
-    let generator = {
-        let config = config.clone();
-        let prelude = prelude.clone();
-        let (checks, depth) = (options.checks, options.depth);
-        move |g: &mut Source| -> Vec<Expr> {
-            let context = Context {
-                config: &config,
-                prelude: &prelude,
-            };
-            (0..checks).map(|_| context.expr(g, depth)).collect()
-        }
+    let mut records = Vec::new();
+    let args = config.slate_args();
+    let context = Context {
+        config,
+        prelude: &prelude,
     };
-    let property = {
-        let records = Arc::clone(&records);
-        let args = config.slate_args();
-        let prelude = prelude.clone();
-        move |checks: Vec<Expr>| {
-            let slates = per_check(&args, &prelude, &checks);
-            if let Ok(mut records) = records.lock() {
-                records.extend(checks.into_iter().zip(slates));
+    for case in 0..options.cases {
+        let checks: Vec<_> = (0..options.checks)
+            .map(|_| context.expr(&mut source, options.depth))
+            .collect();
+        stats.cases += 1;
+        match std::panic::catch_unwind(|| per_check(&args, &prelude, &checks)) {
+            Ok(values) => records.extend(checks.into_iter().zip(values)),
+            Err(payload) => {
+                stats.panics += 1;
+                let reason = payload
+                    .downcast_ref::<String>()
+                    .map(String::as_str)
+                    .or_else(|| payload.downcast_ref::<&str>().copied())
+                    .unwrap_or("unknown panic");
+                let report = format!(
+                    "seed={seed} case={case} {reason}\n{}",
+                    expr::render_slate(&prelude, &checks)
+                );
+                write_panic(config, &prelude, &report, options);
+                break;
             }
         }
-    };
-    let ephyra_config = ephyra::Config::default()
-        .seed(seed)
-        .tests(options.cases)
-        .name(format!("fold-{seed}"))
-        .no_regressions();
-    let mut run = ephyra::Run::new(&ephyra_config, generator, property);
-    while run.wants_more() {
-        let Some(input) = run.draw() else { continue };
-        let tested = run.test(&input);
-        stats.cases += 1;
-        if tested.passed() {
-            run.keep(input.value, &tested);
-        }
     }
-    let report = run.finish();
-    if !report.passed() {
-        stats.panics += 1;
-        write_panic(config, &prelude, &format!("{report}"), options);
-    }
-
-    let records = std::mem::take(&mut *records.lock().unwrap_or_else(|e| e.into_inner()));
     let mut seen = HashSet::new();
     let (exprs, slates): (Vec<Expr>, Vec<Slate>) = records
         .into_iter()
@@ -344,7 +327,7 @@ pub fn fuzz_config(config: &CaseConfig, seed: u64, options: &Options) -> Stats {
             continue;
         };
         stats.mismatches[category as usize] += 1;
-        if std::env::var_os("SLATE_EPHYRA_DEBUG").is_some() {
+        if std::env::var_os("SLATE_FUZZ_DEBUG").is_some() {
             println!(
                 "  {category:?} {} | slate v={:?} k={:?}",
                 expr.text(),

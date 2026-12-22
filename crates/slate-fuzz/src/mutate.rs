@@ -2156,7 +2156,7 @@ pub fn mutate_module(source: &Module, seed: u64, steps: usize) -> (Module, Mutat
             ),
             None => false,
         };
-        if changed && slate_ephyra::validate(&module).is_ok() {
+        if changed && slate_fuzz::validate(&module).is_ok() {
             module.next_binding = module.next_binding.max(next_binding);
             stats.applied += 1;
         } else {
@@ -2172,7 +2172,7 @@ pub fn mutate_module(source: &Module, seed: u64, steps: usize) -> (Module, Mutat
 pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let path = args
         .next()
-        .ok_or_else(|| "usage: slate-ephyra mutate FILE.c|FILE.ir [--seed N] [--steps N] [--dump] [COMPILER ARGS..]".to_owned())?;
+        .ok_or_else(|| "usage: slate-fuzz mutate FILE.c|FILE.ir [--seed N] [--steps N] [--dump] [COMPILER ARGS..]".to_owned())?;
     let mut seed = 0u64;
     let mut steps = 4usize;
     let mut dump = false;
@@ -2201,11 +2201,11 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         crate::passes::load_fixture(path)?
     } else {
         let program = Program::load(path, &compiler_args)?;
-        slate_ephyra::validate(&program.module).map_err(|e| format!("invalid source IR: {e}"))?;
+        slate_fuzz::validate(&program.module).map_err(|e| format!("invalid source IR: {e}"))?;
         program
     };
     let (mutated, stats) = mutate_module(&program.module, seed, steps);
-    slate_ephyra::validate(&mutated).map_err(|e| format!("mutated IR failed validation: {e}"))?;
+    slate_fuzz::validate(&mutated).map_err(|e| format!("mutated IR failed validation: {e}"))?;
     println!(
         "mutated seed={seed} steps={steps} applied={} rejected={} attempts={}",
         stats.applied, stats.rejected, stats.attempts
@@ -2227,10 +2227,10 @@ mod tests {
         let mut total_applied = 0usize;
         for seed in 0..40u64 {
             let (base, _) = generator.generate_mode(Mode::ControlFlow, seed, 4);
-            slate_ephyra::validate(&base).unwrap();
+            slate_fuzz::validate(&base).unwrap();
             let (m1, s1) = mutate_module(&base, seed.wrapping_mul(31) ^ 7, 5);
             let (m2, s2) = mutate_module(&base, seed.wrapping_mul(31) ^ 7, 5);
-            slate_ephyra::validate(&m1).unwrap();
+            slate_fuzz::validate(&m1).unwrap();
             assert_eq!(s1.applied, s2.applied);
             assert_eq!(m1.display(false).to_string(), m2.display(false).to_string());
             total_applied += s1.applied;
@@ -2245,7 +2245,7 @@ mod tests {
         let mut saw_change = false;
         for seed in 0..20u64 {
             let (mutated, stats) = mutate_module(&base, seed, 6);
-            slate_ephyra::validate(&mutated).unwrap();
+            slate_fuzz::validate(&mutated).unwrap();
             if stats.applied > 0
                 && mutated.display(false).to_string() != base.display(false).to_string()
             {
@@ -2280,7 +2280,7 @@ mod tests {
         for seed in 0..80u64 {
             let (base, _) = generator.generate_mode(Mode::Locals, seed, 4);
             let (mutated, _) = mutate_module(&base, seed.wrapping_mul(17) ^ 3, 8);
-            slate_ephyra::validate(&mutated).unwrap();
+            slate_fuzz::validate(&mutated).unwrap();
             let text = mutated.display(false).to_string();
             saw_global |= !mutated.globals.is_empty();
             saw_volatile |= text.contains("volatile");

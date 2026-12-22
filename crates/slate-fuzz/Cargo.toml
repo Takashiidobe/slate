@@ -1,14 +1,14 @@
 [package]
-name = "slate-ephyra"
+name = "slate-fuzz"
 version = "0.1.0"
 edition = "2024"
-description = "Constant-folding differential fuzzer for slate-parser against native C compilers"
+description = "Differential fuzzing for Slate constant evaluation, IR, analysis and lowering"
 license.workspace = true
 repository.workspace = true
 publish = false
 
 [dependencies]
-ephyra = { git = "https://github.com/datadog-labs/ephyra", rev = "3f40a09c0144d358b0f6481e9b126be200c56d43" }
+fastrand = "2"
 miette.workspace = true
 num-bigint.workspace = true
 object = { version = "0.39", default-features = false, features = ["read", "std"] }

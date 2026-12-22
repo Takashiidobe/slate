@@ -1,11 +1,12 @@
 use crate::edges::edges;
 use crate::interp::{Int, IntType, Interpreter, Scalar, Stop};
-use ephyra::source::Source;
+use crate::random::RandomExt;
+use fastrand::Rng;
 use num_bigint::BigInt;
 use slate_ir::ast::{Loc, Span};
 use slate_ir::target_info::TargetInfo;
 use slate_ir::*;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::time::Instant;
 
 const WIDTHS: [u32; 4] = [8, 16, 32, 64];
@@ -53,6 +54,27 @@ pub(crate) enum Mode {
     Expressions,
     Locals,
     ControlFlow,
+    Cast(Integer, Integer),
+}
+
+type Integer = (u32, bool);
+type Cast = (Integer, Integer);
+
+fn int_name((width, signed): Integer) -> String {
+    if width == 1 {
+        return "bool".into();
+    }
+    format!("{}{width}", if signed { 'i' } else { 'u' })
+}
+
+fn parse_int(text: &str) -> Result<(u32, bool), String> {
+    WIDTHS
+        .into_iter()
+        .flat_map(|width| [(width, true), (width, false)])
+        .find(|&ty| int_name(ty) == text)
+        .ok_or_else(|| {
+            format!("invalid integer type {text} (expected i8..i64 or u8..u64 in powers of two)")
+        })
 }
 
 impl Mode {
@@ -62,18 +84,27 @@ impl Mode {
             "expressions" => Ok(Self::Expressions),
             "locals" => Ok(Self::Locals),
             "control-flow" => Ok(Self::ControlFlow),
+            _ if text.starts_with("cast-") => {
+                let (from, to) = text[5..].split_once('-').ok_or("expected cast-FROM-TO")?;
+                let (from, to) = (parse_int(from)?, parse_int(to)?);
+                if from == to {
+                    return Err("cast requires distinct types".into());
+                }
+                Ok(Self::Cast(from, to))
+            }
             _ => Err(format!(
-                "unknown generator mode `{text}` (expected: expr, expressions, locals, control-flow)"
+                "unknown generator mode `{text}` (expected: expr, expressions, locals, control-flow, cast-FROM-TO)"
             )),
         }
     }
 
-    pub(crate) fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> String {
         match self {
-            Self::Expr => "expr",
-            Self::Expressions => "expressions",
-            Self::Locals => "locals",
-            Self::ControlFlow => "control-flow",
+            Self::Expr => "expr".into(),
+            Self::Expressions => "expressions".into(),
+            Self::Locals => "locals".into(),
+            Self::ControlFlow => "control-flow".into(),
+            Self::Cast(from, to) => format!("cast-{}-{}", int_name(from), int_name(to)),
         }
     }
 }
@@ -84,7 +115,7 @@ pub(crate) struct Generator {
 }
 
 struct Tree<'a> {
-    source: Source,
+    source: Rng,
     generator: &'a Generator,
     params: &'a [Span<Parameter>],
 }
@@ -113,14 +144,15 @@ impl Generator {
     pub(crate) fn generate_mode(&self, mode: Mode, seed: u64, depth: u32) -> (Module, Vec<Int>) {
         match mode {
             Mode::Expr => self.generate(seed, depth),
-            Mode::Expressions => self.generate_expressions(seed, depth),
+            Mode::Expressions => self.generate_expressions(seed, depth, None),
+            Mode::Cast(from, to) => self.generate_expressions(seed, depth, Some((from, to))),
             Mode::Locals => self.generate_locals(seed, depth),
             Mode::ControlFlow => self.generate_control_flow(seed, depth),
         }
     }
 
     pub(crate) fn generate_control_flow(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
-        let mut source = Source::new(seed, 8);
+        let mut source = Rng::with_seed(seed);
         let mut module = Module::new(self.target.clone());
         let id = module.fresh_binding();
         let width = *source.pick(&WIDTHS);
@@ -128,7 +160,7 @@ impl Generator {
         let ty = Type::integer(width, signed);
         let mut fixed = Vec::new();
         let mut inputs = Vec::new();
-        for name in &["x", "y"][..source.int(1usize..=2)] {
+        for name in &["x", "y"][..source.usize(1..=2)] {
             fixed.push(span(Parameter {
                 id: module.fresh_binding(),
                 name: Some((*name).into()),
@@ -187,7 +219,7 @@ impl Generator {
     }
 
     pub(crate) fn generate_locals(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
-        let mut source = Source::new(seed, 8);
+        let mut source = Rng::with_seed(seed);
         let mut module = Module::new(self.target.clone());
         let id = module.fresh_binding();
         let width = *source.pick(&WIDTHS);
@@ -195,7 +227,7 @@ impl Generator {
         let ty = Type::integer(width, signed);
         let mut fixed = Vec::new();
         let mut inputs = Vec::new();
-        for name in &["x", "y"][..source.int(1usize..=2)] {
+        for name in &["x", "y"][..source.usize(1..=2)] {
             fixed.push(span(Parameter {
                 id: module.fresh_binding(),
                 name: Some((*name).into()),
@@ -253,8 +285,13 @@ impl Generator {
         (module, inputs)
     }
 
-    pub(crate) fn generate_expressions(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
-        let mut source = Source::new(seed, 8);
+    fn generate_expressions(
+        &self,
+        seed: u64,
+        depth: u32,
+        cast: Option<Cast>,
+    ) -> (Module, Vec<Int>) {
+        let mut source = Rng::with_seed(seed);
         let mut module = Module::new(self.target.clone());
         let id = module.fresh_binding();
         let width = *source.pick(&WIDTHS);
@@ -262,7 +299,7 @@ impl Generator {
         let ty = Type::integer(width, signed);
         let mut fixed = Vec::new();
         let mut inputs = Vec::new();
-        for name in &["x", "y"][..source.int(1usize..=2)] {
+        for name in &["x", "y"][..source.usize(1..=2)] {
             fixed.push(span(Parameter {
                 id: module.fresh_binding(),
                 name: Some((*name).into()),
@@ -289,6 +326,12 @@ impl Generator {
             params: &fixed,
         };
         let result = tree.expr_int(depth);
+        let result = if let Some(((width, signed), (to, to_signed))) = cast {
+            let operand = tree.expr_cast_to(result, &Type::integer(width, signed));
+            tree.expr_cast_to(operand, &Type::integer(to, to_signed))
+        } else {
+            result
+        };
         module.functions.push(span(Function {
             id,
             name: "test".into(),
@@ -315,7 +358,7 @@ impl Generator {
     }
 
     pub(crate) fn generate(&self, seed: u64, depth: u32) -> (Module, Vec<Int>) {
-        let mut source = Source::new(seed, 8);
+        let mut source = Rng::with_seed(seed);
         let mut module = Module::new(self.target.clone());
         let id = module.fresh_binding();
         let width = *source.pick(&WIDTHS);
@@ -323,7 +366,7 @@ impl Generator {
         let ty = Type::integer(width, signed);
         let mut fixed = Vec::new();
         let mut inputs = Vec::new();
-        for name in &["x", "y"][..source.int(1usize..=2)] {
+        for name in &["x", "y"][..source.usize(1..=2)] {
             fixed.push(span(Parameter {
                 id: module.fresh_binding(),
                 name: Some((*name).into()),
@@ -422,7 +465,7 @@ fn let_local(
 }
 
 struct LocalsBuilder<'a> {
-    source: Source,
+    source: Rng,
     generator: &'a Generator,
     module: &'a mut Module,
     params: &'a [Span<Parameter>],
@@ -440,9 +483,9 @@ impl LocalsBuilder<'_> {
     }
 
     fn with_tree<T>(&mut self, f: impl FnOnce(&mut Tree<'_>) -> T) -> T {
-        let seed = self.source.int(0u64..u64::MAX);
+        let seed = self.source.u64(0..u64::MAX);
         let mut tree = Tree {
-            source: Source::new(seed, 8),
+            source: Rng::with_seed(seed),
             generator: self.generator,
             params: self.params,
         };
@@ -647,7 +690,7 @@ impl LocalsBuilder<'_> {
         let ty = self.ty();
         let flag = self.fresh();
         let name = format!("f{}", flag.0);
-        let init = match self.source.int(0u8..=2) {
+        let init = match self.source.u8(0..=2) {
             0 => constant(ty.clone(), 0.into()),
             1 => constant(ty.clone(), 1.into()),
             _ => {
@@ -663,7 +706,7 @@ impl LocalsBuilder<'_> {
         };
         body.push(let_local(flag, name, ty.clone(), Some(init), None, access));
         let cond = self.with_tree(|tree| tree.expr_bool(1));
-        let update_val = match self.source.int(0u8..=3) {
+        let update_val = match self.source.u8(0..=3) {
             0 => constant(ty.clone(), 1.into()),
             1 => constant(ty.clone(), 0.into()),
             2 => {
@@ -750,9 +793,9 @@ impl LocalsBuilder<'_> {
 
     fn build(&mut self, depth: u32) -> Vec<Span<Statement>> {
         let mut body = Vec::new();
-        let count = 2 + self.source.int(0usize..=depth as usize);
+        let count = 2 + self.source.usize(0..=depth as usize);
         for _ in 0..count {
-            match self.source.int(0u8..=5) {
+            match self.source.u8(0..=5) {
                 0 => self.emit_inline_temp(&mut body, depth),
                 1 => self.emit_temp_copy(&mut body),
                 2 => self.emit_dead_temp(&mut body, depth),
@@ -788,7 +831,7 @@ impl LocalsBuilder<'_> {
             bool_const(false)
         } else {
             let ty = self.ty();
-            let (op, a, b) = match self.source.int(0u8..=2) {
+            let (op, a, b) = match self.source.u8(0..=2) {
                 0 => (CompareOp::Eq, 1, 0),
                 1 => (CompareOp::Lt, 2, 1),
                 _ => (CompareOp::Gt, 0, 3),
@@ -858,11 +901,11 @@ impl LocalsBuilder<'_> {
 
     fn emit_block_flatten(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
         let saved = self.ints.len();
-        match self.source.int(0u8..=2) {
+        match self.source.u8(0..=2) {
             0 => {
                 // Plain block without top-level declarations (flattens)
                 let mut inner = Vec::new();
-                let count = self.source.int(1usize..=2);
+                let count = self.source.usize(1..=2);
                 for _ in 0..count {
                     self.mix_expr(&mut inner, depth);
                 }
@@ -897,7 +940,7 @@ impl LocalsBuilder<'_> {
 
     fn emit_labeled_block(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
         let saved = self.ints.len();
-        match self.source.int(0u8..=5) {
+        match self.source.u8(0..=5) {
             0 => {
                 // dissolve: zero breaks to id
                 let id = self.fresh();
@@ -982,7 +1025,7 @@ impl LocalsBuilder<'_> {
                     else_body,
                     folded: None,
                 }));
-                let tail_len = self.source.int(1usize..=2);
+                let tail_len = self.source.usize(1..=2);
                 for _ in 0..tail_len {
                     self.mix_expr(&mut outer_body, depth);
                 }
@@ -1068,7 +1111,7 @@ impl LocalsBuilder<'_> {
         let loop_id = self.fresh();
         let saved = self.ints.len();
         let ty = self.ty();
-        let perturbation = self.source.int(0u8..=9);
+        let perturbation = self.source.u8(0..=9);
         let write_init = perturbation == 9 || self.source.bool_with(0.45);
         let volatile = perturbation == 8;
         let access = Access {
@@ -1077,7 +1120,7 @@ impl LocalsBuilder<'_> {
             align: None,
         };
         let i = self.fresh();
-        let start = match self.source.int(0u8..=3) {
+        let start = match self.source.u8(0..=3) {
             0 | 1 => constant(ty.clone(), 0.into()),
             2 => constant(ty.clone(), 1.into()),
             _ => self.masked_param(1),
@@ -1108,9 +1151,9 @@ impl LocalsBuilder<'_> {
         };
 
         let mut end_local = None;
-        let end = match self.source.int(0u8..=3) {
+        let end = match self.source.u8(0..=3) {
             0 | 1 => {
-                let bound = self.source.int(0u64..=6);
+                let bound = self.source.u64(0..=6);
                 constant(ty.clone(), BigInt::from(bound))
             }
             2 => {
@@ -1143,7 +1186,7 @@ impl LocalsBuilder<'_> {
             }
         };
 
-        let (op, left, right) = match self.source.int(0u8..=3) {
+        let (op, left, right) = match self.source.u8(0..=3) {
             0 => (CompareOp::Lt, read_binding(i, ty.clone(), access), end),
             1 => (CompareOp::Le, read_binding(i, ty.clone(), access), end),
             2 => (CompareOp::Gt, end, read_binding(i, ty.clone(), access)),
@@ -1169,7 +1212,7 @@ impl LocalsBuilder<'_> {
         } else {
             Overflow::Undefined
         };
-        let inc_stmts = match self.source.int(0u8..=2) {
+        let inc_stmts = match self.source.u8(0..=2) {
             0 => vec![write_binding(
                 i,
                 ty.clone(),
@@ -1337,7 +1380,7 @@ impl LocalsBuilder<'_> {
             }));
         }
         if depth > 1 && self.source.bool_with(0.35) {
-            match self.source.int(0u8..=2) {
+            match self.source.u8(0..=2) {
                 0 => self.emit_do_while_zero(&mut loop_body, depth - 1),
                 1 => self.emit_block_flatten(&mut loop_body, depth - 1),
                 _ => self.emit_inline_temp(&mut loop_body, depth - 1),
@@ -1361,7 +1404,7 @@ impl LocalsBuilder<'_> {
         let loop_id = self.fresh();
         let saved = self.ints.len();
         let ty = self.ty();
-        match self.source.int(0u8..=2) {
+        match self.source.u8(0..=2) {
             0 => {
                 // while (false)
                 let mut loop_body = Vec::new();
@@ -1713,9 +1756,9 @@ impl LocalsBuilder<'_> {
         let pool = &self.generator.values[&(width, signed)];
         let mut used = Vec::new();
         let mut cases = Vec::new();
-        let arms = self.source.int(2usize..=3);
+        let arms = self.source.usize(2..=3);
         for _ in 0..arms {
-            let start = pool[self.source.int(0usize..pool.len())].clone();
+            let start = pool[self.source.usize(0..pool.len())].clone();
             if used.contains(&start) {
                 continue;
             }
@@ -1756,7 +1799,7 @@ impl LocalsBuilder<'_> {
 
     fn emit_goto(&mut self, body: &mut Vec<Span<Statement>>, depth: u32) {
         let ty = self.ty();
-        match self.source.int(0u8..=2) {
+        match self.source.u8(0..=2) {
             // Forward skip over a statement into a labeled continuation.
             0 => {
                 let label = self.fresh();
@@ -1786,7 +1829,7 @@ impl LocalsBuilder<'_> {
             1 => {
                 let cnt = self.fresh();
                 let label = self.fresh();
-                let limit = self.source.int(1u64..=3);
+                let limit = self.source.u64(1..=3);
                 body.push(let_local(
                     cnt,
                     format!("g{}_cnt", cnt.0),
@@ -1889,13 +1932,13 @@ impl LocalsBuilder<'_> {
             MemoryOrder::AcqRel,
             MemoryOrder::SeqCst,
         ];
-        let order = orders[self.source.int(0usize..orders.len())].clone();
+        let order = orders[self.source.usize(0..orders.len())].clone();
         let atomicity = Atomicity {
             order: order.clone(),
             scope: SyncScope::System,
         };
         let mk_place = || Place::new(ty.clone(), PlaceKind::Binding(a), atomic_access);
-        match self.source.int(0u8..=3) {
+        match self.source.u8(0..=3) {
             0 => {
                 let rhs = self.int_expr(depth, &ty);
                 body.push(span(Statement::Write {
@@ -1907,7 +1950,7 @@ impl LocalsBuilder<'_> {
             }
             1 => {
                 let delta = self.int_expr(depth, &ty);
-                let op = match self.source.int(0u8..=2) {
+                let op = match self.source.u8(0..=2) {
                     0 => ArithOp::Add,
                     1 => ArithOp::Xor,
                     _ => ArithOp::Or,
@@ -1998,9 +2041,9 @@ impl LocalsBuilder<'_> {
             Access::default(),
         ));
         self.acc = Some(acc);
-        let count = 2 + self.source.int(0usize..=depth as usize);
+        let count = 2 + self.source.usize(0..=depth as usize);
         for _ in 0..count {
-            match self.source.int(0u8..=11) {
+            match self.source.u8(0..=11) {
                 0 => self.emit_do_while_zero(&mut body, depth),
                 1 => self.emit_block_flatten(&mut body, depth),
                 2 => self.emit_labeled_block(&mut body, depth),
@@ -2011,12 +2054,12 @@ impl LocalsBuilder<'_> {
                 7 => self.emit_switch(&mut body, depth),
                 8 => self.emit_goto(&mut body, depth),
                 9 => self.emit_atomic(&mut body, depth),
-                10 => match self.source.int(0u8..=2) {
+                10 => match self.source.u8(0..=2) {
                     0 => self.emit_inline_temp(&mut body, depth),
                     1 => self.emit_temp_copy(&mut body),
                     _ => self.emit_dead_temp(&mut body, depth),
                 },
-                _ => match self.source.int(0u8..=2) {
+                _ => match self.source.u8(0..=2) {
                     0 => self.emit_decl_init(&mut body, depth),
                     1 => self.emit_truth_local(&mut body, depth),
                     _ => self.emit_bool_temp_branch(&mut body),
@@ -2209,7 +2252,7 @@ impl Tree<'_> {
                 },
             );
         }
-        match self.source.int(0u8..=9) {
+        match self.source.u8(0..=9) {
             0..=2 => self.cast(left),
             3 => self.compare(left),
             4 if depth >= 2 => {
@@ -2352,7 +2395,7 @@ impl Tree<'_> {
                 },
             );
         }
-        match self.source.int(0u8..=7) {
+        match self.source.u8(0..=7) {
             0..=1 => {
                 let inner = self.expr_bool(depth - 1);
                 self.not_bool(inner)
@@ -2396,7 +2439,7 @@ impl Tree<'_> {
             }
             4 => {
                 let cond = self.expr_bool(depth - 1);
-                let (then_value, else_value) = match self.source.int(0u8..=3) {
+                let (then_value, else_value) = match self.source.u8(0..=3) {
                     0 => (bool_const(true), bool_const(false)),
                     1 => (bool_const(false), bool_const(true)),
                     2 => (bool_const(true), self.expr_bool(0)),
@@ -2454,7 +2497,7 @@ impl Tree<'_> {
             }
             return self.read();
         }
-        match self.source.int(0u8..=9) {
+        match self.source.u8(0..=9) {
             0..=2 => {
                 let inner = self.expr_int(depth - 1);
                 self.expr_cast(inner)
@@ -2463,7 +2506,7 @@ impl Tree<'_> {
                 let cond = self.expr_bool(depth - 1);
                 let ty = self.params[0].ty.clone();
                 if self.source.bool_with(0.65) {
-                    let (then_value, else_value) = match self.source.int(0u8..=3) {
+                    let (then_value, else_value) = match self.source.u8(0..=3) {
                         0 => (
                             constant(ty.clone(), 1.into()),
                             constant(ty.clone(), 0.into()),
@@ -2540,23 +2583,63 @@ impl Tree<'_> {
     }
 }
 
+#[derive(serde::Serialize)]
+struct Hit {
+    family: &'static str,
+    operation: String,
+    input: String,
+    output: String,
+    first_seed: u64,
+    nodes: u64,
+}
+
 #[derive(Default)]
-struct Coverage(HashSet<(u8, u8, u32, bool, u32, bool)>);
+struct Coverage {
+    seed: u64,
+    hits: BTreeMap<(&'static str, u8, Integer, Integer), Hit>,
+}
 
 impl ReadVisitor for Coverage {
     fn value(&mut self, v: &Value) {
-        let (family, op, input) = match &v.node.value {
-            ValueKind::Arith { op, left, .. } => (0, *op as u8, &left.ty),
-            ValueKind::Compare { op, left, .. } => (1, *op as u8, &left.ty),
-            ValueKind::Convert { kind, operand, .. } => (2, *kind as u8, &operand.ty),
-            ValueKind::Conditional { condition, .. } => (3, 0, &condition.ty),
-            ValueKind::Unary { op, operand, .. } => (4, *op as u8, &operand.ty),
-            ValueKind::Logical { op, left, .. } => (5, *op as u8, &left.ty),
-            _ => return,
+        let mut record = |family, op, input: &Type, name: std::fmt::Arguments<'_>| {
+            let input = input.integer_bits().unwrap();
+            let output = v.ty.integer_bits().unwrap();
+            self.hits
+                .entry((family, op, input, output))
+                .or_insert_with(|| Hit {
+                    family,
+                    operation: name.to_string(),
+                    input: int_name(input),
+                    output: int_name(output),
+                    first_seed: self.seed,
+                    nodes: 0,
+                })
+                .nodes += 1;
         };
-        let (a, b) = input.integer_bits().unwrap();
-        let (c, d) = v.ty.integer_bits().unwrap();
-        self.0.insert((family, op, a, b, c, d));
+        match &v.node.value {
+            ValueKind::Arith { op, left, .. } => {
+                record("arith", *op as u8, &left.ty, format_args!("{op:?}"))
+            }
+            ValueKind::Compare { op, left, .. } => {
+                record("compare", *op as u8, &left.ty, format_args!("{op:?}"))
+            }
+            ValueKind::Convert { kind, operand, .. } => record(
+                "convert",
+                *kind as u8,
+                &operand.ty,
+                format_args!("{kind:?}"),
+            ),
+            ValueKind::Conditional { condition, .. } => {
+                record("conditional", 0, &condition.ty, format_args!("Conditional"))
+            }
+            ValueKind::Unary { op, operand, .. } => {
+                record("unary", *op as u8, &operand.ty, format_args!("{op:?}"))
+            }
+            ValueKind::Logical { op, left, .. } => {
+                record("logical", *op as u8, &left.ty, format_args!("{op:?}"))
+            }
+            _ => (),
+        }
     }
 }
 
@@ -2565,6 +2648,7 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut cases = None;
     let mut depth = 5;
     let mut dump = false;
+    let mut json = false;
     let mut mode = Mode::Expr;
     while let Some(flag) = args.next() {
         let mut value = || {
@@ -2582,8 +2666,12 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--depth" => depth = number()?,
             "--mode" => mode = Mode::parse(&value()?)?,
             "--dump" => dump = true,
+            "--coverage-json" => json = true,
             _ => return Err(format!("unknown fuzz-ir option {flag}")),
         }
+    }
+    if dump && json {
+        return Err("--dump and --coverage-json both require stdout".into());
     }
     let cases = cases.unwrap_or(if dump { 1 } else { 1000 });
     if !(1..=5).contains(&depth) || cases == 0 || (dump && cases != 1) {
@@ -2603,14 +2691,15 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         };
         let failure = |reason: String| {
             format!(
-                "{reason}\nreplay with slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump"
+                "{reason}\nreplay with slate-fuzz fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump"
             )
         };
         if dump {
             println!("{}", module.display(false));
         }
-        slate_ephyra::validate(&module)
+        slate_fuzz::validate(&module)
             .map_err(|e| failure(format!("valid={offset} rejected=1 invalid IR: {e}")))?;
+        coverage.seed = current;
         walk_module_ref(&module, &mut coverage);
         if dump {
             eprintln!(
@@ -2643,11 +2732,20 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             other => return Err(failure(format!("unexpected outcome: {other:?}"))),
         }
     }
-    if !dump {
+    if json {
+        println!(
+            "{}",
+            serde_json::json!({
+                "seed": seed, "mode": mode.name(), "depth": depth, "valid": cases,
+                "returns": returns, "ub": ub, "traps": traps,
+                "coverage": coverage.hits.into_values().collect::<Vec<_>>(),
+            })
+        );
+    } else if !dump {
         let rate = cases as f64 / start.elapsed().as_secs_f64();
         println!(
             "seed={seed} valid={cases} rejected=0 returns={returns} ub={ub} traps={traps} combinations={} modules/s={rate:.0}",
-            coverage.0.len()
+            coverage.hits.len()
         );
     }
     Ok(())
@@ -2673,12 +2771,42 @@ mod tests {
     }
 
     #[test]
+    fn cast_mode_covers_requested_types_and_records_first_seed() {
+        let generator = Generator::new();
+        for (name, op, input, output) in [
+            ("cast-i64-i8", "Truncate", "i64", "i8"),
+            ("cast-u8-u32", "Widen", "u8", "u32"),
+            ("cast-i16-u16", "Reinterpret", "i16", "u16"),
+        ] {
+            let mode = Mode::parse(name).unwrap();
+            assert_eq!(mode.name(), name);
+            let mut coverage = Coverage::default();
+            for seed in 27..43 {
+                let (module, _) = generator.generate_mode(mode, seed, 4);
+                slate_fuzz::validate(&module).unwrap();
+                coverage.seed = seed;
+                walk_module_ref(&module, &mut coverage);
+            }
+            let hit = coverage
+                .hits
+                .values()
+                .find(|h| h.operation == op && h.input == input && h.output == output)
+                .unwrap();
+            assert_eq!(hit.first_seed, 27);
+            assert!(hit.nodes >= 16);
+        }
+        for bad in ["cast-i8-i8", "cast-i7-u32", "cast-i64"] {
+            assert!(Mode::parse(bad).is_err());
+        }
+    }
+
+    #[test]
     fn generated_cases_replay() {
         let generator = Generator::new();
         for seed in 0..512 {
             let depth = 1 + (seed % 5) as u32;
             let (module, args) = generator.generate(seed, depth);
-            slate_ephyra::validate(&module).unwrap();
+            slate_fuzz::validate(&module).unwrap();
             walk_module_ref(&module, &mut CheckEdges(&generator));
             for arg in &args {
                 assert!(generator.values[&(arg.ty.width, arg.ty.signed)].contains(&arg.value));
@@ -2689,7 +2817,7 @@ mod tests {
             assert_eq!(args, inputs);
             let parsed = slate_ir::parse::parse_module(&text)
                 .unwrap_or_else(|e| panic!("seed {seed}: {e}\n{text}"));
-            slate_ephyra::validate(&parsed).unwrap();
+            slate_fuzz::validate(&parsed).unwrap();
             let evaluate = |m: &Module| match Interpreter::new(m).run(
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),
@@ -2707,15 +2835,15 @@ mod tests {
         let generator = Generator::new();
         for seed in 0..256 {
             let depth = 1 + (seed % 5) as u32;
-            let (module, args) = generator.generate_expressions(seed, depth);
-            slate_ephyra::validate(&module).unwrap();
+            let (module, args) = generator.generate_mode(Mode::Expressions, seed, depth);
+            slate_fuzz::validate(&module).unwrap();
             let text = module.display(false).to_string();
-            let (again, inputs) = generator.generate_expressions(seed, depth);
+            let (again, inputs) = generator.generate_mode(Mode::Expressions, seed, depth);
             assert_eq!(text, again.display(false).to_string());
             assert_eq!(args, inputs);
             let parsed = slate_ir::parse::parse_module(&text)
                 .unwrap_or_else(|e| panic!("seed {seed}: {e}\n{text}"));
-            slate_ephyra::validate(&parsed).unwrap();
+            slate_fuzz::validate(&parsed).unwrap();
             let evaluate = |m: &Module| match Interpreter::new(m).run(
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),
@@ -2734,14 +2862,14 @@ mod tests {
         for seed in 0..256 {
             let depth = 1 + (seed % 5) as u32;
             let (module, args) = generator.generate_locals(seed, depth);
-            slate_ephyra::validate(&module).unwrap();
+            slate_fuzz::validate(&module).unwrap();
             let text = module.display(false).to_string();
             let (again, inputs) = generator.generate_locals(seed, depth);
             assert_eq!(text, again.display(false).to_string());
             assert_eq!(args, inputs);
             let parsed = slate_ir::parse::parse_module(&text)
                 .unwrap_or_else(|e| panic!("seed {seed}: {e}\n{text}"));
-            slate_ephyra::validate(&parsed).unwrap();
+            slate_fuzz::validate(&parsed).unwrap();
             let evaluate = |m: &Module| match Interpreter::new(m).run(
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),
@@ -2760,14 +2888,14 @@ mod tests {
         for seed in 0..256 {
             let depth = 1 + (seed % 5) as u32;
             let (module, args) = generator.generate_control_flow(seed, depth);
-            slate_ephyra::validate(&module).unwrap();
+            slate_fuzz::validate(&module).unwrap();
             let text = module.display(false).to_string();
             let (again, inputs) = generator.generate_control_flow(seed, depth);
             assert_eq!(text, again.display(false).to_string());
             assert_eq!(args, inputs);
             let parsed = slate_ir::parse::parse_module(&text)
                 .unwrap_or_else(|e| panic!("seed {seed}: {e}\n{text}"));
-            slate_ephyra::validate(&parsed).unwrap();
+            slate_fuzz::validate(&parsed).unwrap();
             let evaluate = |m: &Module| match Interpreter::new(m).run(
                 &m.functions[0],
                 args.iter().cloned().map(Scalar::Int).collect(),

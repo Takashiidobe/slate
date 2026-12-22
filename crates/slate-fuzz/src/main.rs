@@ -11,14 +11,16 @@ mod native;
 mod pack;
 mod passes;
 mod program;
+mod random;
 mod refine;
 mod run;
 mod rustc;
 mod shrink;
 mod slate;
 
+use crate::random::RandomExt;
 use config::{CaseConfig, Flavor, TARGETS};
-use ephyra::source::Source;
+use fastrand::Rng;
 use program::Program;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -27,31 +29,31 @@ use std::time::Instant;
 pub(crate) const STACK_SIZE: usize = 256 << 20;
 
 const USAGE: &str = "usage:
-  slate-ephyra fuzz [--flavor clang,gcc,msvc] [--target T,..] [--std S,..] [--configs N]
+  slate-fuzz fuzz [--flavor clang,gcc,msvc] [--target T,..] [--std S,..] [--configs N]
                     [--cases N] [--checks N] [--depth N] [--max-flags N] [--pairs]
                     [--seed N] [--jobs N] [--out DIR] [--shrink-rounds N]
-  slate-ephyra fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow] [--dump]
-  slate-ephyra fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
+  slate-fuzz fuzz-ir [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow|cast-FROM-TO] [--dump|--coverage-json]
+  slate-fuzz fuzz-passes [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow|cast-FROM-TO]
                            [--fixtures PATH..] [--mutate N] [--passes P,..|all] [--slot before|after|both] [--inputs N]
                            [--edge-limit N] [--exhaustive-bits N] [--jobs N] [--no-shrink] [--shrink-budget N]
-  slate-ephyra mutate FILE.c|FILE.ir [--seed N] [--steps N] [--dump] [COMPILER ARGS..]
-  slate-ephyra fuzz-lowering [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
+  slate-fuzz mutate FILE.c|FILE.ir [--seed N] [--steps N] [--dump] [COMPILER ARGS..]
+  slate-fuzz fuzz-lowering [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow|cast-FROM-TO]
                              [--inputs N] [--pack N] [--jobs N] [--debug-assertions] [--out DIR]
-  slate-ephyra fuzz-facts [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow]
+  slate-fuzz fuzz-facts [--seed N] [--cases N] [--depth 1..5] [--mode expr|expressions|locals|control-flow|cast-FROM-TO]
                           [--fixtures PATH..] [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--jobs N]
                           [--no-shrink] [--shrink-budget N]
-  slate-ephyra check-facts FILE.c|FILE.ir [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--seed N]
+  slate-fuzz check-facts FILE.c|FILE.ir [--inputs N] [--edge-limit N] [--exhaustive-bits N] [--seed N]
                            [COMPILER ARGS..]
-  slate-ephyra passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
+  slate-fuzz passes FILE.c|FILE.ir [--passes P,..|all] [--slot before|after|both]
                       [--pipeline] [--inputs N] [--seed N] [--dump] [--emit-c DIR]
                       [COMPILER ARGS..]
-  slate-ephyra rustc-bench FILE.c|DIR.. [--target T] [--check] [--run] [--jobs N] [--pack N]
+  slate-fuzz rustc-bench FILE.c|DIR.. [--target T] [--check] [--run] [--jobs N] [--pack N]
                            [--debug-assertions] [--out DIR]
-  slate-ephyra repro FIXTURE.c
-  slate-ephyra validate FILE.c|FILE.ir [COMPILER ARGS..]
-  slate-ephyra interp FILE.c|FILE.ir [COMPILER ARGS..]
-  slate-ephyra lift FILE.c|FILE.ir [COMPILER ARGS..]
-  slate-ephyra refine SOURCE.c|.ir TARGET.c|.ir [--inputs N] [--seed N] [--emit-c DIR]
+  slate-fuzz repro FIXTURE.c
+  slate-fuzz validate FILE.c|FILE.ir [COMPILER ARGS..]
+  slate-fuzz interp FILE.c|FILE.ir [COMPILER ARGS..]
+  slate-fuzz lift FILE.c|FILE.ir [COMPILER ARGS..]
+  slate-fuzz refine SOURCE.c|.ir TARGET.c|.ir [--inputs N] [--seed N] [--emit-c DIR]
                       [COMPILER ARGS..]";
 
 pub fn workspace() -> PathBuf {
@@ -94,7 +96,7 @@ fn parse(mut raw: impl Iterator<Item = String>) -> Result<Args, String> {
             cases: 20,
             checks: 100,
             depth: 3,
-            out: workspace().join("target/ephyra"),
+            out: workspace().join("target/slate-fuzz"),
             shrink_rounds: 40,
         },
     };
@@ -157,7 +159,7 @@ fn standards_for(args: &Args, flavor: Flavor) -> Vec<String> {
 }
 
 fn configs(args: &Args) -> Vec<CaseConfig> {
-    let mut g = Source::new(args.seed, 8);
+    let mut g = Rng::with_seed(args.seed);
     let mut out = Vec::new();
     if args.pairs {
         for &flavor in &args.flavors {
@@ -191,10 +193,10 @@ fn configs(args: &Args) -> Vec<CaseConfig> {
         }
         let target = *g.pick(&targets);
         let mut flags: Vec<&str> = config::flags_for(flavor, target);
-        let count = g.int(0..=args.max_flags.min(flags.len()));
+        let count = g.usize(0..=args.max_flags.min(flags.len()));
         let mut chosen = Vec::new();
         for _ in 0..count {
-            let index = g.index(flags.len());
+            let index = g.usize(0..flags.len());
             chosen.push(flags.swap_remove(index).to_owned());
         }
         out.push(CaseConfig {
@@ -329,7 +331,7 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
         }
     }
     let command = format!(
-        "slate-ephyra refine {} {} {}",
+        "slate-fuzz refine {} {} {}",
         source.display(),
         target.display(),
         args.join(" ")
@@ -345,11 +347,11 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    if let Err(error) = slate_ephyra::validate(&source.module) {
+    if let Err(error) = slate_fuzz::validate(&source.module) {
         eprintln!("invalid source IR: {error}");
         return ExitCode::FAILURE;
     }
-    if let Err(error) = slate_ephyra::validate(&target.module) {
+    if let Err(error) = slate_fuzz::validate(&target.module) {
         println!("violation: invalid target IR: {error}");
         return ExitCode::FAILURE;
     }
@@ -424,7 +426,7 @@ fn check_facts(path: &Path, raw: Vec<String>) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    if let Err(error) = slate_ephyra::validate(&program.module) {
+    if let Err(error) = slate_fuzz::validate(&program.module) {
         eprintln!("invalid source IR: {error}");
         return ExitCode::FAILURE;
     }
@@ -520,7 +522,7 @@ fn check_passes(path: &Path, raw: Vec<String>) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    if let Err(error) = slate_ephyra::validate(&program.module) {
+    if let Err(error) = slate_fuzz::validate(&program.module) {
         eprintln!("invalid source IR: {error}");
         return ExitCode::FAILURE;
     }
@@ -681,7 +683,7 @@ fn main() -> ExitCode {
                         return ExitCode::FAILURE;
                     };
                     match Program::load(Path::new(&path), &raw.collect::<Vec<_>>()) {
-                        Ok(program) => match slate_ephyra::validate(&program.module) {
+                        Ok(program) => match slate_fuzz::validate(&program.module) {
                             Ok(()) => {
                                 println!("valid");
                                 ExitCode::SUCCESS

@@ -116,7 +116,7 @@ fn check_step_cached(
 ) -> (StepResult, String, Option<refine::CachedModule>) {
     let target_text = target.display(false).to_string();
     let changed = source_text != target_text;
-    if changed && let Err(error) = slate_ephyra::validate(&target) {
+    if changed && let Err(error) = slate_fuzz::validate(&target) {
         return (
             StepResult {
                 pass,
@@ -329,7 +329,7 @@ pub(crate) fn load_fixture(path: &Path) -> Result<Program, String> {
             .collect();
     }
     let program = Program::load(path, &args)?;
-    slate_ephyra::validate(&program.module).map_err(|e| format!("invalid source IR: {e}"))?;
+    slate_fuzz::validate(&program.module).map_err(|e| format!("invalid source IR: {e}"))?;
     Ok(program)
 }
 
@@ -508,7 +508,7 @@ fn shrink_invalid_pass(
         let Ok(target) = apply_pass(cand, pass, slot) else {
             return false;
         };
-        slate_ephyra::validate(&target).is_err_and(|err| err.rule == rule)
+        slate_fuzz::validate(&target).is_err_and(|err| err.rule == rule)
     });
     let target = apply_pass(&shrunk, pass, slot).unwrap_or_else(|_| shrunk.clone());
     (shrunk, target, evals)
@@ -527,7 +527,7 @@ fn shrink_verdict_pass(
             let Ok(target) = apply_pass(cand, pass, slot) else {
                 return false;
             };
-            slate_ephyra::validate(&target).is_ok()
+            slate_fuzz::validate(&target).is_ok()
                 && refine::check_pinned(cand, &target, fn_name, input)
                     == Some(refine::Judgement::Violation)
         }),
@@ -622,7 +622,7 @@ fn fuzz_fixtures(
                 entry.changed += 1;
             }
             if let Some(error) = &step.invalid {
-                let rule = slate_ephyra::validate(&step.target)
+                let rule = slate_fuzz::validate(&step.target)
                     .map_err(|v| v.rule)
                     .err()
                     .unwrap_or_default();
@@ -749,7 +749,7 @@ fn fuzz_inner(
         } else {
             module
         };
-        if let Err(error) = slate_ephyra::validate(&module) {
+        if let Err(error) = slate_fuzz::validate(&module) {
             return Err(format!(
                 "invalid source IR at seed {current} depth {depth}: {error}"
             ));
@@ -790,7 +790,7 @@ fn fuzz_inner(
                 entry.changed += 1;
             }
             if let Some(error) = &step.invalid {
-                let rule = slate_ephyra::validate(&step.target)
+                let rule = slate_fuzz::validate(&step.target)
                     .map_err(|v| v.rule)
                     .err()
                     .unwrap_or_default();
@@ -801,7 +801,7 @@ fn fuzz_inner(
                 };
                 return Err(format!(
                     "pass {} [{}] produced invalid IR at seed {current} depth {depth}: {error}\n\
-                     replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
+                     replay: slate-fuzz fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
                      shrunk: {evals} evals\n\
                      --- source ---\n{}\n\
                      --- target ---\n{}",
@@ -842,7 +842,7 @@ fn fuzz_inner(
                         let lifted = format_lifted_section(&shrunk_src, name, verdict);
                         return Err(format!(
                             "pass {} [{}] @{name} at seed {current} depth {depth}: {line}\n\
-                             replay: slate-ephyra fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
+                             replay: slate-fuzz fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
                              shrunk: {evals} evals\n\
                              --- source ---\n{}\n\
                              --- target ---\n{}{lifted}",
@@ -877,7 +877,7 @@ mod tests {
         assert_eq!(selected.len(), PASSES.len() - DEFAULT_SKIP.len());
         let after = apply_pipeline(&module, &Passes::default());
         assert_eq!(module.display(false).to_string(), before);
-        slate_ephyra::validate(&after).unwrap();
+        slate_fuzz::validate(&after).unwrap();
     }
 
     #[test]

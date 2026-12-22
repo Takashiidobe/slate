@@ -84,7 +84,7 @@ fn spell(value: &Option<Scalar>) -> String {
 
 fn prepare(generator: &Generator, options: &Options, seed: u64) -> Prepared {
     let (mut module, _) = generator.generate_mode(options.mode, seed, options.depth);
-    if let Err(error) = slate_ephyra::validate(&module) {
+    if let Err(error) = slate_fuzz::validate(&module) {
         return Prepared::Finding(format!("generated invalid IR: {error}"));
     }
     let function = format!("test_{seed}");
@@ -192,7 +192,7 @@ pub fn fuzz(raw: impl Iterator<Item = String>) -> Result<(), String> {
     let runtime = Runtime::prepare(&options.target, options.debug_assertions)?;
     let replay = |seed: u64| {
         format!(
-            "replay: slate-ephyra fuzz-lowering --target {} --seed {seed} --cases 1 --depth {} --mode {} --out DIR",
+            "replay: slate-fuzz fuzz-lowering --target {} --seed {seed} --cases 1 --depth {} --mode {} --out DIR",
             options.target,
             options.depth,
             options.mode.name()

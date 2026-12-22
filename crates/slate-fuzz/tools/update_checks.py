@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Regenerate the CHECK lines of slate-ephyra interp and refine fixtures."""
+"""Regenerate the CHECK lines of slate-fuzz interp and refine fixtures."""
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BINARY = ROOT / "target/test-cache/release/slate-ephyra"
-FIXTURES = ROOT / "crates/slate-ephyra/tests/fixtures"
+BINARY = ROOT / "target/test-cache/release/slate-fuzz"
+FIXTURES = ROOT / "crates/slate-fuzz/tests/fixtures"
 DIRECTIVES = {"interp": "// INTERP-ARGS:", "refine": "// REFINE-ARGS:"}
 
 

@@ -45,7 +45,7 @@ pub fn compile(config: &CaseConfig, source: &str) -> Result<Compiled, Failed> {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    if let Some(dump) = std::env::var_os("SLATE_EPHYRA_DUMP") {
+    if let Some(dump) = std::env::var_os("SLATE_FUZZ_DUMP") {
         let dump = std::path::Path::new(&dump);
         let stem = format!(
             "{}-{}",

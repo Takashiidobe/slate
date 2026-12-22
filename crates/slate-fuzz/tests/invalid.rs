@@ -1,4 +1,4 @@
-use slate_ephyra::validate;
+use slate_fuzz::validate;
 use slate_ir::{Module, Statement, Type, ValueKind};
 use std::process::Command;
 
@@ -71,7 +71,7 @@ fn validate_cli() {
         ("invalid.tgt.ir", false),
         ("invalid.c", true),
     ] {
-        let output = Command::new(env!("CARGO_BIN_EXE_slate-ephyra"))
+        let output = Command::new(env!("CARGO_BIN_EXE_slate-fuzz"))
             .args(["validate", &format!("tests/fixtures/refine/{fixture}")])
             .output()
             .unwrap();

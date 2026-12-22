@@ -194,7 +194,7 @@ fn vendor_crate(name: &str, dest: &Path) -> Result<PathBuf, String> {
 
 fn runtime_manifest(vendor: &Path, debug_assertions: bool) -> Result<String, String> {
     let mut manifest =
-        cargo_toml::Manifest::new("ephyra_runtime", "0.0.0", cargo_toml::Edition::E2024);
+        cargo_toml::Manifest::new("fuzz_runtime", "0.0.0", cargo_toml::Edition::E2024);
     manifest.workspace = Some(cargo_toml::Workspace {});
     for name in DIRECT {
         let mut dependency = cargo_toml::Dependency::path(vendor.join(name));
@@ -224,7 +224,7 @@ impl Runtime {
     pub fn prepare(triple: &str, debug_assertions: bool) -> Result<Self, String> {
         let toolchain = toolchain(triple)?;
         let root = crate::workspace()
-            .join("target/test-cache/ephyra-runtime")
+            .join("target/test-cache/fuzz-runtime")
             .join(if debug_assertions {
                 format!("{triple}-debug-assertions")
             } else {

@@ -398,7 +398,7 @@ fn case_lines(source: &str, cases: usize) -> Vec<Range<usize>> {
 
 fn call_arm(index: usize, call: &Call) -> String {
     let arguments: Vec<String> = (0..call.arity)
-        .map(|k| format!("__slate_ephyra_arg(argv, at + {k}).parse().unwrap()"))
+        .map(|k| format!("__slate_fuzz_arg(argv, at + {k}).parse().unwrap()"))
         .collect();
     let invoke = format!(
         "println!(\"{{:?}}\", unsafe {{ case_{index}::{}({}) }})",
@@ -427,7 +427,7 @@ fn dispatcher(cases: &[Case], std_arguments: bool) -> String {
         if let Some(call) = &case.call {
             calls.push_str(&call_arm(index, call));
             arms.push_str(&format!(
-                "        {index} => {{ __slate_ephyra_call({index}, argv, 2, argc as usize); 0 }}\n"
+                "        {index} => {{ __slate_fuzz_call({index}, argv, 2, argc as usize); 0 }}\n"
             ));
         } else if has_entry(&case.program) {
             arms.push_str(&format!(
@@ -439,13 +439,13 @@ fn dispatcher(cases: &[Case], std_arguments: bool) -> String {
         (String::new(), String::new())
     } else {
         (
-            "    if __slate_ephyra_arg(argv, 1) == \"multi\" {
+            "    if __slate_fuzz_arg(argv, 1) == \"multi\" {
         let mut at = 2;
         while at + 1 < argc as usize {
-            let case: usize = __slate_ephyra_arg(argv, at).parse().unwrap();
-            let count: usize = __slate_ephyra_arg(argv, at + 1).parse().unwrap();
+            let case: usize = __slate_fuzz_arg(argv, at).parse().unwrap();
+            let count: usize = __slate_fuzz_arg(argv, at + 1).parse().unwrap();
             println!(\"#{case}\");
-            __slate_ephyra_call(case, argv, at + 2, at + 2 + count);
+            __slate_fuzz_call(case, argv, at + 2, at + 2 + count);
             at += 2 + count;
         }
         return 0;
@@ -454,11 +454,11 @@ fn dispatcher(cases: &[Case], std_arguments: bool) -> String {
             .to_string(),
             format!(
                 "
-fn __slate_ephyra_arg(argv: *mut *mut core::ffi::c_char, at: usize) -> &'static str {{
+fn __slate_fuzz_arg(argv: *mut *mut core::ffi::c_char, at: usize) -> &'static str {{
     unsafe {{ core::ffi::CStr::from_ptr(*argv.add(at)) }}.to_str().unwrap()
 }}
 
-fn __slate_ephyra_call(case: usize, argv: *mut *mut core::ffi::c_char, start: usize, end: usize) {{
+fn __slate_fuzz_call(case: usize, argv: *mut *mut core::ffi::c_char, start: usize, end: usize) {{
     match case {{
 {calls}        _ => {{}}
     }}

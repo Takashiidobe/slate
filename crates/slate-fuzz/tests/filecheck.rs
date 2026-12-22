@@ -39,7 +39,7 @@ fn refine_target(fixture: &Path) -> Result<PathBuf, String> {
 
 fn check(fixture: &Path, command: &str) -> Result<(), String> {
     let source = std::fs::read_to_string(fixture).map_err(|e| e.to_string())?;
-    let mut run = Command::new(env!("CARGO_BIN_EXE_slate-ephyra"));
+    let mut run = Command::new(env!("CARGO_BIN_EXE_slate-fuzz"));
     run.arg(command).arg(fixture);
     if command == "refine" {
         run.arg(refine_target(fixture)?)
@@ -187,7 +187,7 @@ fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
     if source.lines().any(|line| line.trim() == "// INTERP-ONLY") {
         return Ok(());
     }
-    let binary = env!("CARGO_BIN_EXE_slate-ephyra");
+    let binary = env!("CARGO_BIN_EXE_slate-fuzz");
     let output = Command::new(binary)
         .arg("lift")
         .arg(fixture)

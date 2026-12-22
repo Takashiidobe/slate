@@ -15,7 +15,7 @@ bin-dir = "{ bin }{ binary-ext }"
 pkg-fmt = "tgz"
 
 [features]
-# in-memory constant evaluation for the slate-ephyra fold fuzzer; never in a release build
+# in-memory constant evaluation for the slate-fuzz fold fuzzer; never in a release build
 test-hooks = []
 
 [dependencies]
