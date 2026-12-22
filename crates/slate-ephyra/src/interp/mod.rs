@@ -219,11 +219,12 @@ enum Flow {
     Next,
     Break(BindingId),
     Continue(BindingId),
+    Goto(BindingId),
     Return(Option<Val>),
 }
 
 #[derive(Clone, Copy)]
-enum SwitchStep {
+enum JumpStep {
     Index(usize),
     Then,
     Else,
@@ -994,6 +995,13 @@ impl<'m> Interpreter<'m> {
             Flow::Break(_) | Flow::Continue(_) => {
                 unsupported(format!("break or continue out of @{}", function.name))
             }
+            Flow::Goto(label) => Err(Stop::Ub {
+                kind: UbKind::InvalidPointer,
+                at: Site {
+                    op: format!("goto %{} in @{}", label.0, function.name),
+                    loc: None,
+                },
+            }),
         }
     }
 
@@ -1008,18 +1016,64 @@ impl<'m> Interpreter<'m> {
         result
     }
 
-    fn block(
+    fn run_slice_raw(
         &mut self,
         statements: &'m [slate_ir::ast::Span<Statement>],
+        start: usize,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
-        for statement in statements {
-            match self.statement(statement, obs)? {
+        for span in &statements[start..] {
+            match self.statement(&span.value, obs)? {
                 Flow::Next => {}
                 flow => return Ok(flow),
             }
         }
         Ok(Flow::Next)
+    }
+
+    fn finish_goto_in_block(
+        &mut self,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        mut flow: Flow,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        while let Flow::Goto(label) = flow {
+            let Some(target) = self.find_label_target(label, statements) else {
+                return Ok(Flow::Goto(label));
+            };
+            flow = self.enter_jump_block(statements, &target, obs)?;
+        }
+        Ok(flow)
+    }
+
+    fn finish_goto_in_if(
+        &mut self,
+        then_body: &'m [slate_ir::ast::Span<Statement>],
+        else_body: Option<&'m [slate_ir::ast::Span<Statement>]>,
+        mut flow: Flow,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        while let Flow::Goto(label) = flow {
+            if let Some(target) = self.find_label_target(label, then_body) {
+                flow = self.enter_jump_scoped_block(then_body, &target, obs)?;
+            } else if let Some(else_body) = else_body
+                && let Some(target) = self.find_label_target(label, else_body)
+            {
+                flow = self.enter_jump_scoped_block(else_body, &target, obs)?;
+            } else {
+                return Ok(Flow::Goto(label));
+            }
+        }
+        Ok(flow)
+    }
+
+    fn block(
+        &mut self,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        let flow = self.run_slice_raw(statements, 0, obs)?;
+        self.finish_goto_in_block(statements, flow, obs)
     }
 
     fn condition(
@@ -1040,7 +1094,7 @@ impl<'m> Interpreter<'m> {
     ) -> ValOutcome {
         match self.block(&evaluation.statements, obs)? {
             Flow::Next => self.eval_val(&evaluation.value, obs),
-            Flow::Break(_) | Flow::Continue(_) | Flow::Return(_) => {
+            Flow::Break(_) | Flow::Continue(_) | Flow::Goto(_) | Flow::Return(_) => {
                 unsupported("control flow out of an evaluation")
             }
         }
@@ -1093,11 +1147,11 @@ impl<'m> Interpreter<'m> {
         switch: BindingId,
         disc: &BigInt,
         statements: &'m [slate_ir::ast::Span<Statement>],
-        path: &mut Vec<SwitchStep>,
-        default: &mut Option<Vec<SwitchStep>>,
-    ) -> Result<Option<Vec<SwitchStep>>, Stop> {
+        path: &mut Vec<JumpStep>,
+        default: &mut Option<Vec<JumpStep>>,
+    ) -> Result<Option<Vec<JumpStep>>, Stop> {
         for (idx, span) in statements.iter().enumerate() {
-            path.push(SwitchStep::Index(idx));
+            path.push(JumpStep::Index(idx));
             match &span.value {
                 Statement::Case {
                     switch: owner,
@@ -1135,7 +1189,8 @@ impl<'m> Interpreter<'m> {
                 | Statement::MacroExpansion { body, .. }
                 | Statement::While { body, .. }
                 | Statement::DoWhile { body, .. }
-                | Statement::For { body, .. } => {
+                | Statement::For { body, .. }
+                | Statement::Label { body, .. } => {
                     if let Some(found) =
                         self.find_switch_target(switch, disc, body, path, default)?
                     {
@@ -1147,14 +1202,14 @@ impl<'m> Interpreter<'m> {
                     else_body,
                     ..
                 } => {
-                    path.push(SwitchStep::Then);
+                    path.push(JumpStep::Then);
                     let found = self.find_switch_target(switch, disc, then_body, path, default)?;
                     path.pop();
                     if found.is_some() {
                         return Ok(found);
                     }
                     if let Some(else_body) = else_body {
-                        path.push(SwitchStep::Else);
+                        path.push(JumpStep::Else);
                         let found =
                             self.find_switch_target(switch, disc, else_body, path, default)?;
                         path.pop();
@@ -1169,6 +1224,72 @@ impl<'m> Interpreter<'m> {
             path.pop();
         }
         Ok(None)
+    }
+
+    fn find_label_target(
+        &self,
+        label: BindingId,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+    ) -> Option<Vec<JumpStep>> {
+        let mut path = Vec::new();
+        self.find_label_path(label, statements, &mut path)
+    }
+
+    fn find_label_path(
+        &self,
+        label: BindingId,
+        statements: &'m [slate_ir::ast::Span<Statement>],
+        path: &mut Vec<JumpStep>,
+    ) -> Option<Vec<JumpStep>> {
+        for (idx, span) in statements.iter().enumerate() {
+            path.push(JumpStep::Index(idx));
+            match &span.value {
+                Statement::Label { id, body, .. } => {
+                    if *id == label {
+                        return Some(path.clone());
+                    }
+                    if let Some(found) = self.find_label_path(label, body, path) {
+                        return Some(found);
+                    }
+                }
+                Statement::Block(body)
+                | Statement::LabeledBlock { body, .. }
+                | Statement::MacroExpansion { body, .. }
+                | Statement::While { body, .. }
+                | Statement::DoWhile { body, .. }
+                | Statement::For { body, .. }
+                | Statement::Switch { body, .. }
+                | Statement::Case { body, .. }
+                | Statement::Default { body, .. } => {
+                    if let Some(found) = self.find_label_path(label, body, path) {
+                        return Some(found);
+                    }
+                }
+                Statement::If {
+                    then_body,
+                    else_body,
+                    ..
+                } => {
+                    path.push(JumpStep::Then);
+                    let found = self.find_label_path(label, then_body, path);
+                    path.pop();
+                    if found.is_some() {
+                        return found;
+                    }
+                    if let Some(else_body) = else_body {
+                        path.push(JumpStep::Else);
+                        let found = self.find_label_path(label, else_body, path);
+                        path.pop();
+                        if found.is_some() {
+                            return found;
+                        }
+                    }
+                }
+                _ => {}
+            }
+            path.pop();
+        }
+        None
     }
 
     fn declare_skipped(
@@ -1203,66 +1324,83 @@ impl<'m> Interpreter<'m> {
                 }
                 Statement::MacroExpansion { body, .. }
                 | Statement::Case { body, .. }
-                | Statement::Default { body, .. } => self.declare_skipped(body, obs)?,
+                | Statement::Default { body, .. }
+                | Statement::Label { body, .. } => self.declare_skipped(body, obs)?,
                 _ => {}
             }
         }
         Ok(())
     }
 
-    fn enter_switch_scoped_block(
+    fn enter_jump_scoped_block(
         &mut self,
         statements: &'m [slate_ir::ast::Span<Statement>],
-        target: &[SwitchStep],
+        target: &[JumpStep],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
         self.frame.push_scope();
-        let result = self.enter_switch_block(statements, target, obs);
+        let flow = self.enter_jump_block(statements, target, obs);
+        let result = flow.and_then(|flow| self.finish_goto_in_block(statements, flow, obs));
         self.frame.pop_scope(&mut self.memory);
         result
     }
 
-    fn enter_switch_block(
+    fn enter_jump_block(
         &mut self,
         statements: &'m [slate_ir::ast::Span<Statement>],
-        target: &[SwitchStep],
+        target: &[JumpStep],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
-        let Some((&SwitchStep::Index(idx), rest)) = target.split_first() else {
-            return unsupported("invalid switch target path");
+        let Some((&JumpStep::Index(idx), rest)) = target.split_first() else {
+            return unsupported("invalid jump target path");
         };
         let Some(span) = statements.get(idx) else {
-            return unsupported("switch target out of range");
+            return unsupported("jump target out of range");
         };
         self.declare_skipped(&statements[..idx], obs)?;
         let flow = if rest.is_empty() {
             self.statement(&span.value, obs)?
         } else {
-            self.enter_switch_stmt(&span.value, rest, obs)?
+            self.enter_jump_stmt(&span.value, rest, obs)?
         };
         match flow {
-            Flow::Next => self.block(&statements[idx + 1..], obs),
+            Flow::Next => self.run_slice_raw(statements, idx + 1, obs),
             flow => Ok(flow),
         }
     }
 
-    fn enter_switch_stmt(
+    fn enter_jump_stmt(
         &mut self,
         statement: &'m Statement,
-        target: &[SwitchStep],
+        target: &[JumpStep],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
         match statement {
-            Statement::Block(body) => self.enter_switch_scoped_block(body, target, obs),
+            Statement::Block(body) => self.enter_jump_scoped_block(body, target, obs),
             Statement::LabeledBlock { id, body } => {
-                match self.enter_switch_scoped_block(body, target, obs)? {
+                match self.enter_jump_scoped_block(body, target, obs)? {
                     Flow::Break(target) if target == *id => Ok(Flow::Next),
                     flow => Ok(flow),
                 }
             }
             Statement::MacroExpansion { body, .. }
             | Statement::Case { body, .. }
-            | Statement::Default { body, .. } => self.enter_switch_block(body, target, obs),
+            | Statement::Default { body, .. }
+            | Statement::Label { body, .. } => self.enter_jump_block(body, target, obs),
+            Statement::Switch { id, init, body, .. } => {
+                self.frame.push_scope();
+                let result = (|| {
+                    self.declare_skipped(init, obs)?;
+                    let flow = self.enter_jump_block(body, target, obs)?;
+                    let flow = self.finish_goto_in_block(body, flow, obs)?;
+                    match flow {
+                        Flow::Break(target) if target == *id => Ok(Flow::Next),
+                        flow => Ok(flow),
+                    }
+                })();
+                self.frame.pop_scope(&mut self.memory);
+                result
+            }
             Statement::If {
                 init,
                 then_body,
@@ -1270,19 +1408,22 @@ impl<'m> Interpreter<'m> {
                 ..
             } => {
                 let Some((&branch, rest)) = target.split_first() else {
-                    return unsupported("invalid switch target in if");
+                    return unsupported("invalid jump target in if");
                 };
                 self.frame.push_scope();
                 let result = (|| {
                     self.declare_skipped(init, obs)?;
-                    match branch {
-                        SwitchStep::Then => self.enter_switch_scoped_block(then_body, rest, obs),
-                        SwitchStep::Else => match else_body {
-                            Some(else_body) => self.enter_switch_scoped_block(else_body, rest, obs),
-                            None => unsupported("invalid switch target in else"),
+                    let flow = match branch {
+                        JumpStep::Then => self.enter_jump_scoped_block(then_body, rest, obs)?,
+                        JumpStep::Else => match else_body {
+                            Some(else_body) => {
+                                self.enter_jump_scoped_block(else_body, rest, obs)?
+                            }
+                            None => return unsupported("invalid jump target in else"),
                         },
-                        SwitchStep::Index(_) => unsupported("invalid switch target in if"),
-                    }
+                        JumpStep::Index(_) => return unsupported("invalid jump target in if"),
+                    };
+                    self.finish_goto_in_if(then_body, else_body.as_deref(), flow, obs)
                 })();
                 self.frame.pop_scope(&mut self.memory);
                 result
@@ -1298,7 +1439,7 @@ impl<'m> Interpreter<'m> {
                     o.on_loop_iter(*id);
                 }
                 self.burn()?;
-                let first = self.enter_switch_scoped_block(body, target, obs)?;
+                let first = self.enter_jump_scoped_block(body, target, obs)?;
                 self.run_while_loop(*id, condition, body, Some(first), obs)
             }
             Statement::DoWhile {
@@ -1312,7 +1453,7 @@ impl<'m> Interpreter<'m> {
                     o.on_loop_iter(*id);
                 }
                 self.burn()?;
-                let first = self.enter_switch_scoped_block(body, target, obs)?;
+                let first = self.enter_jump_scoped_block(body, target, obs)?;
                 self.run_do_while_loop(*id, body, condition, Some(first), obs)
             }
             Statement::For {
@@ -1333,7 +1474,7 @@ impl<'m> Interpreter<'m> {
                         o.on_loop_iter(*id);
                     }
                     self.burn()?;
-                    let first = self.enter_switch_scoped_block(body, target, obs)?;
+                    let first = self.enter_jump_scoped_block(body, target, obs)?;
                     self.run_for_tail(
                         *id,
                         condition.as_ref(),
@@ -1346,7 +1487,7 @@ impl<'m> Interpreter<'m> {
                 self.frame.pop_scope(&mut self.memory);
                 result
             }
-            _ => unsupported("invalid switch target statement"),
+            _ => unsupported("invalid jump target statement"),
         }
     }
 
@@ -1709,18 +1850,21 @@ impl<'m> Interpreter<'m> {
             } => {
                 self.frame.push_scope();
                 let result = (|| {
-                    if let flow @ (Flow::Break(_) | Flow::Continue(_) | Flow::Return(_)) =
-                        self.block(init, obs)?
+                    if let flow @ (Flow::Break(_)
+                    | Flow::Continue(_)
+                    | Flow::Goto(_)
+                    | Flow::Return(_)) = self.block(init, obs)?
                     {
                         return Ok(flow);
                     }
-                    if self.require_val(condition, obs)?.is_true()? {
-                        self.scoped_block(then_body, obs)
+                    let flow = if self.require_val(condition, obs)?.is_true()? {
+                        self.scoped_block(then_body, obs)?
                     } else if let Some(else_body) = else_body {
-                        self.scoped_block(else_body, obs)
+                        self.scoped_block(else_body, obs)?
                     } else {
-                        Ok(Flow::Next)
-                    }
+                        Flow::Next
+                    };
+                    self.finish_goto_in_if(then_body, else_body.as_deref(), flow, obs)
                 })();
                 self.frame.pop_scope(&mut self.memory);
                 result
@@ -1759,8 +1903,10 @@ impl<'m> Interpreter<'m> {
                     o.on_loop_scope_enter(*id);
                 }
                 let result = (|| {
-                    if let flow @ (Flow::Break(_) | Flow::Continue(_) | Flow::Return(_)) =
-                        self.block(init, obs)?
+                    if let flow @ (Flow::Break(_)
+                    | Flow::Continue(_)
+                    | Flow::Goto(_)
+                    | Flow::Return(_)) = self.block(init, obs)?
                     {
                         if let Some(o) = obs.as_deref_mut() {
                             o.on_loop_exit(*id, false);
@@ -1788,8 +1934,10 @@ impl<'m> Interpreter<'m> {
             } => {
                 self.frame.push_scope();
                 let result = (|| {
-                    if let flow @ (Flow::Break(_) | Flow::Continue(_) | Flow::Return(_)) =
-                        self.block(init, obs)?
+                    if let flow @ (Flow::Break(_)
+                    | Flow::Continue(_)
+                    | Flow::Goto(_)
+                    | Flow::Return(_)) = self.block(init, obs)?
                     {
                         return Ok(flow);
                     }
@@ -1802,7 +1950,9 @@ impl<'m> Interpreter<'m> {
                     let Some(target) = target else {
                         return Ok(Flow::Next);
                     };
-                    match self.enter_switch_block(body, &target, obs)? {
+                    let flow = self.enter_jump_block(body, &target, obs)?;
+                    let flow = self.finish_goto_in_block(body, flow, obs)?;
+                    match flow {
                         Flow::Break(target) if target == *id => Ok(Flow::Next),
                         flow => Ok(flow),
                     }
@@ -1810,9 +1960,20 @@ impl<'m> Interpreter<'m> {
                 self.frame.pop_scope(&mut self.memory);
                 result
             }
-            Statement::Case { body, .. } | Statement::Default { body, .. } => self.block(body, obs),
-            Statement::Goto(_) | Statement::ComputedGoto(_) | Statement::Label { .. } => {
-                unsupported("goto")
+            Statement::Case { body, .. }
+            | Statement::Default { body, .. }
+            | Statement::Label { body, .. } => self.block(body, obs),
+            Statement::Goto(target) => {
+                self.burn()?;
+                Ok(Flow::Goto(*target))
+            }
+            Statement::ComputedGoto(target) => {
+                let ptr = self.ptr(target, obs)?;
+                let label = self
+                    .memory
+                    .resolve_label(ptr, site(target, "computed-goto"))?;
+                self.burn()?;
+                Ok(Flow::Goto(label))
             }
             Statement::Asm(_) => unsupported("asm"),
             Statement::SehTry { .. } | Statement::SehLeave(_) => unsupported("seh"),
@@ -2072,7 +2233,7 @@ impl<'m> Interpreter<'m> {
                 let _ = self.memory.check_read(alloc, offset, size, at)?;
                 Ok((alloc, offset))
             }
-            Some(Provenance::Function(_)) => Err(Stop::Ub {
+            Some(Provenance::Function(_) | Provenance::Label(_)) => Err(Stop::Ub {
                 kind: UbKind::InvalidPointer,
                 at,
             }),
@@ -2084,7 +2245,7 @@ impl<'m> Interpreter<'m> {
     }
 
     fn offset_ptr(
-        &self,
+        &mut self,
         ptr: Pointer,
         delta: BigInt,
         overflow: Overflow,
@@ -2092,6 +2253,21 @@ impl<'m> Interpreter<'m> {
     ) -> Result<Pointer, Stop> {
         if delta == BigInt::from(0) {
             return Ok(ptr);
+        }
+        if matches!(ptr.prov, Some(Provenance::Label(_))) {
+            let base = self.memory.addr_of(ptr);
+            let exact = BigInt::from(base) + delta;
+            let modulus = BigInt::from(1) << ptr.width;
+            let mut wrapped = exact % &modulus;
+            if wrapped < BigInt::from(0) {
+                wrapped += &modulus;
+            }
+            let offset = u128::try_from(&wrapped).unwrap_or(0) as i128;
+            return Ok(Pointer {
+                prov: None,
+                offset,
+                width: ptr.width,
+            });
         }
         let exact = BigInt::from(ptr.offset) + delta;
         let in_bounds = match ptr.prov {
@@ -2111,7 +2287,7 @@ impl<'m> Interpreter<'m> {
                 let len = BigInt::from(alloc.bytes.len());
                 exact >= BigInt::from(0) && exact <= len
             }
-            Some(Provenance::Function(_)) => false,
+            Some(Provenance::Function(_) | Provenance::Label(_)) => false,
             None => false,
         };
         if in_bounds {
@@ -2515,7 +2691,10 @@ impl<'m> Interpreter<'m> {
             } => {
                 let ptr = self.ptr(pointer, obs)?;
                 let count = self.int(amount, obs)?.to_bigint();
-                let elem_size = layout_of(self.module, element)?.size;
+                let elem_size = match resolve_type(self.module, element)? {
+                    Type::Void => 1,
+                    _ => layout_of(self.module, element)?.size,
+                };
                 let scaled = count * BigInt::from(elem_size);
                 let delta = if *subtract { -scaled } else { scaled };
                 self.offset_ptr(ptr, delta, *overflow, site(value, "ptr_offset"))
@@ -2529,12 +2708,28 @@ impl<'m> Interpreter<'m> {
                 let ty = self.int_type(&value.ty)?;
                 let left = self.ptr(left, obs)?;
                 let right = self.ptr(right, obs)?;
-                let elem_size = layout_of(self.module, element)?.size;
+                let elem_size = match resolve_type(self.module, element)? {
+                    Type::Void => 1,
+                    _ => layout_of(self.module, element)?.size,
+                };
                 if elem_size == 0 {
                     return unsupported("pointer difference of zero-sized element");
                 }
                 let at = site(value, "ptr_diff");
                 match (left.prov, right.prov) {
+                    (Some(Provenance::Label(a)), Some(Provenance::Label(b))) => {
+                        let a_addr = self.memory.label_addr(a);
+                        let b_addr = self.memory.label_addr(b);
+                        let diff =
+                            (BigInt::from(a_addr) - BigInt::from(b_addr)) / BigInt::from(elem_size);
+                        if !ty.fits(&diff) {
+                            return Err(Stop::Ub {
+                                kind: UbKind::SignedOverflow,
+                                at,
+                            });
+                        }
+                        Ok(Some(Val::Int(FastInt::from_int(&Int::new(diff, ty)))))
+                    }
                     (Some(Provenance::Alloc(a)), Some(Provenance::Alloc(b))) if a == b => {
                         let Some(alloc) = self.memory.get(a) else {
                             return Err(Stop::Ub {
@@ -2897,7 +3092,15 @@ impl<'m> Interpreter<'m> {
             | ValueKind::Read { .. }
             | ValueKind::CompareExchange { .. }
             | ValueKind::Fence { .. } => unsupported("atomic access"),
-            ValueKind::LabelAddress(_) => unsupported("label address"),
+            ValueKind::LabelAddress(id) => {
+                self.memory_dirty = true;
+                let width = pointer_width(self.module, &value.ty)?;
+                Ok(Some(Val::Ptr(Pointer {
+                    prov: Some(Provenance::Label(*id)),
+                    offset: 0,
+                    width,
+                })))
+            }
             ValueKind::Call { .. } => unsupported("indirect call"),
             ValueKind::Seh(_) => unsupported("seh"),
             ValueKind::VaArg { .. }

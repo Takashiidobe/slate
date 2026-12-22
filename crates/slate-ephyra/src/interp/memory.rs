@@ -18,6 +18,7 @@ pub(crate) struct AllocId(pub(crate) u32);
 pub(crate) enum Provenance {
     Alloc(AllocId),
     Function(BindingId),
+    Label(BindingId),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -262,6 +263,8 @@ pub(crate) enum GlobalSlot {
 pub(crate) struct Memory {
     allocs: Vec<Allocation>,
     fn_addrs: HashMap<BindingId, u64>,
+    label_addrs: HashMap<BindingId, u64>,
+    addr_labels: HashMap<u64, BindingId>,
     next_addr: u64,
     pub(crate) globals: HashMap<BindingId, GlobalSlot>,
     pub(crate) statics: HashMap<BindingId, AllocId>,
@@ -272,6 +275,8 @@ impl Memory {
         Self {
             allocs: Vec::new(),
             fn_addrs: HashMap::new(),
+            label_addrs: HashMap::new(),
+            addr_labels: HashMap::new(),
             next_addr: SYNTHETIC_BASE,
             globals: HashMap::new(),
             statics: HashMap::new(),
@@ -333,6 +338,39 @@ impl Memory {
         addr
     }
 
+    pub(crate) fn label_addr(&mut self, id: BindingId) -> u64 {
+        if let Some(&addr) = self.label_addrs.get(&id) {
+            return addr;
+        }
+        let addr = self.reserve_addr(16, 16);
+        self.label_addrs.insert(id, addr);
+        self.addr_labels.insert(addr, id);
+        addr
+    }
+
+    pub(crate) fn resolve_label(&mut self, ptr: Pointer, at: Site) -> Result<BindingId, Stop> {
+        if ptr.is_null() {
+            return Err(Stop::Ub {
+                kind: UbKind::NullDeref,
+                at,
+            });
+        }
+        match ptr.prov {
+            Some(Provenance::Label(id)) if ptr.offset == 0 => Ok(id),
+            Some(Provenance::Label(_)) | None => {
+                let addr = self.addr_of(ptr);
+                self.addr_labels.get(&addr).copied().ok_or(Stop::Ub {
+                    kind: UbKind::InvalidPointer,
+                    at,
+                })
+            }
+            Some(Provenance::Alloc(_) | Provenance::Function(_)) => Err(Stop::Ub {
+                kind: UbKind::InvalidPointer,
+                at,
+            }),
+        }
+    }
+
     pub(crate) fn addr_of(&mut self, ptr: Pointer) -> u64 {
         let base = match ptr.prov {
             None => 0i128,
@@ -340,6 +378,7 @@ impl Memory {
                 self.get(id).map_or(0, |alloc| i128::from(alloc.base_addr))
             }
             Some(Provenance::Function(id)) => i128::from(self.fn_addr(id)),
+            Some(Provenance::Label(id)) => i128::from(self.label_addr(id)),
         };
         let addr = base.wrapping_add(ptr.offset);
         wrap_unsigned_bits(addr, ptr.width) as u64
