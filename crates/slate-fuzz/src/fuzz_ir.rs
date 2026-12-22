@@ -1933,18 +1933,24 @@ impl LocalsBuilder<'_> {
             MemoryOrder::SeqCst,
         ];
         let order = orders[self.source.usize(0..orders.len())].clone();
-        let atomicity = Atomicity {
-            order: order.clone(),
-            scope: SyncScope::System,
+        let load_order = match order {
+            MemoryOrder::Release => MemoryOrder::Relaxed,
+            MemoryOrder::AcqRel => MemoryOrder::Acquire,
+            _ => order.clone(),
         };
         let mk_place = || Place::new(ty.clone(), PlaceKind::Binding(a), atomic_access);
         match self.source.u8(0..=3) {
             0 => {
                 let rhs = self.int_expr(depth, &ty);
+                let store_order = match order {
+                    MemoryOrder::Acquire | MemoryOrder::Consume => MemoryOrder::Relaxed,
+                    MemoryOrder::AcqRel => MemoryOrder::Release,
+                    _ => order,
+                };
                 body.push(span(Statement::Write {
                     place: mk_place(),
                     value: rhs,
-                    ordering: Some(atomicity.clone()),
+                    ordering: Some(store_order.into()),
                     unsequenced: false,
                 }));
             }
@@ -1976,7 +1982,7 @@ impl LocalsBuilder<'_> {
                             },
                         )),
                         postfix: self.source.bool_with(0.5),
-                        ordering: Some(atomicity.clone()),
+                        ordering: Some(order.into()),
                     },
                 );
                 self.mix_into_acc(body, update);
@@ -2005,7 +2011,7 @@ impl LocalsBuilder<'_> {
             }
             _ => {
                 body.push(span(Statement::Fence {
-                    ordering: atomicity.clone(),
+                    ordering: order.into(),
                     scope: if self.source.bool_with(0.5) {
                         FenceScope::Thread
                     } else {
@@ -2018,7 +2024,7 @@ impl LocalsBuilder<'_> {
             ty.clone(),
             ValueKind::Read {
                 place: mk_place(),
-                ordering: Some(atomicity),
+                ordering: Some(load_order.into()),
             },
         );
         self.mix_into_acc(body, read);
@@ -2909,6 +2915,49 @@ mod tests {
         }
     }
 
+    struct CheckAtomicOrders(u64);
+
+    impl ReadVisitor for CheckAtomicOrders {
+        fn value(&mut self, value: &Value) {
+            if let ValueKind::Read {
+                ordering: Some(atomic),
+                ..
+            } = &value.node.value
+            {
+                assert!(
+                    matches!(
+                        atomic.order,
+                        MemoryOrder::Relaxed
+                            | MemoryOrder::Consume
+                            | MemoryOrder::Acquire
+                            | MemoryOrder::SeqCst
+                    ),
+                    "seed {}: invalid load order {:?}",
+                    self.0,
+                    atomic.order
+                );
+            }
+        }
+
+        fn statement(&mut self, statement: &Statement) {
+            if let Statement::Write {
+                ordering: Some(atomic),
+                ..
+            } = statement
+            {
+                assert!(
+                    matches!(
+                        atomic.order,
+                        MemoryOrder::Relaxed | MemoryOrder::Release | MemoryOrder::SeqCst
+                    ),
+                    "seed {}: invalid store order {:?}",
+                    self.0,
+                    atomic.order
+                );
+            }
+        }
+    }
+
     #[test]
     fn control_flow_cases_replay() {
         let generator = Generator::new();
@@ -2916,6 +2965,7 @@ mod tests {
             let depth = 1 + (seed % 5) as u32;
             let (module, args) = generator.generate_control_flow(seed, depth);
             slate_fuzz::validate(&module).unwrap();
+            walk_module_ref(&module, &mut CheckAtomicOrders(seed));
             let text = module.display(false).to_string();
             let (again, inputs) = generator.generate_control_flow(seed, depth);
             assert_eq!(text, again.display(false).to_string());
