@@ -177,14 +177,14 @@ where the source is defined. That file is the lifted source module, with a
 ## Lowering fuzz
 
 `slate-fuzz fuzz-lowering [--target T] [--seed N] [--cases N] [--mode M] [--inputs N] [--pack N]`
-generates integer IR for `--target` (x86_64, i686 or aarch64 Linux), runs the
+generates integer IR for `--target` (x86_64, i686, aarch64 or armv7 Linux), runs the
 interpreter on edge and random inputs, and lowers each case to Rust with
 `lower_module_entry`. It then builds `--pack` cases per crate with rustc against
 prebuilt runtime rlibs. Each binary runs once for all its cases:
 `BINARY multi <case> <count> <args..> ..` prints `#<case>` and then one `{:?}`
 result per input. Any case that is not clean in that run (a mismatch, a missing
 section, a bad exit, a timeout) is rerun alone as `BINARY <case> <args..>`, and
-only that solo run is reported. On aarch64 this cuts qemu process starts from
+only that solo run is reported. On both Arm targets this cuts QEMU process starts from
 one per case to one per crate. Inputs on which
 the interpreter stops (UB, trap, unsupported, out of fuel) are dropped, and so
 is a case with no defined input left. Findings, each with a `fuzz-ir` replay
@@ -192,6 +192,19 @@ line, are lowering errors, Rust that rustc rejects (attributed per case by
 `pack::build`), a nonzero exit or timeout, and a printed value that differs from
 the interpreter's. Each finding's replay line is the `fuzz-lowering --seed S --cases 1`
 command that rebuilds that case.
+
+Run either Arm differential with the matching Rust target installed:
+
+```bash
+target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-unknown-linux-gnu --mode expr --cases 100
+target/test-cache/release/slate-fuzz fuzz-lowering --target armv7-unknown-linux-gnueabihf --mode expr --cases 100
+```
+
+AArch64 uses `aarch64-linux-gnu-gcc`, `aarch64-linux-gnu-ar` and
+`qemu-aarch64-static -L /usr/aarch64-linux-gnu`. ARMv7 uses
+`arm-linux-gnueabihf-gcc`, `llvm-ar` and `qemu-arm-static`. Its QEMU prefix
+comes from `arm-linux-gnueabihf-gcc -print-sysroot`. When GCC reports `/`,
+the runner uses `/usr/arm-linux-gnueabihf`.
 
 ## Fixtures
 

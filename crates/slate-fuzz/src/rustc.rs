@@ -35,7 +35,7 @@ struct Toolchain {
     cc: &'static str,
     cc_args: &'static [&'static str],
     ar: &'static str,
-    runner: &'static [&'static str],
+    runner: Vec<OsString>,
 }
 
 fn toolchain(triple: &str) -> Result<Toolchain, String> {
@@ -46,7 +46,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             cc: "clang",
             cc_args: &[],
             ar: "ar",
-            runner: &[],
+            runner: vec![],
         }),
         "i686-unknown-linux-gnu" => Ok(Toolchain {
             linker: Some("clang"),
@@ -54,7 +54,7 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             cc: "clang",
             cc_args: &["--target=i686-linux-gnu", "-m32"],
             ar: "ar",
-            runner: &[],
+            runner: vec![],
         }),
         "aarch64-unknown-linux-gnu" => Ok(Toolchain {
             linker: Some("aarch64-linux-gnu-gcc"),
@@ -62,8 +62,39 @@ fn toolchain(triple: &str) -> Result<Toolchain, String> {
             cc: "aarch64-linux-gnu-gcc",
             cc_args: &[],
             ar: "aarch64-linux-gnu-ar",
-            runner: &["qemu-aarch64-static", "-L", "/usr/aarch64-linux-gnu"],
+            runner: vec![
+                "qemu-aarch64-static".into(),
+                "-L".into(),
+                "/usr/aarch64-linux-gnu".into(),
+            ],
         }),
+        "armv7-unknown-linux-gnueabihf" => {
+            let cc = "arm-linux-gnueabihf-gcc";
+            let output = Command::new(cc)
+                .arg("-print-sysroot")
+                .output()
+                .map_err(|e| format!("spawn {cc}: {e}"))?;
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let sysroot = stdout.trim();
+            if !output.status.success() || sysroot.is_empty() {
+                return Err(format!(
+                    "{cc} -print-sysroot failed: {}",
+                    String::from_utf8_lossy(&output.stderr)
+                ));
+            }
+            let prefix = match sysroot {
+                "/" => "/usr/arm-linux-gnueabihf",
+                path => path,
+            };
+            Ok(Toolchain {
+                linker: Some(cc),
+                link_args: &[],
+                cc,
+                cc_args: &[],
+                ar: "llvm-ar",
+                runner: vec!["qemu-arm-static".into(), "-L".into(), prefix.into()],
+            })
+        }
         _ => Err(format!("rustc: no toolchain for {triple}")),
     }
 }
@@ -392,7 +423,7 @@ impl Runtime {
         args: &[String],
         timeout: Duration,
     ) -> Result<Option<Output>, String> {
-        let mut command = match self.toolchain.runner {
+        let mut command = match self.toolchain.runner.as_slice() {
             [runner, args @ ..] => {
                 let mut command = Command::new(runner);
                 command.args(args).arg(binary);
