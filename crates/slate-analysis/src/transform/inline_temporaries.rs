@@ -879,8 +879,12 @@ impl<'c, 'a> Scan<'c, 'a> {
 
     fn target(&mut self, place: &Place) {
         match &place.kind {
-            PlaceKind::Binding(binding) if self.local(*binding) && plain(&place.access) => {
+            PlaceKind::Binding(binding) if self.local(*binding) => {
                 self.summary.writes.insert(*binding);
+                if !plain(&place.access) {
+                    self.summary.effects = true;
+                    self.address(place);
+                }
             }
             #[expect(slate::sensitive_wildcard, reason = "any other place may alias memory")]
             _ => {
@@ -893,7 +897,6 @@ impl<'c, 'a> Scan<'c, 'a> {
     fn update(&mut self, place: &Place) {
         if let PlaceKind::Binding(binding) = place.kind
             && self.local(binding)
-            && plain(&place.access)
         {
             self.summary.reads.insert(binding);
         }
@@ -906,10 +909,14 @@ impl<'c, 'a> Scan<'c, 'a> {
         self.address(place);
         let stores_after_temporary = self.found && !before;
         match place.kind {
-            PlaceKind::Binding(binding) if self.local(binding) && plain(&place.access) => {
+            PlaceKind::Binding(binding) if self.local(binding) => {
                 self.summary.reads.insert(binding);
                 if !stores_after_temporary {
                     self.summary.writes.insert(binding);
+                }
+                if !plain(&place.access) {
+                    self.summary.memory = true;
+                    self.summary.effects = true;
                 }
             }
             #[expect(slate::sensitive_wildcard, reason = "any other place may alias memory")]
@@ -1214,5 +1221,106 @@ impl<'c, 'a> Scan<'c, 'a> {
             | ValueKind::Void
             | ValueKind::CodeUnits(_) => {}
         }
+    }
+}
+
+#[cfg(test)]
+#[expect(
+    clippy::expect_used,
+    clippy::panic,
+    reason = "unit tests fail loudly on unexpected fixtures"
+)]
+mod tests {
+    use super::super::{Passes, Slot};
+    use slate_ir::parse::parse_module;
+    use slate_ir::{Module, Statement, ValueKind};
+
+    fn run_inline_temps(ir: &str) -> Module {
+        let mut module = parse_module(ir).expect("valid IR");
+        Passes::named("inline-temps")
+            .expect("pass exists")
+            .run(&mut module, Slot::BeforeMacroKeep);
+        module
+    }
+
+    fn base_module(body: &str) -> String {
+        format!(
+            r#"module {{
+    target "x86_64-unknown-linux-gnu" {{
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }}
+    atomic_layout = unchanged;
+    fn %0 @test(%1 x: u32, %2 y: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {{
+{body}
+    }}
+}}"#
+        )
+    }
+
+    #[test]
+    fn non_plain_local_write_blocks_inlining_plain_read() {
+        for qual in ["atomic=seq_cst", "volatile"] {
+            let ir = base_module(&format!(
+                "        let %3: u32 [synthetic] = read<u32>(%2);
+        write<u32, {qual}>(%2, const<u32>(1));
+        return read<u32>(%3);"
+            ));
+            let module = run_inline_temps(&ir);
+            let printed = module.display(false).to_string();
+            assert!(
+                printed.contains("let %3: u32 [synthetic] = read<u32>(%2);"),
+                "{qual} write allowed plain read to move past it:\n{printed}"
+            );
+        }
+    }
+
+    #[test]
+    fn non_plain_local_update_in_place_blocks_inlining_plain_read() {
+        let ir = base_module(
+            "        let %3: u32 [synthetic] = read<u32>(%2);
+        write<u32, volatile>(%2, const<u32>(1));
+        return read<u32>(%3);",
+        );
+        let mut module = parse_module(&ir).expect("valid IR");
+        let body = module.functions[0].value.body.as_mut().expect("body");
+        let stmt = std::mem::replace(&mut body[1].value, Statement::Null);
+        let Statement::Write { place, value, .. } = stmt else {
+            panic!("expected write");
+        };
+        body[1].value = Statement::Expression(slate_ir::Value {
+            ty: place.ty.clone(),
+            node: body[1].derive(ValueKind::Update {
+                place,
+                computation: Box::new(value),
+                postfix: false,
+                ordering: None,
+            }),
+        });
+        Passes::named("inline-temps")
+            .expect("pass exists")
+            .run(&mut module, Slot::BeforeMacroKeep);
+        let printed = module.display(false).to_string();
+        assert!(
+            printed.contains("let %3: u32 [synthetic] = read<u32>(%2);"),
+            "volatile update allowed plain read to move past it:\n{printed}"
+        );
     }
 }
