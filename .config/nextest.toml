@@ -26,6 +26,16 @@ max-threads = 1
 filter = 'package(slate-fuzz) & test(/rustc::darling.*execution/)'
 test-group = "darling"
 
+[scripts.setup.darwin]
+command = ["sh", "-c", 'echo SLATE_TEST_TARGETS=x86_64-apple-darwin,aarch64-apple-darwin >> "$NEXTEST_ENV"']
+
+[profile.darwin]
+default-filter = 'package(slate-c2rust) & binary(differential) & test(=generated_differential)'
+
+[[profile.darwin.scripts]]
+filter = 'test(=generated_differential)'
+setup = "darwin"
+
 [scripts.setup.i686]
 command = [
   "sh",

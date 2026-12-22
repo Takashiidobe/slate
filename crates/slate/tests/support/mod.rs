@@ -4,6 +4,7 @@
 )]
 
 pub mod cargo_toml;
+mod darling;
 pub mod filecheck;
 pub mod fresh_tree;
 pub mod manifest;
@@ -45,6 +46,7 @@ pub struct CrossTarget {
     pub cargo_env: Vec<(String, String)>,
     pub qemu: Option<String>,
     pub qemu_args: Vec<String>,
+    darling: Option<darling::Darling>,
     pub build_only: bool,
 }
 
@@ -88,6 +90,7 @@ impl CrossTarget {
             cargo_env,
             qemu: None,
             qemu_args: Vec::new(),
+            darling: None,
             build_only: false,
         }
     }
@@ -152,6 +155,7 @@ impl CrossTarget {
             cargo_env: Vec::new(),
             qemu: Some(qemu.into()),
             qemu_args,
+            darling: None,
             build_only: false,
         }
     }
@@ -184,12 +188,53 @@ impl CrossTarget {
         }
     }
 
+    fn darwin(rust_triple: &'static str) -> Self {
+        let runner = darling::Darling::detect(rust_triple).unwrap_or_else(|| {
+            panic!(
+                "missing Darling, macOS SDK or emulator for {rust_triple}, see docs/src/setup.md"
+            )
+        });
+        let cargo_target = rust_triple.replace('-', "_").to_ascii_uppercase();
+        let sdk = runner.sdk.display().to_string();
+        let mut cc_extra_args: Vec<_> = runner.link_args.iter().map(|s| s.to_string()).collect();
+        // match Slate's unversioned Darwin triple even when clang infers the SDK version.
+        cc_extra_args.extend([
+            "-mmacosx-version-min=10.4".into(),
+            "-isysroot".into(),
+            sdk.clone(),
+        ]);
+        let flags = runner
+            .link_args
+            .iter()
+            .map(|arg| format!("-Clink-arg={arg}"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        Self {
+            rust_triple,
+            cc: runner.clang.clone(),
+            cc_extra_args,
+            cc_link_args: Vec::new(),
+            cargo_linker_env: format!("CARGO_TARGET_{cargo_target}_LINKER"),
+            linker: runner.clang.clone(),
+            cargo_env: vec![
+                ("SDKROOT".into(), sdk),
+                (format!("CARGO_TARGET_{cargo_target}_RUSTFLAGS"), flags),
+            ],
+            qemu: None,
+            qemu_args: Vec::new(),
+            darling: Some(runner),
+            build_only: false,
+        }
+    }
+
     pub fn for_triple(triple: &str) -> Option<Self> {
         match triple {
             _ if triple == env!("SLATE_BUILD_TARGET") => None,
             "i686-unknown-linux-gnu" => Some(Self::i686_linux()),
             "aarch64-unknown-linux-gnu" => Some(Self::aarch64_linux()),
             "armv7-unknown-linux-gnueabihf" => Some(Self::armv7_linux()),
+            "x86_64-apple-darwin" => Some(Self::darwin("x86_64-apple-darwin")),
+            "aarch64-apple-darwin" => Some(Self::darwin("aarch64-apple-darwin")),
             _ => panic!("no cross toolchain configured for test target {triple}"),
         }
     }
@@ -250,6 +295,7 @@ impl CrossTarget {
             ],
             qemu: Some("wine".into()),
             qemu_args: Vec::new(),
+            darling: None,
             build_only: arch == "aarch64",
         }
     }
@@ -604,8 +650,11 @@ pub fn compile_c_with_args_for_target(
             .arg(temporary)
             .arg(src)
             .args(&blocks)
-            .arg("-lm")
-            .arg("-latomic")
+            .arg("-lm");
+        if !cross.is_some_and(|target| target.rust_triple.ends_with("-apple-darwin")) {
+            command.arg("-latomic");
+        }
+        command
             .args(&cc_link_args)
             .output()
             .map_err(|e| format!("spawn {cc_bin}: {e}"))
@@ -945,7 +994,7 @@ impl BatchBuild {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Hash)]
 pub struct RunConfig {
     pub args: Vec<String>,
     pub stdin: Vec<u8>,
@@ -962,7 +1011,7 @@ pub struct RunConfig {
     pub debug_assert_failures: Vec<AssertFailure>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Hash)]
 pub struct AssertFailure {
     pub arg: String,
     pub panic_message: String,
@@ -1012,6 +1061,36 @@ pub fn compare_batch_with_jobs(
     compare_batch_with_jobs_for_target(cases, work_dir, jobs, None)
 }
 
+fn darling_runtime_key(
+    runner: &darling::Darling,
+    case: &Case,
+    c_bin: &Path,
+    rs_bin: &Path,
+) -> Option<String> {
+    use std::hash::{Hash, Hasher};
+    if !case.config.debug_assert_failures.is_empty() {
+        return None;
+    }
+    let mut key = std::hash::DefaultHasher::new();
+    runner.hash(&mut key);
+    case.config.hash(&mut key);
+    for path in [c_bin, rs_bin]
+        .into_iter()
+        .chain(case.config.extra_files.iter().map(PathBuf::as_path))
+    {
+        std::fs::read(path).ok()?.hash(&mut key);
+    }
+    let launcher = std::env::split_paths(&std::env::var_os("PATH")?)
+        .map(|dir| dir.join("darling"))
+        .find(|path| path.is_file())?;
+    for path in [launcher, std::env::current_exe().ok()?] {
+        path.canonicalize().ok()?.hash(&mut key);
+        path.metadata().ok()?.modified().ok()?.hash(&mut key);
+    }
+    std::env::var_os("DPREFIX").hash(&mut key);
+    Some(format!("{:016x}", key.finish()))
+}
+
 pub fn compare_batch_with_jobs_for_target(
     cases: &[Case],
     work_dir: &Path,
@@ -1056,9 +1135,15 @@ pub fn compare_batch_with_jobs_for_target(
         )
     });
 
-    parallel_map_with_jobs(cases, jobs, |case| {
+    let darling = cross.and_then(|target| target.darling.as_ref());
+    // concurrent cold launches can race to initialize the Darling prefix.
+    let run_jobs = if darling.is_some() { 1 } else { jobs };
+    parallel_map_with_jobs(cases, run_jobs, |case| {
         let runtime_ok = runtime_ok_marker(&case.rs_src);
-        let _ = std::fs::remove_file(&runtime_ok);
+        let check = || match &case.config.filecheck_target {
+            Some(target) => filecheck_case(case, target),
+            None => Ok(()),
+        };
         let result = (|| {
             let bn = bin_name(&case.name);
             let rs_bin = match &batch_bins {
@@ -1089,6 +1174,12 @@ pub fn compare_batch_with_jobs_for_target(
             if !self_check {
                 compile_c(&c_bin, &case.config.c_args)?;
             }
+            let key = darling.and_then(|runner| darling_runtime_key(runner, case, &c_bin, &rs_bin));
+            if let Some(key) = &key
+                && std::fs::read_to_string(&runtime_ok).is_ok_and(|old| old == *key)
+            {
+                return check();
+            }
             let run_dir = work_dir.join("runs").join(&bn);
             if run_dir.exists() {
                 std::fs::remove_dir_all(&run_dir)
@@ -1099,10 +1190,7 @@ pub fn compare_batch_with_jobs_for_target(
             if cross.is_some_and(|cross| cross.build_only) {
                 std::fs::write(&runtime_ok, b"")
                     .map_err(|e| format!("write {}: {e}", runtime_ok.display()))?;
-                return match &case.config.filecheck_target {
-                    Some(target) => filecheck_case(case, target),
-                    None => Ok(()),
-                };
+                return check();
             }
             for extra in &case.config.extra_files {
                 let name = extra
@@ -1205,13 +1293,15 @@ pub fn compare_batch_with_jobs_for_target(
                     })?;
                 }
             }
-            std::fs::write(&runtime_ok, b"")
+            std::fs::write(&runtime_ok, key.unwrap_or_default())
                 .map_err(|e| format!("write {}: {e}", runtime_ok.display()))?;
-            match &case.config.filecheck_target {
-                Some(target) => filecheck_case(case, target),
-                None => Ok(()),
-            }
+            check()
         })();
+        if let Err(error) = &result
+            && !is_filecheck_failure(error)
+        {
+            let _ = std::fs::remove_file(&runtime_ok);
+        }
         (case.name.clone(), result)
     })
 }
@@ -2015,6 +2105,19 @@ pub fn run_with_config_for_target(
     cwd: &Path,
     cross: Option<&CrossTarget>,
 ) -> Result<Run, String> {
+    if let Some(runner) = cross.and_then(|target| target.darling.as_ref()) {
+        let cmd = runner.command(bin, config.timeout_seconds.unwrap_or(15))?;
+        let run = run_command(cmd, bin, config, cwd)?;
+        if run.exit != Some(0) {
+            return Err(format!(
+                "Darling {} exited {:?}: {}",
+                bin.display(),
+                run.exit,
+                String::from_utf8_lossy(&run.stderr)
+            ));
+        }
+        return Ok(run);
+    }
     run_with_emulator(bin, config, cwd, emulator(cross))
 }
 
@@ -2044,7 +2147,7 @@ fn run_with_emulator(
     if emulator.is_some_and(|(program, _)| program == "wine") {
         keep_wineserver_warm();
     }
-    let mut cmd = if let Some(seconds) = config.timeout_seconds {
+    let cmd = if let Some(seconds) = config.timeout_seconds {
         let mut cmd = Command::new("timeout");
         cmd.args(["--kill-after=1", &format!("{seconds}s")]);
         if let Some((qemu, qemu_args)) = emulator {
@@ -2059,6 +2162,15 @@ fn run_with_emulator(
     } else {
         Command::new(bin)
     };
+    run_command(cmd, bin, config, cwd)
+}
+
+fn run_command(
+    mut cmd: Command,
+    bin: &Path,
+    config: &RunConfig,
+    cwd: &Path,
+) -> Result<Run, String> {
     cmd.current_dir(cwd)
         .args(&config.args)
         .env("LC_ALL", "C")

@@ -39,8 +39,7 @@ two-TU fixtures. Additional suite coverage is tracked for restoration in
 
 ### Build-only fixtures
 
-- Put C fixtures in `tests/fixtures.build/<platform>/`; Apple cases go in
-  `apple/`.
+- Put C fixtures in `tests/fixtures.build/<platform>/` when execution is unavailable.
 - Declare targets with `// SLATE-BUILD-TARGETS: <triple> ...` and compiler flags
   with `dg-options`. Target selection is independent of the host.
 - `build_filecheck` compiles C to an object and builds the generated Cargo
@@ -59,7 +58,7 @@ two-TU fixtures. Additional suite coverage is tracked for restoration in
 ### Targets
 
 `generated_differential` runs once per target in `SLATE_TEST_TARGETS`
-(comma-separated, default `x86_64-unknown-linux-gnu`). Each target runs the
+(comma-separated, default `x86_64-unknown-linux-gnu`). Each Linux target runs the
 target-independent `tests/fixtures/*.c` plus `tests/fixtures/<arch>/`, where
 `<arch>` is the triple's first component (`arm` for `armv7`). Put a fixture in
 an arch directory only when it cannot be target-independent (inline asm, ISA
@@ -95,7 +94,22 @@ cargo nextest r --release --profile targets   # x86_64, i686, aarch64 and armv7
 cargo nextest r --release --profile clang           # clang fixtures of both crates
 cargo nextest r --release --profile gcc             # gcc fixtures of both crates
 cargo nextest r --release --profile msvc            # msvc fixtures of both crates
+cargo nextest r --release --profile darwin          # macOS fixtures under Darling
 ```
+
+Darwin targets run only `tests/fixtures/darwin/*.c` and
+`tests/fixtures/darwin/<arch>/*.c`. Install the [Darling runner and SDK](../../docs/src/setup.md#run-macos-lowering-fuzz).
+The profile requires both x86_64 and aarch64. Clang uses macOS 10.4 for the
+unversioned triple to match Slate's deployment predefines, including the
+x86_64 inode layout. Both executables must exit successfully and agree on stdout.
+
+Each triple has its own batch Cargo cache, C binaries and `.runtime-ok`
+markers under the usual test cache and `target/difftest-generated/<triple>/`
+directories. An unchanged executable pair and runner configuration reuse a
+successful comparison. FileCheck still runs. Remove the fixture's marker to
+force execution. Regenerate both architectures with
+`python3 crates/slate/tools/update_filecheck.py 'crates/slate/tests/fixtures/darwin/*.c'`.
+The tool includes architecture subdirectories and reruns the requested cases.
 
 `SLATE_DIFF_FLAVOR=<clang|gcc|msvc>` limits `generated_differential` and the
 unsupported ratchet to that flavor's fixtures: the root and arch directories for

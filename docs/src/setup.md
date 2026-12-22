@@ -188,6 +188,7 @@ the manual shell:
 
 ```sh
 darling status --json
+cargo nextest r --release --profile darwin
 cargo build --release -p slate-fuzz
 target/test-cache/release/slate-fuzz fuzz-lowering --target x86_64-apple-darwin --mode expr --cases 100
 target/test-cache/release/slate-fuzz fuzz-lowering --target aarch64-apple-darwin --mode expr --cases 100
@@ -231,6 +232,7 @@ or its fixtures.
 | `aarch64`  | Translator differential fixtures on AArch64 Linux                                                          | `clang`, `FileCheck`, `aarch64-linux-gnu-gcc`, `qemu-aarch64-static`, fixture headers                                                                                                  |
 | `arm`      | Translator differential fixtures on ARMv7 Linux                                                            | `clang`, `FileCheck`, `arm-linux-gnueabihf-gcc`, `qemu-arm-static`, fixture headers                                                                                                    |
 | `targets`  | Translator differential fixtures on x86-64, i686, AArch64, and ARMv7 Linux                                 | `clang`, `FileCheck`, i686 multilib, `aarch64-linux-gnu-gcc`, `qemu-aarch64-static`, `arm-linux-gnueabihf-gcc`, `qemu-arm-static`, fixture headers                                     |
+| `darwin`   | Translator differential fixtures on x86-64 and ARM64 macOS | `clang`, `ld64.lld`, `FileCheck`, both Darwin Rust targets, macOS SDK, Darling and ARM64 QEMU |
 | `mutation` | Host differential tests on mutated IR                                                                      | `clang`, host C toolchain, fixture headers                                                                                                                                             |
 | `default`  | Workspace tests outside the dedicated merge and mutation tests                                             | `slate` profile dependencies, `parser` profile dependencies                                                                                                                            |
 

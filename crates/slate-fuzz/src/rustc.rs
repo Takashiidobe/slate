@@ -48,75 +48,14 @@ enum Runner {
     BuildOnly,
 }
 
-struct Darling {
-    sdk: PathBuf,
-    arm64: Option<Arm64Emulator>,
-}
-
-struct Arm64Emulator {
-    command: OsString,
-    loader: PathBuf,
-}
-
-fn arm64_emulator() -> Option<Arm64Emulator> {
-    let command = std::env::var_os("DARLING_EMULATOR_ARM64")
-        .or_else(|| std::env::var_os("SLATE_DARLING_QEMU"))
-        .or_else(|| {
-            (Path::new("/usr/bin/qemu-aarch64").is_file()
-                && Path::new("/usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1").is_file())
-            .then(|| OsString::from("/usr/bin/qemu-aarch64 -L /usr/aarch64-linux-gnu"))
-        })?;
-    let status = Command::new("darling")
-        .args(["status", "--json"])
-        .output()
-        .ok()?;
-    let info: serde_json::Value = serde_json::from_slice(&status.stdout).ok()?;
-    let adjacent = info["darling"]["install_prefix"]
-        .as_str()
-        .and_then(|prefix| Path::new(prefix).parent());
-    let loader = std::env::var_os("DARLING_EMULATOR_ARM64_LOADER")
-        .map(PathBuf::from)
-        .or_else(|| {
-            adjacent
-                .into_iter()
-                .map(PathBuf::from)
-                .chain(std::env::home_dir().map(|home| home.join(".local/opt")))
-                .chain([PathBuf::from("/opt")])
-                .map(|dir| dir.join("darling-arm64/libexec/darling/bin/mldr"))
-                .find(|path| path.is_file())
-        })?;
-    info["image"]["slices"]
-        .as_array()?
-        .iter()
-        .any(|arch| arch == "arm64")
-        .then_some(Arm64Emulator { command, loader })
-}
-
-fn darling_sdk(triple: &str) -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
-    if !std::env::split_paths(&path).any(|dir| dir.join("darling").is_file()) {
-        return None;
-    }
-    let sdk = std::env::var_os("SDKROOT").map(PathBuf::from).or_else(|| {
-        let data = std::env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .or_else(|| std::env::home_dir().map(|home| home.join(".local/share")))?;
-        Some(data.join("slate/sysroots").join(triple).join("SDK"))
-    })?;
-    sdk.join("usr/lib/libSystem.tbd").is_file().then_some(sdk)
-}
+#[path = "../../slate/tests/support/darling.rs"]
+mod darling;
+use darling::Darling;
 
 fn darling_toolchain(triple: &str) -> Option<Toolchain> {
-    let (link_args, arm64) = match triple {
-        "x86_64-apple-darwin" => (&["--target=x86_64-apple-darwin", "-fuse-ld=lld"], None),
-        "aarch64-apple-darwin" => (
-            &["--target=arm64-apple-darwin", "-fuse-ld=lld"],
-            Some(arm64_emulator()?),
-        ),
-        _ => return None,
-    };
-    let sdk = darling_sdk(triple)?;
-    let clang = std::env::var("SLATE_RAW_CLANG").unwrap_or_else(|_| "clang".into());
+    let darling = Darling::detect(triple)?;
+    let link_args = darling.link_args;
+    let clang = darling.clang.clone();
     Some(Toolchain {
         build_mode: Emit::Build,
         linker: Some(clang.clone()),
@@ -125,7 +64,7 @@ fn darling_toolchain(triple: &str) -> Option<Toolchain> {
         cc_args: &link_args[..1],
         ar: "llvm-ar",
         env: Vec::new(),
-        runner: Runner::Darling(Darling { sdk, arm64 }),
+        runner: Runner::Darling(darling),
     })
 }
 
@@ -719,29 +658,7 @@ impl Runtime {
                 command
             }
             Runner::BuildOnly => return Err(format!("cannot run {}", self.triple)),
-            Runner::Darling(darling) => {
-                let path = binary
-                    .canonicalize()
-                    .map_err(|e| format!("{}: {e}", binary.display()))?;
-                let mut command = Command::new("darling");
-                if let Some(arm) = &darling.arm64 {
-                    command
-                        .env("DARLING_EMULATOR_ARM64", &arm.command)
-                        .env("DARLING_EMULATOR_ARM64_LOADER", &arm.loader);
-                }
-                // killing the host launcher can leave the guest running.
-                command
-                    .env("LC_ALL", "C")
-                    .args([
-                        "shell",
-                        "/usr/bin/perl",
-                        "-e",
-                        "alarm shift; exec {$ARGV[0]} @ARGV or die $!",
-                    ])
-                    .arg(timeout.as_secs().max(1).to_string())
-                    .arg(Path::new("/Volumes/SystemRoot").join(path.strip_prefix("/").unwrap()));
-                command
-            }
+            Runner::Darling(darling) => darling.command(binary, timeout.as_secs())?,
         };
         command.args(args);
         if let Some(dir) = binary.parent() {

@@ -221,9 +221,11 @@ __slate_f80 __slate_f80_va_arg(va_list *ap) {
   return __slate_f80_store(va_arg(*ap, long double));
 }
 
+#ifdef __SIZEOF_FLOAT128__
 __float128 __slate_f128_nexttoward(__float128 from, __float128 toward) {
   return __builtin_nextafterf128(from, toward);
 }
+#endif
 
 __slate_f80 __slate_f80_add_assign(__slate_f80 *a, __slate_f80 b) {
   *a = __slate_f80_add(*a, b);
@@ -641,9 +643,11 @@ __slate_f80 __slate_f80_from_f32(float a) {
 __slate_f80 __slate_f80_from_f64(double a) {
   return __slate_f80_store((long double)a);
 }
+#ifdef __SIZEOF_FLOAT128__
 __slate_f80 __slate_f80_from_f128(__float128 a) {
   return __slate_f80_store((long double)a);
 }
+#endif
 __slate_f80 __slate_f80_from_bool(_Bool a) {
   return __slate_f80_store((long double)a);
 }
@@ -680,9 +684,11 @@ float __slate_f80_to_f32(__slate_f80 a) { return (float)__slate_f80_load(a); }
 
 double __slate_f80_to_f64(__slate_f80 a) { return (double)__slate_f80_load(a); }
 
+#ifdef __SIZEOF_FLOAT128__
 __float128 __slate_f80_to_f128(__slate_f80 a) {
   return (__float128)__slate_f80_load(a);
 }
+#endif
 
 _Bool __slate_f80_to_bool(__slate_f80 a) { return __slate_f80_load(a) != 0.0L; }
 

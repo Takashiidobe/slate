@@ -98,6 +98,15 @@ fn target_fixtures(root: &Path, triple: &str) -> Vec<Fixture> {
             && (candidate != Flavor::Msvc || support::CrossTarget::has_msvc_target(arch))
     };
     let mut fixtures = Vec::new();
+    if triple.ends_with("-apple-darwin") {
+        if runs(Flavor::Clang) {
+            let dir = Path::new("darwin");
+            collect_fixtures(root, dir, &selected, &mut fixtures);
+            collect_fixtures(root, &dir.join(arch), &selected, &mut fixtures);
+        }
+        fixtures.sort_by(|a, b| a.name.cmp(&b.name));
+        return fixtures;
+    }
     if runs(Flavor::Clang) {
         collect_fixtures(root, Path::new(""), &selected, &mut fixtures);
         collect_fixtures(root, Path::new(arch), &selected, &mut fixtures);

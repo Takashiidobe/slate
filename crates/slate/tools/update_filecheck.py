@@ -14,6 +14,7 @@ CRATE = Path(__file__).resolve().parent.parent
 WORKSPACE = CRATE.parent.parent
 TESTS = CRATE / "tests"
 FIXTURES = TESTS / "fixtures"
+DARWIN = FIXTURES / "darwin"
 RELEASE = TESTS / "fixtures.release"
 PLAN = TESTS / "fixtures.plan"
 LOWERED_NAMES = TESTS / "fixtures.lowered-names"
@@ -41,6 +42,7 @@ ARCH_TARGETS = {
     "aarch64": "aarch64-unknown-linux-gnu",
     "arm": "armv7-unknown-linux-gnueabihf",
 }
+DARWIN_TARGETS = ["x86_64-apple-darwin", "aarch64-apple-darwin"]
 WINDOWS_SUFFIX = "-pc-windows-msvc"
 TEST_COMMAND = ["--test", "differential", "-E", "test(=generated_differential)"]
 RELEASE_TEST_COMMAND = ["--test", "differential", "-E", "test(=release_build_differential)"]
@@ -153,7 +155,7 @@ def fixture_arch(path):
     if is_release(path) or is_plan(path) or is_build(path) or is_dylink(path) or is_transform(path):
         return None
     relative = path.resolve().relative_to(FIXTURES)
-    if relative.parts[0] in ("gcc", "msvc"):
+    if relative.parts[0] in ("gcc", "msvc", "darwin"):
         relative = relative.relative_to(relative.parts[0])
     if len(relative.parts) == 1:
         return None
@@ -164,6 +166,8 @@ def fixture_arch(path):
 
 def check_target(path, target):
     arch = fixture_arch(path)
+    if DARWIN in path.resolve().parents and target not in DARWIN_TARGETS:
+        raise FixtureError(f"{path.relative_to(TESTS)}: expected a Darwin target, got {target}")
     if arch is not None and target.split("-", 1)[0] != ARCH_TARGETS[arch].split("-", 1)[0]:
         raise FixtureError(f"{path.relative_to(TESTS)}: {arch} fixtures only run for {arch} targets, not {target}")
 
@@ -577,7 +581,7 @@ def run_harness(targets, fixtures):
 def all_fixtures():
     generated = (
         path
-        for flavor in ("", "gcc", "msvc")
+        for flavor in ("", "gcc", "msvc", "darwin")
         for subdirectory in ("", *ARCH_TARGETS)
         for path in (FIXTURES / flavor / subdirectory).glob("*.c")
     )
@@ -627,6 +631,9 @@ def fixture_targets(path, requested, extra):
         targets = list(requested)
     else:
         targets = block_targets(path.read_text(errors="surrogateescape"))
+        if not targets and DARWIN in path.resolve().parents:
+            arch = fixture_arch(path)
+            targets = [target for target in DARWIN_TARGETS if not arch or target.startswith(arch + "-")]
         if not targets and is_build(path):
             targets = next((line.removeprefix("// SLATE-BUILD-TARGETS:").split() for line in path.read_text().splitlines() if line.startswith("// SLATE-BUILD-TARGETS:")), [])
         if not targets and is_dylink(path):
@@ -683,13 +690,16 @@ def main(argv):
         targets_by_fixture.setdefault(path, [])
         targets_by_fixture[path].extend(target for target in targets if target not in targets_by_fixture[path])
     if not arguments.no_run and targets_by_fixture:
-        targets = sorted({target for targets in targets_by_fixture.values() for target in targets})
+        groups = defaultdict(list)
         for path, fixture_targets_ in targets_by_fixture.items():
+            groups[DARWIN in path.parents].append(path)
             for target in fixture_targets_:
                 rust = generated_rust(target, path)
                 rust.unlink(missing_ok=True)
                 runtime_ok(rust).unlink(missing_ok=True)
-        run_harness(targets, targets_by_fixture)
+        for paths in groups.values():
+            targets = sorted({target for path in paths for target in targets_by_fixture[path]})
+            run_harness(targets, paths)
     for path, targets in targets_by_fixture.items():
         name = path.relative_to(TESTS)
         outputs = {}
