@@ -61,7 +61,10 @@ impl<'m> Interpreter<'m> {
         semantics: ArithSema,
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
-        if !matches!(op, ArithOp::Add | ArithOp::Sub) {
+        if !matches!(
+            op,
+            ArithOp::Add | ArithOp::Sub | ArithOp::Mul | ArithOp::Div
+        ) {
             return unsupported(format!("complex {op}"));
         }
         let at = site(value, op);
@@ -89,11 +92,21 @@ impl<'m> Interpreter<'m> {
         };
         let (a, b) = unpack(self, left, left_complex, obs)?;
         let (c, d) = unpack(self, right, right_complex, obs)?;
-        let calc = |l: Val, r: Val| -> Result<Val, Stop> {
+        let calc = |op: ArithOp, l: Val, r: Val| -> Result<Val, Stop> {
             match (l, r, semantics) {
-                (Val::Int(l), Val::Int(r), ArithSema::ComplexInteger { overflow, .. }) => {
-                    super::int_arith(op, l, r, ArithSema::Integer { overflow }, at.clone())
-                        .map(Val::Int)
+                (Val::Int(l), Val::Int(r), ArithSema::ComplexInteger { overflow, by_zero }) => {
+                    let scalar = if op == ArithOp::Div {
+                        let Some(by_zero) = by_zero else {
+                            return unsupported("complex integer division without zero policy");
+                        };
+                        ArithSema::Division {
+                            by_zero,
+                            min_by_neg_one: l.ty.signed.then_some(slate_ir::UbPolicy::Undefined),
+                        }
+                    } else {
+                        ArithSema::Integer { overflow }
+                    };
+                    super::int_arith(op, l, r, scalar, at.clone()).map(Val::Int)
                 }
                 (Val::Float(l), Val::Float(r), ArithSema::ComplexFloating { floating, .. }) => {
                     float::arith(op, l, r, self.effective_round(floating.rounding)).map(Val::Float)
@@ -101,17 +114,81 @@ impl<'m> Interpreter<'m> {
                 _ => unsupported("incompatible complex arithmetic elements"),
             }
         };
-        let real = calc(a, c)?;
-        let imag = match (b, d) {
-            (Some(b), Some(d)) => calc(b, d)?,
-            (Some(b), None) => b,
-            (None, Some(d)) if op == ArithOp::Add => d,
-            (None, Some(Val::Float(d))) => Val::Float(float::neg(d)?),
-            (None, Some(Val::Int(d))) => {
-                let ArithSema::ComplexInteger { overflow, .. } = semantics else {
-                    return unsupported("invalid complex integer semantics");
+        let (real, imag) = match (op, b, d) {
+            (ArithOp::Add | ArithOp::Sub, b, d) => {
+                let real = calc(op, a, c)?;
+                let imag = match (b, d) {
+                    (Some(b), Some(d)) => calc(op, b, d)?,
+                    (Some(b), None) => b,
+                    (None, Some(d)) if op == ArithOp::Add => d,
+                    (None, Some(Val::Float(d))) => Val::Float(float::neg(d)?),
+                    (None, Some(Val::Int(d))) => {
+                        let ArithSema::ComplexInteger { overflow, .. } = semantics else {
+                            return unsupported("invalid complex integer semantics");
+                        };
+                        Val::Int(d.neg(overflow, at.clone())?)
+                    }
+                    _ => return unsupported("invalid complex operands"),
                 };
-                Val::Int(d.neg(overflow, at.clone())?)
+                (real, imag)
+            }
+            (ArithOp::Mul, Some(b), None) | (ArithOp::Div, Some(b), None) => {
+                (calc(op, a, c.clone())?, calc(op, b, c)?)
+            }
+            (ArithOp::Mul, None, Some(d)) => (calc(op, a.clone(), c)?, calc(op, a, d)?),
+            (op @ (ArithOp::Mul | ArithOp::Div), b, Some(d)) => {
+                let b = match b {
+                    Some(b) => b,
+                    None => match &a {
+                        Val::Int(n) => Val::Int(FastInt::zero(n.ty)),
+                        Val::Float(n) => Val::Float(super::FloatVal::zero(n.format)),
+                        _ => return unsupported("non-numeric complex component"),
+                    },
+                };
+                match (a, b, c, d, semantics) {
+                    (
+                        Val::Float(a),
+                        Val::Float(b),
+                        Val::Float(c),
+                        Val::Float(d),
+                        ArithSema::ComplexFloating { floating, range },
+                    ) => {
+                        let [re, im] = float::complex_mul_div(
+                            op,
+                            [a, b],
+                            [c, d],
+                            range,
+                            self.effective_round(floating.rounding),
+                        )?;
+                        (Val::Float(re), Val::Float(im))
+                    }
+                    (
+                        a @ Val::Int(_),
+                        b @ Val::Int(_),
+                        c @ Val::Int(_),
+                        d @ Val::Int(_),
+                        ArithSema::ComplexInteger { .. },
+                    ) => {
+                        let ac = calc(ArithOp::Mul, a.clone(), c.clone())?;
+                        let bd = calc(ArithOp::Mul, b.clone(), d.clone())?;
+                        let bc = calc(ArithOp::Mul, b, c.clone())?;
+                        let ad = calc(ArithOp::Mul, a, d.clone())?;
+                        if op == ArithOp::Mul {
+                            (calc(ArithOp::Sub, ac, bd)?, calc(ArithOp::Add, ad, bc)?)
+                        } else {
+                            let den = calc(
+                                ArithOp::Add,
+                                calc(ArithOp::Mul, c.clone(), c)?,
+                                calc(ArithOp::Mul, d.clone(), d)?,
+                            )?;
+                            (
+                                calc(ArithOp::Div, calc(ArithOp::Add, ac, bd)?, den.clone())?,
+                                calc(ArithOp::Div, calc(ArithOp::Sub, bc, ad)?, den)?,
+                            )
+                        }
+                    }
+                    _ => return unsupported("incompatible complex arithmetic elements"),
+                }
             }
             _ => return unsupported("invalid complex operands"),
         };

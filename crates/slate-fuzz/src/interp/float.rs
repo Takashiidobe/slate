@@ -6,7 +6,9 @@ use rustc_apfloat::ieee::{
 };
 use rustc_apfloat::{Float, FloatConvert, Round, Status};
 use slate_ir::target_info::Endian;
-use slate_ir::{ArithOp, CompareOp, FloatClassTest, FloatType, Module, NumericType, Type};
+use slate_ir::{
+    ArithOp, CompareOp, ComplexRange, FloatClassTest, FloatType, Module, NumericType, Type,
+};
 use std::cmp::Ordering;
 use std::fmt;
 
@@ -221,6 +223,251 @@ pub fn arith(op: ArithOp, left: FloatVal, right: FloatVal, round: Round) -> Resu
         };
         Ok(FloatVal::new(format, result.to_bits()))
     })
+}
+
+pub(super) fn complex_mul_div(
+    op: ArithOp,
+    left: [FloatVal; 2],
+    right: [FloatVal; 2],
+    range: ComplexRange,
+    round: Round,
+) -> Result<[FloatVal; 2], Stop> {
+    let format = left[0].format;
+    if left.iter().chain(&right).any(|v| v.format != format) {
+        return unsupported("mismatched complex float formats");
+    }
+    dispatch_format!(format, S => {
+        let [a, b] = left.map(|v| IeeeFloat::<S>::from_bits(v.bits));
+        let [c, d] = right.map(|v| IeeeFloat::<S>::from_bits(v.bits));
+        let result = match op {
+            ArithOp::Mul => complex_mul([a, b], [c, d], range == ComplexRange::Full, round),
+            ArithOp::Div => complex_div([a, b], [c, d], range, round),
+            _ => return unsupported(format!("complex float op {op}")),
+        };
+        Ok(result.map(|v| FloatVal::new(format, v.to_bits())))
+    })
+}
+
+fn complex_mul<S: Semantics>(
+    [mut a, mut b]: [IeeeFloat<S>; 2],
+    [mut c, mut d]: [IeeeFloat<S>; 2],
+    full: bool,
+    round: Round,
+) -> [IeeeFloat<S>; 2] {
+    let (ac, bd, ad, bc) = (
+        a.mul_r(c, round).value,
+        b.mul_r(d, round).value,
+        a.mul_r(d, round).value,
+        b.mul_r(c, round).value,
+    );
+    let (re, im) = (ac.sub_r(bd, round).value, ad.add_r(bc, round).value);
+    if !full || !(re.is_nan() && im.is_nan()) {
+        return [re, im];
+    }
+    let unit = |v: IeeeFloat<S>| {
+        let magnitude = if v.is_infinite() {
+            IeeeFloat::<S>::from_u128(1).value
+        } else {
+            IeeeFloat::<S>::ZERO
+        };
+        magnitude.copy_sign(v)
+    };
+    let zero_nan = |v: IeeeFloat<S>| {
+        if v.is_nan() {
+            IeeeFloat::<S>::ZERO.copy_sign(v)
+        } else {
+            v
+        }
+    };
+    let mut recalc = false;
+    if a.is_infinite() || b.is_infinite() {
+        a = unit(a);
+        b = unit(b);
+        c = zero_nan(c);
+        d = zero_nan(d);
+        recalc = true;
+    }
+    if c.is_infinite() || d.is_infinite() {
+        c = unit(c);
+        d = unit(d);
+        a = zero_nan(a);
+        b = zero_nan(b);
+        recalc = true;
+    }
+    if !recalc && [ac, bd, ad, bc].iter().any(|v| v.is_infinite()) {
+        a = zero_nan(a);
+        b = zero_nan(b);
+        c = zero_nan(c);
+        d = zero_nan(d);
+        recalc = true;
+    }
+    if !recalc {
+        return [re, im];
+    }
+    let inf = IeeeFloat::<S>::INFINITY;
+    [
+        inf.mul_r(
+            a.mul_r(c, round)
+                .value
+                .sub_r(b.mul_r(d, round).value, round)
+                .value,
+            round,
+        )
+        .value,
+        inf.mul_r(
+            a.mul_r(d, round)
+                .value
+                .add_r(b.mul_r(c, round).value, round)
+                .value,
+            round,
+        )
+        .value,
+    ]
+}
+
+fn complex_div<S: Semantics>(
+    [a, b]: [IeeeFloat<S>; 2],
+    [mut c, mut d]: [IeeeFloat<S>; 2],
+    range: ComplexRange,
+    round: Round,
+) -> [IeeeFloat<S>; 2] {
+    let add = |x: IeeeFloat<S>, y| x.add_r(y, round).value;
+    let sub = |x: IeeeFloat<S>, y| x.sub_r(y, round).value;
+    let mul = |x: IeeeFloat<S>, y| x.mul_r(y, round).value;
+    let div = |x: IeeeFloat<S>, y| x.div_r(y, round).value;
+    if range == ComplexRange::Improved {
+        if matches!(
+            c.abs().partial_cmp(&d.abs()),
+            None | Some(Ordering::Greater)
+        ) {
+            let r = div(d, c);
+            let den = add(c, mul(r, d));
+            return [div(add(a, mul(b, r)), den), div(sub(b, mul(a, r)), den)];
+        }
+        let r = div(c, d);
+        let den = add(d, mul(r, c));
+        return [div(add(mul(a, r), b), den), div(sub(mul(b, r), a), den)];
+    }
+    let numerators = |a, b, c, d| [add(mul(a, c), mul(b, d)), sub(mul(b, c), mul(a, d))];
+    if range == ComplexRange::Basic {
+        let den = add(mul(c, c), mul(d, d));
+        return numerators(a, b, c, d).map(|part| div(part, den));
+    }
+    let max = c.abs().max(d.abs());
+    let mut exponent = 0;
+    if max.is_finite() && !max.is_zero() {
+        exponent = max.ilogb();
+        c = c.scalbn_r(-exponent, round);
+        d = d.scalbn_r(-exponent, round);
+    }
+    let den = add(mul(c, c), mul(d, d));
+    let [re, im] = numerators(a, b, c, d).map(|part| div(part, den).scalbn_r(-exponent, round));
+    if !(re.is_nan() && im.is_nan()) {
+        return [re, im];
+    }
+    let inf = IeeeFloat::<S>::INFINITY;
+    let unit = |v: IeeeFloat<S>| {
+        let magnitude = if v.is_infinite() {
+            IeeeFloat::<S>::from_u128(1).value
+        } else {
+            IeeeFloat::<S>::ZERO
+        };
+        magnitude.copy_sign(v)
+    };
+    if den.is_zero() && (!a.is_nan() || !b.is_nan()) {
+        let inf = inf.copy_sign(c);
+        return [mul(inf, a), mul(inf, b)];
+    }
+    if (a.is_infinite() || b.is_infinite()) && c.is_finite() && d.is_finite() {
+        return numerators(unit(a), unit(b), c, d).map(|part| mul(inf, part));
+    }
+    if max.is_infinite() && a.is_finite() && b.is_finite() {
+        return numerators(a, b, unit(c), unit(d)).map(|part| mul(IeeeFloat::<S>::ZERO, part));
+    }
+    [re, im]
+}
+
+#[cfg(test)]
+mod complex_tests {
+    use super::*;
+
+    #[test]
+    fn complex_operations_cover_all_binary_formats() {
+        fn check<S: Semantics>(format: FloatType) {
+            let f = |n| FloatVal::new(format, IeeeFloat::<S>::from_u128(n).value.to_bits());
+            let left = [f(4), f(2)];
+            let right = [f(6), f(3)];
+            let product = complex_mul_div(
+                ArithOp::Mul,
+                left,
+                right,
+                ComplexRange::Full,
+                Round::NearestTiesToEven,
+            )
+            .unwrap();
+            assert_eq!(product, [f(18), f(24)]);
+            let quotient = complex_mul_div(
+                ArithOp::Div,
+                product,
+                right,
+                ComplexRange::Full,
+                Round::NearestTiesToEven,
+            )
+            .unwrap();
+            assert_eq!(quotient, left);
+        }
+        check::<BFloatS>(FloatType::BF16);
+        check::<HalfS>(FloatType::F16);
+        check::<SingleS>(FloatType::F32);
+        check::<DoubleS>(FloatType::F64);
+        check::<X87DoubleExtendedS>(FloatType::F80);
+        check::<QuadS>(FloatType::F128);
+    }
+
+    #[test]
+    fn complex_multiply_obeys_rounding() {
+        let f = |bits| FloatVal::new(FloatType::F32, bits);
+        let left = [f(0x3f800000), f(0x33800000)];
+        let right = [f(0x3f800000), f(0x3f800000)];
+        for range in [
+            ComplexRange::Basic,
+            ComplexRange::Improved,
+            ComplexRange::Full,
+        ] {
+            let nearest =
+                complex_mul_div(ArithOp::Mul, left, right, range, Round::NearestTiesToEven)
+                    .unwrap();
+            let up =
+                complex_mul_div(ArithOp::Mul, left, right, range, Round::TowardPositive).unwrap();
+            assert_eq!(nearest[1].bits, 0x3f800000);
+            assert_eq!(up[1].bits, 0x3f800001);
+        }
+    }
+
+    #[test]
+    fn full_division_scales_with_environment_rounding() {
+        let f = |bits| FloatVal::new(FloatType::F32, bits);
+        let left = [f(1), f(0)];
+        let right = [f(0x40000000), f(0)];
+        let nearest = complex_mul_div(
+            ArithOp::Div,
+            left,
+            right,
+            ComplexRange::Full,
+            Round::NearestTiesToEven,
+        )
+        .unwrap();
+        let up = complex_mul_div(
+            ArithOp::Div,
+            left,
+            right,
+            ComplexRange::Full,
+            Round::TowardPositive,
+        )
+        .unwrap();
+        assert_eq!(nearest[0].bits, 0);
+        assert_eq!(up[0].bits, 1);
+    }
 }
 
 pub fn fma(a: FloatVal, b: FloatVal, c: FloatVal, round: Round) -> Result<FloatVal, Stop> {
