@@ -5,8 +5,8 @@ mod memory;
 use fast_int::FastInt;
 pub use float::{FloatVal, float_edges, float_type};
 use memory::{
-    AllocId, Byte, GlobalSlot, Memory, Pointer, Provenance, Val, auto_init_bytes, encode_int,
-    layout_of, padding_keep, pointer_width, read_bitfield, record_layout, resolve_type,
+    AllocId, Byte, GlobalSlot, Memory, Pointer, Provenance, Val, auto_init_bytes, check_alloc_size,
+    encode_int, layout_of, padding_keep, pointer_width, read_bitfield, record_layout, resolve_type,
     wrap_unsigned_bits, write_bitfield, zeroes_padding,
 };
 use num_bigint::BigInt;
@@ -2594,8 +2594,7 @@ impl<'m> Interpreter<'m> {
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
         let layout = layout_of(self.module, &value.ty)?;
-        let size = usize::try_from(layout.size)
-            .map_err(|_| Stop::Unsupported(format!("aggregate too large: {}", value.ty)))?;
+        let size = check_alloc_size(layout.size, "aggregate")?;
         let fill = if zero_fill {
             Byte::zero()
         } else {
@@ -2883,8 +2882,7 @@ impl<'m> Interpreter<'m> {
             }
             ValueKind::CodeUnits(units) => {
                 let layout = layout_of(self.module, &value.ty)?;
-                let size = usize::try_from(layout.size)
-                    .map_err(|_| Stop::Unsupported(format!("string too large: {}", value.ty)))?;
+                let size = check_alloc_size(layout.size, "string")?;
                 let Type::Array { element, .. } = resolve_type(self.module, &value.ty)? else {
                     return unsupported(format!("code units for non-array {}", value.ty));
                 };

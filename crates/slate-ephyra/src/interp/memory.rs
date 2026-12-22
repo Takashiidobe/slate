@@ -252,10 +252,18 @@ pub(crate) fn zeroes_padding(module: &Module, ty: &Type) -> Result<bool, Stop> {
     }
 }
 
+pub(crate) const MAX_ALLOC_BYTES: u64 = 4 << 20;
+
+pub(crate) fn check_alloc_size(size: u64, what: &str) -> Result<usize, Stop> {
+    if size > MAX_ALLOC_BYTES {
+        return Err(Stop::Unsupported(format!("{what} too large: {size} bytes")));
+    }
+    usize::try_from(size).map_err(|_| Stop::Unsupported(format!("{what} too large: {size} bytes")))
+}
+
 pub(crate) fn padding_keep(module: &Module, ty: &Type) -> Result<Vec<u8>, Stop> {
     let layout = layout_of(module, ty)?;
-    let size = usize::try_from(layout.size)
-        .map_err(|_| Stop::Unsupported(format!("type too large: {ty}")))?;
+    let size = check_alloc_size(layout.size, "type")?;
     let mut keep = vec![0u8; size];
     mark_data(module, ty, 0, &mut keep)?;
     Ok(keep)
@@ -417,8 +425,7 @@ pub(crate) fn auto_init_bytes(
     init: AutoInit,
 ) -> Result<Vec<Byte>, Stop> {
     let layout = layout_of(module, ty)?;
-    let size = usize::try_from(layout.size)
-        .map_err(|_| Stop::Unsupported(format!("allocation too large: {}", layout.size)))?;
+    let size = check_alloc_size(layout.size, "allocation")?;
     match init {
         AutoInit::Zero => Ok(vec![Byte::zero(); size]),
         AutoInit::Pattern(PatternFill::ValueBits(byte)) => Ok(vec![Byte::bits(byte); size]),
@@ -484,8 +491,7 @@ impl Memory {
         fill: Byte,
         readonly: bool,
     ) -> Result<AllocId, Stop> {
-        let len = usize::try_from(size)
-            .map_err(|_| Stop::Unsupported(format!("allocation too large: {size}")))?;
+        let len = check_alloc_size(size, "allocation")?;
         let base_addr = self.reserve_addr(size, align);
         let id = AllocId(
             u32::try_from(self.allocs.len())
@@ -1011,4 +1017,18 @@ pub(crate) fn write_bitfield(
         };
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn alloc_rejects_oversized_buffers() {
+        let mut memory = Memory::new();
+        let err = memory
+            .alloc(MAX_ALLOC_BYTES + 1, 16, Byte::zero(), false)
+            .unwrap_err();
+        assert!(matches!(err, Stop::Unsupported(msg) if msg.contains("too large")));
+    }
 }
