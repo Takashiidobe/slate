@@ -201,7 +201,7 @@ impl FactPlan {
 
 struct SavedFrame {
     binding_ints: HashMap<BindingId, BigInt>,
-    assigned_writes: HashMap<BindingId, u32>,
+    assigned_write_site: HashMap<BindingId, Option<NodeId>>,
     branch_writes: HashMap<BindingId, u32>,
 }
 
@@ -215,7 +215,7 @@ struct FactObserver<'a> {
     cond_loop: Vec<BindingId>,
     loop_frames: HashMap<BindingId, Vec<LoopFrame>>,
     binding_ints: HashMap<BindingId, BigInt>,
-    assigned_writes: HashMap<BindingId, u32>,
+    assigned_write_site: HashMap<BindingId, Option<NodeId>>,
     branch_writes: HashMap<BindingId, u32>,
     call_stack: Vec<SavedFrame>,
 }
@@ -237,7 +237,7 @@ impl<'a> FactObserver<'a> {
             cond_loop: Vec::new(),
             loop_frames: HashMap::new(),
             binding_ints: HashMap::new(),
-            assigned_writes: HashMap::new(),
+            assigned_write_site: HashMap::new(),
             branch_writes: HashMap::new(),
             call_stack: Vec::new(),
         }
@@ -435,8 +435,11 @@ impl Observer for FactObserver<'_> {
         }
         if self.plan.assigned_once.contains(&id) {
             self.stats.assigned_once_checked += 1;
-            let count = u32::from(value.is_some() && !self.plan.params.contains(&id));
-            self.assigned_writes.insert(id, count);
+            if value.is_some() && !self.plan.params.contains(&id) {
+                self.assigned_write_site.insert(id, None);
+            } else {
+                self.assigned_write_site.remove(&id);
+            }
         }
         if self.plan.branch_init.contains_key(&id) {
             self.stats.branch_init_checked += 1;
@@ -457,7 +460,7 @@ impl Observer for FactObserver<'_> {
         self.check_range_index(id, "read");
     }
 
-    fn on_binding_write(&mut self, id: BindingId, value: Option<&Scalar>) {
+    fn on_binding_write(&mut self, id: BindingId, site: NodeId, value: Option<&Scalar>) {
         match value {
             Some(Scalar::Int(int)) => {
                 self.binding_ints.insert(id, int.value.clone());
@@ -476,14 +479,29 @@ impl Observer for FactObserver<'_> {
         }
         if self.plan.assigned_once.contains(&id) {
             self.stats.assigned_once_checked += 1;
-            let count = self.assigned_writes.entry(id).or_insert(0);
-            *count += 1;
-            if *count > 1 {
-                let c = *count;
-                self.fail(
-                    "assigned_once",
-                    format!("assigned_once binding %{id:?} was assigned {c} times in one lifetime"),
-                );
+            match self.assigned_write_site.get(&id).copied() {
+                None => {
+                    self.assigned_write_site.insert(id, Some(site));
+                }
+                Some(Some(prev)) if prev == site => {}
+                Some(None) => {
+                    self.fail(
+                        "assigned_once",
+                        format!(
+                            "assigned_once binding %{id:?} was initialized and then written at node {}",
+                            site.0
+                        ),
+                    );
+                }
+                Some(Some(prev)) => {
+                    self.fail(
+                        "assigned_once",
+                        format!(
+                            "assigned_once binding %{id:?} was written at two sites (nodes {} and {})",
+                            prev.0, site.0
+                        ),
+                    );
+                }
             }
         }
         if let Some(m) = self.plan.branch_init.get(&id) {
@@ -519,6 +537,13 @@ impl Observer for FactObserver<'_> {
                 );
             }
         }
+        if self.plan.assigned_once.contains(&id) {
+            self.stats.assigned_once_checked += 1;
+            self.fail(
+                "assigned_once",
+                format!("assigned_once binding %{id:?} had its address taken"),
+            );
+        }
         if self.plan.single_read.contains(&id) {
             self.stats.single_read_checked += 1;
             self.fail(
@@ -531,7 +556,7 @@ impl Observer for FactObserver<'_> {
     fn on_call_enter(&mut self) {
         self.call_stack.push(SavedFrame {
             binding_ints: std::mem::take(&mut self.binding_ints),
-            assigned_writes: std::mem::take(&mut self.assigned_writes),
+            assigned_write_site: std::mem::take(&mut self.assigned_write_site),
             branch_writes: std::mem::take(&mut self.branch_writes),
         });
     }
@@ -539,7 +564,7 @@ impl Observer for FactObserver<'_> {
     fn on_call_exit(&mut self) {
         if let Some(frame) = self.call_stack.pop() {
             self.binding_ints = frame.binding_ints;
-            self.assigned_writes = frame.assigned_writes;
+            self.assigned_write_site = frame.assigned_write_site;
             self.branch_writes = frame.branch_writes;
         }
     }
@@ -951,5 +976,53 @@ mod tests {
         let files = Files::new();
         let err = check_module(&module, &files, &refine::Options::new(16, 0)).unwrap_err();
         assert_eq!(err.fact, "Fits::Always");
+    }
+
+    #[test]
+    fn assigned_once_distinguishes_same_site_from_multiple_sites() {
+        use slate_ir::*;
+        fn s<T>(v: T) -> slate_ir::ast::Span<T> {
+            let loc = slate_ir::ast::Loc::new(Default::default(), 0, 0);
+            slate_ir::ast::Span::new(v, loc, loc)
+        }
+        let id = BindingId(1);
+        let site_a = s(()).id;
+        let site_b = s(()).id;
+
+        let plan = FactPlan {
+            counted_loops: HashMap::new(),
+            end_to_loop: HashMap::new(),
+            range_index_owners: HashMap::new(),
+            immutable: HashMap::new(),
+            assigned_once: [id].into_iter().collect(),
+            params: HashSet::new(),
+            branch_init: HashMap::new(),
+            single_read: HashSet::new(),
+            unreachable_end: HashSet::new(),
+        };
+        let mut stats = FactStats::default();
+        let mut obs = FactObserver::new(&plan, &mut stats, "f", &[]);
+        obs.on_binding_init(id, None);
+        obs.on_binding_write(id, site_a, None);
+        obs.on_binding_write(id, site_a, None);
+        assert!(obs.violation.is_none());
+
+        obs.on_binding_write(id, site_b, None);
+        assert_eq!(obs.violation.unwrap().fact, "assigned_once");
+
+        let mut stats2 = FactStats::default();
+        let mut obs2 = FactObserver::new(&plan, &mut stats2, "f", &[]);
+        let one = Scalar::Int(Int::new(
+            BigInt::from(1),
+            IntType {
+                width: 32,
+                signed: true,
+                boolean: false,
+                bit_precise: false,
+            },
+        ));
+        obs2.on_binding_init(id, Some(&one));
+        obs2.on_binding_write(id, site_a, Some(&one));
+        assert_eq!(obs2.violation.unwrap().fact, "assigned_once");
     }
 }

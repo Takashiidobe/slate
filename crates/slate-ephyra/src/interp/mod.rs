@@ -201,7 +201,7 @@ pub trait Observer {
     fn on_loop_exit(&mut self, _id: BindingId, _normal: bool) {}
     fn on_binding_init(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
     fn on_binding_read(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
-    fn on_binding_write(&mut self, _id: BindingId, _value: Option<&Scalar>) {}
+    fn on_binding_write(&mut self, _id: BindingId, _site: NodeId, _value: Option<&Scalar>) {}
     fn on_binding_addr_taken(&mut self, _id: BindingId) {}
     fn on_call_enter(&mut self) {}
     fn on_call_exit(&mut self) {}
@@ -1816,7 +1816,7 @@ impl<'m> Interpreter<'m> {
                     let val = self.require_val(value, obs)?;
                     if let Some(o) = obs.as_deref_mut() {
                         let s = val_to_scalar(&val);
-                        o.on_binding_write(*id, s.as_ref());
+                        o.on_binding_write(*id, place.id, s.as_ref());
                     }
                     self.frame.slots[slot] = SlotState::Init(val);
                     return Ok(Flow::Next);
@@ -1828,7 +1828,7 @@ impl<'m> Interpreter<'m> {
                 }
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
-                    o.on_binding_write(*id, s.as_ref());
+                    o.on_binding_write(*id, place.id, s.as_ref());
                 }
                 self.store_resolved(&target, &place.ty, &val, site(value, "store"))?;
                 Ok(Flow::Next)
@@ -2038,49 +2038,107 @@ impl<'m> Interpreter<'m> {
         place: &'m Place,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<ResolvedPlace, Stop> {
-        if let PlaceKind::Deref(pointer) = &place.kind
-            && let ValueKind::PointerOffset {
-                pointer: base,
-                amount,
-                subtract: false,
-                element,
-                overflow,
-            } = &pointer.node.value
-            && let ValueKind::ArrayDecay {
-                place: array,
-                length: Some(_),
-            } = &base.node.value
-            && let Type::Array {
-                length: Some(1..),
-                element: array_element,
-            } = &array.ty
-            && **array_element == *element
-        {
-            let width = pointer_width(self.module, &base.ty)?;
-            let ResolvedPlace::Memory { alloc, offset, .. } =
-                self.resolve_place_inner(array, true, obs)?
-            else {
-                return unsupported("array decay of non-memory place");
-            };
-            let ptr = Pointer {
-                prov: Some(Provenance::Alloc(alloc)),
-                offset: offset as i128,
-                width,
-            };
-            let count = self.int(amount, obs)?.to_bigint();
-            let elem_size = layout_of(self.module, element)?.size;
-            let delta = count * BigInt::from(elem_size);
-            let target_ptr = self.offset_ptr(ptr, delta, *overflow, site(pointer, "ptr_offset"))?;
-            let size = layout_of(self.module, &place.ty)?.size;
-            let (alloc, offset) =
-                self.resolve_ptr_memory(target_ptr, size, site(pointer, "deref"))?;
-            return Ok(ResolvedPlace::Memory {
+        self.resolve_read_place_inner(place, false, obs)
+    }
+
+    fn resolve_read_place_inner(
+        &mut self,
+        place: &'m Place,
+        for_addr: bool,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<ResolvedPlace, Stop> {
+        match &place.kind {
+            PlaceKind::Field { base, index, bits } => {
+                let base_resolved = self.resolve_read_place_inner(base, false, obs)?;
+                self.resolve_field(base_resolved, &base.ty, &place.ty, *index, bits)
+            }
+            PlaceKind::Deref(pointer) => {
+                if let ValueKind::PointerOffset {
+                    pointer: base,
+                    amount,
+                    subtract: false,
+                    element,
+                    overflow,
+                } = &pointer.node.value
+                    && let ValueKind::ArrayDecay {
+                        place: array,
+                        length: Some(_),
+                    } = &base.node.value
+                    && let Type::Array {
+                        length: Some(1..),
+                        element: array_element,
+                    } = &array.ty
+                    && **array_element == *element
+                {
+                    let width = pointer_width(self.module, &base.ty)?;
+                    let ResolvedPlace::Memory { alloc, offset, .. } =
+                        self.resolve_read_place_inner(array, true, obs)?
+                    else {
+                        return unsupported("array decay of non-memory place");
+                    };
+                    let ptr = Pointer {
+                        prov: Some(Provenance::Alloc(alloc)),
+                        offset: offset as i128,
+                        width,
+                    };
+                    let count = self.int(amount, obs)?.to_bigint();
+                    let elem_size = layout_of(self.module, element)?.size;
+                    let delta = count * BigInt::from(elem_size);
+                    let target_ptr =
+                        self.offset_ptr(ptr, delta, *overflow, site(pointer, "ptr_offset"))?;
+                    let size = layout_of(self.module, &place.ty)?.size;
+                    let (alloc, offset) = self.resolve_ptr_memory(
+                        target_ptr,
+                        if for_addr { 0 } else { size },
+                        site(pointer, "deref"),
+                    )?;
+                    return Ok(ResolvedPlace::Memory {
+                        alloc,
+                        offset,
+                        size,
+                    });
+                }
+                self.resolve_place_inner(place, for_addr, obs)
+            }
+            _ => self.resolve_place_inner(place, for_addr, obs),
+        }
+    }
+
+    fn resolve_field(
+        &self,
+        base_resolved: ResolvedPlace,
+        base_ty: &Type,
+        field_ty: &Type,
+        index: usize,
+        bits: &Option<slate_ir::BitFieldAccess>,
+    ) -> Result<ResolvedPlace, Stop> {
+        let ResolvedPlace::Memory {
+            alloc,
+            offset: base_offset,
+            ..
+        } = base_resolved
+        else {
+            return unsupported("field of non-memory place");
+        };
+        let layout = record_layout(self.module, base_ty)?;
+        if let Some(bits) = bits {
+            return Ok(ResolvedPlace::BitField {
                 alloc,
-                offset,
-                size,
+                unit_offset: base_offset + bits.unit_offset,
+                unit_size: bits.unit_size,
+                bit_offset: bits.bit_offset,
+                width: bits.width,
             });
         }
-        self.resolve_place_inner(place, false, obs)
+        let Some(&field_offset) = layout.offsets.get(index) else {
+            return unsupported(format!("field index {index} out of range"));
+        };
+        let size = layout_of(self.module, field_ty)?.size;
+        Ok(ResolvedPlace::Memory {
+            alloc,
+            offset: base_offset + field_offset,
+            size,
+        })
     }
 
     fn resolve_place_inner(
@@ -2184,33 +2242,7 @@ impl<'m> Interpreter<'m> {
             }
             PlaceKind::Field { base, index, bits } => {
                 let base_resolved = self.resolve_place(base, obs)?;
-                let ResolvedPlace::Memory {
-                    alloc,
-                    offset: base_offset,
-                    ..
-                } = base_resolved
-                else {
-                    return unsupported("field of non-memory place");
-                };
-                let layout = record_layout(self.module, &base.ty)?;
-                if let Some(bits) = bits {
-                    return Ok(ResolvedPlace::BitField {
-                        alloc,
-                        unit_offset: base_offset + bits.unit_offset,
-                        unit_size: bits.unit_size,
-                        bit_offset: bits.bit_offset,
-                        width: bits.width,
-                    });
-                }
-                let Some(&field_offset) = layout.offsets.get(*index) else {
-                    return unsupported(format!("field index {index} out of range"));
-                };
-                let size = layout_of(self.module, &place.ty)?.size;
-                Ok(ResolvedPlace::Memory {
-                    alloc,
-                    offset: base_offset + field_offset,
-                    size,
-                })
+                self.resolve_field(base_resolved, &base.ty, &place.ty, *index, bits)
             }
             PlaceKind::Index { base, index } => {
                 let elem_size = layout_of(self.module, &place.ty)?.size;
@@ -2905,7 +2937,7 @@ impl<'m> Interpreter<'m> {
                     let val = self.require_val(stored, obs)?;
                     if let Some(o) = obs.as_deref_mut() {
                         let s = val_to_scalar(&val);
-                        o.on_binding_write(*id, s.as_ref());
+                        o.on_binding_write(*id, place.id, s.as_ref());
                     }
                     self.frame.slots[slot] = SlotState::Init(val.clone());
                     return Ok(Some(val));
@@ -2917,7 +2949,7 @@ impl<'m> Interpreter<'m> {
                 }
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
-                    o.on_binding_write(*id, s.as_ref());
+                    o.on_binding_write(*id, place.id, s.as_ref());
                 }
                 self.store_resolved(&target, &place.ty, &val, site(value, "store"))?;
                 Ok(Some(val))
@@ -2951,7 +2983,7 @@ impl<'m> Interpreter<'m> {
                     let new = new?;
                     if let Some(o) = obs.as_deref_mut() {
                         let s = val_to_scalar(&new);
-                        o.on_binding_write(*id, s.as_ref());
+                        o.on_binding_write(*id, place.id, s.as_ref());
                     }
                     self.frame.slots[slot] = SlotState::Init(new.clone());
                     return Ok(Some(if *postfix { old } else { new }));
@@ -2971,7 +3003,7 @@ impl<'m> Interpreter<'m> {
                 let new = new?;
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&new);
-                    o.on_binding_write(*id, s.as_ref());
+                    o.on_binding_write(*id, place.id, s.as_ref());
                 }
                 self.store_resolved(&target, &place.ty, &new, site(value, "update"))?;
                 Ok(Some(if *postfix { old } else { new }))
@@ -3078,7 +3110,7 @@ impl<'m> Interpreter<'m> {
                     )));
                     if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                         let s = val_to_scalar(&wrapped);
-                        o.on_binding_write(*id, s.as_ref());
+                        o.on_binding_write(*id, place.id, s.as_ref());
                     }
                     self.store_resolved(&target, &place.ty, &wrapped, site(value, "overflow"))?;
                 }
@@ -3228,7 +3260,7 @@ impl<'m> Interpreter<'m> {
                 if matched {
                     if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                         let s = val_to_scalar(&desired_val);
-                        o.on_binding_write(*id, s.as_ref());
+                        o.on_binding_write(*id, place.id, s.as_ref());
                     }
                     self.store_resolved(&target, &place.ty, &desired_val, at)?;
                 } else if let Some((exp_place, exp_at)) = exp_loc {
