@@ -602,9 +602,10 @@ impl FunctionLowerer<'_, '_> {
         if !self.dependencies.erased_fields.contains(&(id.0, index)) {
             return Ok(None);
         }
+        let writable = !tables.place_is_read_only(place) && !self.shared_root(place);
         Ok(Some(Expr::cast(
             Expr::AddrOf {
-                mutable,
+                mutable: mutable && writable,
                 expr: Box::new(Expr::Field {
                     base: Box::new(self.lower_place(base)?),
                     field: field_name(field, index),
@@ -616,6 +617,51 @@ impl FunctionLowerer<'_, '_> {
                 inner: Box::new(self.lower_type(&place.ty)?),
             },
         )))
+    }
+
+    pub(super) fn erased_address(
+        &mut self,
+        place: &ir::Place,
+        mutable: bool,
+    ) -> Result<Option<Expr>> {
+        if let Some(address) = self.erased_field_address(place, mutable)? {
+            return Ok(Some(address));
+        }
+        let (base, field) = match place.kind {
+            PlaceKind::Field {
+                ref base,
+                index,
+                bits: None,
+            } => {
+                let Some(field) = self
+                    .tables
+                    .record_fields(&base.ty)
+                    .and_then(|fields| fields.get(index))
+                else {
+                    return Ok(None);
+                };
+                (base, field_name(field, index))
+            }
+            PlaceKind::ComplexPart {
+                ref base,
+                imaginary,
+            } => (base, if imaginary { "im" } else { "re" }.into()),
+            _ => return Ok(None),
+        };
+        let Some(address) = self.erased_address(base, mutable)? else {
+            return Ok(None);
+        };
+        Ok(Some(Expr::AddrOf {
+            mutable,
+            expr: Box::new(Expr::Field {
+                base: Box::new(Expr::Unary {
+                    op: rust::UnaryOp::Deref(rust::Pointee::Raw),
+                    expr: Box::new(address),
+                }),
+                field,
+                union: rust::UnsafeCmp(self.tables.is_union(&base.ty)),
+            }),
+        }))
     }
 
     pub(super) fn support_scalar_field(&self, place: &ir::Place) -> bool {
@@ -665,7 +711,7 @@ impl FunctionLowerer<'_, '_> {
         if let Some(address) = self.vla_address(place)? {
             return Ok(address);
         }
-        if let Some(address) = self.erased_field_address(place, mutable)? {
+        if let Some(address) = self.erased_address(place, mutable)? {
             return Ok(address);
         }
         match &place.kind {

@@ -1675,7 +1675,7 @@ impl FunctionLowerer<'_, '_> {
                 Expr::cast(address, self.lower_value_type(value)?)
             }
             ValueKind::AddressOf(place) | ValueKind::ArrayDecay { place, .. }
-                if let Some(address) = self.erased_field_address(place, true)? =>
+                if let Some(address) = self.erased_address(place, true)? =>
             {
                 unsafe_op(Expr::cast(address, self.lower_value_type(value)?))
             }
