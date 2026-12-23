@@ -512,32 +512,77 @@ fn collect_item_shim_names(
     }
 }
 
-pub fn shim_build_steps(gates: &[Option<Cfg>]) -> Vec<Step> {
-    let rerun = Step::RerunIfChanged("src/slate_long_double.c".into());
-    let compile = Step::CompileC {
-        file: "src/slate_long_double.c".into(),
-        library: "slate_long_double".into(),
-    };
-    if gates.iter().any(Option::is_none) {
-        return vec![rerun, compile];
-    }
+pub const SHIM_CRATE: &str = "slate-long-double";
+
+pub struct ShimTarget {
+    pub cfg: Option<Cfg>,
+    pub flags: Vec<String>,
+}
+
+pub fn shim_build_steps(gates: &[Option<Cfg>], targets: &[ShimTarget]) -> Vec<Step> {
+    const SOURCE: &str = "src/slate_long_double.c";
     let mut unique: Vec<Cfg> = Vec::new();
     for gate in gates.iter().flatten() {
         if !unique.contains(gate) {
             unique.push(gate.clone());
         }
     }
-    let cfg = match <[Cfg; 1]>::try_from(unique) {
-        Ok([only]) => only,
-        Err(unique) => Cfg::Any(unique),
+    let gate = match <[Cfg; 1]>::try_from(unique) {
+        _ if gates.iter().any(Option::is_none) => None,
+        Ok([only]) => Some(only),
+        Err(unique) => Some(Cfg::Any(unique)),
     };
-    vec![
-        rerun,
-        Step::When {
+    let compile = |flags: &[String]| Step::CompileC {
+        file: SOURCE.into(),
+        library: "slate_long_double".into(),
+        flags: flags.to_vec(),
+    };
+    let when = |cfg: Option<Cfg>, step: Step| match cfg {
+        Some(cfg) => Step::When {
             cfg,
-            steps: vec![compile],
+            steps: vec![step],
         },
-    ]
+        None => step,
+    };
+    let rerun = Step::RerunIfChanged(SOURCE.into());
+    let steps: Vec<Step> = match targets {
+        [] => vec![when(gate, compile(&[]))],
+        targets => targets
+            .iter()
+            .map(|target| {
+                let cfg = match (&gate, &target.cfg) {
+                    (Some(gate), Some(cfg)) => Some(Cfg::All(vec![gate.clone(), cfg.clone()])),
+                    (gate, cfg) => gate.clone().or_else(|| cfg.clone()),
+                };
+                when(cfg, compile(&target.flags))
+            })
+            .collect(),
+    };
+    std::iter::once(rerun).chain(steps).collect()
+}
+
+// the shim crate does not see the project's cargo features, so it compiles what any of them needs
+pub fn without_features(gate: &Cfg) -> Option<Cfg> {
+    fn mentions_feature(cfg: &Cfg) -> bool {
+        match cfg {
+            Cfg::Flag(_) => false,
+            Cfg::Opt { key, .. } => key == "feature",
+            Cfg::Not(inner) => mentions_feature(inner),
+            Cfg::Any(items) | Cfg::All(items) => items.iter().any(mentions_feature),
+        }
+    }
+    match gate {
+        Cfg::All(items) => {
+            let kept: Vec<Cfg> = items.iter().filter_map(without_features).collect();
+            (!kept.is_empty()).then_some(Cfg::All(kept))
+        }
+        Cfg::Any(items) => items
+            .iter()
+            .map(without_features)
+            .collect::<Option<Vec<_>>>()
+            .map(Cfg::Any),
+        gate => (!mentions_feature(gate)).then(|| gate.clone()),
+    }
 }
 
 fn header_for_shim_name(name: &str) -> Option<&'static str> {

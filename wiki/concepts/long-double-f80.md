@@ -91,7 +91,9 @@ __slate_f80 __slate_sqrtl__rf80_f80(__slate_f80 _0) {
 ```
 
 Project translation writes the required bridge code to `src/slate_long_double.c`
-and builds it from `build.rs`. If you compile standalone Rust output that uses
+and builds it from `build.rs`, or from the `slate-long-double` helper crate when
+the project uses `-Zregparm` or `-Zreg-struct-return`
+([cross-target toolchains](cross-target-toolchains.md)). If you compile standalone Rust output that uses
 x87 helpers or bridges, compile and link the C shim as part of your build.
 
 The helpers and trampolines are weak and hidden (`SLATE_SHIM`), so several

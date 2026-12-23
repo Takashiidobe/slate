@@ -47,9 +47,19 @@ impl BuildScript {
 #[derive(Debug, Clone)]
 pub enum Step {
     RerunIfChanged(String),
-    LinkArg { target: String, arg: String },
-    CompileC { file: String, library: String },
-    When { cfg: Cfg, steps: Vec<Step> },
+    LinkArg {
+        target: String,
+        arg: String,
+    },
+    CompileC {
+        file: String,
+        library: String,
+        flags: Vec<String>,
+    },
+    When {
+        cfg: Cfg,
+        steps: Vec<Step>,
+    },
 }
 
 impl Step {
@@ -59,9 +69,16 @@ impl Step {
             Self::LinkArg { target, arg } => {
                 cargo_directive(&format!("rustc-link-arg-{target}"), &arg)
             }
-            Self::CompileC { file, library } => {
+            Self::CompileC {
+                file,
+                library,
+                flags,
+            } => {
                 let build = call("cc::Build::new", Vec::new());
                 let build = method(build, "file", vec![Expr::Str(file)]);
+                let build = flags.into_iter().fold(build, |build, flag| {
+                    method(build, "flag", vec![Expr::Str(flag)])
+                });
                 Stmt::Expr(method(build, "compile", vec![Expr::Str(library)]))
             }
             Self::When { cfg, steps } => Stmt::If {

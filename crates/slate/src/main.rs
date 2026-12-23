@@ -5,7 +5,7 @@ use slate::backend::rust_ast::Cfg;
 use slate::backend::{self, codegen, rust_ast};
 use slate::frontend::c_shim;
 use slate::project::merge::{Unit as SlateUnit, collect_all_errors, rust_ident};
-use slate::project::rustflags::crate_codegen_rustflags;
+use slate::project::rustflags::{c_call_abi_flags, crate_codegen_rustflags};
 use slate::project::{build_target, matrix, merge, plan};
 use slate::{api, compile_commands};
 use slate_cargo_toml as cargo_toml;
@@ -473,10 +473,9 @@ struct ProfilePlan {
 
 impl ProfilePlan {
     fn new(targets: &[TargetFlags], links: bool) -> Self {
-        let build_script = !targets
+        let build_script = targets
             .iter()
-            .flat_map(|target| &target.rustflags)
-            .any(|flag| flag.starts_with("-Zregparm=") || flag == "-Zreg-struct-return");
+            .all(|target| c_call_abi_flags(&target.rustflags).is_empty());
         let flags_of = |target: &TargetFlags| {
             let mut flags = target.rustflags.clone();
             if !build_script && links && target.linux {
@@ -803,6 +802,44 @@ fn write_vendored_crate(
         write_file(&path, contents)?;
     }
     Ok(())
+}
+
+// package rustflags such as -Zregparm also reach the package's build script, which the host rejects
+fn write_shim_crate(
+    crate_dir: &Path,
+    names: &BTreeSet<String>,
+    gates: &[Option<rust_ast::Cfg>],
+    targets: &[TargetFlags],
+) -> Result<(), String> {
+    let dir = crate_dir.join(c_shim::SHIM_CRATE);
+    let src = dir.join("src");
+    std::fs::create_dir_all(&src).map_err(|e| format!("create {}: {e}", src.display()))?;
+    let gates: Vec<Option<rust_ast::Cfg>> = gates
+        .iter()
+        .map(|gate| gate.as_ref().and_then(c_shim::without_features))
+        .collect();
+    let single = targets.len() == 1;
+    let targets: Vec<c_shim::ShimTarget> = targets
+        .iter()
+        .map(|target| c_shim::ShimTarget {
+            cfg: target.cfg.clone().filter(|_| !single),
+            flags: c_call_abi_flags(&target.rustflags),
+        })
+        .collect();
+    let mut script = BuildScript::new();
+    script.extend(c_shim::shim_build_steps(&gates, &targets));
+    write_file(&dir.join("build.rs"), &script.render())?;
+    write_file(&src.join("lib.rs"), "#![no_std]\n")?;
+    write_file(
+        &src.join("slate_long_double.c"),
+        &c_shim::render_shim_c_source_for_names(names),
+    )?;
+    let mut manifest =
+        cargo_toml::Manifest::new(c_shim::SHIM_CRATE, "0.0.0", cargo_toml::Edition::E2024);
+    manifest
+        .build_dependencies
+        .insert("cc".to_string(), cargo_toml::Dependency::version("1"));
+    write_crate_manifest(&dir, &manifest)
 }
 
 fn write_slate_support(crate_dir: &Path) -> Result<(), String> {
@@ -1371,9 +1408,19 @@ fn write_project_crate(
         target_rustflags.to_vec()
     };
     let profiles = ProfilePlan::new(&targets, link_arg_target.is_some());
+    let shim_crate = !profiles.build_script
+        && programs
+            .iter()
+            .flat_map(|(_, program)| c_shim::collect_program_shim_names(program))
+            .any(|(name, _)| name.starts_with("__slate_"));
     let children: Vec<rust_ast::Item> = target_guard
         .into_iter()
         .chain(profiles.guards.iter().cloned())
+        .chain(shim_crate.then(|| rust_ast::Item::Use {
+            vis: rust_ast::Visibility::Private,
+            path: rust_ast::Path::new([rust_ast::Ident::new(c_shim::SHIM_CRATE.replace('-', "_"))]),
+            alias: Some(rust_ast::Ident::new("_")),
+        }))
         .chain(macro_module)
         .chain(shared_module)
         .chain(
@@ -1586,14 +1633,9 @@ fn write_project_crate(
     });
     let mut written = collect_all_errors(results)?;
     let has_shims = !shim_names.is_empty();
-    if has_shims && !profiles.build_script {
-        return Err(
-            "long double C shims need a build script, which rustc cannot compile for the host with -Zregparm or -Zreg-struct-return"
-                .to_string(),
-        );
-    }
+    let own_shims = has_shims && !shim_crate;
     let shim_path = crate_src.join("slate_long_double.c");
-    if has_shims {
+    if own_shims {
         write_file(
             &shim_path,
             &c_shim::render_shim_c_source_for_names(&shim_names),
@@ -1603,9 +1645,12 @@ fn write_project_crate(
         std::fs::remove_file(&shim_path)
             .map_err(|e| format!("remove {}: {e}", shim_path.display()))?;
     }
+    if shim_crate {
+        write_shim_crate(crate_dir, &shim_names, &shim_gates, &targets)?;
+    }
     let mut script = BuildScript::new();
-    if has_shims {
-        script.extend(c_shim::shim_build_steps(&shim_gates));
+    if own_shims {
+        script.extend(c_shim::shim_build_steps(&shim_gates, &[]));
     }
     if let Some(target) = link_arg_target.filter(|_| profiles.build_script) {
         script.extend([
@@ -1635,10 +1680,16 @@ fn write_project_crate(
         write_vendored_crate(crate_dir, "slate-blocks", VENDORED_SLATE_BLOCKS)?;
     }
     let mut manifest = crate_manifest(&package_name(crate_dir), lib_crate_types.as_deref());
-    if has_shims {
+    if own_shims {
         manifest
             .build_dependencies
             .insert("cc".to_string(), cargo_toml::Dependency::version("1"));
+    }
+    if shim_crate {
+        manifest.dependencies.insert(
+            c_shim::SHIM_CRATE.to_string(),
+            cargo_toml::Dependency::path(c_shim::SHIM_CRATE),
+        );
     }
     if uses_blocks {
         manifest.dependencies.insert(

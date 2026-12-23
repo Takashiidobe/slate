@@ -93,6 +93,9 @@ fn crate_sanitizer(programs: &[(String, rust_ast::Program)]) -> Option<&'static 
     }
 }
 
+const REG_STRUCT_RETURN: &str = "-Zreg-struct-return";
+const REGPARM: &str = "-Zregparm=";
+
 pub fn crate_codegen_rustflags(
     programs: &[(String, rust_ast::Program)],
 ) -> Result<Vec<String>, String> {
@@ -107,6 +110,19 @@ pub fn crate_codegen_rustflags(
         }))
         .chain(crate_call_abi_rustflags(programs)?)
         .collect())
+}
+
+pub fn c_call_abi_flags(rustflags: &[String]) -> Vec<String> {
+    rustflags
+        .iter()
+        .filter_map(|flag| {
+            if flag == REG_STRUCT_RETURN {
+                return Some("-freg-struct-return".to_string());
+            }
+            flag.strip_prefix(REGPARM)
+                .map(|count| format!("-mregparm={count}"))
+        })
+        .collect()
 }
 
 fn crate_call_abi_rustflags(
@@ -142,11 +158,11 @@ fn crate_call_abi_rustflags(
     let mut flags = Vec::new();
     let mut mismatches = Vec::new();
     if reg_struct_return {
-        flags.push("-Zreg-struct-return".to_string());
+        flags.push(REG_STRUCT_RETURN.to_string());
         mismatches.push("reg-struct-return");
     }
     if regparm > 0 {
-        flags.push(format!("-Zregparm={regparm}"));
+        flags.push(format!("{REGPARM}{regparm}"));
         mismatches.push("regparm");
     }
     if !mismatches.is_empty() {

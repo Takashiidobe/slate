@@ -1,0 +1,1 @@
+{ "platforms": ["linux-i686", "linux-i686-gcc"], "args": ["-freg-struct-return"] }
