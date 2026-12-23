@@ -79,10 +79,10 @@ impl<'m> Interpreter<'m> {
             }
             _ => return unsupported(format!("imaginary {op}")),
         };
-        self.from_parts(value, result)
+        self.imaginary_value(value, result)
     }
 
-    fn from_parts(&mut self, value: &Value, parts: [Option<FloatVal>; 2]) -> ValOutcome {
+    fn imaginary_value(&mut self, value: &Value, parts: [Option<FloatVal>; 2]) -> ValOutcome {
         if !matches!(resolve_type(self.module, &value.ty)?, Type::Complex(_)) {
             return match parts {
                 [Some(part), None] | [None, Some(part)] => Ok(Some(Val::Float(part))),
@@ -146,7 +146,7 @@ impl<'m> Interpreter<'m> {
                 Ok(Some(Val::Float(zero)))
             }
             (ConversionKind::ImaginaryToComplex, imaginary) => {
-                self.from_parts(value, [None, imaginary])
+                self.imaginary_value(value, [None, imaginary])
             }
             (_, Some(imaginary)) => {
                 let to = self.float_type(&value.ty)?;

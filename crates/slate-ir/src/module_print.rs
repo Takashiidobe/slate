@@ -5,6 +5,7 @@ use super::{
     RecordKind, SehHandler, Statement, StorageDuration, SymbolAttributes, TargetFeature, TlsModel,
     Type, TypeDefinitionKind, Variable, Visibility,
 };
+use crate::ReverseOrder;
 use crate::{
     Fallthrough,
     ast::{CommentAttach, Loc, MacroInvocations, NodeId, SmeKind, Span},
@@ -1504,7 +1505,11 @@ impl fmt::Display for DisplayModule<'_> {
                             write!(f, ", underaligned={fields:?}")?;
                         }
                         if let Some(order) = layout.reverse_order {
-                            write!(f, ", order={}", order.as_str())?;
+                            let key = match order {
+                                ReverseOrder::Members(_) => "order",
+                                ReverseOrder::BitFields(_) => "bit_order",
+                            };
+                            write!(f, ", {key}={}", order.endian().as_str())?;
                         }
                         f.write_str("]")?;
                     }

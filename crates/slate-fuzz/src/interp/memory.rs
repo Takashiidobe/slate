@@ -2,6 +2,7 @@ use super::choices::Choices;
 use super::fast_int::FastInt;
 use super::float::{FloatVal, decode_float, encode_float, float_type};
 use super::races::Races;
+use super::storage_order::bit_endian;
 use super::{Int, IntType, Site, Stop, UbKind, int_type, unsupported};
 use num_bigint::{BigInt, Sign};
 use slate_ir::options::ZeroInitPaddingBits;
@@ -134,12 +135,6 @@ pub(crate) fn record_layout<'m>(
         return unsupported(format!("undefined type @type{}", id.0));
     };
     match &def.kind {
-        TypeDefinitionKind::Record {
-            layout: Some(layout),
-            ..
-        } if layout.reverse_order.is_some() => {
-            unsupported(format!("record @type{} in reverse storage order", id.0))
-        }
         TypeDefinitionKind::Record {
             layout: Some(layout),
             ..
@@ -313,7 +308,7 @@ fn mark_data(module: &Module, ty: &Type, base: u64, keep: &mut [u8]) -> Result<(
                             layout.bit_offsets.get(index).copied().flatten(),
                         ) {
                             (Some(width), Some(bit_offset)) if field.name.is_some() => {
-                                if module.target.endian == Endian::Little {
+                                if bit_endian(module, layout) == Endian::Little {
                                     mark_bits(base, bit_offset, u64::from(width), keep)?;
                                 } else {
                                     let Some(unit_idx) =

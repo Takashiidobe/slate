@@ -221,7 +221,10 @@ impl<'m> Interpreter<'m> {
             self.hand_over(Status::AtomicAccess)?;
         }
         let location = match place {
-            Some(ResolvedPlace::Memory { alloc, offset, .. }) => Some((*alloc, *offset)),
+            Some(
+                ResolvedPlace::Memory { alloc, offset, .. }
+                | ResolvedPlace::Reversed { alloc, offset, .. },
+            ) => Some((*alloc, *offset)),
             _ => None,
         };
         if let Some(races) = &self.memory.races {

@@ -61,7 +61,7 @@ pub use comments::{Comments, Detached, OwnedComments, Sibling};
 pub use declarations::{
     Access, AggregateMember, AggregateTarget, ArrayExtent, ArrayParameter, AutoInit,
     BitFieldAccess, BitFieldUnit, Enumerator, Field, Global, Parameter, Parameters, PatternFill,
-    Place, PlaceKind, RecordKind, RecordLayout, StorageDuration, TypeDefinition,
+    Place, PlaceKind, RecordKind, RecordLayout, ReverseOrder, StorageDuration, TypeDefinition,
     TypeDefinitionKind, TypeId, Variable,
 };
 pub use module::{

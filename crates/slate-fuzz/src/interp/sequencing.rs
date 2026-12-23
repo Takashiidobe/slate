@@ -109,6 +109,12 @@ impl SequencingState {
                 alloc,
                 offset,
                 size,
+            }
+            | ResolvedPlace::Reversed {
+                alloc,
+                offset,
+                size,
+                ..
             } => record(alloc, u128::from(offset) * 8, u128::from(size) * 8),
             ResolvedPlace::BitField {
                 alloc,

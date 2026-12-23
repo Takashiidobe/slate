@@ -240,6 +240,8 @@ to know the order of a scalar member:
 - Lowering spells `bswap` as `swap_bytes`, through `to_bits` and `from_bits` for
   floats. `f80`, decimal, `bf16`, and `_BitInt` types whose width is not their
   storage size are barriers, and so are bit-fields wider than 64 bits.
+- The record is left as `ReverseOrder::BitFields`, so running the pass again
+  changes nothing and an interpreter does not swap twice.
 
 Fixtures: `fixtures.transforms/storage-order/`,
 `fixtures/gcc/scalar_storage_order*.c`.

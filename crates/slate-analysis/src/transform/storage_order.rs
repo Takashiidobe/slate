@@ -9,7 +9,7 @@ pub(super) fn transform(module: &mut Module) {
             TypeDefinitionKind::Record {
                 layout: Some(layout),
                 ..
-            } if layout.reverse_order.is_some()
+            } if matches!(layout.reverse_order, Some(ReverseOrder::Members(_)))
         )
     };
     if !module
@@ -47,6 +47,16 @@ pub(super) fn transform(module: &mut Module) {
             walk_body(body, &mut swap);
         }
     }
+    for definition in types {
+        if let TypeDefinitionKind::Record {
+            layout: Some(layout),
+            ..
+        } = &mut definition.value.kind
+            && let Some(order) = &mut layout.reverse_order
+        {
+            *order = ReverseOrder::BitFields(order.endian());
+        }
+    }
 }
 
 struct Orders<'a> {
@@ -73,7 +83,7 @@ impl Orders<'_> {
                 fields: Some(fields),
                 layout: Some(layout),
                 ..
-            }) if layout.reverse_order.is_some() => Some(fields),
+            }) if matches!(layout.reverse_order, Some(ReverseOrder::Members(_))) => Some(fields),
             _ => None,
         }
     }

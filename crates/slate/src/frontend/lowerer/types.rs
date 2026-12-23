@@ -963,7 +963,9 @@ impl FunctionLowerer<'_, '_> {
         unit: usize,
     ) -> Result<(rust::Type, u64)> {
         let storage = &layout.bit_units[unit];
-        let big = layout.reverse_order == Some(Endian::Big);
+        let big = layout
+            .reverse_order
+            .is_some_and(|order| order.endian() == Endian::Big);
         let wrapper = format!("__SlateBits{}U{unit}", id.0);
         let unit_type = rust::Type::Custom(format!("{BIT_UNIT_MODULE}::{wrapper}"));
         let literal = |value: u64| Expr::Value(rust::RustValue::U128(u128::from(value)));

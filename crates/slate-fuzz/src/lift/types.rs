@@ -400,6 +400,12 @@ impl<'m> Types<'m> {
         else {
             return Err(format!("type @type{} is not a record", id.0));
         };
+        if layout
+            .as_ref()
+            .is_some_and(|layout| layout.reverse_order.is_some())
+        {
+            return Err("record in reverse storage order".to_owned());
+        }
         let tag = record_tag(definition, *kind);
         self.records.insert(
             id,

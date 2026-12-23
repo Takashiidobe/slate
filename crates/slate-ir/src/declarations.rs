@@ -50,7 +50,23 @@ pub struct RecordLayout {
     #[debug(skip_if = none_set)]
     pub underaligned: Vec<bool>,
     #[debug(skip_if = Option::is_none)]
-    pub reverse_order: Option<Endian>,
+    pub reverse_order: Option<ReverseOrder>,
+}
+
+/// The byte order of a record that differs from the target's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReverseOrder {
+    Members(Endian),
+    /// Accesses to the other members swap explicitly.
+    BitFields(Endian),
+}
+
+impl ReverseOrder {
+    pub fn endian(self) -> Endian {
+        match self {
+            Self::Members(endian) | Self::BitFields(endian) => endian,
+        }
+    }
 }
 
 impl RecordLayout {

@@ -386,6 +386,9 @@ big-endian|little-endian|default` before it (the attribute wins).
 - `RecordLayout::reverse_order` (printed `order=big`) is set only when the order
   differs from the target's. A record in the target's own order is an ordinary
   record.
+- `ReverseOrder::Members` (`order=big`) reverses scalar members and bit-fields.
+  `ReverseOrder::BitFields` (`bit_order=big`) reverses bit-fields only: the
+  `storage-order` pass sets it once the other swaps are explicit `bswap`s.
 - The fact is on the record, not on places or fields. A consumer that touches
   memory derives it from the place: `fieldN`, `bitfieldN`, their `real`/`imag`
   parts, and elements reached through `array_decay` of an array member, at any

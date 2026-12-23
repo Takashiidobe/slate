@@ -13,7 +13,7 @@ use crate::diagnostics::{DiagnosticContext, Warning};
 use crate::ir::{
     Access, ArrayExtent, ArrayParameter, AutoInit, BindingId, BitFieldUnit, CallConv, Comment,
     ConversionKind, Enumerator, Field, FloatType, Number, NumericType, PatternFill, Place,
-    PlaceKind, PointerSpace, RecordKind, RecordLayout, Sibling, Type, TypeDefinition,
+    PlaceKind, PointerSpace, RecordKind, RecordLayout, ReverseOrder, Sibling, Type, TypeDefinition,
     TypeDefinitionKind, TypeId, VaConvention, Value, ValueKind,
 };
 use crate::target_info::{
@@ -3756,8 +3756,9 @@ impl Elaborator<'_> {
                     self.member_alignments.insert(id, members);
                     (layout, field_alignments)
                 };
-                layout.reverse_order =
-                    storage_order.filter(|&order| order != self.dialect.target().endian);
+                layout.reverse_order = storage_order
+                    .filter(|&order| order != self.dialect.target().endian)
+                    .map(ReverseOrder::Members);
                 self.record_fields.insert(id, field_types);
                 self.field_counters.insert(id, counters);
                 self.field_alignments.insert(id, field_alignments);

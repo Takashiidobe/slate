@@ -11,7 +11,7 @@ use crate::{
     AsmRegister, AutoInit, BindingId, BitFieldUnit, CallConv, Deallocator, DllStorage, Enumerator,
     Fallthrough, Field, FloatType, Function, FunctionSemantics, Global, Inlining, Linkage,
     MemoryEffects, Module, Parameter, Parameters, PatternFill, RecordKind, RecordLayout,
-    StorageDuration, SymbolAttributes, TargetFeature, TlsModel, Type, TypeDefinition,
+    ReverseOrder, StorageDuration, SymbolAttributes, TargetFeature, TlsModel, Type, TypeDefinition,
     TypeDefinitionKind, TypeId, Variable, VariableExtent, Visibility,
 };
 use cursor::{Cursor, Result};
@@ -617,15 +617,20 @@ impl<'a> Parser<'a> {
                         layout.underaligned[index] = true;
                     }
                 }
-                "order" => {
+                key @ ("order" | "bit_order") => {
+                    let order = if key == "order" {
+                        ReverseOrder::Members
+                    } else {
+                        ReverseOrder::BitFields
+                    };
                     self.cur.expect("=")?;
-                    layout.reverse_order = Some(match self.cur.word()? {
+                    layout.reverse_order = Some(order(match self.cur.word()? {
                         "big" => Endian::Big,
                         "little" => Endian::Little,
                         other => {
                             return Err(self.cur.error(format!("unknown storage order `{other}`")));
                         }
-                    });
+                    }));
                 }
                 other => {
                     return Err(self

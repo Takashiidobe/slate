@@ -19,6 +19,7 @@ mod openmp;
 mod races;
 mod seh;
 mod sequencing;
+mod storage_order;
 mod symbols;
 mod varargs;
 
@@ -499,6 +500,13 @@ enum ResolvedPlace {
         unit_size: u64,
         bit_offset: u64,
         width: u32,
+        endian: slate_ir::target_info::Endian,
+    },
+    Reversed {
+        alloc: AllocId,
+        offset: u64,
+        size: u64,
+        unit: u64,
     },
     Function(BindingId),
 }
@@ -821,6 +829,7 @@ pub struct Interpreter<'m> {
     jumps: jumps::JumpState<'m>,
     thread: openmp::ThreadState<'m>,
     team: openmp::TeamState,
+    reversed_members: bool,
     fuel: u64,
     depth: u32,
     initial_rounding: Round,
@@ -876,6 +885,7 @@ impl<'m> Interpreter<'m> {
             jumps: jumps::JumpState::default(),
             thread: openmp::ThreadState::default(),
             team: openmp::TeamState::default(),
+            reversed_members: storage_order::has_reversed_members(module),
             fuel: FUEL,
             depth: 0,
             initial_rounding: Round::NearestTiesToEven,
@@ -1046,6 +1056,12 @@ impl<'m> Interpreter<'m> {
                 alloc,
                 offset,
                 size,
+            }
+            | ResolvedPlace::Reversed {
+                alloc,
+                offset,
+                size,
+                ..
             } => (Some(self.alloc_target(alloc)), offset, size),
             ResolvedPlace::Swizzle {
                 alloc, ref vector, ..
@@ -2766,7 +2782,8 @@ impl<'m> Interpreter<'m> {
         place: &'m Place,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<ResolvedPlace, Stop> {
-        self.resolve_place_inner(place, false, obs)
+        let resolved = self.resolve_place_inner(place, false, obs)?;
+        self.in_storage_order(place, resolved)
     }
 
     fn resolve_read_place(
@@ -2774,7 +2791,8 @@ impl<'m> Interpreter<'m> {
         place: &'m Place,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<ResolvedPlace, Stop> {
-        self.resolve_read_place_inner(place, false, obs)
+        let resolved = self.resolve_read_place_inner(place, false, obs)?;
+        self.in_storage_order(place, resolved)
     }
 
     fn resolve_read_place_inner(
@@ -2864,6 +2882,7 @@ impl<'m> Interpreter<'m> {
                 unit_size: bits.unit_size,
                 bit_offset: bits.bit_offset,
                 width: bits.width,
+                endian: storage_order::bit_endian(self.module, layout),
             });
         }
         let Some(&field_offset) = layout.offsets.get(index) else {
@@ -3194,6 +3213,19 @@ impl<'m> Interpreter<'m> {
                     .to_vec();
                 self.memory.decode_val(self.module, ty, &bytes, at)
             }
+            ResolvedPlace::Reversed {
+                alloc,
+                offset,
+                size,
+                unit,
+            } => {
+                let mut bytes = self
+                    .memory
+                    .check_read(alloc, offset, size, at.clone())?
+                    .to_vec();
+                storage_order::reverse_units(&mut bytes, unit);
+                self.memory.decode_val(self.module, ty, &bytes, at)
+            }
             ResolvedPlace::Swizzle {
                 alloc,
                 ref offsets,
@@ -3216,6 +3248,7 @@ impl<'m> Interpreter<'m> {
                 unit_size,
                 bit_offset,
                 width,
+                endian,
             } => {
                 let int_ty = self.int_type(ty)?;
                 let mut bytes = self
@@ -3223,15 +3256,8 @@ impl<'m> Interpreter<'m> {
                     .check_read(alloc, unit_offset, unit_size, at.clone())?
                     .to_vec();
                 self.memory.choices.fill(&mut bytes);
-                read_bitfield(
-                    &bytes,
-                    bit_offset,
-                    width,
-                    int_ty,
-                    self.module.target.endian,
-                    at,
-                )
-                .map(|int| Val::Int(FastInt::from_int(&int)))
+                read_bitfield(&bytes, bit_offset, width, int_ty, endian, at)
+                    .map(|int| Val::Int(FastInt::from_int(&int)))
             }
         }
     }
@@ -3262,6 +3288,19 @@ impl<'m> Interpreter<'m> {
                 dst.copy_from_slice(&bytes);
                 Ok(())
             }
+            ResolvedPlace::Reversed {
+                alloc,
+                offset,
+                size,
+                unit,
+            } => {
+                let mut bytes = self.memory.encode_val(self.module, ty, val)?;
+                storage_order::reverse_units(&mut bytes, unit);
+                self.memory
+                    .check_write(alloc, offset, size, at)?
+                    .copy_from_slice(&bytes);
+                Ok(())
+            }
             ResolvedPlace::Swizzle {
                 alloc,
                 ref offsets,
@@ -3286,11 +3325,11 @@ impl<'m> Interpreter<'m> {
                 unit_size,
                 bit_offset,
                 width,
+                endian,
             } => {
                 let Val::Int(int) = self.force(val.clone(), ty)? else {
                     return unsupported("non-integer bit-field store");
                 };
-                let endian = self.module.target.endian;
                 let mut unit = self
                     .memory
                     .check_read(alloc, unit_offset, unit_size, at.clone())?
@@ -3457,7 +3496,7 @@ impl<'m> Interpreter<'m> {
                             bit_pos - unit.offset * 8,
                             width,
                             &int.to_int(),
-                            self.module.target.endian,
+                            storage_order::bit_endian(self.module, rec_layout),
                         )?;
                     } else {
                         let Some(&field_offset) = rec_layout.offsets.get(index) else {
@@ -3472,7 +3511,10 @@ impl<'m> Interpreter<'m> {
                         } else {
                             &field.ty
                         };
-                        let encoded = self.memory.encode_val(self.module, encoded_ty, &val)?;
+                        let mut encoded = self.memory.encode_val(self.module, encoded_ty, &val)?;
+                        if storage_order::reverses_members(rec_layout) {
+                            self.reverse_member(encoded_ty, &mut encoded)?;
+                        }
                         let start = field_offset as usize;
                         let end = start + encoded.len();
                         if flexible {
@@ -3609,6 +3651,9 @@ impl<'m> Interpreter<'m> {
                         width,
                     }))),
                     ResolvedPlace::BitField { .. } => unsupported("address of bit-field"),
+                    ResolvedPlace::Reversed { .. } => {
+                        unsupported("address of a member in reverse storage order")
+                    }
                     ResolvedPlace::Swizzle { .. } => unsupported("address of swizzle"),
                 }
             }
