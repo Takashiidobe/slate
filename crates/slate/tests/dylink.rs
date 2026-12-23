@@ -414,8 +414,8 @@ impl Platform {
         } else {
             "dylink"
         };
-        let work = manifest_dir()
-            .join("target/difftest-generated")
+        let work = support::paths::target_dir()
+            .join("difftest-generated")
             .join(bucket)
             .join(self.triple)
             .join(name);

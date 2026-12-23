@@ -1,5 +1,7 @@
 #[path = "support/filecheck.rs"]
 mod filecheck;
+#[path = "support/paths.rs"]
+mod paths;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -11,7 +13,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn work() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/select")
+    paths::target_dir().join("difftest-generated/select")
 }
 
 fn crate_sources(crate_dir: &Path) -> String {

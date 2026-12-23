@@ -15,7 +15,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn work() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/cli")
+    support::paths::target_dir().join("difftest-generated/cli")
 }
 
 enum Step {

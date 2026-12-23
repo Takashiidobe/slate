@@ -208,7 +208,7 @@ SLATE_DIFF_FIXTURE=peel_casts SLATE_MUTATE_RULES=string,statement \
   and NaN mutations use Clang or GCC builtins and require non-finite math.
 - Generated executables and Cargo build files use temporary directories.
   Failure artifacts retain sources and compiler arguments under
-  `crates/slate/target/difftest-mutations/`. The harness skips C variants
+  `target/difftest-mutations/`. The harness skips C variants
   that fail compilation, time out, or exit by signal. Each executable has
   a five-second timeout.
 

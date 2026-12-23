@@ -106,7 +106,7 @@ SLATE_DIFF_FIXTURE=<name> cargo nextest run --release --profile slate --test dif
 
 Corpus suites use `SLATE_GCC_TORTURE_FIXTURE`, `SLATE_GCC_DG_FIXTURE`, and
 `SLATE_C_TESTSUITE_FIXTURE`. A `could not parse/generate dep info` error means
-one `target-*` cache subdirectory is stale: remove only that one.
+one `target/fixture-cache/*` subdirectory is stale: remove only that one.
 
 ## Conventions
 

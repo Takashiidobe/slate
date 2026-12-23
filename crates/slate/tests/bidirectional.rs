@@ -428,8 +428,8 @@ impl Platform {
         } else {
             "bidirectional"
         };
-        let work = manifest_dir()
-            .join("target/difftest-generated")
+        let work = support::paths::target_dir()
+            .join("difftest-generated")
             .join(bucket)
             .join(self.name)
             .join(name);

@@ -2,6 +2,8 @@
 mod filecheck;
 #[path = "support/manifest.rs"]
 mod manifest;
+#[path = "support/paths.rs"]
+mod paths;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -11,7 +13,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn work() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/plan")
+    paths::target_dir().join("difftest-generated/plan")
 }
 
 fn slate(args: &[String], project: &Path, jobs: Option<&str>) -> (String, String, i32) {

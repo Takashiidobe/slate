@@ -29,7 +29,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn work() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/merge")
+    support::paths::target_dir().join("difftest-generated/merge")
 }
 
 fn merge(manifest: &Path, crate_dir: &Path, sources: &[PathBuf]) -> (String, String, i32) {

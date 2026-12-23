@@ -81,8 +81,8 @@ fn check_fixture(fixture: &Path, target: &str) -> Result<(), String> {
             .flat_map(str::split_whitespace)
             .map(str::to_string),
     );
-    let work = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("target/difftest-generated/transforms")
+    let work = support::paths::target_dir()
+        .join("difftest-generated/transforms")
         .join(target);
     std::fs::create_dir_all(&work).map_err(|error| error.to_string())?;
     let name = format!("{passes}_{stem}");

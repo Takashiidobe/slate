@@ -8,6 +8,7 @@ mod darling;
 pub mod filecheck;
 pub mod fresh_tree;
 pub mod manifest;
+pub mod paths;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
@@ -519,13 +520,12 @@ fn generated_crate_manifest(
 pub fn test_cache_root() -> PathBuf {
     std::env::var_os("SLATE_TEST_CACHE_ROOT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("target/test-cache"))
+        .unwrap_or_else(|| paths::target_dir().join("fixture-cache"))
 }
 
 fn test_target_dir_for_project(project: &std::path::Path) -> std::path::PathBuf {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let key: String = project
-        .strip_prefix(manifest_dir)
+        .strip_prefix(paths::target_dir())
         .unwrap_or(project)
         .to_string_lossy()
         .chars()

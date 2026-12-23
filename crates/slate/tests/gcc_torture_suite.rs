@@ -87,8 +87,8 @@ fn run_cases(
 ) -> Vec<(String, Result<(), String>)> {
     let cases = collect_cases(dir, triple);
     let jobs = gcc_torture_jobs();
-    let work = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("target/gcc-torture-suite")
+    let work = support::paths::target_dir()
+        .join("gcc-torture-suite")
         .join(triple)
         .join(corpus.dir)
         .join(group);

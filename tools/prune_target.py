@@ -5,7 +5,7 @@ Cargo adds a new hash directory whenever flags, features, dependencies or the
 toolchain change and never removes the old one. The newest unit of each kind is
 always kept; older ones go once they are more than --days old.
 
-    python3 tools/prune_target.py                       # dry run, both target dirs
+    python3 tools/prune_target.py                       # dry run
     python3 tools/prune_target.py --delete
     python3 tools/prune_target.py --abi-cafe --delete   # also old target/abi-cafe runs
 """
@@ -21,7 +21,10 @@ from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parent.parent
 ABI_CAFE = WORKSPACE / "target/abi-cafe"
-CARGO_ROOTS = [WORKSPACE / "target/test-cache", WORKSPACE / "crates/slate/target"]
+CARGO_ROOTS = [
+    WORKSPACE / "target" / name
+    for name in ("test-cache", "fixture-cache", "build-fixtures-cache", "difftest-generated")
+]
 UNIT = re.compile(r"[0-9a-f]{16}")
 SESSION = re.compile(r"(.+)-[0-9a-z]{13}")
 LOCKS = (".cargo-lock", ".cargo-build-lock", ".cargo-artifact-lock")

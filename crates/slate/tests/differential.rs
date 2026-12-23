@@ -162,8 +162,8 @@ fn run_batch(
     project: bool,
     cross: Option<&support::CrossTarget>,
 ) -> Vec<(String, Result<(), String>)> {
-    let tmp = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("target/difftest-generated")
+    let tmp = support::paths::target_dir()
+        .join("difftest-generated")
         .join(group);
     std::fs::create_dir_all(&tmp).expect("create tmp dir");
 
@@ -390,7 +390,7 @@ fn project_control_flow_differential() {
 
 #[test]
 fn release_build_differential() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/release");
+    let work = support::paths::target_dir().join("difftest-generated/release");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures.release");
     let selected = std::env::var("SLATE_DIFF_FIXTURE").ok();
     let mut projects: Vec<(String, Vec<PathBuf>)> = std::fs::read_dir(&root)
@@ -589,7 +589,7 @@ fn run_library_project(work: &Path, name: &str, project: &Path) -> Result<(), St
 
 #[test]
 fn library_differential() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/library");
+    let work = support::paths::target_dir().join("difftest-generated/library");
     let projects = library_projects("fixtures.library");
     let failures: Vec<_> = support::parallel_map(&projects, |(name, project)| {
         run_library_project(&work, name, project)
@@ -604,8 +604,7 @@ fn library_differential() {
 
 #[test]
 fn library_unsupported_tests_still_fail() {
-    let work =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/library-unsupported");
+    let work = support::paths::target_dir().join("difftest-generated/library-unsupported");
     let projects = library_projects("fixtures.library.unsupported");
     let promotions: Vec<_> = support::parallel_map(&projects, |(name, project)| {
         run_library_project(&work, name, project).is_ok().then(|| {

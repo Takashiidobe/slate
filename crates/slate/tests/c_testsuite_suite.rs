@@ -31,8 +31,8 @@ fn collect_cases(dir: &Path) -> Vec<(String, PathBuf)> {
 
 fn run_cases(group: &str, dir: &Path) -> Vec<(String, Result<(), String>)> {
     let cases = collect_cases(dir);
-    let work = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("target/c-testsuite-suite")
+    let work = support::paths::target_dir()
+        .join("c-testsuite-suite")
         .join(group);
     std::fs::create_dir_all(&work).expect("create work dir");
 

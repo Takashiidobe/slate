@@ -20,7 +20,7 @@ fn run(command: &mut Command) -> Result<(), String> {
 }
 
 fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let target_dir = support::paths::target_dir();
     let stem = fixture.file_stem().unwrap().to_str().unwrap();
     let platform = fixture
         .parent()
@@ -30,7 +30,7 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
         .to_str()
         .unwrap();
     let name = format!("{platform}_{stem}");
-    let work = root.join("target/difftest-generated/build").join(target);
+    let work = target_dir.join("difftest-generated/build").join(target);
     std::fs::create_dir_all(&work).map_err(|error| error.to_string())?;
     let generated = work.join(format!("{name}.generated.rs"));
     let marker = work.join(format!("{name}.build-ok"));
@@ -126,7 +126,7 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
                 "--manifest-path",
             ])
             .arg(project.join("Cargo.toml"))
-            .env("CARGO_TARGET_DIR", root.join("target/build-fixtures-cache"))
+            .env("CARGO_TARGET_DIR", target_dir.join("build-fixtures-cache"))
             .env("RUSTFLAGS", "-Awarnings")
             .env_remove("CARGO_ENCODED_RUSTFLAGS"),
     )?;

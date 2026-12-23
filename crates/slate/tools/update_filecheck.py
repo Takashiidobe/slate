@@ -33,7 +33,7 @@ DYLINK_PLATFORMS = {
 }
 DYLINK_DEFAULT_PLATFORMS = ["linux", "linux-aarch64", "windows"]
 PLAN_SUITES = {PLAN: "plan", LOWERED_NAMES: "lowered-names", MERGE: "merge", SELECT: "select", ARCH_MODE: "arch-mode", CLI: "cli"}
-WORK = CRATE / "target" / "difftest-generated"
+WORK = CRATE.parents[1] / "target" / "difftest-generated"
 
 DEFAULT_TARGET = "x86_64-unknown-linux-gnu"
 ARCH_TARGETS = {

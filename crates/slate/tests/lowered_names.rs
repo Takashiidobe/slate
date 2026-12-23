@@ -2,6 +2,8 @@
 mod filecheck;
 #[path = "support/manifest.rs"]
 mod manifest;
+#[path = "support/paths.rs"]
+mod paths;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -12,7 +14,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn work() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/lowered-names")
+    paths::target_dir().join("difftest-generated/lowered-names")
 }
 
 fn translate(

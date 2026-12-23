@@ -79,7 +79,7 @@ fn mutation_differential() {
         .unwrap_or(16);
     assert!(limit > 0, "SLATE_MUTATE_LIMIT must be positive");
 
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-mutations");
+    let root = support::paths::target_dir().join("difftest-mutations");
     fs::create_dir_all(&root).expect("create mutation output directory");
     let build = tempfile::tempdir().expect("create mutation build directory");
     let mut total = 0;

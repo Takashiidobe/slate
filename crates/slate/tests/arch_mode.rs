@@ -14,7 +14,7 @@ fn units() -> PathBuf {
 }
 
 fn work() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/arch-mode")
+    support::paths::target_dir().join("difftest-generated/arch-mode")
 }
 
 struct Case {

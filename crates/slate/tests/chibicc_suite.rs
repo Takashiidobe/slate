@@ -175,8 +175,8 @@ fn prune_stale_work_entries(work: &Path, cases: &[(String, PathBuf)]) {
 
 fn run_bucket(bucket: &str) -> Vec<(String, Result<(), String>)> {
     let cases = discover_cases(bucket);
-    let work = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("target/chibicc-suite")
+    let work = support::paths::target_dir()
+        .join("chibicc-suite")
         .join(bucket);
     std::fs::create_dir_all(&work).expect("create work dir");
     prune_stale_work_entries(&work, &cases);
