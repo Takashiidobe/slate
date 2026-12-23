@@ -95,6 +95,7 @@ over-aligned; `win64` records) agrees:
 | flexible array member, also through a record member, clang and msvc (gcc agrees with rustc) | `sysv64` (≤ 16 bytes), `win64` (1/2/4/8 bytes)                                   | `byval`/`byref` + `sret`                                 |
 | zero-length or flexible array in an otherwise homogeneous float record                      | `aapcs64`, `win_arm64`, `aapcs32_hard_float`                                     | integer pieces or indirect result                        |
 | `_Float16`, `__bf16`, `long double`, `__float128` members setting the register class        | `sysv64`, `aapcs64`, `win_arm64`                                                 | SysV eightbyte classes or HFA                            |
+| record whose members and own alignment fall on different sides of 8                         | `aapcs32`, `aapcs32_hard_float`                                                  | `coerce<i32, ...>` or `coerce<i64, ...>`                 |
 | complex with such a component                                                               | `sysv64`, `aapcs64`, `win_arm64`                                                 | same                                                     |
 | GNU empty record result                                                                     | `x86_cdecl`                                                                      | `sret`                                                   |
 | zero-size record result                                                                     | `win64`                                                                          | `sret`, or `void` in the gcc flavor                      |
@@ -169,6 +170,28 @@ over-aligned; `win64` records) agrees:
   The source record layout stays unchanged.
   Fixtures include `arm_half_records` and `arm_gcc_half_records` in
   `crates/slate/tests/fixtures.bidirectional/`.
+
+- AAPCS32 aligns a core argument to its members, not to the record:
+  `TypeResolver::member_alignment` holds the largest member alignment before the
+  record's own `aligned`. clang uses the declared type of an unpacked member.
+  gcc also counts a bit-field at its declared type, even when it is packed.
+  rustc uses the largest field alignment of the Rust type, which bit-field units
+  and `aligned` members do not reproduce. A record stays `native_c` at 8 only
+  when an ordinary field has that alignment (`aapcs32_member_chunks`).
+- clang rounds an 8-aligned record up to whole `i64`s. gcc rounds only to words,
+  so an odd word count prints `coerce<i32, ...>` plus the core registers or stack
+  words gcc skips, as `skipped_registers=K before=I` (`arm_core_skips`,
+  bidirectional `arm_gcc_argument_words`). It may repeat.
+- rustc puts each half of a `_Float16` record in the first free VFP register.
+  gcc needs a consecutive run. When a run starts above a free register,
+  `vfp_order=[0, unused, 1]` lists what each register run holds. Lowering puts
+  those arguments first, in that order, with an `f32` dummy per `unused`
+  (`ArmVfpRegisters::order`, bidirectional `arm_gcc_half_register_gap`). The
+  reordering changes no core register or stack slot.
+- gcc puts an underaligned `double` record on the stack at its own alignment
+  once VFP registers run out. It prints `arm_vfp_stack` and passes as `f32`s.
+- A record is homogeneous only without padding, so an over-aligned
+  `struct { float a; }` goes in core registers.
 
 ### `x86_win32`
 

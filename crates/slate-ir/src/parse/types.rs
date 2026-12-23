@@ -305,16 +305,28 @@ impl Parser<'_> {
         }
         let sse_regparm = self.cur.eat_word("sseregparm");
         let result_register = self.cur.eat_word("result_register");
-        let skipped_registers = if self.cur.eat("skipped_registers=") {
+        let mut skipped_registers = Vec::new();
+        while self.cur.eat("skipped_registers=") {
             let count = self.cur.number()?;
             self.cur.expect("before=")?;
-            Some(crate::SkippedRegisters {
+            skipped_registers.push(crate::SkippedRegisters {
                 argument: self.cur.number()?,
                 count,
-            })
-        } else {
-            None
-        };
+            });
+        }
+        let mut vfp_order = Vec::new();
+        if self.cur.eat("vfp_order=[") {
+            while !self.cur.eat("]") {
+                if !vfp_order.is_empty() {
+                    self.cur.expect(",")?;
+                }
+                vfp_order.push(if self.cur.eat_word("unused") {
+                    None
+                } else {
+                    Some(self.cur.number()?)
+                });
+            }
+        }
         self.cur.expect("(")?;
         let mut arguments = Vec::new();
         while !self.cur.peek(")") {
@@ -333,6 +345,7 @@ impl Parser<'_> {
             sse_regparm,
             result_register,
             skipped_registers,
+            vfp_order,
             arguments,
             result,
         })

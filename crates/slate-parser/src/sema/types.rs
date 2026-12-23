@@ -193,6 +193,7 @@ pub struct TypeResolver {
     pending_counters: HashMap<TypeId, Vec<(String, crate::ast::Loc)>>,
     field_alignments: HashMap<TypeId, Vec<u64>>,
     gcc_records: HashMap<TypeId, gcc_layout::TypeShape>,
+    member_alignments: HashMap<TypeId, u64>,
     pub(super) pragmas: super::pragmas::Pragmas,
     pub(super) diagnostics: Vec<super::SemaError>,
     prototype_scope: bool,
@@ -319,6 +320,7 @@ impl TypeResolver {
             pending_counters: HashMap::new(),
             field_alignments: HashMap::new(),
             gcc_records: HashMap::new(),
+            member_alignments: HashMap::new(),
             pragmas: super::pragmas::Pragmas::default(),
             diagnostics: Vec::new(),
             prototype_scope: false,
@@ -3629,7 +3631,7 @@ impl Elaborator<'_> {
                     max_field_alignment,
                 };
                 let (layout, field_alignments) = if self.flavor().is_gcc() {
-                    let (layout, field_alignments, shape) = self.layout_gcc_record(
+                    let (layout, field_alignments, members, shape) = self.layout_gcc_record(
                         tag.kind,
                         &fields,
                         &field_types,
@@ -3638,16 +3640,19 @@ impl Elaborator<'_> {
                         alignment,
                     )?;
                     self.gcc_records.insert(id, shape);
+                    self.member_alignments.insert(id, members);
                     (layout, field_alignments)
                 } else {
-                    self.layout_record(
+                    let (layout, field_alignments, members) = self.layout_record(
                         tag.kind,
                         &fields,
                         &field_types,
                         &requests,
                         rules,
                         alignment,
-                    )?
+                    )?;
+                    self.member_alignments.insert(id, members);
+                    (layout, field_alignments)
                 };
                 self.record_fields.insert(id, field_types);
                 self.field_counters.insert(id, counters);
@@ -4552,7 +4557,7 @@ impl TypeResolver {
         requests: &[(bool, Option<u64>)],
         rules: RecordRules,
         requested: Option<u64>,
-    ) -> Result<(RecordLayout, Vec<u64>, gcc_layout::TypeShape), ResolveError> {
+    ) -> Result<(RecordLayout, Vec<u64>, u64, gcc_layout::TypeShape), ResolveError> {
         let mut members = Vec::with_capacity(fields.len());
         let mut required_align = requested;
         let mut unit_sizes = Vec::with_capacity(fields.len());
@@ -4638,6 +4643,15 @@ impl TypeResolver {
         let (bit_units, field_units) =
             bit_field_units(kind, fields, &bit_offsets, &unit_sizes, rules.ms_struct);
         let underaligned = underaligned_fields(&naturals, &offsets, align);
+        let member_align = members
+            .iter()
+            .zip(&laid_out.alignments)
+            .map(|(member, &align)| match member.width {
+                Some(_) => align.max(member.field_align / 8),
+                None => align,
+            })
+            .max()
+            .unwrap_or(1);
         Ok((
             RecordLayout {
                 size: laid_out.size,
@@ -4650,6 +4664,7 @@ impl TypeResolver {
                 underaligned,
             },
             laid_out.alignments,
+            member_align,
             shape,
         ))
     }
@@ -4662,16 +4677,18 @@ impl TypeResolver {
         requests: &[(bool, Option<u64>)],
         rules: RecordRules,
         requested: Option<u64>,
-    ) -> Result<(RecordLayout, Vec<u64>), ResolveError> {
+    ) -> Result<(RecordLayout, Vec<u64>, u64), ResolveError> {
         if self.dialect.target().environment == TargetEnvironment::Msvc {
-            return self.layout_microsoft_record(
+            let (layout, field_alignments) = self.layout_microsoft_record(
                 kind,
                 fields,
                 field_types,
                 requests,
                 rules,
                 requested,
-            );
+            )?;
+            let align = layout.align;
+            return Ok((layout, field_alignments, align));
         }
         let RecordRules {
             packed,
@@ -4679,7 +4696,7 @@ impl TypeResolver {
             max_field_alignment,
         } = rules;
         let mut end_bits = 0u64;
-        let mut aggregate_align = requested.unwrap_or(1);
+        let mut member_align = 1;
         let mut required_align = requested;
         let mut offsets = Vec::new();
         let mut bit_offsets = Vec::new();
@@ -4713,7 +4730,7 @@ impl TypeResolver {
                     field_aligned,
                     max_field_alignment,
                 )?;
-                aggregate_align = aggregate_align.max(align);
+                member_align = member_align.max(align);
                 field_alignments.push(align);
                 naturals.push(None);
                 offsets.push(position / 8);
@@ -4734,17 +4751,17 @@ impl TypeResolver {
             if field.bit_width == Some(0)
                 && self.dialect.target().abi.zero_width_bitfield_aligns_record
             {
-                aggregate_align = aggregate_align.max(natural);
+                member_align = member_align.max(natural);
             } else if field.bit_width != Some(0)
                 && (field.name.is_some()
                     || field.bit_width.is_none()
                     || self.dialect.target().abi.zero_width_bitfield_aligns_record)
             {
-                aggregate_align = aggregate_align.max(align);
+                member_align = member_align.max(align);
                 if let (true, Some(_), Some(max)) =
                     (packed || field_packed, field.bit_width, max_field_alignment)
                 {
-                    aggregate_align = aggregate_align.max(natural.min(max));
+                    member_align = member_align.max(natural.min(max));
                 }
             }
             if let Some(width) = field.bit_width {
@@ -4804,6 +4821,7 @@ impl TypeResolver {
                 bit_offsets.push(None);
             }
         }
+        let aggregate_align = member_align.max(requested.unwrap_or(1));
         let size = align_up(end_bits.div_ceil(8), aggregate_align)?;
         let underaligned = underaligned_fields(&naturals, &offsets, aggregate_align);
         let (bit_units, field_units) =
@@ -4820,6 +4838,7 @@ impl TypeResolver {
                 underaligned,
             },
             field_alignments,
+            member_align,
         ))
     }
 
@@ -5060,6 +5079,14 @@ impl TypeResolver {
             },
             field_alignments,
         ))
+    }
+
+    pub(super) fn member_alignment(&self, ty: &Type) -> Option<u64> {
+        match self.unaliased(ty) {
+            Type::Defined(id) => self.member_alignments.get(&id).copied(),
+            #[expect(slate::sensitive_wildcard, reason = "only records have members")]
+            _ => None,
+        }
     }
 
     pub(super) fn required_alignment(&self, ty: &Type) -> Option<u64> {

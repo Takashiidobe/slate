@@ -7,7 +7,7 @@ const RESULT_POINTER: &str = "__slate_result";
 pub(super) struct StandIn {
     pub(super) ty: rust::Type,
     conversion: Conversion,
-    spread: Vec<Prim>,
+    spread: usize,
 }
 
 #[derive(Clone, Copy)]
@@ -34,7 +34,7 @@ impl StandIn {
         Self {
             ty,
             conversion: Conversion::Bits,
-            spread: Vec::new(),
+            spread: 0,
         }
     }
 
@@ -182,7 +182,8 @@ impl StandIn {
 pub(super) struct AbiBoundary {
     padding: Option<(usize, u8)>,
     result_register: bool,
-    skipped_registers: Option<ir::SkippedRegisters>,
+    skipped_registers: Vec<ir::SkippedRegisters>,
+    vfp_order: Vec<Option<u32>>,
     arguments: Vec<Option<StandIn>>,
     pub(super) result: Option<StandIn>,
 }
@@ -195,12 +196,17 @@ impl AbiBoundary {
     pub(super) fn rearranges(&self) -> bool {
         self.padding.is_some()
             || self.result_register
-            || self.skipped_registers.is_some()
+            || !self.skipped_registers.is_empty()
+            || !self.vfp_order.is_empty()
             || self
                 .arguments
                 .iter()
                 .flatten()
-                .any(|argument| !argument.spread.is_empty())
+                .any(|argument| argument.spread != 0)
+    }
+
+    pub(super) fn reorders(&self) -> bool {
+        !self.vfp_order.is_empty()
     }
 
     pub(super) fn slots(&self, sources: impl IntoIterator<Item = usize>) -> Vec<Slot> {
@@ -208,20 +214,43 @@ impl AbiBoundary {
         if self.result_register {
             slots.push(Slot::Result);
         }
+        let sources: Vec<usize> = sources.into_iter().collect();
+        let mut skips = 0;
+        let mut pads = 0;
+        let mut pad = |count: u8| {
+            let first = pads;
+            pads += count;
+            (first..first + count).map(Slot::VfpPad)
+        };
+        for argument in &self.vfp_order {
+            match argument {
+                None => slots.extend(pad(1)),
+                Some(argument) => slots.extend(
+                    sources
+                        .iter()
+                        .position(|&source| source == *argument as usize)
+                        .map(Slot::Argument),
+                ),
+            }
+        }
         for (position, source) in sources.into_iter().enumerate() {
+            if self.vfp_order.contains(&Some(source as u32)) {
+                continue;
+            }
             if let Some((index, count)) = self.padding
                 && index == source
             {
-                slots.extend((0..count).map(Slot::VfpPad));
+                slots.extend(pad(count));
             }
-            if let Some(skipped) = self.skipped_registers
-                && skipped.argument as usize == source
-            {
-                slots.extend((0..skipped.count).map(Slot::IntegerPad));
+            for skipped in &self.skipped_registers {
+                if skipped.argument as usize == source {
+                    slots.extend((skips..skips + skipped.count).map(Slot::IntegerPad));
+                    skips += skipped.count;
+                }
             }
             match self.argument(source) {
-                Some(argument) if !argument.spread.is_empty() => {
-                    slots.extend((0..argument.spread.len()).map(|n| Slot::Chunk(position, n)));
+                Some(argument) if argument.spread != 0 => {
+                    slots.extend((0..argument.spread).map(|n| Slot::Chunk(position, n)));
                 }
                 _ => slots.push(Slot::Argument(position)),
             }
@@ -286,9 +315,9 @@ impl AbiBoundary {
                 ty: rust::Type::Generic { name: chunks, .. },
                 spread,
                 ..
-            }) if !spread.is_empty() => Expr::TupleStructLit {
+            }) if *spread != 0 => Expr::TupleStructLit {
                 name: chunks.clone(),
-                fields: (0..spread.len())
+                fields: (0..*spread)
                     .map(|n| Expr::var(chunk_name(name, n).as_str().into()))
                     .collect(),
             },
@@ -324,7 +353,7 @@ fn result_pointer() -> StandIn {
     StandIn {
         ty: mutable_pointer(rust::Type::Prim(Prim::U8)),
         conversion: Conversion::Pointer,
-        spread: Vec::new(),
+        spread: 0,
     }
 }
 
@@ -353,7 +382,8 @@ impl Tables<'_> {
             ir::AbiConvention::SysV64 => self
                 .sysv_stand_in(subject, ty, pass, reject)
                 .map(|ty| ty.map(StandIn::bits)),
-            ir::AbiConvention::Aapcs32HardFloat
+            ir::AbiConvention::Aapcs32
+            | ir::AbiConvention::Aapcs32HardFloat
             | ir::AbiConvention::Aapcs64
             | ir::AbiConvention::WinArm64 => Ok(self.arm_stand_in(ty, pass)),
             ir::AbiConvention::X86Cdecl | ir::AbiConvention::X86Win32
@@ -399,7 +429,7 @@ impl Tables<'_> {
                 Some(StandIn {
                     ty: rust::Type::Prim(Prim::F16),
                     conversion: Conversion::HalfResult((size / 2) as usize),
-                    spread: Vec::new(),
+                    spread: 0,
                 })
             }
             Some(ty) => stand_in(ty, &signature.result, false)?,
@@ -408,11 +438,13 @@ impl Tables<'_> {
         Ok((result.is_some()
             || !stand_ins.is_empty()
             || signature.result_register
-            || signature.skipped_registers.is_some())
+            || !signature.skipped_registers.is_empty()
+            || !signature.vfp_order.is_empty())
         .then_some(AbiBoundary {
             padding,
             result_register: signature.result_register,
-            skipped_registers: signature.skipped_registers,
+            skipped_registers: signature.skipped_registers.clone(),
+            vfp_order: signature.vfp_order.clone(),
             arguments: stand_ins,
             result,
         }))
@@ -459,7 +491,7 @@ impl Tables<'_> {
         (self.storage_of(ty)?.0 == 0).then(|| StandIn {
             ty: rust::Type::Custom(EMPTY_RETURN.into()),
             conversion: Conversion::Empty,
-            spread: Vec::new(),
+            spread: 0,
         })
     }
 
@@ -502,7 +534,7 @@ impl Tables<'_> {
                 } else {
                     Conversion::Chunk
                 },
-                spread: Vec::new(),
+                spread: 0,
             },
             [_, _, ..] if prims.len() <= 4 => StandIn {
                 ty: rust::Type::Generic {
@@ -510,7 +542,7 @@ impl Tables<'_> {
                     args: prims.iter().copied().map(rust::Type::Prim).collect(),
                 },
                 conversion: Conversion::Chunk,
-                spread: prims,
+                spread: prims.len(),
             },
             _ => return None,
         })
@@ -520,14 +552,25 @@ impl Tables<'_> {
         match pass {
             ir::AbiPass::ArmVfpStack { .. } => {
                 let (size, _) = self.storage_of(ty)?;
+                let words = size.div_ceil(4);
+                if words > 4 {
+                    return Some(StandIn {
+                        ty: rust::Type::Generic {
+                            name: "slate_support::Chunks2".into(),
+                            args: vec![arm_record(Prim::F32, 4), arm_record(Prim::F32, words - 4)],
+                        },
+                        conversion: Conversion::Bits,
+                        spread: 2,
+                    });
+                }
                 return Some(StandIn {
-                    ty: arm_record(Prim::F32, size.div_ceil(4)),
+                    ty: arm_record(Prim::F32, words),
                     conversion: if size == 6 {
                         Conversion::PadHalf
                     } else {
                         Conversion::Bits
                     },
-                    spread: Vec::new(),
+                    spread: 0,
                 });
             }
             ir::AbiPass::Coerce(chunks)
@@ -539,6 +582,18 @@ impl Tables<'_> {
         }
         self.record_fields(ty)?;
         let (size, align) = self.storage_of(ty)?;
+        if self.target.family == TargetFamily::Arm32
+            && let ir::AbiPass::Coerce(chunks) = pass
+            && let [ir::AbiChunk::Integer(width), ..] = chunks.as_slice()
+            && (*width == 64) != (align >= 8)
+        {
+            let prim = if *width == 64 { Prim::U64 } else { Prim::U32 };
+            return Some(StandIn {
+                ty: arm_record(prim, chunks.len() as u64),
+                conversion: Conversion::Chunk,
+                spread: 0,
+            });
+        }
         // keep the aggregate layout while preventing rustc from choosing floating-point registers.
         let prim = match align {
             1 => Prim::U8,

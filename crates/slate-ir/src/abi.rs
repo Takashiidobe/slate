@@ -333,7 +333,8 @@ pub struct AbiSignature {
     pub regparm: u8,
     pub sse_regparm: bool,
     pub result_register: bool,
-    pub skipped_registers: Option<SkippedRegisters>,
+    pub skipped_registers: Vec<SkippedRegisters>,
+    pub vfp_order: Vec<Option<u32>>,
     pub arguments: Vec<AbiPass>,
     pub result: AbiPass,
 }
@@ -367,8 +368,21 @@ impl fmt::Display for AbiSignature {
         if self.result_register {
             f.write_str(" result_register")?;
         }
-        if let Some(SkippedRegisters { argument, count }) = self.skipped_registers {
+        for SkippedRegisters { argument, count } in &self.skipped_registers {
             write!(f, " skipped_registers={count} before={argument}")?;
+        }
+        if !self.vfp_order.is_empty() {
+            f.write_str(" vfp_order=[")?;
+            for (index, argument) in self.vfp_order.iter().enumerate() {
+                if index != 0 {
+                    f.write_str(", ")?;
+                }
+                match argument {
+                    Some(argument) => write!(f, "{argument}")?,
+                    None => f.write_str("unused")?,
+                }
+            }
+            f.write_str("]")?;
         }
         f.write_str("(")?;
         for (index, argument) in self.arguments.iter().enumerate() {

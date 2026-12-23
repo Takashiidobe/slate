@@ -527,14 +527,18 @@ impl FunctionLowerer<'_, '_> {
         evaluated: &mut Vec<Stmt>,
     ) -> Result<Vec<Expr>> {
         let slots = boundary.slots(sources);
-        let spread = slots
-            .iter()
-            .filter_map(|slot| match slot {
-                Slot::Chunk(position, _) => Some(position + 1),
-                _ => None,
-            })
-            .max()
-            .unwrap_or(0);
+        let spread = if boundary.reorders() {
+            args.len()
+        } else {
+            slots
+                .iter()
+                .filter_map(|slot| match slot {
+                    Slot::Chunk(position, _) => Some(position + 1),
+                    _ => None,
+                })
+                .max()
+                .unwrap_or(0)
+        };
         for arg in &mut args[..spread] {
             if matches!(arg, Expr::Value(_)) {
                 continue;

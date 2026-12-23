@@ -309,12 +309,13 @@ impl<'a> AbiClassifier<'a> {
                 regparm: 0,
                 sse_regparm: false,
                 result_register: false,
-                skipped_registers: None,
+                skipped_registers: Vec::new(),
+                vfp_order: Vec::new(),
                 arguments,
                 result,
             });
         }
-        let mut arm_vfp = u16::MAX;
+        let mut arm_vfp = ArmVfpRegisters::default();
         let mut free_vector_registers = WIN32_VECTOR_REGISTERS;
         let mut arguments = operands
             .iter()
@@ -328,7 +329,7 @@ impl<'a> AbiClassifier<'a> {
                     return Ok(AbiPass::Coerce(chunks));
                 }
                 if convention == AbiConvention::Aapcs32HardFloat && self.types.flavor().is_gcc() {
-                    self.arm_vfp_argument(operand, pass, &mut arm_vfp)
+                    self.arm_vfp_argument(index, operand, pass, &mut arm_vfp)
                 } else if convention == AbiConvention::X86Win32 {
                     self.win32_argument(
                         operand,
@@ -371,8 +372,16 @@ impl<'a> AbiClassifier<'a> {
             )]
             _ => 0,
         };
-        let (result_register, skipped_registers) = if convention != AbiConvention::X86Cdecl {
-            (false, None)
+        let (result_register, skipped_registers) = if self.types.flavor().is_gcc()
+            && matches!(
+                convention,
+                AbiConvention::Aapcs32 | AbiConvention::Aapcs32HardFloat
+            ) {
+            let core = u64::from(self.arm_result_in_memory(return_type, &result, convention)?);
+            let skipped = self.arm_core_skips(core, &operands, &mut arguments, &arm_vfp)?;
+            (false, skipped)
+        } else if convention != AbiConvention::X86Cdecl {
+            (false, Vec::new())
         } else if calling == CallConv::X86Thiscall && self.types.flavor().is_gcc() {
             self.gcc_this_register(return_type, &result, &operands, &mut arguments)?
         } else {
@@ -394,6 +403,7 @@ impl<'a> AbiClassifier<'a> {
             sse_regparm,
             result_register,
             skipped_registers,
+            vfp_order: arm_vfp.order(),
             arguments,
             result,
         })
@@ -763,58 +773,179 @@ impl<'a> AbiClassifier<'a> {
         })
     }
 
-    fn arm_vfp_argument(
-        &self,
-        operand: &AbiOperand,
-        pass: AbiPass,
-        free: &mut u16,
-    ) -> Result<AbiPass, ResolveError> {
+    fn arm_vfp_shape(&self, operand: &AbiOperand) -> Result<Option<VfpShape>, ResolveError> {
         let ty = &operand.ty;
-        let (width, count, half_record) = match self.types.unaliased(ty) {
+        let shape = |width, count| VfpShape {
+            width,
+            count,
+            half_record: false,
+        };
+        Ok(match self.types.unaliased(ty) {
             Type::Complex(NumericType::Float(format)) => {
-                (if format == FloatType::F64 { 2 } else { 1 }, 2, false)
+                Some(shape(if format == FloatType::F64 { 2 } else { 1 }, 2))
             }
             Type::Vector { .. } => match self.layout(operand)?.size_bytes {
-                8 => (2, 1, false),
-                16 => (4, 1, false),
-                _ => return Ok(pass),
+                8 => Some(shape(2, 1)),
+                16 => Some(shape(4, 1)),
+                _ => None,
             },
             _ => {
-                let Some(members) = self.homogeneous_type(
-                    ty,
-                    HfaView::c_compiler(AbiConvention::Aapcs32HardFloat, true),
-                ) else {
-                    return Ok(pass);
-                };
-                let half = members.format == Some(FloatType::F16) && members.count > 1;
-                (
-                    if members.format == Some(FloatType::F64) {
-                        2
-                    } else {
-                        1
-                    },
-                    members.count,
-                    half,
-                )
+                let view = HfaView::c_compiler(AbiConvention::Aapcs32HardFloat, true);
+                let size = self.layout(operand)?.size_bytes;
+                match self.homogeneous_type(ty, view) {
+                    Some(HfaMembers {
+                        format: Some(format),
+                        count,
+                    }) if count > 0 && self.unpadded_members(format, count, size) => {
+                        Some(VfpShape {
+                            half_record: format == FloatType::F16 && count > 1,
+                            ..shape(if format == FloatType::F64 { 2 } else { 1 }, count)
+                        })
+                    }
+                    _ => None,
+                }
             }
+        })
+    }
+
+    fn arm_vfp_argument(
+        &self,
+        index: usize,
+        operand: &AbiOperand,
+        pass: AbiPass,
+        registers: &mut ArmVfpRegisters,
+    ) -> Result<AbiPass, ResolveError> {
+        let Some(VfpShape {
+            width,
+            count,
+            half_record,
+        }) = self.arm_vfp_shape(operand)?
+        else {
+            return Ok(pass);
         };
         let slots = width * count;
-        if slots == 0 {
-            return Ok(pass);
-        }
         for start in (0..=16 - slots).step_by(width) {
             let mask = ((1u16 << slots) - 1) << start;
-            if *free & mask == mask {
-                *free &= !mask;
+            if registers.used & mask == 0 {
+                let below = (1u16 << start) - 1;
+                registers.backfilled |= half_record && !registers.used & below != 0;
+                registers.used |= mask;
+                registers.placed.push((start, slots, index as u32));
                 return Ok(pass);
             }
         }
-        let unused = free.count_ones() as u8;
-        *free = 0;
-        if half_record && self.layout(operand)?.size_bytes == 2 * count as u64 {
+        let unused = registers.unused();
+        registers.used = u16::MAX;
+        registers.stacked.push(index);
+        let underaligned_double = width == 2
+            && self
+                .types
+                .member_alignment(&operand.ty)
+                .is_some_and(|align| align < 8);
+        if half_record || underaligned_double {
             return Ok(AbiPass::ArmVfpStack { unused });
         }
         Ok(pass)
+    }
+
+    fn arm_result_in_memory(
+        &self,
+        return_type: Option<&AbiOperand>,
+        result: &AbiPass,
+        convention: AbiConvention,
+    ) -> Result<bool, ResolveError> {
+        let Some(operand) = return_type else {
+            return Ok(false);
+        };
+        if matches!(result, AbiPass::SRet { .. }) {
+            return Ok(true);
+        }
+        let size = self.layout(operand)?.size_bytes;
+        let limit = if self.is_vector(&operand.ty) {
+            16
+        } else if self.is_record_or_complex(&self.types.unaliased(&operand.ty)) {
+            4
+        } else {
+            return Ok(false);
+        };
+        Ok(size > limit
+            && !(convention == AbiConvention::Aapcs32HardFloat
+                && self.arm_vfp_shape(operand)?.is_some()))
+    }
+
+    // gcc aligns an odd number of words to a register pair, which no rust type spells
+    fn arm_core_skips(
+        &self,
+        mut core: u64,
+        operands: &[AbiOperand],
+        arguments: &mut [AbiPass],
+        vfp: &ArmVfpRegisters,
+    ) -> Result<Vec<SkippedRegisters>, ResolveError> {
+        let mut stack = 0u64;
+        let mut skips = Vec::new();
+        for (index, (operand, pass)) in operands.iter().zip(arguments).enumerate() {
+            if vfp
+                .placed
+                .iter()
+                .any(|&(_, _, placed)| placed as usize == index)
+            {
+                continue;
+            }
+            let (words, align) = self.arm_core_words(operand, pass)?;
+            if vfp.stacked.contains(&index) {
+                stack = stack.next_multiple_of(align) + words;
+                continue;
+            }
+            if words == 0 {
+                continue;
+            }
+            let start = core.next_multiple_of(align);
+            let skipped = if start + words <= 4 || start < 4 && stack == 0 {
+                let skipped = start - core;
+                stack += (start + words).saturating_sub(4);
+                core = (start + words).min(4);
+                skipped
+            } else {
+                let misaligned = stack.next_multiple_of(align) - stack;
+                let skipped = if misaligned == 0 {
+                    start - core
+                } else {
+                    4 - core + misaligned
+                };
+                stack += misaligned + words;
+                core = 4;
+                skipped
+            };
+            if align == 2 && !words.is_multiple_of(2) {
+                *pass = AbiPass::Coerce(vec![AbiChunk::Integer(32); words as usize]);
+                if skipped > 0 {
+                    skips.push(SkippedRegisters {
+                        argument: index as u32,
+                        count: skipped as u8,
+                    });
+                }
+            }
+        }
+        Ok(skips)
+    }
+
+    fn arm_core_words(
+        &self,
+        operand: &AbiOperand,
+        pass: &AbiPass,
+    ) -> Result<(u64, u64), ResolveError> {
+        if matches!(pass, AbiPass::ByReference { .. }) {
+            return Ok((1, 1));
+        }
+        let layout = self.layout(operand)?;
+        let align = self
+            .types
+            .member_alignment(&operand.ty)
+            .unwrap_or(layout.alignment_bytes.into());
+        Ok((
+            layout.size_bytes.div_ceil(4),
+            if align >= 8 { 2 } else { 1 },
+        ))
     }
 
     fn x86_result_in_memory(
@@ -846,15 +977,15 @@ impl<'a> AbiClassifier<'a> {
         result: &AbiPass,
         operands: &[AbiOperand],
         arguments: &mut [AbiPass],
-    ) -> Result<(bool, Option<SkippedRegisters>), ResolveError> {
+    ) -> Result<(bool, Vec<SkippedRegisters>), ResolveError> {
         if count == 0 {
-            return Ok((false, None));
+            return Ok((false, Vec::new()));
         }
         let result_register = self.x86_result_in_memory(return_type, result)?;
         let mut free = u64::from(count) - u64::from(result_register);
         // clang's count can run ahead of the registers it fills, which are the ones rustc counts
         let mut unfilled = free;
-        let mut skipped = None;
+        let mut skipped = Vec::new();
         for (index, (operand, pass)) in operands.iter().zip(arguments).enumerate() {
             let words = self.regparm_words(operand, pass)?;
             if words == 0 {
@@ -862,7 +993,7 @@ impl<'a> AbiClassifier<'a> {
             }
             if words > free {
                 if unfilled > 0 {
-                    skipped = Some(SkippedRegisters {
+                    skipped.push(SkippedRegisters {
                         argument: index as u32,
                         count: unfilled as u8,
                     });
@@ -915,9 +1046,9 @@ impl<'a> AbiClassifier<'a> {
         result: &AbiPass,
         operands: &[AbiOperand],
         arguments: &mut [AbiPass],
-    ) -> Result<(bool, Option<SkippedRegisters>), ResolveError> {
+    ) -> Result<(bool, Vec<SkippedRegisters>), ResolveError> {
         if self.x86_result_in_memory(return_type, result)? {
-            return Ok((true, None));
+            return Ok((true, Vec::new()));
         }
         let mut stacked = Vec::new();
         for (index, operand) in operands.iter().enumerate() {
@@ -937,7 +1068,7 @@ impl<'a> AbiClassifier<'a> {
                     argument: 0,
                     count: 1,
                 };
-                return Ok((false, Some(skipped)));
+                return Ok((false, vec![skipped]));
             }
             break;
         }
@@ -945,7 +1076,7 @@ impl<'a> AbiClassifier<'a> {
         for (index, chunks) in stacked {
             arguments[index] = AbiPass::Coerce(chunks);
         }
-        Ok((false, None))
+        Ok((false, Vec::new()))
     }
 
     fn gcc_float_mode(&self, ty: &Type) -> Result<bool, ResolveError> {
@@ -1428,14 +1559,77 @@ impl<'a> AbiClassifier<'a> {
                 {
                     return Ok(AbiPass::Coerce(vec![AbiChunk::Float(FloatType::F16)]));
                 }
-                if c == self.rust_homogeneous_record(record.kind, record.fields, convention) {
-                    AbiPass::NativeC
+                let unpadded = |members: &(FloatType, usize)| {
+                    self.unpadded_members(members.0, members.1, size)
+                };
+                let c = c.filter(unpadded);
+                let rust = self
+                    .rust_homogeneous_record(record.kind, record.fields, convention)
+                    .filter(unpadded);
+                if c == rust {
+                    match self.aapcs32_member_chunks(record, result, convention) {
+                        Some(pass) if c.is_none() => pass,
+                        _ => AbiPass::NativeC,
+                    }
                 } else {
                     aapcs_record(size, align, c, result, convention)
                 }
             }
+            AbiConvention::Aapcs32 => self
+                .aapcs32_member_chunks(record, result, convention)
+                .unwrap_or(AbiPass::NativeC),
             _ => AbiPass::NativeC,
         })
+    }
+
+    // AAPCS aligns an argument to its members, rustc to the record's own alignment
+    fn aapcs32_member_chunks(
+        &self,
+        record: &AbiRecord<'_>,
+        result: bool,
+        convention: AbiConvention,
+    ) -> Option<AbiPass> {
+        let atomic = record.atomic && !self.types.flavor().is_gcc();
+        if result
+            || atomic
+            || record.size == 0
+            || !matches!(
+                convention,
+                AbiConvention::Aapcs32 | AbiConvention::Aapcs32HardFloat
+            )
+        {
+            return None;
+        }
+        let members = self.types.member_alignment(record.ty)?;
+        if members < 8 && record.align < 8
+            || members >= 8 && record.align >= 8 && self.has_doubleword_field(record)
+        {
+            return None;
+        }
+        Some(integer_chunks(
+            record.size,
+            if members >= 8 { 64 } else { 32 },
+        ))
+    }
+
+    fn has_doubleword_field(&self, record: &AbiRecord<'_>) -> bool {
+        let Type::Defined(id) = self.types.unaliased(record.ty) else {
+            return false;
+        };
+        let TypeDefinitionKind::Record {
+            layout: Some(layout),
+            ..
+        } = &self.types.definitions[id.0 as usize].kind
+        else {
+            return false;
+        };
+        !layout.underaligned.contains(&true)
+            && record.fields.iter().any(|field| {
+                field.bit_width.is_none()
+                    && self
+                        .natural_align(&field.ty)
+                        .is_some_and(|align| align >= 8)
+            })
     }
 
     fn forced_struct_return(
@@ -1599,6 +1793,12 @@ impl<'a> AbiClassifier<'a> {
                     count: 1,
                 })
             }
+            Type::Complex(NumericType::Float(format)) => {
+                (view.base)(*format).then_some(HfaMembers {
+                    format: Some(*format),
+                    count: 2,
+                })
+            }
             Type::Array {
                 length: Some(0) | None,
                 ..
@@ -1630,7 +1830,7 @@ impl<'a> AbiClassifier<'a> {
             },
             #[expect(
                 slate::sensitive_wildcard,
-                reason = "HFA bases are real floats, arrays and records of them; a complex member is left uncounted because both views then fall back to native_c, which rustc's repr(C) Complex already matches, every other type disqualifies the aggregate"
+                reason = "HFA bases are real and complex floats, arrays and records of them; every other type disqualifies the aggregate"
             )]
             _ => None,
         }
@@ -1674,6 +1874,12 @@ impl<'a> AbiClassifier<'a> {
     ) -> Option<(FloatType, usize)> {
         let members = self.homogeneous_members(kind, fields, view)?;
         Some((members.format?, members.count))
+    }
+
+    fn unpadded_members(&self, format: FloatType, count: usize, size: u64) -> bool {
+        self.types
+            .qualified_storage(Type::Numeric(NumericType::Float(format)), false)
+            .is_ok_and(|layout| layout.size_bytes * count as u64 == size)
     }
 
     fn sysv_record(
@@ -2051,6 +2257,46 @@ impl<'a> AbiClassifier<'a> {
             _ => AbiPass::NativeC,
         };
         Ok(pass)
+    }
+}
+
+struct VfpShape {
+    width: usize,
+    count: usize,
+    half_record: bool,
+}
+
+#[derive(Default)]
+struct ArmVfpRegisters {
+    used: u16,
+    placed: Vec<(usize, usize, u32)>,
+    stacked: Vec<usize>,
+    backfilled: bool,
+}
+
+impl ArmVfpRegisters {
+    fn unused(&self) -> u8 {
+        if self.backfilled {
+            self.used.leading_zeros() as u8
+        } else {
+            self.used.count_zeros() as u8
+        }
+    }
+
+    // rustc splits a half record over free registers, where gcc needs a consecutive run
+    fn order(mut self) -> Vec<Option<u32>> {
+        if !self.backfilled {
+            return Vec::new();
+        }
+        self.placed.sort_unstable();
+        let mut order = Vec::new();
+        let mut next = 0;
+        for (start, slots, argument) in self.placed {
+            order.extend(std::iter::repeat_n(None, start - next));
+            order.push(Some(argument));
+            next = start + slots;
+        }
+        order
     }
 }
 
