@@ -1,7 +1,6 @@
 # Log entries
 
 <!-- toc -->
-
 - [Title](#title)
 - [Metadata](#metadata)
 - [Body](#body)
