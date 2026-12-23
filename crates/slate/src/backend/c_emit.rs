@@ -235,6 +235,7 @@ pub struct Prototype {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Function {
+    pub prefix: Option<&'static str>,
     pub ret: Type,
     pub name: String,
     pub params: Vec<Param>,
@@ -305,6 +306,9 @@ impl fmt::Display for Item {
                     function.name,
                     ParamList(&function.params, function.variadic)
                 );
+                if let Some(prefix) = function.prefix {
+                    write!(f, "{prefix} ")?;
+                }
                 writeln!(f, "{} {{", Declared(&function.ret, &declarator))?;
                 for stmt in &function.body {
                     writeln!(f, "    {stmt}")?;

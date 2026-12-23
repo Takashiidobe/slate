@@ -38,41 +38,41 @@ static __slate_cf80 __slate_cf80_store(long double _Complex value) {
   return out;
 }
 
-__slate_cf80 __slate_cf80_make(__slate_f80 re, __slate_f80 im) {
+SLATE_SHIM __slate_cf80 __slate_cf80_make(__slate_f80 re, __slate_f80 im) {
   __slate_cf80 out = {re, im};
   return out;
 }
 
-__slate_cf80 __slate_cf80_pos(__slate_cf80 a) { return a; }
+SLATE_SHIM __slate_cf80 __slate_cf80_pos(__slate_cf80 a) { return a; }
 
-__slate_cf80 __slate_cf80_neg(__slate_cf80 a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_neg(__slate_cf80 a) {
   return __slate_cf80_store(-__slate_cf80_load(a));
 }
 
-__slate_cf80 __slate_cf80_add(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_add(__slate_cf80 a, __slate_cf80 b) {
   return __slate_cf80_store(__slate_cf80_load(a) + __slate_cf80_load(b));
 }
 
-__slate_cf80 __slate_cf80_sub(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_sub(__slate_cf80 a, __slate_cf80 b) {
   return __slate_cf80_store(__slate_cf80_load(a) - __slate_cf80_load(b));
 }
 
-__slate_cf80 __slate_cf80_mul(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_mul(__slate_cf80 a, __slate_cf80 b) {
   return __slate_cf80_store(__slate_cf80_load(a) * __slate_cf80_load(b));
 }
 
-__slate_cf80 __slate_cf80_div(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_div(__slate_cf80 a, __slate_cf80 b) {
   return __slate_cf80_store(__slate_cf80_load(a) / __slate_cf80_load(b));
 }
 
-__slate_cf80 __slate_cf80_mul_basic(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_mul_basic(__slate_cf80 a, __slate_cf80 b) {
   long double ar = __slate_f80_load(a.re), ai = __slate_f80_load(a.im);
   long double br = __slate_f80_load(b.re), bi = __slate_f80_load(b.im);
   return __slate_cf80_make(__slate_f80_store(ar * br - ai * bi),
                            __slate_f80_store(ar * bi + ai * br));
 }
 
-__slate_cf80 __slate_cf80_div_basic(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_div_basic(__slate_cf80 a, __slate_cf80 b) {
   long double ar = __slate_f80_load(a.re), ai = __slate_f80_load(a.im);
   long double br = __slate_f80_load(b.re), bi = __slate_f80_load(b.im);
   long double denom = br * br + bi * bi;
@@ -80,7 +80,8 @@ __slate_cf80 __slate_cf80_div_basic(__slate_cf80 a, __slate_cf80 b) {
                            __slate_f80_store((ai * br - ar * bi) / denom));
 }
 
-__slate_cf80 __slate_cf80_div_improved(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_div_improved(__slate_cf80 a,
+                                                  __slate_cf80 b) {
   long double ar = __slate_f80_load(a.re), ai = __slate_f80_load(a.im);
   long double br = __slate_f80_load(b.re), bi = __slate_f80_load(b.im);
   if (!(fabsl(br) <= fabsl(bi))) {
@@ -93,65 +94,71 @@ __slate_cf80 __slate_cf80_div_improved(__slate_cf80 a, __slate_cf80 b) {
                            __slate_f80_store((ai * r - ar) / den));
 }
 
-__slate_cf80 __slate_cf80_add_assign(__slate_cf80 *a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_add_assign(__slate_cf80 *a,
+                                                __slate_cf80  b) {
   *a = __slate_cf80_add(*a, b);
   return *a;
 }
 
-__slate_cf80 __slate_cf80_sub_assign(__slate_cf80 *a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_sub_assign(__slate_cf80 *a,
+                                                __slate_cf80  b) {
   *a = __slate_cf80_sub(*a, b);
   return *a;
 }
 
-__slate_cf80 __slate_cf80_mul_assign(__slate_cf80 *a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_mul_assign(__slate_cf80 *a,
+                                                __slate_cf80  b) {
   *a = __slate_cf80_mul(*a, b);
   return *a;
 }
 
-__slate_cf80 __slate_cf80_div_assign(__slate_cf80 *a, __slate_cf80 b) {
+SLATE_SHIM __slate_cf80 __slate_cf80_div_assign(__slate_cf80 *a,
+                                                __slate_cf80  b) {
   *a = __slate_cf80_div(*a, b);
   return *a;
 }
 
-_Bool __slate_cf80_eq(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM _Bool __slate_cf80_eq(__slate_cf80 a, __slate_cf80 b) {
   return __slate_cf80_load(a) == __slate_cf80_load(b);
 }
 
-_Bool __slate_cf80_ne(__slate_cf80 a, __slate_cf80 b) {
+SLATE_SHIM _Bool __slate_cf80_ne(__slate_cf80 a, __slate_cf80 b) {
   return __slate_cf80_load(a) != __slate_cf80_load(b);
 }
 
-_Bool __slate_cf80_to_bool(__slate_cf80 a) {
+SLATE_SHIM _Bool __slate_cf80_to_bool(__slate_cf80 a) {
   return __slate_cf80_load(a) != 0.0L;
 }
 
 #define SLATE_CF80_UNARY(name, fn)                                             \
-  __slate_cf80 __slate_cf80_##name(__slate_cf80 a) {                           \
+  SLATE_SHIM __slate_cf80 __slate_cf80_##name(__slate_cf80 a) {                \
     return __slate_cf80_store(fn(__slate_cf80_load(a)));                       \
   }
 
 #define SLATE_CF80_BINARY(name, fn)                                            \
-  __slate_cf80 __slate_cf80_##name(__slate_cf80 a, __slate_cf80 b) {           \
+  SLATE_SHIM __slate_cf80 __slate_cf80_##name(__slate_cf80 a,                  \
+                                              __slate_cf80 b) {                \
     return __slate_cf80_store(fn(__slate_cf80_load(a), __slate_cf80_load(b))); \
   }
 
 #define SLATE_CF80_REAL(name, fn)                                              \
-  __slate_f80 __slate_cf80_##name(__slate_cf80 a) {                            \
+  SLATE_SHIM __slate_f80 __slate_cf80_##name(__slate_cf80 a) {                 \
     return __slate_f80_store(fn(__slate_cf80_load(a)));                        \
   }
 
 #define SLATE_CF80_UNARY(name, fn)                                             \
-  __slate_cf80 __slate_cf80_##name(__slate_cf80 a) {                           \
+  SLATE_SHIM __slate_cf80 __slate_cf80_##name(__slate_cf80 a) {                \
     return __slate_cf80_store(fn(__slate_cf80_load(a)));                       \
   }
 
 #define SLATE_CF80_BINARY(name, fn)                                            \
-  __slate_cf80 __slate_cf80_##name(__slate_cf80 a, __slate_cf80 b) {           \
+  SLATE_SHIM __slate_cf80 __slate_cf80_##name(__slate_cf80 a,                  \
+                                              __slate_cf80 b) {                \
     return __slate_cf80_store(fn(__slate_cf80_load(a), __slate_cf80_load(b))); \
   }
 
 #define SLATE_CF80_REAL(name, fn)                                              \
-  __slate_f80 __slate_cf80_##name(__slate_cf80 a) {                            \
+  SLATE_SHIM __slate_f80 __slate_cf80_##name(__slate_cf80 a) {                 \
     return __slate_f80_store(fn(__slate_cf80_load(a)));                        \
   }
 
@@ -197,281 +204,291 @@ SLATE_CF80_UNARY(proj, cprojl)
 #undef SLATE_CF80_BINARY
 #undef SLATE_CF80_REAL
 
-__slate_f80 __slate_f80_add(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_add(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(__slate_f80_load(a) + __slate_f80_load(b));
 }
 
-__slate_f80 __slate_f80_sub(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_sub(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(__slate_f80_load(a) - __slate_f80_load(b));
 }
 
-__slate_f80 __slate_f80_mul(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_mul(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(__slate_f80_load(a) * __slate_f80_load(b));
 }
 
-__slate_f80 __slate_f80_div(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_div(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(__slate_f80_load(a) / __slate_f80_load(b));
 }
 
-__slate_f80 __slate_f80_powi(__slate_f80 a, int n) {
+SLATE_SHIM __slate_f80 __slate_f80_powi(__slate_f80 a, int n) {
   return __slate_f80_store(powl(__slate_f80_load(a), n));
 }
 
-__slate_f80 __slate_f80_va_arg(va_list *ap) {
+SLATE_SHIM __slate_f80 __slate_f80_va_arg(va_list *ap) {
   return __slate_f80_store(va_arg(*ap, long double));
 }
 
 #ifdef __SIZEOF_FLOAT128__
-__float128 __slate_f128_nexttoward(__float128 from, __float128 toward) {
+SLATE_SHIM __float128 __slate_f128_nexttoward(__float128 from,
+                                              __float128 toward) {
   return __builtin_nextafterf128(from, toward);
 }
 #endif
 
-__slate_f80 __slate_f80_add_assign(__slate_f80 *a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_add_assign(__slate_f80 *a, __slate_f80 b) {
   *a = __slate_f80_add(*a, b);
   return *a;
 }
 
-__slate_f80 __slate_f80_sub_assign(__slate_f80 *a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_sub_assign(__slate_f80 *a, __slate_f80 b) {
   *a = __slate_f80_sub(*a, b);
   return *a;
 }
 
-__slate_f80 __slate_f80_mul_assign(__slate_f80 *a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_mul_assign(__slate_f80 *a, __slate_f80 b) {
   *a = __slate_f80_mul(*a, b);
   return *a;
 }
 
-__slate_f80 __slate_f80_div_assign(__slate_f80 *a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_div_assign(__slate_f80 *a, __slate_f80 b) {
   *a = __slate_f80_div(*a, b);
   return *a;
 }
 
-__slate_f80 __slate_f80_inc(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_inc(__slate_f80 a) {
   return __slate_f80_store(__slate_f80_load(a) + 1.0L);
 }
 
-__slate_f80 __slate_f80_dec(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_dec(__slate_f80 a) {
   return __slate_f80_store(__slate_f80_load(a) - 1.0L);
 }
 
-__slate_f80 __slate_f80_neg(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_neg(__slate_f80 a) {
   return __slate_f80_store(-__slate_f80_load(a));
 }
 
-__slate_f80 __slate_f80_abs(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_abs(__slate_f80 a) {
   return __slate_f80_store(fabsl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_ceil(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_ceil(__slate_f80 a) {
   return __slate_f80_store(ceill(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_floor(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_floor(__slate_f80 a) {
   return __slate_f80_store(floorl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_round(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_round(__slate_f80 a) {
   return __slate_f80_store(roundl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_trunc(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_trunc(__slate_f80 a) {
   return __slate_f80_store(truncl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_fract(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_fract(__slate_f80 a) {
   long double integral;
   return __slate_f80_store(modfl(__slate_f80_load(a), &integral));
 }
 
-__slate_f80 __slate_f80_fmod(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_fmod(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(fmodl(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_remainder(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_remainder(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(
       remainderl(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_remquo(__slate_f80 a, __slate_f80 b, int *quo) {
+SLATE_SHIM __slate_f80 __slate_f80_remquo(__slate_f80 a, __slate_f80 b,
+                                          int *quo) {
   return __slate_f80_store(
       remquol(__slate_f80_load(a), __slate_f80_load(b), quo));
 }
 
-__slate_f80 __slate_f80_copysign(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_copysign(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(copysignl(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_fma(__slate_f80 a, __slate_f80 b, __slate_f80 c) {
+SLATE_SHIM __slate_f80 __slate_f80_fma(__slate_f80 a, __slate_f80 b,
+                                       __slate_f80 c) {
   return __slate_f80_store(
       fmal(__slate_f80_load(a), __slate_f80_load(b), __slate_f80_load(c)));
 }
 
-__slate_f80 __slate_f80_sqrt(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_sqrt(__slate_f80 a) {
   return __slate_f80_store(sqrtl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_cbrt(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_cbrt(__slate_f80 a) {
   return __slate_f80_store(cbrtl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_pow(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_pow(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(powl(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_exp(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_exp(__slate_f80 a) {
   return __slate_f80_store(expl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_exp2(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_exp2(__slate_f80 a) {
   return __slate_f80_store(exp2l(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_expm1(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_expm1(__slate_f80 a) {
   return __slate_f80_store(expm1l(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_log(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_log(__slate_f80 a) {
   return __slate_f80_store(logl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_log2(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_log2(__slate_f80 a) {
   return __slate_f80_store(log2l(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_log10(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_log10(__slate_f80 a) {
   return __slate_f80_store(log10l(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_log1p(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_log1p(__slate_f80 a) {
   return __slate_f80_store(log1pl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_sin(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_sin(__slate_f80 a) {
   return __slate_f80_store(sinl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_cos(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_cos(__slate_f80 a) {
   return __slate_f80_store(cosl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_tan(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_tan(__slate_f80 a) {
   return __slate_f80_store(tanl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_asin(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_asin(__slate_f80 a) {
   return __slate_f80_store(asinl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_acos(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_acos(__slate_f80 a) {
   return __slate_f80_store(acosl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_atan(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_atan(__slate_f80 a) {
   return __slate_f80_store(atanl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_atan2(__slate_f80 y, __slate_f80 x) {
+SLATE_SHIM __slate_f80 __slate_f80_atan2(__slate_f80 y, __slate_f80 x) {
   return __slate_f80_store(atan2l(__slate_f80_load(y), __slate_f80_load(x)));
 }
 
-_Bool __slate_f80_signbit(__slate_f80 a) {
+SLATE_SHIM _Bool __slate_f80_signbit(__slate_f80 a) {
   return signbit(__slate_f80_load(a));
 }
 
-__slate_f80 __slate_f80_rint(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_rint(__slate_f80 a) {
   return __slate_f80_store(rintl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_nearbyint(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_nearbyint(__slate_f80 a) {
   return __slate_f80_store(nearbyintl(__slate_f80_load(a)));
 }
 
-long __slate_f80_lrint(__slate_f80 a) { return lrintl(__slate_f80_load(a)); }
+SLATE_SHIM long __slate_f80_lrint(__slate_f80 a) {
+  return lrintl(__slate_f80_load(a));
+}
 
-long long __slate_f80_llrint(__slate_f80 a) {
+SLATE_SHIM long long __slate_f80_llrint(__slate_f80 a) {
   return llrintl(__slate_f80_load(a));
 }
 
-__slate_f80 __slate_f80_sinh(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_sinh(__slate_f80 a) {
   return __slate_f80_store(sinhl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_cosh(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_cosh(__slate_f80 a) {
   return __slate_f80_store(coshl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_tanh(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_tanh(__slate_f80 a) {
   return __slate_f80_store(tanhl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_asinh(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_asinh(__slate_f80 a) {
   return __slate_f80_store(asinhl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_acosh(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_acosh(__slate_f80 a) {
   return __slate_f80_store(acoshl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_atanh(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_atanh(__slate_f80 a) {
   return __slate_f80_store(atanhl(__slate_f80_load(a)));
 }
 
-long __slate_f80_lround(__slate_f80 a) { return lroundl(__slate_f80_load(a)); }
+SLATE_SHIM long __slate_f80_lround(__slate_f80 a) {
+  return lroundl(__slate_f80_load(a));
+}
 
-long long __slate_f80_llround(__slate_f80 a) {
+SLATE_SHIM long long __slate_f80_llround(__slate_f80 a) {
   return llroundl(__slate_f80_load(a));
 }
 
-__slate_f80 __slate_f80_fdim(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_fdim(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(fdiml(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_fmax(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_fmax(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(fmaxl(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_fmin(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_fmin(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(fminl(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_hypot(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM __slate_f80 __slate_f80_hypot(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_store(hypotl(__slate_f80_load(a), __slate_f80_load(b)));
 }
 
-__slate_f80 __slate_f80_frexp(__slate_f80 a, int *exp) {
+SLATE_SHIM __slate_f80 __slate_f80_frexp(__slate_f80 a, int *exp) {
   return __slate_f80_store(frexpl(__slate_f80_load(a), exp));
 }
 
-__slate_f80 __slate_f80_ldexp(__slate_f80 a, int exp) {
+SLATE_SHIM __slate_f80 __slate_f80_ldexp(__slate_f80 a, int exp) {
   return __slate_f80_store(ldexpl(__slate_f80_load(a), exp));
 }
 
-__slate_f80 __slate_f80_scalbn(__slate_f80 a, int exp) {
+SLATE_SHIM __slate_f80 __slate_f80_scalbn(__slate_f80 a, int exp) {
   return __slate_f80_store(scalbnl(__slate_f80_load(a), exp));
 }
 
-__slate_f80 __slate_f80_scalbln(__slate_f80 a, long exp) {
+SLATE_SHIM __slate_f80 __slate_f80_scalbln(__slate_f80 a, long exp) {
   return __slate_f80_store(scalblnl(__slate_f80_load(a), exp));
 }
 
-int __slate_f80_ilogb(__slate_f80 a) { return ilogbl(__slate_f80_load(a)); }
+SLATE_SHIM int __slate_f80_ilogb(__slate_f80 a) {
+  return ilogbl(__slate_f80_load(a));
+}
 
-__slate_f80 __slate_f80_logb(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_logb(__slate_f80 a) {
   return __slate_f80_store(logbl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_nextafter(__slate_f80 from, __slate_f80 to) {
+SLATE_SHIM __slate_f80 __slate_f80_nextafter(__slate_f80 from, __slate_f80 to) {
   return __slate_f80_store(
       nextafterl(__slate_f80_load(from), __slate_f80_load(to)));
 }
 
-__slate_f80 __slate_f80_nexttoward(__slate_f80 from, __slate_f80 to) {
+SLATE_SHIM __slate_f80 __slate_f80_nexttoward(__slate_f80 from,
+                                              __slate_f80 to) {
   return __slate_f80_store(
       nexttowardl(__slate_f80_load(from), __slate_f80_load(to)));
 }
 
-__slate_f80 __slate_f80_modf(__slate_f80 a, __slate_f80 *integral) {
+SLATE_SHIM __slate_f80 __slate_f80_modf(__slate_f80 a, __slate_f80 *integral) {
   long double ipart;
   long double frac = modfl(__slate_f80_load(a), &ipart);
 
@@ -479,35 +496,39 @@ __slate_f80 __slate_f80_modf(__slate_f80 a, __slate_f80 *integral) {
   return __slate_f80_store(frac);
 }
 
-__slate_f80 __slate_f80_erf(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_erf(__slate_f80 a) {
   return __slate_f80_store(erfl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_erfc(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_erfc(__slate_f80 a) {
   return __slate_f80_store(erfcl(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_tgamma(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_tgamma(__slate_f80 a) {
   return __slate_f80_store(tgammal(__slate_f80_load(a)));
 }
 
-__slate_f80 __slate_f80_lgamma(__slate_f80 a) {
+SLATE_SHIM __slate_f80 __slate_f80_lgamma(__slate_f80 a) {
   return __slate_f80_store(lgammal(__slate_f80_load(a)));
 }
 
-int __slate_f80_fpclassify(__slate_f80 a) {
+SLATE_SHIM int __slate_f80_fpclassify(__slate_f80 a) {
   return fpclassify(__slate_f80_load(a));
 }
 
-_Bool __slate_f80_isfinite(__slate_f80 a) {
+SLATE_SHIM _Bool __slate_f80_isfinite(__slate_f80 a) {
   return isfinite(__slate_f80_load(a));
 }
 
-_Bool __slate_f80_isinf(__slate_f80 a) { return isinf(__slate_f80_load(a)); }
+SLATE_SHIM _Bool __slate_f80_isinf(__slate_f80 a) {
+  return isinf(__slate_f80_load(a));
+}
 
-_Bool __slate_f80_isnan(__slate_f80 a) { return isnan(__slate_f80_load(a)); }
+SLATE_SHIM _Bool __slate_f80_isnan(__slate_f80 a) {
+  return isnan(__slate_f80_load(a));
+}
 
-_Bool __slate_f80_isnormal(__slate_f80 a) {
+SLATE_SHIM _Bool __slate_f80_isnormal(__slate_f80 a) {
   return isnormal(__slate_f80_load(a));
 }
 
@@ -520,10 +541,10 @@ static _Bool __slate_f80_issignaling(__slate_f80 a) {
          (mantissa & ((UINT64_C(1) << 62) - 1)) != 0;
 }
 
-_Bool __slate_f80_is_fp_class(__slate_f80 a, int flags) {
-  long double value    = __slate_f80_load(a);
-  int         category = fpclassify(value);
-  int         negative = signbit(value);
+SLATE_SHIM _Bool __slate_f80_is_fp_class(__slate_f80 a, int flags) {
+  long double value     = __slate_f80_load(a);
+  int         category  = fpclassify(value);
+  int         negative  = signbit(value);
   _Bool       signaling = __slate_f80_issignaling(a);
   return ((flags & 0x1) && signaling) ||
          ((flags & 0x2) && category == FP_NAN && !signaling) ||
@@ -537,49 +558,49 @@ _Bool __slate_f80_is_fp_class(__slate_f80 a, int flags) {
          ((flags & 0x200) && category == FP_INFINITE && !negative);
 }
 
-_Bool __slate_f80_lt(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM _Bool __slate_f80_lt(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_load(a) < __slate_f80_load(b);
 }
 
-_Bool __slate_f80_le(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM _Bool __slate_f80_le(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_load(a) <= __slate_f80_load(b);
 }
 
-_Bool __slate_f80_gt(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM _Bool __slate_f80_gt(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_load(a) > __slate_f80_load(b);
 }
 
-_Bool __slate_f80_ge(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM _Bool __slate_f80_ge(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_load(a) >= __slate_f80_load(b);
 }
 
-_Bool __slate_f80_eq(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM _Bool __slate_f80_eq(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_load(a) == __slate_f80_load(b);
 }
 
-_Bool __slate_f80_ne(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM _Bool __slate_f80_ne(__slate_f80 a, __slate_f80 b) {
   return __slate_f80_load(a) != __slate_f80_load(b);
 }
 
-_Bool __slate_f80_isunordered(__slate_f80 a, __slate_f80 b) {
+SLATE_SHIM _Bool __slate_f80_isunordered(__slate_f80 a, __slate_f80 b) {
   return isunordered(__slate_f80_load(a), __slate_f80_load(b));
 }
 
-int __slate_f80_radix(void) { return FLT_RADIX; }
+SLATE_SHIM int __slate_f80_radix(void) { return FLT_RADIX; }
 
-int __slate_f80_mant_dig(void) { return LDBL_MANT_DIG; }
+SLATE_SHIM int __slate_f80_mant_dig(void) { return LDBL_MANT_DIG; }
 
-int __slate_f80_dig(void) { return LDBL_DIG; }
+SLATE_SHIM int __slate_f80_dig(void) { return LDBL_DIG; }
 
-int __slate_f80_min_exp(void) { return LDBL_MIN_EXP; }
+SLATE_SHIM int __slate_f80_min_exp(void) { return LDBL_MIN_EXP; }
 
-int __slate_f80_max_exp(void) { return LDBL_MAX_EXP; }
+SLATE_SHIM int __slate_f80_max_exp(void) { return LDBL_MAX_EXP; }
 
-int __slate_f80_min_10_exp(void) { return LDBL_MIN_10_EXP; }
+SLATE_SHIM int __slate_f80_min_10_exp(void) { return LDBL_MIN_10_EXP; }
 
-int __slate_f80_max_10_exp(void) { return LDBL_MAX_10_EXP; }
+SLATE_SHIM int __slate_f80_max_10_exp(void) { return LDBL_MAX_10_EXP; }
 
-int __slate_f80_decimal_dig(void) {
+SLATE_SHIM int __slate_f80_decimal_dig(void) {
 #ifdef LDBL_DECIMAL_DIG
   return LDBL_DECIMAL_DIG;
 #else
@@ -587,15 +608,19 @@ int __slate_f80_decimal_dig(void) {
 #endif
 }
 
-__slate_f80 __slate_f80_epsilon(void) {
+SLATE_SHIM __slate_f80 __slate_f80_epsilon(void) {
   return __slate_f80_store(LDBL_EPSILON);
 }
 
-__slate_f80 __slate_f80_min(void) { return __slate_f80_store(LDBL_MIN); }
+SLATE_SHIM __slate_f80 __slate_f80_min(void) {
+  return __slate_f80_store(LDBL_MIN);
+}
 
-__slate_f80 __slate_f80_max(void) { return __slate_f80_store(LDBL_MAX); }
+SLATE_SHIM __slate_f80 __slate_f80_max(void) {
+  return __slate_f80_store(LDBL_MAX);
+}
 
-__slate_f80 __slate_f80_true_min(void) {
+SLATE_SHIM __slate_f80 __slate_f80_true_min(void) {
 #ifdef LDBL_TRUE_MIN
   return __slate_f80_store(LDBL_TRUE_MIN);
 #else
@@ -603,206 +628,234 @@ __slate_f80 __slate_f80_true_min(void) {
 #endif
 }
 
-int __slate_float_rounds(void) { return FLT_ROUNDS; }
+SLATE_SHIM int __slate_float_rounds(void) { return FLT_ROUNDS; }
 
-int __slate_float_eval_method(void) { return FLT_EVAL_METHOD; }
+SLATE_SHIM int __slate_float_eval_method(void) { return FLT_EVAL_METHOD; }
 
-__slate_f80 __slate_f80_infinity(void) { return __slate_f80_store(INFINITY); }
+SLATE_SHIM __slate_f80 __slate_f80_infinity(void) {
+  return __slate_f80_store(INFINITY);
+}
 
-__slate_f80 __slate_f80_nan(const char *tag) {
+SLATE_SHIM __slate_f80 __slate_f80_nan(const char *tag) {
   return __slate_f80_store(nanl(tag));
 }
 
-__slate_f80 __slate_f80_from_i8(int8_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_i8(int8_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_u8(uint8_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_u8(uint8_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_i16(int16_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_i16(int16_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_u16(uint16_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_u16(uint16_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_i32(int32_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_i32(int32_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_u32(uint32_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_u32(uint32_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_i64(int64_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_i64(int64_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_u64(uint64_t a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_u64(uint64_t a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_f32(float a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_f32(float a) {
   return __slate_f80_store((long double)a);
 }
-__slate_f80 __slate_f80_from_f64(double a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_f64(double a) {
   return __slate_f80_store((long double)a);
 }
 #ifdef __SIZEOF_FLOAT128__
-__slate_f80 __slate_f80_from_f128(__float128 a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_f128(__float128 a) {
   return __slate_f80_store((long double)a);
 }
 #endif
-__slate_f80 __slate_f80_from_bool(_Bool a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_bool(_Bool a) {
   return __slate_f80_store((long double)a);
 }
 
-int8_t  __slate_f80_to_i8(__slate_f80 a) { return (int8_t)__slate_f80_load(a); }
-uint8_t __slate_f80_to_u8(__slate_f80 a) {
+SLATE_SHIM int8_t __slate_f80_to_i8(__slate_f80 a) {
+  return (int8_t)__slate_f80_load(a);
+}
+SLATE_SHIM uint8_t __slate_f80_to_u8(__slate_f80 a) {
   return (uint8_t)__slate_f80_load(a);
 }
-int16_t __slate_f80_to_i16(__slate_f80 a) {
+SLATE_SHIM int16_t __slate_f80_to_i16(__slate_f80 a) {
   return (int16_t)__slate_f80_load(a);
 }
 
-uint16_t __slate_f80_to_u16(__slate_f80 a) {
+SLATE_SHIM uint16_t __slate_f80_to_u16(__slate_f80 a) {
   return (uint16_t)__slate_f80_load(a);
 }
 
-int32_t __slate_f80_to_i32(__slate_f80 a) {
+SLATE_SHIM int32_t __slate_f80_to_i32(__slate_f80 a) {
   return (int32_t)__slate_f80_load(a);
 }
 
-uint32_t __slate_f80_to_u32(__slate_f80 a) {
+SLATE_SHIM uint32_t __slate_f80_to_u32(__slate_f80 a) {
   return (uint32_t)__slate_f80_load(a);
 }
 
-int64_t __slate_f80_to_i64(__slate_f80 a) {
+SLATE_SHIM int64_t __slate_f80_to_i64(__slate_f80 a) {
   return (int64_t)__slate_f80_load(a);
 }
 
-uint64_t __slate_f80_to_u64(__slate_f80 a) {
+SLATE_SHIM uint64_t __slate_f80_to_u64(__slate_f80 a) {
   return (uint64_t)__slate_f80_load(a);
 }
 
-float __slate_f80_to_f32(__slate_f80 a) { return (float)__slate_f80_load(a); }
+SLATE_SHIM float __slate_f80_to_f32(__slate_f80 a) {
+  return (float)__slate_f80_load(a);
+}
 
-double __slate_f80_to_f64(__slate_f80 a) { return (double)__slate_f80_load(a); }
+SLATE_SHIM double __slate_f80_to_f64(__slate_f80 a) {
+  return (double)__slate_f80_load(a);
+}
 
 #ifdef __SIZEOF_FLOAT128__
-__float128 __slate_f80_to_f128(__slate_f80 a) {
+SLATE_SHIM __float128 __slate_f80_to_f128(__slate_f80 a) {
   return (__float128)__slate_f80_load(a);
 }
 #endif
 
-_Bool __slate_f80_to_bool(__slate_f80 a) { return __slate_f80_load(a) != 0.0L; }
+SLATE_SHIM _Bool __slate_f80_to_bool(__slate_f80 a) {
+  return __slate_f80_load(a) != 0.0L;
+}
 
-_Bool __slate_f80_logical_not(__slate_f80 a) { return !__slate_f80_to_bool(a); }
+SLATE_SHIM _Bool __slate_f80_logical_not(__slate_f80 a) {
+  return !__slate_f80_to_bool(a);
+}
 
-_Bool __slate_cf80_logical_not(__slate_cf80 a) { return !__slate_cf80_load(a); }
+SLATE_SHIM _Bool __slate_cf80_logical_not(__slate_cf80 a) {
+  return !__slate_cf80_load(a);
+}
 
-__slate_f80 __slate_cf80_real(__slate_cf80 a) {
+SLATE_SHIM __slate_f80 __slate_cf80_real(__slate_cf80 a) {
   return __slate_f80_store(creall(__slate_cf80_load(a)));
 }
 
-__slate_f80 __slate_cf80_imag(__slate_cf80 a) {
+SLATE_SHIM __slate_f80 __slate_cf80_imag(__slate_cf80 a) {
   return __slate_f80_store(cimagl(__slate_cf80_load(a)));
 }
 
-__slate_cf80 __slate_cf80_from_f80(__slate_f80 a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_f80(__slate_f80 a) {
   return __slate_cf80_store(CMPLXL(__slate_f80_load(a), 0.0L));
 }
 
-__slate_f80 __slate_cf80_to_f80(__slate_cf80 a) {
+SLATE_SHIM __slate_f80 __slate_cf80_to_f80(__slate_cf80 a) {
   return __slate_f80_store(creall(__slate_cf80_load(a)));
 }
 
-float __slate_cf80_to_f32(__slate_cf80 a) { return __slate_f80_to_f32(a.re); }
+SLATE_SHIM float __slate_cf80_to_f32(__slate_cf80 a) {
+  return __slate_f80_to_f32(a.re);
+}
 
-double __slate_cf80_to_f64(__slate_cf80 a) { return __slate_f80_to_f64(a.re); }
+SLATE_SHIM double __slate_cf80_to_f64(__slate_cf80 a) {
+  return __slate_f80_to_f64(a.re);
+}
 
-int8_t __slate_cf80_to_i8(__slate_cf80 a) { return __slate_f80_to_i8(a.re); }
+SLATE_SHIM int8_t __slate_cf80_to_i8(__slate_cf80 a) {
+  return __slate_f80_to_i8(a.re);
+}
 
-uint8_t __slate_cf80_to_u8(__slate_cf80 a) { return __slate_f80_to_u8(a.re); }
+SLATE_SHIM uint8_t __slate_cf80_to_u8(__slate_cf80 a) {
+  return __slate_f80_to_u8(a.re);
+}
 
-int16_t __slate_cf80_to_i16(__slate_cf80 a) { return __slate_f80_to_i16(a.re); }
+SLATE_SHIM int16_t __slate_cf80_to_i16(__slate_cf80 a) {
+  return __slate_f80_to_i16(a.re);
+}
 
-uint16_t __slate_cf80_to_u16(__slate_cf80 a) {
+SLATE_SHIM uint16_t __slate_cf80_to_u16(__slate_cf80 a) {
   return __slate_f80_to_u16(a.re);
 }
 
-int32_t __slate_cf80_to_i32(__slate_cf80 a) { return __slate_f80_to_i32(a.re); }
+SLATE_SHIM int32_t __slate_cf80_to_i32(__slate_cf80 a) {
+  return __slate_f80_to_i32(a.re);
+}
 
-uint32_t __slate_cf80_to_u32(__slate_cf80 a) {
+SLATE_SHIM uint32_t __slate_cf80_to_u32(__slate_cf80 a) {
   return __slate_f80_to_u32(a.re);
 }
 
-int64_t __slate_cf80_to_i64(__slate_cf80 a) { return __slate_f80_to_i64(a.re); }
+SLATE_SHIM int64_t __slate_cf80_to_i64(__slate_cf80 a) {
+  return __slate_f80_to_i64(a.re);
+}
 
-uint64_t __slate_cf80_to_u64(__slate_cf80 a) {
+SLATE_SHIM uint64_t __slate_cf80_to_u64(__slate_cf80 a) {
   return __slate_f80_to_u64(a.re);
 }
 
-__slate_cf80 __slate_cf80_from_f32(float a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_f32(float a) {
   return __slate_cf80_from_f80(__slate_f80_from_f32(a));
 }
 
-__slate_cf80 __slate_cf80_from_f64(double a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_f64(double a) {
   return __slate_cf80_from_f80(__slate_f80_from_f64(a));
 }
-__slate_cf80 __slate_cf80_from_i8(int8_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_i8(int8_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_i8(a));
 }
 
-__slate_cf80 __slate_cf80_from_u8(uint8_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_u8(uint8_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_u8(a));
 }
 
-__slate_cf80 __slate_cf80_from_i16(int16_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_i16(int16_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_i16(a));
 }
 
-__slate_cf80 __slate_cf80_from_u16(uint16_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_u16(uint16_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_u16(a));
 }
 
-__slate_cf80 __slate_cf80_from_i32(int32_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_i32(int32_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_i32(a));
 }
 
-__slate_cf80 __slate_cf80_from_u32(uint32_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_u32(uint32_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_u32(a));
 }
 
-__slate_cf80 __slate_cf80_from_i64(int64_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_i64(int64_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_i64(a));
 }
 
-__slate_cf80 __slate_cf80_from_u64(uint64_t a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_u64(uint64_t a) {
   return __slate_cf80_from_f80(__slate_f80_from_u64(a));
 }
 
-__slate_cf80 __slate_cf80_from_bool(_Bool a) {
+SLATE_SHIM __slate_cf80 __slate_cf80_from_bool(_Bool a) {
   return __slate_cf80_from_f80(__slate_f80_from_bool(a));
 }
 
 #ifdef __SIZEOF_INT128__
-__int128 __slate_f80_to_i128(__slate_f80 a) {
+SLATE_SHIM __int128 __slate_f80_to_i128(__slate_f80 a) {
   return (__int128)__slate_f80_load(a);
 }
 
-unsigned __int128 __slate_f80_to_u128(__slate_f80 a) {
+SLATE_SHIM unsigned __int128 __slate_f80_to_u128(__slate_f80 a) {
   return (unsigned __int128)__slate_f80_load(a);
 }
 
-__int128 __slate_cf80_to_i128(__slate_cf80 a) {
+SLATE_SHIM __int128 __slate_cf80_to_i128(__slate_cf80 a) {
   return __slate_f80_to_i128(a.re);
 }
 
-unsigned __int128 __slate_cf80_to_u128(__slate_cf80 a) {
+SLATE_SHIM unsigned __int128 __slate_cf80_to_u128(__slate_cf80 a) {
   return __slate_f80_to_u128(a.re);
 }
 
-__slate_f80 __slate_f80_from_i128(__int128 a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_i128(__int128 a) {
   return __slate_f80_store((long double)a);
 }
 
-__slate_f80 __slate_f80_from_u128(unsigned __int128 a) {
+SLATE_SHIM __slate_f80 __slate_f80_from_u128(unsigned __int128 a) {
   return __slate_f80_store((long double)a);
 }
 #endif

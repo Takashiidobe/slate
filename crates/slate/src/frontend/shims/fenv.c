@@ -8,7 +8,7 @@
 #if defined(_MSC_VER) && !defined(__clang__)
 #define SLATE_FENV __declspec(noinline)
 #else
-#define SLATE_FENV __attribute__((noinline))
+#define SLATE_FENV SLATE_SHIM __attribute__((noinline))
 #endif
 
 SLATE_FENV int __slate_fenv_flt_rounds(void) {

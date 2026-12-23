@@ -220,6 +220,7 @@ fn render_variadic_trampoline(name: &str) -> Option<Vec<c::Item>> {
         .collect();
     let call = call_through_f(ret.clone(), fixed, true, args);
     Some(vec![c::Item::Function(Function {
+        prefix: Some(SHIM_PREFIX),
         body: vec![result(&ret, call)],
         ret,
         name: name.to_string(),
@@ -272,6 +273,7 @@ fn render_indirect_trampoline(name: &str) -> Option<Vec<c::Item>> {
         _ => Stmt::Return(call),
     };
     Some(vec![c::Item::Function(Function {
+        prefix: Some(SHIM_PREFIX),
         ret: c_type_for_tag(ret_tag),
         name: name.to_string(),
         params,
@@ -336,6 +338,7 @@ fn render_variadic_export(name: &str) -> Option<Vec<c::Item>> {
     Some(vec![
         c::Item::Prototype(prototype),
         c::Item::Function(Function {
+            prefix: None,
             ret: native_c_type(ret_tag),
             name: entry.to_string(),
             params: named_params(fixed.iter().map(|tag| native_c_type(tag))).collect(),
@@ -429,6 +432,7 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
         None
     };
     let function = Function {
+        prefix: (!native_entry).then_some(SHIM_PREFIX),
         ret: entry_type(ret_tag),
         name: entry,
         params: named_params(arg_tags.iter().map(|tag| entry_type(tag))).collect(),
@@ -444,6 +448,15 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
     )
 }
 
+const SHIM_PREFIX: &str = "SLATE_SHIM";
+// weak, so two translated static libraries can link into one program
+const SHIM_LINKAGE: &str = "\
+#ifdef _WIN32
+#define SLATE_SHIM
+#else
+#define SLATE_SHIM __attribute__((weak, visibility(\"hidden\")))
+#endif
+";
 const SYMBOL_MACROS: &str = "\
 #define __SLATE_STRING_(text) #text
 #define __SLATE_STRING(text) __SLATE_STRING_(text)
@@ -541,6 +554,7 @@ pub fn render_shim_c_source_for_names(names: &BTreeSet<String>) -> String {
     let mut unit = Unit::default();
     unit.push(c::Item::Define("_GNU_SOURCE"));
     unit.extend(headers.into_iter().map(c::Item::Include));
+    unit.push(c::Item::Raw(SHIM_LINKAGE));
     if names.iter().any(|name| {
         !name.starts_with("__slate_intrinsic_") && name.contains("f80")
             || name.contains("s80")

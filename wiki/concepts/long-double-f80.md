@@ -94,6 +94,10 @@ Project translation writes the required bridge code to `src/slate_long_double.c`
 and builds it from `build.rs`. If you compile standalone Rust output that uses
 x87 helpers or bridges, compile and link the C shim as part of your build.
 
+The helpers and trampolines are weak and hidden (`SLATE_SHIM`), so several
+translated static libraries can link into one program. Entry points for exported
+C functions stay strong.
+
 See the [Rust wrapper](../../crates/slate/src/frontend/long_double.rs),
 [C helpers](../../crates/slate/src/frontend/shims/long_double.c),
 [C bridge generator](../../crates/slate/src/frontend/c_shim.rs), and
