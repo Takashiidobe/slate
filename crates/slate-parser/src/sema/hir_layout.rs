@@ -168,7 +168,7 @@ impl Elaborator<'_> {
                 let amount = if sizeof {
                     layout.size_bytes
                 } else {
-                    self.preferred_alignment(e, &ir, u64::from(layout.alignment_bytes))
+                    self.preferred_alignment(e, resolved, &ir, u64::from(layout.alignment_bytes))
                 };
                 self.measured_layout(sizeof, resolved, ir, amount, atomic, layout, measured, true)
             }
@@ -215,7 +215,7 @@ impl Elaborator<'_> {
                     layout.size_bytes
                 } else {
                     let natural =
-                        self.preferred_alignment(e, &ir, u64::from(layout.alignment_bytes));
+                        self.preferred_alignment(e, c, &ir, u64::from(layout.alignment_bytes));
                     self.object_alignment(operand, natural)
                 };
                 self.measured_layout(sizeof, c, ir, amount, atomic, layout, measured, queryable)

@@ -262,6 +262,10 @@ impl ArmIsa {
         enabled
     }
 
+    pub fn has_neon(self) -> bool {
+        self.features.contains(ArmFeature::Simd)
+    }
+
     pub fn hard_float(self) -> bool {
         self.float_abi == ArmFloatAbi::Hard
     }

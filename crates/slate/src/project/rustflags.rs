@@ -109,6 +109,12 @@ pub fn crate_codegen_rustflags(
             ]
         }))
         .chain(crate_call_abi_rustflags(programs)?)
+        .chain(
+            programs
+                .iter()
+                .any(|(_, program)| program.neon_records)
+                .then(|| "-Ctarget-feature=+neon".to_string()),
+        )
         .collect())
 }
 

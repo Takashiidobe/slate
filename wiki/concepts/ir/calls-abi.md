@@ -318,6 +318,13 @@ builtin declarations ignore it.
   `direct`). On `x86_cdecl`, gcc passes and returns any 8-byte vector in MMX
   registers (`i64` under `-mno-mmx`), which rustc cannot do, so an exported or
   external signature with one is rejected.
+- A vector wider than the enabled registers on `x86_cdecl` is split into
+  register-size vectors by clang (`coerce<vector<f64, 2>, vector<f64, 2>>`), and
+  goes in memory with gcc (`byval`, `sret`). Lowering rejects both. rustc would need
+  AVX and would use one `ymm` register.
+- rustc accepts vector records in an ARM32 C signature only with `neon` enabled.
+  Its armv7 baseline has none, but both C compilers' baselines do, so a crate with
+  such a record builds with `-Ctarget-feature=+neon` (`uses_neon_records`).
 - On clang `x86_cdecl`, an 8-byte vector of lanes under 64 bits passes as `i64`,
   while `vector<i64, 1>` and float lanes pass directly.
 - Fixtures: `ir_vector_abi.c`, `ir_vector_abi_avx.c`, `ir_vector_abi_avx512f.c`,
@@ -446,6 +453,11 @@ across an extern boundary (`transparent_union_call.c`).
   a plain `f128` drifts the stack pointer.
 - A `__float128` result is in memory on `x86_cdecl`, so it takes `eax` under
   `-mregparm`.
+- clang passes an i686 `_BitInt` wider than 64 bits as `byref`, a pointer to the
+  caller's copy. Lowering passes `*mut u8` and reads the value on entry
+  (`Conversion::Copied`). Under `-mregparm` clang subtracts the value's words from
+  the register count but puts the pointer on the stack, so sema skips the registers
+  that remain (bidirectional `i686_wide_bitint_regparm`). gcc passes the value.
 - `regparm=N` uses the same slots, because rustc's `-Zregparm` only puts scalars
   of at most 32 bits in registers. `AbiClassifier::regparm_registers` counts
   registers as the compiler does:

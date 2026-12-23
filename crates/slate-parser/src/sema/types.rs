@@ -1653,7 +1653,30 @@ impl Elaborator<'_> {
         self.declared_alignment(requested, natural)
     }
 
-    pub(super) fn preferred_alignment(&self, e: &crate::ast::Expr, ty: &Type, abi: u64) -> u64 {
+    // gcc's min_align_of_type limits _Alignof to BIGGEST_ALIGNMENT unless an attribute raised it
+    fn gcc_capped_alignment(&self, c: QualType, ty: &Type, abi: u64) -> u64 {
+        let target = self.dialect.target();
+        if !self.flavor().is_gcc() || !target.family.is_x86() {
+            return abi;
+        }
+        let biggest = target.isa.vector_register_bytes().max(16);
+        if abi <= biggest {
+            return abi;
+        }
+        let user_aligned = self
+            .qualified_storage(ty.clone(), false)
+            .and_then(|storage| self.gcc_shape(c, ty, storage))
+            .is_ok_and(|shape| shape.user_aligned);
+        if user_aligned { abi } else { biggest }
+    }
+
+    pub(super) fn preferred_alignment(
+        &self,
+        e: &crate::ast::Expr,
+        c: QualType,
+        ty: &Type,
+        abi: u64,
+    ) -> u64 {
         use crate::ast::ExprKind;
         let gnu = matches!(
             e.value,
@@ -1662,6 +1685,15 @@ impl Elaborator<'_> {
                 ..
             } | ExprKind::AlignOfExpr(_, true)
         );
+        if matches!(
+            e.value,
+            ExprKind::AlignOf {
+                preferred: false,
+                ..
+            }
+        ) {
+            return self.gcc_capped_alignment(c, ty, abi);
+        }
         if !gnu || self.dialect.target().family != TargetFamily::X86 {
             return abi;
         }

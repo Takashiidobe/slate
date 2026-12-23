@@ -23,6 +23,7 @@ pub struct Program {
     pub reg_struct_return: bool,
     pub regparm: u8,
     pub long_double_flag: Option<&'static str>,
+    pub neon_records: bool,
     pub linux: bool,
     pub shadowed: BTreeMap<Ident, Ident>,
 }

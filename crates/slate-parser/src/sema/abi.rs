@@ -1015,6 +1015,11 @@ impl<'a> AbiClassifier<'a> {
             _ => match self.types.unaliased(&operand.ty) {
                 Type::Complex(_) => self.layout(operand)?.size_bytes > 8,
                 Type::Numeric(NumericType::Float(FloatType::F128 | FloatType::D128)) => true,
+                Type::Numeric(NumericType::Integer {
+                    width: 65..,
+                    bit_precise: true,
+                    ..
+                }) => true,
                 ty => {
                     self.is_record_or_complex(&ty)
                         && !(self.target.abi.struct_return == Some(StructReturn::Registers)
@@ -1045,7 +1050,8 @@ impl<'a> AbiClassifier<'a> {
             if words == 0 {
                 continue;
             }
-            if words > free {
+            // clang counts the value of a wide `_BitInt` but passes its pointer on the stack
+            if words > free || matches!(pass, AbiPass::ByReference { .. }) {
                 if unfilled > 0 {
                     skipped.push(SkippedRegisters {
                         argument: index as u32,
@@ -1587,6 +1593,18 @@ impl<'a> AbiClassifier<'a> {
         let ty = &operand.ty;
         match ty {
             Type::Void => Ok(AbiPass::Void),
+            Type::Numeric(NumericType::Integer {
+                width: 65..,
+                bit_precise: true,
+                ..
+            }) if !result
+                && convention == AbiConvention::X86Cdecl
+                && self.types.flavor().is_clang() =>
+            {
+                Ok(AbiPass::ByReference {
+                    align: self.layout(operand)?.alignment_bytes,
+                })
+            }
             Type::Bool
             | Type::Numeric(_)
             | Type::Imaginary(_)
@@ -2382,6 +2400,24 @@ impl<'a> AbiClassifier<'a> {
                     && matches!(element, NumericType::Integer { width, .. } if width < 64) =>
             {
                 AbiPass::Coerce(vec![AbiChunk::Integer(64)])
+            }
+            AbiConvention::X86Cdecl if size > register_bytes && register_bytes >= 16 => {
+                if self.types.flavor().is_gcc() {
+                    if result {
+                        AbiPass::SRet { align }
+                    } else {
+                        AbiPass::ByValue { align }
+                    }
+                } else {
+                    let registers = size.div_ceil(register_bytes);
+                    AbiPass::Coerce(vec![
+                        AbiChunk::Vector {
+                            element,
+                            lanes: *lanes / registers as u32,
+                        };
+                        registers as usize
+                    ])
+                }
             }
             AbiConvention::X86Cdecl => AbiPass::Direct,
             AbiConvention::X86Win32 if size > 64 && !result => AbiPass::ByReference { align },

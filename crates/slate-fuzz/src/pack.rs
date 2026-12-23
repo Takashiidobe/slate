@@ -334,6 +334,7 @@ fn emit(cases: Vec<Case>, alone: Option<&'static str>) -> Batch {
         reg_struct_return: first.reg_struct_return,
         regparm: first.regparm,
         long_double_flag: first.long_double_flag,
+        neon_records: first.neon_records,
         linux: first.linux,
         ..Program::default()
     };

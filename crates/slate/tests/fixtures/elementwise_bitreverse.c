@@ -76,13 +76,19 @@ int main(void) {
 // CHECK-NEXT:     narrow_unsigned: u32,
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     wide_signed: bitint::BInt<97, 2, 16, bitint::A8>,
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     wide_unsigned: bitint::BUint<97, 2, 16, bitint::A8>,
-// I686-UNKNOWN-LINUX-GNU-NEXT:     wide_signed: bitint::BInt<97, 2, 16, bitint::A4>,
-// I686-UNKNOWN-LINUX-GNU-NEXT:     wide_unsigned: bitint::BUint<97, 2, 16, bitint::A4>,
+// I686-UNKNOWN-LINUX-GNU-NEXT:     __slate_abi_wide_signed: *mut u8,
+// I686-UNKNOWN-LINUX-GNU-NEXT:     __slate_abi_wide_unsigned: *mut u8,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     wide_signed: bitint::BInt<97, 2, 16, bitint::A16>,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     wide_unsigned: bitint::BUint<97, 2, 16, bitint::A16>,
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     wide_signed: bitint::BInt<97, 2, 16, bitint::A8>,
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     wide_unsigned: bitint::BUint<97, 2, 16, bitint::A8>,
 // CHECK-NEXT: ) -> i32 {
+// I686-UNKNOWN-LINUX-GNU-NEXT:     let wide_signed: bitint::BInt<97, 2, 16, bitint::A4> = unsafe {
+// I686-UNKNOWN-LINUX-GNU-NEXT:         (__slate_abi_wide_signed as *mut bitint::BInt<97, 2, 16, bitint::A4>).read()
+// I686-UNKNOWN-LINUX-GNU-NEXT:     };
+// I686-UNKNOWN-LINUX-GNU-NEXT:     let wide_unsigned: bitint::BUint<97, 2, 16, bitint::A4> = unsafe {
+// I686-UNKNOWN-LINUX-GNU-NEXT:         (__slate_abi_wide_unsigned as *mut bitint::BUint<97, 2, 16, bitint::A4>).read()
+// I686-UNKNOWN-LINUX-GNU-NEXT:     };
 // CHECK-NEXT:     let s: i32 = i32::reverse_bits(narrow_signed) >> 15;
 // CHECK-NEXT:     let u: u32 = u32::reverse_bits(narrow_unsigned) >> 15;
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let wide_s: bitint::BInt<97, 2, 16, bitint::A8> = wide_signed.reverse_bits();

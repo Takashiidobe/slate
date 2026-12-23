@@ -145,12 +145,12 @@ int vector_variadic(v4si narrow, v8si wide) {
 // IR-NEXT:     fn %[[VALUE_vector_128:[0-9]+]] @vector_128(%[[VALUE_value_16:[0-9]+]] value: vector<i32, 4> [c="v4si"]) -> vector<i32, 4> [linkage=external] [abi=x86_cdecl(direct) -> direct] [fallthrough=ub_if_used] [c="v4si(v4si)"] {
 // IR-NEXT:         return read<vector<i32, 4>>(%[[VALUE_value_16]]) [c="v4si"];
 // IR-NEXT:     }
-// IR-NEXT:     fn %[[VALUE_vector_256:[0-9]+]] @vector_256(%[[VALUE_value_17:[0-9]+]] value: vector<i32, 8> [c="v8si"]) -> vector<i32, 8> [linkage=external] [abi=x86_cdecl(direct) -> direct] [fallthrough=ub_if_used] [c="v8si(v8si)"] {
+// IR-NEXT:     fn %[[VALUE_vector_256:[0-9]+]] @vector_256(%[[VALUE_value_17:[0-9]+]] value: vector<i32, 8> [c="v8si"]) -> vector<i32, 8> [linkage=external] [abi=x86_cdecl(coerce<vector<i32, 4>, vector<i32, 4>>) -> coerce<vector<i32, 4>, vector<i32, 4>>] [fallthrough=ub_if_used] [c="v8si(v8si)"] {
 // IR-NEXT:         return read<vector<i32, 8>>(%[[VALUE_value_17]]) [c="v8si"];
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_vector_sink:[0-9]+]] @vector_sink(%[[VALUE_tag_2:[0-9]+]] tag: i32, ...) -> i32 [linkage=external];
-// IR-NEXT:     fn %[[VALUE_vector_variadic:[0-9]+]] @vector_variadic(%[[VALUE_narrow:[0-9]+]] narrow: vector<i32, 4> [c="v4si"], %[[VALUE_wide:[0-9]+]] wide: vector<i32, 8> [c="v8si"]) -> i32 [linkage=external] [abi=x86_cdecl(direct, direct) -> scalar] [fallthrough=ub_if_used] [c="int(v4si, v8si)"] {
-// IR-NEXT:         return call<i32, signature=fn(i32, ...) -> i32, abi=x86_cdecl(scalar, direct, direct) -> scalar>(%[[VALUE_vector_sink]], const<i32>(1), read<vector<i32, 4>>(%[[VALUE_narrow]]) [c="v4si"], read<vector<i32, 8>>(%[[VALUE_wide]]) [c="v8si"]);
+// IR-NEXT:     fn %[[VALUE_vector_variadic:[0-9]+]] @vector_variadic(%[[VALUE_narrow:[0-9]+]] narrow: vector<i32, 4> [c="v4si"], %[[VALUE_wide:[0-9]+]] wide: vector<i32, 8> [c="v8si"]) -> i32 [linkage=external] [abi=x86_cdecl(direct, coerce<vector<i32, 4>, vector<i32, 4>>) -> scalar] [fallthrough=ub_if_used] [c="int(v4si, v8si)"] {
+// IR-NEXT:         return call<i32, signature=fn(i32, ...) -> i32, abi=x86_cdecl(scalar, direct, coerce<vector<i32, 4>, vector<i32, 4>>) -> scalar>(%[[VALUE_vector_sink]], const<i32>(1), read<vector<i32, 4>>(%[[VALUE_narrow]]) [c="v4si"], read<vector<i32, 8>>(%[[VALUE_wide]]) [c="v8si"]);
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

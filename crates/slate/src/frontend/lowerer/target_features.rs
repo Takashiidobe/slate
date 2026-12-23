@@ -313,6 +313,36 @@ pub(super) fn unit_target_features(target: &TargetInfo) -> Vec<&'static str> {
     features
 }
 
+// rustc refuses vector records in a C signature unless neon is on, and its armv7 baseline has none
+pub(crate) fn uses_neon_records(module: &ir::Module) -> bool {
+    let slate_ir::target::isa::TargetIsa::Arm(isa) = module.target.isa else {
+        return false;
+    };
+    isa.has_neon()
+        && module
+            .types
+            .iter()
+            .any(|definition| match &definition.kind {
+                ir::TypeDefinitionKind::Record {
+                    fields: Some(fields),
+                    ..
+                } => fields.iter().any(|field| holds_vector(module, &field.ty)),
+                _ => false,
+            })
+}
+
+fn holds_vector(module: &ir::Module, ty: &ir::Type) -> bool {
+    match ty {
+        ir::Type::Vector { .. } => true,
+        ir::Type::Array { element, .. } => holds_vector(module, element),
+        ir::Type::Defined(id) => match &module.types[id.0 as usize].kind {
+            ir::TypeDefinitionKind::Alias(inner) => holds_vector(module, inner),
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
 fn rustc_features(family: TargetFamily, name: &str) -> Option<&'static [&'static str]> {
     match family {
         TargetFamily::AArch64 => rustc_aarch64_feature(name.strip_prefix('+').unwrap_or(name)),

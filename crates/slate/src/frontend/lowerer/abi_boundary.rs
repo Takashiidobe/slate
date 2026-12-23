@@ -27,6 +27,7 @@ enum Conversion {
     Empty,
     Chunk,
     Pointer,
+    Copied,
 }
 
 impl StandIn {
@@ -70,6 +71,7 @@ impl StandIn {
             Conversion::Bits
             | Conversion::HalfResult(_)
             | Conversion::PadHalf
+            | Conversion::Copied
             | Conversion::Chunk => values::zeroed(),
         }
     }
@@ -105,6 +107,21 @@ impl StandIn {
                     })],
                     tail: Some(Box::new(pointer())),
                 })));
+            }
+            Conversion::Copied => {
+                return Expr::cast(
+                    Expr::cast(
+                        Expr::Ref {
+                            mutable: true,
+                            expr: Box::new(Expr::Block(Box::new(rust::Block {
+                                stmts: Vec::new(),
+                                tail: Some(Box::new(value)),
+                            }))),
+                        },
+                        mutable_pointer(record),
+                    ),
+                    self.ty.clone(),
+                );
             }
             Conversion::Chunk => {
                 return Self::resize("to_chunk", [record, self.ty.clone()], value);
@@ -151,7 +168,7 @@ impl StandIn {
                     index: 0,
                 };
             }
-            Conversion::Pointer => {
+            Conversion::Pointer | Conversion::Copied => {
                 return unsafe_op(Expr::MethodCall {
                     recv: Box::new(Expr::cast(value, mutable_pointer(record))),
                     method: "read".into(),
@@ -403,6 +420,16 @@ impl Tables<'_> {
                     .into()),
                     stand_in => Ok(stand_in),
                 }
+            }
+            ir::AbiConvention::X86Cdecl
+                if matches!(pass, ir::AbiPass::ByReference { .. })
+                    && matches!(self.resolve_type(ty), ir::Type::Numeric(_)) =>
+            {
+                Ok(Some(StandIn {
+                    ty: mutable_pointer(rust::Type::Prim(Prim::U8)),
+                    conversion: Conversion::Copied,
+                    spread: 0,
+                }))
             }
             ir::AbiConvention::X86Cdecl | ir::AbiConvention::Win64 => {
                 Ok(self.empty_stand_in(ty, pass))

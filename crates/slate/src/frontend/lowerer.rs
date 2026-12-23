@@ -62,6 +62,8 @@ mod values;
 mod vectors;
 mod vla;
 
+pub(crate) use target_features::uses_neon_records;
+
 use arithmetic::*;
 use bitint::{bit_count_expr, is_stdc_bit};
 use calls::*;
@@ -2270,6 +2272,7 @@ impl<'m> ModuleLowerer<'m> {
                 reg_struct_return: self.module.machine.reg_struct_return,
                 regparm: self.module.machine.regparm,
                 long_double_flag: super::c_shim::long_double_flag(&self.module.target),
+                neon_records: uses_neon_records(self.module),
                 linux: self.module.target.os == slate_ir::target_info::TargetOs::Linux,
                 shadowed: tables.shadowed.clone(),
             },
