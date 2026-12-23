@@ -1,6 +1,7 @@
 use super::builtins::{BitTest, MsIntrinsic, MsOrdering};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, IntRank, QualType};
+use super::effects::mark_builtin_call;
 use super::expression::{Lowerer, fresh_operand};
 use super::hir::{ExprId, Site};
 use super::numeric::ResolveError;
@@ -867,7 +868,7 @@ impl Lowerer {
         value: Operand,
         ordering: Option<Atomicity>,
     ) -> Operand {
-        self.operand(
+        let mut store = self.operand(
             e,
             place.c,
             ValueKind::Store {
@@ -875,7 +876,9 @@ impl Lowerer {
                 value: Box::new(value.value),
                 ordering,
             },
-        )
+        );
+        mark_builtin_call(&mut store.value);
+        store
     }
 
     fn discarded(&mut self, e: &Site, value: Operand) -> Operand {
@@ -898,7 +901,7 @@ impl Lowerer {
         postfix: bool,
         ordering: Atomicity,
     ) -> Operand {
-        self.operand(
+        let mut update = self.operand(
             e,
             place.c,
             ValueKind::Update {
@@ -907,7 +910,9 @@ impl Lowerer {
                 postfix,
                 ordering: Some(ordering),
             },
-        )
+        );
+        mark_builtin_call(&mut update.value);
+        update
     }
 
     fn compare_exchange(
@@ -1319,7 +1324,7 @@ impl Lowerer {
             }
             let current = self.operand(e, byte, ValueKind::OldValue);
             let computation = self.wrapping_arith(e, byte, op, current.value, mask.value);
-            self.operand(
+            let mut update = self.operand(
                 e,
                 byte,
                 ValueKind::Update {
@@ -1328,7 +1333,9 @@ impl Lowerer {
                     postfix: true,
                     ordering: order.map(Into::into),
                 },
-            )
+            );
+            mark_builtin_call(&mut update.value);
+            update
         };
         let position = bit(self)?;
         let bit_value = self.operand(

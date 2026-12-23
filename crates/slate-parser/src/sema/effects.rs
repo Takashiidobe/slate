@@ -176,6 +176,9 @@ pub(super) struct Hoister {
     old: Vec<Value>,
     unsequenced: bool,
     next_operand_group: u32,
+    open_assignments: Vec<u32>,
+    captured_assignment: Option<u32>,
+    residual_writes: usize,
     pub(super) evaluation_order: EvaluationOrder,
     pub(super) source_ordered_builtins: HashSet<BindingId>,
     pub(super) access: HashMap<BindingId, Access>,
@@ -202,6 +205,9 @@ impl Hoister {
             old: Vec::new(),
             unsequenced: false,
             next_operand_group: 0,
+            open_assignments: Vec::new(),
+            captured_assignment: None,
+            residual_writes: 0,
             evaluation_order: EvaluationOrder::default(),
             source_ordered_builtins: HashSet::new(),
             access,
@@ -245,11 +251,67 @@ impl Hoister {
         &mut self,
         mut operands: impl ExactSizeIterator<Item = &'a Value>,
     ) -> Option<u32> {
-        (operands.len() > 1 && operands.any(|value| self.effects(value))).then(|| {
-            let group = self.next_operand_group;
-            self.next_operand_group += 1;
-            group
-        })
+        (operands.len() > 1 && operands.any(|value| self.effects(value))).then(|| self.new_group())
+    }
+
+    fn new_group(&mut self) -> u32 {
+        let group = self.next_operand_group;
+        self.next_operand_group += 1;
+        group
+    }
+
+    fn progress(&self, out: &[Span<Statement>]) -> Progress {
+        Progress {
+            statements: out.len(),
+            residual_writes: self.residual_writes,
+        }
+    }
+
+    fn complete_before_result(
+        &self,
+        start: Progress,
+        value: Option<&mut Value>,
+        out: &mut [Span<Statement>],
+    ) {
+        if self.progress(out) == start {
+            return;
+        }
+        let mut value = value;
+        for &group in &self.open_assignments {
+            let marker = Sequencing::CompletedBeforeResult(group);
+            for statement in &mut out[start.statements..] {
+                mark_once(statement, marker);
+            }
+            if let Some(value) = &mut value {
+                mark_once(&mut value.node, marker);
+            }
+        }
+    }
+
+    fn open_assignment(
+        &mut self,
+        source: &Span<()>,
+        effects: bool,
+        out: &[Span<Statement>],
+    ) -> Assignment {
+        let captured = self.captured_assignment.take();
+        let group =
+            captured.or_else(|| (effects && !is_builtin_call(source)).then(|| self.new_group()));
+        self.open_assignments.extend(group);
+        Assignment {
+            group,
+            captured: captured.is_some(),
+            start: self.progress(out),
+        }
+    }
+
+    fn close_operands(&mut self, assignment: &mut Assignment, out: &[Span<Statement>]) {
+        if assignment.group.is_some() {
+            self.open_assignments.pop();
+        }
+        if !assignment.captured && self.progress(out) == assignment.start {
+            assignment.group = None;
+        }
     }
 
     fn sequenced(
@@ -561,6 +623,8 @@ impl Hoister {
                 value: stored,
                 ordering,
             } => {
+                let mut source = source;
+                source.sequencing = node.sequencing;
                 self.store(source, place, *stored, ordering, false, out)?;
                 return Ok(());
             }
@@ -581,11 +645,13 @@ impl Hoister {
                 && !self.effects(&computation)
                 && !super::sequencing::assignment(&place, &computation) =>
             {
-                let place = if self.place_effects(&place) || volatile_address(&place) {
+                let mut assignment = self.open_assignment(&node, self.place_effects(&place), out);
+                let mut place = if self.place_effects(&place) || volatile_address(&place) {
                     self.stable_place(place, out)?
                 } else {
                     self.place(place, out)?
                 };
+                let after_place = out.len();
                 let old = source.derive(ValueKind::OldValue);
                 self.inherit_c_type(node.id, old.id);
                 self.old.push(Value {
@@ -594,17 +660,21 @@ impl Hoister {
                 });
                 let computation = self.value(*computation, out);
                 self.old.pop();
+                let mut computation = computation?;
+                self.close_operands(&mut assignment, out);
+                assignment.mark_operands(&mut place, &mut computation, after_place, out);
                 let update = Value {
                     ty,
                     node: node.with_value(ValueKind::Update {
                         place,
-                        computation: Box::new(computation?),
+                        computation: Box::new(computation),
                         postfix: false,
                         ordering: None,
                     }),
                 };
                 let span = span.unwrap_or(source);
                 out.push(span.with_value(Statement::Expression(update)));
+                assignment.mark_store(out);
                 return Ok(());
             }
             ValueKind::Sequence { left, right } if !self.macro_roots.contains_key(&node.id) => {
@@ -655,6 +725,10 @@ impl Hoister {
     ) -> Result<Value, ResolveError> {
         let effects = self.effects(&operand);
         let mut captured = effects;
+        let place_effects = matches!(
+            &update.node.value,
+            ValueKind::Update { place, .. } if self.place_effects(place)
+        );
         if let ValueKind::Update {
             place,
             ordering: None,
@@ -671,13 +745,24 @@ impl Hoister {
             self.inlined.insert(id, operand);
             return Ok(update);
         }
+        let start = self.progress(out);
+        let group = self.new_group();
+        self.open_assignments.push(group);
         let operand = self.value(operand, out)?;
+        self.open_assignments.pop();
+        let conflict_possible = place_effects || self.progress(out) != start;
         out.push(source.derive(Statement::Temporary {
             id,
             ty: operand.ty.clone(),
             initializer: Some(operand),
             unsequenced: false,
         }));
+        if conflict_possible {
+            let statements = &mut out[start.statements..];
+            mark_statements(group, 1, statements);
+            begin_group(Some(group), statements, None);
+            self.captured_assignment = Some(group);
+        }
         Ok(update)
     }
 
@@ -952,7 +1037,13 @@ impl Hoister {
         let root = value.node.id;
         let expansions = self.macro_roots.get(&root).cloned();
         let before = out.len();
-        let hoisted = super::deep(|| self.hoist_value(value, out))?;
+        let start = self.progress(out);
+        let is_call =
+            matches!(value.node.value, ValueKind::Call { .. }) || is_builtin_call(&value.node);
+        let mut hoisted = super::deep(|| self.hoist_value(value, out))?;
+        if is_call {
+            self.complete_before_result(start, Some(&mut hoisted), out);
+        }
         if let Some(expansions) = expansions
             && (out.len() > before || !self.macro_roots.contains_key(&hoisted.node.id))
         {
@@ -992,7 +1083,10 @@ impl Hoister {
                 postfix,
                 ordering: Some(ordering),
             } => {
-                let place = self.place(place, out)?;
+                let effects = self.place_effects(&place) || self.effects(&computation);
+                let mut assignment = self.open_assignment(&source, effects, out);
+                let mut place = self.place(place, out)?;
+                let after_place = out.len();
                 let old = source.derive(ValueKind::OldValue);
                 self.inherit_c_type(source.id, old.id);
                 self.old.push(Value {
@@ -1001,17 +1095,22 @@ impl Hoister {
                 });
                 let computation = self.value(*computation, out);
                 self.old.pop();
+                let mut computation = computation?;
+                self.close_operands(&mut assignment, out);
+                assignment.mark_operands(&mut place, &mut computation, after_place, out);
                 let ordering = self.order(ordering, out)?;
                 let update = Value {
                     ty,
                     node: source.with_value(ValueKind::Update {
                         place,
-                        computation: Box::new(computation?),
+                        computation: Box::new(computation),
                         postfix,
                         ordering: Some(ordering),
                     }),
                 };
-                return Ok(self.temporary(update, out));
+                let updated = self.temporary(update, out);
+                assignment.mark_store(out);
+                return Ok(updated);
             }
             ValueKind::CompareExchange {
                 place,
@@ -1080,7 +1179,9 @@ impl Hoister {
                 ordering: None,
             } => {
                 let conflict = super::sequencing::assignment(&place, &computation);
-                let place = self.stable_place(place, out)?;
+                let effects = self.place_effects(&place) || self.effects(&computation);
+                let mut assignment = self.open_assignment(&source, effects, out);
+                let mut place = self.stable_place(place, out)?;
                 let old = source.derive(ValueKind::Read {
                     place: self.fresh_place(&place),
                     ordering: None,
@@ -1092,10 +1193,14 @@ impl Hoister {
                 };
                 let (old, result) = self.grouped(conflict, |this| {
                     let old = this.temporary(old, out);
+                    let after_place = out.len();
                     this.old.push(old.clone());
                     let result = this.value(*computation, out);
                     this.old.pop();
-                    Ok::<_, ResolveError>((old, this.temporary(result?, out)))
+                    let mut result = result?;
+                    this.close_operands(&mut assignment, out);
+                    assignment.mark_operands(&mut place, &mut result, after_place, out);
+                    Ok::<_, ResolveError>((old, this.temporary(result, out)))
                 })?;
                 let assigned = assigned_value(&place, self.fresh_value(&result));
                 out.push(source.with_value(Statement::Write {
@@ -1104,9 +1209,11 @@ impl Hoister {
                     ordering: None,
                     unsequenced: conflict || self.unsequenced,
                 }));
+                assignment.mark_store(out);
                 return Ok(if postfix { old } else { assigned });
             }
             ValueKind::StatementExpression(evaluation) => {
+                let start = self.progress(out);
                 let mut body = self.statements(evaluation.statements)?;
                 hoist_escaping_extents(&ty, &mut body, out);
                 let result = (ty != Type::Void).then(|| self.declare(&template, None, out));
@@ -1124,6 +1231,7 @@ impl Hoister {
                     None => self.discard(evaluation.value, None, &mut body)?,
                 }
                 out.push(source.derive(Statement::Block(body)));
+                self.complete_before_result(start, None, out);
                 return Ok(Value {
                     ty,
                     node: source.with_value(match result {
@@ -1144,7 +1252,9 @@ impl Hoister {
                 return Ok(self.fresh_value(&old));
             }
             ValueKind::Sequence { left, right } => {
+                let start = self.progress(out);
                 self.discard(*left, None, out)?;
+                self.complete_before_result(start, None, out);
                 return self.value(*right, out);
             }
             ValueKind::Capture { id, extent, value }
@@ -1164,7 +1274,9 @@ impl Hoister {
                 return self.value(*value, out);
             }
             ValueKind::Logical { op, left, right } => {
-                let left = self.value(*left, out)?;
+                let start = self.progress(out);
+                let mut left = self.value(*left, out)?;
+                self.complete_before_result(start, Some(&mut left), out);
                 if self.effects(&right) {
                     let constant = Value {
                         ty: Type::Bool,
@@ -1189,7 +1301,9 @@ impl Hoister {
                 then_value,
                 else_value,
             } => {
-                let condition = self.value(*condition, out)?;
+                let start = self.progress(out);
+                let mut condition = self.value(*condition, out)?;
+                self.complete_before_result(start, Some(&mut condition), out);
                 if self.effects(&then_value) || self.effects(&else_value) {
                     return self.branch(&template, condition, *then_value, *else_value, out);
                 }
@@ -1273,7 +1387,10 @@ impl Hoister {
                 left: Box::new(self.value(*left, out)?),
                 right: Box::new(self.value(*right, out)?),
                 result: match result {
-                    OverflowResult::Store(place) => OverflowResult::Store(self.place(place, out)?),
+                    OverflowResult::Store(place) => {
+                        self.residual_writes += 1;
+                        OverflowResult::Store(self.place(place, out)?)
+                    }
                     OverflowResult::Discard(ty) => OverflowResult::Discard(ty),
                 },
             },
@@ -1497,8 +1614,10 @@ impl Hoister {
         out: &mut Vec<Span<Statement>>,
     ) -> Result<Value, ResolveError> {
         let conflict = super::sequencing::assignment(&place, &value);
+        let effects = self.place_effects(&place) || self.effects(&value);
+        let mut assignment = self.open_assignment(&source, effects, out);
         let (value, place, ordering) = self.grouped(conflict, |this| {
-            let (value, place) = this.assignment_operands(value, place, out)?;
+            let (value, place) = this.assignment_operands(value, place, &mut assignment, out)?;
             Ok::<_, ResolveError>((value, place, this.ordering(ordering, out)?))
         })?;
         let value = if keep_result && !is_constant(&value) {
@@ -1521,6 +1640,7 @@ impl Hoister {
             ordering,
             unsequenced: conflict || self.unsequenced,
         }));
+        assignment.mark_store(out);
         Ok(result)
     }
 
@@ -1528,6 +1648,7 @@ impl Hoister {
         &mut self,
         value: Value,
         place: Place,
+        assignment: &mut Assignment,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<(Value, Place), ResolveError> {
         let address = self.footprints().of_address(&place);
@@ -1535,22 +1656,41 @@ impl Hoister {
             && address.conflicts(&self.footprints().of_value(&value))
         {
             let value = self.settled_operands(value, &address, out)?;
-            let place = self.stable_place(place, out)?;
-            return Ok((self.value(value, out)?, place));
+            let before_place = out.len();
+            let mut place = self.stable_place(place, out)?;
+            let after_place = out.len();
+            let mut value = self.value(value, out)?;
+            self.close_operands(assignment, out);
+            if let Some(group) = assignment.group {
+                let (operands, value_statements) = out.split_at_mut(after_place);
+                let (settled, place_statements) = operands.split_at_mut(before_place);
+                mark_statements(group, 1, &mut settled[assignment.start.statements..]);
+                mark_place_operand(group, 0, &mut place, place_statements);
+                mark_operand(group, 1, &mut value, value_statements);
+            }
+            return Ok((value, place));
         }
-        let value = self.value(value, out)?;
+        let mut value = self.value(value, out)?;
+        let after_value = out.len();
         let mut hoisted = Vec::new();
-        let place = self.place(place, &mut hoisted)?;
-        let value = if self
+        let mut place = self.place(place, &mut hoisted)?;
+        let spilled = self
             .footprints()
             .of_statements(&hoisted)
-            .conflicts(&self.footprints().of_value(&value))
-        {
-            self.temporary(value, out)
-        } else {
-            value
-        };
+            .conflicts(&self.footprints().of_value(&value));
         out.append(&mut hoisted);
+        self.close_operands(assignment, out);
+        if let Some(group) = assignment.group {
+            let (value_statements, place_statements) = out.split_at_mut(after_value);
+            let value_statements = &mut value_statements[assignment.start.statements..];
+            mark_operand(group, 1, &mut value, value_statements);
+            mark_place_operand(group, 0, &mut place, place_statements);
+        }
+        if spilled {
+            let mut place_statements = out.split_off(after_value);
+            value = self.temporary(value, out);
+            out.append(&mut place_statements);
+        }
         Ok((value, place))
     }
 
@@ -1733,11 +1873,105 @@ fn begin_group(group: Option<u32>, statements: &mut [Span<Statement>], first: Op
 }
 
 fn mark_operand(group: u32, index: usize, value: &mut Value, statements: &mut [Span<Statement>]) {
-    let marker = Sequencing::Operand { group, index };
+    mark_statements(group, index, statements);
+    mark_sequencing(&mut value.node, Sequencing::Operand { group, index });
+}
+
+fn mark_statements(group: u32, index: usize, statements: &mut [Span<Statement>]) {
     for statement in statements {
-        mark_sequencing(statement, marker);
+        mark_sequencing(statement, Sequencing::Operand { group, index });
     }
-    mark_sequencing(&mut value.node, marker);
+}
+
+fn mark_place_operand(
+    group: u32,
+    index: usize,
+    place: &mut Place,
+    statements: &mut [Span<Statement>],
+) {
+    mark_statements(group, index, statements);
+    match &mut place.kind {
+        PlaceKind::Binding(_) => {}
+        PlaceKind::Deref(value)
+        | PlaceKind::CompoundLiteral {
+            initializer: value, ..
+        }
+        | PlaceKind::Temporary {
+            initializer: value, ..
+        } => mark_operand(group, index, value, &mut []),
+        PlaceKind::ComplexPart { base, .. }
+        | PlaceKind::Field { base, .. }
+        | PlaceKind::Swizzle { base, .. } => mark_place_operand(group, index, base, &mut []),
+        PlaceKind::Index { base, index: at } => {
+            mark_operand(group, index, base, &mut []);
+            mark_operand(group, index, at, &mut []);
+        }
+        PlaceKind::Lane { base, index: at } => {
+            mark_place_operand(group, index, base, &mut []);
+            mark_operand(group, index, at, &mut []);
+        }
+    }
+}
+
+fn mark_once<T>(span: &mut Span<T>, marker: Sequencing) {
+    let marked = span
+        .sequencing
+        .as_ref()
+        .is_some_and(|markers| markers.contains(&marker));
+    if !marked {
+        mark_sequencing(span, marker);
+    }
+}
+
+pub(super) fn mark_builtin_call(value: &mut Value) {
+    mark_once(&mut value.node, Sequencing::BuiltinCall);
+}
+
+fn is_builtin_call<T>(span: &Span<T>) -> bool {
+    span.sequencing
+        .as_ref()
+        .is_some_and(|markers| markers.contains(&Sequencing::BuiltinCall))
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct Progress {
+    statements: usize,
+    residual_writes: usize,
+}
+
+struct Assignment {
+    group: Option<u32>,
+    captured: bool,
+    start: Progress,
+}
+
+impl Assignment {
+    fn mark_operands(
+        &self,
+        place: &mut Place,
+        value: &mut Value,
+        after_place: usize,
+        out: &mut [Span<Statement>],
+    ) {
+        if let Some(group) = self.group {
+            let (place_statements, value_statements) = out.split_at_mut(after_place);
+            let place_statements = &mut place_statements[self.start.statements..];
+            mark_place_operand(group, 0, place, place_statements);
+            mark_operand(group, 1, value, value_statements);
+        }
+    }
+
+    fn mark_store(&self, out: &mut [Span<Statement>]) {
+        let Some(group) = self.group else {
+            return;
+        };
+        if let Some(store) = out.last_mut() {
+            mark_sequencing(store, Sequencing::AssignmentStore(group));
+        }
+        if !self.captured {
+            begin_group(Some(group), &mut out[self.start.statements..], None);
+        }
+    }
 }
 
 fn mark_pair(

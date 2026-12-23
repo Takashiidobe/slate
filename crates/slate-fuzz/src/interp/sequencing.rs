@@ -38,27 +38,31 @@ struct Access {
     operand: usize,
     location: Location,
     write: bool,
+    pending: bool,
 }
 
 #[derive(Default)]
 pub(super) struct SequencingState {
-    operands: Vec<(u32, usize)>,
+    active: Vec<Sequencing>,
     accesses: HashMap<u32, Vec<Access>>,
 }
 
 impl SequencingState {
     pub(super) fn reset(&mut self) {
-        self.operands.clear();
+        self.active.clear();
         self.accesses.clear();
     }
 
     pub(super) fn enter<T>(&mut self, span: &Span<T>) -> usize {
-        let saved = self.operands.len();
+        let saved = self.active.len();
         if let Some(markers) = &span.sequencing {
             for marker in markers.iter() {
                 match *marker {
                     Sequencing::Begin(group) => self.accesses.entry(group).or_default().clear(),
-                    Sequencing::Operand { group, index } => self.operands.push((group, index)),
+                    Sequencing::BuiltinCall => {}
+                    Sequencing::Operand { .. }
+                    | Sequencing::AssignmentStore(_)
+                    | Sequencing::CompletedBeforeResult(_) => self.active.push(*marker),
                 }
             }
         }
@@ -66,7 +70,7 @@ impl SequencingState {
     }
 
     pub(super) fn leave(&mut self, saved: usize) {
-        self.operands.truncate(saved);
+        self.active.truncate(saved);
     }
 
     pub(super) fn slot(&mut self, slot: usize, write: bool, loc: Loc) -> Result<(), Stop> {
@@ -79,7 +83,7 @@ impl SequencingState {
         write: bool,
         at: &Site,
     ) -> Result<(), Stop> {
-        if self.operands.is_empty() {
+        if self.active.is_empty() {
             return Ok(());
         }
         let mut record = |alloc, start, size| {
@@ -129,14 +133,31 @@ impl SequencingState {
     }
 
     fn access(&mut self, location: Location, write: bool, loc: Option<Loc>) -> Result<(), Stop> {
-        for &(group, operand) in &self.operands {
+        for marker in &self.active {
+            let (group, operand) = match *marker {
+                Sequencing::Operand { group, index } => (group, Some(index)),
+                Sequencing::AssignmentStore(group) => {
+                    let in_operand = self.active.iter().any(
+                        |other| matches!(*other, Sequencing::Operand { group: g, .. } if g == group),
+                    );
+                    if in_operand {
+                        continue;
+                    }
+                    (group, (!write).then_some(0))
+                }
+                Sequencing::Begin(_)
+                | Sequencing::CompletedBeforeResult(_)
+                | Sequencing::BuiltinCall => continue,
+            };
             let Some(accesses) = self.accesses.get_mut(&group) else {
                 continue;
             };
             if accesses.iter().any(|prior| {
-                operand != prior.operand
-                    && (write || prior.write)
-                    && location.overlaps(prior.location)
+                location.overlaps(prior.location)
+                    && match operand {
+                        Some(operand) => operand != prior.operand && (write || prior.write),
+                        None => prior.pending,
+                    }
             }) {
                 return Err(Stop::Ub {
                     kind: UbKind::UnsequencedAccess,
@@ -146,10 +167,17 @@ impl SequencingState {
                     },
                 });
             }
+            let Some(operand) = operand else {
+                continue;
+            };
             let access = Access {
                 operand,
                 location,
                 write,
+                pending: write
+                    && !self
+                        .active
+                        .contains(&Sequencing::CompletedBeforeResult(group)),
             };
             if !accesses.contains(&access) {
                 accesses.push(access);

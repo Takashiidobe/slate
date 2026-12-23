@@ -459,6 +459,17 @@ order to reproduce and the oracles disagree. With `i = 1`, `f(i++, i++)` where
   allocation and bit range. Each evaluation starts a fresh group, and function
   bodies run in their own frames. Textual IR support is tracked by
   slate-xw0x.22.23.12.13.
+- Assignments use the same groups, with the place as operand 0 and the stored
+  value as operand 1. The statement holding the final store is marked
+  `AssignmentStore`: it follows both value computations, so it conflicts only
+  with operand writes still pending at that point. Writes that finish before the
+  operand's value are marked `CompletedBeforeResult`: comma left operands, call
+  arguments, `&&`/`||` left operands, `?:` conditions and statement expression
+  bodies. A compound assignment's read of its target belongs to operand 0, so
+  `i += (i++, 1)` is still unsequenced.
+- Sema marks a builtin's lowered value `BuiltinCall`, so `x =
+  __atomic_fetch_add(&x, 1, 5)` is sequenced like any other call even though it
+  lowers to an `Update`.
 
 ## Resolved away before the IR
 

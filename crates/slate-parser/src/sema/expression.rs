@@ -539,7 +539,7 @@ impl Lowerer {
                 let value = self.real_floating_operand(value)?;
                 let pointer = self.arg(pointer)?;
                 let place = self.deref(pointer)?.place;
-                let store = self.operand(
+                let mut store = self.operand(
                     e,
                     value.c,
                     ValueKind::Store {
@@ -548,6 +548,7 @@ impl Lowerer {
                         value: Box::new(value.value),
                     },
                 );
+                super::effects::mark_builtin_call(&mut store.value);
                 Ok(self.voided(e, store))
             }
         }

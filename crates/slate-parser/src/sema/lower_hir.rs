@@ -300,7 +300,9 @@ impl Lowerer {
                         .annotate(&value.node, [("c_builtin".into(), name.to_owned())]);
                     return Ok(value);
                 }
-                self.builtin_node(id, &site, builtin, &arguments)
+                let mut result = self.builtin_node(id, &site, builtin, &arguments)?;
+                super::effects::mark_builtin_call(&mut result.value);
+                Ok(result)
             }
             HirKind::Constant(constant) => {
                 let (value, spelling, bits) = (

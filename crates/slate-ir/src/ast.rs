@@ -98,6 +98,9 @@ impl NodeId {
 pub enum Sequencing {
     Begin(u32),
     Operand { group: u32, index: usize },
+    AssignmentStore(u32),
+    CompletedBeforeResult(u32),
+    BuiltinCall,
 }
 
 #[derive(Clone, PartialEq, Eq)]
