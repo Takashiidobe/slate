@@ -314,7 +314,7 @@ int main(){
 // DEFAULT-NEXT:     type @type[[TYPE_nine:[0-9]+]] nine = union {
 // DEFAULT-NEXT:         field0 a: i64 : 3;
 // DEFAULT-NEXT:         field1 c: i8;
-// DEFAULT-NEXT:     } [size=8, align=1, offsets=[0, 0], bit_offsets=[Some(0), None], bit_units=[(0, 8)], field_units=[Some(0), None]];
+// DEFAULT-NEXT:     } [size=8, align=8, offsets=[0, 0], bit_offsets=[Some(0), None], bit_units=[(0, 8)], field_units=[Some(0), None]];
 // DEFAULT-NEXT:     type @type[[TYPE_ten:[0-9]+]] ten = struct {
 // DEFAULT-NEXT:         field0 a: i64 : 3;
 // DEFAULT-NEXT:         field1 b: i64 : 3;

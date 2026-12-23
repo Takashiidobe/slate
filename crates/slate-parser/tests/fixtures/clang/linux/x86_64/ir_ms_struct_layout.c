@@ -106,7 +106,7 @@ int read_units(struct S2 *s2, struct S13 *s13) { return s2->b + s13->c; }
 // IR-NEXT:     type @type[[TYPE_S9:[0-9]+]] S9 = struct {
 // IR-NEXT:         field0 c: i8;
 // IR-NEXT:         field1 a: i32 : 3;
-// IR-NEXT:     } [size=8, align=4, offsets=[0, 4], bit_offsets=[None, Some(32)], bit_units=[(4, 4)], field_units=[None, Some(0)]];
+// IR-NEXT:     } [size=5, align=1, offsets=[0, 1], bit_offsets=[None, Some(8)], bit_units=[(1, 4)], field_units=[None, Some(0)]];
 // IR-NEXT:     type @type[[TYPE_S10:[0-9]+]] S10 = struct {
 // IR-NEXT:         field0 c: i8;
 // IR-NEXT:         field1 a: i32 : 3;

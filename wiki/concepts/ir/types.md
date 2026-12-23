@@ -355,12 +355,23 @@ constant size"), and so does the clang flavor.
   - a non-bit-field after bit-fields starts after the whole unit;
   - a zero-width bit-field is ignored after a non-bit-field, and after a
     bit-field it ends the unit and raises record alignment to its size;
-  - `packed` doesn't reduce bit-field alignment, `#pragma pack` caps it;
+  - `packed` drops nonzero-width bit-field alignment to 1, `#pragma pack` caps it;
   - in a union, bit-fields have alignment 1 and occupy their full size;
   - scalar fields (not enums, complex, `_BitInt`, `_Atomic`) align to their size
     (i686 `long long` becomes 8); a non-power-of-two scalar such as i686
     `long double` is an error, as in clang.
   - Oracle: clang's ItaniumRecordLayoutBuilder `IsMsStruct` path.
+- An `aligned` on a bit-field moves it to that boundary even when it would fit in
+  the current unit, unless a smaller pack is active
+  (`bit_field_explicit_alignment.c`).
+- The gcc flavor doesn't use the rules above. `sema/gcc_layout.rs` ports gcc's
+  stor-layout.cc (`place_field`, `place_union_field`). Differences that show:
+  - `ms_struct` union bit-fields raise alignment to their type's and take only
+    their own bytes; i686 `long double` is accepted;
+  - i686 `long long`, `double` and integer-mode records of 8 bytes or less
+    without a user alignment align to 8 as types and 4 as fields. `ms_struct`
+    reads the type alignment, `_Alignof` reports the field one;
+  - `-fpack-struct=N` caps zero-width bit-fields, `#pragma pack` doesn't.
 
 ### Microsoft record layout
 

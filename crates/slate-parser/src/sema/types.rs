@@ -27,6 +27,7 @@ use super::ctype::{
     CTypeKind, CTypeMetadata, CTypes, Extent, FixedKind, FixedRank, FixedType, FloatKind, IntRank,
     IntegerKind, QualType, Qualifiers,
 };
+use super::gcc_layout::{self, Mode};
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use crate::dialect::Dialect;
@@ -191,6 +192,7 @@ pub struct TypeResolver {
     pub(super) field_counters: HashMap<TypeId, Vec<Option<String>>>,
     pending_counters: HashMap<TypeId, Vec<(String, crate::ast::Loc)>>,
     field_alignments: HashMap<TypeId, Vec<u64>>,
+    gcc_records: HashMap<TypeId, gcc_layout::TypeShape>,
     pub(super) pragmas: super::pragmas::Pragmas,
     pub(super) diagnostics: Vec<super::SemaError>,
     prototype_scope: bool,
@@ -316,6 +318,7 @@ impl TypeResolver {
             field_counters: HashMap::new(),
             pending_counters: HashMap::new(),
             field_alignments: HashMap::new(),
+            gcc_records: HashMap::new(),
             pragmas: super::pragmas::Pragmas::default(),
             diagnostics: Vec::new(),
             prototype_scope: false,
@@ -3620,18 +3623,32 @@ impl Elaborator<'_> {
                         && !has(&Attribute::GccStruct));
                 let max_field_alignment = self.pragmas.max_field_alignment(tag.id);
                 let alignment = requested_alignment(self, &tag.attributes)?;
-                let (layout, field_alignments) = self.layout_record(
-                    tag.kind,
-                    &fields,
-                    &field_types,
-                    &requests,
-                    RecordRules {
-                        packed,
-                        ms_struct,
-                        max_field_alignment,
-                    },
-                    alignment,
-                )?;
+                let rules = RecordRules {
+                    packed,
+                    ms_struct,
+                    max_field_alignment,
+                };
+                let (layout, field_alignments) = if self.flavor().is_gcc() {
+                    let (layout, field_alignments, shape) = self.layout_gcc_record(
+                        tag.kind,
+                        &fields,
+                        &field_types,
+                        &requests,
+                        rules,
+                        alignment,
+                    )?;
+                    self.gcc_records.insert(id, shape);
+                    (layout, field_alignments)
+                } else {
+                    self.layout_record(
+                        tag.kind,
+                        &fields,
+                        &field_types,
+                        &requests,
+                        rules,
+                        alignment,
+                    )?
+                };
                 self.record_fields.insert(id, field_types);
                 self.field_counters.insert(id, counters);
                 self.field_alignments.insert(id, field_alignments);
@@ -4425,6 +4442,218 @@ impl TypeResolver {
         }
     }
 
+    // i686 gcc aligns 8-byte integers and doubles to 8 as types but to 4 as fields
+    fn gcc_field_align_cap(&self) -> Result<Option<u64>, ResolveError> {
+        let target = self.dialect.target();
+        let integer = Type::Numeric(NumericType::Integer {
+            width: 64,
+            signed: true,
+            bit_precise: false,
+        });
+        Ok(
+            (target.family == TargetFamily::X86 && target.storage_of(integer)?.alignment_bytes < 8)
+                .then_some(4),
+        )
+    }
+
+    fn gcc_shape(
+        &self,
+        c: QualType,
+        ty: &Type,
+        storage: StorageLayout,
+    ) -> Result<gcc_layout::TypeShape, ResolveError> {
+        let align = u64::from(storage.alignment_bytes) * 8;
+        let shape = match ty {
+            Type::Array { element, .. } | Type::VariableArray { element, .. } => {
+                let inner = if element.is_variably_modified() {
+                    storage
+                } else {
+                    self.qualified_storage((**element).clone(), false)?
+                };
+                let mut shape = self.gcc_shape(c, element, inner)?;
+                let single = matches!(
+                    ty,
+                    Type::Array {
+                        length: Some(1),
+                        ..
+                    }
+                );
+                if !single && shape.mode != Mode::Block {
+                    shape.mode = match storage.size_bytes {
+                        1 | 2 | 4 | 8 => Mode::Integer,
+                        _ => Mode::Block,
+                    };
+                }
+                shape
+            }
+            Type::Defined(id) => match &self.definitions[id.0 as usize].kind {
+                TypeDefinitionKind::Alias(inner) => self.gcc_shape(c, inner, storage)?,
+                TypeDefinitionKind::Record { .. } => {
+                    self.gcc_records
+                        .get(id)
+                        .copied()
+                        .unwrap_or(gcc_layout::TypeShape {
+                            align,
+                            user_aligned: false,
+                            mode: Mode::Block,
+                        })
+                }
+                TypeDefinitionKind::Enum { .. } => gcc_layout::TypeShape {
+                    align,
+                    user_aligned: false,
+                    mode: Mode::Integer,
+                },
+            },
+            Type::Bool
+            | Type::Pointer { .. }
+            | Type::BlockPointer { .. }
+            | Type::Numeric(
+                NumericType::Integer {
+                    bit_precise: false, ..
+                }
+                | NumericType::Float(FloatType::F64),
+            )
+            | Type::Complex(NumericType::Integer { .. } | NumericType::Float(FloatType::F64)) => {
+                let wide = match ty {
+                    Type::Complex(_) => storage.size_bytes >= 16,
+                    _ => storage.size_bytes >= 8,
+                };
+                gcc_layout::TypeShape {
+                    align: if wide { align.max(64) } else { align },
+                    user_aligned: false,
+                    mode: Mode::Integer,
+                }
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only integer, double and complex modes are capped on i686; every other type aligns the same as a type and as a field"
+            )]
+            _ => gcc_layout::TypeShape {
+                align,
+                user_aligned: false,
+                mode: Mode::Other,
+            },
+        };
+        Ok(match self.ctypes.typedef_alignment(c) {
+            Some(alignment) => gcc_layout::TypeShape {
+                align: alignment * 8,
+                user_aligned: true,
+                ..shape
+            },
+            None => shape,
+        })
+    }
+
+    fn layout_gcc_record(
+        &self,
+        kind: TagKind,
+        fields: &[crate::ast::Span<Field>],
+        field_types: &[QualType],
+        requests: &[(bool, Option<u64>)],
+        rules: RecordRules,
+        requested: Option<u64>,
+    ) -> Result<(RecordLayout, Vec<u64>, gcc_layout::TypeShape), ResolveError> {
+        let mut members = Vec::with_capacity(fields.len());
+        let mut required_align = requested;
+        let mut unit_sizes = Vec::with_capacity(fields.len());
+        let mut naturals = Vec::with_capacity(fields.len());
+        for (position, ((field, &c), &(field_packed, field_aligned))) in
+            fields.iter().zip(field_types).zip(requests).enumerate()
+        {
+            let member = self.member_storage(kind, fields.len(), position, field)?;
+            let storage = self.typedef_storage(c, member)?;
+            required_align = required_align
+                .into_iter()
+                .chain(field_aligned)
+                .chain(self.required_alignment(&field.ty))
+                .max();
+            unit_sizes.push(storage.size_bytes);
+            naturals.push(
+                field
+                    .bit_width
+                    .is_none()
+                    .then_some(u64::from(member.alignment_bytes)),
+            );
+            members.push(gcc_layout::Member {
+                shape: self.gcc_shape(c, &field.ty, storage)?,
+                field_align: u64::from(storage.alignment_bytes) * 8,
+                size: checked_bit_width(field, storage)?,
+                width: field.bit_width.map(u64::from),
+                named: field.name.is_some(),
+                packed: rules.packed || field_packed,
+                aligned: field_aligned.map(|align| align * 8),
+            });
+        }
+        let union = kind == TagKind::Union;
+        let cap = self.gcc_field_align_cap()?;
+        let laid_out = gcc_layout::layout(
+            &members,
+            &gcc_layout::Rules {
+                union,
+                ms_struct: rules.ms_struct,
+                aligned: requested.map(|align| align * 8),
+                pack: rules.max_field_alignment.map(|align| align * 8),
+                initial_pack: self
+                    .dialect
+                    .options()
+                    .layout
+                    .default_max_field_alignment
+                    .map(|align| align * 8),
+                unnamed_bit_fields_align: self
+                    .dialect
+                    .target()
+                    .abi
+                    .zero_width_bitfield_aligns_record,
+                widest_integer_align: cap.unwrap_or(16) * 8,
+            },
+        )?;
+        let bits = |member: &gcc_layout::Member| member.width.is_some();
+        let blocked = members
+            .iter()
+            .any(|member| !bits(member) && member.size != 0 && member.shape.mode == Mode::Block);
+        let whole = members
+            .iter()
+            .rfind(|member| !union && !bits(member) && member.size == laid_out.size * 8);
+        let mode = match whole {
+            _ if blocked => Mode::Block,
+            Some(member) => member.shape.mode,
+            None if matches!(laid_out.size, 1 | 2 | 4 | 8) => Mode::Integer,
+            None => Mode::Block,
+        };
+        let shape = gcc_layout::TypeShape {
+            align: laid_out.align * 8,
+            user_aligned: laid_out.user_aligned,
+            mode,
+        };
+        let align = match cap {
+            Some(cap) if !laid_out.user_aligned && mode == Mode::Integer => laid_out.align.min(cap),
+            _ => laid_out.align,
+        };
+        let offsets: Vec<u64> = laid_out.positions.iter().map(|bits| bits / 8).collect();
+        let bit_offsets: Vec<Option<u64>> = members
+            .iter()
+            .zip(&laid_out.positions)
+            .map(|(member, &position)| bits(member).then_some(position))
+            .collect();
+        let (bit_units, field_units) =
+            bit_field_units(kind, fields, &bit_offsets, &unit_sizes, rules.ms_struct);
+        let underaligned = underaligned_fields(&naturals, &offsets, align);
+        Ok((
+            RecordLayout {
+                size: laid_out.size,
+                align,
+                required_align,
+                offsets,
+                bit_offsets,
+                bit_units,
+                field_units,
+                underaligned,
+            },
+            laid_out.alignments,
+            shape,
+        ))
+    }
+
     fn layout_record(
         &self,
         kind: TagKind,
@@ -4480,6 +4709,7 @@ impl TypeResolver {
                     &mut end_bits,
                     u64::from(width),
                     unit_bits,
+                    packed || field_packed,
                     field_aligned,
                     max_field_alignment,
                 )?;
@@ -4534,24 +4764,23 @@ impl TypeResolver {
                     bit_offsets.push(Some(position));
                     continue;
                 }
+                let explicit = field_aligned
+                    .filter(|&align| max_field_alignment.is_none_or(|max| align <= max));
                 let position = if kind == TagKind::Union {
                     0
-                } else if packed || field_packed || max_field_alignment.is_some() {
-                    end_bits
                 } else {
-                    let boundary = align_up(
-                        end_bits,
+                    let bits = |align: u64| {
                         align
                             .checked_mul(8)
-                            .ok_or(ResolveError::Rejected("field alignment overflow"))?,
-                    )?;
-                    let natural_bits = natural
-                        .checked_mul(8)
-                        .ok_or(ResolveError::Rejected("field alignment overflow"))?;
-                    if end_bits % natural_bits + u64::from(width) > unit_bits {
-                        boundary
-                    } else {
-                        end_bits
+                            .ok_or(ResolveError::Rejected("field alignment overflow"))
+                    };
+                    let straddles = !(packed || field_packed)
+                        && max_field_alignment.is_none()
+                        && end_bits % bits(natural)? + u64::from(width) > unit_bits;
+                    match explicit {
+                        _ if straddles => align_up(end_bits, bits(align)?)?,
+                        Some(explicit) => align_up(end_bits, bits(explicit)?)?,
+                        None => end_bits,
                     }
                 };
                 let used = position
@@ -4891,10 +5120,15 @@ impl MsUnit {
         end_bits: &mut u64,
         width: u64,
         unit_bits: u64,
+        packed: bool,
         aligned: Option<u64>,
         max_field_alignment: Option<u64>,
     ) -> Result<(u64, u64), ResolveError> {
-        let mut align = unit_bits / 8;
+        let mut align = if packed && width != 0 && max_field_alignment.is_none() {
+            1
+        } else {
+            unit_bits / 8
+        };
         if self.bits != unit_bits || self.unfilled < width {
             if self.bits == 0 && width == 0 {
                 align = 1;
@@ -5095,7 +5329,7 @@ fn bit_field_units(
     (bit_units, field_units)
 }
 
-fn align_up(value: u64, alignment: u64) -> Result<u64, ResolveError> {
+pub(super) fn align_up(value: u64, alignment: u64) -> Result<u64, ResolveError> {
     if alignment == 0 || !alignment.is_power_of_two() {
         return Err(ResolveError::Rejected("invalid alignment"));
     }
