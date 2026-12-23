@@ -53,16 +53,12 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn check(x: u32, l: u32, ll: u64) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %08lx %016llx\n".as_ptr(),
-// CHECK-NEXT:             __rev16(x) as u32,
-// CHECK-NEXT:             __rev16l(l),
-// CHECK-NEXT:             __rev16ll(ll) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {:08x} {:016x}",
+// CHECK-NEXT:         __rev16(x) as u32,
+// CHECK-NEXT:         __rev16l(l),
+// CHECK-NEXT:         __rev16ll(ll) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

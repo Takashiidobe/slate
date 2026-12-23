@@ -60,20 +60,16 @@ int main(void) {
 // CHECK-NEXT:         [[SLATE_ANON_0]]: point { x: 4, y: 5 },
 // CHECK-NEXT:         z: 6,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %d %d %zu\n".as_ptr(),
-// CHECK-NEXT:             l.[[SLATE_ANON_0]].x,
-// CHECK-NEXT:             l.[[SLATE_ANON_0]].y,
-// CHECK-NEXT:             l.label,
-// CHECK-NEXT:             t.[[SLATE_ANON_0]].x,
-// CHECK-NEXT:             t.[[SLATE_ANON_0]].y,
-// CHECK-NEXT:             t.z,
-// CHECK-NEXT:             core::mem::size_of::<labeled>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {}",
+// CHECK-NEXT:         l.[[SLATE_ANON_0]].x,
+// CHECK-NEXT:         l.[[SLATE_ANON_0]].y,
+// CHECK-NEXT:         l.label,
+// CHECK-NEXT:         t.[[SLATE_ANON_0]].x,
+// CHECK-NEXT:         t.[[SLATE_ANON_0]].y,
+// CHECK-NEXT:         t.z,
+// CHECK-NEXT:         core::mem::size_of::<labeled>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

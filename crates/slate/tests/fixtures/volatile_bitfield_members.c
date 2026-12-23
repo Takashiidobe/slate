@@ -184,36 +184,34 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_volatile(core::ptr::addr_of_mut!(p.__slate_bits_0), [[T_9]])
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u %d\n".as_ptr(),
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(w.__slate_bits_0)).__get_g(),
-// CHECK-NEXT:             read_h(core::ptr::addr_of_mut!(w) as *const flags),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(w.__slate_bits_0)).__get_g()
+// CHECK-NEXT:         },
+// CHECK-NEXT:         read_h(core::ptr::addr_of_mut!(w) as *const flags),
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(w.__slate_bits_0)).__get_u()
-// CHECK-NEXT:                 as i32,
-// CHECK-NEXT:             w.x,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u %d\n".as_ptr(),
+// CHECK-NEXT:         },
+// CHECK-NEXT:         w.x
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(
 // CHECK-NEXT:                     core::ptr::addr_of!(*core::ptr::addr_of!(global.__slate_bits_0)),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .__get_g(),
-// CHECK-NEXT:             read_h(core::ptr::addr_of_mut!(global) as *const flags),
+// CHECK-NEXT:                 .__get_g()
+// CHECK-NEXT:         },
+// CHECK-NEXT:         read_h(core::ptr::addr_of_mut!(global) as *const flags),
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(
 // CHECK-NEXT:                     core::ptr::addr_of!(*core::ptr::addr_of!(global.__slate_bits_0)),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .__get_u() as i32,
-// CHECK-NEXT:             global.x,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:                 .__get_u()
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { global.x }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%c %llx %lld %zu\n".as_ptr(),

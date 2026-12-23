@@ -123,9 +123,7 @@ int main(void) {
 // CHECK-NEXT:             mul_epu32(a, b),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llx %llx\n".as_ptr(), out.0[0], out.0[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:x} {:x}", out.0[0], out.0[1]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (out.0.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
@@ -133,9 +131,7 @@ int main(void) {
 // CHECK-NEXT:             mul_epi32(a, b),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llx %llx\n".as_ptr(), out.0[0], out.0[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:x} {:x}", out.0[0], out.0[1]);
 // CHECK-NEXT:     let x: __SlateAlign16<[i32; 8]> = __SlateAlign16(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             0xfffffff1u32 as i32,
@@ -168,28 +164,20 @@ int main(void) {
 // CHECK-NEXT:             wide_signed.0.as_mut_slice(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llx %llx %llx %llx\n".as_ptr(),
-// CHECK-NEXT:             wide_unsigned.0[0],
-// CHECK-NEXT:             wide_unsigned.0[1],
-// CHECK-NEXT:             wide_unsigned.0[2],
-// CHECK-NEXT:             wide_unsigned.0[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llx %llx %llx %llx\n".as_ptr(),
-// CHECK-NEXT:             wide_signed.0[0],
-// CHECK-NEXT:             wide_signed.0[1],
-// CHECK-NEXT:             wide_signed.0[2],
-// CHECK-NEXT:             wide_signed.0[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {:x} {:x} {:x}",
+// CHECK-NEXT:         wide_unsigned.0[0],
+// CHECK-NEXT:         wide_unsigned.0[1],
+// CHECK-NEXT:         wide_unsigned.0[2],
+// CHECK-NEXT:         wide_unsigned.0[3]
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {:x} {:x} {:x}",
+// CHECK-NEXT:         wide_signed.0[0],
+// CHECK-NEXT:         wide_signed.0[1],
+// CHECK-NEXT:         wide_signed.0[2],
+// CHECK-NEXT:         wide_signed.0[3]
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

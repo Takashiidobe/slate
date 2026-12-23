@@ -41,8 +41,9 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   spelled_conversions.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit spelled_conversions: 16 items, 3 gated, 1 duplicated functions
+// CHECK-NEXT: unit spelled_conversions: 16 items, 4 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:keeps_arms: 2 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -69,6 +70,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use core::ffi::c_long;
+// CHECK-NEXT: use core::ffi::c_ulong;
+// CHECK-NEXT: use slate_support::size_t;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
 // CHECK-NEXT:     argc: i32,
@@ -79,30 +86,73 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), modulo(70000)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%lu\n".as_ptr(), modulo(70000)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), from_uint(7)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%lu\n".as_ptr(), from_uint(7)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), from_uint_cast(8)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%lu\n".as_ptr(), from_uint_cast(8)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), from_size(9)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%lu\n".as_ptr(), from_size(9)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), from_int(-10)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%ld\n".as_ptr(), from_int(-10)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), sum_long(11, 12)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%lld\n".as_ptr(), sum_long(11, 12)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), keeps_arms(13, 14)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%ld\n".as_ptr(), keeps_arms(13, 14)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), same_spelling(15)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%u\n".as_ptr(), same_spelling(15)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{}", modulo(70000));
+// CHECK-NEXT:         println!("{}", from_uint(7));
+// CHECK-NEXT:         println!("{}", from_uint_cast(8));
+// CHECK-NEXT:         println!("{}", from_size(9));
+// CHECK-NEXT:         println!("{}", from_int(-10));
+// CHECK-NEXT:         println!("{}", sum_long(11, 12));
+// CHECK-NEXT:         println!("{}", keeps_arms(13, 14));
+// CHECK-NEXT:         println!("{}", same_spelling(15));
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -134,10 +184,5 @@ int main(void) {
 // CHECK-NEXT: fn sum_long(left: c_long, right: i64) -> i64 {
 // CHECK-NEXT:     (left as i64) + right
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_long;
-// CHECK-NEXT: use core::ffi::c_ulong;
-// CHECK-NEXT: use slate_support::size_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

@@ -35,19 +35,15 @@ int main(void) {
 // CHECK-NEXT:     bits.__slate_bits_0.__set_delta(-17i32);
 // CHECK-NEXT:     bits.__slate_bits_1.__set_wide(0x712345678u64);
 // CHECK-NEXT:     bits.__slate_bits_1.__set_tail(0x1abcdu32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d %llu %u %zu\n".as_ptr(),
-// CHECK-NEXT:             bits.tag as i32,
-// CHECK-NEXT:             bits.__slate_bits_0.__get_low() as i32,
-// CHECK-NEXT:             bits.__slate_bits_0.__get_delta(),
-// CHECK-NEXT:             bits.__slate_bits_1.__get_wide(),
-// CHECK-NEXT:             bits.__slate_bits_1.__get_tail() as i32,
-// CHECK-NEXT:             core::mem::size_of::<MixedBits>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         bits.tag as i32,
+// CHECK-NEXT:         bits.__slate_bits_0.__get_low(),
+// CHECK-NEXT:         bits.__slate_bits_0.__get_delta(),
+// CHECK-NEXT:         bits.__slate_bits_1.__get_wide(),
+// CHECK-NEXT:         bits.__slate_bits_1.__get_tail(),
+// CHECK-NEXT:         core::mem::size_of::<MixedBits>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

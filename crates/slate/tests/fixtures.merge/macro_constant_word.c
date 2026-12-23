@@ -36,7 +36,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_constant_word.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_constant_word: 13 items, 7 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_constant_word: 13 items, 8 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:word_big: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
@@ -77,6 +77,9 @@ int main(void) {
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: type __SlateHoist_word_big = u32;
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlignLargeArray<T>(T);
 // CHECK-EMPTY:
@@ -90,17 +93,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%llu %d\n".as_ptr(),
-// CHECK-NEXT:                 word_big(0x0102030405060708 & (-1i32 as u64)) as u64,
-// CHECK-NEXT:                 W,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe {
@@ -110,8 +104,12 @@ int main(void) {
 // CHECK-NEXT:                 W,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{} {}", word_big(0x0102030405060708 & (-1i32 as u64)) as u64, W);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -123,7 +121,5 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlignLargeArray<T> {}
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

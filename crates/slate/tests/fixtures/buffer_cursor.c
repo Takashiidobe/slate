@@ -29,15 +29,11 @@ int main(void) {
 // CHECK-NEXT:     c.ptr = unsafe { values.0.as_mut_ptr().add(1) };
 // CHECK-NEXT:     let mut d: cursor = cursor::ZERO;
 // CHECK-NEXT:     d.ptr = unsafe { values.0.as_mut_ptr().add(3) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld\n".as_ptr(),
-// CHECK-NEXT:             *c.ptr + *d.ptr,
-// CHECK-NEXT:             d.ptr.offset_from(c.ptr as *mut i32) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { *c.ptr + *d.ptr },
+// CHECK-NEXT:         unsafe { d.ptr.offset_from(c.ptr as *mut i32) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

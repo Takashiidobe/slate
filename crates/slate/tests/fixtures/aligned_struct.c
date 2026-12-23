@@ -119,27 +119,17 @@ int main(void) {
 // CHECK-NEXT:     let mut s: Aligned = Aligned::ZERO;
 // CHECK-NEXT:     s.a = 5;
 // CHECK-NEXT:     s.b = 0x1234;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<Aligned>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<Aligned>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::offset_of!(Aligned, a) as u64,
-// CHECK-NEXT:             core::mem::offset_of!(Aligned, b) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %x\n".as_ptr(), s.a as i32, s.b) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         core::mem::size_of::<Aligned>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<Aligned>() as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         core::mem::offset_of!(Aligned, a) as u64,
+// CHECK-NEXT:         core::mem::offset_of!(Aligned, b) as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {:x}", s.a as i32, s.b);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         effectful_case(),

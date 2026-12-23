@@ -87,25 +87,21 @@ int main(void) {
 // CHECK-NEXT:     let left: u64 = fill_until_fault(buf.as_mut_ptr(), 8, 5);
 // CHECK-NEXT:     let none: u64 = fill_until_fault(buf.as_mut_ptr(), 0, 0);
 // CHECK-NEXT:     let all: u64 = fill_until_fault(buf.as_mut_ptr(), 3, 99);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu %lu %d %d%d%d%d%d%d%d%d\n".as_ptr(),
-// CHECK-NEXT:             left,
-// CHECK-NEXT:             none,
-// CHECK-NEXT:             all,
-// CHECK-NEXT:             open_regions,
-// CHECK-NEXT:             buf[0] as i32,
-// CHECK-NEXT:             buf[1] as i32,
-// CHECK-NEXT:             buf[2] as i32,
-// CHECK-NEXT:             buf[3] as i32,
-// CHECK-NEXT:             buf[4] as i32,
-// CHECK-NEXT:             buf[5] as i32,
-// CHECK-NEXT:             buf[6] as i32,
-// CHECK-NEXT:             buf[7] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}{}{}{}{}{}{}{}",
+// CHECK-NEXT:         left,
+// CHECK-NEXT:         none,
+// CHECK-NEXT:         all,
+// CHECK-NEXT:         unsafe { open_regions },
+// CHECK-NEXT:         buf[0] as i32,
+// CHECK-NEXT:         buf[1] as i32,
+// CHECK-NEXT:         buf[2] as i32,
+// CHECK-NEXT:         buf[3] as i32,
+// CHECK-NEXT:         buf[4] as i32,
+// CHECK-NEXT:         buf[5] as i32,
+// CHECK-NEXT:         buf[6] as i32,
+// CHECK-NEXT:         buf[7] as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

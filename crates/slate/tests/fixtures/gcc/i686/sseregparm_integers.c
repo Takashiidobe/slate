@@ -26,9 +26,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..10i32 {
 // CHECK-NEXT:         total += mix(i, -i as i16, 1000000000 * (i as i64));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), total) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", total);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -46,11 +46,8 @@ int main(void) {
 // CHECK-NEXT:             (core::ptr::addr_of_mut!(code) as *mut u8).add(16) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%u %u\n".as_ptr(), code[0] as i32, code[63] as i32)
-// CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", unsafe { code[0] as i32 }, unsafe { code[63] as i32 });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

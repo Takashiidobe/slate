@@ -89,9 +89,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let retval: i32 = do_send(d, byte);
 // CHECK-NEXT:     if false {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x - %x\n".as_ptr(), byte as i32, (*d).nak) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{:02x} - {:x}", byte as i32, (*d).nak);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     retval
 // CHECK-NEXT: }

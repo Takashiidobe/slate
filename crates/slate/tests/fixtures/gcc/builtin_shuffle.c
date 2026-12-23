@@ -170,9 +170,7 @@ int main(void) {
 // CHECK-NEXT:         println!("{} {} {}", r1[i as usize], r2[i as usize], r4[i as usize] as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..8i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%u\n".as_ptr(), r3[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{}", r3[i as usize] as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

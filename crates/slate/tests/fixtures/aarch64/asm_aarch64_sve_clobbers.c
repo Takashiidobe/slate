@@ -116,9 +116,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for index in 0i64..11i64 {
+// CHECK-NEXT:         print!("{} ", out[index as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%ld ".as_ptr(), out[index as usize]) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("\n{}", unsafe { lanes_positive() });
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%g\n".as_ptr(), keep_live(1.5f64)) };

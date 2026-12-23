@@ -90,17 +90,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut word: u32 = 77;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             (cpuid_vendor_ebx() != 0) as i32,
-// CHECK-NEXT:             add_via_ebx(40, 2),
-// CHECK-NEXT:             clobber_ebx(21),
-// CHECK-NEXT:             load_via_address(core::ptr::addr_of_mut!(word)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         (cpuid_vendor_ebx() != 0) as i32,
+// CHECK-NEXT:         add_via_ebx(40, 2),
+// CHECK-NEXT:         clobber_ebx(21),
+// CHECK-NEXT:         load_via_address(core::ptr::addr_of_mut!(word))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

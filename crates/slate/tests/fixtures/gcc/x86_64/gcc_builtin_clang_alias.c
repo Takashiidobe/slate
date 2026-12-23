@@ -243,17 +243,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             32 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"permute4x64 %lld %lld %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             q4.0[0],
-// CHECK-NEXT:             q4.0[1],
-// CHECK-NEXT:             q4.0[2],
-// CHECK-NEXT:             q4.0[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("permute4x64 {} {} {} {}", q4.0[0], q4.0[1], q4.0[2], q4.0[3]);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl")]
@@ -269,14 +259,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             12i32, 13i32, 14i32, 15i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cmp_mask %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_epi32_mask::<{ 0x1i32 }>(a, b) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "cmp_mask {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cmp_epi32_mask::<{ 0x1i32 }>(a, b) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_si512(
 // CHECK-NEXT:             out.0.as_mut_ptr() as *mut core::arch::x86_64::__m512i,

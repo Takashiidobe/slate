@@ -318,39 +318,40 @@ int main(void) {
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %zu %llu %d\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of!(set.in_use) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicU64::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of!(used_memory) as *mut u64,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
-// CHECK-NEXT:             plain_counter as u64,
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { plain_counter as u64 },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of!(threads_done) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     for i in 0i32..4i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%lld ".as_ptr(),
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             "{} ",
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::sync::atomic::AtomicI64::from_ptr(
 // CHECK-NEXT:                         core::ptr::addr_of!(entries.0[i as usize].used_memory)
 // CHECK-NEXT:                             as *mut i64,
 // CHECK-NEXT:                     )
-// CHECK-NEXT:                     .load(core::sync::atomic::Ordering::SeqCst),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                     .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let old: u64 = unsafe {
@@ -365,18 +366,16 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .fetch_sub(2u64, core::sync::atomic::Ordering::Relaxed)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             old,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         old,
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicU64::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of!(used_memory) as *mut u64,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let added: i64 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI64::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(stat_net_input_bytes) as *mut i64,
@@ -391,9 +390,7 @@ int main(void) {
 // CHECK-NEXT:             .fetch_sub(30i64, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:             .wrapping_sub(30)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %lld\n".as_ptr(), added, subbed) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", added, subbed);
 // CHECK-NEXT:     let previous: u32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(set.epoch) as *mut u32,
@@ -430,24 +427,22 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .fetch_nand(0x0fu32, core::sync::atomic::Ordering::Relaxed)
 // CHECK-NEXT:     }) & 0x0f);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u %u %u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             previous,
-// CHECK-NEXT:             orred,
-// CHECK-NEXT:             anded,
-// CHECK-NEXT:             xorred,
-// CHECK-NEXT:             nand,
-// CHECK-NEXT:             nand_new,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         previous,
+// CHECK-NEXT:         orred,
+// CHECK-NEXT:         anded,
+// CHECK-NEXT:         xorred,
+// CHECK-NEXT:         nand,
+// CHECK-NEXT:         nand_new,
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of!(set.epoch) as *mut u32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
-// CHECK-NEXT:             plain_mask,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { plain_mask }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut scaled: i32 = 3;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_3:__t[0-9]+]] = unsafe {
@@ -663,21 +658,19 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %llu %llu\n".as_ptr(),
-// CHECK-NEXT:             first,
-// CHECK-NEXT:             second,
-// CHECK-NEXT:             strong as i32,
-// CHECK-NEXT:             seen as u64,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         first,
+// CHECK-NEXT:         second,
+// CHECK-NEXT:         strong as i32,
+// CHECK-NEXT:         seen as u64,
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicU64::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of!(slot) as *mut u64,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst) as u64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut legacy: i32 = 4;
 // CHECK-NEXT:     let swapped: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(

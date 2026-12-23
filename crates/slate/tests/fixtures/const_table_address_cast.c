@@ -161,20 +161,18 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %08x\n".as_ptr(),
-// CHECK-NEXT:             fold_crc(
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {:08x}",
+// CHECK-NEXT:         fold_crc(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::slice::from_raw_parts(
 // CHECK-NEXT:                     core::ptr::addr_of!(crc_table.0) as *const u32,
 // CHECK-NEXT:                     4 as usize,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             *crc.add(3),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         unsafe { *crc.add(3) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", read_mutable(exported_table.as_slice(), 2), exported_table[0]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

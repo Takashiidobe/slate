@@ -131,14 +131,7 @@ int main(void) {
 // CHECK-NEXT:             if [[T_5]] == 0 { 0i32 } else { ([[T_5]].trailing_zeros() as i32) + 1 }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         __builtin_printf(
-// CHECK-NEXT:             c"%d %ld\n".as_ptr(),
-// CHECK-NEXT:             (-7i32).wrapping_abs(),
-// CHECK-NEXT:             (-9i64).wrapping_abs(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", (-7i32).wrapping_abs(), (-9i64).wrapping_abs());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

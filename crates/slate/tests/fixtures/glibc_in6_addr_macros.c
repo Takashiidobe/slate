@@ -158,15 +158,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         address.sin6_addr.__in6_u.__u6_addr8[15] = 7;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"sum: %u last: %u\n".as_ptr(),
-// CHECK-NEXT:             sum,
-// CHECK-NEXT:             address.sin6_addr.__in6_u.__u6_addr8[15] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "sum: {} last: {}",
+// CHECK-NEXT:         sum,
+// CHECK-NEXT:         unsafe { address.sin6_addr.__in6_u.__u6_addr8[15] as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

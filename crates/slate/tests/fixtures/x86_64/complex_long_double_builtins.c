@@ -281,18 +281,13 @@ int main(void) {
 // CHECK-NEXT:     let b: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 224, 1, 192]);
 // CHECK-NEXT:     let im: LongDouble = make(5).im;
 // CHECK-NEXT:     let re: LongDouble = make(5).re;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d %d\n".as_ptr(),
-// CHECK-NEXT:             gs.x.re as i32,
-// CHECK-NEXT:             gs.x.im as i32,
-// CHECK-NEXT:             gs.y.re as i32,
-// CHECK-NEXT:             gs.y.im as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { gs.x.re as i32 },
+// CHECK-NEXT:         unsafe { gs.x.im as i32 },
+// CHECK-NEXT:         unsafe { gs.y.re as i32 },
+// CHECK-NEXT:         unsafe { gs.y.im as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { __slate_printf__ri32_pi8_f80_f80(c"%.2Lf %.2Lf\n".as_ptr(), re, im) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

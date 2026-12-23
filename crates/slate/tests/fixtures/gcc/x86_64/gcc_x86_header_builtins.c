@@ -128,22 +128,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"add_pd %.1f %.1f\n".as_ptr(), dd.0[0], dd.0[1]) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"test_mask %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_test_epi32_mask(a, b) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cmp_mask %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_epi32_mask::<{ 0x1i32 }>(a, b) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "test_mask {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_test_epi32_mask(a, b) as i32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "cmp_mask {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cmp_epi32_mask::<{ 0x1i32 }>(a, b) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: core::arch::x86_64::__m256i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_set1_epi8(seed as i8)
 // CHECK-NEXT:     };

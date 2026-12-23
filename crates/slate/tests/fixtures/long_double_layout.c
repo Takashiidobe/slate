@@ -217,35 +217,23 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<LongDouble>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<LongDouble>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<ld_box>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<ld_box>() as u64,
-// CHECK-NEXT:             core::mem::offset_of!(ld_box, value) as u64,
-// CHECK-NEXT:             core::mem::offset_of!(ld_box, tail) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<ld_union>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<ld_union>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         core::mem::size_of::<LongDouble>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<LongDouble>() as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<ld_box>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<ld_box>() as u64,
+// CHECK-NEXT:         core::mem::offset_of!(ld_box, value) as u64,
+// CHECK-NEXT:         core::mem::offset_of!(ld_box, tail) as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         core::mem::size_of::<ld_union>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<ld_union>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

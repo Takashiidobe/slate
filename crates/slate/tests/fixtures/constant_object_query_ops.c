@@ -43,20 +43,16 @@ int main(void) {
 // CHECK-NEXT:     let local_remaining: u64 = 16;
 // CHECK-NEXT:     let global_whole: u64 = 16;
 // CHECK-NEXT:     let local_lower: u64 = 16;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c_literal,
-// CHECK-NEXT:             c_expr,
-// CHECK-NEXT:             c_volatile,
-// CHECK-NEXT:             local_whole,
-// CHECK-NEXT:             local_remaining,
-// CHECK-NEXT:             global_whole,
-// CHECK-NEXT:             local_lower,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {}",
+// CHECK-NEXT:         c_literal,
+// CHECK-NEXT:         c_expr,
+// CHECK-NEXT:         c_volatile,
+// CHECK-NEXT:         local_whole,
+// CHECK-NEXT:         local_remaining,
+// CHECK-NEXT:         global_whole,
+// CHECK-NEXT:         local_lower
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -55,18 +55,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             OFFSET__2!(),
-// CHECK-NEXT:             OFFSET!(),
-// CHECK-NEXT:             20i64 as u64,
-// CHECK-NEXT:             OFFSET__3!(),
-// CHECK-NEXT:             OFFSET__4!(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         OFFSET__2!(),
+// CHECK-NEXT:         OFFSET!(),
+// CHECK-NEXT:         20i64 as u64,
+// CHECK-NEXT:         OFFSET__3!(),
+// CHECK-NEXT:         OFFSET__4!()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     ((20i64 as u64) != (core::mem::offset_of!(Record, nested.second) as u64)) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -106,11 +106,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", unsafe { *b.offset(i as isize) as i32 });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c" %02x".as_ptr(), *b.offset(i as isize) as i32)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }

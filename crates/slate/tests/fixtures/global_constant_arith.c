@@ -61,20 +61,15 @@ int main(void) {
 // CHECK-NEXT: static mut exported: i32 = -42;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %lld %u %d %d %u\n".as_ptr(),
-// CHECK-NEXT:             negative,
-// CHECK-NEXT:             wide_neg,
-// CHECK-NEXT:             wrapped,
-// CHECK-NEXT:             mixed,
-// CHECK-NEXT:             bits,
-// CHECK-NEXT:             shifted,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { negative },
+// CHECK-NEXT:         unsafe { wide_neg },
+// CHECK-NEXT:         unsafe { wrapped },
+// CHECK-NEXT:         unsafe { mixed },
+// CHECK-NEXT:         unsafe { bits },
+// CHECK-NEXT:         unsafe { shifted }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%g %g %d\n".as_ptr(), scaled, halved as f64, sign as i32)
 // CHECK-NEXT:     };

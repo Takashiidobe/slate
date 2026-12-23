@@ -57,13 +57,8 @@ int main(void) {
 // CHECK-NEXT:     buffer[0usize..4usize].fill(1i8);
 // CHECK-NEXT:     total += 5i32 as i64;
 // CHECK-NEXT:     println!("{} {}", SAME!() as i32, ABOVE!() as i32);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%lld %d %d\n".as_ptr(), total, written, buffer[3] as i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), SHIFTED!(3i64)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", total, written, buffer[3] as i32);
+// CHECK-NEXT:     println!("{}", SHIFTED!(3i64));
 // CHECK-NEXT:     println!("{}", ((40i32 as i64) == total + 28) as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

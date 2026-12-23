@@ -64,12 +64,15 @@ int main(void) {
 // CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = parity_u64(
 // CHECK-NEXT:             unsafe { core::ptr::read_volatile(values.0.as_mut_ptr().add(i as usize)) },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let __slate_printf_arg0 = parity_u8(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::ptr::read_volatile(values.0.as_mut_ptr().add(i as usize)) as u8
-// CHECK-NEXT:             },
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             parity_u8(
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::ptr::read_volatile(values.0.as_mut_ptr().add(i as usize)) as u8
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_0]]
 // CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{} {}", __slate_printf_arg0, [[V_0]]);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut i: u32 = 0;
@@ -81,13 +84,17 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::read_volatile(signed_values.0.as_mut_ptr().add(i as usize))
 // CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let __slate_printf_arg0 = clrsb_i16(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::ptr::read_volatile(signed_values.0.as_mut_ptr().add(i as usize))
-// CHECK-NEXT:                     as i16
-// CHECK-NEXT:             },
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             clrsb_i16(
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::ptr::read_volatile(
+// CHECK-NEXT:                         signed_values.0.as_mut_ptr().add(i as usize),
+// CHECK-NEXT:                     ) as i16
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_1]]
 // CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{} {}", __slate_printf_arg0, [[V_1]]);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{} {}", PARITYG_CONST as i32, CLRSBG_CONST as i32);

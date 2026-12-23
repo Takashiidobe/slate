@@ -44,9 +44,7 @@ int main(void) {
 // CHECK-NEXT: fn print128(v: u128) {
 // CHECK-NEXT:     let hi: u64 = (v >> 64i32) as u64;
 // CHECK-NEXT:     let lo: u64 = v as u64;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu:%llu\n".as_ptr(), hi, lo) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}:{}", hi, lo);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

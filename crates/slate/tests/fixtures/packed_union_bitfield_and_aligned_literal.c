@@ -291,15 +291,12 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"guid bytes %x %x %x\n".as_ptr(),
-// CHECK-NEXT:             guid.0.b[0] as i32,
-// CHECK-NEXT:             guid.0.b[5] as i32,
-// CHECK-NEXT:             guid.0.b[15] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "guid bytes {:x} {:x} {:x}",
+// CHECK-NEXT:         guid.0.b[0] as i32,
+// CHECK-NEXT:         guid.0.b[5] as i32,
+// CHECK-NEXT:         guid.0.b[15] as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut msg: msi_msg = {
 // CHECK-NEXT:         let mut [[T_0]]: msi_msg = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].[[SLATE_ANON_0]] = __SlateRecord_packed_union_bitfield_and_aligned_literal_c_28 {
@@ -309,32 +306,34 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     compose(&mut msg, 0x31);
 // CHECK-NEXT:     let mut copy: msi_msg = msg;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"msg %x %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             msg.[[SLATE_ANON_1]].data,
-// CHECK-NEXT:             ({
-// CHECK-NEXT:                 let [[T_1]] = (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "msg {:x} {} {} {}",
+// CHECK-NEXT:         unsafe { msg.[[SLATE_ANON_1]].data },
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_1]] = unsafe {
+// CHECK-NEXT:                 (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
 // CHECK-NEXT:                         as *const __SlateRecord_packed_union_bitfield_and_aligned_literal_c_18)
-// CHECK-NEXT:                     .read_unaligned();
-// CHECK-NEXT:                 [[T_1]].[[SLATE_ANON_0]].__slate_bits_0.__get_vector()
-// CHECK-NEXT:             }) as i32,
-// CHECK-NEXT:             ({
-// CHECK-NEXT:                 let [[T_2]] = (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
+// CHECK-NEXT:                     .read_unaligned()
+// CHECK-NEXT:             };
+// CHECK-NEXT:             unsafe { [[T_1]].[[SLATE_ANON_0]].__slate_bits_0.__get_vector() }
+// CHECK-NEXT:         },
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_2]] = unsafe {
+// CHECK-NEXT:                 (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
 // CHECK-NEXT:                         as *const __SlateRecord_packed_union_bitfield_and_aligned_literal_c_18)
-// CHECK-NEXT:                     .read_unaligned();
-// CHECK-NEXT:                 [[T_2]].[[SLATE_ANON_0]].__slate_bits_0.__get_delivery_mode()
-// CHECK-NEXT:             }) as i32,
-// CHECK-NEXT:             ({
-// CHECK-NEXT:                 let [[T_3]] = (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
+// CHECK-NEXT:                     .read_unaligned()
+// CHECK-NEXT:             };
+// CHECK-NEXT:             unsafe { [[T_2]].[[SLATE_ANON_0]].__slate_bits_0.__get_delivery_mode() }
+// CHECK-NEXT:         },
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_3]] = unsafe {
+// CHECK-NEXT:                 (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
 // CHECK-NEXT:                         as *const __SlateRecord_packed_union_bitfield_and_aligned_literal_c_18)
-// CHECK-NEXT:                     .read_unaligned();
-// CHECK-NEXT:                 [[T_3]].[[SLATE_ANON_0]].__slate_bits_0.__get_is_level()
-// CHECK-NEXT:             }) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                     .read_unaligned()
+// CHECK-NEXT:             };
+// CHECK-NEXT:             unsafe { [[T_3]].[[SLATE_ANON_0]].__slate_bits_0.__get_is_level() }
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let [[T_4]] = 0xabcdu32;
 // CHECK-NEXT:     let [[T_5]] = unsafe {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
@@ -343,20 +342,18 @@ int main(void) {
 // CHECK-NEXT:     let mut [[T_6]] = unsafe { [[T_5]].read_unaligned() };
 // CHECK-NEXT:     [[T_6]].subhandle = [[T_4]];
 // CHECK-NEXT:     unsafe { [[T_5]].write_unaligned([[T_6]]) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"subhandle %x %u\n".as_ptr(),
-// CHECK-NEXT:             copy.[[SLATE_ANON_1]].data,
-// CHECK-NEXT:             ({
-// CHECK-NEXT:                 let [[T_7]] = (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "subhandle {:x} {}",
+// CHECK-NEXT:         unsafe { copy.[[SLATE_ANON_1]].data },
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_7]] = unsafe {
+// CHECK-NEXT:                 (core::ptr::addr_of!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
 // CHECK-NEXT:                         as *const __SlateRecord_packed_union_bitfield_and_aligned_literal_c_18)
-// CHECK-NEXT:                     .read_unaligned();
-// CHECK-NEXT:                 [[T_7]].[[SLATE_ANON_0]].__slate_bits_0.__get_vector()
-// CHECK-NEXT:             }) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                     .read_unaligned()
+// CHECK-NEXT:             };
+// CHECK-NEXT:             unsafe { [[T_7]].[[SLATE_ANON_0]].__slate_bits_0.__get_vector() }
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut packed: [unaligned_msg; 2] = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(

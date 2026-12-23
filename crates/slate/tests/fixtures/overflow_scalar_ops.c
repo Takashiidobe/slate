@@ -62,9 +62,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_3]] as u32) as i128) != [[T_3]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %u\n".as_ptr(), add_u, ru) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", add_u, ru);
 // CHECK-NEXT:     let mul_ll: i32 = ({
 // CHECK-NEXT:         let [[T_4:__t[0-9]+]]: i128 = (3037000500 as i128) * (3037000500 as i128);
 // CHECK-NEXT:         unsafe {
@@ -72,9 +70,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_4]] as i64) as i128) != [[T_4]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %lld\n".as_ptr(), mul_ll, rll) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", mul_ll, rll);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

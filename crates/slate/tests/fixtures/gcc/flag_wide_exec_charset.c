@@ -28,14 +28,11 @@ int main(void) {
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 4]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
+// CHECK-NEXT:         print!("{:08x} ", text.0[i as usize] as u32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%08x ".as_ptr(), text.0[i as usize] as u32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%08x\n".as_ptr(), 1509949440i32 as u32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:08x}", 1509949440i32 as u32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

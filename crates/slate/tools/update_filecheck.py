@@ -697,6 +697,8 @@ def main(argv):
                 rust = generated_rust(target, path)
                 rust.unlink(missing_ok=True)
                 runtime_ok(rust).unlink(missing_ok=True)
+                if is_dylink(path):
+                    (WORK / "dylink" / target / dylink_project(path) / "rust.translate-key").unlink(missing_ok=True)
         for paths in groups.values():
             targets = sorted({target for path in paths for target in targets_by_fixture[path]})
             run_harness(targets, paths)

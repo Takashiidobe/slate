@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_type_alias_pointer.c: [] 1 compiled
 // CHECK-NEXT: total: 3 compiles across 3 targets
-// CHECK-NEXT: unit macro_type_alias_pointer: 12 items, 6 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_type_alias_pointer: 12 items, 7 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:peek: 3 variants
 // CHECK-NEXT:   spliced record:holder: 3 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 3 variants
@@ -63,6 +63,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: type file_off = i64;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: #[cfg(target_env = "gnu")]
+// CHECK-NEXT: use slate_support::off64_t;
+// CHECK-NEXT: #[cfg(target_os = "macos")]
+// CHECK-NEXT: use slate_support::off_t;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
@@ -90,27 +97,22 @@ int main(void) {
 // CHECK-NEXT:         have: 1,
 // CHECK-NEXT:         at: core::ptr::addr_of_mut!(value),
 // CHECK-NEXT:     };
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%lld\n".as_ptr(), peek(holder.at) as i64) };
-// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%lld\n".as_ptr(), peek(holder.at)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{}", peek(holder.at) as i64);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn peek(at: *mut file_off) -> file_off {
 // CHECK-NEXT:     return (unsafe { *at }) + 1;
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: #[cfg(target_env = "gnu")]
-// CHECK-NEXT: use slate_support::off64_t;
-// CHECK-NEXT: #[cfg(target_os = "macos")]
-// CHECK-NEXT: use slate_support::off_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

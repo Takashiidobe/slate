@@ -432,19 +432,19 @@ int main(void) {
 // CHECK-NEXT:     let mut scratch: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     println!("{} {} {}", const_alloca(), dyn_alloca(10), uninitialized_alloca(12));
 // CHECK-NEXT:     println!("{}", loop_alloca(8));
-// CHECK-NEXT:     let __slate_printf_arg0 = branch_alloca(2, argv.as_mut_ptr() as *const i32, 5);
-// CHECK-NEXT:     let __slate_printf_arg1 = branch_alloca(2, argv.as_mut_ptr() as *const i32, 1);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
-// CHECK-NEXT:     let __slate_printf_arg0 = ternary_alloca(scratch.as_mut_ptr(), 8);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         __slate_printf_arg0,
+// CHECK-NEXT:         branch_alloca(2, argv.as_mut_ptr() as *const i32, 5),
+// CHECK-NEXT:         branch_alloca(2, argv.as_mut_ptr() as *const i32, 1)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         ternary_alloca(scratch.as_mut_ptr(), 8),
 // CHECK-NEXT:         ternary_alloca(core::ptr::null_mut::<i8>(), 20)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", zero_alloca(), aligned_alloca());
 // CHECK-NEXT:     println!("{}", recursive_alloca(100));
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), repeated_large()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", repeated_large());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

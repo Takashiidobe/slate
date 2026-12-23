@@ -129,9 +129,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u32 = u.wrapping_sub(1);
 // CHECK-NEXT:     u = [[V_1]];
 // CHECK-NEXT:     let back: u32 = [[V_1]];
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u %u\n".as_ptr(), before, after, back) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", before, after, back);
 // CHECK-NEXT:     let mut sc: i8 = 127;
 // CHECK-NEXT:     sc = ((sc as i32) + 1) as i8;
 // CHECK-NEXT:     println!("{}", sc as i32);
@@ -139,16 +137,12 @@ int main(void) {
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: u16 = us;
 // CHECK-NEXT:     us = (([[V_2]] as i32) - 1) as u16;
 // CHECK-NEXT:     let old_us: i32 = [[V_2]] as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %u\n".as_ptr(), old_us, us as u32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", old_us, us as u32);
 // CHECK-NEXT:     let mut ll: i64 = -9223372036854775807 - 1 + 1;
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i64 = ll;
 // CHECK-NEXT:     ll = [[V_3]] - 1;
 // CHECK-NEXT:     let old_ll: i64 = [[V_3]];
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %lld\n".as_ptr(), old_ll, ll) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", old_ll, ll);
 // CHECK-NEXT:     let mut d: f64 = 1.5f64;
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: f64 = d;
 // CHECK-NEXT:     d = [[V_4]] + (1i32 as f64);
@@ -191,10 +185,11 @@ int main(void) {
 // CHECK-NEXT:     let was: i32 = unsafe {
 // CHECK-NEXT:         ([[V_11]].offset_from(values.0.as_mut_ptr() as *mut i32) as i64) as i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg1 = unsafe {
-// CHECK-NEXT:         (p.offset_from(values.0.as_mut_ptr() as *mut i32) as i64) as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{} {}", was, __slate_printf_arg1);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         was,
+// CHECK-NEXT:         unsafe { (p.offset_from(values.0.as_mut_ptr() as *mut i32) as i64) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_12:__v[0-9]+]]: i32 = unsafe { *p };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *p = [[V_12]] + 1;

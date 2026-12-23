@@ -371,8 +371,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<Holder>() as i32);
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<Only_measured>() as i32);
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<[u64; 8]>() as i32);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), global_size) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", unsafe { global_size });
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sum_loop() -> i32 {

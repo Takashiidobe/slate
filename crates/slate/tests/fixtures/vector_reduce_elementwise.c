@@ -122,34 +122,22 @@ int main(void) {
 // CHECK-NEXT:         unsafe { __slate_intrinsic_272366d7b5a63fe7(i) },
 // CHECK-NEXT:         unsafe { __slate_intrinsic_9a56b33d8f4248b0(i) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %u\n".as_ptr(),
-// CHECK-NEXT:             __slate_intrinsic_c5bcd0d7d8d03b90(i),
-// CHECK-NEXT:             __slate_intrinsic_f3b9f4e6415b47e2(u),
-// CHECK-NEXT:             __slate_intrinsic_fea3c7216354bd59(u),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u\n".as_ptr(),
-// CHECK-NEXT:             __slate_intrinsic_bc86ae159bf686c3(u),
-// CHECK-NEXT:             __slate_intrinsic_e62fac7f3940d02a(b) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld %lld\n".as_ptr(),
-// CHECK-NEXT:             __slate_intrinsic_6b1441a4f890a44b(l),
-// CHECK-NEXT:             __slate_intrinsic_8e2bed00753c2d9f(l),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { __slate_intrinsic_c5bcd0d7d8d03b90(i) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_f3b9f4e6415b47e2(u) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_fea3c7216354bd59(u) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { __slate_intrinsic_bc86ae159bf686c3(u) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_e62fac7f3940d02a(b) as i32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { __slate_intrinsic_6b1441a4f890a44b(l) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_8e2bed00753c2d9f(l) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.2f %.2f\n".as_ptr(),

@@ -46,19 +46,15 @@ int main(void) {
 // CHECK-NEXT:     let s: i16 = -7i32 as i16;
 // CHECK-NEXT:     let w: i64 = 123456789012;
 // CHECK-NEXT:     let c: u8 = 200i32 as u8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %d %lld %u %d\n".as_ptr(),
-// CHECK-NEXT:             i,
-// CHECK-NEXT:             *p,
-// CHECK-NEXT:             s as i32,
-// CHECK-NEXT:             w,
-// CHECK-NEXT:             c as i32,
-// CHECK-NEXT:             counter,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         i,
+// CHECK-NEXT:         unsafe { *p },
+// CHECK-NEXT:         s as i32,
+// CHECK-NEXT:         w,
+// CHECK-NEXT:         c as i32,
+// CHECK-NEXT:         unsafe { counter }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

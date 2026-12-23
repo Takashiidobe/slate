@@ -445,14 +445,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_19>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -481,14 +480,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_20>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -519,14 +517,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_20>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -559,14 +556,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_21>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -599,14 +595,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_22>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -639,14 +634,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_23>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -675,14 +669,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_24>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -717,14 +710,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_25>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -758,14 +750,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_26>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -800,14 +791,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_27>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -837,14 +827,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_28>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -880,14 +869,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_29>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
@@ -920,14 +908,13 @@ int main(void) {
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<__SlateRecord_ms_struct_layout_gcc_c_30>() as u64) {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             " {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %02x".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(value) as *mut u8).add(i as usize) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");

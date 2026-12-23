@@ -110,19 +110,15 @@ int main(void) {
 // CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     middle = round_trip(middle);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             take_aligned(aligned),
-// CHECK-NEXT:             middle.value,
-// CHECK-NEXT:             take_packed(packed),
-// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_3>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_8>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_14>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         take_aligned(aligned),
+// CHECK-NEXT:         middle.value,
+// CHECK-NEXT:         take_packed(packed),
+// CHECK-NEXT:         core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_3>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_8>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_14>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

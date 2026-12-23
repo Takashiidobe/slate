@@ -37,18 +37,16 @@ int main(void) {
 // CHECK-NEXT:     let mut b: [i8; 5] = slate_support::__slate_chars(b"beta\0");
 // CHECK-NEXT:     let x: i32 = 3;
 // CHECK-NEXT:     let y: i32 = 4;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %d\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             strlen(
 // CHECK-NEXT:                 pick(1, a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8)
 // CHECK-NEXT:                     as *const core::ffi::c_char,
-// CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:             score(&x, &y, 0),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as u64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         score(&x, &y, 0)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

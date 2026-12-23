@@ -66,25 +66,21 @@ int main(void) {
 // CHECK-NEXT:         .wrapping_offset(
 // CHECK-NEXT:             ((cp as u64).wrapping_add([[V_1]]) & ![[V_1]]).wrapping_sub(cp as u64) as isize,
 // CHECK-NEXT:         ) as *const i32;
-// CHECK-NEXT:     let __slate_printf_arg0 = (unsafe {
-// CHECK-NEXT:         (up.offset_from(buffer.0.as_mut_ptr() as *mut i8) as i64) as i32
-// CHECK-NEXT:     })
-// CHECK-NEXT:         - (((buffer.0.as_mut_ptr() as u64).wrapping_add(3).wrapping_add(15) / 16)
-// CHECK-NEXT:             .wrapping_mul(16)
-// CHECK-NEXT:             .wrapping_sub(buffer.0.as_mut_ptr() as u64) as i32);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         __slate_printf_arg0,
+// CHECK-NEXT:         (unsafe { (up.offset_from(buffer.0.as_mut_ptr() as *mut i8) as i64) as i32 })
+// CHECK-NEXT:             - (((buffer.0.as_mut_ptr() as u64).wrapping_add(3).wrapping_add(15) / 16)
+// CHECK-NEXT:                 .wrapping_mul(16)
+// CHECK-NEXT:                 .wrapping_sub(buffer.0.as_mut_ptr() as u64) as i32),
 // CHECK-NEXT:         ((unsafe { (base.offset_from(down as *mut i8) as i64) as i32 })
 // CHECK-NEXT:             == (((base as u64) % 16) as i32)) as i32,
 // CHECK-NEXT:         ((cup as u64) % 8 == 0) as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let __slate_printf_arg1 = ((unsafe { buffer.0.as_mut_ptr().add(1) as u64 })
-// CHECK-NEXT:         & (1i32 as u64).wrapping_sub(1) == 0) as i32;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         ((up as u64) & (16i32 as u64).wrapping_sub(1) == 0) as i32,
-// CHECK-NEXT:         __slate_printf_arg1
+// CHECK-NEXT:         ((unsafe { buffer.0.as_mut_ptr().add(1) as u64 }) & (1i32 as u64).wrapping_sub(1)
+// CHECK-NEXT:             == 0) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: u8 = (4i32 as u8).wrapping_sub(1);
 // CHECK-NEXT:     println!(
@@ -103,12 +99,9 @@ int main(void) {
 // CHECK-NEXT:         .wrapping_offset(
 // CHECK-NEXT:             (([[V_5]] as u64).wrapping_add([[V_4]]) & ![[V_4]]).wrapping_sub([[V_5]] as u64) as isize,
 // CHECK-NEXT:         ) as *mut i8;
-// CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         (p.offset_from(buffer.0.as_mut_ptr() as *mut i8) as i64) as i32
-// CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         __slate_printf_arg0,
+// CHECK-NEXT:         unsafe { (p.offset_from(buffer.0.as_mut_ptr() as *mut i8) as i64) as i32 },
 // CHECK-NEXT:         ((q as u64) & (4i32 as u64).wrapping_sub(1) == 0) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_6:__v[0-9]+]]: i32 = 4i32.wrapping_sub(1i32);

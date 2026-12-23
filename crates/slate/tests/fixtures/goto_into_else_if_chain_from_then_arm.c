@@ -101,9 +101,8 @@ int main(void) {
 // CHECK-NEXT:     let mut out: __SlateAlign16<[u32; 8]> = __SlateAlign16([0u32; 8]);
 // CHECK-NEXT:     let n: i32 = merge(a.0.as_slice(), b.as_slice(), out.0.as_mut_slice());
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!("{} ", out.0[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%u ".as_ptr(), out.0[i as usize]) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     0

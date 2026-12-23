@@ -569,25 +569,14 @@ int main(void) {
 // CHECK-NEXT:     SIZES__3!();
 // CHECK-NEXT:     SIZES__11!();
 // CHECK-NEXT:     SIZES__13!();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"members %lu\n".as_ptr(),
-// CHECK-NEXT:             member_sizes(&record, &trailing),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"effects %lu %lu %lu %d\n".as_ptr(),
-// CHECK-NEXT:             18446744073709551615u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             18446744073709551615u64,
-// CHECK-NEXT:             index,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("members {}", member_sizes(&record, &trailing));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "effects {} {} {} {}",
+// CHECK-NEXT:         18446744073709551615u64,
+// CHECK-NEXT:         0u64,
+// CHECK-NEXT:         18446744073709551615u64,
+// CHECK-NEXT:         index
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

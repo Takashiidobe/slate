@@ -67,28 +67,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let f: f32 = half_pair_bits(h);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"half %08x\n".as_ptr(),
-// CHECK-NEXT:             core::mem::transmute::<f32, u32>(f),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("half {:08x}", unsafe { core::mem::transmute::<f32, u32>(f) });
 // CHECK-NEXT:     let z: num_complex::Complex<f32> = 0.25f32 * (argc as f32)
 // CHECK-NEXT:         + 3.0f32 * (argc as f32)
 // CHECK-NEXT:             * num_complex::Complex {
 // CHECK-NEXT:                 re: 0.0f32,
 // CHECK-NEXT:                 im: 1.0f32,
 // CHECK-NEXT:             };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"float %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::mem::transmute::<f64, u64>(float_pair_bits(z)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "float {:016x}",
+// CHECK-NEXT:         unsafe { core::mem::transmute::<f64, u64>(float_pair_bits(z)) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let back: num_complex::Complex<f32> = from_long(0x4040000040800000 * (argc as i64));
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -98,15 +87,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let parts: num_complex::Complex<u16> = from_unsigned(
 // CHECK-NEXT:         0xbeef1234u32.wrapping_mul(argc as u32),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"unsigned %04x %04x\n".as_ptr(),
-// CHECK-NEXT:             parts.re as i32,
-// CHECK-NEXT:             parts.im as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("unsigned {:04x} {:04x}", parts.re as i32, parts.im as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

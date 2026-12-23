@@ -2341,9 +2341,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     show(c"pavgb".as_ptr(), _mm_avg_pu8(c, d));
 // CHECK-NEXT:     show(c"pavgw".as_ptr(), _mm_avg_pu16(a, b));
 // CHECK-NEXT:     show(c"psadbw".as_ptr(), _mm_sad_pu8(c, d));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"pmovmskb %x\n".as_ptr(), _mm_movemask_pi8(c)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("pmovmskb {:x}", _mm_movemask_pi8(c));
 // CHECK-NEXT:     _mm_empty();
 // CHECK-NEXT: }
 // CHECK-EMPTY:

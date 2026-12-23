@@ -284,11 +284,45 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     TRACE!(c"plain\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     TRACE!(c"%d %d\n".as_ptr() as *mut c_char, i, j);
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %ld %ld %u %u %d %d %ld %d %d %d %ld %d %ld %lu %d %d %d %d %d %d %d\n"
-// CHECK-NEXT:                 .as_ptr(),
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%d %d %ld %ld %u %u %d %d %ld %d %d %d %ld %d %ld %lu %d %d %d %d %d %d %d\n"
+// CHECK-NEXT:                     .as_ptr(),
+// CHECK-NEXT:                 i,
+// CHECK-NEXT:                 j,
+// CHECK-NEXT:                 m,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 u1,
+// CHECK-NEXT:                 u2,
+// CHECK-NEXT:                 f1,
+// CHECK-NEXT:                 f2,
+// CHECK-NEXT:                 f3,
+// CHECK-NEXT:                 f4,
+// CHECK-NEXT:                 s.left,
+// CHECK-NEXT:                 s.right,
+// CHECK-NEXT:                 c,
+// CHECK-NEXT:                 d,
+// CHECK-NEXT:                 c2,
+// CHECK-NEXT:                 z,
+// CHECK-NEXT:                 e,
+// CHECK-NEXT:                 e2,
+// CHECK-NEXT:                 g,
+// CHECK-NEXT:                 h,
+// CHECK-NEXT:                 q,
+// CHECK-NEXT:                 r,
+// CHECK-NEXT:                 v,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
 // CHECK-NEXT:             i,
 // CHECK-NEXT:             j,
 // CHECK-NEXT:             m,
@@ -311,10 +345,9 @@ int main(void) {
 // CHECK-NEXT:             h,
 // CHECK-NEXT:             q,
 // CHECK-NEXT:             r,
-// CHECK-NEXT:             v,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             v
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

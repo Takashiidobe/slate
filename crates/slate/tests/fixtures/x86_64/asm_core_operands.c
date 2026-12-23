@@ -118,18 +118,14 @@ int main(void) {
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %ld\n".as_ptr(),
-// CHECK-NEXT:             core(7, 2),
-// CHECK-NEXT:             x,
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(y)),
-// CHECK-NEXT:             constant,
-// CHECK-NEXT:             (p.offset_from(core::ptr::addr_of_mut!(x) as *mut i32) as i64) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         core(7, 2),
+// CHECK-NEXT:         { x },
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(y)) },
+// CHECK-NEXT:         { constant },
+// CHECK-NEXT:         unsafe { (p.offset_from(core::ptr::addr_of_mut!(x) as *mut i32) as i64) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

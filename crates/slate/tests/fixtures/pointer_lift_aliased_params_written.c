@@ -35,7 +35,7 @@ int main(void) {
 // CHECK-NEXT:     let mut v: [i32; 3] = [1, 2, 3];
 // CHECK-NEXT:     add_into(v.as_mut_ptr(), v.as_mut_ptr() as *const i32, 3);
 // CHECK-NEXT:     let x: i32 = 4;
-// CHECK-NEXT:     println!("{} {} {} {}", v[0], v[1], v[2], total(&x, &x));
+// CHECK-NEXT:     println!("{} {} {} {}", { v[0] }, { v[1] }, { v[2] }, total(&x, &x));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

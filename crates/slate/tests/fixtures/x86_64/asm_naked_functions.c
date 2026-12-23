@@ -64,18 +64,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let fp: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(identity);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             identity(9),
-// CHECK-NEXT:             add(30, 12),
-// CHECK-NEXT:             forty_two(),
-// CHECK-NEXT:             declared(),
-// CHECK-NEXT:             fp.unwrap()(3),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         identity(9),
+// CHECK-NEXT:         add(30, 12),
+// CHECK-NEXT:         forty_two(),
+// CHECK-NEXT:         declared(),
+// CHECK-NEXT:         unsafe { fp.unwrap()(3) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

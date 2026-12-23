@@ -80,9 +80,9 @@ int main(void) {
 // CHECK-NEXT:   macro_templates.c: [] 1 compiled
 // CHECK-NEXT:   units/macro_templates_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_templates: 54 items, 38 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_templates: 54 items, 39 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit macro_templates_helper: 11 items, 7 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_templates_helper: 12 items, 10 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 15 function-like, 15 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro AFTER: 4 lifted, inline:
 // CHECK-NEXT:   macro BUMP: 4 lifted, inline:
@@ -126,6 +126,13 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! WIDEN {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         println!("{}", ($a) as c_long);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: macro_rules! ONLY_HERE {
 // CHECK-NEXT:     ($a:expr) => {
@@ -136,10 +143,23 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! WIDEN {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%ld\n".as_ptr(), ($a) as c_long) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use core::ffi::c_long;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn helper(a: i32) -> i32 {
@@ -149,17 +169,6 @@ int main(void) {
 // CHECK-NEXT:     WIDEN!(a);
 // CHECK-NEXT:     a * 2
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! WIDEN {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%ld\n".as_ptr(), ($a) as c_long) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_long;
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
@@ -403,6 +412,10 @@ int main(void) {
 // CHECK-NEXT:     ) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use core::ffi::c_long;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[macro_use]
 // CHECK-NEXT: mod __slate_macros;
 // CHECK-EMPTY:
@@ -455,12 +468,12 @@ int main(void) {
 // CHECK-NEXT:     UNUSED!(local);
 // CHECK-NEXT:     TEMP!(local);
 // CHECK-NEXT:     TEMP__2!(byte);
-// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         OUTER!(local, wide > 0);
 // CHECK-NEXT:         OUTER!(local + 2, 3i32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         OUTER!(local, wide > 0);
 // CHECK-NEXT:         OUTER!(local + 2, 3i32);
@@ -468,12 +481,12 @@ int main(void) {
 // CHECK-NEXT:     BUMP!(core::ptr::addr_of_mut!(s));
 // CHECK-NEXT:     BUMP!(core::ptr::addr_of_mut!(s));
 // CHECK-NEXT:     FILL!(s.bits, 4i32);
-// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         ONCE!(local);
 // CHECK-NEXT:         ONCE!(local + 5);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         ONCE!(local);
 // CHECK-NEXT:         ONCE!(local + 5);
@@ -481,20 +494,37 @@ int main(void) {
 // CHECK-NEXT:     CALLS!(local);
 // CHECK-NEXT:     WRITES!(out);
 // CHECK-NEXT:     READS_LOCAL!(value, local);
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %ld %d %d\n".as_ptr(),
-// CHECK-NEXT:             s.count,
-// CHECK-NEXT:             s.bits[3],
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%d %d %d %d %ld %d %d\n".as_ptr(),
+// CHECK-NEXT:                 s.count,
+// CHECK-NEXT:                 s.bits[3],
+// CHECK-NEXT:                 out,
+// CHECK-NEXT:                 calls,
+// CHECK-NEXT:                 total,
+// CHECK-NEXT:                 value,
+// CHECK-NEXT:                 helper(local),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {} {} {} {} {} {}",
+// CHECK-NEXT:             { s.count },
+// CHECK-NEXT:             { s.bits[3] },
 // CHECK-NEXT:             out,
-// CHECK-NEXT:             calls,
-// CHECK-NEXT:             total,
+// CHECK-NEXT:             unsafe { calls },
+// CHECK-NEXT:             unsafe { total },
 // CHECK-NEXT:             value,
-// CHECK-NEXT:             helper(local),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             unsafe { helper(local) }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -554,8 +584,5 @@ int main(void) {
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn helper([[ARG_0]]: i32) -> i32;
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_long;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

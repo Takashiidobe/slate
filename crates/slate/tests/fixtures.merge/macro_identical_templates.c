@@ -41,8 +41,9 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_identical_templates.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_identical_templates: 19 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_identical_templates: 19 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:counts: 2 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 4 function-like, 4 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro COUNT: 6 lifted, inline:
 // CHECK-NEXT:   macro NONZERO: 10 lifted, inline:
@@ -63,6 +64,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use core::ffi::c_long;
+// CHECK-NEXT: use slate_support::size_t;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
 // CHECK-NEXT:     argc: i32,
@@ -79,11 +85,19 @@ int main(void) {
 // CHECK-NEXT:     widths(2, 3);
 // CHECK-NEXT:     clears(core::ptr::addr_of_mut!(a), core::ptr::addr_of_mut!(b));
 // CHECK-NEXT:     clears(core::ptr::null_mut::<i32>(), core::ptr::null_mut::<c_long>());
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%ld %d %ld\n".as_ptr(), (total > 0) as c_long, a, b)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"%ld %d %ld\n".as_ptr(), (total > 0) as c_long, a, b)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{} {} {}", ((unsafe { total }) > 0) as c_long, a, b);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -171,9 +185,5 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut total: c_long = unsafe { core::mem::zeroed() };
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_long;
-// CHECK-NEXT: use slate_support::size_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

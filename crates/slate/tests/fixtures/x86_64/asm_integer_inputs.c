@@ -406,11 +406,7 @@ int main(void) {
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%ld %ld %ld %ld %d %d\n".as_ptr(), a, b, c, d, e, f)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {} {}", a, b, c, d, e, f);
 // CHECK-NEXT:     a + b
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -640,19 +636,14 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut pair: [i32; 2] = [8, 9];
 // CHECK-NEXT:     let mut slot: i64 = 0;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             same_int(-1),
-// CHECK-NEXT:             same_typedef(-2),
-// CHECK-NEXT:             same_short(-3) as i32,
-// CHECK-NEXT:             widened(-4, true),
-// CHECK-NEXT:             byte_register(-5),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         same_int(-1),
+// CHECK-NEXT:         same_typedef(-2),
+// CHECK-NEXT:         same_short(-3) as i32,
+// CHECK-NEXT:         widened(-4, true),
+// CHECK-NEXT:         byte_register(-5)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %d %c %ld %ld\n".as_ptr(),
@@ -665,55 +656,33 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), literals()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             chosen(0),
-// CHECK-NEXT:             chosen(1),
-// CHECK-NEXT:             negated(1i64 << 33i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", literals());
+// CHECK-NEXT:     println!("{} {} {}", chosen(0), chosen(1), negated(1i64 << 33i32));
 // CHECK-NEXT:     println!("{} {} {}", truth(2, 2), truth(0, 1), truth(3, 4));
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %ld\n".as_ptr(),
-// CHECK-NEXT:             statement_expression(4),
-// CHECK-NEXT:             from_macro(10),
-// CHECK-NEXT:             difference(
-// CHECK-NEXT:                 pair.as_mut_ptr() as *const i32,
-// CHECK-NEXT:                 pair.as_mut_ptr().add(2) as *const i32,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         statement_expression(4),
+// CHECK-NEXT:         from_macro(10),
+// CHECK-NEXT:         difference(
+// CHECK-NEXT:             pair.as_mut_ptr() as *const i32,
+// CHECK-NEXT:             unsafe { pair.as_mut_ptr().add(2) as *const i32 },
 // CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             tied_same(1),
-// CHECK-NEXT:             tied_sign(-3),
-// CHECK-NEXT:             tied_pointer(c"a".as_ptr()),
-// CHECK-NEXT:             tied_literal(),
-// CHECK-NEXT:             tied_static(-6),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             read_write(1),
-// CHECK-NEXT:             pinned_staged_twice(&mut slot, 21),
-// CHECK-NEXT:             rbx_input(-11),
-// CHECK-NEXT:             rbx_tied(-12),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         tied_same(1),
+// CHECK-NEXT:         tied_sign(-3),
+// CHECK-NEXT:         tied_pointer(c"a".as_ptr()),
+// CHECK-NEXT:         tied_literal(),
+// CHECK-NEXT:         tied_static(-6)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         read_write(1),
+// CHECK-NEXT:         pinned_staged_twice(&mut slot, 21),
+// CHECK-NEXT:         rbx_input(-11),
+// CHECK-NEXT:         rbx_tied(-12)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -255,16 +255,16 @@ int main(void) {
 // CHECK-NEXT:             };
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"grid %dx%d: size %zu tag %d total %d last %d\n".as_ptr(),
-// CHECK-NEXT:             rows,
-// CHECK-NEXT:             cols,
-// CHECK-NEXT:             (7u64.wrapping_add([[V_0]].wrapping_mul([[V_2]].wrapping_mul(4))) / 4)
-// CHECK-NEXT:                 .wrapping_mul(4),
-// CHECK-NEXT:             (*(g.as_mut_ptr() as *mut __SlateRecord_vla_record_members_c_25)).tag as i32,
-// CHECK-NEXT:             total,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "grid {}x{}: size {} tag {} total {} last {}",
+// CHECK-NEXT:         rows,
+// CHECK-NEXT:         cols,
+// CHECK-NEXT:         (7u64.wrapping_add([[V_0]].wrapping_mul([[V_2]].wrapping_mul(4))) / 4).wrapping_mul(4),
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             (*(g.as_mut_ptr() as *mut __SlateRecord_vla_record_members_c_25)).tag as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         total,
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *(((&raw mut (*(g.as_mut_ptr()
 // CHECK-NEXT:                         as *mut __SlateRecord_vla_record_members_c_25)).cells
 // CHECK-NEXT:                         as *mut {{\[\[}}i32; 0]; 0]) as *mut [i32; 0])
@@ -272,10 +272,9 @@ int main(void) {
 // CHECK-NEXT:                         ((rows - 1) as isize)
 // CHECK-NEXT:                             * ((([[V_2]] as usize) * core::mem::size_of::<i32>()) as isize),
 // CHECK-NEXT:                     ) as *mut i32)
-// CHECK-NEXT:                 .offset((cols - 1) as isize),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .offset((cols - 1) as isize)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn only_member(n: i32) {
@@ -312,28 +311,27 @@ int main(void) {
 // CHECK-NEXT:                 ) as *mut i32)
 // CHECK-NEXT:             .offset((n - 1) as isize) = 9;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"union %d: size %zu first %d last %d\n".as_ptr(),
-// CHECK-NEXT:             n,
-// CHECK-NEXT:             (3u64.wrapping_add(1u64.wrapping_mul([[V_0]].wrapping_mul(4))) / 4)
-// CHECK-NEXT:                 .wrapping_mul(4),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "union {}: size {} first {} last {}",
+// CHECK-NEXT:         n,
+// CHECK-NEXT:         (3u64.wrapping_add(1u64.wrapping_mul([[V_0]].wrapping_mul(4))) / 4).wrapping_mul(4),
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *(((&raw mut (*(u.as_mut_ptr() as *mut U)).ar as *mut {{\[\[}}i32; 0]; 1])
 // CHECK-NEXT:                         as *mut [i32; 0])
 // CHECK-NEXT:                     .byte_offset(
 // CHECK-NEXT:                         0 * ((([[V_0]] as usize) * core::mem::size_of::<i32>()) as isize),
 // CHECK-NEXT:                     ) as *mut i32)
-// CHECK-NEXT:                 .add(0),
+// CHECK-NEXT:                 .add(0)
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *(((&raw mut (*(u.as_mut_ptr() as *mut U)).ar as *mut {{\[\[}}i32; 0]; 1])
 // CHECK-NEXT:                         as *mut [i32; 0])
 // CHECK-NEXT:                     .byte_offset(
 // CHECK-NEXT:                         0 * ((([[V_0]] as usize) * core::mem::size_of::<i32>()) as isize),
 // CHECK-NEXT:                     ) as *mut i32)
-// CHECK-NEXT:                 .offset((n - 1) as isize),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .offset((n - 1) as isize)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn per_iteration() {
@@ -405,18 +403,16 @@ int main(void) {
 // CHECK-NEXT:     let last: *mut i32 = unsafe {
 // CHECK-NEXT:         ((&raw mut (*h).data as *mut [i32; 0]) as *mut i32).offset((n - 1) as isize)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"heap %d: size %zu id %ld last %d bytes %zu\n".as_ptr(),
-// CHECK-NEXT:             n,
-// CHECK-NEXT:             (15u64.wrapping_add([[V_0]].wrapping_mul(4)) / 8).wrapping_mul(8),
-// CHECK-NEXT:             (*h).id,
-// CHECK-NEXT:             *last,
-// CHECK-NEXT:             ((last as *mut i8).offset_from((h as *mut i8) as *mut i8) as i64) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "heap {}: size {} id {} last {} bytes {}",
+// CHECK-NEXT:         n,
+// CHECK-NEXT:         (15u64.wrapping_add([[V_0]].wrapping_mul(4)) / 8).wrapping_mul(8),
+// CHECK-NEXT:         unsafe { (*h).id },
+// CHECK-NEXT:         unsafe { *last },
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             ((last as *mut i8).offset_from((h as *mut i8) as *mut i8) as i64) as u64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { free(h as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -89,47 +89,79 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CLASSES_PD {
 // CHECK-NEXT:     ($a:expr, $m:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"pd %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n".as_ptr(),
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x01i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x02i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x04i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x08i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x10i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x20i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x40i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x80i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x66i32 }>($a) as i32,
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "pd {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x01i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x02i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x04i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x08i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x10i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x20i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x40i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x80i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x66i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_fpclass_pd_mask::<{ 0xffi32 }>($m, $a)
-// CHECK-NEXT:                     as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                     as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CLASSES_PS {
 // CHECK-NEXT:     ($a:expr, $m:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"ps %04x %04x %04x %04x %04x %04x %04x %04x %04x %04x\n".as_ptr(),
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x01i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x02i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x04i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x08i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x10i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x20i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x40i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x80i32 }>($a) as i32,
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x99i32 }>($a) as i32,
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "ps {:04x} {:04x} {:04x} {:04x} {:04x} {:04x} {:04x} {:04x} {:04x} {:04x}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x01i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x02i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x04i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x08i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x10i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x20i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x40i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x80i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x99i32 }>($a) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_fpclass_ps_mask::<{ 0xffi32 }>($m, $a)
-// CHECK-NEXT:                     as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                     as i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -185,26 +217,30 @@ int main(void) {
 // CHECK-NEXT:     CLASSES_PS!(a, m);
 // CHECK-NEXT:     CLASSES_PD!(b, m as u8);
 // CHECK-NEXT:     CLASSES_PD!(c, ((m as i32) >> 8i32) as u8);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"ps128 %x ps256 %x pd128 %x pd256 %x\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "ps128 {:x} ps256 {:x} pd128 {:x} pd256 {:x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm_fpclass_ps_mask::<{ 0x81i32 }>(
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_castps512_ps128(a),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_mask_fpclass_ps_mask::<{ 0x26i32 }>(
 // CHECK-NEXT:                 m as u8,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_castps512_ps256(a),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm_fpclass_pd_mask::<{ 0x18i32 }>(
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_castpd512_pd128(c),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_fpclass_pd_mask::<{ 0x06i32 }>(
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_castpd512_pd256(b),
-// CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let idx: core::arch::x86_64::__m256i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_loadu_si256(
 // CHECK-NEXT:             (index.as_ptr() as *const core::simd::Simd<i64, 4>)

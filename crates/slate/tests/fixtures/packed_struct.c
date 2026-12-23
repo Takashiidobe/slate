@@ -45,26 +45,17 @@ int main(void) {
 // CHECK-NEXT:     p.a = 1;
 // CHECK-NEXT:     p.b = 0x11223344;
 // CHECK-NEXT:     p.c = 2;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<Packed>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<Packed>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::offset_of!(Packed, a) as u64,
-// CHECK-NEXT:             core::mem::offset_of!(Packed, b) as u64,
-// CHECK-NEXT:             core::mem::offset_of!(Packed, c) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         core::mem::size_of::<Packed>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<Packed>() as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         core::mem::offset_of!(Packed, a) as u64,
+// CHECK-NEXT:         core::mem::offset_of!(Packed, b) as u64,
+// CHECK-NEXT:         core::mem::offset_of!(Packed, c) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %x %d\n".as_ptr(), p.a as i32, p.b, p.c as i32)
 // CHECK-NEXT:     };

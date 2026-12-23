@@ -66,18 +66,9 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     argv;
 // CHECK-NEXT:     let x: u32 = 0x12345678u32.wrapping_mul(argc as u32);
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("bmi1") {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"bextr %u\n".as_ptr(), field(x, 4, 8)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("bextr {}", unsafe { field(x, 4, 8) });
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"bextr %u\n".as_ptr(),
-// CHECK-NEXT:                 (x >> 4i32 & 0xff).wrapping_add(x >> 8i32 & 0xff),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("bextr {}", (x >> 4i32 & 0xff).wrapping_add(x >> 8i32 & 0xff));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "popcnt {}",

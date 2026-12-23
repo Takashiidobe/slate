@@ -111,23 +111,20 @@ int main(void) {
 // CHECK-NEXT:     lamp.color = next(lamp.color);
 // CHECK-NEXT:     let mut size: u8 = lamp.size;
 // CHECK-NEXT:     size = (((size as i32) + 3) as u8) as u8;
-// CHECK-NEXT:     println!("{} {} {} {}", sum, lamp.state, lamp.color, size as i32);
+// CHECK-NEXT:     println!("{} {} {} {}", sum, lamp.state as i32, lamp.color as i32, size as i32);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         unsafe { favorite },
+// CHECK-NEXT:         unsafe { favorite as i32 },
 // CHECK-NEXT:         unsafe { levels[0] },
 // CHECK-NEXT:         unsafe { levels[1] },
 // CHECK-NEXT:         unsafe { levels[2] }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<u32>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<u8>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<Lamp>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<u32>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<u8>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<Lamp>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { (levels[0] as u32).wrapping_add(favorite) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

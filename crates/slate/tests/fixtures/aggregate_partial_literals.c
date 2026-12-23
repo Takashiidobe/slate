@@ -340,11 +340,13 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {}", large.0[0], large.0[20], large.0[39]);
 // CHECK-NEXT:     let mut zeros: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
-// CHECK-NEXT:     let __slate_printf_arg0 = nonzero_bytes(
-// CHECK-NEXT:         zeros.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:         core::mem::size_of::<[i8; 64]>() as u64,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         nonzero_bytes(
+// CHECK-NEXT:             zeros.0.as_mut_ptr() as *const (),
+// CHECK-NEXT:             core::mem::size_of::<[i8; 64]>() as u64,
+// CHECK-NEXT:         )
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     let bits: Flags = {
 // CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: Flags = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]].__slate_bits_0.__set_count(9u32);
@@ -362,26 +364,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let holder: Holder = Holder { id: 12, ..Holder::ZERO };
 // CHECK-NEXT:     let tagged: Tagged = Tagged { id: 13, ..Tagged::ZERO };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %ld\n".as_ptr(), padded.tag as i32, padded.value)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %d %ld\n".as_ptr(),
-// CHECK-NEXT:             holder.id,
-// CHECK-NEXT:             holder.inner.tag as i32,
-// CHECK-NEXT:             holder.inner.value,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%lld %lld\n".as_ptr(), tagged.id, tagged.word.whole)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", padded.tag as i32, padded.value);
+// CHECK-NEXT:     println!("{} {} {}", holder.id, holder.inner.tag as i32, holder.inner.value);
+// CHECK-NEXT:     println!("{} {}", tagged.id, unsafe { tagged.word.whole });
 // CHECK-NEXT:     let mut same: Shape = Shape {
 // CHECK-NEXT:         size: Point { y: 4, ..Point::ZERO },
 // CHECK-NEXT:         tags: [0, 6, 0, 0],

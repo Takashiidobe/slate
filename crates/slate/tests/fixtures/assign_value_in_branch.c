@@ -32,9 +32,7 @@ int main() {
 // CHECK-NEXT:     let mut x: u64 = 10;
 // CHECK-NEXT:     let a: u64 = bump(&mut x, 1);
 // CHECK-NEXT:     let b: u64 = bump(&mut x, 0);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu %lu %lu\n".as_ptr(), a, b, x) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", a, b, x);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

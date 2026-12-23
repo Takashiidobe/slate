@@ -89,29 +89,35 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld %lld %llu %llu %lld %llu\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::arm::vget_lane_s64::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<i64, core::arch::arm::int64x1_t>(sum),
-// CHECK-NEXT:             ) as i64,
+// CHECK-NEXT:             ) as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::arm::vget_lane_s64::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<i64, core::arch::arm::int64x1_t>(shifted),
-// CHECK-NEXT:             ) as i64,
-// CHECK-NEXT:             core::arch::arm::vgetq_lane_u64::<{ 1i32 }>(pair) as u64,
+// CHECK-NEXT:             ) as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { core::arch::arm::vgetq_lane_u64::<{ 1i32 }>(pair) as u64 },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::arm::vget_lane_u64::<{ 0i32 }>(
 // CHECK-NEXT:                 core::arch::arm::vget_high_u64(pair),
-// CHECK-NEXT:             ) as u64,
+// CHECK-NEXT:             ) as u64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::arm::vget_lane_s64::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<i64, core::arch::arm::int64x1_t>(selected),
-// CHECK-NEXT:             ) as i64,
+// CHECK-NEXT:             ) as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::arm::vget_lane_u64::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<u64, core::arch::arm::uint64x1_t>(widened),
-// CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as u64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let r: core::arch::arm::float32x2_t = unsafe {
 // CHECK-NEXT:         fused(
 // CHECK-NEXT:             core::arch::arm::vdup_n_f32(1.5f32),

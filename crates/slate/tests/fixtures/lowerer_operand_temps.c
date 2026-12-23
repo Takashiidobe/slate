@@ -279,9 +279,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_2]] as u32) as i128) != [[T_2]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %u\n".as_ptr(), status, word) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", status, word);
 // CHECK-NEXT:     status = ({
 // CHECK-NEXT:         let [[T_3:__t[0-9]+]]: i128 = (c as i128) * (d as i128);
 // CHECK-NEXT:         unsafe {
@@ -289,9 +287,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_3]] as i64) as i128) != [[T_3]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %lld\n".as_ptr(), status, wide) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", status, wide);
 // CHECK-NEXT:     status = ({
 // CHECK-NEXT:         let [[T_4:__t[0-9]+]]: i128 = d as i128;
 // CHECK-NEXT:         let [[T_5:__t[0-9]+]]: i128 = d as i128;
@@ -301,9 +297,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         [[T_4]].checked_mul([[T_5]]).is_none() || (([[T_6]] as i64) as i128) != [[T_6]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %lld\n".as_ptr(), status, wide) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", status, wide);
 // CHECK-NEXT:     status = ({
 // CHECK-NEXT:         let [[T_7:__t[0-9]+]]: i128 = (c as i128) * (c as i128);
 // CHECK-NEXT:         unsafe {
@@ -311,9 +305,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_7]] as u64) as i128) != [[T_7]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %llu\n".as_ptr(), status, unsigned_wide) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", status, unsigned_wide);
 // CHECK-NEXT:     status = ({
 // CHECK-NEXT:         let [[T_8:__t[0-9]+]]: i128 = (d as i128) - (c as i128);
 // CHECK-NEXT:         unsafe {
@@ -321,9 +313,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_8]] as i64) as i128) != [[T_8]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %lld\n".as_ptr(), status, wide) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", status, wide);
 // CHECK-NEXT:     status = ({
 // CHECK-NEXT:         let [[T_9:__t[0-9]+]]: i128 = (a as i128) + (b as i128);
 // CHECK-NEXT:         unsafe {
@@ -413,36 +403,21 @@ int main(void) {
 // CHECK-NEXT:                     as u32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %u %u\n".as_ptr(),
-// CHECK-NEXT:             local.__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:             local.__slate_bits_0.__get_b(),
-// CHECK-NEXT:             local.__slate_bits_0.__get_c() as i32,
-// CHECK-NEXT:             local.__slate_bits_0.__get_d() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %u %u\n".as_ptr(),
-// CHECK-NEXT:             (*flags).__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:             (*flags).__slate_bits_0.__get_b(),
-// CHECK-NEXT:             (*flags).__slate_bits_0.__get_c() as i32,
-// CHECK-NEXT:             (*flags).__slate_bits_0.__get_d() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u\n".as_ptr(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(shared.__slate_bits_0)).__get_c() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         local.__slate_bits_0.__get_a(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_b(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_c(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_d()
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { (*flags).__slate_bits_0.__get_a() },
+// CHECK-NEXT:         unsafe { (*flags).__slate_bits_0.__get_b() },
+// CHECK-NEXT:         unsafe { (*flags).__slate_bits_0.__get_c() },
+// CHECK-NEXT:         unsafe { (*flags).__slate_bits_0.__get_d() }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{}", unsafe { (*core::ptr::addr_of!(shared.__slate_bits_0)).__get_c() });
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn dispatch(mut x: i32, y: i32) -> i32 {

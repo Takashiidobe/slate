@@ -218,23 +218,15 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut o: outer = outer { tag: 0, ..outer::ZERO };
 // CHECK-NEXT:     let mut counter: i32 = 0;
-// CHECK-NEXT:     let __slate_printf_arg0 = post(&mut p, 1);
-// CHECK-NEXT:     let __slate_printf_arg1 = pre(&mut p, 2);
-// CHECK-NEXT:     let __slate_printf_arg2 = compound(&mut p, 3);
-// CHECK-NEXT:     println!("{} {} {}", __slate_printf_arg0, __slate_printf_arg1, __slate_printf_arg2);
-// CHECK-NEXT:     let __slate_printf_arg0 = called_index(&mut p, &mut counter);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, counter);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %lld %d\n".as_ptr(),
-// CHECK-NEXT:             grid(&mut p, 1, 2) as i32,
-// CHECK-NEXT:             wide(&mut h, 1),
-// CHECK-NEXT:             nested(&mut o, 1, 3),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let __slate_printf_arg0 = explicit_address(&mut p);
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!("{} {} {}", post(&mut p, 1), pre(&mut p, 2), compound(&mut p, 3));
+// CHECK-NEXT:     println!("{} {}", called_index(&mut p, &mut counter), counter);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         grid(&mut p, 1, 2) as i32,
+// CHECK-NEXT:         wide(&mut h, 1),
+// CHECK-NEXT:         nested(&mut o, 1, 3)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{}", explicit_address(&mut p));
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {

@@ -45,25 +45,29 @@ int main(void) {
 // CHECK-NEXT:         core::sync::atomic::AtomicI64::from_ptr(core::ptr::addr_of_mut!(i64) as *mut i64)
 // CHECK-NEXT:             .swap(1234567890123i64, core::sync::atomic::Ordering::Acquire)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %u %lld %u %d %u %lld\n".as_ptr(),
-// CHECK-NEXT:             old_u8 as i32,
-// CHECK-NEXT:             old_i8 as i32,
-// CHECK-NEXT:             old_u32,
-// CHECK-NEXT:             old_i64,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         old_u8 as i32,
+// CHECK-NEXT:         old_i8 as i32,
+// CHECK-NEXT:         old_u32,
+// CHECK-NEXT:         old_i64,
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicU8::from_ptr(core::ptr::addr_of!(u8) as *mut u8)
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst) as i32,
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI8::from_ptr(core::ptr::addr_of!(i8) as *mut i8)
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst) as i32,
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicU32::from_ptr(core::ptr::addr_of!(u32) as *mut u32)
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI64::from_ptr(core::ptr::addr_of!(i64) as *mut i64)
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

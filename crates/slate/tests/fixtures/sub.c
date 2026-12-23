@@ -22,9 +22,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", isub(10, 25));
 // CHECK-NEXT:     let u: u32 = 3;
 // CHECK-NEXT:     let w: u32 = 10;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u.wrapping_sub(w)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", u.wrapping_sub(w));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

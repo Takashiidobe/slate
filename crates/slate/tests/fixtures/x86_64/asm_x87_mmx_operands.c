@@ -579,14 +579,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llx\n".as_ptr(),
-// CHECK-NEXT:             add_words(0x0001000200030004, 0x001000200030ffff),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:x}", add_words(0x0001000200030004, 0x001000200030ffff));
 // CHECK-NEXT:     println!("{}", add_dwords(5, -7));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

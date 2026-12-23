@@ -31,35 +31,18 @@ int main(void) {
 // CHECK-NEXT:     let j: i64 = 123456789;
 // CHECK-NEXT:     let ju: u64 = 123456789;
 // CHECK-NEXT:     let t: i64 = -7;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%hd %hu %hhd %hhu %jd %ju %td\n".as_ptr(),
-// CHECK-NEXT:             s as i32,
-// CHECK-NEXT:             us as i32,
-// CHECK-NEXT:             c as i32,
-// CHECK-NEXT:             uc as i32,
-// CHECK-NEXT:             j,
-// CHECK-NEXT:             ju,
-// CHECK-NEXT:             t,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {} {} {}", s as i32, us as i32, c as i32, uc as i32, j, ju, t);
 // CHECK-NEXT:     let full_int: i32 = 300;
 // CHECK-NEXT:     let negative: i32 = -1;
 // CHECK-NEXT:     let wide: u32 = 70000;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%hhd %hhd %hhu %hd %hu\n".as_ptr(),
-// CHECK-NEXT:             full_int,
-// CHECK-NEXT:             uc as i32,
-// CHECK-NEXT:             negative,
-// CHECK-NEXT:             wide,
-// CHECK-NEXT:             wide,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         full_int as i8,
+// CHECK-NEXT:         uc as i8,
+// CHECK-NEXT:         negative as u8,
+// CHECK-NEXT:         wide as i16,
+// CHECK-NEXT:         wide as u16
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

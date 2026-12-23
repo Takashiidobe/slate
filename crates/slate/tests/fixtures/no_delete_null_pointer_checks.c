@@ -136,22 +136,15 @@ int main(void) {
 // CHECK-NEXT:     let wire: wire = wire { tag: b'w' as i8, length: 9 };
 // CHECK-NEXT:     let mut out: i32 = 0;
 // CHECK-NEXT:     store_then_check(&mut out, 10);
-// CHECK-NEXT:     let __slate_printf_arg0 = load_then_check(unsafe { values.as_mut_ptr().add(1) });
-// CHECK-NEXT:     let __slate_printf_arg2 = index_then_check(values.as_mut_ptr() as *const i32, 3);
-// CHECK-NEXT:     let __slate_printf_arg5 = call_or_zero(
-// CHECK-NEXT:         Some(unchecked),
-// CHECK-NEXT:         unsafe { values.as_mut_ptr().add(0) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let __slate_printf_arg6 = call_or_zero(None, unsafe { values.as_mut_ptr().add(0) });
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {}",
-// CHECK-NEXT:         __slate_printf_arg0,
+// CHECK-NEXT:         load_then_check(unsafe { values.as_mut_ptr().add(1) }),
 // CHECK-NEXT:         field_then_check(&pair),
-// CHECK-NEXT:         __slate_printf_arg2,
-// CHECK-NEXT:         out,
+// CHECK-NEXT:         index_then_check(values.as_mut_ptr() as *const i32, 3),
+// CHECK-NEXT:         { out },
 // CHECK-NEXT:         packed_then_check(&wire),
-// CHECK-NEXT:         __slate_printf_arg5,
-// CHECK-NEXT:         __slate_printf_arg6
+// CHECK-NEXT:         call_or_zero(Some(unchecked), unsafe { values.as_mut_ptr().add(0) }),
+// CHECK-NEXT:         call_or_zero(None, unsafe { values.as_mut_ptr().add(0) })
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

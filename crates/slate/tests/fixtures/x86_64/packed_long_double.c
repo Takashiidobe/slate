@@ -370,18 +370,13 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let same: P = p;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<P>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<Q>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<Empty>() as u64,
-// CHECK-NEXT:             1u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<P>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<Q>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<Empty>() as u64,
+// CHECK-NEXT:         1u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_printf__ri32_pi8_i32_f80_i32_i32(
 // CHECK-NEXT:             c"%c %.2Lf %u %u\n".as_ptr(),

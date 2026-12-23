@@ -195,12 +195,12 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..48i32 {
 // CHECK-NEXT:         sum = sum.wrapping_add(back[i as usize] as u32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), sum) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let __slate_printf_arg0 = pick(r#in.as_mut_ptr() as *const i32, 0);
-// CHECK-NEXT:     let __slate_printf_arg1 = pick(r#in.as_mut_ptr() as *const i32, 1);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
+// CHECK-NEXT:     println!("{}", sum);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         pick(r#in.as_mut_ptr() as *const i32, 0),
+// CHECK-NEXT:         pick(r#in.as_mut_ptr() as *const i32, 1)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut f: [f32; 8] = [
 // CHECK-NEXT:         0.5f32, 1.5f32, 2.5f32, 3.5f32, 4.5f32, 5.5f32, 6.5f32, 7.5f32,
 // CHECK-NEXT:     ];

@@ -145,28 +145,15 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u %d\n".as_ptr(),
-// CHECK-NEXT:             state.warn_all as i32,
-// CHECK-NEXT:             state.warn_error as i32,
-// CHECK-NEXT:             state.nested.flags[2] as u32,
-// CHECK-NEXT:             (state.tail & 0xff) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         state.warn_all as i32,
+// CHECK-NEXT:         state.warn_error as i32,
+// CHECK-NEXT:         state.nested.flags[2] as u32,
+// CHECK-NEXT:         (state.tail & 0xff) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let span: u8 = NULL_OFFSETOF!().wrapping_sub(NULL_OFFSETOF__2!()) as u8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %u %u\n".as_ptr(),
-// CHECK-NEXT:             tail_offset,
-// CHECK-NEXT:             narrow_offset,
-// CHECK-NEXT:             span as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", unsafe { tail_offset }, unsafe { narrow_offset }, span as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -98,8 +98,7 @@ int main(void) {
 // CHECK-NEXT:         check(core::ptr::null::<i8>())
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", check_const());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), length_after()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", length_after());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

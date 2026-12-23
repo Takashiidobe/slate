@@ -346,28 +346,28 @@ int main(void) {
 // CHECK-NEXT:     let d: core::arch::aarch64::int32x4_t = unsafe {
 // CHECK-NEXT:         dot(core::arch::aarch64::vdupq_n_s32(1i32), b, c)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %d\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(d),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(d) },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 1i32 }>(
 // CHECK-NEXT:                 udot(
 // CHECK-NEXT:                     core::arch::aarch64::vdupq_n_u32(1u32),
 // CHECK-NEXT:                     core::arch::aarch64::vdupq_n_u8(200u8),
 // CHECK-NEXT:                     core::arch::aarch64::vdupq_n_u8(3u8),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vget_lane_s32::<{ 1i32 }>(
 // CHECK-NEXT:                 dot64(
 // CHECK-NEXT:                     core::arch::aarch64::vdup_n_s32(5i32),
 // CHECK-NEXT:                     core::arch::aarch64::vdup_n_s8(7i8),
 // CHECK-NEXT:                     core::arch::aarch64::vdup_n_s8(-1i8),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         unsafe {
@@ -401,17 +401,13 @@ int main(void) {
 // CHECK-NEXT:     let s: core::arch::aarch64::uint32x4_t = unsafe {
 // CHECK-NEXT:         shas1(shas0(sha2(sha(x, y, z), y, z), x), y, z)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %08x %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(s),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 1i32 }>(s),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 2i32 }>(s),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(s),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {:08x} {:08x} {:08x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(s) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 1i32 }>(s) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 2i32 }>(s) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(s) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let k: core::arch::aarch64::uint8x16_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vdupq_n_u8(0x5au8)
 // CHECK-NEXT:     };
@@ -424,16 +420,12 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let e: core::arch::aarch64::uint8x16_t = unsafe { aesd(aes(p, k), k) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%02x %02x %02x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u8::<{ 0i32 }>(e) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u8::<{ 7i32 }>(e) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u8::<{ 15i32 }>(e) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:02x} {:02x} {:02x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u8::<{ 0i32 }>(e) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u8::<{ 7i32 }>(e) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u8::<{ 15i32 }>(e) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let f: core::arch::aarch64::float32x4_t = core::arch::aarch64::float32x4_t::from(
 // CHECK-NEXT:         core::simd::Simd::from_array([1.5f32, -2.0f32, 3.25f32, 4.0f32]),
 // CHECK-NEXT:     );
@@ -489,15 +481,11 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %08x\n".as_ptr(),
-// CHECK-NEXT:             crc(0xffffffff, 0x61),
-// CHECK-NEXT:             crcs(0x12345678, 48879, 0xdeadbeef, 0x0123456789abcdef),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {:08x}",
+// CHECK-NEXT:         unsafe { crc(0xffffffff, 0x61) },
+// CHECK-NEXT:         unsafe { crcs(0x12345678, 48879, 0xdeadbeef, 0x0123456789abcdef) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let u: core::arch::aarch64::uint64x2_t = core::arch::aarch64::uint64x2_t::from(
 // CHECK-NEXT:         core::simd::Simd::from_array([0x0123456789abcdefu64, 0xfedcba9876543210u64]),
 // CHECK-NEXT:     );
@@ -506,30 +494,22 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let w5: core::arch::aarch64::uint64x2_t = unsafe { sha512(u, v, u) };
 // CHECK-NEXT:     let ra: core::arch::aarch64::uint64x2_t = unsafe { rax(u, v) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%016llx %016llx %016llx %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u64::<{ 0i32 }>(w5) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u64::<{ 1i32 }>(w5) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u64::<{ 0i32 }>(ra) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u64::<{ 1i32 }>(ra) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:016x} {:016x} {:016x} {:016x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u64::<{ 0i32 }>(w5) as u64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u64::<{ 1i32 }>(w5) as u64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u64::<{ 0i32 }>(ra) as u64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u64::<{ 1i32 }>(ra) as u64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let s1: core::arch::aarch64::uint32x4_t = unsafe { sha1s(x, y, z) };
 // CHECK-NEXT:     let s4: core::arch::aarch64::uint32x4_t = unsafe { sm4(x, y) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %08x %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(s1),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(s1),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(s4),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(s4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {:08x} {:08x} {:08x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(s1) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(s1) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(s4) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(s4) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let e3: core::arch::aarch64::uint8x16_t = unsafe {
 // CHECK-NEXT:         eor3(p, k, core::arch::aarch64::vdupq_n_u8(0x0fu8))
 // CHECK-NEXT:     };
@@ -540,16 +520,12 @@ int main(void) {
 // CHECK-NEXT:             core::arch::aarch64::vdupq_n_s16(0x00ffi16),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%02x %02x %d\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u8::<{ 0i32 }>(e3) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u8::<{ 9i32 }>(e3) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s16::<{ 5i32 }>(e4) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:02x} {:02x} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u8::<{ 0i32 }>(e3) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u8::<{ 9i32 }>(e3) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s16::<{ 5i32 }>(e4) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let rz: core::arch::aarch64::float32x2_t = unsafe {
 // CHECK-NEXT:         r32z(
 // CHECK-NEXT:             core::arch::aarch64::float32x2_t::from(

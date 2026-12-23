@@ -63,9 +63,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", b[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c" %02x".as_ptr(), b[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -182,20 +181,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqrdmulhq_lane_s32".as_ptr(), core::ptr::addr_of_mut!(r32) as *const (), 16);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"scalar %d %d %d %lld %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vqaddb_s8(100i8, *s.add(0) as i8) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vqsubh_s16(*s.add(1), 30000i16) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vqabss_s32(*w.add(0)),
-// CHECK-NEXT:             core::arch::aarch64::vqshld_s64(*w.add(1) as i64, 40i64) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vqmovns_s32(*w.add(2)) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vqdmulhs_s32(*w.add(3), *w.add(4)),
-// CHECK-NEXT:             core::arch::aarch64::vqrshls_s32(*w.add(5), -4i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "scalar {} {} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqaddb_s8(100i8, *s.add(0) as i8) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqsubh_s16(*s.add(1), 30000i16) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqabss_s32(*w.add(0)) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqshld_s64(*w.add(1) as i64, 40i64) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqmovns_s32(*w.add(2)) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqdmulhs_s32(*w.add(3), *w.add(4)) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqrshls_s32(*w.add(5), -4i32) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

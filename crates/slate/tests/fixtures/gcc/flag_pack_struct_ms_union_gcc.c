@@ -180,11 +180,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..size {
+// CHECK-NEXT:         print!(" {:02x}", unsafe { *bytes.add(i as usize) as i32 });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c" %02x".as_ptr(), *bytes.add(i as usize) as i32)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -273,19 +270,15 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(held) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<__SlateRecord_flag_pack_struct_ms_union_gcc_c_21>() as u64,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %llx %x %x\n".as_ptr(),
-// CHECK-NEXT:             two[0].__slate_bits_0.__get_a(),
-// CHECK-NEXT:             two[1].__slate_bits_1.__get_b() as i32,
-// CHECK-NEXT:             two[2].__slate_bits_2.__get_c() as i32,
-// CHECK-NEXT:             five[0].__slate_bits_0.__get_a(),
-// CHECK-NEXT:             five[1].__slate_bits_1.__get_b() as i32,
-// CHECK-NEXT:             mix[1].__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {:x} {:x} {:x}",
+// CHECK-NEXT:         unsafe { two[0].__slate_bits_0.__get_a() },
+// CHECK-NEXT:         unsafe { two[1].__slate_bits_1.__get_b() as i32 },
+// CHECK-NEXT:         unsafe { two[2].__slate_bits_2.__get_c() as i32 },
+// CHECK-NEXT:         unsafe { five[0].__slate_bits_0.__get_a() },
+// CHECK-NEXT:         unsafe { five[1].__slate_bits_1.__get_b() as i32 },
+// CHECK-NEXT:         unsafe { mix[1].__slate_bits_0.__get_a() as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

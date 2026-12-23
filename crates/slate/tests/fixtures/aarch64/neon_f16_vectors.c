@@ -179,16 +179,12 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let g: core::arch::aarch64::uint16x8_t = unsafe { gt(a, b) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"gt %x %x %x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 0i32 }>(g) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 4i32 }>(g) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 6i32 }>(g) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "gt {:x} {:x} {:x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u16::<{ 0i32 }>(g) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u16::<{ 4i32 }>(g) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u16::<{ 6i32 }>(g) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let w: core::arch::aarch64::float32x4_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vcvt_f32_f16(core::arch::aarch64::vget_high_f16(a))
 // CHECK-NEXT:     };
@@ -237,15 +233,14 @@ int main(void) {
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(lanes) },
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s32::<{ 3i32 }>(lanes) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"bits %04x\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "bits {:04x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 0i32 }>(
 // CHECK-NEXT:                 core::arch::aarch64::vreinterpretq_u16_f16(add(a, b)),
-// CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

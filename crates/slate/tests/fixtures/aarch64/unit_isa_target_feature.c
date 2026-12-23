@@ -96,20 +96,20 @@ int main(void) {
 // CHECK-NEXT:         c = unsafe { pick().unwrap()(c, v) };
 // CHECK-NEXT:         v = ((v as i32) + 1) as u8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %08x\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {:08x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(
 // CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(r),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 3i32 }>(
 // CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(r),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             c,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         c
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

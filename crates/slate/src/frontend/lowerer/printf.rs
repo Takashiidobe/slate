@@ -1,5 +1,6 @@
-use slate_analysis::PrintfFormat;
+use slate_analysis::{PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix};
 use slate_ir::target_info::TargetOs;
+use slate_parser::ast::NodeId;
 
 use super::*;
 use crate::backend::rust_ast::{Ident, LocalOrigin, Path, Unsafe};
@@ -29,7 +30,26 @@ impl FunctionLowerer<'_, '_> {
             .collect::<Result<Vec<_>>>();
         let mut lowered = std::mem::replace(&mut self.pending, outer);
         let values = values.map_err(|error| error.used_at(Site::of(statement)))?;
-        let print = print_macro(plan, values, !self.macro_template_check, &mut lowered);
+        let integers = plan.pieces.iter().filter_map(|piece| match piece {
+            PrintfPiece::Integer(integer) => Some(integer),
+            PrintfPiece::Literal(_) => None,
+        });
+        let mut printed = Vec::with_capacity(values.len());
+        for (index, (value, integer)) in values.into_iter().zip(integers).enumerate() {
+            printed.push(match integer.cast {
+                Some(ty) => Expr::cast(value, self.lower_type(&ir::Type::Numeric(ty))?),
+                None if borrows_place(&value)
+                    && self.read_may_change(&arguments[index + 1], &arguments[index + 2..]) =>
+                {
+                    Expr::Block(Box::new(rust::Block {
+                        stmts: Vec::new(),
+                        tail: Some(Box::new(value)),
+                    }))
+                }
+                None => value,
+            });
+        }
+        let print = print_macro(plan, printed);
         let flushed = leaves_stdout_flushed(&print);
         if self.tables.facts.c_stdout_pending() {
             lowered.push(c_stdout_flush_stmt());
@@ -39,6 +59,14 @@ impl FunctionLowerer<'_, '_> {
             lowered.push(stdout_flush_stmt());
         }
         Ok(Some(lowered))
+    }
+
+    fn read_may_change(&self, argument: &ir::Value, later: &[ir::Value]) -> bool {
+        later.iter().any(may_write)
+            && read_object(argument)
+                .and_then(|object| self.tables.facts.binding(object))
+                .and_then(|facts| facts.mutability.as_ref())
+                .is_none_or(|fact| fact.exposed)
     }
 
     pub(super) fn writes_stdout(&self, statement: &ir::Statement) -> bool {
@@ -94,28 +122,90 @@ pub(super) fn c_stdout_flush_stmt() -> Stmt {
     ))
 }
 
-fn contains_mut_borrow(expr: &Expr) -> bool {
-    match expr {
-        Expr::Ref { mutable: true, .. } => true,
-        Expr::Ref { .. } | Expr::AddrOf { .. } => false,
-        Expr::Unary { expr, .. } | Expr::Cast { expr, .. } => contains_mut_borrow(expr),
-        Expr::Field { base, .. } | Expr::TupleField { base, .. } => contains_mut_borrow(base),
-        Expr::Index { base, index } => contains_mut_borrow(base) || contains_mut_borrow(index),
-        Expr::Binary { lhs, rhs, .. } => contains_mut_borrow(lhs) || contains_mut_borrow(rhs),
-        Expr::Call { func, args, .. } => {
-            contains_mut_borrow(func) || args.iter().any(contains_mut_borrow)
-        }
-        Expr::MethodCall { method, .. } if method.as_str() == "as_mut_ptr" => true,
-        Expr::MethodCall { recv, args, .. } | Expr::MethodCallGeneric { recv, args, .. } => {
-            contains_mut_borrow(recv) || args.iter().any(contains_mut_borrow)
-        }
-        Expr::Block(block) => block.tail.as_deref().is_some_and(contains_mut_borrow),
-        _ => false,
+fn element_array(place: &ir::Place) -> Option<(NodeId, &ir::Place)> {
+    let mut pointer = match &place.kind {
+        PlaceKind::Index { base, .. } | PlaceKind::Deref(base) => base,
+        _ => return None,
+    };
+    loop {
+        pointer = match &pointer.node.value {
+            ValueKind::ArrayDecay { place, .. } => return Some((pointer.node.id, place)),
+            ValueKind::PointerOffset { pointer, .. } => pointer,
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "an index through any other pointer does not name its array"
+            )]
+            _ => return None,
+        };
     }
 }
 
-fn needs_hoist(expr: &Expr) -> bool {
-    !matches!(expr, Expr::Ref { .. }) && contains_mut_borrow(expr)
+fn may_write(value: &ir::Value) -> bool {
+    #[derive(Default)]
+    struct Writes {
+        elements: HashSet<NodeId>,
+        found: bool,
+    }
+
+    impl ir::ReadVisitor for Writes {
+        fn place(&mut self, place: &ir::Place) {
+            self.elements
+                .extend(element_array(place).map(|(decay, _)| decay));
+        }
+
+        fn value(&mut self, value: &ir::Value) {
+            self.found |= match &value.node.value {
+                ValueKind::Call { .. } | ValueKind::Store { .. } | ValueKind::AddressOf(_) => true,
+                ValueKind::ArrayDecay { .. } => !self.elements.contains(&value.node.id),
+                #[expect(
+                    slate::sensitive_wildcard,
+                    reason = "other values neither write nor take an address themselves"
+                )]
+                _ => false,
+            };
+        }
+    }
+
+    let mut writes = Writes::default();
+    ir::walk_value_ref(value, &mut writes);
+    writes.found
+}
+
+fn read_object(value: &ir::Value) -> Option<BindingId> {
+    match &value.node.value {
+        ValueKind::Read { place, .. } => {
+            let mut place = place;
+            loop {
+                place = match &place.kind {
+                    PlaceKind::Field { base, .. } => base,
+                    PlaceKind::Index { .. } | PlaceKind::Deref(_) => element_array(place)?.1,
+                    _ => return asm::root_object(place),
+                };
+            }
+        }
+        ValueKind::Copy { operand, .. } | ValueKind::Convert { operand, .. } => {
+            read_object(operand)
+        }
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "other values are not read from an object the macro could borrow"
+        )]
+        _ => None,
+    }
+}
+
+fn borrows_place(expr: &Expr) -> bool {
+    match expr {
+        Expr::Var { unsafe_, .. } => !unsafe_.0,
+        Expr::Field { base, .. } | Expr::TupleField { base, .. } | Expr::Index { base, .. } => {
+            borrows_place(base)
+        }
+        Expr::Unary {
+            op: rust::UnaryOp::Deref(_),
+            ..
+        } => true,
+        _ => false,
+    }
 }
 
 fn push_literal(format: &mut String, literal: &str) {
@@ -127,43 +217,51 @@ fn push_literal(format: &mut String, literal: &str) {
     }
 }
 
-fn print_macro(
-    plan: &PrintfFormat,
-    values: Vec<Expr>,
-    hoist: bool,
-    hoisted: &mut Vec<Stmt>,
-) -> Stmt {
-    let (name, text) = match plan.literal.strip_suffix('\n') {
-        Some(text) => ("println", text),
-        None => ("print", plan.literal.as_str()),
-    };
-    let mut format = String::new();
-    let mut start = 0;
-    for &decimal in &plan.decimals {
-        push_literal(&mut format, &text[start..decimal]);
-        format.push_str("{}");
-        start = decimal + 2;
+fn push_integer(format: &mut String, integer: &PrintfInteger) {
+    let mut specification = String::new();
+    if integer.left && integer.width > 0 {
+        specification.push('<');
     }
-    push_literal(&mut format, &text[start..]);
-    let mut macro_args = vec![Expr::Str(format)];
-    for (index, arg) in values.into_iter().enumerate() {
-        if hoist && needs_hoist(&arg) {
-            let name = format!("__slate_printf_arg{index}");
-            hoisted.push(Stmt::local(
-                LocalOrigin::Synthetic,
-                name.clone(),
-                false,
-                None,
-                Some(arg),
-            ));
-            macro_args.push(Expr::var(Ident::from(name)));
-        } else {
-            macro_args.push(arg);
+    if integer.plus {
+        specification.push('+');
+    }
+    if integer.width > 0 {
+        if integer.zero {
+            specification.push('0');
+        }
+        specification.push_str(&integer.width.to_string());
+    }
+    specification.push_str(match integer.radix {
+        PrintfRadix::Decimal => "",
+        PrintfRadix::LowerHex => "x",
+        PrintfRadix::UpperHex => "X",
+        PrintfRadix::Octal => "o",
+    });
+    format.push('{');
+    if !specification.is_empty() {
+        format.push(':');
+        format.push_str(&specification);
+    }
+    format.push('}');
+}
+
+fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
+    let mut format = String::new();
+    for piece in &plan.pieces {
+        match piece {
+            PrintfPiece::Literal(literal) => push_literal(&mut format, literal),
+            PrintfPiece::Integer(integer) => push_integer(&mut format, integer),
         }
     }
+    let name = if format.ends_with('\n') {
+        format.pop();
+        "println"
+    } else {
+        "print"
+    };
     Stmt::Expr(Expr::Macro {
         name: name.into(),
-        args: macro_args,
+        args: std::iter::once(Expr::Str(format)).chain(values).collect(),
     })
 }
 

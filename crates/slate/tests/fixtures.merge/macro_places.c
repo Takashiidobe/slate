@@ -494,8 +494,8 @@ int main(void) {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {} {} {} {}",
 // CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(shaky)) },
-// CHECK-NEXT:             ro,
-// CHECK-NEXT:             deref_target,
+// CHECK-NEXT:             { ro },
+// CHECK-NEXT:             { deref_target },
 // CHECK-NEXT:             reads_only(3),
 // CHECK-NEXT:             writes_param(3)
 // CHECK-NEXT:         );

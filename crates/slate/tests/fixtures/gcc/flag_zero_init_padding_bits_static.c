@@ -146,9 +146,8 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(p as *const u8, bytes.0.as_mut_ptr(), n as usize)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!("{:02x}", bytes.0[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), bytes.0[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }

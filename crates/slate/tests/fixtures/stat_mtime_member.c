@@ -67,9 +67,7 @@ int main(void) {
 // CHECK-NEXT:     if (unsafe { stat(c"/dev/null".as_ptr(), core::ptr::addr_of_mut!(info)) }) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), info.st_mtime as i64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", info.st_mtime as i64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

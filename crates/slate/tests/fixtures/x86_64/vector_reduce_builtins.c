@@ -227,15 +227,12 @@ int main(void) {
 // CHECK-NEXT:         unsafe { __slate_intrinsic_9a56b33d8f4248b0(a) },
 // CHECK-NEXT:         unsafe { __slate_intrinsic_c5bcd0d7d8d03b90(a) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"ureduce %u %u %lld\n".as_ptr(),
-// CHECK-NEXT:             __slate_intrinsic_29954df4ca6da281(u),
-// CHECK-NEXT:             __slate_intrinsic_fd617c98b499a8ae(u),
-// CHECK-NEXT:             __slate_intrinsic_6b1441a4f890a44b(d) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "ureduce {} {} {}",
+// CHECK-NEXT:         unsafe { __slate_intrinsic_29954df4ca6da281(u) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_fd617c98b499a8ae(u) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_6b1441a4f890a44b(d) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         PRINT!(
 // CHECK-NEXT:             c"popcount".as_ptr() as *mut i8,
@@ -371,14 +368,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_extracti128_si256::<{ 1i32 }>(max),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"hi %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("hi {}", fold(out.0.as_mut_ptr() as *const i64, 2));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (out.0.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
@@ -386,14 +376,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_extracti128_si256::<{ 0i32 }>(max),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"lo %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("lo {}", fold(out.0.as_mut_ptr() as *const i64, 2));
 // CHECK-NEXT:     let floats: core::arch::x86_64::__m256 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_setr_ps(
 // CHECK-NEXT:             1i32 as f32,
@@ -457,16 +440,14 @@ int main(void) {
 // CHECK-NEXT:             1i64, 3i64, 7i64, -1i64, 0x5555i64, 0i64, 255i64, -9223372036854775808i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"popcnt %lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "popcnt {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_reduce_add_epi64(
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_popcnt_epi64(words),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let ints: core::arch::x86_64::__m512i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_set1_epi32(0x0f0f0f0fi32)
 // CHECK-NEXT:     };
@@ -493,14 +474,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_extracti64x4_epi64::<{ 1i32 }>(seq),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"x4 %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("x4 {}", fold(out.0.as_mut_ptr() as *const i64, 4));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(
 // CHECK-NEXT:             (out.0.as_mut_ptr() as *mut core::simd::Simd<i64, 4>)
@@ -508,14 +482,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_extracti64x4_epi64::<{ 0i32 }>(seq),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"x4 %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("x4 {}", fold(out.0.as_mut_ptr() as *const i64, 4));
 // CHECK-NEXT:     let floats: core::arch::x86_64::__m512 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_setr_ps(
 // CHECK-NEXT:             1e8f32,

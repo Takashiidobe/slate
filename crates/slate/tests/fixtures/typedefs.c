@@ -60,8 +60,7 @@ int main(void) {
 // CHECK-NEXT:     bx.tag = y;
 // CHECK-NEXT:     println!("{}", bx.value);
 // CHECK-NEXT:     println!("{}", bx.tag as i32);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), z) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", z);
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<i32>() as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

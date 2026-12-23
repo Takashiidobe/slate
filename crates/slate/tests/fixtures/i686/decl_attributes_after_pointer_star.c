@@ -62,17 +62,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 .wrapping_add(1);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             table[0],
-// CHECK-NEXT:             table[1],
-// CHECK-NEXT:             table[2],
-// CHECK-NEXT:             table[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { table[0] },
+// CHECK-NEXT:         unsafe { table[1] },
+// CHECK-NEXT:         unsafe { table[2] },
+// CHECK-NEXT:         unsafe { table[3] }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

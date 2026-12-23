@@ -38,28 +38,19 @@ int main(void) {
 // CHECK-NEXT:         [108i32, 111i32, 99i32, 97i32, 108i32, 0i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     buf.0[0] = 76;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %d %d\n".as_ptr(),
-// CHECK-NEXT:             wcslen(greeting) as u64,
-// CHECK-NEXT:             *greeting.add(5),
-// CHECK-NEXT:             *greeting.add(10),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %x %x %x\n".as_ptr(),
-// CHECK-NEXT:             *u16.add(0) as i32,
-// CHECK-NEXT:             *u16.add(2) as i32,
-// CHECK-NEXT:             *u32.add(0),
-// CHECK-NEXT:             *u32.add(1),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { wcslen(greeting) as u64 },
+// CHECK-NEXT:         unsafe { *greeting.add(5) },
+// CHECK-NEXT:         unsafe { *greeting.add(10) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {:x} {:x} {:x}",
+// CHECK-NEXT:         unsafe { *u16.add(0) as i32 },
+// CHECK-NEXT:         unsafe { *u16.add(2) as i32 },
+// CHECK-NEXT:         unsafe { *u32.add(0) },
+// CHECK-NEXT:         unsafe { *u32.add(1) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ls %zu\n".as_ptr(),

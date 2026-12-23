@@ -39,17 +39,13 @@ int main(void) {
 // CHECK-NEXT:     let out: core::simd::Simd<u16, 4> = <core::simd::Simd<u16, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vreinterpret_u16_f16(h) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%04x %04x %04x %04x\n".as_ptr(),
-// CHECK-NEXT:             out[0] as i32,
-// CHECK-NEXT:             out[1] as i32,
-// CHECK-NEXT:             out[2] as i32,
-// CHECK-NEXT:             out[3] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:04x} {:04x} {:04x} {:04x}",
+// CHECK-NEXT:         out[0] as i32,
+// CHECK-NEXT:         out[1] as i32,
+// CHECK-NEXT:         out[2] as i32,
+// CHECK-NEXT:         out[3] as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

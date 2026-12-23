@@ -70,27 +70,8 @@ int main(void) {
 // CHECK-NEXT:     let mut counter: u32 = 2147483647u32.wrapping_mul(2u32).wrapping_add(1);
 // CHECK-NEXT:     counter = counter.wrapping_add(1);
 // CHECK-NEXT:     let negated: u32 = top.wrapping_neg();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %llu %u %u\n".as_ptr(),
-// CHECK-NEXT:             top,
-// CHECK-NEXT:             zero,
-// CHECK-NEXT:             big,
-// CHECK-NEXT:             counter,
-// CHECK-NEXT:             negated,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %llu\n".as_ptr(),
-// CHECK-NEXT:             scale(0x80000001, 6),
-// CHECK-NEXT:             mix(42) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {}", top, zero, big, counter, negated);
+// CHECK-NEXT:     println!("{} {}", scale(0x80000001, 6), mix(42) as u64);
 // CHECK-NEXT:     let mut narrow: i32 = 0;
 // CHECK-NEXT:     let mut wide: i64 = 0;
 // CHECK-NEXT:     let mut unsigned_out: u32 = 0;
@@ -145,24 +126,8 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_6]] as i32) as i128) != [[T_6]]
 // CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %d %d %d %u\n".as_ptr(),
-// CHECK-NEXT:             a,
-// CHECK-NEXT:             wide,
-// CHECK-NEXT:             b,
-// CHECK-NEXT:             c,
-// CHECK-NEXT:             d,
-// CHECK-NEXT:             unsigned_out,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %d %lld %d %d\n".as_ptr(), e, f, ll_out, g, narrow)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {} {}", a, wide, b, c, d, unsigned_out);
+// CHECK-NEXT:     println!("{} {} {} {} {}", e, f, ll_out, g, narrow);
 // CHECK-NEXT:     if {
 // CHECK-NEXT:         let [[T_7:__t[0-9]+]]: i128 = (9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1)
 // CHECK-NEXT:             as i128) + 2;
@@ -171,9 +136,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_7]] as u32) as i128) != [[T_7]]
 // CHECK-NEXT:     } {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"wrapped %u\n".as_ptr(), unsigned_out) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("wrapped {}", unsigned_out);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (top.wrapping_add(zero) as i32) & 0x3f
 // CHECK-NEXT: }

@@ -239,7 +239,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { *buffer.add(0) },
+// CHECK-NEXT:             { unsafe { *buffer.add(0) } },
 // CHECK-NEXT:             guarded_buffer(-1).is_null() as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -275,12 +275,12 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { *hidden_null_return(core::ptr::addr_of_mut!(cell), 2) },
+// CHECK-NEXT:             { unsafe { *hidden_null_return(core::ptr::addr_of_mut!(cell), 2) } },
 // CHECK-NEXT:             hidden_null_return(core::ptr::addr_of_mut!(cell), -1).is_null() as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { *fresh.add(0) },
+// CHECK-NEXT:             { unsafe { *fresh.add(0) } },
 // CHECK-NEXT:             hidden_buffer_return(-1).is_null() as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

@@ -131,23 +131,13 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_1]] = __val;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld %ld\n".as_ptr(), [[V_0]], [[V_1]]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%ld %ld\n".as_ptr(), read_offset(), *address_of())
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld\n".as_ptr(),
-// CHECK-NEXT:             immediate(),
-// CHECK-NEXT:             through_register((core::ptr::addr_of_mut!(arr.0) as *mut i64).add(0)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", [[V_0]], [[V_1]]);
+// CHECK-NEXT:     println!("{} {}", read_offset(), unsafe { *address_of() });
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         immediate(),
+// CHECK-NEXT:         through_register(unsafe { (core::ptr::addr_of_mut!(arr.0) as *mut i64).add(0) })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

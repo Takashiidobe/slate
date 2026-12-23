@@ -156,13 +156,9 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::putc(b'd' as i32, f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     put(f, c"ef".as_ptr(), 2);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"before %ld\n".as_ptr(), on_disk(f)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("before {}", on_disk(f));
 // CHECK-NEXT:     unsafe { fflush(f) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"after %ld\n".as_ptr(), on_disk(f)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("after {}", on_disk(f));
 // CHECK-NEXT:     unsafe { slate_support::fclose(f) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

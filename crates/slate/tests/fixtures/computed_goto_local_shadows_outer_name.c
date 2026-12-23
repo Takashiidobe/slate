@@ -104,9 +104,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut p: [u8; 6] = [1, 3, 2, 1, 4, 0];
-// CHECK-NEXT:     let __slate_printf_arg0 = run(p.as_mut_ptr() as *const u8, 2);
-// CHECK-NEXT:     let __slate_printf_arg1 = run(p.as_mut_ptr() as *const u8, 5);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         run(p.as_mut_ptr() as *const u8, 2),
+// CHECK-NEXT:         run(p.as_mut_ptr() as *const u8, 5)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

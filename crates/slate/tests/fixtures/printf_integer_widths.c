@@ -20,11 +20,7 @@ int main(void) {
 // CHECK-NEXT:     let c: i32 = -42;
 // CHECK-NEXT:     let u: u32 = 9;
 // CHECK-NEXT:     let l: i64 = 123;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%05d|%-4d|%+d|%5u|%+06ld\n".as_ptr(), a, b, c, u, l)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:05}|{:<4}|{:+}|{:5}|{:+06}", a, b, c, u, l);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

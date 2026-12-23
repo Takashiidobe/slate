@@ -667,15 +667,12 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
 // CHECK-NEXT:         }).uordblks
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld heap grew: %d\n".as_ptr(),
-// CHECK-NEXT:             sum,
-// CHECK-NEXT:             (end > start.wrapping_add((1i32 << 20i32) as u64)) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} heap grew: {}",
+// CHECK-NEXT:         sum,
+// CHECK-NEXT:         (end > start.wrapping_add((1i32 << 20i32) as u64)) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

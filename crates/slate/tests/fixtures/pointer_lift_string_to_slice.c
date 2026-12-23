@@ -136,12 +136,16 @@ int main(void) {
 // CHECK-NEXT:         unsafe { (*tail.add(0) as i32) + (*tail.add(1) as i32) },
 // CHECK-NEXT:         unsafe { *head as i32 }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let __slate_printf_arg0 = measured(word.as_mut_ptr() as *const i8);
-// CHECK-NEXT:     let __slate_printf_arg1 = guarded(word.as_mut_ptr() as *const i8);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
-// CHECK-NEXT:     let __slate_printf_arg0 = copied(word.as_mut_ptr() as *const i8);
-// CHECK-NEXT:     let __slate_printf_arg1 = checked(word.as_mut_ptr() as *const i8);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         measured(word.as_mut_ptr() as *const i8),
+// CHECK-NEXT:         guarded(word.as_mut_ptr() as *const i8)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         copied(word.as_mut_ptr() as *const i8),
+// CHECK-NEXT:         checked(word.as_mut_ptr() as *const i8)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", pair(word.as_slice()));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

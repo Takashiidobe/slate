@@ -51,22 +51,11 @@ int main(void) {
 // CHECK-NEXT:     w.value += 1;
 // CHECK-NEXT:     w.uvalue = w.uvalue.wrapping_mul(2);
 // CHECK-NEXT:     println!("{}", w.tag);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), (w.value >> 64i32) as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), w.value as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), (w.uvalue >> 64i32) as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), w.uvalue as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%zu\n".as_ptr(), core::mem::size_of::<Wide>() as u64)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", (w.value >> 64i32) as u64);
+// CHECK-NEXT:     println!("{}", w.value as u64);
+// CHECK-NEXT:     println!("{}", (w.uvalue >> 64i32) as u64);
+// CHECK-NEXT:     println!("{}", w.uvalue as u64);
+// CHECK-NEXT:     println!("{}", core::mem::size_of::<Wide>() as u64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

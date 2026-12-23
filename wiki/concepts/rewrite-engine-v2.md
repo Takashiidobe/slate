@@ -43,6 +43,15 @@ conversions and layout remain slate-parser responsibilities.
 - IR analysis recognizes literal `printf` formats and checks argument places for
   underalignment. Keep calls that read underaligned fields as C calls because
   Rust formatting macros borrow their arguments.
+- A format converts only when every conversion prints the same bytes in Rust:
+  `%%` and `d i u x X o` with any length, width, `-`, `0` and `+`. Slate checks
+  each argument's IR type: a different size keeps the C call, and a value the
+  conversion would reinterpret gets a cast (`%d` of an `unsigned` is `u as i32`).
+  `#`, the space flag, `*`, and precision on signed values stay C calls because
+  Rust formats them differently (fixture `printf_integer_conversions`).
+- `println!` borrows a variable and reads it after evaluating every argument. If a
+  later argument may write it, lowering copies it in place, `{ x }`, so
+  arguments keep the order C evaluated them in (fixture `printf_argument_order`).
 - The `printf` lowering finishes after the Rust shape rules so it can preserve
   writer results and surround C stdio writers with a Rust stdout flush and
   `slate_support::__slate_flush_stdout()`. Every writer gets both, because any

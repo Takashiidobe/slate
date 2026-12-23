@@ -77,31 +77,22 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %lld %ld %ld %lu\n".as_ptr(),
-// CHECK-NEXT:             abs_value,
-// CHECK-NEXT:             labs_value,
-// CHECK-NEXT:             llabs_value,
-// CHECK-NEXT:             expected,
-// CHECK-NEXT:             expected_probability,
-// CHECK-NEXT:             length,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             ordered,
-// CHECK-NEXT:             same,
-// CHECK-NEXT:             lengths.0[0],
-// CHECK-NEXT:             lengths.0[1],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { abs_value },
+// CHECK-NEXT:         unsafe { labs_value },
+// CHECK-NEXT:         unsafe { llabs_value },
+// CHECK-NEXT:         unsafe { expected },
+// CHECK-NEXT:         unsafe { expected_probability },
+// CHECK-NEXT:         unsafe { length }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { ordered },
+// CHECK-NEXT:         unsafe { same },
+// CHECK-NEXT:         unsafe { lengths.0[0] },
+// CHECK-NEXT:         unsafe { lengths.0[1] }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%g %g %g %g %g\n".as_ptr(),

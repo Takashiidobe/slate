@@ -460,8 +460,7 @@ int main(void) {
 // CHECK-NEXT:         zero_after(core::ptr::addr_of!(record_static) as *const (), 1, 4),
 // CHECK-NEXT:         __slate_f80_to_i32(unsafe { wide_static.wide })
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), bit_static.word) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", unsafe { bit_static.word });
 // CHECK-NEXT:     let seed: i32 = 3;
 // CHECK-NEXT:     let local: same_size = same_size {
 // CHECK-NEXT:         freq: (seed * 2) as u16,

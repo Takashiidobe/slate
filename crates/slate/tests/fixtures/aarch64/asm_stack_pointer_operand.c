@@ -97,17 +97,13 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         [[T_0]] as u64
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             value,
-// CHECK-NEXT:             (copy != 0 && copy & 15 == 0) as i32,
-// CHECK-NEXT:             ((stack_copy() as u32) == stack_low()) as i32,
-// CHECK-NEXT:             (direct != 0 && direct & 15 == 0) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         value,
+// CHECK-NEXT:         (copy != 0 && copy & 15 == 0) as i32,
+// CHECK-NEXT:         ((stack_copy() as u32) == stack_low()) as i32,
+// CHECK-NEXT:         (direct != 0 && direct & 15 == 0) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

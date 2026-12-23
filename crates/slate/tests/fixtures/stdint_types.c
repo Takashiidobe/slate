@@ -96,8 +96,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", add_i32(10, 20));
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), widen_u32(5)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", widen_u32(5));
 // CHECK-NEXT:     println!("{}", use_fixed_types());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

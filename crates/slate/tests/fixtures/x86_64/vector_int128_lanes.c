@@ -326,16 +326,10 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             };
 // CHECK-NEXT:     for i in 0i32..4i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"s[%d]=%lld\n".as_ptr(), i, s[i as usize] as i64)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("s[{}]={}", i, s[i as usize] as i64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     s[2] = s[0] * s[1];
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"s[2]=%lld\n".as_ptr(), s[2] as i64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("s[2]={}", s[2] as i64);
 // CHECK-NEXT:     let narrow: core::simd::Simd<u64, 2> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [0xffffffffffffffffu64, 3u64],
 // CHECK-NEXT:     );
@@ -346,9 +340,7 @@ int main(void) {
 // CHECK-NEXT:     let back: core::simd::Simd<u64, 2> = core::simd::Simd::from_array(
 // CHECK-NEXT:         b.to_array().map(|__lane| __lane as u64),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"back %llx %llx\n".as_ptr(), back[0], back[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("back {:x} {:x}", back[0], back[1]);
 // CHECK-NEXT:     let bytes: core::simd::Simd<u8, 32> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<__slate_vector::__SlateVector<u128, 2, __slate_vector::Align32>, core::simd::Simd<u8, 32>>(
 // CHECK-NEXT:             a,
@@ -368,18 +360,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(c"h1".as_ptr(), h.lanes[1]);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             32u64,
-// CHECK-NEXT:             32u64,
-// CHECK-NEXT:             64u64,
-// CHECK-NEXT:             64u64,
-// CHECK-NEXT:             64u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {}", 32u64, 32u64, 64u64, 64u64, 64u64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

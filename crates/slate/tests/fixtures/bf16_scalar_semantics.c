@@ -151,17 +151,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     argv;
 // CHECK-NEXT:     let scale: f64 = argc as f64;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"global %04x %04x %04x %04x\n".as_ptr(),
-// CHECK-NEXT:             bits(global_half),
-// CHECK-NEXT:             bits(global_table[0]),
-// CHECK-NEXT:             bits(global_table[1]),
-// CHECK-NEXT:             bits(global_table[2]),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "global {:04x} {:04x} {:04x} {:04x}",
+// CHECK-NEXT:         bits(unsafe { global_half }),
+// CHECK-NEXT:         bits(unsafe { global_table[0] }),
+// CHECK-NEXT:         bits(unsafe { global_table[1] }),
+// CHECK-NEXT:         bits(unsafe { global_table[2] })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let a: slate_support::bf16 = slate_support::bf16::from_f64(
 // CHECK-NEXT:         1.0f64 * unsafe { core::ptr::read_volatile(core::ptr::addr_of!(scale)) },
 // CHECK-NEXT:     );
@@ -171,24 +167,19 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let c: slate_support::bf16 = slate_support::bf16::from_f64(
 // CHECK-NEXT:         0.5f64 * unsafe { core::ptr::read_volatile(core::ptr::addr_of!(scale)) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"fused %04x %04x\n".as_ptr(),
-// CHECK-NEXT:             bits(fused(a, b, c)),
-// CHECK-NEXT:             bits(
-// CHECK-NEXT:                 slate_support::bf16::from_f32(
-// CHECK-NEXT:                     slate_support::bf16::to_f32(
-// CHECK-NEXT:                         slate_support::bf16::from_f32(
-// CHECK-NEXT:                             slate_support::bf16::to_f32(a)
-// CHECK-NEXT:                                 + slate_support::bf16::to_f32(b),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ) + slate_support::bf16::to_f32(c),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "fused {:04x} {:04x}",
+// CHECK-NEXT:         bits(fused(a, b, c)),
+// CHECK-NEXT:         bits(
+// CHECK-NEXT:             slate_support::bf16::from_f32(
+// CHECK-NEXT:                 slate_support::bf16::to_f32(
+// CHECK-NEXT:                     slate_support::bf16::from_f32(
+// CHECK-NEXT:                         slate_support::bf16::to_f32(a) + slate_support::bf16::to_f32(b),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 ) + slate_support::bf16::to_f32(c),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let ties: __SlateAlign16<[f64; 9]> = __SlateAlign16(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             1.00390625f64, 1.0039062500000002f64, 1.01171875f64, -1.01171875f64,
@@ -199,19 +190,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[f64; 9]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<f64>() as u64) {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"double %04x\n".as_ptr(),
-// CHECK-NEXT:                 bits(
-// CHECK-NEXT:                     from_double(
-// CHECK-NEXT:                         ties.0[i as usize]
-// CHECK-NEXT:                             * core::ptr::read_volatile(core::ptr::addr_of!(scale)),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "double {:04x}",
+// CHECK-NEXT:             bits(
+// CHECK-NEXT:                 from_double(
+// CHECK-NEXT:                     ties.0[i as usize]
+// CHECK-NEXT:                         * unsafe { core::ptr::read_volatile(core::ptr::addr_of!(scale)) },
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         );
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let longs: __SlateAlign16<[i64; 5]> = __SlateAlign16(
@@ -221,62 +208,42 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i64; 5]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<i64>() as u64) {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"long %04x\n".as_ptr(),
-// CHECK-NEXT:                 bits(from_long(longs.0[i as usize] * (argc as i64))),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("long {:04x}", bits(from_long(longs.0[i as usize] * (argc as i64))));
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"unsigned %04x %04x\n".as_ptr(),
-// CHECK-NEXT:             bits(from_unsigned(0xffffffffffffffff / ((argc as u32) as u64))),
-// CHECK-NEXT:             bits(from_unsigned(0x8080000000000000)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"int %04x %04x\n".as_ptr(),
-// CHECK-NEXT:             bits(from_int(33554431 * argc)),
-// CHECK-NEXT:             bits(from_int(-129 * argc)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "unsigned {:04x} {:04x}",
+// CHECK-NEXT:         bits(from_unsigned(0xffffffffffffffff / ((argc as u32) as u64))),
+// CHECK-NEXT:         bits(from_unsigned(0x8080000000000000))
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "int {:04x} {:04x}",
+// CHECK-NEXT:         bits(from_int(33554431 * argc)),
+// CHECK-NEXT:         bits(from_int(-129 * argc))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let x: slate_support::bf16 = slate_support::bf16::from_f64(
 // CHECK-NEXT:         2.5f64 * unsafe { core::ptr::read_volatile(core::ptr::addr_of!(scale)) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"to int %d %u %lld\n".as_ptr(),
-// CHECK-NEXT:             slate_support::bf16::to_f32(x) as i32,
-// CHECK-NEXT:             slate_support::bf16::to_f32(
-// CHECK-NEXT:                 slate_support::bf16::from_f32(
-// CHECK-NEXT:                     slate_support::bf16::to_f32(x)
-// CHECK-NEXT:                         * slate_support::bf16::to_f32(
-// CHECK-NEXT:                             slate_support::bf16::from_bits(16448u16),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as u32,
-// CHECK-NEXT:             slate_support::bf16::to_f32(
-// CHECK-NEXT:                 slate_support::bf16::from_f32(
-// CHECK-NEXT:                     slate_support::bf16::to_f32(x)
-// CHECK-NEXT:                         * slate_support::bf16::to_f32(
-// CHECK-NEXT:                             slate_support::bf16::from_bits(53269u16),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "to int {} {} {}",
+// CHECK-NEXT:         slate_support::bf16::to_f32(x) as i32,
+// CHECK-NEXT:         slate_support::bf16::to_f32(
+// CHECK-NEXT:             slate_support::bf16::from_f32(
+// CHECK-NEXT:                 slate_support::bf16::to_f32(x)
+// CHECK-NEXT:                     * slate_support::bf16::to_f32(
+// CHECK-NEXT:                         slate_support::bf16::from_bits(16448u16),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         ) as u32,
+// CHECK-NEXT:         slate_support::bf16::to_f32(
+// CHECK-NEXT:             slate_support::bf16::from_f32(
+// CHECK-NEXT:                 slate_support::bf16::to_f32(x)
+// CHECK-NEXT:                     * slate_support::bf16::to_f32(
+// CHECK-NEXT:                         slate_support::bf16::from_bits(53269u16),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         ) as i64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"to float %.9g %.17g\n".as_ptr(),
@@ -322,9 +289,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::bf16::to_f32(counter)
 // CHECK-NEXT:             + slate_support::bf16::to_f32(slate_support::bf16::from_bits(16256u16)),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"accumulate %04x\n".as_ptr(), bits(counter)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("accumulate {:04x}", bits(counter));
 // CHECK-NEXT:     let p: pair = pair {
 // CHECK-NEXT:         low: slate_support::bf16::from_f64(
 // CHECK-NEXT:             -3.0f64 * unsafe { core::ptr::read_volatile(core::ptr::addr_of!(scale)) },
@@ -334,17 +299,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             65504.0f64 * unsafe { core::ptr::read_volatile(core::ptr::addr_of!(scale)) },
 // CHECK-NEXT:         ),
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"struct %zu %04x %d %04x\n".as_ptr(),
-// CHECK-NEXT:             6u64,
-// CHECK-NEXT:             bits(p.low),
-// CHECK-NEXT:             p.tag as i32,
-// CHECK-NEXT:             bits(p.high),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "struct {} {:04x} {} {:04x}",
+// CHECK-NEXT:         6u64,
+// CHECK-NEXT:         bits(p.low),
+// CHECK-NEXT:         p.tag as i32,
+// CHECK-NEXT:         bits(p.high)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let lanes: core::simd::Simd<u16, 4> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             slate_support::bf16::to_bits(
@@ -390,17 +351,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 },
 // CHECK-NEXT:             ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vector %04x %04x %04x %04x\n".as_ptr(),
-// CHECK-NEXT:             bits(slate_support::bf16::from_bits(sum[0])),
-// CHECK-NEXT:             bits(slate_support::bf16::from_bits(sum[2])),
-// CHECK-NEXT:             bits(slate_support::bf16::from_bits(product[2])),
-// CHECK-NEXT:             bits(slate_support::bf16::from_bits(product[3])),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vector {:04x} {:04x} {:04x} {:04x}",
+// CHECK-NEXT:         bits(slate_support::bf16::from_bits(sum[0])),
+// CHECK-NEXT:         bits(slate_support::bf16::from_bits(sum[2])),
+// CHECK-NEXT:         bits(slate_support::bf16::from_bits(product[2])),
+// CHECK-NEXT:         bits(slate_support::bf16::from_bits(product[3]))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

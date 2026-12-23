@@ -115,8 +115,7 @@ int main(void) {
 // CHECK-NEXT:     let f: u32 = FORWARD_B;
 // CHECK-NEXT:     println!("{} {} {} {}", range_values.0[3], old_index[1], p.x + p.y, unsafe { c.i });
 // CHECK-NEXT:     println!("{}", f as i32);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu\n".as_ptr(), 4u64, 0u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", 4u64, 0u64);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         unsafe {
@@ -135,8 +134,7 @@ int main(void) {
 // CHECK-NEXT:                 .add(2)
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), 4u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", 4u64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

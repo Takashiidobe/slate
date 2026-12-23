@@ -83,15 +83,11 @@ int main(void) {
 // CHECK-NEXT:     let mut o: obj = obj { v: 7 };
 // CHECK-NEXT:     let mut x: i32 = 3;
 // CHECK-NEXT:     let mut p: *mut i32 = core::ptr::addr_of_mut!(x);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld\n".as_ptr(),
-// CHECK-NEXT:             fire(core::ptr::addr_of_mut!(o)),
-// CHECK-NEXT:             wrap(2, core::ptr::addr_of_mut!(p)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         fire(core::ptr::addr_of_mut!(o)),
+// CHECK-NEXT:         wrap(2, core::ptr::addr_of_mut!(p))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

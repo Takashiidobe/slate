@@ -27,19 +27,8 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", unsafe { slate_support::__slate_atoi(c"  +13 ".as_ptr()) });
 // CHECK-NEXT:     println!("{}", unsafe { slate_support::__slate_atoi(s) });
 // CHECK-NEXT:     println!("{}", unsafe { slate_support::__slate_atoi(c"nope".as_ptr()) });
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%ld\n".as_ptr(), "1000000000000".parse::<i64>().unwrap())
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
-// CHECK-NEXT:             "-9000000000000".parse::<i64>().unwrap(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!("{}", "1000000000000".parse::<i64>().unwrap());
+// CHECK-NEXT:     println!("{}", "-9000000000000".parse::<i64>().unwrap());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.2f\n".as_ptr(),

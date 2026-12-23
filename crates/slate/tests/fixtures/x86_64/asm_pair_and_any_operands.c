@@ -151,26 +151,14 @@ int main(void) {
 // CHECK-NEXT:         b: 2,
 // CHECK-NEXT:         c: 3,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%lu %lu\n".as_ptr(), (a >> 64i32) as u64, a as u64)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%lu %lu\n".as_ptr(), (b >> 64i32) as u64, b as u64)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu %d\n".as_ptr(),
-// CHECK-NEXT:             pair_in_high((11i32 as u128) << 64i32 | 12),
-// CHECK-NEXT:             single_a(39),
-// CHECK-NEXT:             any_operands(40, &big),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", (a >> 64i32) as u64, a as u64);
+// CHECK-NEXT:     println!("{} {}", (b >> 64i32) as u64, b as u64);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         pair_in_high((11i32 as u128) << 64i32 | 12),
+// CHECK-NEXT:         single_a(39),
+// CHECK-NEXT:         any_operands(40, &big)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

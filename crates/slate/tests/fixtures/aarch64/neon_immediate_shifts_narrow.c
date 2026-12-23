@@ -60,9 +60,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", b[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c" %02x".as_ptr(), b[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -146,20 +145,18 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vmovl_high_s16".as_ptr(), core::ptr::addr_of_mut!(l) as *const (), 16);
 // CHECK-NEXT:     let d: i64 = (unsafe { *s.add(0) as i64 }) * 1000003;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"scalar %lld %lld %lld %lld %lld %d\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vshld_n_s64::<{ 7i32 }>(d) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vshrd_n_s64::<{ 9i32 }>(d) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vsrad_n_s64::<{ 3i32 }>(d, d) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vrshrd_n_s64::<{ 11i32 }>(d) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vslid_n_s64::<{ 60i32 }>(d, 5i64) as i64,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "scalar {} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vshld_n_s64::<{ 7i32 }>(d) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vshrd_n_s64::<{ 9i32 }>(d) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vsrad_n_s64::<{ 3i32 }>(d, d) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vrshrd_n_s64::<{ 11i32 }>(d) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vslid_n_s64::<{ 60i32 }>(d, 5i64) as i64 },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqshrns_n_s32::<{ 4i32 }>((*s.add(1) as i32) * 70000)
-// CHECK-NEXT:                 as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

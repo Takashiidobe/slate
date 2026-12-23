@@ -93,9 +93,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         unsafe { (*origin).x },
-// CHECK-NEXT:         unsafe { (*origin).y },
-// CHECK-NEXT:         unsafe { *primes.add(3) },
+// CHECK-NEXT:         { unsafe { (*origin).x } },
+// CHECK-NEXT:         { unsafe { (*origin).y } },
+// CHECK-NEXT:         { unsafe { *primes.add(3) } },
 // CHECK-NEXT:         sum(unsafe { primes as *const i32 }, 4)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(

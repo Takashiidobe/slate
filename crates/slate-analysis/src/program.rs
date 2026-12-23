@@ -383,7 +383,7 @@ impl<'m> Program<'m> {
         .then_some(*length as u32)
     }
 
-    fn resolve<'t>(&'t self, unit: UnitId, mut ty: &'t ir::Type) -> &'t ir::Type {
+    pub(crate) fn resolve<'t>(&'t self, unit: UnitId, mut ty: &'t ir::Type) -> &'t ir::Type {
         while let ir::Type::Defined(id) = ty
             && let Some(definition) = self.type_definition(unit, *id)
             && let ir::TypeDefinitionKind::Alias(inner)

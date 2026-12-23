@@ -64,9 +64,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", b[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c" %02x".as_ptr(), b[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -139,24 +138,19 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     dump(c"vrecpeq_u32".as_ptr(), core::ptr::addr_of_mut!(ue) as *const (), 16);
 // CHECK-NEXT:     let x: i64 = (unsafe { *w.add(0) as i64 }) * 99991;
 // CHECK-NEXT:     let y: i64 = (unsafe { *w.add(1) as i64 }) * -77;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"scalar %llu %llu %llu %u %u %lld %lld %lld %lld %llu\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vceqd_s64(x, x) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vcgtd_s64(x, y) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vceqzd_s64(y) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vcges_f32(*f.add(0), *f.add(1)),
-// CHECK-NEXT:             core::arch::aarch64::vcagts_f32(*f.add(2), *f.add(3)),
-// CHECK-NEXT:             core::arch::aarch64::vabsd_s64(y) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vnegd_s64(x) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vaddd_s64(x, y) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vshld_s64(x, -3i64) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vtstd_s64(x, y) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "scalar {} {} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vceqd_s64(x, x) as u64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vcgtd_s64(x, y) as u64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vceqzd_s64(y) as u64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vcges_f32(*f.add(0), *f.add(1)) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vcagts_f32(*f.add(2), *f.add(3)) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vabsd_s64(y) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vnegd_s64(x) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vaddd_s64(x, y) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vshld_s64(x, -3i64) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vtstd_s64(x, y) as u64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"scalar_fp %.6f %.6f %.6f\n".as_ptr(),

@@ -126,19 +126,15 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             count_down(0),
-// CHECK-NEXT:             count_down(7),
-// CHECK-NEXT:             clamp_sum(16),
-// CHECK-NEXT:             first_char(),
-// CHECK-NEXT:             with_own_label(-42),
-// CHECK-NEXT:             with_own_label(500),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         count_down(0),
+// CHECK-NEXT:         count_down(7),
+// CHECK-NEXT:         clamp_sum(16),
+// CHECK-NEXT:         first_char(),
+// CHECK-NEXT:         with_own_label(-42),
+// CHECK-NEXT:         with_own_label(500)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

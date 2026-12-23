@@ -201,12 +201,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut slots: __SlateAlign16<[*mut i32; 2]> = __SlateAlign16(
 // CHECK-NEXT:         [core::ptr::addr_of_mut!(a), core::ptr::addr_of_mut!(b)],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(fill_bulk_entry))
-// CHECK-NEXT:             .unwrap()(2, slots.0.as_mut_ptr(), argc) as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg1 = fill_one(slots.0.as_mut_ptr()) as i32;
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(fill_bulk_entry))
+// CHECK-NEXT:                 .unwrap()(2, slots.0.as_mut_ptr(), argc) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         fill_one(slots.0.as_mut_ptr()) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", a, b);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

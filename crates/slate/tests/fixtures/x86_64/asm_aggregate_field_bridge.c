@@ -150,17 +150,13 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d %u\n".as_ptr(),
-// CHECK-NEXT:             padded.first as i32,
-// CHECK-NEXT:             padded.second as i32,
-// CHECK-NEXT:             flags.first as i32,
-// CHECK-NEXT:             flags.second as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         padded.first as i32,
+// CHECK-NEXT:         padded.second as i32,
+// CHECK-NEXT:         flags.first as i32,
+// CHECK-NEXT:         flags.second as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_3:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
@@ -172,15 +168,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         padded = unsafe { core::mem::transmute::<u32, padded>([[T_3]]) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u\n".as_ptr(),
-// CHECK-NEXT:             padded.first as i32,
-// CHECK-NEXT:             padded.second as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", padded.first as i32, padded.second as i32);
 // CHECK-NEXT:     let mut set: flags = flags::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_4:__t[0-9]+]]: u16;
@@ -198,11 +186,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %u\n".as_ptr(), set.first as i32, set.second as i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", set.first as i32, set.second as i32);
 // CHECK-NEXT:     let mut bits: bits = {
 // CHECK-NEXT:         let mut [[T_5:__t[0-9]+]]: bits = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_5]].__slate_bits_0.__set_low(5u32);
@@ -221,16 +205,12 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         bits = unsafe { core::mem::transmute::<u32, bits>([[T_6]]) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u\n".as_ptr(),
-// CHECK-NEXT:             bits.__slate_bits_0.__get_low() as i32,
-// CHECK-NEXT:             bits.__slate_bits_0.__get_high() as i32,
-// CHECK-NEXT:             bits.tail as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         bits.__slate_bits_0.__get_low(),
+// CHECK-NEXT:         bits.__slate_bits_0.__get_high(),
+// CHECK-NEXT:         bits.tail as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut partial: partial = partial::ZERO;
 // CHECK-NEXT:     partial.word = 0;
 // CHECK-NEXT:     partial.byte = 9;
@@ -243,9 +223,7 @@ int main(void) {
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), seen) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", seen);
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_7:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
@@ -257,11 +235,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         partial = unsafe { core::mem::transmute::<u32, partial>([[T_7]]) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%u %u\n".as_ptr(), partial.byte as i32, partial.word)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", unsafe { partial.byte as i32 }, unsafe { partial.word });
 // CHECK-NEXT:     let mut nested: nested = nested {
 // CHECK-NEXT:         inner: flags { first: false, second: 3 },
 // CHECK-NEXT:         done: [true, false],
@@ -283,17 +257,13 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %d %d\n".as_ptr(),
-// CHECK-NEXT:             nested.inner.first as i32,
-// CHECK-NEXT:             nested.inner.second as i32,
-// CHECK-NEXT:             nested.done[0] as i32,
-// CHECK-NEXT:             nested.done[1] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         nested.inner.first as i32,
+// CHECK-NEXT:         nested.inner.second as i32,
+// CHECK-NEXT:         nested.done[0] as i32,
+// CHECK-NEXT:         nested.done[1] as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let wide: wide = {
 // CHECK-NEXT:         let mut [[T_9:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_9]].tag = b'a' as i8;

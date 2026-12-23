@@ -96,16 +96,7 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<{{\[\[}}u64; 3]; 2]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llu %llu %llu\n".as_ptr(),
-// CHECK-NEXT:             hybrid.regs[1][2],
-// CHECK-NEXT:             plain.regs[1][2],
-// CHECK-NEXT:             regs.0[0][1],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", hybrid.regs[1][2], plain.regs[1][2], unsafe { regs.0[0][1] });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

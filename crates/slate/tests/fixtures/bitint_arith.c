@@ -655,9 +655,7 @@ int main(void) {
 // CHECK-NEXT:         100,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let sum128: bitint::BInt<128, 2, 16, bitint::A8> = add128(x128, y128);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), sum128.to_i128() as i64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", sum128.to_i128() as i64);
 // CHECK-NEXT:     let p128: bitint::BUint<128, 2, 16, bitint::A8> = <bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(
 // CHECK-NEXT:         1000000000000,
 // CHECK-NEXT:     );
@@ -665,24 +663,16 @@ int main(void) {
 // CHECK-NEXT:         3,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let prod128: bitint::BUint<128, 2, 16, bitint::A8> = mul128(p128, q128);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), prod128.to_u128() as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", prod128.to_u128() as u64);
 // CHECK-NEXT:     let mut w: W = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     w.tag = 1;
 // CHECK-NEXT:     w.s = <bitint::BInt<128, 2, 16, bitint::A8>>::from_i128(-5);
 // CHECK-NEXT:     w.u = <bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(12345678901234567890);
 // CHECK-NEXT:     w.s = w.s.wrapping_add(<bitint::BInt<128, 2, 16, bitint::A8>>::from_u128(10));
 // CHECK-NEXT:     w.u = w.u.wrapping_mul(<bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(2));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), 40u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), w.s.to_i128() as i64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), w.u.to_u128() as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", 40u64);
+// CHECK-NEXT:     println!("{}", w.s.to_i128() as i64);
+// CHECK-NEXT:     println!("{}", w.u.to_u128() as u64);
 // CHECK-NEXT:     let x256: bitint::BInt<256, 4, 32, bitint::A8> = <bitint::BInt<256, 4, 32, bitint::A8>>::from_i128(
 // CHECK-NEXT:         12345 as i128,
 // CHECK-NEXT:     );

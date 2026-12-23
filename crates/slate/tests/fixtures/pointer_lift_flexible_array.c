@@ -284,13 +284,7 @@ int main(void) {
 // CHECK-NEXT:         zero_first(core::ptr::addr_of_mut!(none)),
 // CHECK-NEXT:         nested_first(core::ptr::addr_of_mut!(outer))
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu\n".as_ptr(),
-// CHECK-NEXT:             name_length(core::ptr::addr_of_mut!(named)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", name_length(core::ptr::addr_of_mut!(named)));
 // CHECK-NEXT:     println!("{} {}", only_id(&plain), fixed_second(&fixed));
 // CHECK-NEXT:     let full: *mut node = unsafe {
 // CHECK-NEXT:         (malloc(8u64.wrapping_add(core::mem::size_of::<layer>() as u64) as usize)

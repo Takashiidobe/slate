@@ -44,17 +44,7 @@ int main(void) {
 // CHECK-NEXT:     let large: u64 = unsafe {
 // CHECK-NEXT:         __slate_intrinsic_5c27152fac4a123f(0x89abcdef01234567u64)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %x %llx %d\n".as_ptr(),
-// CHECK-NEXT:             small as i32,
-// CHECK-NEXT:             medium,
-// CHECK-NEXT:             large,
-// CHECK-NEXT:             calls,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:x} {:x} {:x} {}", small as i32, medium, large, unsafe { calls });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

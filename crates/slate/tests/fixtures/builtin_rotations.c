@@ -27,7 +27,7 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! TEST {
+// CHECK-NEXT: macro_rules! TEST__2 {
 // CHECK-NEXT:     ($W:expr, $T:ty, $X:expr) => {
 // CHECK-NEXT:         let x: $T = ($X) as $T;
 // CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
@@ -35,40 +35,13 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         for i in counts.0.iter().copied() {
 // CHECK-NEXT:             let n: u32 = i;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                     $W,
-// CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left((n as $T) as u32) as u64,
-// CHECK-NEXT:                     x.rotate_right((n as $T) as u32) as u64,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! TEST__2 {
-// CHECK-NEXT:     ($W:expr, $T:ty, $X:expr) => {
-// CHECK-NEXT:         let x: $T = ($X) as $T;
-// CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
-// CHECK-NEXT:             [0u32, 1u32, (($W) - 1) as $T, ($W) as $T, (($W) + 1) as $T, 255u32],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         for i in counts.0.iter().copied() {
-// CHECK-NEXT:             let n: $T = i;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                     $W,
-// CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left(n as $T) as u64,
-// CHECK-NEXT:                     x.rotate_right(n as $T) as u64,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             println!(
+// CHECK-NEXT:                 "{} {} {} {}",
+// CHECK-NEXT:                 $W,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 x.rotate_left(n) as $T,
+// CHECK-NEXT:                 x.rotate_right(n) as $T
+// CHECK-NEXT:             );
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -77,21 +50,36 @@ int main(void) {
 // CHECK-NEXT:     ($W:expr, $T:ty, $X:expr) => {
 // CHECK-NEXT:         let x: $T = ($X) as $T;
 // CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
+// CHECK-NEXT:             [0u32, 1u32, (($W) - 1) as $T, ($W) as $T, (($W) + 1) as $T, 255u32],
+// CHECK-NEXT:         );
+// CHECK-NEXT:         for i in counts.0.iter().copied() {
+// CHECK-NEXT:             let n: $T = i;
+// CHECK-NEXT:             println!(
+// CHECK-NEXT:                 "{} {} {} {}",
+// CHECK-NEXT:                 $W,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 x.rotate_left(n as $T) as u64,
+// CHECK-NEXT:                 x.rotate_right(n as $T) as u64
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! TEST {
+// CHECK-NEXT:     ($W:expr, $T:ty, $X:expr) => {
+// CHECK-NEXT:         let x: $T = ($X) as $T;
+// CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
 // CHECK-NEXT:             [0u32, 1u32, (($W) - 1) as u32, ($W) as u32, (($W) + 1) as u32, 255u32],
 // CHECK-NEXT:         );
 // CHECK-NEXT:         for i in counts.0.iter().copied() {
 // CHECK-NEXT:             let n: u32 = i;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                     $W,
-// CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left(n) as $T,
-// CHECK-NEXT:                     x.rotate_right(n) as $T,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             println!(
+// CHECK-NEXT:                 "{} {} {} {}",
+// CHECK-NEXT:                 $W,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 x.rotate_left((n as $T) as u32) as u64,
+// CHECK-NEXT:                 x.rotate_right((n as $T) as u32) as u64
+// CHECK-NEXT:             );
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -104,8 +92,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     TEST!(8i32, u8, 0x93i32);
 // CHECK-NEXT:     TEST!(16i32, u16, 0x9137i32);
-// CHECK-NEXT:     TEST__2!(32i32, u32, 0x9137abcdu32);
-// CHECK-NEXT:     TEST__3!(64i32, u64, 0x9137abcdef012345u64);
+// CHECK-NEXT:     TEST__3!(32i32, u32, 0x9137abcdu32);
+// CHECK-NEXT:     TEST__2!(64i32, u64, 0x9137abcdef012345u64);
 // CHECK-NEXT:     let mut x: u32 = 3;
 // CHECK-NEXT:     let mut n: u32 = 1;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u32 = x;
@@ -113,9 +101,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u32 = n;
 // CHECK-NEXT:     n = [[V_1]].wrapping_add(1);
 // CHECK-NEXT:     let r: u32 = [[V_0]].rotate_left([[V_1]] as u32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u %u\n".as_ptr(), r, x, n) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", r, x, n);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

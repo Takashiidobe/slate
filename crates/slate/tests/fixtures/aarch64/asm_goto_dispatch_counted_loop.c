@@ -80,8 +80,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         n = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let __slate_printf_arg0 = fill(values.as_mut_slice(), &mut out);
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!("{}", fill(values.as_mut_slice(), &mut out));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

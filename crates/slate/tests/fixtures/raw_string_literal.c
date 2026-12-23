@@ -45,17 +45,13 @@ second)";
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %d\n".as_ptr(),
-// CHECK-NEXT:             plain.count_bytes() as u64,
-// CHECK-NEXT:             core::mem::size_of::<[i8; 3]>() as u64,
-// CHECK-NEXT:             wcslen(wide) as u64,
-// CHECK-NEXT:             *wide.add(1) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         plain.count_bytes() as u64,
+// CHECK-NEXT:         core::mem::size_of::<[i8; 3]>() as u64,
+// CHECK-NEXT:         unsafe { wcslen(wide) as u64 },
+// CHECK-NEXT:         unsafe { *wide.add(1) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

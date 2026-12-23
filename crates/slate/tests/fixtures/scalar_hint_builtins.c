@@ -93,13 +93,9 @@ int main(void) {
 // CHECK-NEXT:             0x7fffffffu64, 6u64, 0x5555555555555555u64,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), weigh(words.0.as_slice())) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", weigh(words.0.as_slice()));
 // CHECK-NEXT:     let e: i64 = (next() as i64) + ((next() * 10) as i64);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld %d\n".as_ptr(), e, calls) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", e, unsafe { calls });
 // CHECK-NEXT:     if (((unsafe { calls }) == 2) as i64) != 0 {
 // CHECK-NEXT:         println!("probable");
 // CHECK-NEXT:     }

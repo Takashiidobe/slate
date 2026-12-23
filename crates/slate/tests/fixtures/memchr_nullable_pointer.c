@@ -25,15 +25,11 @@ int main(void) {
 // CHECK-NEXT:     let miss: *mut u8 = unsafe {
 // CHECK-NEXT:         __builtin_memchr(buf.as_mut_ptr() as *const (), 99i32, 4u64) as *mut u8
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %d\n".as_ptr(),
-// CHECK-NEXT:             hit.offset_from(buf.as_mut_ptr() as *mut u8) as i64,
-// CHECK-NEXT:             miss.is_null() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { hit.offset_from(buf.as_mut_ptr() as *mut u8) as i64 },
+// CHECK-NEXT:         miss.is_null() as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

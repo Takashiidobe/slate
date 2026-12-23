@@ -102,20 +102,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     for i in 0u32..4u32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"attribute %u null %d offset %zu\n".as_ptr(),
-// CHECK-NEXT:                 i,
-// CHECK-NEXT:                 attributes.0[i as usize].is_null() as i32,
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "attribute {} null {} offset {}",
+// CHECK-NEXT:             i,
+// CHECK-NEXT:             unsafe { attributes.0[i as usize].is_null() as i32 },
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 if attributes.0[i as usize] == core::ptr::addr_of_mut!(present.attr) {
 // CHECK-NEXT:                     0u64
 // CHECK-NEXT:                 } else {
 // CHECK-NEXT:                     attributes.0[i as usize] as u64
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "counter {} whole {}",

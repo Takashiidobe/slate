@@ -70,17 +70,13 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!("call slate_sp_helper", options(att_syntax));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %u %d\n".as_ptr(),
-// CHECK-NEXT:             helper_value,
-// CHECK-NEXT:             count(0xff),
-// CHECK-NEXT:             count(0x10001),
-// CHECK-NEXT:             stack_aligned(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { helper_value },
+// CHECK-NEXT:         count(0xff),
+// CHECK-NEXT:         count(0x10001),
+// CHECK-NEXT:         stack_aligned()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

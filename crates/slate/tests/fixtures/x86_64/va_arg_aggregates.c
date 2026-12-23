@@ -200,9 +200,7 @@ int main(void) {
 // CHECK-NEXT:             + ((f.f[0] + f.f[1] + f.f[2] + f.f[3]) as i64);
 // CHECK-NEXT:         total += b.a + b.b + b.c + (o.c[0] as i64) + (o.c[1] as i64) + (o.c[2] as i64)
 // CHECK-NEXT:             + unsafe { u.d as i64 } + tail;
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"round %d: %ld\n".as_ptr(), i, total) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("round {}: {}", i, total);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -221,17 +219,7 @@ int main(void) {
 // CHECK-NEXT:     let again: pair = unsafe {
 // CHECK-NEXT:         __slate_sysv_va::arg::<_, pair>(core::ptr::addr_of_mut!(saved), 5u32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             first.a,
-// CHECK-NEXT:             first.b,
-// CHECK-NEXT:             again.a,
-// CHECK-NEXT:             again.b,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", first.a, first.b, again.a, again.b);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

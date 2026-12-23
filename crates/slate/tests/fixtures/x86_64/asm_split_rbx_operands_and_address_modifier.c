@@ -106,20 +106,16 @@ int main(void) {
 // CHECK-NEXT:         3,
 // CHECK-NEXT:         core::ptr::addr_of_mut!(pop),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu %u %u %u %lu %d\n".as_ptr(),
-// CHECK-NEXT:             rbx,
-// CHECK-NEXT:             rcx,
-// CHECK-NEXT:             seen,
-// CHECK-NEXT:             missed,
-// CHECK-NEXT:             lock,
-// CHECK-NEXT:             pop,
-// CHECK-NEXT:             slate_abs_ref.unwrap()(-12),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {}",
+// CHECK-NEXT:         rbx,
+// CHECK-NEXT:         { rcx },
+// CHECK-NEXT:         seen,
+// CHECK-NEXT:         missed,
+// CHECK-NEXT:         { lock },
+// CHECK-NEXT:         { pop },
+// CHECK-NEXT:         unsafe { slate_abs_ref.unwrap()(-12) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

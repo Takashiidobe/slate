@@ -328,31 +328,23 @@ int main(void) {
 // CHECK-NEXT:     let y: i32 = 6;
 // CHECK-NEXT:     write_wide(f.0.as_mut_slice());
 // CHECK-NEXT:     fill(h.0.as_mut_slice());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             cast(a.0.as_slice()),
-// CHECK-NEXT:             cast_local(b.0.as_slice()),
-// CHECK-NEXT:             cast_void(c.0.as_slice()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld %lld %d\n".as_ptr(),
-// CHECK-NEXT:             pass(d.0.as_slice()),
-// CHECK-NEXT:             pass_void(e.0.as_slice()),
-// CHECK-NEXT:             project(k.0.as_slice()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         cast(a.0.as_slice()),
+// CHECK-NEXT:         cast_local(b.0.as_slice()),
+// CHECK-NEXT:         cast_void(c.0.as_slice())
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         pass(d.0.as_slice()),
+// CHECK-NEXT:         pass_void(e.0.as_slice()),
+// CHECK-NEXT:         project(k.0.as_slice())
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         f.0[2],
+// CHECK-NEXT:         { f.0[2] },
 // CHECK-NEXT:         copy(g.0.as_slice()),
-// CHECK-NEXT:         h.0[3],
+// CHECK-NEXT:         { h.0[3] },
 // CHECK-NEXT:         compare(i.0.as_slice(), j.0.as_slice())
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(

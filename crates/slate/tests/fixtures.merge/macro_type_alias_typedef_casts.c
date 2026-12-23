@@ -60,7 +60,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_type_alias_typedef_casts.c: [] 1 compiled
 // CHECK-NEXT: total: 6 compiles across 6 targets
-// CHECK-NEXT: unit macro_type_alias_typedef_casts: 16 items, 9 gated, 1 duplicated functions
+// CHECK-NEXT: unit macro_type_alias_typedef_casts: 16 items, 10 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:position_of: 3 variants
 // CHECK-NEXT:   spliced record:cursor: 2 variants
 // CHECK-NEXT:   spliced fn:open_at: 3 variants
@@ -107,6 +107,12 @@ int main(void) {
 // CHECK-NEXT:     fn _lseeki64([[ARG_0:arg[0-9]+]]: i32, [[ARG_1:arg[0-9]+]]: i64, [[ARG_2:arg[0-9]+]]: i32) -> i64;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use core::ffi::c_long;
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: use slate_support::off_t;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct cursor {
@@ -131,6 +137,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut cursor: cursor = cursor { fd: 0, start: 0, pos: 10 };
 // CHECK-NEXT:     open_at(&mut cursor, 0, 4);
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
@@ -150,20 +157,11 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(c"%d\n".as_ptr(), (position_of(0) >= -1) as i32)
 // CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%lld %d\n".as_ptr(),
-// CHECK-NEXT:                 cursor.pos as i64,
-// CHECK-NEXT:                 (cursor.start >= -1) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{} {}", cursor.pos as i64, (cursor.start >= -1) as i32);
 // CHECK-NEXT:         println!("{}", (position_of(0) >= -1) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
@@ -189,10 +187,5 @@ int main(void) {
 // CHECK-NEXT:         (*cursor).start = unsafe { _lseeki64(fd, 0, slate_support::SEEK_CUR as i32) };
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_long;
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: use slate_support::off_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

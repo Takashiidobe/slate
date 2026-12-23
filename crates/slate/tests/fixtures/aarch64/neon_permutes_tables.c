@@ -91,9 +91,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", b[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c" %02x".as_ptr(), b[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -252,21 +251,21 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqtbx2_u8".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"dup_lane %u %u %u %llu\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vdupb_lane_u8::<{ 3i32 }>(a) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vduph_laneq_u16::<{ 5i32 }>(qa) as i32,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "dup_lane {} {} {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vdupb_lane_u8::<{ 3i32 }>(a) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vduph_laneq_u16::<{ 5i32 }>(qa) as i32 },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vdups_lane_u32::<{ 1i32 }>(
 // CHECK-NEXT:                 core::arch::aarch64::vreinterpret_u32_u8(b),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vdupd_laneq_u64::<{ 1i32 }>(
 // CHECK-NEXT:                 core::arch::aarch64::vreinterpretq_u64_u16(qb),
-// CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as u64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

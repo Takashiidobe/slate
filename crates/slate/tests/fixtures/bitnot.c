@@ -24,9 +24,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", inot(12));
 // CHECK-NEXT:     println!("{}", inot(-1));
 // CHECK-NEXT:     let u: u32 = 0xf0;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), !u) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", !u);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -95,22 +95,24 @@ int main(void) {
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%td %td %td\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             key_address__const1(core::ptr::addr_of_mut!(k1), true)
 // CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(k1) as *const i8) as *const i8)
-// CHECK-NEXT:                 as i64,
+// CHECK-NEXT:                 as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             key_address__const2(core::ptr::addr_of_mut!(k2), false)
 // CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(k2) as *const i8) as *const i8)
-// CHECK-NEXT:                 as i64,
+// CHECK-NEXT:                 as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             outer__const3(core::ptr::addr_of_mut!(k2))
 // CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(k2) as *const i8) as *const i8)
-// CHECK-NEXT:                 as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 as i64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         branch__const4(core::ptr::addr_of_mut!(k1), true),

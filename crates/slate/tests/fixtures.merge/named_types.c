@@ -207,24 +207,32 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %llu\n".as_ptr(),
-// CHECK-NEXT:             apply(Some(add_total), total),
-// CHECK-NEXT:             shared.wide as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%lu %llu\n".as_ptr(),
+// CHECK-NEXT:                 apply(Some(add_total), total),
+// CHECK-NEXT:                 shared.wide as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %ld\n".as_ptr(),
-// CHECK-NEXT:             clamp_base(65530, 200, 3),
-// CHECK-NEXT:             tally_sum(core::ptr::addr_of_mut!(tally) as *const tally),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%lu %ld\n".as_ptr(),
+// CHECK-NEXT:                 clamp_base(65530, 200, 3),
+// CHECK-NEXT:                 tally_sum(core::ptr::addr_of_mut!(tally) as *const tally),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -239,6 +247,12 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{} {}", apply(Some(add_total), total), unsafe { shared.wide as u64 });
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             clamp_base(65530, 200, 3),
+// CHECK-NEXT:             unsafe { tally_sum(core::ptr::addr_of_mut!(tally) as *const tally) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{}",
 // CHECK-NEXT:             (width_of_long() == (core::mem::size_of::<c_long>() as size_t)) as i32

@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { api.bump.unwrap()(core::ptr::addr_of_mut!(c), api.sub.unwrap()(10, 4)) };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         c.value,
+// CHECK-NEXT:         { c.value },
 // CHECK-NEXT:         apply(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(

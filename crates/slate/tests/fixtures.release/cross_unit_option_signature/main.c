@@ -33,12 +33,10 @@ int main(void) {
 // CHECK-NEXT:     let values: [i32; 3] = [1, 2, 3];
 // CHECK-NEXT:     let mut item: T = T { value: 5 };
 // CHECK-NEXT:     let r#ref: *mut T = core::ptr::addr_of_mut!(item);
-// CHECK-NEXT:     let __slate_printf_arg0 = put_length(Some(&mut out), c"abc");
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!("{}", put_length(Some(&mut out), c"abc"));
 // CHECK-NEXT:     println!("{}", put_length(None, c"abcd"));
 // CHECK-NEXT:     println!("{}", out);
-// CHECK-NEXT:     let __slate_printf_arg0 = put_sum(Some(&mut out), values.as_slice());
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!("{}", put_sum(Some(&mut out), values.as_slice()));
 // CHECK-NEXT:     println!("{}", put_sum(None, values.as_slice()));
 // CHECK-NEXT:     println!("{}", out);
 // CHECK-NEXT:     println!("{}", tagged(&r#ref, c"tag"));

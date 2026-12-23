@@ -46,16 +46,7 @@ int main(void) {
 // CHECK-NEXT:     let second: u32 = update(
 // CHECK-NEXT:         unsafe { core::ptr::addr_of_mut!(aligned_values.0) as *mut u32 },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u\n".as_ptr(),
-// CHECK-NEXT:             first,
-// CHECK-NEXT:             second,
-// CHECK-NEXT:             middle(core::ptr::addr_of_mut!(values)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", first, second, middle(core::ptr::addr_of_mut!(values)));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -234,16 +234,12 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<f32>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<LongDouble>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<f32>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<f32>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<LongDouble>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<f32>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let tenth: f64 = 0.1f32 as f64;
 // CHECK-NEXT:     let third: f64 = (1.0f32 / 3.0f32) as f64;
 // CHECK-NEXT:     let exact: LongDouble = LongDouble(

@@ -569,13 +569,11 @@ int main(void) {
 // CHECK-NEXT:         maybe_branch(core::ptr::null::<R>())
 // CHECK-NEXT:     );
 // CHECK-NEXT:     fill(ys.as_mut_slice());
-// CHECK-NEXT:     let __slate_printf_arg0 = slice(xs.0.as_mut_ptr() as *const i32, 4);
-// CHECK-NEXT:     let __slate_printf_arg2 = slice(ys.as_mut_ptr() as *const i32, 3);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         __slate_printf_arg0,
+// CHECK-NEXT:         slice(xs.0.as_mut_ptr() as *const i32, 4),
 // CHECK-NEXT:         slice_offset(xs.0.as_slice()),
-// CHECK-NEXT:         __slate_printf_arg2
+// CHECK-NEXT:         slice(ys.as_mut_ptr() as *const i32, 3)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
@@ -599,12 +597,11 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         cast_test(Some(&a)) + cast_test(None)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let __slate_printf_arg2 = unsafe { *element_macro(xs.0.as_mut_ptr() as *const i32) };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         raw_returns(&returned),
-// CHECK-NEXT:         unsafe { (*same_macro(core::ptr::addr_of_mut!(lent) as *const R)).n },
-// CHECK-NEXT:         __slate_printf_arg2
+// CHECK-NEXT:         { unsafe { (*same_macro(core::ptr::addr_of_mut!(lent) as *const R)).n } },
+// CHECK-NEXT:         unsafe { *element_macro(xs.0.as_mut_ptr() as *const i32) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
@@ -623,12 +620,11 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     clear(&mut b);
 // CHECK-NEXT:     println!("{} {}", b.n, b.m);
-// CHECK-NEXT:     let __slate_printf_arg2 = moved(pair.0.as_mut_ptr() as *const R);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         shared_raw(core::ptr::addr_of_mut!(kept) as *const R),
-// CHECK-NEXT:         unsafe { (*saved).m },
-// CHECK-NEXT:         __slate_printf_arg2
+// CHECK-NEXT:         { unsafe { (*saved).m } },
+// CHECK-NEXT:         moved(pair.0.as_mut_ptr() as *const R)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

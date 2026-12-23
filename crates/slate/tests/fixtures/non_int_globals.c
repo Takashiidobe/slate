@@ -55,9 +55,7 @@ int main(void) {
 // CHECK-NEXT:         total = add_double(total, ratio as f64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{}", unsafe { small as i32 });
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), byte as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!("{}", unsafe { byte as i32 });
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), ratio as f64) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

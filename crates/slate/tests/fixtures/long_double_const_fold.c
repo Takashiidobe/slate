@@ -239,9 +239,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut i: i32 = 9;
 // CHECK-NEXT:     while i >= 0 {
+// CHECK-NEXT:         print!("{:02x}", bytes.0[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), bytes.0[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i -= 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");

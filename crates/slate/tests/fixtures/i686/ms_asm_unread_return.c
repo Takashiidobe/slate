@@ -396,17 +396,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %llx %d\n".as_ptr(),
-// CHECK-NEXT:             both_arms(2),
-// CHECK-NEXT:             both_arms(6),
-// CHECK-NEXT:             wide(3),
-// CHECK-NEXT:             no_register_written(5),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {:x} {}",
+// CHECK-NEXT:         both_arms(2),
+// CHECK-NEXT:         both_arms(6),
+// CHECK-NEXT:         wide(3),
+// CHECK-NEXT:         no_register_written(5)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {}",
 // CHECK-NEXT:         endless(2),

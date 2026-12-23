@@ -100,21 +100,17 @@ int main(void) {
 // CHECK-NEXT:     let write32: u64 = unsafe {
 // CHECK-NEXT:         c32rtomb(multibyte32.as_mut_ptr(), 66, core::ptr::addr_of_mut!(state32))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %u %d %zu %zu %u %d\n".as_ptr(),
-// CHECK-NEXT:             read16,
-// CHECK-NEXT:             write16,
-// CHECK-NEXT:             converted16 as u32,
-// CHECK-NEXT:             multibyte16[0] as i32,
-// CHECK-NEXT:             read32,
-// CHECK-NEXT:             write32,
-// CHECK-NEXT:             converted32 as u32,
-// CHECK-NEXT:             multibyte32[0] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         read16,
+// CHECK-NEXT:         write16,
+// CHECK-NEXT:         converted16 as u32,
+// CHECK-NEXT:         multibyte16[0] as i32,
+// CHECK-NEXT:         read32,
+// CHECK-NEXT:         write32,
+// CHECK-NEXT:         converted32 as u32,
+// CHECK-NEXT:         multibyte32[0] as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -136,26 +136,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             bump_x19(41),
-// CHECK-NEXT:             read_x19(40, 2),
-// CHECK-NEXT:             write_x19(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             narrow_w19(39),
-// CHECK-NEXT:             bump_x29(41),
-// CHECK-NEXT:             both(20, 22),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", bump_x19(41), read_x19(40, 2), write_x19());
+// CHECK-NEXT:     println!("{} {} {}", narrow_w19(39), bump_x29(41), both(20, 22));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

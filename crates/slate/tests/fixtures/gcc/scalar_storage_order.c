@@ -276,11 +276,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s:".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", unsafe { *bytes.add(i as usize) as i32 });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c" %02x".as_ptr(), *bytes.add(i as usize) as i32)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -377,18 +374,14 @@ int main(void) {
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: u16 = ((s.us.swap_bytes() as i32) + 0xffff) as u16;
 // CHECK-NEXT:     s.us = [[V_2]].swap_bytes();
 // CHECK-NEXT:     let narrowed: i32 = [[V_2]] as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %d %d %x %x\n".as_ptr(),
-// CHECK-NEXT:             chained,
-// CHECK-NEXT:             after - before,
-// CHECK-NEXT:             s.i.swap_bytes(),
-// CHECK-NEXT:             narrowed,
-// CHECK-NEXT:             s.us.swap_bytes() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {} {} {:x} {:x}",
+// CHECK-NEXT:         chained,
+// CHECK-NEXT:         after - before,
+// CHECK-NEXT:         s.i.swap_bytes(),
+// CHECK-NEXT:         narrowed,
+// CHECK-NEXT:         s.us.swap_bytes() as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: *mut scalars = once(core::ptr::addr_of_mut!(s));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*[[V_3]]).i = ((*[[V_3]]).i.swap_bytes() - 7).swap_bytes();
@@ -412,11 +405,7 @@ int main(void) {
 // CHECK-NEXT:         s.ll = (s.ll.swap_bytes() + (s.i.swap_bytes() as i64)).swap_bytes();
 // CHECK-NEXT:         s.i = (s.i.swap_bytes() + 1).swap_bytes();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %lld\n".as_ptr(), s.i.swap_bytes(), s.ll.swap_bytes())
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", s.i.swap_bytes(), s.ll.swap_bytes());
 // CHECK-NEXT:     let mut vol: scalars = s;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_volatile(
@@ -425,14 +414,10 @@ int main(void) {
 // CHECK-NEXT:                 .swap_bytes(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x\n".as_ptr(),
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vol.i)).swap_bytes(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x}",
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vol.i)).swap_bytes() }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn arrays(i: i32) {
@@ -499,22 +484,16 @@ int main(void) {
 // CHECK-NEXT:     let mut u: pun = pun {
 // CHECK-NEXT:         u: 0x01020304u32.swap_bytes(),
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %x %x\n".as_ptr(),
-// CHECK-NEXT:             u.bytes[0] as i32,
-// CHECK-NEXT:             u.half[0].swap_bytes() as i32,
-// CHECK-NEXT:             u.half[1].swap_bytes() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {:x} {:x}",
+// CHECK-NEXT:         unsafe { u.bytes[0] as i32 },
+// CHECK-NEXT:         unsafe { u.half[0].swap_bytes() as i32 },
+// CHECK-NEXT:         unsafe { u.half[1].swap_bytes() as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         u.half[1] = 48879u16.swap_bytes();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%x\n".as_ptr(), u.u.swap_bytes()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:x}", unsafe { u.u.swap_bytes() });
 // CHECK-NEXT:     let copy: scalars = unsafe {
 // CHECK-NEXT:         *{
 // CHECK-NEXT:             [[SLATE_COMPOUND_1]] = {

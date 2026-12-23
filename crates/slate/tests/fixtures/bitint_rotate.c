@@ -81,9 +81,7 @@ int main(void) {
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u8 = x.rotate_left((counts.0[i as usize] as i64).rem_euclid(8) as u32);
 // CHECK-NEXT:         let r: u8 = x.rotate_right((counts.0[i as usize] as i64).rem_euclid(8) as u32);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l as u64, r as u64) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l as u64, r as u64);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -96,9 +94,7 @@ int main(void) {
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u16 = x.rotate_left((counts.0[i as usize] as i64).rem_euclid(16) as u32);
 // CHECK-NEXT:         let r: u16 = x.rotate_right((counts.0[i as usize] as i64).rem_euclid(16) as u32);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l as u64, r as u64) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l as u64, r as u64);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -111,9 +107,7 @@ int main(void) {
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u32 = x.rotate_left((counts.0[i as usize] as i64).rem_euclid(32) as u32);
 // CHECK-NEXT:         let r: u32 = x.rotate_right((counts.0[i as usize] as i64).rem_euclid(32) as u32);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l as u64, r as u64) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l as u64, r as u64);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -126,9 +120,7 @@ int main(void) {
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u64 = x.rotate_left((counts.0[i as usize] as i64).rem_euclid(64) as u32);
 // CHECK-NEXT:         let r: u64 = x.rotate_right((counts.0[i as usize] as i64).rem_euclid(64) as u32);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l, r) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l, r);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -149,9 +141,7 @@ int main(void) {
 // CHECK-NEXT:             let [[T_3:__t[0-9]+]] = (counts.0[i as usize] as i64).rem_euclid(5) as u32;
 // CHECK-NEXT:             (([[T_2]] >> [[T_3]] | [[T_2]] << (5 - [[T_3]]) % 5) as u8) & 31
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l as u64, r as u64) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l as u64, r as u64);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -172,9 +162,7 @@ int main(void) {
 // CHECK-NEXT:             let [[T_3]] = (counts.0[i as usize] as i64).rem_euclid(9) as u32;
 // CHECK-NEXT:             (([[T_2]] >> [[T_3]] | [[T_2]] << (9 - [[T_3]]) % 9) as u16) & 511
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l as u64, r as u64) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l as u64, r as u64);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -195,9 +183,7 @@ int main(void) {
 // CHECK-NEXT:             let [[T_3]] = (counts.0[i as usize] as i64).rem_euclid(33) as u32;
 // CHECK-NEXT:             (([[T_2]] >> [[T_3]] | [[T_2]] << (33 - [[T_3]]) % 33) as u64) & 8589934591
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l as u64, r as u64) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l as u64, r as u64);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -210,9 +196,7 @@ int main(void) {
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u64 = x.rotate_left((counts.0[i as usize] as i64).rem_euclid(64) as u32);
 // CHECK-NEXT:         let r: u64 = x.rotate_right((counts.0[i as usize] as i64).rem_euclid(64) as u32);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), l as u64, r as u64) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{} {}", l as u64, r as u64);
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -233,17 +217,13 @@ int main(void) {
 // CHECK-NEXT:             .rotate_left_bits((counts.0[i as usize] as i64).rem_euclid(100) as u32);
 // CHECK-NEXT:         let r: bitint::BUint<100, 2, 16, bitint::A8> = x
 // CHECK-NEXT:             .rotate_right_bits((counts.0[i as usize] as i64).rem_euclid(100) as u32);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%llu %llu %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                 l.to_u128() as u64,
-// CHECK-NEXT:                 l.shr_bits(64 as usize).to_u128() as u64,
-// CHECK-NEXT:                 r.to_u128() as u64,
-// CHECK-NEXT:                 r.shr_bits(64 as usize).to_u128() as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {} {} {}",
+// CHECK-NEXT:             l.to_u128() as u64,
+// CHECK-NEXT:             l.shr_bits(64 as usize).to_u128() as u64,
+// CHECK-NEXT:             r.to_u128() as u64,
+// CHECK-NEXT:             r.shr_bits(64 as usize).to_u128() as u64
+// CHECK-NEXT:         );
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -262,17 +242,13 @@ int main(void) {
 // CHECK-NEXT:             .rotate_left_bits((counts.0[i as usize] as i64).rem_euclid(128) as u32);
 // CHECK-NEXT:         let r: bitint::BUint<128, 2, 16, bitint::A8> = x
 // CHECK-NEXT:             .rotate_right_bits((counts.0[i as usize] as i64).rem_euclid(128) as u32);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%llu %llu %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                 l.to_u128() as u64,
-// CHECK-NEXT:                 l.shr_bits(64 as usize).to_u128() as u64,
-// CHECK-NEXT:                 r.to_u128() as u64,
-// CHECK-NEXT:                 r.shr_bits(64 as usize).to_u128() as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {} {} {}",
+// CHECK-NEXT:             l.to_u128() as u64,
+// CHECK-NEXT:             l.shr_bits(64 as usize).to_u128() as u64,
+// CHECK-NEXT:             r.to_u128() as u64,
+// CHECK-NEXT:             r.shr_bits(64 as usize).to_u128() as u64
+// CHECK-NEXT:         );
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }

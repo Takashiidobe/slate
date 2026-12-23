@@ -209,15 +209,12 @@ int main(void) {
 // CHECK-NEXT:         g,
 // CHECK-NEXT:         length
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let __slate_printf_arg3 = unsafe {
-// CHECK-NEXT:         (out.offset_from(buffer.0.as_mut_ptr() as *mut i32) as i64) as i32
-// CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {}",
-// CHECK-NEXT:         buffer.0[0],
-// CHECK-NEXT:         buffer.0[1],
-// CHECK-NEXT:         buffer.0[2],
-// CHECK-NEXT:         __slate_printf_arg3,
+// CHECK-NEXT:         { buffer.0[0] },
+// CHECK-NEXT:         { buffer.0[1] },
+// CHECK-NEXT:         { buffer.0[2] },
+// CHECK-NEXT:         unsafe { (out.offset_from(buffer.0.as_mut_ptr() as *mut i32) as i64) as i32 },
 // CHECK-NEXT:         total,
 // CHECK-NEXT:         second.value
 // CHECK-NEXT:     );

@@ -87,18 +87,14 @@ int main(void) {
 // CHECK-NEXT:     value.[[SLATE_ANON_0]].integer = 31;
 // CHECK-NEXT:     value.[[SLATE_ANON_1]].x = 37;
 // CHECK-NEXT:     value.[[SLATE_ANON_1]].y = 41;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %zu\n".as_ptr(),
-// CHECK-NEXT:             value.prefix,
-// CHECK-NEXT:             value.[[SLATE_ANON_0]].integer,
-// CHECK-NEXT:             value.[[SLATE_ANON_1]].x,
-// CHECK-NEXT:             value.[[SLATE_ANON_1]].y,
-// CHECK-NEXT:             core::mem::size_of::<container>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         value.prefix,
+// CHECK-NEXT:         unsafe { value.[[SLATE_ANON_0]].integer },
+// CHECK-NEXT:         value.[[SLATE_ANON_1]].x,
+// CHECK-NEXT:         value.[[SLATE_ANON_1]].y,
+// CHECK-NEXT:         core::mem::size_of::<container>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     value.[[SLATE_ANON_0]].real = 2.5f32;
 // CHECK-NEXT:     println!("{}", unsafe { value.[[SLATE_ANON_0]].real as i32 });
 // CHECK-NEXT:     let positional: container = container {

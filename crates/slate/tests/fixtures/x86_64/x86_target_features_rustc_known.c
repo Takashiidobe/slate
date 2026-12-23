@@ -173,30 +173,22 @@ int main(void) {
 // CHECK-NEXT:             25i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"avxifma %lld\n".as_ptr(),
-// CHECK-NEXT:             if std::arch::is_x86_feature_detected!("avxifma") {
-// CHECK-NEXT:                 ifma_low()
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 47i64
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"xop %08x\n".as_ptr(),
-// CHECK-NEXT:             if std::arch::is_x86_feature_detected!("xop") {
-// CHECK-NEXT:                 xop_hadd()
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 0x00000406i32
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "avxifma {}",
+// CHECK-NEXT:         if std::arch::is_x86_feature_detected!("avxifma") {
+// CHECK-NEXT:             unsafe { ifma_low() }
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             47i64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "xop {:08x}",
+// CHECK-NEXT:         if std::arch::is_x86_feature_detected!("xop") {
+// CHECK-NEXT:             unsafe { xop_hadd() }
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             0x00000406i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"avx512fp16 %.2f\n".as_ptr(),

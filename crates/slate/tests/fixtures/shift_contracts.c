@@ -67,31 +67,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), shl_mixed(1, 40)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", shl_mixed(1, 40));
 // CHECK-NEXT:     println!("{}", shl_by_wide(3, 4));
 // CHECK-NEXT:     println!("{} {} {}", sar(-1, 31), sar(-7, 1), sar(-256, 4));
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u\n".as_ptr(),
-// CHECK-NEXT:             shr(0xffffffff, 31),
-// CHECK-NEXT:             shr(0x80000000, 0),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", shr(0xffffffff, 31), shr(0x80000000, 0));
 // CHECK-NEXT:     let top: u64 = 1u64 << 63i32;
 // CHECK-NEXT:     let neg: i64 = -5;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llu %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             top,
-// CHECK-NEXT:             neg >> 1i32,
-// CHECK-NEXT:             -1i64 >> 63i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", top, neg >> 1i32, -1i64 >> 63i32);
 // CHECK-NEXT:     let uc: u8 = 128;
 // CHECK-NEXT:     let sc: i8 = -128;
 // CHECK-NEXT:     println!("{} {} {}", (uc as i32) << 1i32, (sc as i32) >> 3i32, (uc as i32) >> 7i32);
@@ -101,30 +83,21 @@ int main(void) {
 // CHECK-NEXT:     c = ((c as i32) >> 2i32) as i8;
 // CHECK-NEXT:     let mut b: u8 = 255;
 // CHECK-NEXT:     b = ((b as i32) << 4i32) as u8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %d %u\n".as_ptr(), s as i32, c as i32, b as u32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", s as i32, c as i32, b as u32);
 // CHECK-NEXT:     let amount: u64 = 5;
 // CHECK-NEXT:     let mut x: i32 = 1;
 // CHECK-NEXT:     x <<= amount;
 // CHECK-NEXT:     let mut wide: i64 = 1;
 // CHECK-NEXT:     wide <<= (33i32 as i8) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %lld\n".as_ptr(), x, wide) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", x, wide);
 // CHECK-NEXT:     let shifts: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32, 1i32, 15i32, 30i32]);
 // CHECK-NEXT:     for i in 0i32..4i32 {
+// CHECK-NEXT:         print!(
+// CHECK-NEXT:             "{}:{} ",
+// CHECK-NEXT:             1i32 << shifts.0[i as usize],
+// CHECK-NEXT:             0xdeadbeefu32 >> shifts.0[i as usize]
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d:%u ".as_ptr(),
-// CHECK-NEXT:                 1i32 << shifts.0[i as usize],
-// CHECK-NEXT:                 0xdeadbeefu32 >> shifts.0[i as usize],
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     0

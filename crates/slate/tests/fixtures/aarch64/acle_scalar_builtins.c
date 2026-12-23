@@ -124,36 +124,20 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn bits(x: u32, y: u64) {
 // CHECK-NEXT:     unsafe { core::arch::aarch64::__nop() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"clz %u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             __clz(x),
-// CHECK-NEXT:             __clzl(y),
-// CHECK-NEXT:             __clzll(y >> 7i32),
-// CHECK-NEXT:             __clz(0),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cls %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             __cls(x),
-// CHECK-NEXT:             __clsll(y),
-// CHECK-NEXT:             __cls(0xffffffff),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"rbit %08x %016llx\n".as_ptr(),
-// CHECK-NEXT:             __rbit(x),
-// CHECK-NEXT:             __rbitll(y) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "clz {} {} {} {}",
+// CHECK-NEXT:         unsafe { __clz(x) },
+// CHECK-NEXT:         unsafe { __clzl(y) },
+// CHECK-NEXT:         unsafe { __clzll(y >> 7i32) },
+// CHECK-NEXT:         unsafe { __clz(0) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "cls {} {} {}",
+// CHECK-NEXT:         unsafe { __cls(x) },
+// CHECK-NEXT:         unsafe { __clsll(y) },
+// CHECK-NEXT:         unsafe { __cls(0xffffffff) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("rbit {:08x} {:016x}", unsafe { __rbit(x) }, unsafe { __rbitll(y) as u64 });
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm")]

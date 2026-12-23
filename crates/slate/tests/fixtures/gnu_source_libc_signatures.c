@@ -204,17 +204,16 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"getitimer: %d %ld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "getitimer: {} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             getitimer(
 // CHECK-NEXT:                 (slate_support::ITIMER_REAL as i32) as u32,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(old),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             old.it_value.tv_sec as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         old.it_value.tv_sec as i64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "getrlimit: {}",
 // CHECK-NEXT:         unsafe {

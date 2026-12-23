@@ -181,21 +181,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", id9(-200) as i32);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), add17(100000, 40000) as u32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
-// CHECK-NEXT:             mix100(
-// CHECK-NEXT:                     -5,
-// CHECK-NEXT:                     <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(1000000000000),
-// CHECK-NEXT:                     -3,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_i128() as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", add17(100000, 40000) as u32);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         mix100(-5, <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(1000000000000), -3)
+// CHECK-NEXT:             .to_i128() as i64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let r: bitint::BUint<128, 2, 16, bitint::A8> = rot(
 // CHECK-NEXT:         <bitint::BUint<128, 2, 16, bitint::A8>>::from_bint(
 // CHECK-NEXT:                 <bitint::BInt<128, 2, 16, bitint::A8>>::from_i128(1 as i128),
@@ -204,15 +195,7 @@ int main(void) {
 // CHECK-NEXT:             .bitor_bits(<bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(5)),
 // CHECK-NEXT:         7,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llu %llu\n".as_ptr(),
-// CHECK-NEXT:             r.to_u128() as u64,
-// CHECK-NEXT:             r.shr_bits(64 as usize).to_u128() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", r.to_u128() as u64, r.shr_bits(64 as usize).to_u128() as u64);
 // CHECK-NEXT:     let s: bitint::BInt<200, 4, 32, bitint::A8> = sum200(
 // CHECK-NEXT:         <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(1 as i128)
 // CHECK-NEXT:             .shl_bits(150 as usize),
@@ -221,9 +204,7 @@ int main(void) {
 // CHECK-NEXT:             .wrapping_neg(),
 // CHECK-NEXT:         <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(77 as i128),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %lld\n".as_ptr(), lo(s), hi(s)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", lo(s), hi(s));
 // CHECK-NEXT:     let b: bitint::BUint<300, 5, 40, bitint::A8> = big(
 // CHECK-NEXT:         <bitint::BUint<300, 5, 40, bitint::A8>>::from_bint(
 // CHECK-NEXT:                 <bitint::BInt<300, 5, 40, bitint::A8>>::from_i128(1 as i128),
@@ -239,49 +220,28 @@ int main(void) {
 // CHECK-NEXT:             <bitint::BInt<300, 5, 40, bitint::A8>>::from_i128(11 as i128),
 // CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llu %llu\n".as_ptr(),
-// CHECK-NEXT:             b.to_u128() as u64,
-// CHECK-NEXT:             b.shr_bits(256 as usize).to_u128() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", b.to_u128() as u64, b.shr_bits(256 as usize).to_u128() as u64);
 // CHECK-NEXT:     let p: pair = mkpair(
 // CHECK-NEXT:         -7,
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(1 as i128)
 // CHECK-NEXT:             .shl_bits(80 as usize)
 // CHECK-NEXT:             .wrapping_sub(<bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(1)),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %lld\n".as_ptr(),
-// CHECK-NEXT:             p.a as i32,
-// CHECK-NEXT:             p.b.shr_bits(70 as usize).to_i128() as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), usepair(p).to_i128() as i64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", p.a as i32, p.b.shr_bits(70 as usize).to_i128() as i64);
+// CHECK-NEXT:     println!("{}", usepair(p).to_i128() as i64);
 // CHECK-NEXT:     let fp: Option<unsafe extern "C-unwind" fn(i16, bitint::BInt<100, 2, 16, bitint::A8>, i64) -> bitint::BInt<100, 2, 16, bitint::A8>> = Some(
 // CHECK-NEXT:         mix100,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             fp.unwrap()(3, <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(4), 5)
-// CHECK-NEXT:                 .to_i128() as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
+// CHECK-NEXT:                 .to_i128() as i64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             vsum(
 // CHECK-NEXT:                 5,
 // CHECK-NEXT:                 ((-3i32 as i16) << 7 >> 7) as i32,
@@ -289,10 +249,9 @@ int main(void) {
 // CHECK-NEXT:                 -5000000000i64,
 // CHECK-NEXT:                 ((5i32 << 15 >> 15) as u32) & 131071,
 // CHECK-NEXT:                 99i32 as i64,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

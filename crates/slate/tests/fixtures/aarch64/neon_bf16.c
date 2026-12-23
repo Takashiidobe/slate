@@ -493,9 +493,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0i32..8i32 {
+// CHECK-NEXT:         print!(" {:04x}", bits[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c" %04x".as_ptr(), bits[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -873,44 +872,44 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vget_lane %04x %04x\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vget_lane {:04x} {:04x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             scalar_bits(
 // CHECK-NEXT:                 slate_support::bf16::from_bits(
 // CHECK-NEXT:                     core::arch::aarch64::vget_lane_u16::<{ 2i32 }>(d),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             scalar_bits(
 // CHECK-NEXT:                 slate_support::bf16::from_bits(
 // CHECK-NEXT:                     core::arch::aarch64::vgetq_lane_u16::<{ 7i32 }>(
 // CHECK-NEXT:                         core::arch::aarch64::uint16x8_t::from(q),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vduph_lane %04x %04x\n".as_ptr(),
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vduph_lane {:04x} {:04x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             scalar_bits(
 // CHECK-NEXT:                 slate_support::bf16::from_bits(
 // CHECK-NEXT:                     core::arch::aarch64::vduph_lane_u16::<{ 1i32 }>(d),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             scalar_bits(
 // CHECK-NEXT:                 slate_support::bf16::from_bits(
 // CHECK-NEXT:                     core::arch::aarch64::vduph_laneq_u16::<{ 4i32 }>(
 // CHECK-NEXT:                         core::arch::aarch64::uint16x8_t::from(q),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         print_bf16x4(
 // CHECK-NEXT:             c"vdup_lane".as_ptr(),
@@ -1038,39 +1037,28 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s32::<{ 2i32 }>(sl) },
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s32::<{ 3i32 }>(sl) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vshll_n_u8 %u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 0i32 }>(ul) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 3i32 }>(ul) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 5i32 }>(ul) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 7i32 }>(ul) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vshll_n_s32 %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s64::<{ 0i32 }>(ql) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s64::<{ 1i32 }>(ql) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vshll_n_u8 {} {} {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u16::<{ 0i32 }>(ul) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u16::<{ 3i32 }>(ul) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u16::<{ 5i32 }>(ul) as i32 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u16::<{ 7i32 }>(ul) as i32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vshll_n_s32 {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s64::<{ 0i32 }>(ql) as i64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_s64::<{ 1i32 }>(ql) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let full: core::arch::aarch64::uint32x4_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vshll_n_u16::<{ 16i32 }>(
 // CHECK-NEXT:             core::arch::aarch64::vreinterpret_u16_s16(s),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vshll_n_u16 %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(full),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(full),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vshll_n_u16 {:08x} {:08x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(full) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(full) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "bf16,bti,crc,dotprod,fcma,frintts,i8mm,jsconv,lse,rcpc,rdm")]

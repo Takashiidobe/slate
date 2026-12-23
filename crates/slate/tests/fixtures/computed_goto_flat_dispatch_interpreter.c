@@ -4122,15 +4122,11 @@ int main(void) {
 // CHECK-NEXT:         code.0[i as usize] = ((i * 37 + 11) % 66) as u8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     code.0[511] = 66;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld\n".as_ptr(),
-// CHECK-NEXT:             run(code.0.as_mut_ptr() as *const u8, 7),
-// CHECK-NEXT:             run(code.0.as_mut_ptr().add(100) as *const u8, 12345),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         run(code.0.as_mut_ptr() as *const u8, 7),
+// CHECK-NEXT:         run(unsafe { code.0.as_mut_ptr().add(100) as *const u8 }, 12345)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

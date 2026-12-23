@@ -44,16 +44,13 @@ int main(void) {
 // CHECK-NEXT:     let r#ref: *mut list = core::ptr::addr_of_mut!(list);
 // CHECK-NEXT:     println!("{}", list_mark(&r#ref, c"_AD"));
 // CHECK-NEXT:     println!("{}", list_mark(&r#ref, c"full"));
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %u %d\n".as_ptr(),
-// CHECK-NEXT:             list.__slate_bits_0.__get_fill(),
-// CHECK-NEXT:             list.__slate_bits_0.__get_compress() as i32,
-// CHECK-NEXT:             list.__slate_bits_0.__get_count() as i32,
-// CHECK-NEXT:             list_fill(core::ptr::addr_of_mut!(list) as *const list),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         list.__slate_bits_0.__get_fill(),
+// CHECK-NEXT:         list.__slate_bits_0.__get_compress(),
+// CHECK-NEXT:         list.__slate_bits_0.__get_count(),
+// CHECK-NEXT:         list_fill(core::ptr::addr_of_mut!(list) as *const list)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*core::ptr::addr_of_mut!(shared_list.__slate_bits_0))
 // CHECK-NEXT:             .__set_compress(
@@ -61,16 +58,12 @@ int main(void) {
 // CHECK-NEXT:                     as i32) + 1) as u32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %d\n".as_ptr(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(shared_list.__slate_bits_0)).__get_fill(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(shared_list.__slate_bits_0)).__get_count() as i32,
-// CHECK-NEXT:             list_fill(core::ptr::addr_of_mut!(shared_list) as *const list),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(shared_list.__slate_bits_0)).__get_fill() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(shared_list.__slate_bits_0)).__get_count() },
+// CHECK-NEXT:         list_fill(core::ptr::addr_of_mut!(shared_list) as *const list)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut wide: wide = {
 // CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]].id = 3i32;
@@ -83,16 +76,12 @@ int main(void) {
 // CHECK-NEXT:         [[T_1]].__slate_bits_0.__set_tag(31u32);
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg0 = wide_bump(&mut wide, c"wide");
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u\n".as_ptr(),
-// CHECK-NEXT:             (wide.__slate_bits_0.__get_value().to_u128() as u32) as i32,
-// CHECK-NEXT:             wide.__slate_bits_0.__get_tag() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", wide_bump(&mut wide, c"wide"));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         (wide.__slate_bits_0.__get_value().to_u128() as u32) as i32,
+// CHECK-NEXT:         wide.__slate_bits_0.__get_tag()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

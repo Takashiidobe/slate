@@ -583,9 +583,7 @@ int main(void) {
 // CHECK-NEXT:             .wrapping_mul(31)
 // CHECK-NEXT:             .wrapping_add((bitsf[0] ^ bitsf[1].wrapping_mul(7)) as u64);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"hash %llx %llx\n".as_ptr(), hash, hashf) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("hash {:x} {:x}", hash, hashf);
 // CHECK-NEXT:     let big: f64 = 1e300f64;
 // CHECK-NEXT:     let one: f64 = 1.0f64;
 // CHECK-NEXT:     let zero: f64 = 0.0f64;

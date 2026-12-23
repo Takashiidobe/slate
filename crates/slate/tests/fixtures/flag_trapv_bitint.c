@@ -101,42 +101,51 @@ int main(void) {
 // CHECK-NEXT:     let b128: bitint::BInt<128, 2, 16, bitint::A8> = <bitint::BInt<128, 2, 16, bitint::A8>>::from_i128(
 // CHECK-NEXT:         -3,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %lld %lld %lld %lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             add24(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(a24)),
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(b24)),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             sub24(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(a24)),
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(b24)),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             mul24(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(a24)),
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(b24)),
-// CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             neg24(core::ptr::read_volatile(core::ptr::addr_of!(b24))) as i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         neg24(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(b24)) }) as i32,
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             add128(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(a128)),
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(b128)),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_i128() as i64,
+// CHECK-NEXT:                 .to_i128() as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             sub128(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(a128)),
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(b128)),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_i128() as i64,
+// CHECK-NEXT:                 .to_i128() as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             mul128(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(a128)),
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(b128)),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_i128() as i64,
-// CHECK-NEXT:             neg128(core::ptr::read_volatile(core::ptr::addr_of!(b128))).to_i128() as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .to_i128() as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         neg128(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(b128)) }).to_i128()
+// CHECK-NEXT:             as i64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

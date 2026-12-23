@@ -69,42 +69,30 @@ int main(void) {
 // CHECK-NEXT:     let mut off: suite = suite { is_init: false };
 // CHECK-NEXT:     let flag: bool = true;
 // CHECK-NEXT:     let value: f64 = 2.5f64;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             bits(attr_is_init_get(core::ptr::addr_of_mut!(on) as *mut (), false)),
-// CHECK-NEXT:             bits(attr_is_init_get(core::ptr::addr_of_mut!(off) as *mut (), false)),
-// CHECK-NEXT:             bits(attr_is_init_get(core::ptr::addr_of_mut!(on) as *mut (), true)),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         bits(attr_is_init_get(core::ptr::addr_of_mut!(on) as *mut (), false)),
+// CHECK-NEXT:         bits(attr_is_init_get(core::ptr::addr_of_mut!(off) as *mut (), false)),
+// CHECK-NEXT:         bits(attr_is_init_get(core::ptr::addr_of_mut!(on) as *mut (), true))
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         bits(
+// CHECK-NEXT:             (((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(flag)) })
+// CHECK-NEXT:                 && (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(value)) })
+// CHECK-NEXT:                     > 3.0f64) as usize) as *mut (),
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         bits(
+// CHECK-NEXT:             (((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(value)) }) > 1.0f64)
+// CHECK-NEXT:                 as usize) as *mut (),
 // CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu\n".as_ptr(),
-// CHECK-NEXT:             bits(
-// CHECK-NEXT:                 ((core::ptr::read_volatile(core::ptr::addr_of!(flag))
-// CHECK-NEXT:                     && core::ptr::read_volatile(core::ptr::addr_of!(value)) > 3.0f64)
-// CHECK-NEXT:                     as usize) as *mut (),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             bits(
-// CHECK-NEXT:                 ((core::ptr::read_volatile(core::ptr::addr_of!(value)) > 1.0f64)
-// CHECK-NEXT:                     as usize) as *mut (),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             bits(from_constant_bool),
-// CHECK-NEXT:             bits(from_constant_compare),
-// CHECK-NEXT:             bits(from_constant_logical),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         bits(unsafe { from_constant_bool }),
+// CHECK-NEXT:         bits(unsafe { from_constant_compare }),
+// CHECK-NEXT:         bits(unsafe { from_constant_logical })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

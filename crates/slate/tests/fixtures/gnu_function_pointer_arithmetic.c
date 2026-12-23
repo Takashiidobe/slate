@@ -77,17 +77,7 @@ int main(void) {
 // CHECK-NEXT:                 .wrapping_offset(0 as isize),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }) == base) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%td %td %td %d\n".as_ptr(),
-// CHECK-NEXT:             forward,
-// CHECK-NEXT:             backward,
-// CHECK-NEXT:             difference,
-// CHECK-NEXT:             unchanged,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", forward, backward, difference, unchanged);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

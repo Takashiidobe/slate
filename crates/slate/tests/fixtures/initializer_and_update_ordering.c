@@ -110,9 +110,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         flags[0] |= [[V_0]];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), flags[0]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", unsafe { flags[0] });
 // CHECK-NEXT:     let mut data: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32, 1i32, 2i32, 3i32]);
 // CHECK-NEXT:     let mut p: *mut i32 = data.0.as_mut_ptr();
 // CHECK-NEXT:     let mut i: i32 = 0;

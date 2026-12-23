@@ -54,21 +54,13 @@ int main(void) {
 // CHECK-NEXT:     let mut carry: u32 = 0;
 // CHECK-NEXT:     let mut borrow: u32 = 0;
 // CHECK-NEXT:     let sum: u32 = add_with_carry(0xffffffff, 1, 0, core::ptr::addr_of_mut!(carry));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u\n".as_ptr(), sum, carry) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", sum, carry);
 // CHECK-NEXT:     let sum2: u32 = add_with_carry(1, 1, 0, core::ptr::addr_of_mut!(carry));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u\n".as_ptr(), sum2, carry) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", sum2, carry);
 // CHECK-NEXT:     let diff: u32 = sub_with_borrow(0, 1, 0, core::ptr::addr_of_mut!(borrow));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u\n".as_ptr(), diff, borrow) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", diff, borrow);
 // CHECK-NEXT:     let diff2: u32 = sub_with_borrow(5, 3, 0, core::ptr::addr_of_mut!(borrow));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u\n".as_ptr(), diff2, borrow) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", diff2, borrow);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

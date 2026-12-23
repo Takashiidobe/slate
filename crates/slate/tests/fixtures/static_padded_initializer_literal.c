@@ -187,25 +187,23 @@ int main(void) {
 // CHECK-NEXT:         empty.first = 5;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     counter();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %u %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             span_sum(core::ptr::addr_of!(spans.0) as *const width, 4),
-// CHECK-NEXT:             span_sum(core::ptr::addr_of_mut!(exported.0) as *const width, 2),
-// CHECK-NEXT:             (names.0[0].span.w as i32) + (names.0[1].flags as i32)
-// CHECK-NEXT:                 + ((strlen(names.0[1].name as *const core::ffi::c_char) as u64) as i32),
-// CHECK-NEXT:             names.0[1].span.first,
-// CHECK-NEXT:             hash_bytes(
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(hashed) as *const (),
-// CHECK-NEXT:                 core::mem::size_of::<width>() as u64,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             empty.first + (empty.w as i32),
-// CHECK-NEXT:             counter(),
-// CHECK-NEXT:             local_partial(4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         span_sum(core::ptr::addr_of!(spans.0) as *const width, 4),
+// CHECK-NEXT:         span_sum(unsafe { core::ptr::addr_of_mut!(exported.0) as *const width }, 2),
+// CHECK-NEXT:         (names.0[0].span.w as i32) + (names.0[1].flags as i32)
+// CHECK-NEXT:             + unsafe {
+// CHECK-NEXT:                 (strlen(names.0[1].name as *const core::ffi::c_char) as u64) as i32
+// CHECK-NEXT:             },
+// CHECK-NEXT:         { names.0[1].span.first },
+// CHECK-NEXT:         hash_bytes(
+// CHECK-NEXT:             core::ptr::addr_of_mut!(hashed) as *const (),
+// CHECK-NEXT:             core::mem::size_of::<width>() as u64,
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         unsafe { empty.first + (empty.w as i32) },
+// CHECK-NEXT:         counter(),
+// CHECK-NEXT:         local_partial(4)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

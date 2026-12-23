@@ -122,17 +122,13 @@ int main(void) {
 // CHECK-NEXT:     if (unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*all).before)) }) != 31 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %d %d\n".as_ptr(),
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(global)),
-// CHECK-NEXT:             core::ptr::read_volatile(state.counters.as_mut_ptr().add(2)) as i32,
-// CHECK-NEXT:             target,
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!((*all).before)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(global)) },
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(state.counters.as_mut_ptr().add(2)) as i32 },
+// CHECK-NEXT:         target,
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*all).before)) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -78,9 +78,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_3]].write((([[T_4]] < [[T_0]]) | ([[T_5]] < [[T_4]])) as u8) };
 // CHECK-NEXT:         [[T_5]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"addcb %u %u\n".as_ptr(), sb as i32, cb as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addcb {} {}", sb as i32, cb as i32);
 // CHECK-NEXT:     sb = {
 // CHECK-NEXT:         let [[T_6:__t[0-9]+]] = 200u8;
 // CHECK-NEXT:         let [[T_7:__t[0-9]+]] = 100u8;
@@ -91,9 +89,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_9]].write((([[T_10]] < [[T_6]]) | ([[T_11]] < [[T_10]])) as u8) };
 // CHECK-NEXT:         [[T_11]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"addcb %u %u\n".as_ptr(), sb as i32, cb as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addcb {} {}", sb as i32, cb as i32);
 // CHECK-NEXT:     sb = {
 // CHECK-NEXT:         let [[T_12:__t[0-9]+]] = 10u8;
 // CHECK-NEXT:         let [[T_13:__t[0-9]+]] = 20u8;
@@ -104,9 +100,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_15]].write((([[T_16]] < [[T_12]]) | ([[T_17]] < [[T_16]])) as u8) };
 // CHECK-NEXT:         [[T_17]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"addcb %u %u\n".as_ptr(), sb as i32, cb as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addcb {} {}", sb as i32, cb as i32);
 // CHECK-NEXT:     sb = {
 // CHECK-NEXT:         let [[T_18:__t[0-9]+]] = 0u8;
 // CHECK-NEXT:         let [[T_19:__t[0-9]+]] = 0u8;
@@ -117,9 +111,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_21]].write((([[T_18]] < [[T_19]]) | ([[T_22]] < [[T_20]])) as u8) };
 // CHECK-NEXT:         [[T_23]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"subcb %u %u\n".as_ptr(), sb as i32, cb as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subcb {} {}", sb as i32, cb as i32);
 // CHECK-NEXT:     sb = {
 // CHECK-NEXT:         let [[T_24:__t[0-9]+]] = 5u8;
 // CHECK-NEXT:         let [[T_25:__t[0-9]+]] = 3u8;
@@ -130,9 +122,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_27]].write((([[T_24]] < [[T_25]]) | ([[T_28]] < [[T_26]])) as u8) };
 // CHECK-NEXT:         [[T_29]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"subcb %u %u\n".as_ptr(), sb as i32, cb as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subcb {} {}", sb as i32, cb as i32);
 // CHECK-NEXT:     sb = {
 // CHECK-NEXT:         let [[T_30:__t[0-9]+]] = 255u8;
 // CHECK-NEXT:         let [[T_31:__t[0-9]+]] = 254u8;
@@ -143,9 +133,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_33]].write((([[T_30]] < [[T_31]]) | ([[T_34]] < [[T_32]])) as u8) };
 // CHECK-NEXT:         [[T_35]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"subcb %u %u\n".as_ptr(), sb as i32, cb as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subcb {} {}", sb as i32, cb as i32);
 // CHECK-NEXT:     let mut cs: u16 = 9;
 // CHECK-NEXT:     let mut ss: u16 = {
 // CHECK-NEXT:         let [[T_36:__t[0-9]+]] = 65535u16;
@@ -157,9 +145,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_39]].write((([[T_40]] < [[T_36]]) | ([[T_41]] < [[T_40]])) as u16) };
 // CHECK-NEXT:         [[T_41]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"addcs %u %u\n".as_ptr(), ss as i32, cs as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addcs {} {}", ss as i32, cs as i32);
 // CHECK-NEXT:     ss = {
 // CHECK-NEXT:         let [[T_42:__t[0-9]+]] = 1u16;
 // CHECK-NEXT:         let [[T_43:__t[0-9]+]] = 2u16;
@@ -170,9 +156,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_45]].write((([[T_42]] < [[T_43]]) | ([[T_46]] < [[T_44]])) as u16) };
 // CHECK-NEXT:         [[T_47]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"subcs %u %u\n".as_ptr(), ss as i32, cs as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subcs {} {}", ss as i32, cs as i32);
 // CHECK-NEXT:     let mut ci: u32 = 5;
 // CHECK-NEXT:     let mut si: u32 = {
 // CHECK-NEXT:         let [[T_48:__t[0-9]+]] = 4294967295u32;
@@ -184,9 +168,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_51]].write((([[T_52]] < [[T_48]]) | ([[T_53]] < [[T_52]])) as u32) };
 // CHECK-NEXT:         [[T_53]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"addc %u %u\n".as_ptr(), si, ci) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addc {} {}", si, ci);
 // CHECK-NEXT:     si = {
 // CHECK-NEXT:         let [[T_54:__t[0-9]+]] = 3u32;
 // CHECK-NEXT:         let [[T_55:__t[0-9]+]] = 1u32;
@@ -197,9 +179,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_57]].write((([[T_54]] < [[T_55]]) | ([[T_58]] < [[T_56]])) as u32) };
 // CHECK-NEXT:         [[T_59]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"subc %u %u\n".as_ptr(), si, ci) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subc {} {}", si, ci);
 // CHECK-NEXT:     si = {
 // CHECK-NEXT:         let [[T_60:__t[0-9]+]] = 0u32;
 // CHECK-NEXT:         let [[T_61:__t[0-9]+]] = 0u32;
@@ -210,9 +190,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_63]].write((([[T_60]] < [[T_61]]) | ([[T_64]] < [[T_62]])) as u32) };
 // CHECK-NEXT:         [[T_65]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"subc %u %u\n".as_ptr(), si, ci) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subc {} {}", si, ci);
 // CHECK-NEXT:     let mut cl: u64 = 3;
 // CHECK-NEXT:     let lmax: u64 = ones((core::mem::size_of::<i64>() as i32) * 8) as u64;
 // CHECK-NEXT:     let mut sl: u64 = {
@@ -223,15 +201,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_67]].write((([[T_68]] < lmax) | ([[T_69]] < [[T_68]])) as u64) };
 // CHECK-NEXT:         [[T_69]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"addcl %llu %lu\n".as_ptr(),
-// CHECK-NEXT:             sl.wrapping_sub(lmax) as u64,
-// CHECK-NEXT:             cl,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addcl {} {}", sl.wrapping_sub(lmax) as u64, cl);
 // CHECK-NEXT:     sl = {
 // CHECK-NEXT:         let [[T_70:__t[0-9]+]] = 0u64;
 // CHECK-NEXT:         let [[T_71:__t[0-9]+]] = core::ptr::addr_of_mut!(cl);
@@ -240,15 +210,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_71]].write((([[T_70]] < lmax) | ([[T_72]] < lmax)) as u64) };
 // CHECK-NEXT:         [[T_73]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"subcl %llu %lu\n".as_ptr(),
-// CHECK-NEXT:             sl.wrapping_sub(2) as u64,
-// CHECK-NEXT:             cl,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subcl {} {}", sl.wrapping_sub(2) as u64, cl);
 // CHECK-NEXT:     let mut cll: u64 = 2;
 // CHECK-NEXT:     let a: __SlateAlign16<[u64; 2]> = __SlateAlign16([!0u64, 1u64]);
 // CHECK-NEXT:     let b: __SlateAlign16<[u64; 2]> = __SlateAlign16([1u64, 2u64]);
@@ -272,11 +234,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_82]].write((([[T_83]] < [[T_80]]) | ([[T_84]] < [[T_83]])) as u64) };
 // CHECK-NEXT:         [[T_84]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"addcll %llu %llu %llu\n".as_ptr(), r.0[0], r.0[1], cll)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addcll {} {} {}", r.0[0], r.0[1], cll);
 // CHECK-NEXT:     r.0[0] = {
 // CHECK-NEXT:         let [[T_85:__t[0-9]+]] = 0u64;
 // CHECK-NEXT:         let [[T_86:__t[0-9]+]] = 1u64;
@@ -296,11 +254,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_93]].write((([[T_91]] < [[T_92]]) | ([[T_94]] < cll)) as u64) };
 // CHECK-NEXT:         [[T_95]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"subcll %llu %llu %llu\n".as_ptr(), r.0[0], r.0[1], cll)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subcll {} {} {}", r.0[0], r.0[1], cll);
 // CHECK-NEXT:     r.0[0] = {
 // CHECK-NEXT:         let [[T_96:__t[0-9]+]] = 5u64;
 // CHECK-NEXT:         let [[T_97:__t[0-9]+]] = 2u64;
@@ -311,9 +265,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { [[T_99]].write((([[T_96]] < [[T_97]]) | ([[T_100]] < [[T_98]])) as u64) };
 // CHECK-NEXT:         [[T_101]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"subcll %llu %llu\n".as_ptr(), r.0[0], cll) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subcll {} {}", r.0[0], cll);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

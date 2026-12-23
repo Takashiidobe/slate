@@ -53,18 +53,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let saved: u16 = control_word();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"cw %04x\n".as_ptr(), (saved as i32) & 0x1f3f) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("cw {:04x}", (saved as i32) & 0x1f3f);
 // CHECK-NEXT:     set_control_word(((saved as i32) & !0x0c00 | 0x0c00) as u16);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"truncating %04x\n".as_ptr(),
-// CHECK-NEXT:             (control_word() as i32) & 0x0c00,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("truncating {:04x}", (control_word() as i32) & 0x0c00);
 // CHECK-NEXT:     set_control_word(saved);
 // CHECK-NEXT:     println!("restored {}", ((control_word() as i32) == (saved as i32)) as i32);
 // CHECK-NEXT:     let mut byte: u8 = 0x5a;
@@ -81,17 +72,7 @@ int main(void) {
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%02x %08x %016llx %04x\n".as_ptr(),
-// CHECK-NEXT:             byte as i32,
-// CHECK-NEXT:             word,
-// CHECK-NEXT:             quad,
-// CHECK-NEXT:             half as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:02x} {:08x} {:016x} {:04x}", byte as i32, word, quad, half as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

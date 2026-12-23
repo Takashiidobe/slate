@@ -76,28 +76,11 @@ int main(void) {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%u %u\n".as_ptr(), 3.9f64 as u32, 4294967295.0f64 as u32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d\n".as_ptr(),
-// CHECK-NEXT:             (200.7f64 as u8) as u32,
-// CHECK-NEXT:             (-100.5f64 as i8) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", 3.9f64 as u32, 4294967295.0f64 as u32);
+// CHECK-NEXT:     println!("{} {}", (200.7f64 as u8) as u32, (-100.5f64 as i8) as i32);
 // CHECK-NEXT:     println!("{} {}", (-32768.9f64 as i16) as i32, (65535.9f64 as u16) as i32);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%lld %lld\n".as_ptr(), 1e18f64 as i64, -9.2e18f64 as i64)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), 1.8e19f64 as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!("{} {}", 1e18f64 as i64, -9.2e18f64 as i64);
+// CHECK-NEXT:     println!("{}", 1.8e19f64 as u64);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.1f %.1f\n".as_ptr(),
@@ -172,9 +155,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", n);
 // CHECK-NEXT:     let mut u: u32 = 7;
 // CHECK-NEXT:     u = ((u as f64) * 0.5f64) as u32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", u);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

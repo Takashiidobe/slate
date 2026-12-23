@@ -37,18 +37,14 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut local: __SlateAlign64<i32> = __SlateAlign64(11i32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %d %d\n".as_ptr(),
-// CHECK-NEXT:             core::mem::align_of::<OverAligned>() as u64,
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(object) as u64) % 32,
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(local.0) as u64) % 64,
-// CHECK-NEXT:             object.value,
-// CHECK-NEXT:             local.0,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         core::mem::align_of::<OverAligned>() as u64,
+// CHECK-NEXT:         (core::ptr::addr_of_mut!(object) as u64) % 32,
+// CHECK-NEXT:         (core::ptr::addr_of_mut!(local.0) as u64) % 64,
+// CHECK-NEXT:         object.value,
+// CHECK-NEXT:         local.0
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

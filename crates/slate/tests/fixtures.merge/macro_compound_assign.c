@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_compound_assign.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_compound_assign: 17 items, 3 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_compound_assign: 17 items, 4 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 5 function-like, 5 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro ADD_TO: 4 lifted, inline:
@@ -81,6 +81,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use core::ffi::c_ulong;
+// CHECK-NEXT: use slate_support::off_t;
+// CHECK-NEXT: use slate_support::size_t;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
 // CHECK-NEXT:     argc: i32,
@@ -95,25 +101,33 @@ int main(void) {
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let seen: i32 = ADD_TO!(total, 5i32, total);
 // CHECK-NEXT:     ADD_TO__2!(total, seen);
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu\n".as_ptr(),
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let [[T_0:__t[0-9]+]] = (core::mem::size_of::<[u8; 13]>() as i32) - 1;
-// CHECK-NEXT:                 adler(text.as_slice(), [[T_0]])
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%lu\n".as_ptr(),
+// CHECK-NEXT:                 {
+// CHECK-NEXT:                     let [[T_0:__t[0-9]+]] = (core::mem::size_of::<[u8; 13]>() as i32) - 1;
+// CHECK-NEXT:                     adler(text.as_slice(), [[T_0]])
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
-// CHECK-NEXT:             combine(100000i32 as off_t, 70000) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%lld\n".as_ptr(),
+// CHECK-NEXT:                 combine(100000i32 as off_t, 70000) as i64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -123,6 +137,14 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_1:__t[0-9]+]] = (core::mem::size_of::<[u8; 13]>() as i32) - 1;
+// CHECK-NEXT:                 adler(text.as_slice(), [[T_1]])
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:         println!("{}", combine(100000i32 as off_t, 70000) as i64);
 // CHECK-NEXT:         println!("{} {}", total, seen);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
@@ -186,10 +208,5 @@ int main(void) {
 // CHECK-NEXT:         $a *= $k;
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_ulong;
-// CHECK-NEXT: use slate_support::off_t;
-// CHECK-NEXT: use slate_support::size_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

@@ -23,10 +23,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(c"%.2hhd %.3hd %#hhx %08hhx\n".as_ptr(), a, b, a, a)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%.4hho %.2hhx %hhu\n".as_ptr(), a, a, c) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!("{:04o} {:02x} {}", a as u8, a as u8, c as u8);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%.5hd %#hx\n".as_ptr(), b, c) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

@@ -113,16 +113,11 @@ int main(void) {
 // CHECK-NEXT:         (core::ptr::addr_of!(message) as *const u8) as i64,
 // CHECK-NEXT:         (core::mem::size_of::<[u8; 16]>() as u64).wrapping_sub(1) as i64,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %d\n".as_ptr(),
-// CHECK-NEXT:             written,
-// CHECK-NEXT:             (syscall0(172) == ((getpid() as i32) as i64)) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         written,
+// CHECK-NEXT:         (syscall0(172) == unsafe { (getpid() as i32) as i64 }) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %.1f\n".as_ptr(), add_w1(40, 2), double_d3(1.25f64))
 // CHECK-NEXT:     };

@@ -106,7 +106,7 @@ int main(void) {
 // CHECK-NEXT:     let window: __SlateAlign16<[i32; 4]> = __SlateAlign16([1i32, 2i32, 3i32, 4i32]);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         unsafe { *heap.add(4) },
+// CHECK-NEXT:         { unsafe { *heap.add(4) } },
 // CHECK-NEXT:         total(local.as_slice()),
 // CHECK-NEXT:         total(
 // CHECK-NEXT:             unsafe {

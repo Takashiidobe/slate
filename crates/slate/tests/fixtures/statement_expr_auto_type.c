@@ -30,9 +30,7 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:         25i64
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld %ld %d\n".as_ptr(), old, values.0[0], index) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", old, values.0[0], index);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

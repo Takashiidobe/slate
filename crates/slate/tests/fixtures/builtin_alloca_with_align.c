@@ -230,8 +230,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{} {}", with_align(5), with_align(33));
 // CHECK-NEXT:     println!("{}", with_align_uninitialized(10));
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), large_with_align()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", large_with_align());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -451,7 +451,7 @@ int main(void) {
 // CHECK-NEXT:             "{} {} {} {} {} {} {}",
 // CHECK-NEXT:             sum,
 // CHECK-NEXT:             graphs,
-// CHECK-NEXT:             position,
+// CHECK-NEXT:             { position },
 // CHECK-NEXT:             before,
 // CHECK-NEXT:             missing.is_null() as i32,
 // CHECK-NEXT:             ((unsafe { *slate_support::errno_location() }) != 8) as i32,

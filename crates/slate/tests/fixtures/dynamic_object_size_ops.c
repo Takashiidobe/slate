@@ -34,17 +34,7 @@ int main(void) {
 // CHECK-NEXT:     let local_remaining: u64 = 16;
 // CHECK-NEXT:     let global_whole: u64 = 16;
 // CHECK-NEXT:     let global_lower: u64 = 4;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             local_whole,
-// CHECK-NEXT:             local_remaining,
-// CHECK-NEXT:             global_whole,
-// CHECK-NEXT:             global_lower,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", local_whole, local_remaining, global_whole, global_lower);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

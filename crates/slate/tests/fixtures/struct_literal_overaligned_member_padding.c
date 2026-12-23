@@ -118,38 +118,26 @@ int main(void) {
 // CHECK-NEXT:         c: 5,
 // CHECK-NEXT:         __slate_pad_1: [0u8; 14],
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u %zu %d %llu %lu %d %zu\n".as_ptr(),
-// CHECK-NEXT:             m.a as i32,
-// CHECK-NEXT:             m.b as i32,
-// CHECK-NEXT:             m.c,
-// CHECK-NEXT:             m.d,
-// CHECK-NEXT:             m.e as i32,
-// CHECK-NEXT:             m.f,
-// CHECK-NEXT:             m.[[SLATE_ANON_0]].g as u64,
-// CHECK-NEXT:             m.[[SLATE_ANON_1]].h as i32,
-// CHECK-NEXT:             core::mem::size_of::<mixed>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             p.b as i32,
-// CHECK-NEXT:             p.c,
-// CHECK-NEXT:             core::mem::offset_of!(pair, c) as u64,
-// CHECK-NEXT:             core::mem::size_of::<pair>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %u\n".as_ptr(), global_pair.b as i32, global_pair.c)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         m.a as i32,
+// CHECK-NEXT:         m.b as i32,
+// CHECK-NEXT:         m.c,
+// CHECK-NEXT:         m.d,
+// CHECK-NEXT:         m.e as i32,
+// CHECK-NEXT:         m.f,
+// CHECK-NEXT:         unsafe { m.[[SLATE_ANON_0]].g as u64 },
+// CHECK-NEXT:         unsafe { m.[[SLATE_ANON_1]].h as i32 },
+// CHECK-NEXT:         core::mem::size_of::<mixed>() as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         p.b as i32,
+// CHECK-NEXT:         p.c,
+// CHECK-NEXT:         core::mem::offset_of!(pair, c) as u64,
+// CHECK-NEXT:         core::mem::size_of::<pair>() as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", unsafe { global_pair.b as i32 }, unsafe { global_pair.c });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

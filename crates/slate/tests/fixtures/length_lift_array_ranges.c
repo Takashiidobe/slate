@@ -45,10 +45,6 @@ int main(void) {
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 4]> = __SlateAlign16(
 // CHECK-NEXT:         [10i32, 20i32, 30i32, 40i32],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let __slate_printf_arg6 = previous(
-// CHECK-NEXT:         unsafe { values.0.as_mut_ptr().add(1) as *const i32 },
-// CHECK-NEXT:         0,
-// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {}",
 // CHECK-NEXT:         sum(values.0.as_slice()),
@@ -57,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:         sum(&values.0[2usize..3usize]),
 // CHECK-NEXT:         sum(&values.0[0usize..2usize]),
 // CHECK-NEXT:         sum(&values.0[4usize..4usize]),
-// CHECK-NEXT:         __slate_printf_arg6
+// CHECK-NEXT:         previous(unsafe { values.0.as_mut_ptr().add(1) as *const i32 }, 0)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

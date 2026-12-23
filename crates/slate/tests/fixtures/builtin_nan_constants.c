@@ -89,37 +89,21 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %08x %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             bits_f(quiet_f),
-// CHECK-NEXT:             bits_f(quiet_payload_f),
-// CHECK-NEXT:             bits_f(signaling_f),
-// CHECK-NEXT:             bits_f(signaling_payload_f),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%016llx %016llx %016llx %016llx\n".as_ptr(),
-// CHECK-NEXT:             bits_d(quiet_d) as u64,
-// CHECK-NEXT:             bits_d(quiet_payload_d) as u64,
-// CHECK-NEXT:             bits_d(signaling_d) as u64,
-// CHECK-NEXT:             bits_d(signaling_payload_d) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%016llx %016llx\n".as_ptr(),
-// CHECK-NEXT:             bits_d(table.0[0]) as u64,
-// CHECK-NEXT:             bits_d(table.0[1]) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {:08x} {:08x} {:08x}",
+// CHECK-NEXT:         bits_f(unsafe { quiet_f }),
+// CHECK-NEXT:         bits_f(unsafe { quiet_payload_f }),
+// CHECK-NEXT:         bits_f(unsafe { signaling_f }),
+// CHECK-NEXT:         bits_f(unsafe { signaling_payload_f })
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:016x} {:016x} {:016x} {:016x}",
+// CHECK-NEXT:         bits_d(unsafe { quiet_d }) as u64,
+// CHECK-NEXT:         bits_d(unsafe { quiet_payload_d }) as u64,
+// CHECK-NEXT:         bits_d(unsafe { signaling_d }) as u64,
+// CHECK-NEXT:         bits_d(unsafe { signaling_payload_d }) as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{:016x} {:016x}", bits_d(table.0[0]) as u64, bits_d(table.0[1]) as u64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -289,15 +289,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         popcount_scalar(words.0.as_slice())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"bits %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             bits,
-// CHECK-NEXT:             popcount_scalar(words.0.as_slice()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("bits {} {}", bits, popcount_scalar(words.0.as_slice()));
 // CHECK-NEXT:     let mut a: __SlateAlign16<[i32; 45]> = __SlateAlign16([0i32; 45]);
 // CHECK-NEXT:     let mut b: __SlateAlign16<[i32; 45]> = __SlateAlign16([0i32; 45]);
 // CHECK-NEXT:     let mut out: __SlateAlign16<[i32; 45]> = __SlateAlign16([0i32; 45]);
@@ -326,11 +318,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..45i32 {
 // CHECK-NEXT:         sum = sum * 31 + (out.0[i as usize] as i64);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"add %lld %d %d\n".as_ptr(), sum, out.0[0], out.0[44])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("add {} {} {}", sum, out.0[0], out.0[44]);
 // CHECK-NEXT:     let mut bytes: __SlateAlign16<[u8; 32]> = __SlateAlign16([0u8; 32]);
 // CHECK-NEXT:     for i in 0i32..32i32 {
 // CHECK-NEXT:         bytes.0[i as usize] = (i * 3) as u8;

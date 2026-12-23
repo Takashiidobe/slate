@@ -37,19 +37,15 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let v: u32 = 7;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d %d %d %u\n".as_ptr(),
-// CHECK-NEXT:             add_imm__const1(40, 2),
-// CHECK-NEXT:             add_inplace__const2(1, 5),
-// CHECK-NEXT:             counted__const3(3),
-// CHECK-NEXT:             counted__const3(3),
-// CHECK-NEXT:             counted__const4(4),
-// CHECK-NEXT:             load_g__const5(&v, 3),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         add_imm__const1(40, 2),
+// CHECK-NEXT:         add_inplace__const2(1, 5),
+// CHECK-NEXT:         counted__const3(3),
+// CHECK-NEXT:         counted__const3(3),
+// CHECK-NEXT:         counted__const4(4),
+// CHECK-NEXT:         load_g__const5(&v, 3)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

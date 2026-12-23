@@ -60,15 +60,11 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %d\n".as_ptr(),
-// CHECK-NEXT:             f32_bits(f32_from(0x7fc00001)),
-// CHECK-NEXT:             (f32_from(0x7f800000) > 1e38f32) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {}",
+// CHECK-NEXT:         f32_bits(f32_from(0x7fc00001)),
+// CHECK-NEXT:         (f32_from(0x7f800000) > 1e38f32) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -127,18 +127,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = (address_of_last()
 // CHECK-NEXT:         == unsafe { (core::ptr::addr_of_mut!(arr.0) as *mut i64).add(3) }) as i32;
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i64 = read_third();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld %d %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             read_word(),
-// CHECK-NEXT:             [[V_3]],
-// CHECK-NEXT:             [[V_2]],
-// CHECK-NEXT:             [[V_1]],
-// CHECK-NEXT:             [[V_0]],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {}", read_word(), [[V_3]], [[V_2]], [[V_1]], [[V_0]]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

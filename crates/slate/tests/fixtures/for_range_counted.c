@@ -117,14 +117,12 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn print_indices() {
 // CHECK-NEXT:     for k in 0u64..(3u64 + 1) {
+// CHECK-NEXT:         print!("{} ", k);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%lu ".as_ptr(), k) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for j in 2u32..5u32 {
+// CHECK-NEXT:         print!("{} ", j);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%u ".as_ptr(), j) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK: {{^}}}

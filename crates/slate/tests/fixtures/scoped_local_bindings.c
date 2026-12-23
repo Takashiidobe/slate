@@ -171,10 +171,7 @@ int read_static_total(void) { return total; }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{} {} {} {} {}", x, outer_seen, first, second, third);
 // CHECK-NEXT:     println!("{} {} {}", total__0, keywords, shadow_params(2, 3));
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %ld %ld %d %d\n".as_ptr(), filled, a, b, chosen, sum)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {}", filled, a, b, chosen, sum);
 // CHECK-NEXT:     total__0 + x & 0x3f
 // CHECK-NEXT: }
 // CHECK-EMPTY:

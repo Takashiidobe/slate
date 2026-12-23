@@ -104,17 +104,17 @@ int main(void) {
 // CHECK-NEXT:         [[T_3]].weight = 21i32;
 // CHECK-NEXT:         [[T_3]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg1 = shape_area_sum(shapes.0.as_mut_ptr() as *const shape, 3);
-// CHECK-NEXT:     println!("{} {}", registry_count(registry as *const registry), __slate_printf_arg1);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d\n".as_ptr(),
-// CHECK-NEXT:             shapes.0[2].flags.__slate_bits_0.__get_ready() as i32,
-// CHECK-NEXT:             shapes.0[2].flags.__slate_bits_0.__get_level() as i32,
-// CHECK-NEXT:             shapes.0[2].flags.id,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         registry_count(registry as *const registry),
+// CHECK-NEXT:         shape_area_sum(shapes.0.as_mut_ptr() as *const shape, 3)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         shapes.0[2].flags.__slate_bits_0.__get_ready(),
+// CHECK-NEXT:         shapes.0[2].flags.__slate_bits_0.__get_level(),
+// CHECK-NEXT:         shapes.0[2].flags.id
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", tag_score(&tag), count_vowels(c"translation unit".as_ptr()));
 // CHECK-NEXT:     registry_free(registry);
 // CHECK-NEXT:     0

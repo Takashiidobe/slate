@@ -93,21 +93,27 @@ int main(void) {
 // CHECK-NEXT:             1i32, 3i32, 5i32, 7i32, 9i32, 11i32, 13i32, 15i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         gather_sum(
-// CHECK-NEXT:             table.0.as_mut_ptr() as *const i32,
-// CHECK-NEXT:             <core::simd::Simd<i64, 4>>::from(index),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
-// CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         pick()
-// CHECK-NEXT:             .unwrap()(
-// CHECK-NEXT:             table.0.as_mut_ptr() as *const i32,
-// CHECK-NEXT:             <core::simd::Simd<i64, 4>>::from(core::arch::x86_64::_mm256_set1_epi32(2i32)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             gather_sum(
+// CHECK-NEXT:                 table.0.as_mut_ptr() as *const i32,
+// CHECK-NEXT:                 <core::simd::Simd<i64, 4>>::from(index),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             pick()
+// CHECK-NEXT:                 .unwrap()(
+// CHECK-NEXT:                 table.0.as_mut_ptr() as *const i32,
+// CHECK-NEXT:                 <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_epi32(2i32),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%.1f\n".as_ptr(), fused(1.5f32, 2.0f32, 0.25f32) as f64)
 // CHECK-NEXT:     };

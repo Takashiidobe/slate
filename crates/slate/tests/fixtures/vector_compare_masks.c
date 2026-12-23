@@ -176,11 +176,7 @@ int main(void) {
 // CHECK-NEXT:             db,
 // CHECK-NEXT:         )
 // CHECK-NEXT:         .to_simd();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"double lt %lld %lld\n".as_ptr(), wide[0], wide[1])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("double lt {} {}", wide[0], wide[1]);
 // CHECK-NEXT:     let la: core::simd::Simd<u64, 2> = core::simd::Simd::from_array([1u64, !0u64]);
 // CHECK-NEXT:     wide = <core::simd::Simd<u64, 2> as core::simd::cmp::SimdPartialOrd>::simd_gt(
 // CHECK-NEXT:             la,
@@ -192,9 +188,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:         .to_simd();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"ulong gt %lld %lld\n".as_ptr(), wide[0], wide[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("ulong gt {} {}", wide[0], wide[1]);
 // CHECK-NEXT:     let bytes: core::simd::Simd<i8, 16> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [1i8, -1i8, 2i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8],
 // CHECK-NEXT:     );

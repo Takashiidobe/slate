@@ -223,32 +223,32 @@ int main(void) {
 // CHECK-NEXT:     core::sync::atomic::fence(core::sync::atomic::Ordering::SeqCst);
 // CHECK-NEXT:     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::Acquire);
 // CHECK-NEXT:     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %llu %d %d %u %llu %d %d %d %u %d\n".as_ptr(),
-// CHECK-NEXT:             av,
-// CHECK-NEXT:             bv,
-// CHECK-NEXT:             cv,
-// CHECK-NEXT:             dv,
-// CHECK-NEXT:             *pv,
-// CHECK-NEXT:             vv,
-// CHECK-NEXT:             sv as i32,
-// CHECK-NEXT:             wv,
-// CHECK-NEXT:             calls,
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(v)),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         av,
+// CHECK-NEXT:         bv,
+// CHECK-NEXT:         cv,
+// CHECK-NEXT:         dv,
+// CHECK-NEXT:         { unsafe { *pv } },
+// CHECK-NEXT:         vv,
+// CHECK-NEXT:         sv as i32,
+// CHECK-NEXT:         wv,
+// CHECK-NEXT:         unsafe { calls },
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(v)) },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(shared) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::Acquire),
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(counters.small)) as i32,
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::Acquire)
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(counters.small)) as i32 },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(counters.value) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -104,11 +104,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s %zu:".as_ptr(), name, n) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", unsafe { *bytes.add(i as usize) as i32 });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c" %02x".as_ptr(), *bytes.add(i as usize) as i32)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -187,19 +184,15 @@ int main(void) {
 // CHECK-NEXT:     let bit: u8 = 1;
 // CHECK-NEXT:     let two: i8 = -2;
 // CHECK-NEXT:     let mut forty: i64 = -123456789012i64 << 24 >> 24;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %d %lld\n".as_ptr(),
-// CHECK-NEXT:             (seven as u32) as i32,
-// CHECK-NEXT:             nine as i32,
-// CHECK-NEXT:             seventeen as i32,
-// CHECK-NEXT:             (bit as u32) as i32,
-// CHECK-NEXT:             two as i32,
-// CHECK-NEXT:             forty as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         (seven as u32) as i32,
+// CHECK-NEXT:         nine as i32,
+// CHECK-NEXT:         seventeen as i32,
+// CHECK-NEXT:         (bit as u32) as i32,
+// CHECK-NEXT:         two as i32,
+// CHECK-NEXT:         forty as i64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"nine".as_ptr(), core::ptr::addr_of_mut!(nine) as *const (), 2u64);
 // CHECK-NEXT:     dump(c"forty".as_ptr(), core::ptr::addr_of_mut!(forty) as *const (), 8u64);
 // CHECK-NEXT:     let mut sixty_five: bitint::BInt<65, 2, 16, bitint::A8> = <bitint::BInt<65, 2, 16, bitint::A8>>::from_i128(
@@ -220,19 +213,15 @@ int main(void) {
 // CHECK-NEXT:     let from_bool: bitint::BInt<70, 2, 16, bitint::A8> = <bitint::BInt<70, 2, 16, bitint::A8>>::from_u128(
 // CHECK-NEXT:         flag as u128,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld %llu %lld %lld %llu %lld\n".as_ptr(),
-// CHECK-NEXT:             sixty_five.to_i128() as i64,
-// CHECK-NEXT:             unsigned_sixty_five.to_u128() as u64,
-// CHECK-NEXT:             one_twenty_eight.to_i128() as i64,
-// CHECK-NEXT:             wide.to_i128() as i64,
-// CHECK-NEXT:             mid.to_u128() as u64,
-// CHECK-NEXT:             from_bool.to_i128() as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         sixty_five.to_i128() as i64,
+// CHECK-NEXT:         unsigned_sixty_five.to_u128() as u64,
+// CHECK-NEXT:         one_twenty_eight.to_i128() as i64,
+// CHECK-NEXT:         wide.to_i128() as i64,
+// CHECK-NEXT:         mid.to_u128() as u64,
+// CHECK-NEXT:         from_bool.to_i128() as i64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"sixty_five".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(sixty_five) as *const (),
@@ -289,20 +278,7 @@ int main(void) {
 // CHECK-NEXT:     local.mid = <bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
 // CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(-1 as i128),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             64u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             2u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             24u64,
-// CHECK-NEXT:             32u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {} {} {}", 64u64, 8u64, 2u64, 8u64, 24u64, 32u64, 8u64);
 // CHECK-NEXT:     println!("{} {} {}", local.tag as i32, local.small as i32, local.gap as i32);
 // CHECK-NEXT:     dump(c"local.mid".as_ptr(), core::ptr::addr_of_mut!(local.mid) as *const (), 16u64);
 // CHECK-NEXT:     dump(

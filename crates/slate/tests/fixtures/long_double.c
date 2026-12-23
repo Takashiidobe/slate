@@ -557,21 +557,17 @@ int main(void) {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"i8=%d u8=%u i16=%d u16=%u i32=%d u32=%u i64=%lld u64=%llu\n".as_ptr(),
-// CHECK-NEXT:             i8 as i32,
-// CHECK-NEXT:             u8 as i32,
-// CHECK-NEXT:             i16 as i32,
-// CHECK-NEXT:             u16 as i32,
-// CHECK-NEXT:             i32,
-// CHECK-NEXT:             u32,
-// CHECK-NEXT:             i64 as i64,
-// CHECK-NEXT:             u64 as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "i8={} u8={} i16={} u16={} i32={} u32={} i64={} u64={}",
+// CHECK-NEXT:         i8 as i32,
+// CHECK-NEXT:         u8 as i32,
+// CHECK-NEXT:         i16 as i32,
+// CHECK-NEXT:         u16 as i32,
+// CHECK-NEXT:         i32,
+// CHECK-NEXT:         u32,
+// CHECK-NEXT:         i64 as i64,
+// CHECK-NEXT:         u64 as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn check_i128_casts() {
@@ -591,16 +587,12 @@ int main(void) {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"i128=%lld u128_hi=%llu u128_lo=%llu\n".as_ptr(),
-// CHECK-NEXT:             i128 as i64,
-// CHECK-NEXT:             (u128 >> 64i32) as u64,
-// CHECK-NEXT:             (u128 & 0xffffffffffffffff) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "i128={} u128_hi={} u128_lo={}",
+// CHECK-NEXT:         i128 as i64,
+// CHECK-NEXT:         (u128 >> 64i32) as u64,
+// CHECK-NEXT:         (u128 & 0xffffffffffffffff) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn check_bitint_casts() {
@@ -701,18 +693,13 @@ int main(void) {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"bitint_b101=%lld bitint_ub150=%llu bitint_b256_lo=%lld bitint_ub300_lo=%llu\n"
-// CHECK-NEXT:                 .as_ptr(),
-// CHECK-NEXT:             b101.to_i128() as i64,
-// CHECK-NEXT:             ub150.to_u128() as u64,
-// CHECK-NEXT:             b256.to_i128() as i64,
-// CHECK-NEXT:             ub300.to_u128() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "bitint_b101={} bitint_ub150={} bitint_b256_lo={} bitint_ub300_lo={}",
+// CHECK-NEXT:         b101.to_i128() as i64,
+// CHECK-NEXT:         ub150.to_u128() as u64,
+// CHECK-NEXT:         b256.to_i128() as i64,
+// CHECK-NEXT:         ub300.to_u128() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn check_math_functions() {
@@ -1058,29 +1045,33 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"lrint=%ld llrint=%lld lround=%ld llround=%lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "lrint={} llrint={} lround={} llround={}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             __slate_lrintl__ri64_f80(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(ten))
 // CHECK-NEXT:                     / core::ptr::read_volatile(core::ptr::addr_of!(three)),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             __slate_llrintl__ri64_f80(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(ten))
 // CHECK-NEXT:                     / core::ptr::read_volatile(core::ptr::addr_of!(three)),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             __slate_lroundl__ri64_f80(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(ten))
 // CHECK-NEXT:                     / core::ptr::read_volatile(core::ptr::addr_of!(three)),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             __slate_llroundl__ri64_f80(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(ten))
 // CHECK-NEXT:                     / core::ptr::read_volatile(core::ptr::addr_of!(three)),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "ilogb={}",
 // CHECK-NEXT:         unsafe {

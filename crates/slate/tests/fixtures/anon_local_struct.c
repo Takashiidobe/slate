@@ -76,21 +76,14 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     buf.pointer = unsafe { buf.pointer.add(1) };
 // CHECK-NEXT:     println!("{} {}", storage.0[0], storage.0[1]);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld\n".as_ptr(),
-// CHECK-NEXT:             (buf.pointer.offset_from(buf.start as *mut i32) as i64) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld\n".as_ptr(),
-// CHECK-NEXT:             (buf.end.offset_from(buf.start as *mut i32) as i64) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { (buf.pointer.offset_from(buf.start as *mut i32) as i64) as i64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { (buf.end.offset_from(buf.start as *mut i32) as i64) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

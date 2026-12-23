@@ -530,17 +530,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %llu %d %d\n".as_ptr(),
-// CHECK-NEXT:             gnu_builtin_bits(),
-// CHECK-NEXT:             gnu_builtin_reordering(),
-// CHECK-NEXT:             gnu_builtin_overflow(),
-// CHECK-NEXT:             gnu_builtin_floating(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         gnu_builtin_bits(),
+// CHECK-NEXT:         gnu_builtin_reordering(),
+// CHECK-NEXT:         gnu_builtin_overflow(),
+// CHECK-NEXT:         gnu_builtin_floating()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

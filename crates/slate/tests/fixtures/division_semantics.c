@@ -93,19 +93,15 @@ int main(void) {
 // CHECK-NEXT:     let big_rem: i64 = (-9223372036854775807 - 1) % 7;
 // CHECK-NEXT:     let ubig: u64 = 18446744073709551615 / 10;
 // CHECK-NEXT:     let ubig_rem: u64 = 18446744073709551615 % 10;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %lld %lld %llu %llu\n".as_ptr(),
-// CHECK-NEXT:             mixed,
-// CHECK-NEXT:             mixed_rem,
-// CHECK-NEXT:             big,
-// CHECK-NEXT:             big_rem,
-// CHECK-NEXT:             ubig as u64,
-// CHECK-NEXT:             ubig_rem as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         mixed,
+// CHECK-NEXT:         mixed_rem,
+// CHECK-NEXT:         big,
+// CHECK-NEXT:         big_rem,
+// CHECK-NEXT:         ubig as u64,
+// CHECK-NEXT:         ubig_rem as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut sc: i8 = -100;
 // CHECK-NEXT:     let mut uc: u8 = 250;
 // CHECK-NEXT:     let mut sh: i16 = -30000;

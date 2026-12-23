@@ -32,13 +32,17 @@ int main(void) {
 // CHECK-NEXT:     x.__slate_bits_0.__set_b([[V_1]] + 1);
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = x.__slate_bits_0.__get_c();
 // CHECK-NEXT:     x.__slate_bits_0.__set_c([[V_2]] + 1);
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         [[V_0]],
-// CHECK-NEXT:         [[V_1]],
-// CHECK-NEXT:         [[V_2]],
-// CHECK-NEXT:         core::mem::size_of::<__SlateRecord_bitfield_init_increment_c_3>() as u64
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d %d %d\n".as_ptr(),
+// CHECK-NEXT:             [[V_0]],
+// CHECK-NEXT:             [[V_1]],
+// CHECK-NEXT:             [[V_2]],
+// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_bitfield_init_increment_c_3>() as u64,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = x.__slate_bits_0.__get_a() + 1;
 // CHECK-NEXT:     x.__slate_bits_0.__set_a([[V_3]]);
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = x.__slate_bits_0.__get_b() + 1;

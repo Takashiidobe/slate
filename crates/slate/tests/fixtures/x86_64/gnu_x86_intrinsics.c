@@ -151,18 +151,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %u %u\n".as_ptr(),
-// CHECK-NEXT:             gnu_sse2_intrinsics(),
-// CHECK-NEXT:             ssse3,
-// CHECK-NEXT:             avx2,
-// CHECK-NEXT:             bmi2,
-// CHECK-NEXT:             crc,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {} {}", gnu_sse2_intrinsics(), ssse3, avx2, bmi2, crc);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

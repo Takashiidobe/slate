@@ -198,30 +198,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut pair: u64 = 0x123456789abcdef0;
 // CHECK-NEXT:     let value: i32 = 7;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llx\n".as_ptr(), add64(0xffffffff, 0x100000001)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld %lld\n".as_ptr(),
-// CHECK-NEXT:             increment(-1),
-// CHECK-NEXT:             increment(0xffffffff),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llx\n".as_ptr(), swap_halves(pair)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llx\n".as_ptr(),
-// CHECK-NEXT:             exclusive_load(core::ptr::addr_of_mut!(pair)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!("{:x}", add64(0xffffffff, 0x100000001));
+// CHECK-NEXT:     println!("{} {}", increment(-1), increment(0xffffffff));
+// CHECK-NEXT:     println!("{:x}", swap_halves(pair));
+// CHECK-NEXT:     println!("{:x}", exclusive_load(core::ptr::addr_of_mut!(pair)));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f\n".as_ptr(), double_from_pair(3.25f64)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", modifiers(&value), unsafe { counter });

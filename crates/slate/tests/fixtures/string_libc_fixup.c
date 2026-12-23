@@ -52,25 +52,21 @@ int main(void) {
 // CHECK-NEXT:     let mut reject: [i8; 3] = slate_support::__slate_chars(b"cd\0");
 // CHECK-NEXT:     let mut utf8: [i8; 4] = slate_support::__slate_chars(b"h\xc3\xa9\0");
 // CHECK-NEXT:     let second_byte: i32 = 0xa9;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             slate_support::__slate_c_str(&alpha).count_bytes() as u64,
-// CHECK-NEXT:             (slate_support::__slate_c_str(&alpha)
-// CHECK-NEXT:                 == slate_support::__slate_c_str(&alpha)) as i32,
-// CHECK-NEXT:             (slate_support::__slate_c_str(&alpha) < slate_support::__slate_c_str(&beta))
-// CHECK-NEXT:                 as i32,
-// CHECK-NEXT:             slate_support::__slate_c_str(&alpha)
-// CHECK-NEXT:                 .to_bytes()
-// CHECK-NEXT:                 .iter()
-// CHECK-NEXT:                 .take(2usize)
-// CHECK-NEXT:                 .eq(slate_support::__slate_c_str(&beta).to_bytes().iter().take(2usize))
-// CHECK-NEXT:                 as i32,
-// CHECK-NEXT:             ((bytes_a[0usize..1usize].cmp(&bytes_b[0usize..1usize]) as i32) == 0) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         slate_support::__slate_c_str(&alpha).count_bytes() as u64,
+// CHECK-NEXT:         (slate_support::__slate_c_str(&alpha) == slate_support::__slate_c_str(&alpha))
+// CHECK-NEXT:             as i32,
+// CHECK-NEXT:         (slate_support::__slate_c_str(&alpha) < slate_support::__slate_c_str(&beta))
+// CHECK-NEXT:             as i32,
+// CHECK-NEXT:         slate_support::__slate_c_str(&alpha)
+// CHECK-NEXT:             .to_bytes()
+// CHECK-NEXT:             .iter()
+// CHECK-NEXT:             .take(2usize)
+// CHECK-NEXT:             .eq(slate_support::__slate_c_str(&beta).to_bytes().iter().take(2usize))
+// CHECK-NEXT:             as i32,
+// CHECK-NEXT:         ((bytes_a[0usize..1usize].cmp(&bytes_b[0usize..1usize]) as i32) == 0) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let first: *mut i8 = unsafe {
 // CHECK-NEXT:         strchr(hay.as_mut_ptr() as *const core::ffi::c_char, b'a' as i32) as *mut i8
 // CHECK-NEXT:     };
@@ -110,19 +106,26 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let __slate_printf_arg0 = !unsafe {
-// CHECK-NEXT:         (strchr(hay.as_mut_ptr() as *const core::ffi::c_char, 0) as *mut i8).is_null()
-// CHECK-NEXT:     } as i32;
-// CHECK-NEXT:     let __slate_printf_arg1 = unsafe {
-// CHECK-NEXT:         (strchr(hay.as_mut_ptr() as *const core::ffi::c_char, b'z' as i32) as *mut i8)
-// CHECK-NEXT:             .is_null() as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
-// CHECK-NEXT:     let __slate_printf_arg0 = !unsafe {
-// CHECK-NEXT:         (strchr(utf8.as_mut_ptr() as *const core::ffi::c_char, second_byte) as *mut i8)
-// CHECK-NEXT:             .is_null()
-// CHECK-NEXT:     } as i32;
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         !unsafe {
+// CHECK-NEXT:             (strchr(hay.as_mut_ptr() as *const core::ffi::c_char, 0) as *mut i8)
+// CHECK-NEXT:                 .is_null()
+// CHECK-NEXT:         } as i32,
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             (strchr(hay.as_mut_ptr() as *const core::ffi::c_char, b'z' as i32)
+// CHECK-NEXT:                     as *mut i8)
+// CHECK-NEXT:                 .is_null() as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         !unsafe {
+// CHECK-NEXT:             (strchr(utf8.as_mut_ptr() as *const core::ffi::c_char, second_byte)
+// CHECK-NEXT:                     as *mut i8)
+// CHECK-NEXT:                 .is_null()
+// CHECK-NEXT:         } as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

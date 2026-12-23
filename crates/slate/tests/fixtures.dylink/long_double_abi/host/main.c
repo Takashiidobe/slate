@@ -371,13 +371,17 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"box.tag %02x\n".as_ptr(), r#box.tag as i32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { slate_support::printf(c"box.tag %02x\n".as_ptr(), r#box.tag as i32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tag {:02x}", r#box.tag as i32);
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tag {:02x}", r#box.tag as i32);
 // CHECK-NEXT:     dump(c"box.x".as_ptr(), r#box.x);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"box.tail %u\n".as_ptr(), r#box.tail as u32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { slate_support::printf(c"box.tail %u\n".as_ptr(), r#box.tail as u32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tail {}", r#box.tail as u32);
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tail {}", r#box.tail as u32);
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     dump(
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         c"call".as_ptr(),
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe {

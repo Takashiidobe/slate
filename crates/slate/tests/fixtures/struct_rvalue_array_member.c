@@ -110,30 +110,34 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         *(*{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_3]] = summed(3, 7i32, 8i32, 9i32);
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_3]])
-// CHECK-NEXT:             }).a
-// CHECK-NEXT:             .as_mut_ptr()
-// CHECK-NEXT:             .add(2)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg1 = unsafe {
-// CHECK-NEXT:         *(*{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_5]] = make(
-// CHECK-NEXT:                     *(*{
-// CHECK-NEXT:                             [[SLATE_COMPOUND_4]] = make(2);
-// CHECK-NEXT:                             core::ptr::addr_of_mut!([[SLATE_COMPOUND_4]])
-// CHECK-NEXT:                         }).a
-// CHECK-NEXT:                         .as_mut_ptr()
-// CHECK-NEXT:                         .add(3),
-// CHECK-NEXT:                 );
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_5]])
-// CHECK-NEXT:             }).a
-// CHECK-NEXT:             .as_mut_ptr()
-// CHECK-NEXT:             .add(2)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         {
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(*{
+// CHECK-NEXT:                         [[SLATE_COMPOUND_3]] = summed(3, 7i32, 8i32, 9i32);
+// CHECK-NEXT:                         core::ptr::addr_of_mut!([[SLATE_COMPOUND_3]])
+// CHECK-NEXT:                     }).a
+// CHECK-NEXT:                     .as_mut_ptr()
+// CHECK-NEXT:                     .add(2)
+// CHECK-NEXT:             }
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *(*{
+// CHECK-NEXT:                     [[SLATE_COMPOUND_5]] = make(
+// CHECK-NEXT:                         *(*{
+// CHECK-NEXT:                                 [[SLATE_COMPOUND_4]] = make(2);
+// CHECK-NEXT:                                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_4]])
+// CHECK-NEXT:                             }).a
+// CHECK-NEXT:                             .as_mut_ptr()
+// CHECK-NEXT:                             .add(3),
+// CHECK-NEXT:                     );
+// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_5]])
+// CHECK-NEXT:                 }).a
+// CHECK-NEXT:                 .as_mut_ptr()
+// CHECK-NEXT:                 .add(2)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

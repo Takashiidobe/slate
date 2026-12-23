@@ -152,17 +152,14 @@ int main(void) {
 // CHECK-NEXT:         unsafe { sf.unwrap()(-1, -2, -3, -4.5f64) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {}", t.a, t.b, t.c);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), this_mix(&self_, 6, 2.5f32)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", this_mix(&self_, 6, 2.5f32));
 // CHECK-NEXT:     println!("{} {}", q.a, q.b);
 // CHECK-NEXT:     println!("{} {}", fast_ints(1, 2, 3, 4), unsafe { ff.unwrap()(5, 6, 7, 8) });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%.2f\n".as_ptr(), fast_mix(0.5f64, 1, 1.25f32, 2, 3))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), fast_wide(1, 1i64 << 40i32)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", fast_wide(1, 1i64 << 40i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

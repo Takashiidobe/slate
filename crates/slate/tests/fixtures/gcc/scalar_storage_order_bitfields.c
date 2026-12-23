@@ -233,11 +233,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s:".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", unsafe { *bytes.add(i as usize) as i32 });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c" %02x".as_ptr(), *bytes.add(i as usize) as i32)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -279,20 +276,16 @@ int main(void) {
 // CHECK-NEXT:     b.__slate_bits_0.__set_s([[V_0]]);
 // CHECK-NEXT:     let s: i32 = (([[V_0]] as i8) << 3 >> 3) as i32;
 // CHECK-NEXT:     b.__slate_bits_0.__set_s(b.__slate_bits_0.__get_s() - 1);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %x %llx %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             b.__slate_bits_0.__get_x() as i32,
-// CHECK-NEXT:             b.__slate_bits_0.__get_y() as i32,
-// CHECK-NEXT:             b.__slate_bits_0.__get_wide(),
-// CHECK-NEXT:             s,
-// CHECK-NEXT:             b.__slate_bits_0.__get_s(),
-// CHECK-NEXT:             b.__slate_bits_0.__get_flag() as i32,
-// CHECK-NEXT:             b.after.swap_bytes(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {:x} {:x} {} {} {} {}",
+// CHECK-NEXT:         b.__slate_bits_0.__get_x(),
+// CHECK-NEXT:         b.__slate_bits_0.__get_y() as i32,
+// CHECK-NEXT:         b.__slate_bits_0.__get_wide(),
+// CHECK-NEXT:         s,
+// CHECK-NEXT:         b.__slate_bits_0.__get_s(),
+// CHECK-NEXT:         b.__slate_bits_0.__get_flag() as i32,
+// CHECK-NEXT:         b.after.swap_bytes()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"updated".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(b) as *const (),
@@ -303,18 +296,14 @@ int main(void) {
 // CHECK-NEXT:     p.__slate_bits_0.__set_word([[T_0]]);
 // CHECK-NEXT:     p.__slate_bits_0.__set_b(200i32);
 // CHECK-NEXT:     p.__slate_bits_0.__set_big(p.__slate_bits_0.__get_big() ^ 0xff);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %x %d %llx %u\n".as_ptr(),
-// CHECK-NEXT:             p.__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:             p.__slate_bits_0.__get_word(),
-// CHECK-NEXT:             p.__slate_bits_0.__get_b(),
-// CHECK-NEXT:             p.__slate_bits_0.__get_big(),
-// CHECK-NEXT:             p.__slate_bits_0.__get_c() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {:x} {} {:x} {}",
+// CHECK-NEXT:         p.__slate_bits_0.__get_a(),
+// CHECK-NEXT:         p.__slate_bits_0.__get_word(),
+// CHECK-NEXT:         p.__slate_bits_0.__get_b(),
+// CHECK-NEXT:         p.__slate_bits_0.__get_big(),
+// CHECK-NEXT:         p.__slate_bits_0.__get_c()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"straddle".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(p) as *const (),
@@ -323,27 +312,19 @@ int main(void) {
 // CHECK-NEXT:     let mut o: overlay = overlay {
 // CHECK-NEXT:         bytes: [0x45, 0x10, 0x01, 0x54],
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             o.f.__slate_bits_0.__get_version() as i32,
-// CHECK-NEXT:             o.f.__slate_bits_0.__get_length() as i32,
-// CHECK-NEXT:             o.f.__slate_bits_0.__get_tos() as i32,
-// CHECK-NEXT:             o.f.__slate_bits_0.__get_total() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { o.f.__slate_bits_0.__get_version() },
+// CHECK-NEXT:         unsafe { o.f.__slate_bits_0.__get_length() },
+// CHECK-NEXT:         unsafe { o.f.__slate_bits_0.__get_tos() },
+// CHECK-NEXT:         unsafe { o.f.__slate_bits_0.__get_total() }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { o.f.__slate_bits_0.__set_total(40u32) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%02x %02x\n".as_ptr(),
-// CHECK-NEXT:             o.bytes[2] as i32,
-// CHECK-NEXT:             o.bytes[3] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:02x} {:02x}",
+// CHECK-NEXT:         unsafe { o.bytes[2] as i32 },
+// CHECK-NEXT:         unsafe { o.bytes[3] as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

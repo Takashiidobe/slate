@@ -122,9 +122,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { meter_bump(&mut other, &mut total) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), total, other.count) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", total, other.count);
 // CHECK-NEXT:     println!("{}", unsafe { item_name(&item_ref, c"item".as_ptr()) });
 // CHECK-NEXT:     println!("{}", unsafe { labeled_name(c"label".as_ptr()) });
 // CHECK-NEXT:     println!("{}", unsafe { pass_args(1, 40i32) });

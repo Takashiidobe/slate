@@ -513,15 +513,12 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %d\n".as_ptr(),
-// CHECK-NEXT:             *__slate_blocks::value(sum),
-// CHECK-NEXT:             *__slate_blocks::value(calls),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { *__slate_blocks::value(sum) },
+// CHECK-NEXT:         unsafe { *__slate_blocks::value(calls) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut box_byref: core::mem::MaybeUninit<__slate_blocks::Byref<__SlateRecord_block_more_c_59>> = core::mem::MaybeUninit::uninit();
 // CHECK-NEXT:     let r#box: *mut __slate_blocks::Byref<__SlateRecord_block_more_c_59> = unsafe {
 // CHECK-NEXT:         __slate_blocks::byref(core::ptr::addr_of_mut!(box_byref))

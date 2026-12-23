@@ -31,25 +31,18 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_strcpy(&mut a.0, "  -42abc");
 // CHECK-NEXT:     slate_support::__slate_strcpy(&mut b.0, "+1000000000000zzz");
 // CHECK-NEXT:     slate_support::__slate_strcpy(&mut c.0, "9000000000000");
-// CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         slate_support::__slate_atoi(a.0.as_mut_ptr() as *const i8)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld\n".as_ptr(),
-// CHECK-NEXT:             slate_support::__slate_atol(b.0.as_mut_ptr() as *const i8),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
-// CHECK-NEXT:             slate_support::__slate_atoll(c.0.as_mut_ptr() as *const i8),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { slate_support::__slate_atoi(a.0.as_mut_ptr() as *const i8) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { slate_support::__slate_atol(b.0.as_mut_ptr() as *const i8) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { slate_support::__slate_atoll(c.0.as_mut_ptr() as *const i8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

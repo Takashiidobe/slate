@@ -134,18 +134,14 @@ int main(void) {
 // CHECK-NEXT:     bump_local();
 // CHECK-NEXT:     bump_local();
 // CHECK-NEXT:     store_local(9);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld %ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             load_field(),
-// CHECK-NEXT:             load_element(),
-// CHECK-NEXT:             local_ops.val,
-// CHECK-NEXT:             local_ops.arr[3],
-// CHECK-NEXT:             load_pointee(core::ptr::addr_of_mut!(ops.pad) as *const i64),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         load_field(),
+// CHECK-NEXT:         load_element(),
+// CHECK-NEXT:         unsafe { local_ops.val },
+// CHECK-NEXT:         unsafe { local_ops.arr[3] },
+// CHECK-NEXT:         load_pointee(unsafe { core::ptr::addr_of_mut!(ops.pad) as *const i64 })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

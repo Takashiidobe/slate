@@ -211,16 +211,8 @@ int main(void) {
 // CHECK-NEXT:     let mut cell: i32 = 0;
 // CHECK-NEXT:     let bytes: [u8; 4] = [1, 2, 3, 4];
 // CHECK-NEXT:     empty_volatile();
-// CHECK-NEXT:     let __slate_printf_arg1 = memory_barrier(&mut cell);
-// CHECK-NEXT:     println!("{} {}", typecheck_probe(), __slate_printf_arg1);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %llu\n".as_ptr(),
-// CHECK-NEXT:             value_barrier(7),
-// CHECK-NEXT:             value_barrier_memory(41) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", typecheck_probe(), memory_barrier(&mut cell));
+// CHECK-NEXT:     println!("{} {}", value_barrier(7), value_barrier_memory(41) as u64);
 // CHECK-NEXT:     println!("{}", input_barrier(bytes.as_slice()));
 // CHECK-NEXT:     let zeros: [u8; 4] = [0u8; 4];
 // CHECK-NEXT:     let floats: [f32; 3] = [1.5f32, 2.5f32, 3.0f32];

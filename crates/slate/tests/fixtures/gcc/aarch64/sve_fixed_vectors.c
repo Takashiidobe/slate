@@ -333,20 +333,16 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"\n%ld %u %u %zu %zu %zu %d\n".as_ptr(),
-// CHECK-NEXT:             sum,
-// CHECK-NEXT:             bytes[0] as i32,
-// CHECK-NEXT:             bytes[5] as i32,
-// CHECK-NEXT:             64u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             80u64,
-// CHECK-NEXT:             h.tail,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "\n{} {} {} {} {} {} {}",
+// CHECK-NEXT:         sum,
+// CHECK-NEXT:         bytes[0] as i32,
+// CHECK-NEXT:         bytes[5] as i32,
+// CHECK-NEXT:         64u64,
+// CHECK-NEXT:         8u64,
+// CHECK-NEXT:         80u64,
+// CHECK-NEXT:         h.tail
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

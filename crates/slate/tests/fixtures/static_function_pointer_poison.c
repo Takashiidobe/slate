@@ -152,16 +152,14 @@ int main(void) {
 // CHECK-NEXT:             add,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (*(core::ptr::addr_of_mut!(poisoned_hook)
 // CHECK-NEXT:                     as *mut __SlateImage_poisoned_hook))
-// CHECK-NEXT:                 .unwrap()(4, 5),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 .unwrap()(4, 5)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

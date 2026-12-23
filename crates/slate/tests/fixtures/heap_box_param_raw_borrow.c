@@ -68,9 +68,7 @@ int main(void) {
 // CHECK-NEXT:         (*ctx).loaded = 5;
 // CHECK-NEXT:         (*ctx).size = 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), (*ctx).size) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", unsafe { (*ctx).size });
 // CHECK-NEXT:     destroy(ctx);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

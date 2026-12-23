@@ -444,45 +444,29 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu %zu\n".as_ptr(), 3u64, 5u64, 17u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu %zu\n".as_ptr(), 2u64, 4u64, 17u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<payloadHeader>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<payloadHeader>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<event>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<event>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<holder>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<holder>() as u64,
-// CHECK-NEXT:             core::mem::offset_of!(holder, events) as u64,
-// CHECK-NEXT:             core::mem::offset_of!(holder, tail) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<pack_two>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<pack_two>() as u64,
-// CHECK-NEXT:             core::mem::offset_of!(pack_two, value) as u64,
-// CHECK-NEXT:             core::mem::offset_of!(pack_two, wide) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", 3u64, 5u64, 17u64);
+// CHECK-NEXT:     println!("{} {} {}", 2u64, 4u64, 17u64);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<payloadHeader>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<payloadHeader>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<event>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<event>() as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<holder>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<holder>() as u64,
+// CHECK-NEXT:         core::mem::offset_of!(holder, events) as u64,
+// CHECK-NEXT:         core::mem::offset_of!(holder, tail) as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<pack_two>() as u64,
+// CHECK-NEXT:         core::mem::align_of::<pack_two>() as u64,
+// CHECK-NEXT:         core::mem::offset_of!(pack_two, value) as u64,
+// CHECK-NEXT:         core::mem::offset_of!(pack_two, wide) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let types: [i32; 3] = [SDS_TYPE_8, SDS_TYPE_16, SDS_TYPE_64];
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         let s: *mut i8 = sdsnew(c"hello", types[i as usize]);

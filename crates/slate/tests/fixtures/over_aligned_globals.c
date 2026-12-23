@@ -165,18 +165,14 @@ int main(void) {
 // CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(page.0) as *const () }, 4096),
 // CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(small.0) as *const () }, 16)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             counter.0,
-// CHECK-NEXT:             values.0[0],
-// CHECK-NEXT:             values.0[1],
-// CHECK-NEXT:             values.0[2],
-// CHECK-NEXT:             total(core::ptr::addr_of_mut!(values.0) as *const u32, 3),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { counter.0 },
+// CHECK-NEXT:         unsafe { values.0[0] },
+// CHECK-NEXT:         unsafe { values.0[1] },
+// CHECK-NEXT:         unsafe { values.0[2] },
+// CHECK-NEXT:         total(unsafe { core::ptr::addr_of_mut!(values.0) as *const u32 }, 3)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.2f %.2f %d %d %c %c %d\n".as_ptr(),
@@ -190,16 +186,12 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<i32>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<[u32; 3]>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<Point>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<i32>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<[u32; 3]>() as u64,
+// CHECK-NEXT:         core::mem::size_of::<Point>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     (unsafe { counter.0 }) % 9
 // CHECK-NEXT: }
 // CHECK-EMPTY:

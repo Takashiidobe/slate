@@ -59,24 +59,20 @@ int main(void) {
 // CHECK-NEXT:     }) - 1) as i32;
 // CHECK-NEXT:     let left: u32 = u.rotate_left(sh as u32);
 // CHECK-NEXT:     let right: u32 = u.rotate_right(sh as u32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d %d %d %d %d %d %d %u %u\n".as_ptr(),
-// CHECK-NEXT:             rev,
-// CHECK-NEXT:             swapped,
-// CHECK-NEXT:             leading,
-// CHECK-NEXT:             trailing,
-// CHECK-NEXT:             first_set,
-// CHECK-NEXT:             zero_first,
-// CHECK-NEXT:             ones,
-// CHECK-NEXT:             odd,
-// CHECK-NEXT:             redundant_sign,
-// CHECK-NEXT:             left,
-// CHECK-NEXT:             right,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         rev,
+// CHECK-NEXT:         swapped,
+// CHECK-NEXT:         leading,
+// CHECK-NEXT:         trailing,
+// CHECK-NEXT:         first_set,
+// CHECK-NEXT:         zero_first,
+// CHECK-NEXT:         ones,
+// CHECK-NEXT:         odd,
+// CHECK-NEXT:         redundant_sign,
+// CHECK-NEXT:         left,
+// CHECK-NEXT:         right
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

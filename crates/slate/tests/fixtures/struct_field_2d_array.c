@@ -151,8 +151,8 @@ int main(void) {
 // CHECK-NEXT:     fill_cube(&mut c);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         c.v[0][0][0],
-// CHECK-NEXT:         c.v[1][2][3],
+// CHECK-NEXT:         { c.v[0][0][0] },
+// CHECK-NEXT:         { c.v[1][2][3] },
 // CHECK-NEXT:         sum_cube_via_ptr(core::slice::from_ref(&c))
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

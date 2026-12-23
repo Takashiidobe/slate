@@ -219,10 +219,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", unsafe { dot(3, 1i32, 2i32, 3i32, 4i32, 5i32, 6i32) });
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%ld\n".as_ptr(), chain(5, 1000000000i64, 0x1234u64))
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", unsafe { chain(5, 1000000000i64, 0x1234u64) });
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         unsafe {

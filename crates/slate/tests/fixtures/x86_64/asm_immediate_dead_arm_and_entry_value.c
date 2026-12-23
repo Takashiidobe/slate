@@ -120,18 +120,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         ) == unsafe { (core::ptr::addr_of_mut!(table.0) as *mut i8).add(3) as *mut () })
 // CHECK-NEXT:             as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%td %d\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             rip_rel_after__const3(
 // CHECK-NEXT:                     (core::ptr::addr_of_mut!(table.0) as *mut i8).add(1) as *mut (),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(table.0) as *mut i8) as *mut i8)
-// CHECK-NEXT:                 as i64,
-// CHECK-NEXT:             h.is_null() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         h.is_null() as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -94,15 +94,7 @@ int main(void) {
 // CHECK-NEXT:         timeout: 10,
 // CHECK-NEXT:         deadline: 40,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu\n".as_ptr(),
-// CHECK-NEXT:             next_timeout(&req, 5),
-// CHECK-NEXT:             next_timeout(&req, 50),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", next_timeout(&req, 5), next_timeout(&req, 50));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

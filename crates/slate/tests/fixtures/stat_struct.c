@@ -67,9 +67,7 @@ int main(void) {
 // CHECK-NEXT:     let result: i32 = unsafe {
 // CHECK-NEXT:         stat(c"/dev/null".as_ptr(), core::ptr::addr_of_mut!(info))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %lld\n".as_ptr(), result, info.st_size as i64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", result, info.st_size as i64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

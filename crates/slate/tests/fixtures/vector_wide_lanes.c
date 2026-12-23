@@ -338,16 +338,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..128i32 {
 // CHECK-NEXT:         total = total.wrapping_add(((spread[i as usize] as i32) * (i + 1)) as u32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"spread %u %d %d\n".as_ptr(),
-// CHECK-NEXT:             total,
-// CHECK-NEXT:             spread[1] as i32,
-// CHECK-NEXT:             spread[127] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("spread {} {} {}", total, spread[1] as i32, spread[127] as i32);
 // CHECK-NEXT:     let mut f: __slate_vector::__SlateVector<f32, 128, __slate_vector::Align512> = __slate_vector::__SlateVector::from_array(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: [f32; 128] = unsafe { core::mem::zeroed() };
@@ -377,16 +368,7 @@ int main(void) {
 // CHECK-NEXT:         core::simd::Simd::from_array([[[T_4]][1], [[T_4]][127]])
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("pair {} {}", pair[0] as i32, pair[1] as i32);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             128u64,
-// CHECK-NEXT:             128u64,
-// CHECK-NEXT:             512u64,
-// CHECK-NEXT:             512u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", 128u64, 128u64, 512u64, 512u64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

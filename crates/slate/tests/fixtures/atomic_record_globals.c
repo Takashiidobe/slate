@@ -370,15 +370,9 @@ int main(void) {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: Small = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: Large = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_2:__slate_compound_[0-9]+]]: Small = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu\n".as_ptr(), 4u64, 4u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu\n".as_ptr(), 20u64, 4u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), 12u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", 4u64, 4u64);
+// CHECK-NEXT:     println!("{} {}", 20u64, 4u64);
+// CHECK-NEXT:     println!("{}", 12u64);
 // CHECK-NEXT:     let mut loaded: Small = unsafe {
 // CHECK-NEXT:         __slate_libatomic::AtomicGeneric::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of!(small.0) as *mut Small,

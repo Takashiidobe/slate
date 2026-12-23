@@ -480,8 +480,7 @@ int main(void) {
 // CHECK-NEXT:     report_folded(3);
 // CHECK-NEXT:     report_kept();
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<[i8; 4]>() as i32);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), global_offset) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", unsafe { global_offset });
 // CHECK-NEXT:     println!("{}", TYPE_OFFSET as i32);
 // CHECK-NEXT:     println!("{}", classify(core::mem::offset_of!(Inner, tag) as u64));
 // CHECK-NEXT:     println!("{}", classify(core::mem::offset_of!(Inner, value) as u64));

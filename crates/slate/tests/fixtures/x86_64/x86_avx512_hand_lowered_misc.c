@@ -396,9 +396,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_set1_epi64(0x3f2a150c03020100i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"bitshuffle %016llx\n".as_ptr(), bits as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("bitshuffle {:016x}", bits as u64);
 // CHECK-NEXT:     let bits16: u16 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_bitshuffle_epi64_mask(
 // CHECK-NEXT:             core::arch::x86_64::_mm_set1_epi64x(0x0123456789abcdefi64),
@@ -412,15 +410,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_set1_epi64x(0x0001020304050607i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"bitshuffle128/256 %04x %08x\n".as_ptr(),
-// CHECK-NEXT:             bits16 as i32,
-// CHECK-NEXT:             bits32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("bitshuffle128/256 {:04x} {:08x}", bits16 as i32, bits32);
 // CHECK-NEXT:     let mut lz: __SlateAlign16<[i32; 16]> = __SlateAlign16([0i32; 16]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_si512(
@@ -451,17 +441,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"lzcnt64 %lld %lld %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             lq.0[0],
-// CHECK-NEXT:             lq.0[1],
-// CHECK-NEXT:             lq.0[2],
-// CHECK-NEXT:             lq.0[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("lzcnt64 {} {} {} {}", lq.0[0], lq.0[1], lq.0[2], lq.0[3]);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl,avx512vp2intersect")]
@@ -480,11 +460,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(k2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"vp2intersect %04x %04x\n".as_ptr(), k1 as i32, k2 as i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("vp2intersect {:04x} {:04x}", k1 as i32, k2 as i32);
 // CHECK-NEXT:     let mut q1: u8 = 0;
 // CHECK-NEXT:     let mut q2: u8 = 0;
 // CHECK-NEXT:     unsafe {
@@ -495,15 +471,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(q2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vp2intersect64 %02x %02x\n".as_ptr(),
-// CHECK-NEXT:             q1 as i32,
-// CHECK-NEXT:             q2 as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("vp2intersect64 {:02x} {:02x}", q1 as i32, q2 as i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {

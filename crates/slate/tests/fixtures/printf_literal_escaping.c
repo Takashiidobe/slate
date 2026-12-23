@@ -28,13 +28,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"}}%%{{[{][{]}}%d}}\n".as_ptr(), d) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%%%%%d%%%%\n".as_ptr(), d) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!("}}}}%{{[{][{]}}{{[{][{]}}{}}}}}", d);
+// CHECK-NEXT:     println!("%%{}%%", d);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"{{[{][{]}}}}%s{{[{][{]}}}}\n".as_ptr(), c"mid".as_ptr() as *mut i8)
 // CHECK-NEXT:     };

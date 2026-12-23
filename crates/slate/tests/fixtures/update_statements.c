@@ -369,16 +369,7 @@ int main(void) {
 // CHECK-NEXT:     bit_field(core::ptr::addr_of_mut!(a));
 // CHECK-NEXT:     captured_address(core::ptr::addr_of_mut!(b));
 // CHECK-NEXT:     self_address(&cur);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u\n".as_ptr(),
-// CHECK-NEXT:             a.val,
-// CHECK-NEXT:             a.items[2],
-// CHECK-NEXT:             a.__slate_bits_0.__get_bits() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", a.val, a.items[2], a.__slate_bits_0.__get_bits());
 // CHECK-NEXT:     let mut c: i8 = 127;
 // CHECK-NEXT:     let mut v: i32 = 1;
 // CHECK-NEXT:     let mut w: i32 = 1;
@@ -430,8 +421,8 @@ int main(void) {
 // CHECK-NEXT:     let mut z: i32 = prefix(&mut x);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         x,
-// CHECK-NEXT:         y,
+// CHECK-NEXT:         { x },
+// CHECK-NEXT:         { y },
 // CHECK-NEXT:         z,
 // CHECK-NEXT:         counted(unsafe { core::ptr::addr_of_mut!(storage.0) as *mut i32 }, 4)
 // CHECK-NEXT:     );

@@ -122,59 +122,29 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn bit_counts(h: u16, w: u32, q: u64) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"tzcnt %u %u %llu\n".as_ptr(),
-// CHECK-NEXT:             __tzcnt_u16(h) as i32,
-// CHECK-NEXT:             __tzcnt_u32(w),
-// CHECK-NEXT:             __tzcnt_u64(q),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"lzcnt %u %u %llu\n".as_ptr(),
-// CHECK-NEXT:             (__builtin_ia32_lzcnt_u16(h) as u16) as i32,
-// CHECK-NEXT:             __lzcnt32(w),
-// CHECK-NEXT:             __builtin_ia32_lzcnt_u64(q) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"tzcnt0 %u %u %llu\n".as_ptr(),
-// CHECK-NEXT:             __tzcnt_u16(0) as i32,
-// CHECK-NEXT:             __tzcnt_u32(0),
-// CHECK-NEXT:             __tzcnt_u64(0),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("tzcnt {} {} {}", __tzcnt_u16(h) as i32, __tzcnt_u32(w), __tzcnt_u64(q));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "lzcnt {} {} {}",
+// CHECK-NEXT:         unsafe { (__builtin_ia32_lzcnt_u16(h) as u16) as i32 },
+// CHECK-NEXT:         __lzcnt32(w),
+// CHECK-NEXT:         unsafe { __builtin_ia32_lzcnt_u64(q) as u64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("tzcnt0 {} {} {}", __tzcnt_u16(0) as i32, __tzcnt_u32(0), __tzcnt_u64(0));
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "bmi2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn deposit_extract(w: u32, q: u64) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"pdep %08x %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_pdep_u32(w, 0xf0f0f0f0u32),
-// CHECK-NEXT:             core::arch::x86_64::_pdep_u64(q, 0x00ff00ff00ff00ffu64),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"pext %08x %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_pext_u32(w, 0xff00ff00u32),
-// CHECK-NEXT:             core::arch::x86_64::_pext_u64(q, 0xf0f0f0f0f0f0f0f0u64),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "pdep {:08x} {:016x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_pdep_u32(w, 0xf0f0f0f0u32) },
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_pdep_u64(q, 0x00ff00ff00ff00ffu64) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "pext {:08x} {:016x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_pext_u32(w, 0xff00ff00u32) },
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_pext_u64(q, 0xf0f0f0f0f0f0f0f0u64) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "adx")]
@@ -198,17 +168,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             &mut (*(core::ptr::addr_of_mut!(lo64) as *mut u64)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"addcarryx %u %08x %u %016llx\n".as_ptr(),
-// CHECK-NEXT:             c1 as i32,
-// CHECK-NEXT:             lo32,
-// CHECK-NEXT:             c2 as i32,
-// CHECK-NEXT:             lo64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("addcarryx {} {:08x} {} {:016x}", c1 as i32, lo32, c2 as i32, lo64);
 // CHECK-NEXT:     let b1: u8 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_subborrow_u32(
 // CHECK-NEXT:             0u8,
@@ -225,17 +185,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             &mut (*(core::ptr::addr_of_mut!(lo64) as *mut u64)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"subborrow %u %08x %u %016llx\n".as_ptr(),
-// CHECK-NEXT:             b1 as i32,
-// CHECK-NEXT:             lo32,
-// CHECK-NEXT:             b2 as i32,
-// CHECK-NEXT:             lo64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("subborrow {} {:08x} {} {:016x}", b1 as i32, lo32, b2 as i32, lo64);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "rdrand,rdseed")]
@@ -295,9 +245,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_stream_si32(w, 0x1234i32) };
 // CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_stream_si64(q, 0x123456789i64) };
 // CHECK-NEXT:     unsafe { __slate_intrinsic_b2ae1adafd1df521() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"movnti %x %llx\n".as_ptr(), *w, *q) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("movnti {:x} {:x}", unsafe { *w }, unsafe { *q });
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "xsave")]

@@ -71,27 +71,13 @@ int main(void) {
 // CHECK-NEXT:     let position: i64 = unsafe {
 // CHECK-NEXT:         (cursor as *const u8).offset_from(start as *const u8) as i64
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%td %td %td %td\n".as_ptr(),
-// CHECK-NEXT:             span,
-// CHECK-NEXT:             back,
-// CHECK-NEXT:             offset,
-// CHECK-NEXT:             position,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u\n".as_ptr(),
-// CHECK-NEXT:             at(start as *const (), 7) as i32,
-// CHECK-NEXT:             at(middle, -2) as i32,
-// CHECK-NEXT:             *(cursor as *mut u8) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", span, back, offset, position);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         at(start as *const (), 7) as i32,
+// CHECK-NEXT:         at(middle, -2) as i32,
+// CHECK-NEXT:         unsafe { *(cursor as *mut u8) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { ((cursor as *const u8).offset_from(middle as *const u8) as i64) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

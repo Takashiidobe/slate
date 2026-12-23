@@ -81,22 +81,18 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<[u8; 4]>() as u64,
 // CHECK-NEXT:         ) as *const u8
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %d %d %ld %d %d %ld %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             (hit.offset_from(buf.as_mut_ptr() as *mut u8) as i64) as i64,
-// CHECK-NEXT:             miss.is_null() as i32,
-// CHECK-NEXT:             zero.is_null() as i32,
-// CHECK-NEXT:             (nul_after.offset_from(word.as_mut_ptr() as *mut i8) as i64) as i64,
-// CHECK-NEXT:             nul_equal.is_null() as i32,
-// CHECK-NEXT:             nul_before.is_null() as i32,
-// CHECK-NEXT:             (partial.offset_from(buf.as_mut_ptr() as *mut u8) as i64) as i64,
-// CHECK-NEXT:             (offset.offset_from(offset_base as *mut u8) as i64) as i64,
-// CHECK-NEXT:             (const_hit.offset_from(cbuf.as_ptr() as *const u8) as i64) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { (hit.offset_from(buf.as_mut_ptr() as *mut u8) as i64) as i64 },
+// CHECK-NEXT:         miss.is_null() as i32,
+// CHECK-NEXT:         zero.is_null() as i32,
+// CHECK-NEXT:         unsafe { (nul_after.offset_from(word.as_mut_ptr() as *mut i8) as i64) as i64 },
+// CHECK-NEXT:         nul_equal.is_null() as i32,
+// CHECK-NEXT:         nul_before.is_null() as i32,
+// CHECK-NEXT:         unsafe { (partial.offset_from(buf.as_mut_ptr() as *mut u8) as i64) as i64 },
+// CHECK-NEXT:         unsafe { (offset.offset_from(offset_base as *mut u8) as i64) as i64 },
+// CHECK-NEXT:         unsafe { (const_hit.offset_from(cbuf.as_ptr() as *const u8) as i64) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

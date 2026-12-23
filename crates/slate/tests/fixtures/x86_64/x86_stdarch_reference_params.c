@@ -197,12 +197,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             &mut (*(core::ptr::addr_of_mut!(hi64) as *mut u64)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"mulx32 %08x %08x\n".as_ptr(), lo32, hi32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"mulx64 %016llx %016llx\n".as_ptr(), lo64, hi64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("mulx32 {:08x} {:08x}", lo32, hi32);
+// CHECK-NEXT:     println!("mulx64 {:016x} {:016x}", lo64, hi64);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl")]

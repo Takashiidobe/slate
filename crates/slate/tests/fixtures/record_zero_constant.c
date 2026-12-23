@@ -141,18 +141,14 @@ int main(void) {
 // CHECK-NEXT:     f.__slate_bits_0.__set_ready(1u32);
 // CHECK-NEXT:     f.__slate_bits_0.__set_count(5u32);
 // CHECK-NEXT:     f.id = 2;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u %d\n".as_ptr(),
-// CHECK-NEXT:             r#use(&c),
-// CHECK-NEXT:             list.0[0].n,
-// CHECK-NEXT:             w.u,
-// CHECK-NEXT:             (f.__slate_bits_0.__get_ready() as i32)
-// CHECK-NEXT:                 + (f.__slate_bits_0.__get_count() as i32) + f.id,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         r#use(&c),
+// CHECK-NEXT:         list.0[0].n,
+// CHECK-NEXT:         unsafe { w.u },
+// CHECK-NEXT:         (f.__slate_bits_0.__get_ready() as i32) + (f.__slate_bits_0.__get_count() as i32)
+// CHECK-NEXT:             + f.id
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

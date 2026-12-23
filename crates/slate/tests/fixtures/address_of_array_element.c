@@ -30,16 +30,12 @@ int main(void) {
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 4]> = __SlateAlign16([2i32, 4i32, 6i32, 8i32]);
 // CHECK-NEXT:     let p: *mut i32 = unsafe { values.0.as_mut_ptr().add(1) };
 // CHECK-NEXT:     let q: *mut i32 = unsafe { values.0.as_mut_ptr().add(3) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %d\n".as_ptr(),
-// CHECK-NEXT:             *p + *q,
-// CHECK-NEXT:             q.offset_from(p as *mut i32) as i64,
-// CHECK-NEXT:             read_array_element_through_call(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { *p + *q },
+// CHECK-NEXT:         unsafe { q.offset_from(p as *mut i32) as i64 },
+// CHECK-NEXT:         read_array_element_through_call()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

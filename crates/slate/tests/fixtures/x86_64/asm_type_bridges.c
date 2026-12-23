@@ -188,18 +188,14 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u %u %d\n".as_ptr(),
-// CHECK-NEXT:             flag as i32,
-// CHECK-NEXT:             number,
-// CHECK-NEXT:             word.value,
-// CHECK-NEXT:             half.value as i32,
-// CHECK-NEXT:             r#fn.unwrap()(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         flag as i32,
+// CHECK-NEXT:         number as i32,
+// CHECK-NEXT:         { word.value },
+// CHECK-NEXT:         unsafe { half.value as i32 },
+// CHECK-NEXT:         unsafe { r#fn.unwrap()() }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     r#fn = None;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_5:__t[0-9]+]]: u64;
@@ -218,19 +214,9 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %u\n".as_ptr(),
-// CHECK-NEXT:             (r#fn == None) as i32,
-// CHECK-NEXT:             byte as i32,
-// CHECK-NEXT:             tied,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", (r#fn == None) as i32, byte as i32, tied);
 // CHECK-NEXT:     let mut array: [i32; 3] = [10, 20, 30];
-// CHECK-NEXT:     let __slate_printf_arg1 = raw_pointer_output(array.as_mut_ptr());
-// CHECK-NEXT:     println!("{} {}", aliasing_outputs(), __slate_printf_arg1);
+// CHECK-NEXT:     println!("{} {}", aliasing_outputs(), raw_pointer_output(array.as_mut_ptr()));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

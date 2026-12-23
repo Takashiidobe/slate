@@ -101,22 +101,24 @@ int main(void) {
 // CHECK-NEXT:     let fa: f32 = 1.0f32 + 0.00012207031f32;
 // CHECK-NEXT:     let fb: f32 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(fa)) };
 // CHECK-NEXT:     let fc: f32 = -(1.0f32 + 0.00024414063f32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%016llx %016llx %08x\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:016x} {:016x} {:08x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             bits_f64(
 // CHECK-NEXT:                 contracted_sub(z, core::ptr::read_volatile(core::ptr::addr_of!(x)), y),
-// CHECK-NEXT:             ) as u64,
+// CHECK-NEXT:             ) as u64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             bits_f64(
 // CHECK-NEXT:                 uncontracted_sub(z, core::ptr::read_volatile(core::ptr::addr_of!(x)), y),
-// CHECK-NEXT:             ) as u64,
+// CHECK-NEXT:             ) as u64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             bits_f32(
 // CHECK-NEXT:                 contracted_add(core::ptr::read_volatile(core::ptr::addr_of!(fa)), fb, fc),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

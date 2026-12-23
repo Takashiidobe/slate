@@ -62,8 +62,7 @@ int main(void) {
 // CHECK-NEXT:     let mut state: r#gen = r#gen { r#gen: 1, r#try: 2 };
 // CHECK-NEXT:     let gen_local: i32 = r#gen(4);
 // CHECK-NEXT:     let fp: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(r#gen);
-// CHECK-NEXT:     let __slate_printf_arg0 = advance(&mut state, 5);
-// CHECK-NEXT:     println!("{} {} {}", __slate_printf_arg0, gen_local, unsafe { fp.unwrap()(1) });
+// CHECK-NEXT:     println!("{} {} {}", advance(&mut state, 5), gen_local, unsafe { fp.unwrap()(1) });
 // CHECK-NEXT:     let mut r#gen: i32 = 7;
 // CHECK-NEXT:     r#gen += gen_macro!(r#gen);
 // CHECK-NEXT:     println!("{} {}", r#gen, state.r#try);

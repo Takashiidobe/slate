@@ -223,15 +223,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::aarch64::vld1q_u8((cs.as_mut_ptr() as *mut u8) as *const u8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"udotl %u %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vget_lane_u32::<{ 0i32 }>(ud),
-// CHECK-NEXT:             core::arch::aarch64::vget_lane_u32::<{ 1i32 }>(ud),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "udotl {} {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vget_lane_u32::<{ 0i32 }>(ud) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vget_lane_u32::<{ 1i32 }>(ud) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let fa: core::arch::aarch64::float32x4_t = core::arch::aarch64::float32x4_t::from(
 // CHECK-NEXT:         core::simd::Simd::from_array([1.5f32, -2.0f32, 0.25f32, 4.0f32]),
 // CHECK-NEXT:     );
@@ -280,14 +276,7 @@ int main(void) {
 // CHECK-NEXT:         core::simd::Simd::from_array([1u32, 0xdeadbeefu32, 0x12345678u32, 0xffffffffu32]),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { p32(c"sha1".as_ptr(), sha1(a, 0xc3d2e1f0, w)) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"sha1h %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vsha1h_u32(0xc3d2e1f0u32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("sha1h {:08x}", unsafe { core::arch::aarch64::vsha1h_u32(0xc3d2e1f0u32) });
 // CHECK-NEXT:     let x: core::arch::aarch64::uint64x2_t = unsafe {
 // CHECK-NEXT:         xar(
 // CHECK-NEXT:             core::arch::aarch64::uint64x2_t::from(
@@ -308,15 +297,11 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"xar %016llx %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u64::<{ 0i32 }>(x) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u64::<{ 1i32 }>(x) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "xar {:016x} {:016x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u64::<{ 0i32 }>(x) as u64 },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u64::<{ 1i32 }>(x) as u64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         p32(
 // CHECK-NEXT:             c"sm3".as_ptr(),

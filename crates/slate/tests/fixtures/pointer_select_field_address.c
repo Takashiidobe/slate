@@ -55,9 +55,7 @@ int main(void) {
 // CHECK-NEXT:     add(1, 3);
 // CHECK-NEXT:     add(0, 5);
 // CHECK-NEXT:     add(1, 7);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), acc.direct, acc.indirect) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", unsafe { acc.direct }, unsafe { acc.indirect });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -250,14 +250,7 @@ int main(void) {
 // CHECK-NEXT:             words,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cvt %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("cvt {}", fold(out.0.as_mut_ptr() as *const i64, 4));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(
 // CHECK-NEXT:             (out.0.as_mut_ptr() as *mut core::simd::Simd<i64, 4>)
@@ -265,14 +258,7 @@ int main(void) {
 // CHECK-NEXT:             masked,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"andnot %lld\n".as_ptr(),
-// CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("andnot {}", fold(out.0.as_mut_ptr() as *const i64, 4));
 // CHECK-NEXT:     let mut f: __SlateAlign16<[f32; 4]> = __SlateAlign16([0 as f32; 4]);
 // CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_storeu_ps(f.0.as_mut_ptr(), low_floats) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

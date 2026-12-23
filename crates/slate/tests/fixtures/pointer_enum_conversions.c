@@ -83,25 +83,16 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{} {} {}", as_int(RED), as_int(GREEN), as_int(BLUE));
 // CHECK-NEXT:     let mut color: u32 = from_int(6);
-// CHECK-NEXT:     println!("{} {}", (color == BLUE) as i32, color.wrapping_add(1));
+// CHECK-NEXT:     println!("{} {}", (color == BLUE) as i32, color.wrapping_add(1) as i32);
 // CHECK-NEXT:     color = (42i32 as u32) as u32;
 // CHECK-NEXT:     println!("{}", color as i32);
 // CHECK-NEXT:     color = color.wrapping_add(1);
-// CHECK-NEXT:     println!("{}", color);
+// CHECK-NEXT:     println!("{}", color as i32);
 // CHECK-NEXT:     println!("{} {}", flip(NEG), (flip(POS) < 0) as i32);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d\n".as_ptr(),
-// CHECK-NEXT:             4294967295u32,
-// CHECK-NEXT:             (4294967295u32 > 0u32) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", 4294967295u32, (4294967295u32 > 0u32) as i32);
 // CHECK-NEXT:     let wide: i64 = NEG as i64;
 // CHECK-NEXT:     let narrow: u8 = NEG as u8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %u\n".as_ptr(), wide, narrow as u32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", wide, narrow as u32);
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 4]> = __SlateAlign16(
 // CHECK-NEXT:         [10i32, 20i32, 30i32, 40i32],
 // CHECK-NEXT:     );
@@ -120,15 +111,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{}", values.0[1]);
 // CHECK-NEXT:     let bytes: *mut u8 = unsafe { values.0.as_mut_ptr().add(0) as *mut u8 };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u\n".as_ptr(),
-// CHECK-NEXT:             *bytes.add(0) as u32,
-// CHECK-NEXT:             *bytes.add(1) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", unsafe { *bytes.add(0) as u32 }, unsafe { *bytes.add(1) as u32 });
 // CHECK-NEXT:     let null: *mut () = core::ptr::null_mut::<()>();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",

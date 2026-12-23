@@ -55,37 +55,40 @@ int main(void) {
 // CHECK-NEXT:     let d: __SlateRecord_float_builtin_constructors_c_10 = __SlateRecord_float_builtin_constructors_c_10 {
 // CHECK-NEXT:         value: unsafe { __builtin_nan(payload()) },
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %08x %016llx %d\n".as_ptr(),
-// CHECK-NEXT:             ((if core::ptr::read_volatile(core::ptr::addr_of!(infinity)).is_infinite() {
-// CHECK-NEXT:                 if core::ptr::read_volatile(core::ptr::addr_of!(infinity))
-// CHECK-NEXT:                     .is_sign_negative() {
-// CHECK-NEXT:                     -1i32
-// CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     1i32
-// CHECK-NEXT:                 }
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {:08x} {:016x} {}",
+// CHECK-NEXT:         ((if unsafe {
+// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(infinity)).is_infinite()
+// CHECK-NEXT:         } {
+// CHECK-NEXT:             if unsafe {
+// CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(infinity))
+// CHECK-NEXT:                     .is_sign_negative()
+// CHECK-NEXT:             } {
+// CHECK-NEXT:                 -1i32
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 0i32
-// CHECK-NEXT:             }) != 0i32) as i32,
-// CHECK-NEXT:             ((if core::ptr::read_volatile(core::ptr::addr_of!(huge)).is_infinite() {
-// CHECK-NEXT:                 if core::ptr::read_volatile(core::ptr::addr_of!(huge))
-// CHECK-NEXT:                     .is_sign_negative() {
-// CHECK-NEXT:                     -1i32
-// CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     1i32
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 1i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             0i32
+// CHECK-NEXT:         }) != 0i32) as i32,
+// CHECK-NEXT:         ((if unsafe {
+// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(huge)).is_infinite()
+// CHECK-NEXT:         } {
+// CHECK-NEXT:             if unsafe {
+// CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(huge)).is_sign_negative()
+// CHECK-NEXT:             } {
+// CHECK-NEXT:                 -1i32
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 0i32
-// CHECK-NEXT:             }) != 0i32) as i32,
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(nan)).is_nan() as i32,
-// CHECK-NEXT:             f.bits,
-// CHECK-NEXT:             d.bits,
-// CHECK-NEXT:             calls,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 1i32
+// CHECK-NEXT:             }
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             0i32
+// CHECK-NEXT:         }) != 0i32) as i32,
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(nan)).is_nan() as i32 },
+// CHECK-NEXT:         unsafe { f.bits },
+// CHECK-NEXT:         unsafe { d.bits },
+// CHECK-NEXT:         unsafe { calls }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     ((unsafe { calls }) != 1) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

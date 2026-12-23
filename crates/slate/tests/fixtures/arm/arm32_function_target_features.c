@@ -91,9 +91,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         print!(" {:02x}", b[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c" %02x".as_ptr(), b[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -223,11 +222,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { dot(p.as_mut_ptr() as *const u8) };
 // CHECK-NEXT:     unsafe { half(f.as_slice()) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"crc %08x\n".as_ptr(), crc(p.as_mut_ptr() as *const u8))
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("crc {:08x}", unsafe { crc(p.as_mut_ptr() as *const u8) });
 // CHECK-NEXT:     unsafe { aes(p.as_mut_ptr() as *const u8) };
 // CHECK-NEXT:     unsafe { sha(p.as_mut_ptr() as *const u8) };
 // CHECK-NEXT:     unsafe { mm(p.as_mut_ptr() as *const u8) };

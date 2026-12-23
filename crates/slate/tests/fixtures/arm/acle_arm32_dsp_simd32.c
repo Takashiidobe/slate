@@ -180,17 +180,13 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn saturate(a: i32, b: i32) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"ssat %d %d usat %u %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::arm::__ssat::<{ 8u32 }>(a),
-// CHECK-NEXT:             core::arch::arm::__ssat::<{ 16u32 }>(b),
-// CHECK-NEXT:             core::arch::arm::__usat::<{ 8u32 }>(a),
-// CHECK-NEXT:             core::arch::arm::__usat::<{ 4u32 }>(-b),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "ssat {} {} usat {} {}",
+// CHECK-NEXT:         unsafe { core::arch::arm::__ssat::<{ 8u32 }>(a) },
+// CHECK-NEXT:         unsafe { core::arch::arm::__ssat::<{ 16u32 }>(b) },
+// CHECK-NEXT:         unsafe { core::arch::arm::__usat::<{ 8u32 }>(a) },
+// CHECK-NEXT:         unsafe { core::arch::arm::__usat::<{ 4u32 }>(-b) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "qadd {} qsub {} qdbl {}",
 // CHECK-NEXT:         unsafe { core::arch::arm::__qadd(a, b) },
@@ -212,95 +208,66 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { core::arch::arm::__smlabb(a, b, acc) },
 // CHECK-NEXT:         unsafe { core::arch::arm::__smlawt(a, b, acc) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"smuad %d smusd %d smlad %d smlald %lld\n".as_ptr(),
-// CHECK-NEXT:             __smuad(a, b),
-// CHECK-NEXT:             __smusd(a, b),
-// CHECK-NEXT:             __smlad(a, b, acc),
-// CHECK-NEXT:             __smlald(a, b, (acc as i64) << 20i32) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "smuad {} smusd {} smlad {} smlald {}",
+// CHECK-NEXT:         __smuad(a, b),
+// CHECK-NEXT:         __smusd(a, b),
+// CHECK-NEXT:         __smlad(a, b, acc),
+// CHECK-NEXT:         __smlald(a, b, (acc as i64) << 20i32) as i64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn simd32(a: u32, b: u32) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"sadd16 %08x uqsub8 %08x shasx %08x usad8 %u\n".as_ptr(),
-// CHECK-NEXT:             __sadd16(a as i32, b as i32) as u32,
-// CHECK-NEXT:             __uqsub8(a as u32, b as u32) as u32,
-// CHECK-NEXT:             __shasx(a as i32, b as i32) as u32,
-// CHECK-NEXT:             __usad8(a as u32, b as u32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"sel %08x uxtb16 %08x sxtab16 %08x\n".as_ptr(),
-// CHECK-NEXT:             __sel(a as u32, b as u32) as u32,
-// CHECK-NEXT:             __uxtb16(a as i32) as u32,
-// CHECK-NEXT:             __sxtab16(a as i32, b as i32) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "sadd16 {:08x} uqsub8 {:08x} shasx {:08x} usad8 {}",
+// CHECK-NEXT:         __sadd16(a as i32, b as i32) as u32,
+// CHECK-NEXT:         __uqsub8(a as u32, b as u32) as u32,
+// CHECK-NEXT:         __shasx(a as i32, b as i32) as u32,
+// CHECK-NEXT:         __usad8(a as u32, b as u32)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "sel {:08x} uxtb16 {:08x} sxtab16 {:08x}",
+// CHECK-NEXT:         __sel(a as u32, b as u32) as u32,
+// CHECK-NEXT:         __uxtb16(a as i32) as u32,
+// CHECK-NEXT:         __sxtab16(a as i32, b as i32) as u32
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn bits(x: u32, y: u64) {
 // CHECK-NEXT:     unsafe { core::arch::arm::__nop() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"clz %u %u cls %u rbit %08x %016llx\n".as_ptr(),
-// CHECK-NEXT:             __clz(x),
-// CHECK-NEXT:             __clzll(y),
-// CHECK-NEXT:             __cls(x),
-// CHECK-NEXT:             __rbit(x),
-// CHECK-NEXT:             __rbitll(y) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "clz {} {} cls {} rbit {:08x} {:016x}",
+// CHECK-NEXT:         __clz(x),
+// CHECK-NEXT:         __clzll(y),
+// CHECK-NEXT:         __cls(x),
+// CHECK-NEXT:         __rbit(x),
+// CHECK-NEXT:         __rbitll(y) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn crc(x: u32) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"crc32 %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::arm::__crc32w(x, 0x12345678u32),
-// CHECK-NEXT:             core::arch::arm::__crc32cb(x, 154u8),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"crc32d %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::arm::__crc32d(x, 0x0123456789abcdefu64.wrapping_mul(x as u64)),
-// CHECK-NEXT:             core::arch::arm::__crc32cd(x, 0xfedcba9876543210u64),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "crc32 {:08x} {:08x}",
+// CHECK-NEXT:         unsafe { core::arch::arm::__crc32w(x, 0x12345678u32) },
+// CHECK-NEXT:         unsafe { core::arch::arm::__crc32cb(x, 154u8) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "crc32d {:08x} {:08x}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::arm::__crc32d(x, 0x0123456789abcdefu64.wrapping_mul(x as u64))
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { core::arch::arm::__crc32cd(x, 0xfedcba9876543210u64) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn hints(p: &[u32]) {
 // CHECK-NEXT:     unsafe { core::arch::arm::__yield() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"clsll %u pld %u\n".as_ptr(),
-// CHECK-NEXT:             __clsll(0xffff0000u64.wrapping_mul(p[0] as u64)),
-// CHECK-NEXT:             p[1],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("clsll {} pld {}", __clsll(0xffff0000u64.wrapping_mul(p[0] as u64)), p[1]);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

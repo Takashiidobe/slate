@@ -66,22 +66,18 @@ int main(void) {
 // CHECK-NEXT:     let mut accept: [i8; 3] = slate_support::__slate_chars(b"ab\0");
 // CHECK-NEXT:     let mut empty: [i8; 1] = slate_support::__slate_chars(b"\0");
 // CHECK-NEXT:     let mut reject: [i8; 3] = slate_support::__slate_chars(b"cd\0");
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %zu %zu %zu %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             (bounded_cmp(abc.as_ptr(), abd.as_ptr(), 2) == 0) as i32,
-// CHECK-NEXT:             (bounded_cmp(abc.as_ptr(), abd.as_ptr(), 3) < 0) as i32,
-// CHECK-NEXT:             (bounded_cmp(abc.as_ptr(), abd.as_ptr(), 0) == 0) as i32,
-// CHECK-NEXT:             bounded_len(abc.as_ptr(), 99),
-// CHECK-NEXT:             bounded_len(text.as_ptr(), 3),
-// CHECK-NEXT:             bounded_len(empty.as_ptr(), 7),
-// CHECK-NEXT:             spans(span.as_ptr(), accept.as_ptr()),
-// CHECK-NEXT:             spans(span.as_ptr(), empty.as_ptr()),
-// CHECK-NEXT:             spans(empty.as_ptr(), reject.as_ptr()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         (bounded_cmp(abc.as_ptr(), abd.as_ptr(), 2) == 0) as i32,
+// CHECK-NEXT:         (bounded_cmp(abc.as_ptr(), abd.as_ptr(), 3) < 0) as i32,
+// CHECK-NEXT:         (bounded_cmp(abc.as_ptr(), abd.as_ptr(), 0) == 0) as i32,
+// CHECK-NEXT:         bounded_len(abc.as_ptr(), 99),
+// CHECK-NEXT:         bounded_len(text.as_ptr(), 3),
+// CHECK-NEXT:         bounded_len(empty.as_ptr(), 7),
+// CHECK-NEXT:         spans(span.as_ptr(), accept.as_ptr()),
+// CHECK-NEXT:         spans(span.as_ptr(), empty.as_ptr()),
+// CHECK-NEXT:         spans(empty.as_ptr(), reject.as_ptr())
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

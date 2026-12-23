@@ -81,7 +81,7 @@ impl Writebacks {
     }
 }
 
-fn root_object(place: &ir::Place) -> Option<BindingId> {
+pub(super) fn root_object(place: &ir::Place) -> Option<BindingId> {
     match &place.kind {
         PlaceKind::Binding(binding) => Some(*binding),
         PlaceKind::Field { base, .. }

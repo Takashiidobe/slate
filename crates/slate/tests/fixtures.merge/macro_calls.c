@@ -408,10 +408,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     let __slate_printf_arg0 = sum(numbers.as_mut_ptr() as *const i32, 2);
-// CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:         println!("{}", sum(numbers.as_mut_ptr() as *const i32, 2));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     CALL_BUFFER!(4i32);
 // CHECK-NEXT:     let direct_buffer: *mut i32 = make_buffer(2);
@@ -455,8 +453,8 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {} {} {}",
-// CHECK-NEXT:             value,
-// CHECK-NEXT:             direct,
+// CHECK-NEXT:             { value },
+// CHECK-NEXT:             { direct },
 // CHECK-NEXT:             unsafe { local_counter },
 // CHECK-NEXT:             unsafe { helper_run() }
 // CHECK-NEXT:         );

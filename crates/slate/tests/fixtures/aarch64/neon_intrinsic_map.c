@@ -301,9 +301,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..bytes {
+// CHECK-NEXT:         print!(" {:02x}", b[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c" %02x".as_ptr(), b[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -475,29 +474,19 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let x: f64 = 2.5f64 * (seed as f64);
 // CHECK-NEXT:     let y: f32 = -1.75f32 * (seed as f32);
 // CHECK-NEXT:     println!("vqaddb_s8 {}", unsafe { core::arch::aarch64::vqaddb_s8(b, 10i8) as i32 });
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vqaddh_u16 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vqaddh_u16((65530 + seed) as u16, 9u16) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vqaddh_u16 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqaddh_u16((65530 + seed) as u16, 9u16) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("vqadds_s32 {}", unsafe { core::arch::aarch64::vqadds_s32(s, 100i32) });
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vqaddd_u64 %llu\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vqaddd_u64(d, 5u64) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vqsubb_u8 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vqsubb_u8(seed as u8, 9u8) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vqaddd_u64 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqaddd_u64(d, 5u64) as u64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vqsubb_u8 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqsubb_u8(seed as u8, 9u8) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "vqabsb_s8 {}",
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vqabsb_s8((-128 + seed - 1) as i8) as i32 }
@@ -515,70 +504,48 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         "vqdmullh_s16 {}",
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vqdmullh_s16(h, (1000 * seed) as i16) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vqdmulls_s32 %lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vqdmulls_s32 {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqdmulls_s32(
 // CHECK-NEXT:                 -2147483647i32 - 1i32,
 // CHECK-NEXT:                 -2147483647 - 1 + seed - 1,
-// CHECK-NEXT:             ) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as i64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "vqmovnh_s16 {}",
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vqmovnh_s16((300 * seed) as i16) as i32 }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vqmovnd_u64 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vqmovnd_u64(d),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vqmovuns_s32 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vqmovuns_s32(-seed) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("vqmovnd_u64 {}", unsafe { core::arch::aarch64::vqmovnd_u64(d) });
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vqmovuns_s32 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqmovuns_s32(-seed) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "vqrshlh_s16 {}",
 // CHECK-NEXT:         unsafe { core::arch::aarch64::vqrshlh_s16(h, (-seed - 2) as i16) as i32 }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vqshlb_u8 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vqshlb_u8((100 + seed) as u8, 2i8) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vrshld_s64 %lld\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vrshld_s64(-1000001 * (seed as i64), -3i64) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vshld_u64 %llu\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vshld_u64(d, -((seed + 60) as i64)) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vsqaddb_u8 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vsqaddb_u8((250 + seed) as u8, -100i32 as i8) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vqshlb_u8 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vqshlb_u8((100 + seed) as u8, 2i8) as i32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vrshld_s64 {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vrshld_s64(-1000001 * (seed as i64), -3i64) as i64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vshld_u64 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vshld_u64(d, -((seed + 60) as i64)) as u64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vsqaddb_u8 {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vsqaddb_u8((250 + seed) as u8, -100i32 as i8) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "vuqaddh_s16 {}",
 // CHECK-NEXT:         unsafe {
@@ -600,48 +567,28 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vabsd_s64 %lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vabsd_s64 {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vabsd_s64(-9223372036854775807 - 1 + (seed as i64) - 1)
-// CHECK-NEXT:                 as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vcaged_f64 %llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vcaged_f64(x, -x) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vcalts_f32 %x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vcalts_f32(y, 1.0f32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vcvtad_s64_f64 %lld\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vcvtad_s64_f64(x) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 as i64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vcaged_f64 {:x}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vcaged_f64(x, -x) as u64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("vcalts_f32 {:x}", unsafe { core::arch::aarch64::vcalts_f32(y, 1.0f32) });
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vcvtad_s64_f64 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vcvtad_s64_f64(x) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("vcvtms_s32_f32 {}", unsafe { core::arch::aarch64::vcvtms_s32_f32(y) });
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vcvtd_u32_f64 %u %u\n".as_ptr(),
-// CHECK-NEXT:             slate_support::vcvtd_u32_f64(-x),
-// CHECK-NEXT:             slate_support::vcvtd_u32_f64(1e20f64 * (seed as f64)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vcvtd_u32_f64 {} {}",
+// CHECK-NEXT:         unsafe { slate_support::vcvtd_u32_f64(-x) },
+// CHECK-NEXT:         unsafe { slate_support::vcvtd_u32_f64(1e20f64 * (seed as f64)) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "vcvtd_s32_f64 {} {} {}",
 // CHECK-NEXT:         unsafe { slate_support::vcvtd_s32_f64(-1e20f64 * (seed as f64)) },
@@ -652,23 +599,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vcvts_s64_f32 %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             slate_support::vcvts_s64_f32(1e30f32 * (seed as f32)) as i64,
-// CHECK-NEXT:             slate_support::vcvts_s64_f32(-y) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vcvts_u64_f32 %llu %llu\n".as_ptr(),
-// CHECK-NEXT:             slate_support::vcvts_u64_f32(-y) as u64,
-// CHECK-NEXT:             slate_support::vcvts_u64_f32(1e30f32 * (seed as f32)) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vcvts_s64_f32 {} {}",
+// CHECK-NEXT:         unsafe { slate_support::vcvts_s64_f32(1e30f32 * (seed as f32)) as i64 },
+// CHECK-NEXT:         unsafe { slate_support::vcvts_s64_f32(-y) as i64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vcvts_u64_f32 {} {}",
+// CHECK-NEXT:         unsafe { slate_support::vcvts_u64_f32(-y) as u64 },
+// CHECK-NEXT:         unsafe { slate_support::vcvts_u64_f32(1e30f32 * (seed as f32)) as u64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "vcvts_s32_f32 {}",
 // CHECK-NEXT:         unsafe {
@@ -700,17 +640,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"vpaddd_s64 %lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vpaddd_s64 {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vpaddd_s64(
 // CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s64((seed as i64) * 1000000000000),
-// CHECK-NEXT:             ) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             ) as i64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"vpmaxs_f32 %g\n".as_ptr(),

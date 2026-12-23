@@ -108,19 +108,14 @@ int main(void) {
 // CHECK-NEXT:             doubles,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%llx %llx\n".as_ptr(), back[0] as u64, back[1] as u64)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:x} {:x}", back[0] as u64, back[1] as u64);
 // CHECK-NEXT:     let mut floats: core::simd::Simd<f32, 4> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [1.0f32, -0.0f32, 2.5f32, -3.75f32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let bytes: core::simd::Simd<u8, 16> = as_bytes(floats);
 // CHECK-NEXT:     for i in 0i32..16i32 {
+// CHECK-NEXT:         print!("{:02x}", bytes[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), bytes[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let scalar: f64 = unsafe {
@@ -147,9 +142,7 @@ int main(void) {
 // CHECK-NEXT:     let whole: i64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 4>, i64>(halves)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llx\n".as_ptr(), whole as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:x}", whole as u64);
 // CHECK-NEXT:     let pair: pair = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 2>, pair>(
 // CHECK-NEXT:             *{
@@ -178,14 +171,16 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let __slate_printf_arg0 = ((unsafe {
-// CHECK-NEXT:         memcmp(
-// CHECK-NEXT:             core::ptr::addr_of_mut!(rebuilt) as *const core::ffi::c_void,
-// CHECK-NEXT:             words.0.as_mut_ptr() as *const core::ffi::c_void,
-// CHECK-NEXT:             (core::mem::size_of::<[u32; 4]>() as u64) as usize,
-// CHECK-NEXT:         ) as i32
-// CHECK-NEXT:     }) == 0) as i32;
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         ((unsafe {
+// CHECK-NEXT:             memcmp(
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(rebuilt) as *const core::ffi::c_void,
+// CHECK-NEXT:                 words.0.as_mut_ptr() as *const core::ffi::c_void,
+// CHECK-NEXT:                 (core::mem::size_of::<[u32; 4]>() as u64) as usize,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         }) == 0) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -35,20 +35,14 @@ int main(void) {
 // CHECK-NEXT:     let given: *mut () = core::ptr::addr_of_mut!(arena) as *mut ();
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: u64;
 // CHECK-NEXT:     [[V_0]] = start();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu\n".as_ptr(),
-// CHECK-NEXT:             [[V_0]],
-// CHECK-NEXT:             if given.is_null() { start() } else { (*(given as *mut arena)).idx },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         [[V_0]],
+// CHECK-NEXT:         if given.is_null() { start() } else { unsafe { (*(given as *mut arena)).idx } }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: u64;
 // CHECK-NEXT:     [[V_1]] = start().wrapping_add(1);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), [[V_1]]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", [[V_1]]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -78,9 +78,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn report(index: u32) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"truncated at %u\n".as_ptr(), index) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("truncated at {}", index);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn read_map(count: i32, node: &mut i32) -> i32 {
@@ -119,15 +117,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut node: i32 = 0;
-// CHECK-NEXT:     let __slate_printf_arg0 = read_map(2, &mut node);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, node);
-// CHECK-NEXT:     let __slate_printf_arg0 = read_map(5, &mut node);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, node);
+// CHECK-NEXT:     println!("{} {}", read_map(2, &mut node), node);
+// CHECK-NEXT:     println!("{} {}", read_map(5, &mut node), node);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         calls = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let __slate_printf_arg0 = read_map(0, &mut node);
-// CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, node);
+// CHECK-NEXT:     println!("{} {}", read_map(0, &mut node), node);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

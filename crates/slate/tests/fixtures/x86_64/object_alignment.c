@@ -202,21 +202,15 @@ int main(void) {
 // CHECK-NEXT:         "bytes {}",
 // CHECK-NEXT:         aligned(unsafe { core::ptr::addr_of_mut!(bytes.0) as *const () }, 16)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"table sum %llu\n".as_ptr(),
-// CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(table.0[5]) as *const u64, 64) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"small sum %llu\n".as_ptr(),
-// CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(small.0) as *const u64, 2) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "table sum {}",
+// CHECK-NEXT:         sum_vectors(unsafe { core::ptr::addr_of_mut!(table.0[5]) as *const u64 }, 64)
+// CHECK-NEXT:             as u64
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "small sum {}",
+// CHECK-NEXT:         sum_vectors(unsafe { core::ptr::addr_of_mut!(small.0) as *const u64 }, 2) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("locals {}", locals(5));
 // CHECK-NEXT:     println!("dispatched {}", dispatched(4));
 // CHECK-NEXT:     unsafe { (pad0 as i32) + (pad1 as i32) + (pad2 as i32) + (pad3 as i32) }

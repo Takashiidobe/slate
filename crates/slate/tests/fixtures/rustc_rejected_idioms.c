@@ -91,10 +91,7 @@ int main(void) {
 // CHECK-NEXT:             __slate_function
 // CHECK-NEXT:         }) == Some(same)) as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %d %lu %lu\n".as_ptr(), elvis, other, tail, tag)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", elvis, other, tail, tag);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

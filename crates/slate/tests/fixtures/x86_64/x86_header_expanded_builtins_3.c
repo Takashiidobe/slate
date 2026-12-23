@@ -247,96 +247,28 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let a: u16 = seed.wrapping_mul(2654435761) as u16;
 // CHECK-NEXT:     let b: u16 = seed.wrapping_mul(40503).wrapping_add(7) as u16;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kand %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kand(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kandn %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kandn(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kor %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kor(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kxor %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kxor(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kxnor %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kxnor(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"knot %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_knot(a) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kadd %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_kadd_mask16(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kunpackb %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kunpackb(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("kand {:04x}", unsafe { core::arch::x86_64::_mm512_kand(a, b) as u32 });
+// CHECK-NEXT:     println!("kandn {:04x}", unsafe { core::arch::x86_64::_mm512_kandn(a, b) as u32 });
+// CHECK-NEXT:     println!("kor {:04x}", unsafe { core::arch::x86_64::_mm512_kor(a, b) as u32 });
+// CHECK-NEXT:     println!("kxor {:04x}", unsafe { core::arch::x86_64::_mm512_kxor(a, b) as u32 });
+// CHECK-NEXT:     println!("kxnor {:04x}", unsafe { core::arch::x86_64::_mm512_kxnor(a, b) as u32 });
+// CHECK-NEXT:     println!("knot {:04x}", unsafe { core::arch::x86_64::_mm512_knot(a) as u32 });
+// CHECK-NEXT:     println!("kadd {:04x}", unsafe { core::arch::x86_64::_kadd_mask16(a, b) as u32 });
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kunpackb {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_kunpackb(a, b) as u32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let c: u32 = seed.wrapping_mul(2246822519);
 // CHECK-NEXT:     let mut d: u64 = (seed as u64).wrapping_mul(0x9e3779b97f4a7c15);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kunpackw %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kunpackw(c, c ^ 0x5555aaaa) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kunpackd %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_kunpackd(d, !d) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"knot64 %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_knot_mask64(d) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kunpackw {:08x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_kunpackw(c, c ^ 0x5555aaaa) as u32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kunpackd {:016x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_kunpackd(d, !d) as u64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("knot64 {:016x}", unsafe { core::arch::x86_64::_knot_mask64(d) as u64 });
 // CHECK-NEXT:     let loaded: u32 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_load_mask32(core::ptr::addr_of!(c) as *const u32)
 // CHECK-NEXT:     };
@@ -348,56 +280,32 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kmov %08x %016llx %02x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_cvtmask32_u32(loaded),
-// CHECK-NEXT:             d as u64,
-// CHECK-NEXT:             core::arch::x86_64::_cvtmask8_u32(seed as u8),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kshiftli16 %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_kshiftli_mask16::<{ 3u32 }>(a) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kshiftri32 %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_kshiftri_mask32::<{ 7u32 }>(c),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kshiftri32_wide %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_kshiftri_mask32::<{ 40u32 }>(c),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kshiftli8 %02x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_kshiftli_mask8::<{ 5u32 }>(seed as u8) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"kshiftri64 %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_kshiftri_mask64::<{ 61u32 }>(d),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kmov {:08x} {:016x} {:02x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_cvtmask32_u32(loaded) },
+// CHECK-NEXT:         d as u64,
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_cvtmask8_u32(seed as u8) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kshiftli16 {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_kshiftli_mask16::<{ 3u32 }>(a) as u32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kshiftri32 {:08x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_kshiftri_mask32::<{ 7u32 }>(c) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kshiftri32_wide {:08x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_kshiftri_mask32::<{ 40u32 }>(c) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kshiftli8 {:02x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_kshiftli_mask8::<{ 5u32 }>(seed as u8) as u32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "kshiftri64 {:016x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_kshiftri_mask64::<{ 61u32 }>(d) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

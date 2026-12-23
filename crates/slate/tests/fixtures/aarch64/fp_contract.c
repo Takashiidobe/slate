@@ -203,28 +203,30 @@ int main(void) {
 // CHECK-NEXT:             core::arch::aarch64::vdupq_n_f64(d2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%08x %08x %08x %08x %08x %016llx %016llx\n".as_ptr(),
-// CHECK-NEXT:             bits_f32(core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r1)),
-// CHECK-NEXT:             bits_f32(core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r2)),
-// CHECK-NEXT:             bits_f32(core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r3)),
-// CHECK-NEXT:             bits_f32(core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r4)),
-// CHECK-NEXT:             bits_f32(
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:08x} {:08x} {:08x} {:08x} {:08x} {:016x} {:016x}",
+// CHECK-NEXT:         bits_f32(unsafe { core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r1) }),
+// CHECK-NEXT:         bits_f32(unsafe { core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r2) }),
+// CHECK-NEXT:         bits_f32(unsafe { core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r3) }),
+// CHECK-NEXT:         bits_f32(unsafe { core::arch::aarch64::vgetq_lane_f32::<{ 0i32 }>(r4) }),
+// CHECK-NEXT:         bits_f32(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 scalar_mls(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(s1)),
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(s2)),
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(s3)),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         bits_f64(unsafe { core::arch::aarch64::vgetq_lane_f64::<{ 0i32 }>(r5) }) as u64,
+// CHECK-NEXT:         bits_f64(
+// CHECK-NEXT:             scalar_off(
+// CHECK-NEXT:                 d3,
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(d1)) },
+// CHECK-NEXT:                 d2,
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             bits_f64(core::arch::aarch64::vgetq_lane_f64::<{ 0i32 }>(r5)) as u64,
-// CHECK-NEXT:             bits_f64(
-// CHECK-NEXT:                 scalar_off(d3, core::ptr::read_volatile(core::ptr::addr_of!(d1)), d2),
-// CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         ) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

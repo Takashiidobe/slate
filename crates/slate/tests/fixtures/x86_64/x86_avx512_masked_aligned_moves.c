@@ -185,15 +185,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     print!("store_epi");
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     for i in 0i32..8i32 {
+// CHECK-NEXT:         print!(" {}/{}", unsafe { qdst.0[i as usize] }, unsafe { idst.0[i as usize] });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c" %lld/%d".as_ptr(),
-// CHECK-NEXT:                 qdst.0[i as usize],
-// CHECK-NEXT:                 idst.0[i as usize],
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let mut one: f32 = 9.0f32;

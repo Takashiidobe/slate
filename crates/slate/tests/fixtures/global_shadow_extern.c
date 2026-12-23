@@ -89,8 +89,7 @@ int late = 99;
 // CHECK-NEXT:     record(core::ptr::addr_of_mut!(tally), unsafe { scale });
 // CHECK-NEXT:     record(core::ptr::addr_of_mut!(tally), (unsafe { scale }) * 2);
 // CHECK-NEXT:     println!("{} {} {}", before, unsafe { total }, shadow_param(unsafe { total }));
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), tally.hits, tally.weight) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", unsafe { tally.hits }, unsafe { tally.weight });
 // CHECK-NEXT:     println!("late {}", unsafe { late });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

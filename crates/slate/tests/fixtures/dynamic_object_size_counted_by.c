@@ -164,25 +164,14 @@ int main(void) {
 // CHECK-NEXT:     let two_but_zero: *mut foo = core::ptr::addr_of_mut!(u) as *mut foo;
 // CHECK-NEXT:     let [[V_0]]: i64 = unsafe { ((*two_but_zero).counter as i64).wrapping_mul(2) };
 // CHECK-NEXT:     let [[V_1]]: i64 = unsafe { ((*two_but_zero).counter as i64).wrapping_mul(2) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"stack counted: %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             if [[V_0]] < 0 { 0u64 } else { [[V_0]] as u64 },
-// CHECK-NEXT:             if [[V_1]] < 0 { 0u64 } else { [[V_1]] as u64 },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "stack counted: {} {}",
+// CHECK-NEXT:         if [[V_0]] < 0 { 0u64 } else { [[V_0]] as u64 },
+// CHECK-NEXT:         if [[V_1]] < 0 { 0u64 } else { [[V_1]] as u64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     u.obj.counter = 1;
 // CHECK-NEXT:     let [[V_2]]: i64 = unsafe { ((*two_but_zero).counter as i64).wrapping_mul(2) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"stack counted one: %zu\n".as_ptr(),
-// CHECK-NEXT:             if [[V_2]] < 0 { 0u64 } else { [[V_2]] as u64 },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("stack counted one: {}", if [[V_2]] < 0 { 0u64 } else { [[V_2]] as u64 });
 // CHECK-NEXT:     let heap: *mut foo = unsafe {
 // CHECK-NEXT:         (malloc(
 // CHECK-NEXT:             8u64.wrapping_add(10u64.wrapping_mul(core::mem::size_of::<i16>() as u64))
@@ -193,26 +182,14 @@ int main(void) {
 // CHECK-NEXT:         (*heap).counter = 3;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for r#type in 0i32..4i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"member type %d: %zu\n".as_ptr(),
-// CHECK-NEXT:                 r#type,
-// CHECK-NEXT:                 member(heap, r#type),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("member type {}: {}", r#type, member(heap, r#type));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"element 0 1 3: %zu %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             element(heap, 0),
-// CHECK-NEXT:             element(heap, 1),
-// CHECK-NEXT:             element(heap, 3),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "element 0 1 3: {} {} {}",
+// CHECK-NEXT:         element(heap, 0),
+// CHECK-NEXT:         element(heap, 1),
+// CHECK-NEXT:         element(heap, 3)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let s: *mut signed_count = unsafe {
 // CHECK-NEXT:         (malloc(
 // CHECK-NEXT:             8u64.wrapping_add(10u64.wrapping_mul(core::mem::size_of::<i16>() as u64))
@@ -222,24 +199,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*s).counter = 4;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"signed 4: %zu\n".as_ptr(), signed_member(s)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("signed 4: {}", signed_member(s));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*s).counter = -4;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"signed -4: %zu\n".as_ptr(), signed_member(s)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"effects: %zu calls %d\n".as_ptr(),
-// CHECK-NEXT:             18446744073709551615u64,
-// CHECK-NEXT:             calls,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("signed -4: {}", signed_member(s));
+// CHECK-NEXT:     println!("effects: {} calls {}", 18446744073709551615u64, unsafe { calls });
 // CHECK-NEXT:     unsafe { free(s as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free(heap as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0

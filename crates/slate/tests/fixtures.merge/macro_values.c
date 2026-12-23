@@ -703,16 +703,24 @@ int main(void) {
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     let wide: c_long = MIN!(5000000000 as c_long, 7000000000 as c_long);
 // CHECK-NEXT:     let small: u8 = 200;
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %d %d\n".as_ptr(),
-// CHECK-NEXT:             wide,
-// CHECK-NEXT:             MAX__2!(small, 3i32),
-// CHECK-NEXT:             TWICE__2!(small),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%ld %d %d\n".as_ptr(),
+// CHECK-NEXT:                 wide,
+// CHECK-NEXT:                 MAX__2!(small, 3i32),
+// CHECK-NEXT:                 TWICE__2!(small),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{} {} {}", wide, MAX__2!(small, 3i32), TWICE__2!(small));
+// CHECK-NEXT:     }
 // CHECK-NEXT:     let half: f64 = MIN!(0.5f64, 1.5f64);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

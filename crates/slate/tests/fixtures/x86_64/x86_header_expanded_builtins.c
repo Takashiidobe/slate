@@ -882,13 +882,10 @@ int main(void) {
 // CHECK-NEXT:         "extract256_epi32 {}",
 // CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_extract_epi32::<{ 6i32 }>(i) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"extract256_epi64 %lld\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm256_extract_epi64::<{ 3i32 }>(i),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "extract256_epi64 {}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_extract_epi64::<{ 3i32 }>(i) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__4!(
 // CHECK-NEXT:             c"insert256_epi32".as_ptr() as *mut i8,
@@ -926,39 +923,25 @@ int main(void) {
 // CHECK-NEXT:     let b: core::arch::x86_64::__m512 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_loadu_ps(fb.as_ptr())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cmp512_lt %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x11i32 }>(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cmp512_unord %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x03i32 }>(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cmp512_nle %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x16i32 }>(a, b) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"mask_cmp512_eq %04x\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "cmp512_lt {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x11i32 }>(a, b) as u32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "cmp512_unord {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x03i32 }>(a, b) as u32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "cmp512_nle {:04x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x16i32 }>(a, b) as u32 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "mask_cmp512_eq {:04x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm512_mask_cmp_ps_mask::<{ 0x00i32 }>(0x5a5au16, a, b)
-// CHECK-NEXT:                 as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 as u32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let tail_mask: u16 = (1u32 << tail).wrapping_sub(1) as u16;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__6!(
@@ -987,24 +970,18 @@ int main(void) {
 // CHECK-NEXT:             bytes as *const core::arch::x86_64::__m512i,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"movepi8_mask %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_movepi8_mask(v) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"movepi32_mask %02x\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "movepi8_mask {:016x}",
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_movepi8_mask(v) as u64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "movepi32_mask {:02x}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm_movepi32_mask(
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_castsi512_si128(v),
-// CHECK-NEXT:             ) as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as u32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"movm_epi8".as_ptr() as *mut i8,

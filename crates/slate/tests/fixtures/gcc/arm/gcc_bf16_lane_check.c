@@ -110,28 +110,20 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %x %x %x\n".as_ptr(),
-// CHECK-NEXT:             bits(vduph_lane_bf16(d, 0)),
-// CHECK-NEXT:             bits(vduph_lane_bf16(d, 3)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(q, 6)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(q, 7)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %x %x %x\n".as_ptr(),
-// CHECK-NEXT:             bits(vduph_lane_bf16(dup, 0)),
-// CHECK-NEXT:             bits(vduph_lane_bf16(dup, 3)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(dupq, 0)),
-// CHECK-NEXT:             bits(vduph_laneq_bf16(dupq, 7)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {:x} {:x} {:x}",
+// CHECK-NEXT:         unsafe { bits(vduph_lane_bf16(d, 0)) },
+// CHECK-NEXT:         unsafe { bits(vduph_lane_bf16(d, 3)) },
+// CHECK-NEXT:         unsafe { bits(vduph_laneq_bf16(q, 6)) },
+// CHECK-NEXT:         unsafe { bits(vduph_laneq_bf16(q, 7)) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {:x} {:x} {:x}",
+// CHECK-NEXT:         unsafe { bits(vduph_lane_bf16(dup, 0)) },
+// CHECK-NEXT:         unsafe { bits(vduph_lane_bf16(dup, 3)) },
+// CHECK-NEXT:         unsafe { bits(vduph_laneq_bf16(dupq, 0)) },
+// CHECK-NEXT:         unsafe { bits(vduph_laneq_bf16(dupq, 7)) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

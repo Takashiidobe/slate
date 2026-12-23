@@ -124,21 +124,17 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::null_mut::<*mut ()>() as *mut *mut core::ffi::c_void,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld %ld %ld %ld %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             seen.0[0],
-// CHECK-NEXT:             seen.0[1],
-// CHECK-NEXT:             seen.0[2],
-// CHECK-NEXT:             seen.0[3],
-// CHECK-NEXT:             thread_index,
-// CHECK-NEXT:             reusable_used,
-// CHECK-NEXT:             detect(),
-// CHECK-NEXT:             exported_count,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         { seen.0[0] },
+// CHECK-NEXT:         { seen.0[1] },
+// CHECK-NEXT:         { seen.0[2] },
+// CHECK-NEXT:         { seen.0[3] },
+// CHECK-NEXT:         unsafe { thread_index },
+// CHECK-NEXT:         unsafe { reusable_used },
+// CHECK-NEXT:         detect(),
+// CHECK-NEXT:         unsafe { exported_count }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

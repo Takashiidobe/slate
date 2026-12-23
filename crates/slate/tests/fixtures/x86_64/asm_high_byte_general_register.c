@@ -80,16 +80,12 @@ int main(void) {
 // CHECK-NEXT:         [0x12345678u32, 0xffff00ffu32, 0x0000ab00u32, 0x80017f80u32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     for i in 0i32..4i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%08x %02x %08x\n".as_ptr(),
-// CHECK-NEXT:                 swap_low_bytes(values.0[i as usize]),
-// CHECK-NEXT:                 high_byte(values.0[i as usize]),
-// CHECK-NEXT:                 mix(values.0[i as usize], values.0[(3 - i) as usize]),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{:08x} {:02x} {:08x}",
+// CHECK-NEXT:             swap_low_bytes(values.0[i as usize]),
+// CHECK-NEXT:             high_byte(values.0[i as usize]),
+// CHECK-NEXT:             mix(values.0[i as usize], values.0[(3 - i) as usize])
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

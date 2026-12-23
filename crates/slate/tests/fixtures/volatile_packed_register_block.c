@@ -129,12 +129,8 @@ int main(void) {
 // CHECK-NEXT:         control: 0,
 // CHECK-NEXT:         ..capped_block::ZERO
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run_aligned(&mut aligned, 1)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run_capped(&mut capped)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", run_aligned(&mut aligned, 1));
+// CHECK-NEXT:     println!("{}", run_capped(&mut capped));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

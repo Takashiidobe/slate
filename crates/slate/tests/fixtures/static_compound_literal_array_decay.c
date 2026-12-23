@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (queue.data == (core::ptr::addr_of_mut!(queue.buf) as *mut ())) as i32
 // CHECK-NEXT:         },
-// CHECK-NEXT:         unsafe { *(queue.data as *mut i32).add(2) },
+// CHECK-NEXT:         { unsafe { *(queue.data as *mut i32).add(2) } },
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (shifted.data
 // CHECK-NEXT:                 == ((core::ptr::addr_of_mut!(shifted.buf) as *mut i32).add(1)

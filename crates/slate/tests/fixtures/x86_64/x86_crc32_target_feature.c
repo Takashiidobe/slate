@@ -54,9 +54,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"crc32 %08x\n".as_ptr(), crc_bytes()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("crc32 {:08x}", unsafe { crc_bytes() });
 // CHECK-NEXT:     println!("supports {}", std::arch::is_x86_feature_detected!("sse4.2") as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

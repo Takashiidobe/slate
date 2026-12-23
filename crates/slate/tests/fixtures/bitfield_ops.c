@@ -54,73 +54,43 @@ int main(void) {
 // CHECK-NEXT:     s.__slate_bits_0.__set_b(-3i32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_c(1u32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_d(4000u32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %u %u\n".as_ptr(),
-// CHECK-NEXT:             s.__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:             s.__slate_bits_0.__get_b(),
-// CHECK-NEXT:             s.__slate_bits_0.__get_c() as i32,
-// CHECK-NEXT:             s.__slate_bits_0.__get_d() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         s.__slate_bits_0.__get_a(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_b(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_c(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_d()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     s.__slate_bits_0.__set_a(13u32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_b(20i32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_c(3u32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %u\n".as_ptr(),
-// CHECK-NEXT:             s.__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:             s.__slate_bits_0.__get_b(),
-// CHECK-NEXT:             s.__slate_bits_0.__get_c() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         s.__slate_bits_0.__get_a(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_b(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_c()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     s.__slate_bits_0.__set_a(((s.__slate_bits_0.__get_a() as i32) + 4) as u32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_b(s.__slate_bits_0.__get_b() - 1);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d\n".as_ptr(),
-// CHECK-NEXT:             s.__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:             s.__slate_bits_0.__get_b(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", s.__slate_bits_0.__get_a(), s.__slate_bits_0.__get_b());
 // CHECK-NEXT:     s.__slate_bits_0.__set_a(7u32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_b(15i32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_c(0u32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_d(4095u32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %u %u\n".as_ptr(),
-// CHECK-NEXT:             s.__slate_bits_0.__get_a() as i32,
-// CHECK-NEXT:             s.__slate_bits_0.__get_b(),
-// CHECK-NEXT:             s.__slate_bits_0.__get_c() as i32,
-// CHECK-NEXT:             s.__slate_bits_0.__get_d() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         s.__slate_bits_0.__get_a(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_b(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_c(),
+// CHECK-NEXT:         s.__slate_bits_0.__get_d()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut w: Wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     w.__slate_bits_0.__set_x(1099511627775u64);
 // CHECK-NEXT:     w.__slate_bits_1.__set_y(-500000i64);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llu %lld\n".as_ptr(),
-// CHECK-NEXT:             w.__slate_bits_0.__get_x(),
-// CHECK-NEXT:             w.__slate_bits_1.__get_y(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", w.__slate_bits_0.__get_x(), w.__slate_bits_1.__get_y());
 // CHECK-NEXT:     let [[T_0:__t[0-9]+]] = w.__slate_bits_0.__get_x().wrapping_add(1);
 // CHECK-NEXT:     w.__slate_bits_0.__set_x([[T_0]]);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu\n".as_ptr(), w.__slate_bits_0.__get_x()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", w.__slate_bits_0.__get_x());
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

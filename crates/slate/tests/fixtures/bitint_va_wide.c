@@ -169,10 +169,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             vsum(
 // CHECK-NEXT:                 5,
 // CHECK-NEXT:                 <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(
@@ -187,14 +186,12 @@ int main(void) {
 // CHECK-NEXT:                 <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(-5 as i128),
 // CHECK-NEXT:                 <bitint::BInt<128, 2, 16, bitint::A8>>::from_i128(1 as i128)
 // CHECK-NEXT:                     .shl_bits(100 as usize),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             vwide(
 // CHECK-NEXT:                 2,
 // CHECK-NEXT:                 <bitint::BUint<300, 5, 40, bitint::A8>>::from_bint(
@@ -211,10 +208,9 @@ int main(void) {
 // CHECK-NEXT:                 <bitint::BUint<300, 5, 40, bitint::A8>>::from_bint(
 // CHECK-NEXT:                     <bitint::BInt<300, 5, 40, bitint::A8>>::from_i128(9 as i128),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

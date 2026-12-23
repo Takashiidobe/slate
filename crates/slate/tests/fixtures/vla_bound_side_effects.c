@@ -25,17 +25,7 @@ int main(void) {
 // CHECK-NEXT:     let unevaluated: u64 = core::mem::size_of::<*mut [i32; 0]>() as u64;
 // CHECK-NEXT:     let values: [i32; 3] = [7, 8, 9];
 // CHECK-NEXT:     let parameter: i32 = parameter_bound(3, values.as_slice());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %lu %d %d\n".as_ptr(),
-// CHECK-NEXT:             evaluated,
-// CHECK-NEXT:             unevaluated,
-// CHECK-NEXT:             bound,
-// CHECK-NEXT:             parameter,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {} {}", evaluated, unevaluated, bound, parameter);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

@@ -110,19 +110,11 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {}",
-// CHECK-NEXT:             WHEN!(i) as i32,
-// CHECK-NEXT:             WHEN__3!(i > 0) as i32,
-// CHECK-NEXT:             WHEN!(m) as i32,
-// CHECK-NEXT:             WHEN__2!(p) as i32
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{} {}", EXPLICIT!(i) as i32, EXPLICIT!(m) as i32);
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), TWICE__2!(i), TWICE!(m)) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), TWICE__2!(i), TWICE!(m)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -138,6 +130,15 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {} {} {}",
+// CHECK-NEXT:             WHEN!(i) as i32,
+// CHECK-NEXT:             WHEN__3!(i > 0) as i32,
+// CHECK-NEXT:             WHEN!(m) as i32,
+// CHECK-NEXT:             WHEN__2!(p) as i32
+// CHECK-NEXT:         );
+// CHECK-NEXT:         println!("{} {}", EXPLICIT!(i) as i32, EXPLICIT!(m) as i32);
+// CHECK-NEXT:         println!("{} {}", TWICE__2!(i), TWICE!(m));
 // CHECK-NEXT:         println!("{} {}", UNLESS!(m) as i32, UNLESS__2!(p) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

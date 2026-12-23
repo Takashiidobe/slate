@@ -268,18 +268,13 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(local));
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(global));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %lld %d %d\n".as_ptr(),
-// CHECK-NEXT:             local.__slate_bits_0.__get_a(),
-// CHECK-NEXT:             local.__slate_bits_2.__get_wide(),
-// CHECK-NEXT:             local.__slate_bits_1.__get__flags2(),
-// CHECK-NEXT:             local.__slate_bits_0.__get_ready() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         local.__slate_bits_0.__get_a(),
+// CHECK-NEXT:         local.__slate_bits_2.__get_wide(),
+// CHECK-NEXT:         local.__slate_bits_1.__get__flags2(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_ready() as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u %d %u %d %d %c %d %lld %d %d\n".as_ptr(),
@@ -299,28 +294,19 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut overlay: Overlay = Overlay::ZERO;
 // CHECK-NEXT:     overlay.whole = 0xabcdef12;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %x %d\n".as_ptr(),
-// CHECK-NEXT:             overlay.parts.__slate_bits_0.__get_low() as i32,
-// CHECK-NEXT:             overlay.parts.__slate_bits_0.__get_high() as i32,
-// CHECK-NEXT:             overlay.__slate_bits_0.__get_signed_bits(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {:x} {}",
+// CHECK-NEXT:         unsafe { overlay.parts.__slate_bits_0.__get_low() as i32 },
+// CHECK-NEXT:         unsafe { overlay.parts.__slate_bits_0.__get_high() as i32 },
+// CHECK-NEXT:         unsafe { overlay.__slate_bits_0.__get_signed_bits() }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { overlay.parts.__slate_bits_0.__set_high(0x12345u32) };
 // CHECK-NEXT:     unsafe { overlay.__slate_bits_0.__set_signed_bits(-1i32) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%x %d\n".as_ptr(),
-// CHECK-NEXT:             overlay.whole,
-// CHECK-NEXT:             core::mem::size_of::<Overlay>() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{:x} {}",
+// CHECK-NEXT:         unsafe { overlay.whole },
+// CHECK-NEXT:         core::mem::size_of::<Overlay>() as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::fprintf(
 // CHECK-NEXT:             slate_support::stdout(),

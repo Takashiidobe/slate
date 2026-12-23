@@ -58,17 +58,13 @@ int main(void) {
 // CHECK-NEXT:     let m: u32 = (match_data(1) as u32) as u32;
 // CHECK-NEXT:     let w: u64 = (((0x80000007u32 as u64) as *mut ()) as u64) as u64;
 // CHECK-NEXT:     let s: u8 = (((0x1ffi32 as u64) as *mut ()) as u8) as u8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %llx %d\n".as_ptr(),
-// CHECK-NEXT:             (match_data(0) as u32) as u32,
-// CHECK-NEXT:             m,
-// CHECK-NEXT:             w,
-// CHECK-NEXT:             s as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {:x} {}",
+// CHECK-NEXT:         ((match_data(0) as u32) as u32) as i32,
+// CHECK-NEXT:         m as i32,
+// CHECK-NEXT:         w,
+// CHECK-NEXT:         s as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

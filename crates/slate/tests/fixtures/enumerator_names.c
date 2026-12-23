@@ -211,18 +211,14 @@ int main(void) {
 // CHECK-NEXT:     while step(&mut s) != 0 {
 // CHECK-NEXT:         steps += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %lu %d %d\n".as_ptr(),
-// CHECK-NEXT:             steps,
-// CHECK-NEXT:             (s.mode == BAD || s.mode == DONE) as i32,
-// CHECK-NEXT:             wide,
-// CHECK-NEXT:             packed as i32,
-// CHECK-NEXT:             byte as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         steps,
+// CHECK-NEXT:         (s.mode == BAD || s.mode == DONE) as i32,
+// CHECK-NEXT:         wide,
+// CHECK-NEXT:         packed as i32,
+// CHECK-NEXT:         byte as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {} {}", classify(-2), classify(-1), classify(2), classify(200));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",

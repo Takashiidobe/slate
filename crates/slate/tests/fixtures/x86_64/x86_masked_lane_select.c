@@ -152,20 +152,16 @@ int main(void) {
 // CHECK-NEXT:                 c.0.as_mut_slice(),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
+// CHECK-NEXT:         print!("{}:", mask);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%u:".as_ptr(), mask) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         for i in 0i32..8i32 {
+// CHECK-NEXT:             print!(
+// CHECK-NEXT:                 " {} {} {}",
+// CHECK-NEXT:                 q.0[i as usize],
+// CHECK-NEXT:                 d.0[i as usize],
+// CHECK-NEXT:                 w.0[i as usize] as i32
+// CHECK-NEXT:             );
 // CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c" %lld %d %d".as_ptr(),
-// CHECK-NEXT:                     q.0[i as usize],
-// CHECK-NEXT:                     d.0[i as usize],
-// CHECK-NEXT:                     w.0[i as usize] as i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         }
 // CHECK-NEXT:         for i in 0i32..16i32 {
 // CHECK-NEXT:             print!(" {}", c.0[i as usize] as i32);

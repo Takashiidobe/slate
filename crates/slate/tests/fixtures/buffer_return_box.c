@@ -85,8 +85,8 @@ int main(void) {
 // CHECK-NEXT:     let raw2: *mut i32 = make_raw(2);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {}",
-// CHECK-NEXT:         unsafe { *q.add(3) },
-// CHECK-NEXT:         unsafe { *r.add(7) },
+// CHECK-NEXT:         { unsafe { *q.add(3) } },
+// CHECK-NEXT:         { unsafe { *r.add(7) } },
 // CHECK-NEXT:         !m.is_null() as i32,
 // CHECK-NEXT:         !a.is_null() as i32,
 // CHECK-NEXT:         read_first(raw),

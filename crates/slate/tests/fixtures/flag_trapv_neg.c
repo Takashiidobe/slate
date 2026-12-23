@@ -47,20 +47,16 @@ int main(void) {
 // CHECK-NEXT:     let mx: i32 = slate_support::INT_MAX as i32;
 // CHECK-NEXT:     let l: i64 = -1000000000000;
 // CHECK-NEXT:     let c: i8 = -128;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %lld %d %d\n".as_ptr(),
-// CHECK-NEXT:             neg_i32(core::ptr::read_volatile(core::ptr::addr_of!(a))),
-// CHECK-NEXT:             neg_i32(core::ptr::read_volatile(core::ptr::addr_of!(b))),
-// CHECK-NEXT:             neg_i32(core::ptr::read_volatile(core::ptr::addr_of!(z))),
-// CHECK-NEXT:             neg_i32(core::ptr::read_volatile(core::ptr::addr_of!(mx))),
-// CHECK-NEXT:             neg_i64(core::ptr::read_volatile(core::ptr::addr_of!(l))),
-// CHECK-NEXT:             neg_i8(core::ptr::read_volatile(core::ptr::addr_of!(c))) as i32,
-// CHECK-NEXT:             neg_const(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {}",
+// CHECK-NEXT:         neg_i32(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(a)) }),
+// CHECK-NEXT:         neg_i32(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(b)) }),
+// CHECK-NEXT:         neg_i32(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(z)) }),
+// CHECK-NEXT:         neg_i32(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(mx)) }),
+// CHECK-NEXT:         neg_i64(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(l)) }),
+// CHECK-NEXT:         neg_i8(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(c)) }) as i32,
+// CHECK-NEXT:         neg_const()
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

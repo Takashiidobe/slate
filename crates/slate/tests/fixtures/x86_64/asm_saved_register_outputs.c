@@ -272,43 +272,22 @@ int main(void) {
 // CHECK-NEXT:     let mut array: [i32; 2] = [10, 20];
 // CHECK-NEXT:     let mut target: u32 = 0;
 // CHECK-NEXT:     let after: u32 = rbx_after_pointer(&mut target);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %u %lx %u\n".as_ptr(),
-// CHECK-NEXT:             merged_same_width(1),
-// CHECK-NEXT:             merged_signed(5),
-// CHECK-NEXT:             merged_narrow_local(0x100000005),
-// CHECK-NEXT:             merged_wide_local(0xffffffff),
-// CHECK-NEXT:             merged_same_local(4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %d %u\n".as_ptr(),
-// CHECK-NEXT:             read_write(40),
-// CHECK-NEXT:             *pointer(array.as_mut_ptr()),
-// CHECK-NEXT:             byte(255) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%u %u %u\n".as_ptr(), rbx_then_other(), after, target)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %ld\n".as_ptr(),
-// CHECK-NEXT:             rbp_write(),
-// CHECK-NEXT:             rbp_read_write(1),
-// CHECK-NEXT:             rbx_and_rbp(3, 4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {:x} {}",
+// CHECK-NEXT:         merged_same_width(1),
+// CHECK-NEXT:         merged_signed(5),
+// CHECK-NEXT:         merged_narrow_local(0x100000005),
+// CHECK-NEXT:         merged_wide_local(0xffffffff),
+// CHECK-NEXT:         merged_same_local(4)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         read_write(40),
+// CHECK-NEXT:         { unsafe { *pointer(array.as_mut_ptr()) } },
+// CHECK-NEXT:         byte(255) as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {}", rbx_then_other(), after, target);
+// CHECK-NEXT:     println!("{} {} {}", rbp_write(), rbp_read_write(1), rbx_and_rbp(3, 4));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

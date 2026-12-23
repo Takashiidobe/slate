@@ -92,18 +92,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %lu %lu %u %u\n".as_ptr(),
-// CHECK-NEXT:             (read_ds() != (ds as u64)) as i32,
-// CHECK-NEXT:             add_three(4),
-// CHECK-NEXT:             add_counter(2),
-// CHECK-NEXT:             eax,
-// CHECK-NEXT:             counter,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         (read_ds() != unsafe { ds as u64 }) as i32,
+// CHECK-NEXT:         add_three(4),
+// CHECK-NEXT:         add_counter(2),
+// CHECK-NEXT:         unsafe { eax },
+// CHECK-NEXT:         unsafe { counter }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

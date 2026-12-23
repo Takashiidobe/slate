@@ -112,20 +112,8 @@ int main(void) {
 // CHECK-NEXT:         trunc_uc(-1) as i32,
 // CHECK-NEXT:         trunc_s(0x12345678) as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %lld %llu\n".as_ptr(),
-// CHECK-NEXT:             widen_u(-3),
-// CHECK-NEXT:             widen_ll(65535),
-// CHECK-NEXT:             widen_ull(-1),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %u\n".as_ptr(), reinterp(0xffffffff), reinterp_u(-2))
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {} {}", widen_u(-3), widen_ll(65535), widen_ull(-1));
+// CHECK-NEXT:     println!("{} {}", reinterp(0xffffffff), reinterp_u(-2));
 // CHECK-NEXT:     println!("{} {}", promote(1, 2), promote_s(300, 300));
 // CHECK-NEXT:     let mut uc: u8 = 255;
 // CHECK-NEXT:     uc = ((uc as i32) + 1) as u8;

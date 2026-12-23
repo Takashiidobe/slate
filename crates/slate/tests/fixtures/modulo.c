@@ -23,9 +23,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", imod(-7, 3));
 // CHECK-NEXT:     println!("{}", imod(7, -3));
 // CHECK-NEXT:     let u: u32 = 100;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u % 7) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{}", u % 7);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

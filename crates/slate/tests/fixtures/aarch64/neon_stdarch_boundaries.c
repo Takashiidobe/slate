@@ -114,9 +114,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::aarch64::vdupq_n_p8(5u8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let q: core::simd::Simd<u8, 16> = poly_unsigned(u, p);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u\n".as_ptr(), q[0] as i32, q[15] as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{} {}", q[0] as i32, q[15] as i32);
 // CHECK-NEXT:     let f: core::arch::aarch64::float32x4_t = core::arch::aarch64::float32x4_t::from(
 // CHECK-NEXT:         core::simd::Simd::from_array([-1.5f32, 2.0f32, -3.0f32, 4.5f32]),
 // CHECK-NEXT:     );

@@ -246,26 +246,18 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn dump(m: &Mixed) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %lld %d %llu %d\n".as_ptr(),
-// CHECK-NEXT:             (*m).__slate_bits_0.__get_tag(),
-// CHECK-NEXT:             (*m).__slate_bits_0.__get_mid().to_i128() as i64,
-// CHECK-NEXT:             (*m).__slate_bits_0.__get_flag() as i32,
-// CHECK-NEXT:             (*m).__slate_bits_0.__get_top().to_u128() as u64,
-// CHECK-NEXT:             (*m).__slate_bits_1.__get_small() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%llu\n".as_ptr(),
-// CHECK-NEXT:             (*m).__slate_bits_0.__get_top().shr_bits(100 as usize).to_u128() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         (*m).__slate_bits_0.__get_tag(),
+// CHECK-NEXT:         (*m).__slate_bits_0.__get_mid().to_i128() as i64,
+// CHECK-NEXT:         (*m).__slate_bits_0.__get_flag() as i32,
+// CHECK-NEXT:         (*m).__slate_bits_0.__get_top().to_u128() as u64,
+// CHECK-NEXT:         (*m).__slate_bits_1.__get_small() as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         (*m).__slate_bits_0.__get_top().shr_bits(100 as usize).to_u128() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -330,18 +322,14 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", ret.to_i128() as i32);
 // CHECK-NEXT:     for i in 0i32..5i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %llu\n".as_ptr(),
-// CHECK-NEXT:                 r.0[i as usize].__slate_bits_0.__get_a().to_i128() as i32,
-// CHECK-NEXT:                 r.0[i as usize].__slate_bits_0.__get_c().to_i128() as i32,
-// CHECK-NEXT:                 (r.0[i as usize].__slate_bits_0.__get_b().to_u128() as u32) as i32,
-// CHECK-NEXT:                 r.0[i as usize].__slate_bits_0.__get_b().shr_bits(120 as usize).to_u128()
-// CHECK-NEXT:                     as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {} {} {}",
+// CHECK-NEXT:             r.0[i as usize].__slate_bits_0.__get_a().to_i128() as i32,
+// CHECK-NEXT:             r.0[i as usize].__slate_bits_0.__get_c().to_i128() as i32,
+// CHECK-NEXT:             (r.0[i as usize].__slate_bits_0.__get_b().to_u128() as u32) as i32,
+// CHECK-NEXT:             r.0[i as usize].__slate_bits_0.__get_b().shr_bits(120 as usize).to_u128()
+// CHECK-NEXT:                 as u64
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut m: Mixed = {
 // CHECK-NEXT:         let mut [[T_7:__t[0-9]+]]: Mixed = unsafe { core::mem::zeroed() };
@@ -394,32 +382,24 @@ int main(void) {
 // CHECK-NEXT:             );
 // CHECK-NEXT:         [[T_14]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %llx\n".as_ptr(),
-// CHECK-NEXT:             n.__slate_bits_0.__get_x().to_i128() as i32,
-// CHECK-NEXT:             n.__slate_bits_0.__get_y().to_u128() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {:x}",
+// CHECK-NEXT:         n.__slate_bits_0.__get_x().to_i128() as i32,
+// CHECK-NEXT:         n.__slate_bits_0.__get_y().to_u128() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let [[T_15:__t[0-9]+]] = <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(3);
 // CHECK-NEXT:     n.__slate_bits_0.__set_x([[T_15]]);
 // CHECK-NEXT:     let [[T_16:__t[0-9]+]] = n.__slate_bits_0
 // CHECK-NEXT:         .__get_y()
 // CHECK-NEXT:         .wrapping_add(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(1));
 // CHECK-NEXT:     n.__slate_bits_0.__set_y([[T_16]]);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %llx %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             n.__slate_bits_0.__get_x().to_i128() as i32,
-// CHECK-NEXT:             n.__slate_bits_0.__get_y().to_u128() as u64,
-// CHECK-NEXT:             40u64,
-// CHECK-NEXT:             24u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {:x} {} {}",
+// CHECK-NEXT:         n.__slate_bits_0.__get_x().to_i128() as i32,
+// CHECK-NEXT:         n.__slate_bits_0.__get_y().to_u128() as u64,
+// CHECK-NEXT:         40u64,
+// CHECK-NEXT:         24u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

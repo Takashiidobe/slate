@@ -343,49 +343,22 @@ int main(void) {
 // CHECK-NEXT:     let distinct: u32 = distinct_local(&mut staged);
 // CHECK-NEXT:     let index: u32 = index_uses_later(cells.as_mut_slice());
 // CHECK-NEXT:     let pointed: u32 = pointer_then_local(&mut target);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             distinct,
-// CHECK-NEXT:             staged,
-// CHECK-NEXT:             field_then_local(),
-// CHECK-NEXT:             global_then_local(),
-// CHECK-NEXT:             staged_then_flag(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u\n".as_ptr(),
-// CHECK-NEXT:             repeated_destination(),
-// CHECK-NEXT:             repeated_after_staged(1),
-// CHECK-NEXT:             union_member_twice(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             index,
-// CHECK-NEXT:             cells[0],
-// CHECK-NEXT:             cells[1],
-// CHECK-NEXT:             pointed,
-// CHECK-NEXT:             target,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u\n".as_ptr(),
-// CHECK-NEXT:             pointer_alias(),
-// CHECK-NEXT:             volatile_then_local(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         distinct,
+// CHECK-NEXT:         { staged },
+// CHECK-NEXT:         field_then_local(),
+// CHECK-NEXT:         global_then_local(),
+// CHECK-NEXT:         staged_then_flag()
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         repeated_destination(),
+// CHECK-NEXT:         repeated_after_staged(1),
+// CHECK-NEXT:         union_member_twice()
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {} {} {} {}", index, cells[0], cells[1], pointed, target);
+// CHECK-NEXT:     println!("{} {}", pointer_alias(), volatile_then_local());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -65,31 +65,35 @@ int main(void) {
 // CHECK-NEXT:     let b: i32 = -3;
 // CHECK-NEXT:     let l1: i64 = 1000000000000;
 // CHECK-NEXT:     let l2: i64 = 234567890123;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %lld %d %d\n".as_ptr(),
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             add_i32(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(a)),
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(b)),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             sub_i32(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(a)),
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(b)),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             mul_i32(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(a)),
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(b)),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             add_i64(
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(l1)),
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(l2)),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             add_const(),
-// CHECK-NEXT:             update_ops(core::ptr::read_volatile(core::ptr::addr_of!(a))),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         add_const(),
+// CHECK-NEXT:         update_ops(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(a)) })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

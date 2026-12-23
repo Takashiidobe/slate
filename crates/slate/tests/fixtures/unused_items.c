@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let c: u32 = GREEN;
-// CHECK-NEXT:     println!("{}", c);
+// CHECK-NEXT:     println!("{}", c as i32);
 // CHECK-NEXT:     println!("{}", unsafe { live_static });
 // CHECK-NEXT:     println!("{}", compute());
 // CHECK-NEXT:     0
