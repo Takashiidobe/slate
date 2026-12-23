@@ -3,7 +3,7 @@ use super::c::{
     Attribute, BinaryOp, CType, Declaration, Designator, Expr, FieldDeclaration, Item, Quals, Stmt,
     UnaryOp,
 };
-use crate::interp::{Int, IntType, Scalar, ScalarType, float_type, int_type};
+use crate::interp::{Int, IntType, Scalar, ScalarType, float_type, int_type, memory::resolve_type};
 use num_bigint::BigInt;
 use slate_ir::{
     Access, CallConv, Field, FloatType, Module, PointerSpace, RecordKind, RecordLayout, Type,
@@ -11,7 +11,14 @@ use slate_ir::{
 };
 use std::collections::{HashMap, HashSet};
 
+fn is_fixed_point(module: &Module, ty: &Type) -> bool {
+    matches!(resolve_type(module, ty), Ok(Type::FixedPoint(_)))
+}
+
 pub fn ir_int(module: &Module, ty: &Type) -> Lift<IntType> {
+    if is_fixed_point(module, ty) {
+        return Err(format!("type {ty}"));
+    }
     int_type(module, ty).map_err(|stop| stop.to_string())
 }
 
@@ -20,7 +27,7 @@ pub fn float_type_of(module: &Module, ty: &Type) -> Lift<FloatType> {
 }
 
 pub fn ir_scalar(module: &Module, t: &Type) -> Lift<ScalarType> {
-    if let Ok(int_ty) = int_type(module, t) {
+    if let Ok(int_ty) = ir_int(module, t) {
         return Ok(ScalarType::Int(int_ty));
     }
     if let Ok(format) = float_type(module, t) {

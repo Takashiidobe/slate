@@ -557,7 +557,7 @@ fn wide_to_float(value: &BigInt, to: FloatType, round: Round) -> Result<FloatVal
 }
 
 /// The value rounded toward zero, or `None` for an infinity or a NaN.
-fn integral_part(val: FloatVal) -> Result<Option<BigInt>, Stop> {
+pub fn integral_part(val: FloatVal) -> Result<Option<BigInt>, Stop> {
     dispatch_format!(val.format, S => {
         let x = IeeeFloat::<S>::from_bits(val.bits);
         if !x.is_finite() {

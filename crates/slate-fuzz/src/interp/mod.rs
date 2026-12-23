@@ -7,11 +7,12 @@ mod components;
 mod error;
 mod extents;
 mod fast_int;
+mod fixed;
 mod float;
 mod intrinsics;
 mod jumps;
 mod library;
-mod memory;
+pub(crate) mod memory;
 mod openmp;
 mod races;
 mod seh;
@@ -1393,6 +1394,12 @@ pub fn int_type(module: &Module, ty: &Type) -> Result<IntType, Stop> {
             boolean: false,
             bit_precise: *bit_precise,
         }),
+        Type::FixedPoint(fixed) => Ok(IntType {
+            width: fixed.width,
+            signed: fixed.signed,
+            boolean: false,
+            bit_precise: false,
+        }),
         Type::Defined(id) => {
             let Some(definition) = module.types.iter().find(|t| t.value.id == *id) else {
                 return unsupported(format!("undefined type @type{}", id.0));
@@ -1413,7 +1420,6 @@ pub fn int_type(module: &Module, ty: &Type) -> Result<IntType, Stop> {
         | Type::Numeric(_)
         | Type::Complex(_)
         | Type::Imaginary(_)
-        | Type::FixedPoint(_)
         | Type::Vector { .. }
         | Type::VaList
         | Type::Sizeless(_)
@@ -4050,6 +4056,9 @@ impl<'m> Interpreter<'m> {
                     let operand = self.float(operand, obs)?;
                     float::neg(operand).map(|val| Some(Val::Float(val)))
                 }
+                (UnaryArithOp::Neg, ArithSema::FixedPoint { overflow, .. }) => {
+                    self.fixed_neg(value, operand, *overflow, obs)
+                }
                 (UnaryArithOp::Neg, ArithSema::Integer { overflow }) => {
                     let ty = self.int_type(&value.ty)?;
                     let operand = self.typed(operand, ty, obs)?;
@@ -4442,6 +4451,13 @@ impl<'m> Interpreter<'m> {
             return self.convert_components(value, kind, operand, sema_round, obs);
         }
         match kind {
+            ConversionKind::IntToFixed
+            | ConversionKind::FixedToInt
+            | ConversionKind::FloatToFixed
+            | ConversionKind::FixedToFloat
+            | ConversionKind::FixedConvert => {
+                self.fixed_conversion(value, kind, operand, semantics, obs)
+            }
             ConversionKind::FloatWiden
             | ConversionKind::FloatNarrow
             | ConversionKind::FloatConvert => {
@@ -4548,6 +4564,9 @@ impl<'m> Interpreter<'m> {
         }
         if matches!(resolve_type(self.module, &value.ty)?, Type::Vector { .. }) {
             return self.vector_arith(value, op, left, right, semantics, obs);
+        }
+        if let ArithSema::FixedPoint { .. } = semantics {
+            return self.fixed_arith(value, op, left, right, semantics, obs);
         }
         if let ArithSema::Floating { floating, contract } = semantics {
             let round = self.effective_round(floating.rounding);

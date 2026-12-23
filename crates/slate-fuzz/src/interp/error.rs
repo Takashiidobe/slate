@@ -65,6 +65,8 @@ pub enum UbKind {
     ParallelLoop,
     #[error("The threads of the team do not reach the same worksharing constructs")]
     TeamMismatch,
+    #[error("The result is outside the range of the fixed-point type")]
+    FixedPointOverflow,
 }
 
 impl UbKind {
@@ -100,6 +102,7 @@ impl UbKind {
             Self::DataRace => "data-race",
             Self::ParallelLoop => "parallel-loop",
             Self::TeamMismatch => "team-mismatch",
+            Self::FixedPointOverflow => "fixed-point-overflow",
         }
     }
 }
