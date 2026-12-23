@@ -1,0 +1,71 @@
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = promote;
+    fn %0 @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %1 n: i32 [storage=automatic] = const<i32>(0);
+        do %2
+            {
+                update<i32, result=new>(%1, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                while %3 ne<i32>(const<i32>(1), const<i32>(0))
+                    {
+                        continue %2;
+                    }
+                update<i32, result=new>(%1, add<i32, overflow=ub>(old<i32>, const<i32>(10)));
+            }
+        while lt<i32>(read<i32>(%1), const<i32>(4));
+        return read<i32>(%1);
+    }
+}
+
+// CHECK: @f: return i32 4
+// LIFT-LABEL: int32_t f(void) {
+// LIFT-NEXT:     int32_t n_1 = ((int32_t)0);
+// LIFT-NEXT:     do {
+// LIFT-NEXT:         {
+// LIFT-NEXT:             int32_t t1 = n_1;
+// LIFT-NEXT:             int32_t t2 = (int32_t)(t1 + ((int32_t)1));
+// LIFT-NEXT:             n_1 = t2;
+// LIFT-NEXT:             while (({
+// LIFT-NEXT:                 _Bool t3 = (_Bool)(((int32_t)1) != ((int32_t)0));
+// LIFT-NEXT:                 t3;
+// LIFT-NEXT:             })) {
+// LIFT-NEXT:                 {
+// LIFT-NEXT:                     goto slate_lift_continue_2;
+// LIFT-NEXT:                 }
+// LIFT-NEXT:                 slate_lift_continue_3: ;
+// LIFT-NEXT:             }
+// LIFT-NEXT:             slate_lift_break_3: ;
+// LIFT-NEXT:             int32_t t4 = n_1;
+// LIFT-NEXT:             int32_t t5 = (int32_t)(t4 + ((int32_t)10));
+// LIFT-NEXT:             n_1 = t5;
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_continue_2: ;
+// LIFT-NEXT:     } while (({
+// LIFT-NEXT:         int32_t t6 = n_1;
+// LIFT-NEXT:         _Bool t7 = (_Bool)(t6 < ((int32_t)4));
+// LIFT-NEXT:         t7;
+// LIFT-NEXT:     }));
+// LIFT-NEXT:     slate_lift_break_2: ;
+// LIFT-NEXT:     int32_t t8 = n_1;
+// LIFT-NEXT:     return t8;
+// LIFT-NEXT: }

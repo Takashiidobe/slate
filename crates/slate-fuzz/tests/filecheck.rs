@@ -12,7 +12,8 @@ fn fixtures(kind: &str) -> Vec<PathBuf> {
         .flatten()
         .map(|entry| entry.path())
         .filter(|path| {
-            path.extension().is_some_and(|extension| extension == "c")
+            path.extension()
+                .is_some_and(|extension| extension == "c" || (kind == "lift" && extension == "ir"))
                 && !path.to_string_lossy().ends_with(".tgt.c")
         })
         .collect();
@@ -54,7 +55,11 @@ fn check(fixture: &Path, command: &str) -> Result<(), String> {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned());
     }
     let filecheck = std::env::var("SLATE_FILECHECK").unwrap_or_else(|_| "FileCheck".into());
-    let mut child = Command::new(filecheck)
+    let mut filecheck_command = Command::new(filecheck);
+    if command == "lift" {
+        filecheck_command.arg("--check-prefix=LIFT");
+    }
+    let mut child = filecheck_command
         .args(["--match-full-lines", "--input-file=-"])
         .arg(fixture)
         .stdin(Stdio::piped())
@@ -249,6 +254,24 @@ fn lift_native() {
         .iter()
         .filter_map(|fixture| {
             check_lift(fixture, scratch.path())
+                .err()
+                .map(|error| format!("{}:\n{error}", fixture.display()))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn lift_filecheck() {
+    let fixtures = fixtures("lift");
+    assert!(!fixtures.is_empty(), "no lift fixtures found");
+    let scratch = tempfile::tempdir().expect("scratch directory");
+    let failures: Vec<String> = fixtures
+        .iter()
+        .filter_map(|fixture| {
+            check(fixture, "interp")
+                .and_then(|()| check(fixture, "lift"))
+                .and_then(|()| check_lift(fixture, scratch.path()))
                 .err()
                 .map(|error| format!("{}:\n{error}", fixture.display()))
         })

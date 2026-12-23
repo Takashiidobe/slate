@@ -1,0 +1,87 @@
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = promote;
+    fn %0 @f() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %1 n: i32 [storage=automatic] = const<i32>(0);
+        for %3
+            init:
+                let %2 i: i32 [storage=automatic] = const<i32>(0);
+            condition: lt<i32>(read<i32>(%2), const<i32>(4))
+            increment: {
+                update<i32, result=new>(%2, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                yield void;
+            }
+            body:
+                {
+                    update<i32, result=new>(%1, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                    while %4 ne<i32>(const<i32>(1), const<i32>(0))
+                        {
+                            continue %3;
+                        }
+                    update<i32, result=new>(%1, add<i32, overflow=ub>(old<i32>, const<i32>(10)));
+                }
+        return read<i32>(%1);
+    }
+}
+
+// CHECK: @f: return i32 4
+// LIFT-LABEL: int32_t f(void) {
+// LIFT-NEXT:     int32_t n_1 = ((int32_t)0);
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t i_2 = ((int32_t)0);
+// LIFT-NEXT:         for (; ({
+// LIFT-NEXT:             int32_t t1 = i_2;
+// LIFT-NEXT:             _Bool t2 = (_Bool)(t1 < ((int32_t)4));
+// LIFT-NEXT:             t2;
+// LIFT-NEXT:         });
+// LIFT-NEXT:         ({
+// LIFT-NEXT:             int32_t t3 = i_2;
+// LIFT-NEXT:             int32_t t4 = (int32_t)(t3 + ((int32_t)1));
+// LIFT-NEXT:             i_2 = t4;
+// LIFT-NEXT:             (void)0;
+// LIFT-NEXT:         })) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 int32_t t5 = n_1;
+// LIFT-NEXT:                 int32_t t6 = (int32_t)(t5 + ((int32_t)1));
+// LIFT-NEXT:                 n_1 = t6;
+// LIFT-NEXT:                 while (({
+// LIFT-NEXT:                     _Bool t7 = (_Bool)(((int32_t)1) != ((int32_t)0));
+// LIFT-NEXT:                     t7;
+// LIFT-NEXT:                 })) {
+// LIFT-NEXT:                     {
+// LIFT-NEXT:                         goto slate_lift_continue_3;
+// LIFT-NEXT:                     }
+// LIFT-NEXT:                     slate_lift_continue_4: ;
+// LIFT-NEXT:                 }
+// LIFT-NEXT:                 slate_lift_break_4: ;
+// LIFT-NEXT:                 int32_t t8 = n_1;
+// LIFT-NEXT:                 int32_t t9 = (int32_t)(t8 + ((int32_t)10));
+// LIFT-NEXT:                 n_1 = t9;
+// LIFT-NEXT:             }
+// LIFT-NEXT:             slate_lift_continue_3: ;
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_break_3: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t10 = n_1;
+// LIFT-NEXT:     return t10;
+// LIFT-NEXT: }
