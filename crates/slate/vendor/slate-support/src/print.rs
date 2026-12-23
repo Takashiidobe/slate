@@ -1,6 +1,7 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use core::fmt::{self, Alignment, Display, Formatter, Write as _};
+#[cfg(not(windows))]
 use std::io::Write as _;
 use std::vec::Vec;
 
@@ -63,12 +64,32 @@ impl CPrintBuffer {
         let _ = (&mut &*self).write_fmt(arguments);
     }
 
+    #[cfg(not(windows))]
     pub fn print(self) {
         let _ = std::io::stdout().write_all(&self.0.into_inner());
     }
 
+    #[cfg(not(windows))]
     pub fn eprint(self) {
         let _ = std::io::stderr().write_all(&self.0.into_inner());
+    }
+
+    #[cfg(windows)]
+    pub fn print(self) {
+        write_in_text_mode(&self.0.into_inner(), crate::stdout());
+    }
+
+    #[cfg(windows)]
+    pub fn eprint(self) {
+        write_in_text_mode(&self.0.into_inner(), crate::stderr());
+    }
+}
+
+#[cfg(windows)]
+fn write_in_text_mode(bytes: &[u8], stream: *mut crate::FILE) {
+    unsafe {
+        crate::fwrite(bytes.as_ptr().cast(), 1, bytes.len(), stream);
+        crate::fflush(stream);
     }
 }
 
@@ -83,7 +104,13 @@ unsafe fn text_bytes<'a>(text: *const u8, limit: Option<usize>) -> &'a [u8] {
     if text.is_null() {
         let null = b"(null)";
         return match limit {
-            Some(limit) if limit < null.len() => &[],
+            Some(limit) if limit < null.len() => {
+                if cfg!(windows) {
+                    &null[..limit]
+                } else {
+                    &[]
+                }
+            }
             _ => null,
         };
     }
@@ -127,9 +154,9 @@ macro_rules! __c_print {
     ($print:ident, $format:expr $(, $argument:expr)*) => {{
         #[allow(unused_imports)]
         use $crate::PrintArgument as _;
-        let buffer = $crate::CPrintBuffer::default();
-        buffer.format(::core::format_args!($format $(, (&$argument).print_in(&buffer))*));
-        buffer.$print();
+        let __slate_buffer = $crate::CPrintBuffer::default();
+        __slate_buffer.format(::core::format_args!($format $(, (&$argument).print_in(&__slate_buffer))*));
+        __slate_buffer.$print();
     }};
 }
 
@@ -142,6 +169,9 @@ macro_rules! c_print {
 
 #[macro_export]
 macro_rules! c_println {
+    () => {
+        $crate::__c_print!(print, "\n")
+    };
     ($format:literal $(, $argument:expr)* $(,)?) => {
         $crate::__c_print!(print, ::core::concat!($format, "\n") $(, $argument)*)
     };
@@ -156,6 +186,9 @@ macro_rules! c_eprint {
 
 #[macro_export]
 macro_rules! c_eprintln {
+    () => {
+        $crate::__c_print!(eprint, "\n")
+    };
     ($format:literal $(, $argument:expr)* $(,)?) => {
         $crate::__c_print!(eprint, ::core::concat!($format, "\n") $(, $argument)*)
     };

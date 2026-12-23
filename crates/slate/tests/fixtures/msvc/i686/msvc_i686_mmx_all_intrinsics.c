@@ -614,29 +614,21 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show(name: *const i8, v: __m64) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %08x%08x\n".as_ptr(),
-// CHECK-NEXT:             name,
-// CHECK-NEXT:             v.m64_u32[1],
-// CHECK-NEXT:             v.m64_u32[0],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:08x}{:08x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         unsafe { v.m64_u32[1] },
+// CHECK-NEXT:         unsafe { v.m64_u32[0] }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show128(name: *const i8, v: __m128i) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %016llx%016llx\n".as_ptr(),
-// CHECK-NEXT:             name,
-// CHECK-NEXT:             v.m128i_u64[1],
-// CHECK-NEXT:             v.m128i_u64[0],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:016x}{:016x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         unsafe { v.m128i_u64[1] },
+// CHECK-NEXT:         unsafe { v.m128i_u64[0] }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn showps(name: *const i8, v: __m128) {
@@ -1215,14 +1207,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"pmovmskb %x\n".as_ptr(),
-// CHECK-NEXT:             _m_pmovmskb(core::mem::transmute::<__m64, slate_support::__m64>(c)) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "pmovmskb {:x}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             _m_pmovmskb(core::mem::transmute::<__m64, slate_support::__m64>(c)) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { _m_empty() };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -1601,23 +1591,21 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"pextrw %d %d\n".as_ptr(),
-// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 0) as i32,
-// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 3) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"to_int %d\n".as_ptr(),
-// CHECK-NEXT:             _m_to_int(core::mem::transmute::<__m64, slate_support::__m64>(v)) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "pextrw {} {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 0) as i32
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             _m_pextrw(core::mem::transmute::<__m64, slate_support::__m64>(w), 3) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "to_int {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             _m_to_int(core::mem::transmute::<__m64, slate_support::__m64>(v)) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"from_int".as_ptr(),
 // CHECK-NEXT:         unsafe {
@@ -1741,21 +1729,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             bytes.as_mut_ptr() as *mut core::ffi::c_char,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"maskmovq %d %d %d %d %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             bytes[0] as i32,
-// CHECK-NEXT:             bytes[1] as i32,
-// CHECK-NEXT:             bytes[2] as i32,
-// CHECK-NEXT:             bytes[3] as i32,
-// CHECK-NEXT:             bytes[4] as i32,
-// CHECK-NEXT:             bytes[5] as i32,
-// CHECK-NEXT:             bytes[6] as i32,
-// CHECK-NEXT:             bytes[7] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "maskmovq {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         bytes[0] as i32,
+// CHECK-NEXT:         bytes[1] as i32,
+// CHECK-NEXT:         bytes[2] as i32,
+// CHECK-NEXT:         bytes[3] as i32,
+// CHECK-NEXT:         bytes[4] as i32,
+// CHECK-NEXT:         bytes[5] as i32,
+// CHECK-NEXT:         bytes[6] as i32,
+// CHECK-NEXT:         bytes[7] as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { _m_empty() };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -2292,23 +2276,15 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn emul(seed: i32) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"emul %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             __emul(-0x7fffffffi32 - 1i32, -0x7fffffff - seed) as i64,
-// CHECK-NEXT:             __emul(0x7fffffff, -seed) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"emulu %llu\n".as_ptr(),
-// CHECK-NEXT:             __emulu(0xffffffff, 0xffffffffu32.wrapping_sub(seed as u32)) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "emul {} {}",
+// CHECK-NEXT:         unsafe { __emul(-0x7fffffffi32 - 1i32, -0x7fffffff - seed) as i64 },
+// CHECK-NEXT:         unsafe { __emul(0x7fffffff, -seed) as i64 }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "emulu {}",
+// CHECK-NEXT:         unsafe { __emulu(0xffffffff, 0xffffffffu32.wrapping_sub(seed as u32)) as u64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {

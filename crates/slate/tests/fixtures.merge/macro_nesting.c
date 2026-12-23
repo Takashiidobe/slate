@@ -82,8 +82,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_nesting.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_nesting: 33 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit macro_nesting: 32 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 15 function-like, 13 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline split_argument: 4
 // CHECK-NEXT:   inline local_used_after_macro: 2
@@ -118,9 +117,6 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct code {
@@ -144,39 +140,15 @@ int main(void) {
 // CHECK-NEXT:     direct(4);
 // CHECK-NEXT:     nested(core::ptr::addr_of!(tree) as *const code, 0);
 // CHECK-NEXT:     nested(core::ptr::addr_of!(tree) as *const code, 1);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d %d\n".as_ptr(), buffer as i32, used, total)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             unsafe { buffer as i32 },
-// CHECK-NEXT:             unsafe { used },
-// CHECK-NEXT:             unsafe { total }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { buffer as i32 },
+// CHECK-NEXT:         unsafe { used },
+// CHECK-NEXT:         unsafe { total }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < unsafe { used } {
-// CHECK-NEXT:         #[cfg(windows)]
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         #[cfg(windows)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(c"%d\n".as_ptr(), bytes.0[i as usize] as i32)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:         #[cfg(unix)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             println!("{}", unsafe { bytes.0[i as usize] as i32 });
-// CHECK-NEXT:         }
+// CHECK-NEXT:         slate_support::c_println!("{}", unsafe { bytes.0[i as usize] as i32 });
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

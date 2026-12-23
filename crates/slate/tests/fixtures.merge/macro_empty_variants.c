@@ -55,7 +55,6 @@ int main(void) {
 // CHECK-NEXT: total: 8 compiles across 2 targets
 // CHECK-NEXT: unit macro_empty_variants: 12 items, 7 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:traced: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 5 function-like, 4 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline empty_expansion: 28
 // CHECK-NEXT:   macro COUNT_UP: 4 lifted, inline: empty_expansion 4
@@ -68,9 +67,6 @@ int main(void) {
 // CHECK-NEXT: exit: 0
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(any(windows, all(unix, feature = "alpha")))]
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(feature = "alpha")]
 // CHECK-NEXT: macro_rules! COUNT_UP {
@@ -106,6 +102,9 @@ int main(void) {
 // CHECK-NEXT:         TRACE!(c"pair %d\n".as_ptr() as *mut c_char, $b);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(feature = "alpha")]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
@@ -150,17 +149,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..5i32 {
 // CHECK-NEXT:         total += traced(i);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), total, calls) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", total, unsafe { calls });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", total, unsafe { calls });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

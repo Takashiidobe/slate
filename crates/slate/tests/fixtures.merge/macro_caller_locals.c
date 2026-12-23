@@ -82,7 +82,6 @@ int main(void) {
 // CHECK-NEXT:   macro_caller_locals.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
 // CHECK-NEXT: unit macro_caller_locals: 27 items, 1 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 16 function-like, 16 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro ADDRESS_OF: 2 lifted, inline:
 // CHECK-NEXT:   macro BITS: 6 lifted, inline:
@@ -135,27 +134,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%u\n".as_ptr(), read_bits(0xf0f0, 12)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%u\n".as_ptr(), drop_and_read(9)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", read_bits(0xf0f0, 12));
-// CHECK-NEXT:         println!("{}", drop_and_read(9));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", read_bits(0xf0f0, 12));
+// CHECK-NEXT:     slate_support::c_println!("{}", drop_and_read(9));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), read_double()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0

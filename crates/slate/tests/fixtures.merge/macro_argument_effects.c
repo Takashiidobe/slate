@@ -36,8 +36,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_argument_effects.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_argument_effects: 10 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit macro_argument_effects: 9 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 3 function-like, 2 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline argument_reads_macro_local: 8
 // CHECK-NEXT:   inline hoist_split_region: 4
@@ -58,10 +57,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_long;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
@@ -111,25 +106,13 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let second: c_long = scale(unsafe { *[[V_2]].offset([[V_3]] as isize) as c_long });
 // CHECK-NEXT:     let third: c_long = unsafe { WRAP!(*(*it).items.offset((*it).index as isize)) };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%ld %ld %ld %d\n".as_ptr(),
-// CHECK-NEXT:                 first,
-// CHECK-NEXT:                 second,
-// CHECK-NEXT:                 third,
-// CHECK-NEXT:                 (*it).index,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {} {}", first, second, third, unsafe { (*it).index });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         first,
+// CHECK-NEXT:         second,
+// CHECK-NEXT:         third,
+// CHECK-NEXT:         unsafe { (*it).index }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -148,5 +131,7 @@ int main(void) {
 // CHECK-NEXT:         scale(TO_LONG!($obj))
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: use core::ffi::c_long;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

@@ -7,6 +7,7 @@ use slate_parser::ast::{NodeId, Span};
 use slate_parser::files::Files;
 
 use crate::identity::{FunctionIdentity, Known, identify};
+use crate::nonnegative_integer_constant;
 use crate::program::link_name;
 use crate::stdarch;
 
@@ -86,6 +87,13 @@ pub(crate) fn rust_printer(
         {
             Some(Known::PutChar)
         }
+        FunctionIdentity::HeaderInline
+            if module.hosted && module.target.os == TargetOs::Windows =>
+        {
+            [Known::Printf, Known::FPrintf]
+                .into_iter()
+                .find(|known| function.name == known.symbol())
+        }
         FunctionIdentity::Known(_) | FunctionIdentity::HeaderInline | FunctionIdentity::Unknown => {
             None
         }
@@ -112,8 +120,14 @@ impl PrintStream {
     }
 }
 
-pub(crate) fn print_streams(module: &ir::Module) -> HashMap<BindingId, PrintStream> {
-    module
+#[derive(Debug, Clone, Default)]
+pub(crate) struct PrintStreams {
+    globals: HashMap<BindingId, PrintStream>,
+    accessor: Option<BindingId>,
+}
+
+pub(crate) fn print_streams(module: &ir::Module) -> PrintStreams {
+    let globals = module
         .globals
         .iter()
         .filter(|global| !global.definition)
@@ -124,18 +138,40 @@ pub(crate) fn print_streams(module: &ir::Module) -> HashMap<BindingId, PrintStre
                 PrintStream::of_symbol(module.target.os, &variable.name)?,
             ))
         })
-        .collect()
+        .collect();
+    let accessor = module
+        .functions
+        .iter()
+        .find(|function| {
+            module.target.os == TargetOs::Windows
+                && function.name == "__acrt_iob_func"
+                && function.body.is_none()
+                && function.provenance.system_header.is_some()
+        })
+        .map(|function| function.value.id);
+    PrintStreams { globals, accessor }
 }
 
-pub(crate) fn read_stream(
-    value: &Value,
-    streams: &HashMap<BindingId, PrintStream>,
-) -> Option<PrintStream> {
+pub(crate) fn read_stream(value: &Value, streams: &PrintStreams) -> Option<PrintStream> {
     match &value.node.value {
         ValueKind::Read { place, .. } => match place.kind {
-            PlaceKind::Binding(id) => streams.get(&id).copied(),
+            PlaceKind::Binding(id) => streams.globals.get(&id).copied(),
             _ => None,
         },
+        ValueKind::Call {
+            callee: Callee::Direct(id),
+            arguments,
+            ..
+        } if streams.accessor == Some(*id) => {
+            let [index] = arguments.as_slice() else {
+                return None;
+            };
+            match nonnegative_integer_constant(index)? {
+                1 => Some(PrintStream::Stdout),
+                2 => Some(PrintStream::Stderr),
+                _ => None,
+            }
+        }
         ValueKind::Copy { operand, .. } | ValueKind::Convert { operand, .. } => {
             read_stream(operand, streams)
         }
@@ -193,7 +229,7 @@ impl StreamChanges {
 
 fn stream_changes(module: &ir::Module) -> StreamChanges {
     struct Changes<'a> {
-        streams: &'a HashMap<BindingId, PrintStream>,
+        streams: &'a PrintStreams,
         external: &'a HashSet<BindingId>,
         rebuffering: &'a HashSet<BindingId>,
         reads: HashSet<NodeId>,
@@ -239,7 +275,7 @@ fn stream_changes(module: &ir::Module) -> StreamChanges {
 
         fn place(&mut self, place: &ir::Place) {
             if let PlaceKind::Binding(id) = place.kind {
-                if let Some(&stream) = self.streams.get(&id) {
+                if let Some(&stream) = self.streams.globals.get(&id) {
                     self.places[stream as usize] += 1;
                 }
                 self.found.any_rebuffered |= self.rebuffering.contains(&id);
@@ -274,7 +310,7 @@ fn stream_changes(module: &ir::Module) -> StreamChanges {
     };
     let external = bodiless(&|_| true);
     let rebuffering = bodiless(&|name| REBUFFERING_SYMBOLS.contains(&name));
-    if streams.is_empty() && rebuffering.is_empty() {
+    if streams.globals.is_empty() && rebuffering.is_empty() {
         return defined;
     }
     let mut changes = Changes {

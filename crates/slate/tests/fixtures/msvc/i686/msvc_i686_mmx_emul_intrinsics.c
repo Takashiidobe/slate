@@ -159,9 +159,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { _m_empty() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"mmx %08x %08x\n".as_ptr(), lo, hi) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("mmx {:08x} {:08x}", lo, hi);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
@@ -223,9 +221,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         _m_to_int(core::mem::transmute::<__m64, slate_support::__m64>(t)) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { _m_empty() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"ssse3 %08x\n".as_ptr(), lo) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("ssse3 {:08x}", lo);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
@@ -235,11 +231,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let l: u64 = ((0x123456789 * (seed as i64)) as u64) << (4i32 & 31);
 // CHECK-NEXT:     let r: i64 = -0x123456789 * (seed as i64) >> (8i32 & 31);
 // CHECK-NEXT:     let u: u64 = 0x8000000000000000u64 >> (seed + 3 & 31);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"emul %llu %lld %llu %lld %llu\n".as_ptr(), m, s, l, r, u)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("emul {} {} {} {} {}", m, s, l, r, u);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
@@ -255,15 +247,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .unwrap_or_else(|[[T_0:__t[0-9]+]]| [[T_0]])
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"cmpxchg8b %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             old,
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(v)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "cmpxchg8b {} {}",
+// CHECK-NEXT:         old,
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(v)) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {

@@ -119,9 +119,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut value: i32 = 7;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"before %d\n".as_ptr(), n) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("before {}", n);
 // CHECK-NEXT:     unsafe { fflush(slate_support::stdout()) };
 // CHECK-NEXT:     assert!(n != 1);
 // CHECK-NEXT:     assert!(n != 2, "n must not be {{[{][{]}}two}}");
@@ -136,9 +134,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0i32;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"after %d %d\n".as_ptr(), kind(n), calls) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("after {} {}", kind(n), unsafe { calls });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

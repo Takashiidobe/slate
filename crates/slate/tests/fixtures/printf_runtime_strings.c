@@ -11,6 +11,7 @@ struct __attribute__((packed)) tag {
 };
 
 static char changing[8] = "before";
+static char buffer[8]   = "buffer";
 
 static int change(void) {
   strcpy(changing, "after");
@@ -52,6 +53,7 @@ int main(int argc, char **argv) {
   printf("%8s|\n", pick(argc + 1));
   printf("%s %d\n", changing, change());
   shown(utf8);
+  printf("%s\n", buffer);
   printf("%s", latin);
   printf("\n");
 
@@ -128,6 +130,11 @@ int main(int argc, char **argv) {
 // I686-UNKNOWN-LINUX-GNU-NEXT: static mut changing: [i8; 8] = slate_support::__slate_chars(b"before\0\0");
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT: static mut changing: [u8; 8] = *b"before\0\0";
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT: static mut changing: [u8; 8] = *b"before\0\0";
+// CHECK-EMPTY:
+// X86_64-UNKNOWN-LINUX-GNU-NEXT: static mut buffer: [i8; 8] = slate_support::__slate_chars(b"buffer\0\0");
+// I686-UNKNOWN-LINUX-GNU-NEXT: static mut buffer: [i8; 8] = slate_support::__slate_chars(b"buffer\0\0");
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static mut buffer: [u8; 8] = *b"buffer\0\0";
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT: static mut buffer: [u8; 8] = *b"buffer\0\0";
 // CHECK-EMPTY:
 // CHECK-NEXT: fn change() -> i32 {
 // CHECK-NEXT:     unsafe {
@@ -293,6 +300,13 @@ int main(int argc, char **argv) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:     shown(utf8.as_mut_ptr() as *const i8);
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     shown(utf8.as_mut_ptr() as *const u8);
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     shown(utf8.as_mut_ptr() as *const u8);
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(buffer) as *mut i8) }
+// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(buffer) as *mut i8) }
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(buffer) as *mut u8) }
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(buffer) as *mut u8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     slate_support::c_print!("{}", unsafe { slate_support::c_text(latin.as_mut_ptr()) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     println!();

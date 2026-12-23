@@ -61,9 +61,8 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 4 compiles
 // CHECK-NEXT:   splice_ladder.c: [alpha,beta] 4 compiled
 // CHECK-NEXT: total: 8 compiles across 2 targets
-// CHECK-NEXT: unit splice_ladder: 5 items, 2 gated, 0 duplicated functions
+// CHECK-NEXT: unit splice_ladder: 4 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:run: 4 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -79,9 +78,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn run(mut mode: i32, mut n: i32) -> i32 {
@@ -405,17 +401,7 @@ int main(void) {
 // CHECK-NEXT:             total = total.wrapping_mul(31).wrapping_add(run(m, n) as u32);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%u\n".as_ptr(), total) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", total);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", total);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}

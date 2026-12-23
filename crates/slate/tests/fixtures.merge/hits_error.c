@@ -27,9 +27,8 @@ int main(void) {
 // CHECK-NEXT:   hits_error.c: [alpha,beta] 3 compiled
 // CHECK-NEXT:     infeasible [alpha,beta]: {{.*}}tests/fixtures.merge/hits_error.c: analyze {{.*}}tests/fixtures.merge/hits_error.c: #error alpha and beta cannot be combined here
 // CHECK-NEXT: total: 8 compiles across 2 targets
-// CHECK-NEXT: unit hits_error: 8 items, 5 gated, 0 duplicated functions
+// CHECK-NEXT: unit hits_error: 7 items, 4 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:value: 3 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 10 checked, 2 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -55,9 +54,6 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn value() -> i32 {
 // CHECK-NEXT:     __SLATE_HOIST_value
@@ -73,17 +69,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), value()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", value());
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", value());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}

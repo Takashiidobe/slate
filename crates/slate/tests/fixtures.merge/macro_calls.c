@@ -100,10 +100,9 @@ int main(void) {
 // CHECK-NEXT:   macro_calls.c: [] 1 compiled
 // CHECK-NEXT:   units/macro_calls_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_calls: 45 items, 22 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_calls: 38 items, 8 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:twice: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit macro_calls_helper: 8 items, 3 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_calls_helper: 7 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 12 function-like, 12 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro CALL_AND_WRITE: 2 lifted, inline:
 // CHECK-NEXT:   macro CALL_BUFFER: 2 lifted, inline:
@@ -121,19 +120,9 @@ int main(void) {
 // CHECK-NEXT: signatures: 6 shared symbols, 0 mismatches
 // CHECK-NEXT: exit: 0
 // CHECK-NEXT: file __slate_macros.rs
-// CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! CALL_SAME {
 // CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         println!("{}", same_name($a));
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! CALL_SAME {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), same_name($a)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!("{}", same_name($a));
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-NEXT: file macro_calls_helper.rs
@@ -174,51 +163,6 @@ int main(void) {
 // CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! CALL_BUFFER {
-// CHECK-NEXT:     ($n:expr) => {
-// CHECK-NEXT:         let made: *mut i32 = make_buffer($n);
-// CHECK-NEXT:         println!("{}", unsafe { *made.offset((($n) - 1) as isize) });
-// CHECK-NEXT:         unsafe { free(made as *mut core::ffi::c_void) };
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! CALL_EXPORTED_LENGTH {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         println!("{}", unsafe { exported_length(($s) as *const c_char) });
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! CALL_LENGTH {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         println!("{}", length_of(($s) as *const c_char));
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! CALL_ONLY {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         println!("{}", only_in_macro($a));
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! CALL_SUM {
-// CHECK-NEXT:     ($v:expr, $n:expr) => {
-// CHECK-NEXT:         println!("{}", sum(($v) as *const i32, $n));
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! THROUGH_POINTER {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let r#fn: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(twice);
-// CHECK-NEXT:         println!("{}", unsafe { r#fn.unwrap()($a) });
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: #[inline(never)]
@@ -262,72 +206,6 @@ int main(void) {
 // CHECK-NEXT:             _ArgList,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! CALL_BUFFER {
-// CHECK-NEXT:     ($n:expr) => {
-// CHECK-NEXT:         let made: *mut i32 = make_buffer($n);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d\n".as_ptr(), *made.offset((($n) - 1) as isize))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         unsafe { free(made as *mut core::ffi::c_void) };
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! CALL_EXPORTED_LENGTH {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 exported_length(($s) as *const c_char),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! CALL_LENGTH {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d\n".as_ptr(), length_of(($s) as *const c_char))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! CALL_ONLY {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), only_in_macro($a)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! CALL_SUM {
-// CHECK-NEXT:     ($v:expr, $n:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), sum(($v) as *const i32, $n)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! THROUGH_POINTER {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let r#fn: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(twice);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), r#fn.unwrap()($a)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
@@ -381,49 +259,12 @@ int main(void) {
 // CHECK-NEXT:     CALL_BUMP!(core::ptr::addr_of_mut!(value));
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(direct));
 // CHECK-NEXT:     CALL_LENGTH!(c"macro".as_ptr() as *mut c_char);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d\n".as_ptr(), length_of(c"direct".as_ptr()))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", length_of(c"direct".as_ptr()));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", length_of(c"direct".as_ptr()));
 // CHECK-NEXT:     CALL_SUM!(numbers.as_mut_ptr(), 3i32);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 sum(numbers.as_mut_ptr() as *const i32, 2),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", sum(numbers.as_mut_ptr() as *const i32, 2));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", sum(numbers.as_mut_ptr() as *const i32, 2));
 // CHECK-NEXT:     CALL_BUFFER!(4i32);
 // CHECK-NEXT:     let direct_buffer: *mut i32 = make_buffer(2);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), *direct_buffer.add(1)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", unsafe { *direct_buffer.add(1) });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { *direct_buffer.add(1) });
 // CHECK-NEXT:     unsafe { free(direct_buffer as *mut core::ffi::c_void) };
 // CHECK-NEXT:     CALL_SAME!(value);
 // CHECK-NEXT:     CALL_ONLY!(value);
@@ -434,31 +275,13 @@ int main(void) {
 // CHECK-NEXT:     CALL_INNER!(value);
 // CHECK-NEXT:     COUNT_CALL!();
 // CHECK-NEXT:     COUNT_CALL!();
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 value,
-// CHECK-NEXT:                 direct,
-// CHECK-NEXT:                 local_counter,
-// CHECK-NEXT:                 helper_run(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {}",
-// CHECK-NEXT:             { value },
-// CHECK-NEXT:             { direct },
-// CHECK-NEXT:             unsafe { local_counter },
-// CHECK-NEXT:             unsafe { helper_run() }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         { value },
+// CHECK-NEXT:         { direct },
+// CHECK-NEXT:         unsafe { local_counter },
+// CHECK-NEXT:         unsafe { helper_run() }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -513,6 +336,14 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CALL_BUFFER {
+// CHECK-NEXT:     ($n:expr) => {
+// CHECK-NEXT:         let made: *mut i32 = make_buffer($n);
+// CHECK-NEXT:         slate_support::c_println!("{}", unsafe { *made.offset((($n) - 1) as isize) });
+// CHECK-NEXT:         unsafe { free(made as *mut core::ffi::c_void) };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CALL_BUMP {
 // CHECK-NEXT:     ($p:expr) => {
 // CHECK-NEXT:         bump($p);
@@ -525,10 +356,37 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CALL_EXPORTED_LENGTH {
+// CHECK-NEXT:     ($s:expr) => {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             unsafe { exported_length(($s) as *const c_char) }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CALL_INNER {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         CALL_SAME!($a);
 // CHECK-NEXT:         CALL_ONLY!($a);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CALL_LENGTH {
+// CHECK-NEXT:     ($s:expr) => {
+// CHECK-NEXT:         slate_support::c_println!("{}", length_of(($s) as *const c_char));
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CALL_ONLY {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         slate_support::c_println!("{}", only_in_macro($a));
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CALL_SUM {
+// CHECK-NEXT:     ($v:expr, $n:expr) => {
+// CHECK-NEXT:         slate_support::c_println!("{}", sum(($v) as *const i32, $n));
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -537,6 +395,13 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             local_counter = same_name(local_counter);
 // CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! THROUGH_POINTER {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         let r#fn: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(twice);
+// CHECK-NEXT:         slate_support::c_println!("{}", unsafe { r#fn.unwrap()($a) });
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

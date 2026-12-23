@@ -22,10 +22,10 @@ int main(void) {
 // CHECK-NEXT:   unseen_row.c: [alpha,beta,gamma] 8 compiled
 // CHECK-NEXT:     6 assignments preprocess like a compiled one
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit unseen_row: 9 items, 6 gated, 2 duplicated functions
-// CHECK-NEXT:   duplicated fn:first: 2 variants
-// CHECK-NEXT:   duplicated fn:second: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 4 variants
+// CHECK-NEXT: unit unseen_row: 6 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT:   spliced fn:first: 2 variants
+// CHECK-NEXT:   spliced fn:second: 2 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 16 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -33,44 +33,23 @@ int main(void) {
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.unseen_row.first")]
-// CHECK-NEXT: extern "C-unwind" fn first() {
-// CHECK-NEXT:     println!("same");
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.unseen_row.second")]
-// CHECK-NEXT: extern "C-unwind" fn second() {
-// CHECK-NEXT:     println!("same");
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn first() {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(c"same".as_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn second() {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(c"same".as_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: #[unsafe(no_mangle)]
+// CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.unseen_row.first"))]
+// CHECK-NEXT: extern "C-unwind" fn first() {
+// CHECK-NEXT:     slate_support::c_println!("same");
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[unsafe(no_mangle)]
+// CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.unseen_row.second"))]
+// CHECK-NEXT: extern "C-unwind" fn second() {
+// CHECK-NEXT:     slate_support::c_println!("same");
+// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
@@ -100,17 +79,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(any(not(feature = "alpha"), not(feature = "beta"), feature = "gamma"))]
 // CHECK-NEXT:     let value: i32 = 0;
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), value) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", value);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", value);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}

@@ -150,6 +150,7 @@ struct Tables<'m> {
     comments: &'m ir::Comments,
     promote_docs: bool,
     named_c_types: bool,
+    covers_windows: bool,
     c_types: &'m ir::CTypeTable,
     macros: &'m slate_parser::ast::MacroInvocations,
     macro_hidden_arguments: &'m HashMap<slate_parser::ast::MacroExpansionId, Vec<BindingId>>,
@@ -357,6 +358,7 @@ pub struct LowerOptions {
     pub imported_commons: BTreeSet<String>,
     pub unit: String,
     pub named_c_types: bool,
+    pub covers_windows: bool,
     pub odr_symbols: BTreeMap<String, String>,
     pub module_entry: bool,
 }
@@ -1225,6 +1227,8 @@ impl<'m> ModuleLowerer<'m> {
             comments: &module.comments,
             promote_docs: !options.explicit_docs_only,
             named_c_types: options.named_c_types,
+            covers_windows: options.covers_windows
+                || module.target.os == slate_ir::target_info::TargetOs::Windows,
             c_types: &module.c_types,
             macros: &module.macros,
             macro_hidden_arguments: &module.macro_hidden_arguments,

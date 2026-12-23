@@ -73,7 +73,6 @@ int main(void) {
 // CHECK-NEXT:   units/libc_spellings_address.c: [] 1 compiled
 // CHECK-NEXT: total: 12 compiles across 6 targets
 // CHECK-NEXT: unit libc_spellings: 9 items, 1 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit libc_spellings_address: 36 items, 34 gated, 2 duplicated functions
 // CHECK-NEXT:   duplicated fn:isdigit: 2 variants
 // CHECK-NEXT:   duplicated fn:isgraph: 2 variants
@@ -420,45 +419,17 @@ int main(void) {
 // CHECK-NEXT:     let missing: *mut slate_support::FILE = unsafe {
 // CHECK-NEXT:         slate_support::fopen(c"/nonexistent/slate".as_ptr(), c"r".as_ptr())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 sum,
-// CHECK-NEXT:                 graphs,
-// CHECK-NEXT:                 position,
-// CHECK-NEXT:                 before,
-// CHECK-NEXT:                 missing.is_null() as i32,
-// CHECK-NEXT:                 (*slate_support::errno_location() != 8) as i32,
-// CHECK-NEXT:                 hand_written(b'a' as i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), count_digits()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {} {} {} {}",
-// CHECK-NEXT:             sum,
-// CHECK-NEXT:             graphs,
-// CHECK-NEXT:             { position },
-// CHECK-NEXT:             before,
-// CHECK-NEXT:             missing.is_null() as i32,
-// CHECK-NEXT:             ((unsafe { *slate_support::errno_location() }) != 8) as i32,
-// CHECK-NEXT:             hand_written(b'a' as i32)
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{}", unsafe { count_digits() });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {}",
+// CHECK-NEXT:         sum,
+// CHECK-NEXT:         graphs,
+// CHECK-NEXT:         { position },
+// CHECK-NEXT:         before,
+// CHECK-NEXT:         missing.is_null() as i32,
+// CHECK-NEXT:         ((unsafe { *slate_support::errno_location() }) != 8) as i32,
+// CHECK-NEXT:         hand_written(b'a' as i32)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { count_digits() });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

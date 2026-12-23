@@ -23,8 +23,7 @@ int main(void) {
 // CHECK-NEXT:   signature_mismatch.c: [] 1 compiled
 // CHECK-NEXT:   units/signature_mismatch_helper.c: [alpha,beta,gamma] 6 compiled
 // CHECK-NEXT: total: 14 compiles across 2 targets
-// CHECK-NEXT: unit signature_mismatch: 9 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit signature_mismatch: 8 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: unit signature_mismatch_helper: 9 items, 6 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:widen: 2 variants
 // CHECK-NEXT:   spliced record:pair: 2 variants
@@ -46,9 +45,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "signature_mismatch_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_signature_mismatch_helper;
@@ -76,37 +72,17 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: pair = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { widen(1) },
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 widen(1),
-// CHECK-NEXT:                 (*{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = make_pair(2);
-// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:                 }).first,
-// CHECK-NEXT:                 table_size,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             unsafe { widen(1) },
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = make_pair(2);
-// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:                 }).first
-// CHECK-NEXT:             },
-// CHECK-NEXT:             unsafe { table_size }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:             (*{
+// CHECK-NEXT:                 [[SLATE_COMPOUND_0]] = make_pair(2);
+// CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
+// CHECK-NEXT:             }).first
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { table_size }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

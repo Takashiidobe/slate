@@ -52,10 +52,9 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_name_arguments.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_name_arguments: 14 items, 2 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_name_arguments: 13 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:find_main: 2 variants
 // CHECK-NEXT:   spliced fn:twice: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 4 function-like, 3 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline name_argument_in_template: 4
 // CHECK-NEXT:   macro EQUAL: 4 lifted, inline:
@@ -76,10 +75,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_ulong;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.macro_name_arguments.twice"))]
 // CHECK-NEXT: extern "C-unwind" fn twice(x: i32) -> i32 {
@@ -119,53 +114,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     find_main();
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), run(3), run(7)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", run(3), run(7));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", run(3), run(7));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn find_main() -> i32 {
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let mut c: ent = ent {
-// CHECK-NEXT:         hash: 2,
-// CHECK-NEXT:         key: 30,
-// CHECK-NEXT:         next: core::ptr::null_mut::<ent>(),
-// CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let mut b: ent = ent {
-// CHECK-NEXT:         hash: 1,
-// CHECK-NEXT:         key: 20,
-// CHECK-NEXT:         next: core::ptr::addr_of_mut!(c),
-// CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let mut a: ent = ent {
-// CHECK-NEXT:         hash: 0,
-// CHECK-NEXT:         key: 10,
-// CHECK-NEXT:         next: core::ptr::addr_of_mut!(b),
-// CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 2, 30),
-// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 1, 20),
-// CHECK-NEXT:                 find(core::ptr::addr_of_mut!(a), 9, 99),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     let mut c: ent = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: ent = unsafe { core::mem::zeroed() };
@@ -190,15 +143,30 @@ int main(void) {
 // CHECK-NEXT:         [[T_2]].next = core::ptr::addr_of_mut!(b);
 // CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 2, 30),
-// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 1, 20),
-// CHECK-NEXT:             find(core::ptr::addr_of_mut!(a), 9, 99)
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     let mut c: ent = ent {
+// CHECK-NEXT:         hash: 2,
+// CHECK-NEXT:         key: 30,
+// CHECK-NEXT:         next: core::ptr::null_mut::<ent>(),
+// CHECK-NEXT:     };
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     let mut b: ent = ent {
+// CHECK-NEXT:         hash: 1,
+// CHECK-NEXT:         key: 20,
+// CHECK-NEXT:         next: core::ptr::addr_of_mut!(c),
+// CHECK-NEXT:     };
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     let mut a: ent = ent {
+// CHECK-NEXT:         hash: 0,
+// CHECK-NEXT:         key: 10,
+// CHECK-NEXT:         next: core::ptr::addr_of_mut!(b),
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         find(core::ptr::addr_of_mut!(a), 2, 30),
+// CHECK-NEXT:         find(core::ptr::addr_of_mut!(a), 1, 20),
+// CHECK-NEXT:         find(core::ptr::addr_of_mut!(a), 9, 99)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -256,5 +224,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: use core::ffi::c_ulong;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

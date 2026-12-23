@@ -2,7 +2,6 @@ use slate_analysis::{
     PrintStream, PrintedText, PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix, PrintfText,
     RustPrinting,
 };
-use slate_ir::target_info::TargetOs;
 use slate_parser::ast::NodeId;
 
 use super::libc_calls::support_call;
@@ -30,7 +29,7 @@ impl FunctionLowerer<'_, '_> {
         let printed = self.lower_printed(plan, arguments);
         let mut lowered = std::mem::replace(&mut self.pending, outer);
         let printed = printed.map_err(|error| error.used_at(Site::of(statement)))?;
-        let print = print_macro(plan, printed);
+        let print = print_macro(plan, printed, self.tables.covers_windows);
         let flushed = plan.stream == PrintStream::Stderr || leaves_stdout_flushed(&print);
         if self.tables.facts.stream_printing().of(plan.stream) == RustPrinting::AfterFlush {
             lowered.push(match plan.stream {
@@ -46,7 +45,7 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn prints_from_rust(&self) -> bool {
-        self.tables.runtime.has_std() && self.tables.target.os != TargetOs::Windows
+        self.tables.runtime.has_std()
     }
 
     fn lower_printed(&mut self, plan: &PrintfFormat, arguments: &[ir::Value]) -> Result<Vec<Expr>> {
@@ -343,7 +342,7 @@ fn push_text(format: &mut String, text: &PrintfText) {
     format.push('}');
 }
 
-fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
+fn print_macro(plan: &PrintfFormat, values: Vec<Expr>, covers_windows: bool) -> Stmt {
     let mut format = String::new();
     for piece in &plan.pieces {
         match piece {
@@ -356,7 +355,7 @@ fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
     if line {
         format.pop();
     }
-    let name = match (plan.prints_bytes(), plan.stream, line) {
+    let name = match (covers_windows || plan.prints_bytes(), plan.stream, line) {
         (false, PrintStream::Stdout, true) => "println",
         (false, PrintStream::Stdout, false) => "print",
         (false, PrintStream::Stderr, true) => "eprintln",

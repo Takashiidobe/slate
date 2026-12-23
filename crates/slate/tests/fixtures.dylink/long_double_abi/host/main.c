@@ -112,11 +112,11 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let lib: *mut () = dl_open!(c"./libdep.so".as_ptr() as *mut u8);
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let lib: *mut () = dl_open!(c".\\dep.dll".as_ptr() as *mut i8) as *mut ();
 // CHECK-NEXT:     if lib.is_null() {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { slate_support::printf(c"open failed\n".as_ptr()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::__slate_flush_stdout();
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::__slate_flush_stdout();
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
+// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::c_println!("open failed");
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let identity: Option<unsafe extern "C-unwind" fn(LongDouble) -> LongDouble> = unsafe {
@@ -224,11 +224,11 @@ int main(void) {
 // CHECK-NEXT:     if identity == None || sum10 == None || mix == None || pair_swap == None
 // CHECK-NEXT:         || one_half == None || box_bump == None || call == None || vsum == None
 // CHECK-NEXT:         || vcall == None || box_layout == None {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { slate_support::printf(c"resolve failed\n".as_ptr()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::__slate_flush_stdout();
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::__slate_flush_stdout();
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         println!("resolve failed");
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("resolve failed");
+// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::c_println!("resolve failed");
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let a: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63]);
@@ -371,15 +371,14 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { slate_support::printf(c"box.tag %02x\n".as_ptr(), r#box.tag as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_flush_stdout();
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_flush_stdout();
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tag {:02x}", r#box.tag as i32);
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tag {:02x}", r#box.tag as i32);
+// X86_64-PC-WINDOWS-MSVC-NEXT:     slate_support::c_println!("box.tag {:02x}", r#box.tag as i32);
 // CHECK-NEXT:     dump(c"box.x".as_ptr(), r#box.x);
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { slate_support::printf(c"box.tail %u\n".as_ptr(), r#box.tail as u32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_flush_stdout();
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_flush_stdout();
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tail {}", r#box.tail as u32);
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     println!("box.tail {}", r#box.tail as u32);
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     dump(
@@ -434,6 +433,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     dump(c"call".as_ptr(), unsafe { call.unwrap()(Some(fused), a, b) });
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     dump(c"vsum".as_ptr(), unsafe { vsum.unwrap()(1.5f128, 3, a, 7.5f128, b) });
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     dump(c"vcall".as_ptr(), unsafe { vcall.unwrap()(Some(scaled_sum), a, b) });
+// X86_64-PC-WINDOWS-MSVC-NEXT:     slate_support::c_println!("box.tail {}", r#box.tail as u32);
 // X86_64-PC-WINDOWS-MSVC-NEXT:     dump(c"call".as_ptr(), unsafe { call.unwrap()(Some(fused), a, b) });
 // X86_64-PC-WINDOWS-MSVC-NEXT:     dump(c"vsum".as_ptr(), unsafe { vsum.unwrap()(1.5f64, 3, a, 7.5f64, b) });
 // X86_64-PC-WINDOWS-MSVC-NEXT:     dump(c"vcall".as_ptr(), unsafe { vcall.unwrap()(Some(scaled_sum), a, b) });
@@ -442,24 +442,12 @@ int main(void) {
 // CHECK-NEXT:     let size: u64 = unsafe {
 // CHECK-NEXT:         box_layout.unwrap()(core::ptr::addr_of_mut!(x), core::ptr::addr_of_mut!(tail))
 // CHECK-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::printf(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             c"layout %s\n".as_ptr(),
-// X86_64-PC-WINDOWS-MSVC-NEXT:             if size == (core::mem::size_of::<ld_box>() as u64)
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 && x == (core::mem::offset_of!(ld_box, x) as u64)
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 && tail == (core::mem::offset_of!(ld_box, tail) as u64) {
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 c"match".as_ptr() as *mut i8
-// X86_64-PC-WINDOWS-MSVC-NEXT:             } else {
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 c"mismatch".as_ptr() as *mut i8
-// X86_64-PC-WINDOWS-MSVC-NEXT:             },
-// X86_64-PC-WINDOWS-MSVC-NEXT:         )
-// X86_64-PC-WINDOWS-MSVC-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_flush_stdout();
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_flush_stdout();
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     println!(
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     println!(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         "layout {}",
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         "layout {}",
+// X86_64-PC-WINDOWS-MSVC-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "layout {}",
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         if size == (core::mem::size_of::<ld_box>() as u64)
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             && x == (core::mem::offset_of!(ld_box, x) as u64)
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             && tail == (core::mem::offset_of!(ld_box, tail) as u64) {
@@ -468,8 +456,14 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             "mismatch"
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         }
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         if size == 48 && x == 16 && tail == 32 { "match" } else { "mismatch" }
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     );
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     );
+// X86_64-PC-WINDOWS-MSVC-NEXT:         if size == (core::mem::size_of::<ld_box>() as u64)
+// X86_64-PC-WINDOWS-MSVC-NEXT:             && x == (core::mem::offset_of!(ld_box, x) as u64)
+// X86_64-PC-WINDOWS-MSVC-NEXT:             && tail == (core::mem::offset_of!(ld_box, tail) as u64) {
+// X86_64-PC-WINDOWS-MSVC-NEXT:             "match"
+// X86_64-PC-WINDOWS-MSVC-NEXT:         } else {
+// X86_64-PC-WINDOWS-MSVC-NEXT:             "mismatch"
+// X86_64-PC-WINDOWS-MSVC-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dl_close!(lib);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}

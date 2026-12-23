@@ -33,8 +33,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_repetition.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_repetition: 11 items, 3 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit macro_repetition: 10 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 3 function-like, 3 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro REPORT: 4 lifted, inline:
 // CHECK-NEXT:   macro SUM_OF: 2 lifted, inline:
@@ -47,28 +46,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! REPORT {
-// CHECK-NEXT:     ($tag:expr, $x__0:expr $(, $x:expr)*) => {
-// CHECK-NEXT:         slate_support::c_print!("{}: ", unsafe { slate_support::c_text($tag) });
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! REPORT {
-// CHECK-NEXT:     ($tag:expr, $x__0:expr $(, $x:expr)*) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%s: ".as_ptr(), $tag) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -101,22 +78,21 @@ int main(void) {
 // CHECK-NEXT:     Tracev!(c"%d %.1f %d\n".as_ptr() as *mut c_char, narrow as i32, f as f64, i);
 // CHECK-NEXT:     REPORT!(c"one".as_ptr() as *mut c_char, c"%d\n".as_ptr() as *mut c_char, i);
 // CHECK-NEXT:     REPORT!(c"two".as_ptr() as *mut c_char, c"%d %ld\n".as_ptr() as *mut c_char, j, m);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), SUM_OF!(i, j, 3i32)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", SUM_OF!(i, j, 3i32));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", SUM_OF!(i, j, 3i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sum3(a: i32, b: i32, c: i32) -> i32 {
 // CHECK-NEXT:     a + b + c
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! REPORT {
+// CHECK-NEXT:     ($tag:expr, $x__0:expr $(, $x:expr)*) => {
+// CHECK-NEXT:         slate_support::c_print!("{}: ", unsafe { slate_support::c_text($tag) });
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SUM_OF {

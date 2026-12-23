@@ -23,8 +23,7 @@ int main(void) {
 // CHECK-NEXT:   cross_unit_escape.c: [] 1 compiled
 // CHECK-NEXT:   units/cross_unit_escape_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit cross_unit_escape: 7 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit cross_unit_escape: 6 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: unit cross_unit_escape_helper: 2 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
@@ -53,9 +52,6 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[path = "cross_unit_escape_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_cross_unit_escape_helper;
 // CHECK-EMPTY:
@@ -76,17 +72,7 @@ int main(void) {
 // CHECK-NEXT:     let mut value: i32 = 1;
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(value));
 // CHECK-NEXT:     unsafe { exported_bump(core::ptr::addr_of_mut!(value)) };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), value) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", value);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", value);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -127,33 +127,24 @@ int main(void) {
 // CHECK-NEXT:     CHECK_TEXT!(n + 2);
 // CHECK-NEXT:     FORWARD!(n > 1);
 // CHECK-NEXT:     FORWARD!(n != 0 && !(c"forwarded".as_ptr() as *mut c_char).is_null());
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         assert!(n > 0);
+// CHECK-NEXT:         assert!(n + 1 > 0, "positive");
+// CHECK-NEXT:         assert!(n < 20);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         assert!(IS_POSITIVE!(n));
 // CHECK-NEXT:         assert!(IS_POSITIVE!(n + 1), "positive");
 // CHECK-NEXT:         assert!(n < LIMIT);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 kind(1),
-// CHECK-NEXT:                 checked(n),
-// CHECK-NEXT:                 ndebug_unit(0),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         assert!(n > 0);
-// CHECK-NEXT:         assert!(n + 1 > 0, "positive");
-// CHECK-NEXT:         assert!(n < 20);
-// CHECK-NEXT:         println!("{} {} {}", kind(1), checked(n), unsafe { ndebug_unit(0) });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         kind(1),
+// CHECK-NEXT:         checked(n),
+// CHECK-NEXT:         unsafe { ndebug_unit(0) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

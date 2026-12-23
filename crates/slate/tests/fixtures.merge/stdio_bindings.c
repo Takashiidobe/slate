@@ -84,18 +84,18 @@ int main(void) {
 // CHECK-NEXT:     let saved: *mut slate_support::FILE = slate_support::stdout();
 // CHECK-NEXT:     report(slate_support::stderr(), 1);
 // CHECK-NEXT:     report(slate_support::stdout(), 2);
-// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
+// CHECK-NEXT:     #[cfg(target_os = "android")]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
+// CHECK-NEXT:     #[cfg(target_os = "android")]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { slate_support::fputs(c"three\n".as_ptr(), slate_support::stdout()) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
+// CHECK-NEXT:     #[cfg(target_os = "android")]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     #[cfg(not(target_os = "android"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("three");
+// CHECK-NEXT:         slate_support::c_println!("three");
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { slate_support::putc(b'4' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -109,15 +109,23 @@ int main(void) {
 // CHECK-NEXT:             stderr = slate_support::stdout();
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::fprintf(
-// CHECK-NEXT:             slate_support::stderr(),
-// CHECK-NEXT:             c"reassigned %d\n".as_ptr(),
-// CHECK-NEXT:             5i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(
+// CHECK-NEXT:                 slate_support::stderr(),
+// CHECK-NEXT:                 c"reassigned %d\n".as_ptr(),
+// CHECK-NEXT:                 5i32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_eprintln!("reassigned {}", 5i32);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::fprintf(
@@ -130,19 +138,8 @@ int main(void) {
 // CHECK-NEXT:     let file: *mut slate_support::FILE = unsafe {
 // CHECK-NEXT:         slate_support::fopen(c"/nonexistent/slate".as_ptr(), c"r".as_ptr())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"missing %d\n".as_ptr(), file.is_null() as i32)
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("missing {}", file.is_null() as i32);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("missing {}", file.is_null() as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

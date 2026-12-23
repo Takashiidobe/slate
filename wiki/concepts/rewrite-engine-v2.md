@@ -62,6 +62,13 @@ conversions and layout remain slate-parser responsibilities.
   `c_text` reads the string while printing, after every argument is evaluated, and
   no further than the precision. Each call is one write, and a failed write is
   ignored. Never use `to_string_lossy` (fixture `printf_runtime_strings`).
+- Windows prints every converted call through the `c_print` macros, never
+  `println!`. There they write with the C runtime's `fwrite` to its own `stdout` or
+  `stderr`, so text mode turns `\n` into `\r\n`, `_setmode(_O_BINARY)` still turns
+  that off, and output keeps its order with C calls (fixture
+  `msvc/printf_text_mode`). Each call flushes, because `std::process::exit` calls
+  `ExitProcess`, which loses the buffer of a statically linked C runtime. A `--merge` that covers Windows uses these macros on
+  every target (`MergedCrate`), so print statements need no cfg split.
 - `println!` borrows a variable and reads it after evaluating every argument. If a
   later argument may write it, lowering copies it in place, `{ x }`, so
   arguments keep the order the IR gives them: right to left for gcc on x86, else
@@ -72,7 +79,6 @@ conversions and layout remain slate-parser responsibilities.
   `FILE *` can be `stdout` (`stderr = stdout`). Never use `fflush(NULL)`: it
   flushes the program's other streams, which loses write errors and breaks
   buffering (`slate-yar4.82`, fixture `stdio_flush_only_stdout`).
-  Keep Windows calls as C calls to preserve text-mode newline translation.
   Clear the format facts before merge compares the resulting Rust bodies.
 - `printf`, `fprintf(stdout | stderr)`, `fputs`, `puts` and `putchar` become print
   macros when `UnitFacts::stream_printing` allows it for the stream:

@@ -29,8 +29,7 @@ int main(void) {
 // CHECK-NEXT:   incomplete_enum_cross_unit.c: [] 1 compiled
 // CHECK-NEXT:   units/incomplete_enum_modes.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit incomplete_enum_cross_unit: 12 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit incomplete_enum_cross_unit: 11 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: unit incomplete_enum_modes: 27 items, 11 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:access_for: 2 variants
 // CHECK-NEXT:   spliced record:mode_funcs: 2 variants
@@ -190,9 +189,6 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[path = "incomplete_enum_modes.rs"]
 // CHECK-NEXT: mod __slate_unit_incomplete_enum_modes;
 // CHECK-EMPTY:
@@ -227,60 +223,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let config: *mut mode_config = unsafe { mode_config_new() };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 config_score(config as *const mode_config),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 5, 5),
-// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 20, 20),
-// CHECK-NEXT:                 mode_config_check(config as *const mode_config, 0, 3),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 mode_config_access(config, 1),
-// CHECK-NEXT:                 mode_config_access(config, 2),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", config_score(config as *const mode_config));
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 5, 5) },
-// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 20, 20) },
-// CHECK-NEXT:             unsafe { mode_config_check(config as *const mode_config, 0, 3) }
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { mode_config_access(config, 1) },
-// CHECK-NEXT:             unsafe { mode_config_access(config, 2) }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", config_score(config as *const mode_config));
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { mode_config_check(config as *const mode_config, 5, 5) },
+// CHECK-NEXT:         unsafe { mode_config_check(config as *const mode_config, 20, 20) },
+// CHECK-NEXT:         unsafe { mode_config_check(config as *const mode_config, 0, 3) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { mode_config_access(config, 1) },
+// CHECK-NEXT:         unsafe { mode_config_access(config, 2) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { mode_config_free(config) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

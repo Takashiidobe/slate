@@ -233,15 +233,7 @@ int main(void) {
 // CHECK-NEXT: total: 2 compiles across 2 targets
 // CHECK-NEXT: unit macro_values: 63 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:double_it: 2 variants
-// CHECK-NEXT:   spliced fn:show_trace: 2 variants
 // CHECK-NEXT:   spliced fn:plain_values: 2 variants
-// CHECK-NEXT:   spliced fn:argument_effects: 2 variants
-// CHECK-NEXT:   spliced fn:hoisted_bodies: 2 variants
-// CHECK-NEXT:   spliced fn:short_circuit: 2 variants
-// CHECK-NEXT:   spliced fn:conditionals: 2 variants
-// CHECK-NEXT:   spliced fn:structures: 2 variants
-// CHECK-NEXT:   spliced fn:positions: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 23 function-like, 20 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline hoist_split_region: 18
 // CHECK-NEXT:   inline no_statement_region: 16
@@ -333,34 +325,14 @@ int main(void) {
 // CHECK-NEXT:     positions(2);
 // CHECK-NEXT:     positions(5);
 // CHECK-NEXT:     positions(9);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), with_jumps(3)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", with_jumps(3));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", with_jumps(3));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn argument_effects() {
 // CHECK-NEXT:     let i: i32 = 1;
 // CHECK-NEXT:     let twice: i32 = TWICE!(note(i));
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), twice, i) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", twice, i);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", twice, i);
 // CHECK-NEXT:     let mut j: i32 = 2;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = j;
 // CHECK-NEXT:     j = [[V_0]] + 1;
@@ -371,30 +343,10 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), picked, j) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", picked, j);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", picked, j);
 // CHECK-NEXT:     let calls_before: i32 = unsafe { calls };
 // CHECK-NEXT:     let low: i32 = MIN__2!(counted_call(), 1000i32);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), low, calls - calls_before) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", low, (unsafe { calls }) - calls_before);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", low, (unsafe { calls }) - calls_before);
 // CHECK-NEXT:     let mut k: i32 = 0;
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = k;
 // CHECK-NEXT:     k = [[V_2]] + 1;
@@ -418,29 +370,9 @@ int main(void) {
 // CHECK-NEXT:         5
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let nested: i32 = [[V_3]];
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d %d\n".as_ptr(), nested, k, TWICE!(k)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {}", nested, k, TWICE!(k));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {} {}", nested, k, TWICE!(k));
 // CHECK-NEXT:     let total: i32 = note(1) + TWICE!(note(2)) + note(3);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), total) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", total);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", total);
 // CHECK-NEXT:     show_trace(c"order".as_ptr());
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -455,17 +387,7 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:         hit + 5
 // CHECK-NEXT:     );
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), taken, hit) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", taken, hit);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", taken, hit);
 // CHECK-NEXT:     let [[V_7:__v[0-9]+]]: i32 = if hit != 0 {
 // CHECK-NEXT:         let [[V_2]]: i32 = hit;
 // CHECK-NEXT:         hit = [[V_2]] + 1;
@@ -480,29 +402,9 @@ int main(void) {
 // CHECK-NEXT:         MAX!(hit, 9i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let chosen: i32 = [[V_7]];
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), chosen, hit) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", chosen, hit);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", chosen, hit);
 // CHECK-NEXT:     let inner: i32 = PICK!(TWICE!(hit) != 0, note(7), note(8));
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), inner) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", inner);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", inner);
 // CHECK-NEXT:     show_trace(c"pick".as_ptr());
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         if hit != 0 {
@@ -516,19 +418,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         break;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), MIN!(hit, 2i32), MAX!(hit, 2i32))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", MIN!(hit, 2i32), MAX!(hit, 2i32));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", MIN!(hit, 2i32), MAX!(hit, 2i32));
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn counted_call() -> i32 {
@@ -541,111 +431,35 @@ int main(void) {
 // CHECK-NEXT: fn hoisted_bodies() {
 // CHECK-NEXT:     let mut r: i32 = 100;
 // CHECK-NEXT:     r += NEXT!();
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         r,
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 r,
-// CHECK-NEXT:                 (cursor
-// CHECK-NEXT:                     .offset_from(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(table.0) as *mut i32) as *mut i32,
-// CHECK-NEXT:                     ) as ptrdiff_t) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             r,
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (cursor
-// CHECK-NEXT:                     .offset_from(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(table.0) as *mut i32) as *mut i32,
-// CHECK-NEXT:                     ) as ptrdiff_t) as i32
-// CHECK-NEXT:             }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:             (cursor
+// CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(table.0) as *mut i32) as *mut i32)
+// CHECK-NEXT:                 as ptrdiff_t) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut local: *mut i32 = unsafe { core::ptr::addr_of_mut!(table.0) as *mut i32 };
 // CHECK-NEXT:     let mut sum: i32 = NEXT_FROM!(local, local);
 // CHECK-NEXT:     sum = sum * 2 + NEXT_FROM!(local, local);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         sum,
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 sum,
-// CHECK-NEXT:                 (local
-// CHECK-NEXT:                     .offset_from(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(table.0) as *mut i32) as *mut i32,
-// CHECK-NEXT:                     ) as ptrdiff_t) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             sum,
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (local
-// CHECK-NEXT:                     .offset_from(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(table.0) as *mut i32) as *mut i32,
-// CHECK-NEXT:                     ) as ptrdiff_t) as i32
-// CHECK-NEXT:             }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:             (local
+// CHECK-NEXT:                 .offset_from((core::ptr::addr_of_mut!(table.0) as *mut i32) as *mut i32)
+// CHECK-NEXT:                 as ptrdiff_t) as i32
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut count: i32 = 0;
 // CHECK-NEXT:     let value: i32 = BUMP_AND!(count, count + 10);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), value, count) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", value, count);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", value, count);
 // CHECK-NEXT:     let mut target: i32 = 0;
 // CHECK-NEXT:     let stored: i32 = ASSIGN_TO!(core::ptr::addr_of_mut!(target), 42i32) + 1;
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), stored, target) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), STMT_EXPR!(r)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), COUNT_CALL!(), COUNT_CALL!())
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", stored, target);
-// CHECK-NEXT:         println!("{}", STMT_EXPR!(r));
-// CHECK-NEXT:         println!("{} {}", COUNT_CALL!(), COUNT_CALL!());
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", stored, target);
+// CHECK-NEXT:     slate_support::c_println!("{}", STMT_EXPR!(r));
+// CHECK-NEXT:     slate_support::c_println!("{} {}", COUNT_CALL!(), COUNT_CALL!());
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn note(value: i32) -> i32 {
@@ -662,65 +476,18 @@ int main(void) {
 // CHECK-NEXT:     let b: i32 = 9;
 // CHECK-NEXT:     let smallest: i32 = MIN!(a, b);
 // CHECK-NEXT:     let largest: i32 = MAX!(a, b);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 smallest,
-// CHECK-NEXT:                 largest,
-// CHECK-NEXT:                 MIN!(a + 1, b - 1) * 2,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 MAX!(if a > b { a } else { b }, 4i32),
-// CHECK-NEXT:                 TWICE!(if a < b { a } else { b }),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let wide: c_long = MIN!(5000000000i64, 7000000000i64) as c_long;
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {}", smallest, largest, MIN!(a + 1, b - 1) * 2);
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             MAX!(if a > b { a } else { b }, 4i32),
-// CHECK-NEXT:             TWICE!(if a < b { a } else { b })
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {} {}", smallest, largest, MIN!(a + 1, b - 1) * 2);
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         MAX!(if a > b { a } else { b }, 4i32),
+// CHECK-NEXT:         TWICE!(if a < b { a } else { b })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     let wide: c_long = MIN!(5000000000 as c_long, 7000000000 as c_long);
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     let wide: c_long = MIN!(5000000000i64, 7000000000i64) as c_long;
 // CHECK-NEXT:     let small: u8 = 200;
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%ld %d %d\n".as_ptr(),
-// CHECK-NEXT:                 wide,
-// CHECK-NEXT:                 MAX__2!(small, 3i32),
-// CHECK-NEXT:                 TWICE__2!(small),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {}", wide, MAX__2!(small, 3i32), TWICE__2!(small));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {} {}", wide, MAX__2!(small, 3i32), TWICE__2!(small));
 // CHECK-NEXT:     let half: f64 = MIN!(0.5f64, 1.5f64);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -742,17 +509,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut i: i32 = MAX!(0i32, -1i32);
 // CHECK-NEXT:     while i < MIN!(2i32, size) {
-// CHECK-NEXT:         #[cfg(windows)]
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         #[cfg(windows)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             unsafe { slate_support::printf(c"loop %d\n".as_ptr(), i) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:         #[cfg(unix)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             println!("loop {}", i);
-// CHECK-NEXT:         }
+// CHECK-NEXT:         slate_support::c_println!("loop {}", i);
 // CHECK-NEXT:         i = i + BIT!(0i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     loop {
@@ -764,340 +521,102 @@ int main(void) {
 // CHECK-NEXT:     let sized: __SlateAlignLargeArray<[i32; 4]> = __SlateAlignLargeArray(
 // CHECK-NEXT:         [MIN!(1i32, 2i32), 2i32, 3i32, MAX!(3i32, 4i32)],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 size,
-// CHECK-NEXT:                 kept_static,
-// CHECK-NEXT:                 sized.0[3],
-// CHECK-NEXT:                 core::mem::size_of::<c_long>() as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), LOCAL_READ!(1i32, hidden)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {}",
-// CHECK-NEXT:             size,
-// CHECK-NEXT:             unsafe { kept_static },
-// CHECK-NEXT:             sized.0[3],
-// CHECK-NEXT:             core::mem::size_of::<c_long>() as i32
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{}", LOCAL_READ!(1i32, hidden));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         size,
+// CHECK-NEXT:         unsafe { kept_static },
+// CHECK-NEXT:         sized.0[3],
+// CHECK-NEXT:         core::mem::size_of::<c_long>() as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!("{}", LOCAL_READ!(1i32, hidden));
 // CHECK-NEXT:     match selector {
 // CHECK-NEXT:         2 => {
-// CHECK-NEXT:             #[cfg(windows)]
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             #[cfg(windows)]
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { slate_support::printf(c"two\n".as_ptr()) };
-// CHECK-NEXT:                 slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             }
-// CHECK-NEXT:             #[cfg(unix)]
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 println!("two");
-// CHECK-NEXT:             }
+// CHECK-NEXT:             slate_support::c_println!("two");
 // CHECK-NEXT:         }
 // CHECK-NEXT:         5 => {
-// CHECK-NEXT:             #[cfg(windows)]
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             #[cfg(windows)]
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { slate_support::printf(c"five\n".as_ptr()) };
-// CHECK-NEXT:                 slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             }
-// CHECK-NEXT:             #[cfg(unix)]
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 println!("five");
-// CHECK-NEXT:             }
+// CHECK-NEXT:             slate_support::c_println!("five");
 // CHECK-NEXT:         }
 // CHECK-NEXT:         _ => {
-// CHECK-NEXT:             #[cfg(windows)]
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             #[cfg(windows)]
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     slate_support::printf(c"%d\n".as_ptr(), MIN!(selector, 100i32))
-// CHECK-NEXT:                 };
-// CHECK-NEXT:                 slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             }
-// CHECK-NEXT:             #[cfg(unix)]
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 println!("{}", MIN!(selector, 100i32));
-// CHECK-NEXT:             }
+// CHECK-NEXT:             slate_support::c_println!("{}", MIN!(selector, 100i32));
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if MAX!(selector, 0i32) != 0 {
-// CHECK-NEXT:         #[cfg(windows)]
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         #[cfg(windows)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             unsafe { slate_support::printf(c"positive\n".as_ptr()) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:         #[cfg(unix)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             println!("positive");
-// CHECK-NEXT:         }
+// CHECK-NEXT:         slate_support::c_println!("positive");
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let shifted: i32 = unsafe { table.0[MIN!(selector, 4i32) as usize] };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 shifted,
-// CHECK-NEXT:                 global_size,
-// CHECK-NEXT:                 WIDE_MIN!(100 as c_ulong, global_size) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             shifted,
-// CHECK-NEXT:             unsafe { global_size },
-// CHECK-NEXT:             unsafe { WIDE_MIN!(100 as c_ulong, global_size) as i32 }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         shifted,
+// CHECK-NEXT:         unsafe { global_size },
+// CHECK-NEXT:         unsafe { WIDE_MIN!(100 as c_ulong, global_size) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn short_circuit() {
 // CHECK-NEXT:     let mut hit: i32 = 0;
 // CHECK-NEXT:     let zero: i32 = 0;
 // CHECK-NEXT:     let one: i32 = 1;
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 BOTH!(
-// CHECK-NEXT:                     zero,
-// CHECK-NEXT:                     ({
-// CHECK-NEXT:                         let [[V_1]]: i32 = hit;
-// CHECK-NEXT:                         hit = [[V_1]] + 1;
-// CHECK-NEXT:                         [[V_1]]
-// CHECK-NEXT:                     }) != 0
-// CHECK-NEXT:                 ) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), hit) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 EITHER!(
-// CHECK-NEXT:                     one,
-// CHECK-NEXT:                     ({
-// CHECK-NEXT:                         let [[V_2]]: i32 = hit;
-// CHECK-NEXT:                         hit = [[V_2]] + 1;
-// CHECK-NEXT:                         [[V_2]]
-// CHECK-NEXT:                     }) != 0
-// CHECK-NEXT:                 ) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), hit) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 (zero != 0
-// CHECK-NEXT:                     && {
-// CHECK-NEXT:                         let [[V_3]]: i32 = hit;
-// CHECK-NEXT:                         hit = [[V_3]] + 1;
-// CHECK-NEXT:                         (if [[V_3]] < 5 {
-// CHECK-NEXT:                             let [[V_4]]: i32 = hit;
-// CHECK-NEXT:                             hit = [[V_4]] + 1;
-// CHECK-NEXT:                             [[V_4]]
-// CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             5i32
-// CHECK-NEXT:                         }) != 0
-// CHECK-NEXT:                     }) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), hit) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 (one != 0 || TWICE!(note(4)) != 0) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 (one != 0 && TWICE!(note(5)) != 0) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), hit) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{}",
-// CHECK-NEXT:             BOTH!(
-// CHECK-NEXT:                 zero,
-// CHECK-NEXT:                 ({
-// CHECK-NEXT:                     let [[V_7]]: i32 = hit;
-// CHECK-NEXT:                     hit = [[V_7]] + 1;
-// CHECK-NEXT:                     [[V_7]]
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         BOTH!(
+// CHECK-NEXT:             zero,
+// CHECK-NEXT:             ({
+// CHECK-NEXT:                 let [[V_1]]: i32 = hit;
+// CHECK-NEXT:                 hit = [[V_1]] + 1;
+// CHECK-NEXT:                 [[V_1]]
+// CHECK-NEXT:             }) != 0
+// CHECK-NEXT:         ) as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!("{}", hit);
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         EITHER!(
+// CHECK-NEXT:             one,
+// CHECK-NEXT:             ({
+// CHECK-NEXT:                 let [[V_2]]: i32 = hit;
+// CHECK-NEXT:                 hit = [[V_2]] + 1;
+// CHECK-NEXT:                 [[V_2]]
+// CHECK-NEXT:             }) != 0
+// CHECK-NEXT:         ) as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!("{}", hit);
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         (zero != 0
+// CHECK-NEXT:             && {
+// CHECK-NEXT:                 let [[V_3]]: i32 = hit;
+// CHECK-NEXT:                 hit = [[V_3]] + 1;
+// CHECK-NEXT:                 (if [[V_3]] < 5 {
+// CHECK-NEXT:                     let [[V_4]]: i32 = hit;
+// CHECK-NEXT:                     hit = [[V_4]] + 1;
+// CHECK-NEXT:                     [[V_4]]
+// CHECK-NEXT:                 } else {
+// CHECK-NEXT:                     5i32
 // CHECK-NEXT:                 }) != 0
-// CHECK-NEXT:             ) as i32
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{}", hit);
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{}",
-// CHECK-NEXT:             EITHER!(
-// CHECK-NEXT:                 one,
-// CHECK-NEXT:                 ({
-// CHECK-NEXT:                     let [[V_6]]: i32 = hit;
-// CHECK-NEXT:                     hit = [[V_6]] + 1;
-// CHECK-NEXT:                     [[V_6]]
-// CHECK-NEXT:                 }) != 0
-// CHECK-NEXT:             ) as i32
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{}", hit);
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{}",
-// CHECK-NEXT:             (zero != 0
-// CHECK-NEXT:                 && {
-// CHECK-NEXT:                     let [[V_8:__v[0-9]+]]: i32 = hit;
-// CHECK-NEXT:                     hit = [[V_8]] + 1;
-// CHECK-NEXT:                     (if [[V_8]] < 5 {
-// CHECK-NEXT:                         let [[V_9:__v[0-9]+]]: i32 = hit;
-// CHECK-NEXT:                         hit = [[V_9]] + 1;
-// CHECK-NEXT:                         [[V_9]]
-// CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         5i32
-// CHECK-NEXT:                     }) != 0
-// CHECK-NEXT:                 }) as i32
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{}", hit);
-// CHECK-NEXT:         println!("{}", (one != 0 || TWICE!(note(4)) != 0) as i32);
-// CHECK-NEXT:         println!("{}", (one != 0 && TWICE!(note(5)) != 0) as i32);
-// CHECK-NEXT:         println!("{}", hit);
-// CHECK-NEXT:     }
+// CHECK-NEXT:             }) as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!("{}", hit);
+// CHECK-NEXT:     slate_support::c_println!("{}", (one != 0 || TWICE!(note(4)) != 0) as i32);
+// CHECK-NEXT:     slate_support::c_println!("{}", (one != 0 && TWICE!(note(5)) != 0) as i32);
+// CHECK-NEXT:     slate_support::c_println!("{}", hit);
 // CHECK-NEXT:     let [[V_5]]: bool = note(1) != 0 && note(0) != 0;
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 ([[V_5]] as i32) + ((note(0) != 0 || note(2) != 0) as i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", ([[V_5]] as i32) + ((note(0) != 0 || note(2) != 0) as i32));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         ([[V_5]] as i32) + ((note(0) != 0 || note(2) != 0) as i32)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     show_trace(c"logic".as_ptr());
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_trace(label: *const c_char) {
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         slate_support::c_print!("{}:", unsafe { slate_support::c_text(label) });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_print!("{}:", unsafe { slate_support::c_text(label) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%s:".as_ptr(), label) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < unsafe { trace_length } {
-// CHECK-NEXT:         #[cfg(unix)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             print!(" {}", unsafe { trace.0[i as usize] });
-// CHECK-NEXT:         }
+// CHECK-NEXT:         slate_support::c_print!(" {}", unsafe { trace.0[i as usize] });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         #[cfg(windows)]
-// CHECK-NEXT:         {
-// CHECK-NEXT:             unsafe { slate_support::printf(c" %d".as_ptr(), trace.0[i as usize]) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"\n".as_ptr()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!();
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         trace_length = 0;
 // CHECK-NEXT:     }
@@ -1117,100 +636,32 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let depth: [i32; 3] = [4, 5, 3];
 // CHECK-NEXT:     let function: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(double_it);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 FIELD_OF!(pointer),
-// CHECK-NEXT:                 AT!(many.0, 1i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 SMALLER!(many.0, 0i32, 1i32, depth) as i32,
-// CHECK-NEXT:                 SMALLER!(many.0, 1i32, 2i32, depth) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), CALL_WITH!(function, 21i32)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", FIELD_OF!(pointer), AT!(many.0, 1i32));
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             SMALLER!(many.0, 0i32, 1i32, depth) as i32,
-// CHECK-NEXT:             SMALLER!(many.0, 1i32, 2i32, depth) as i32
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{}", CALL_WITH!(function, 21i32));
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", FIELD_OF!(pointer), AT!(many.0, 1i32));
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         SMALLER!(many.0, 0i32, 1i32, depth) as i32,
+// CHECK-NEXT:         SMALLER!(many.0, 1i32, 2i32, depth) as i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!("{}", CALL_WITH!(function, 21i32));
 // CHECK-NEXT:     let made: holder = unsafe {
 // CHECK-NEXT:         *{
 // CHECK-NEXT:             [[SLATE_COMPOUND_0]] = holder { count: 8, other: 8 + 1 };
 // CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), made.count, made.other) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", made.count, made.other);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", made.count, made.other);
 // CHECK-NEXT:     let kept: *mut holder = unsafe {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(*{
 // CHECK-NEXT:             [[SLATE_COMPOUND_1]] = holder { count: 6, other: 0 };
 // CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
 // CHECK-NEXT:         })
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), (*kept).count) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", unsafe { (*kept).count });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { (*kept).count });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*pointer).count = 30;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     many.0[2].count += 1;
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), pair.count, many.0[2].count)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", pair.count, many.0[2].count);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", pair.count, many.0[2].count);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn with_jumps(limit: i32) -> i32 {

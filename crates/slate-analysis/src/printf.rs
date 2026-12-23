@@ -7,7 +7,9 @@ use slate_parser::sema::fold_integer;
 use crate::identity::Known;
 use crate::nonnegative_integer_constant;
 use crate::program::{Program, UnitId};
-use crate::stdout::{PrintStream, RustPrinting, StreamPrinting, print_streams, read_stream};
+use crate::stdout::{
+    PrintStream, PrintStreams, RustPrinting, StreamPrinting, print_streams, read_stream,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PrintfFormat {
@@ -120,7 +122,7 @@ pub(crate) fn analyze(
         literals: &'a HashMap<ir::BindingId, Vec<u8>>,
         strings: &'a HashMap<ir::BindingId, Vec<u8>>,
         printing: StreamPrinting,
-        streams: &'a HashMap<ir::BindingId, PrintStream>,
+        streams: &'a PrintStreams,
         formats: HashMap<NodeId, PrintfFormat>,
     }
 

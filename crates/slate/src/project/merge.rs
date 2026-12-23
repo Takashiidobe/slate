@@ -15,7 +15,7 @@ use crate::frontend::{self, lowerer};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use rayon::prelude::*;
 use slate_analysis::{StdioUse, StreamPrinting};
-use slate_ir::target_info::TargetInfo;
+use slate_ir::target_info::{TargetInfo, TargetOs};
 use slate_ir::{Linkage, Module};
 use slate_parser::files::Files;
 use std::borrow::Cow;
@@ -345,13 +345,18 @@ fn without_definitions<'a>(module: &'a Module, names: &BTreeSet<String>) -> Cow<
     Cow::Owned(module)
 }
 
+#[derive(Clone, Copy)]
+pub struct MergedCrate {
+    covers_windows: bool,
+}
+
 pub fn translate_units(
     units: &[Unit],
     mut imported: BTreeMap<String, BTreeSet<String>>,
     explicit_docs_only: bool,
     liftable_root: Option<&str>,
     sections: Sections,
-    for_merge: bool,
+    merged: Option<MergedCrate>,
     symbol_owners: &SymbolOwners,
 ) -> Result<Translated, String> {
     let modules: Vec<_> = units
@@ -373,7 +378,11 @@ pub fn translate_units(
         .zip(units)
         .map(|(module, unit)| (&**module, &unit.files))
         .collect();
-    let scope = if for_merge { 1 } else { units.len().max(1) };
+    let scope = if merged.is_some() {
+        1
+    } else {
+        units.len().max(1)
+    };
     let analyzed: Vec<_> = sources
         .chunks(scope)
         .map(|sources| {
@@ -400,7 +409,8 @@ pub fn translate_units(
                 explicit_docs_only,
                 imported_commons: imported.remove(&unit.stem).unwrap_or_default(),
                 unit: unit.stem.clone(),
-                named_c_types: for_merge,
+                named_c_types: merged.is_some(),
+                covers_windows: merged.is_some_and(|merged| merged.covers_windows),
                 odr_symbols: symbol_owners.symbols.clone(),
                 module_entry: false,
             };
@@ -603,6 +613,7 @@ struct TargetBuild {
     properties: BTreeSet<Cfg>,
     owners: CommonOwners,
     symbol_owners: SymbolOwners,
+    merged: MergedCrate,
     units: Vec<TargetUnit>,
     codegen: Vec<(String, Program)>,
 }
@@ -753,6 +764,7 @@ fn compile_isolated(
     preprocessed: frontend::PreprocessedUnit,
     owners: &CommonOwners,
     symbol_owners: &SymbolOwners,
+    merged: MergedCrate,
     interner: &Interner,
 ) -> Result<(Compiled, ProgramEntry), String> {
     let stem = stem_of(&path)?;
@@ -776,7 +788,7 @@ fn compile_isolated(
         false,
         None,
         Sections::Deferred,
-        true,
+        Some(merged),
         symbol_owners,
     )?;
     let (_, program) = translated
@@ -828,6 +840,7 @@ fn explore_unit(
     source: &Path,
     owners: &CommonOwners,
     symbol_owners: &SymbolOwners,
+    merged: MergedCrate,
 ) -> (super::plan::UnitPlan, Vec<ExploredRow>, Interner) {
     let interner = Interner::default();
     let mut seen = BTreeSet::new();
@@ -843,6 +856,7 @@ fn explore_unit(
                 unit,
                 owners,
                 symbol_owners,
+                merged,
                 &interner,
             )
         });
@@ -913,7 +927,11 @@ fn absent_unit(source: &Path) -> TargetUnit {
     }
 }
 
-fn prepare_target(matrix: &Matrix, target: &str) -> Result<TargetBuild, String> {
+fn prepare_target(
+    matrix: &Matrix,
+    target: &str,
+    merged: MergedCrate,
+) -> Result<TargetBuild, String> {
     let known = matrix.target(target).map_err(|error| error.to_string())?;
     let defaults = matrix
         .commands(target, &[])
@@ -928,7 +946,7 @@ fn prepare_target(matrix: &Matrix, target: &str) -> Result<TargetBuild, String> 
         .sources
         .par_iter()
         .filter(|source| known.compiles(source))
-        .map(|source| explore_unit(matrix, target, source, &owners, &symbol_owners))
+        .map(|source| explore_unit(matrix, target, source, &owners, &symbol_owners, merged))
         .collect();
     if let Some((unit, error)) = explored
         .iter()
@@ -972,6 +990,7 @@ fn prepare_target(matrix: &Matrix, target: &str) -> Result<TargetBuild, String> 
         properties: super::cfg::target_properties(&info),
         owners,
         symbol_owners,
+        merged,
         units: built,
         codegen,
     })
@@ -1081,6 +1100,7 @@ fn compile_row(
         preprocessed,
         &build.owners,
         &build.symbol_owners,
+        build.merged,
         &unit.interner,
     )?;
     Ok(RowOutcome::Built(compiled, has_main))
@@ -1997,7 +2017,7 @@ fn check_config(
         false,
         None,
         Sections::ByProject,
-        true,
+        Some(target.merged),
         &target.symbol_owners,
     )
     .map_err(|_| ())?;
@@ -2180,9 +2200,17 @@ pub fn merge(
         }
     }
     slate_parser::pp::reuse_lexed_sources();
+    let merged = MergedCrate {
+        covers_windows: names
+            .iter()
+            .map(|name| matrix_target_info(matrix, name))
+            .collect::<Result<Vec<_>, _>>()?
+            .iter()
+            .any(|info| info.os == TargetOs::Windows),
+    };
     let prepared: Vec<Result<TargetBuild, String>> = names
         .par_iter()
-        .map(|name| prepare_target(matrix, name))
+        .map(|name| prepare_target(matrix, name, merged))
         .collect();
     let mut builds = prepared.into_iter().collect::<Result<Vec<_>, _>>()?;
     let mut jobs: Vec<Job> = Vec::new();

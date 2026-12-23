@@ -143,9 +143,8 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_places.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_places: 43 items, 15 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_places: 37 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced record:state: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 15 function-like, 15 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline bit_field_write: 2
 // CHECK-NEXT:   inline unplain_place: 2
@@ -174,42 +173,6 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! ADDRESS_ONLY {
-// CHECK-NEXT:     ($x:expr) => {
-// CHECK-NEXT:         println!("{}", !core::ptr::addr_of_mut!($x).is_null() as i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! DOUBLE_READ {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         println!("{} {}", ($a) as i32, ($a) as i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! SET_LOCAL_THEN {
-// CHECK-NEXT:     ($x:expr) => {
-// CHECK-NEXT:         $x = 5;
-// CHECK-NEXT:         println!("{}", $x);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! SHOW {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         println!("{}", ($a) as i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! SHOW_COUNT {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         println!("{}", $s.count);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: mod __slate_bits {
 // CHECK-NEXT:     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
 // CHECK-NEXT:     pub struct __SlateBits0U0 {
@@ -218,57 +181,6 @@ int main(void) {
 // CHECK-NEXT:         #[bits(5, access = na)]
 // CHECK-NEXT:         pub __slate_pad_1: u8,
 // CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! ADDRESS_ONLY {
-// CHECK-NEXT:     ($x:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 !core::ptr::addr_of_mut!($x).is_null() as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! DOUBLE_READ {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), ($a) as i32, ($a) as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! SET_LOCAL_THEN {
-// CHECK-NEXT:     ($x:expr) => {
-// CHECK-NEXT:         $x = 5;
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), $x) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! SHOW {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), ($a) as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! SHOW_COUNT {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), $s.count) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
@@ -348,17 +260,7 @@ int main(void) {
 // CHECK-NEXT:     SET!(unused_write);
 // CHECK-NEXT:     let saved: i32 = temp_source;
 // CHECK-NEXT:     INC!(temp_source);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %d\n".as_ptr(), saved, temp_source) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", saved, temp_source);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", saved, temp_source);
 // CHECK-NEXT:     PUSH!(stack.0, top, 5i32);
 // CHECK-NEXT:     PUSH!(stack.0, top, 6i32);
 // CHECK-NEXT:     pushes(stack.0.as_mut_ptr(), &mut top);
@@ -392,76 +294,28 @@ int main(void) {
 // CHECK-NEXT:     writes_through(core::ptr::addr_of_mut!(deref_target));
 // CHECK-NEXT:     increments(&mut deref_target);
 // CHECK-NEXT:     increments_element(array.as_mut_slice(), 2);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), array[2]) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", array[2]);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", array[2]);
 // CHECK-NEXT:     DOUBLE_READ!(n);
 // CHECK-NEXT:     let mut buffer: __SlateAlignLargeArray<[i32; 4]> = __SlateAlignLargeArray([0i32; 4]);
 // CHECK-NEXT:     fill(buffer.0.as_mut_slice());
 // CHECK-NEXT:     SHOW!(sum(buffer.0.as_mut_ptr() as *const i32, 4));
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 n,
-// CHECK-NEXT:                 unused_write,
-// CHECK-NEXT:                 top,
-// CHECK-NEXT:                 stack.0[0],
-// CHECK-NEXT:                 stack.0[1],
-// CHECK-NEXT:                 stack.0[2],
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 s.count,
-// CHECK-NEXT:                 s.bits[0],
-// CHECK-NEXT:                 s.bits[2],
-// CHECK-NEXT:                 array[1],
-// CHECK-NEXT:                 global,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {} {} {}",
-// CHECK-NEXT:             n,
-// CHECK-NEXT:             unused_write,
-// CHECK-NEXT:             top,
-// CHECK-NEXT:             stack.0[0],
-// CHECK-NEXT:             stack.0[1],
-// CHECK-NEXT:             stack.0[2]
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {} {}",
-// CHECK-NEXT:             s.count,
-// CHECK-NEXT:             s.bits[0],
-// CHECK-NEXT:             s.bits[2],
-// CHECK-NEXT:             array[1],
-// CHECK-NEXT:             unsafe { global }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         n,
+// CHECK-NEXT:         unused_write,
+// CHECK-NEXT:         top,
+// CHECK-NEXT:         stack.0[0],
+// CHECK-NEXT:         stack.0[1],
+// CHECK-NEXT:         stack.0[2]
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         s.count,
+// CHECK-NEXT:         s.bits[0],
+// CHECK-NEXT:         s.bits[2],
+// CHECK-NEXT:         array[1],
+// CHECK-NEXT:         unsafe { global }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %d %d %d\n".as_ptr(),
@@ -473,33 +327,14 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(shaky)),
-// CHECK-NEXT:                 ro,
-// CHECK-NEXT:                 deref_target,
-// CHECK-NEXT:                 reads_only(3),
-// CHECK-NEXT:                 writes_param(3),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {} {}",
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(shaky)) },
-// CHECK-NEXT:             { ro },
-// CHECK-NEXT:             { deref_target },
-// CHECK-NEXT:             reads_only(3),
-// CHECK-NEXT:             writes_param(3)
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(shaky)) },
+// CHECK-NEXT:         { ro },
+// CHECK-NEXT:         { deref_target },
+// CHECK-NEXT:         reads_only(3),
+// CHECK-NEXT:         writes_param(3)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -561,9 +396,21 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! ADDRESS_ONLY {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         slate_support::c_println!("{}", !core::ptr::addr_of_mut!($x).is_null() as i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! BUMP {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         $x += 1;
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! DOUBLE_READ {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         slate_support::c_println!("{} {}", ($a) as i32, ($a) as i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -608,9 +455,28 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SET_LOCAL_THEN {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         $x = 5;
+// CHECK-NEXT:         slate_support::c_println!("{}", $x);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SET_TWICE {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         $x = ($x) * 2;
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         slate_support::c_println!("{}", ($a) as i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW_COUNT {
+// CHECK-NEXT:     ($s:expr) => {
+// CHECK-NEXT:         slate_support::c_println!("{}", $s.count);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

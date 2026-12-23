@@ -186,49 +186,14 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), read_table(3), read_local(10))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 exported.0[15] as i32,
-// CHECK-NEXT:                 small[1] as i32,
-// CHECK-NEXT:                 read_crossing(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %s %s\n".as_ptr(),
-// CHECK-NEXT:                 core::ptr::addr_of!(explicit_large.0) as *const c_char,
-// CHECK-NEXT:                 core::ptr::addr_of!(larger.0) as *const c_char,
-// CHECK-NEXT:                 core::ptr::addr_of!(opted_out) as *const c_char,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", read_table(3), read_local(10));
-// CHECK-NEXT:         println!("{} {} {}", exported.0[15] as i32, small[1] as i32, read_crossing());
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(target_arch = "x86_64", unix))]
+// CHECK-NEXT:     slate_support::c_println!("{} {}", read_table(3), read_local(10));
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         exported.0[15] as i32,
+// CHECK-NEXT:         small[1] as i32,
+// CHECK-NEXT:         read_crossing()
+// CHECK-NEXT:     );
+// CHECK-NEXT:     #[cfg(target_arch = "x86_64")]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         slate_support::c_println!(
 // CHECK-NEXT:             "{} {} {}",

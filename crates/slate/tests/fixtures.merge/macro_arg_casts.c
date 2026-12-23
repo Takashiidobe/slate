@@ -60,8 +60,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_arg_casts.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_arg_casts: 17 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit macro_arg_casts: 16 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 5 function-like, 5 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline split_argument: 10
 // CHECK-NEXT:   macro MIXED: 4 lifted, inline:
@@ -83,9 +82,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
@@ -163,33 +159,14 @@ int main(void) {
 // CHECK-NEXT:         flips += (small as i32) + 1 * (small as i32) + 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     UNHYGIENIC!(code);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 buffer as i32,
-// CHECK-NEXT:                 flips,
-// CHECK-NEXT:                 used,
-// CHECK-NEXT:                 bytes[0] as i32,
-// CHECK-NEXT:                 bytes[3] as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {} {} {}",
-// CHECK-NEXT:             unsafe { buffer as i32 },
-// CHECK-NEXT:             unsafe { flips },
-// CHECK-NEXT:             unsafe { used },
-// CHECK-NEXT:             unsafe { bytes[0] as i32 },
-// CHECK-NEXT:             unsafe { bytes[3] as i32 }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { buffer as i32 },
+// CHECK-NEXT:         unsafe { flips },
+// CHECK-NEXT:         unsafe { used },
+// CHECK-NEXT:         unsafe { bytes[0] as i32 },
+// CHECK-NEXT:         unsafe { bytes[3] as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

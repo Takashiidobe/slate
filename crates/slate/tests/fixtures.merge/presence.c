@@ -24,8 +24,8 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 4 compiles
 // CHECK-NEXT:   presence.c: [alpha,beta] 4 compiled
 // CHECK-NEXT: total: 8 compiles across 2 targets
-// CHECK-NEXT: unit presence: 8 items, 5 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 8 variants
+// CHECK-NEXT: unit presence: 7 items, 4 gated, 0 duplicated functions
+// CHECK-NEXT:   spliced fn:__slate_main: 4 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -55,10 +55,6 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use slate_support::size_t;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
 // CHECK-NEXT:     argc: i32,
@@ -69,54 +65,21 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(all(windows, feature = "alpha"))]
+// CHECK-NEXT:     #[cfg(feature = "alpha")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), only_alpha()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!("{}", only_alpha());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(windows, feature = "alpha"))]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(all(windows, not(feature = "beta")))]
+// CHECK-NEXT:     #[cfg(not(feature = "beta"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 ((core::mem::size_of::<[i32; 3]>() as size_t)
-// CHECK-NEXT:                     / (core::mem::size_of::<i32>() as size_t)) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(windows, feature = "beta"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d\n".as_ptr(),
-// CHECK-NEXT:                 ((core::mem::size_of::<[i32; 2]>() as size_t)
-// CHECK-NEXT:                     / (core::mem::size_of::<i32>() as size_t)) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(unix, feature = "alpha"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", only_alpha());
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(unix, not(feature = "beta")))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
+// CHECK-NEXT:         slate_support::c_println!(
 // CHECK-NEXT:             "{}",
 // CHECK-NEXT:             ((core::mem::size_of::<[i32; 3]>() as size_t)
 // CHECK-NEXT:                 / (core::mem::size_of::<i32>() as size_t)) as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(unix, feature = "beta"))]
+// CHECK-NEXT:     #[cfg(feature = "beta")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
+// CHECK-NEXT:         slate_support::c_println!(
 // CHECK-NEXT:             "{}",
 // CHECK-NEXT:             ((core::mem::size_of::<[i32; 2]>() as size_t)
 // CHECK-NEXT:                 / (core::mem::size_of::<i32>() as size_t)) as i32
@@ -124,5 +87,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: use slate_support::size_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

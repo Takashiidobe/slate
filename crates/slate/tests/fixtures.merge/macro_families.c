@@ -40,10 +40,8 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 2 compiles
 // CHECK-NEXT:   macro_families.c: [alpha] 2 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_families: 21 items, 14 gated, 1 duplicated functions
-// CHECK-NEXT:   duplicated fn:coexisting: 2 variants
+// CHECK-NEXT: unit macro_families: 19 items, 11 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:families: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 4 function-like, 4 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro ADD_ONE: 8 lifted, inline:
 // CHECK-NEXT:   macro BOTH: 4 lifted, inline:
@@ -77,11 +75,6 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: fn coexisting(small: u8, wide: i32) {
-// CHECK-NEXT:     println!("{} {}", ADD_ONE!(small), ADD_ONE__2!(wide));
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! BOTH {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         STEP!($x);
@@ -96,15 +89,6 @@ int main(void) {
 // CHECK-NEXT:             total |= ($x) as c_long;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: fn coexisting(small: u8, wide: i32) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %d\n".as_ptr(), ADD_ONE!(small), ADD_ONE__2!(wide))
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
@@ -130,10 +114,6 @@ int main(void) {
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_long;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
 // CHECK-NEXT:     argc: i32,
@@ -146,18 +126,12 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     families(3);
 // CHECK-NEXT:     coexisting(200, 41);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%ld\n".as_ptr(), total) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", unsafe { total });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { total });
 // CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn coexisting(small: u8, wide: i32) {
+// CHECK-NEXT:     slate_support::c_println!("{} {}", ADD_ONE!(small), ADD_ONE__2!(wide));
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn families(n: i32) {
@@ -186,5 +160,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut total: c_long = unsafe { core::mem::zeroed() };
+// CHECK-EMPTY:
+// CHECK-NEXT: use core::ffi::c_long;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

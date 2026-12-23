@@ -25,8 +25,8 @@ int main(void) {
 // CHECK-NEXT:     6 assignments preprocess like a compiled one
 // CHECK-NEXT: total: 6 compiles across 2 targets
 // CHECK-NEXT: unit unseen_signature_helper: 2 items, 1 gated, 0 duplicated functions
-// CHECK-NEXT: unit unseen_signature: 8 items, 5 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 4 variants
+// CHECK-NEXT: unit unseen_signature: 7 items, 4 gated, 0 duplicated functions
+// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 16 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 2 shared symbols, 1 mismatches
@@ -41,6 +41,9 @@ int main(void) {
 // CHECK-NEXT:     fn widen([[ARG_0:arg[0-9]+]]: c_long) -> c_long;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(feature = "alpha", feature = "beta", not(feature = "gamma")))]
+// CHECK-NEXT: use core::ffi::c_long;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(any(not(feature = "alpha"), not(feature = "beta"), feature = "gamma"))]
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn widen([[ARG_0]]: i32) -> i32;
@@ -51,11 +54,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: #[cfg(all(feature = "alpha", feature = "beta", not(feature = "gamma")))]
-// CHECK-NEXT: use core::ffi::c_long;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "unseen_signature_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_unseen_signature_helper;
@@ -78,27 +76,13 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(all(windows, any(not(feature = "alpha"), not(feature = "beta"), feature = "gamma")))]
+// CHECK-NEXT:     #[cfg(any(not(feature = "alpha"), not(feature = "beta"), feature = "gamma"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), widen(1)) };
+// CHECK-NEXT:         slate_support::c_println!("{}", unsafe { widen(1) });
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(windows, feature = "alpha", feature = "beta", not(feature = "gamma")))]
+// CHECK-NEXT:     #[cfg(all(feature = "alpha", feature = "beta", not(feature = "gamma")))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), widen(1) as i32) };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(unix, any(not(feature = "alpha"), not(feature = "beta"), feature = "gamma")))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", unsafe { widen(1) });
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(unix, feature = "alpha", feature = "beta", not(feature = "gamma")))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", unsafe { widen(1) as i32 });
+// CHECK-NEXT:         slate_support::c_println!("{}", unsafe { widen(1) as i32 });
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

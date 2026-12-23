@@ -72,25 +72,20 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %zu\n".as_ptr(),
-// CHECK-NEXT:                 shift(b'a' as c_char) as i32,
-// CHECK-NEXT:                 count(c"abc".as_ptr()),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
+// CHECK-NEXT:         slate_support::c_println!(
 // CHECK-NEXT:             "{} {}",
 // CHECK-NEXT:             shift(b'a' as c_char) as i32,
 // CHECK-NEXT:             count(c"abc".as_ptr() as *const c_char)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             shift(b'a' as c_char) as i32,
+// CHECK-NEXT:             count(c"abc".as_ptr())
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

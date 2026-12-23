@@ -19,8 +19,7 @@ int main(void) {
 // CHECK-NEXT:   two_units.c: [] 1 compiled
 // CHECK-NEXT:   units/two_units_helper.c: [alpha] 2 compiled
 // CHECK-NEXT: total: 6 compiles across 2 targets
-// CHECK-NEXT: unit two_units: 7 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit two_units: 6 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: unit two_units_helper: 4 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:helper: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
@@ -35,9 +34,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "two_units_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_two_units_helper;
@@ -64,17 +60,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         shared_common = 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), helper(10)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", unsafe { helper(10) });
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { helper(10) });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

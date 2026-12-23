@@ -19,7 +19,7 @@ int main(void) {
 // CHECK-NEXT:   flush_value_writers.c: [] 1 compiled
 // CHECK-NEXT: total: 3 compiles across 3 targets
 // CHECK-NEXT: unit flush_value_writers: 8 items, 4 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 3 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -62,10 +62,7 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("one {}", 1i32);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("one {}", 1i32);
 // CHECK-NEXT:     #[cfg(target_os = "freebsd")]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         if (unsafe { __isthreaded }) == 0 {
@@ -78,49 +75,25 @@ int main(void) {
 // CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(target_os = "freebsd")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::__sputc(b'\n' as i32, slate_support::stdout()) };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"one %d\n".as_ptr(), 1i32) };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { slate_support::putc(b'2' as i32, slate_support::stdout()) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     #[cfg(target_os = "freebsd")]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::__sputc(b'\n' as i32, slate_support::stdout()) };
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { putc_unlocked(b'\n' as i32, slate_support::stdout()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     let written: i32 = unsafe { slate_support::printf(c"three\n".as_ptr()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("written {}", written);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"written %d\n".as_ptr(), written) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("written {}", written);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

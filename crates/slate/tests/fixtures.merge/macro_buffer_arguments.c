@@ -34,8 +34,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_buffer_arguments.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_buffer_arguments: 10 items, 2 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit macro_buffer_arguments: 9 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 3 function-like, 2 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline hoist_split_region: 2
 // CHECK-NEXT:   macro ALIAS_INIT: 2 lifted, inline:
@@ -55,10 +54,6 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use slate_support::size_t;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
@@ -80,24 +75,7 @@ int main(void) {
 // CHECK-NEXT:     let src: u8 = 7;
 // CHECK-NEXT:     let mut e: record = record::ZERO;
 // CHECK-NEXT:     init(&mut e);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 fill_bytes(&src),
-// CHECK-NEXT:                 e.r#type,
-// CHECK-NEXT:                 e.anchor,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {}", fill_bytes(&src), e.r#type, e.anchor);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {} {}", fill_bytes(&src), e.r#type, e.anchor);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -147,5 +125,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: use slate_support::size_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

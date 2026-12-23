@@ -1287,7 +1287,7 @@ fn translate_slate_project(
             explicit_docs_only,
             root.as_deref().filter(|_| !export_dynamic),
             merge::Sections::ByProject,
-            false,
+            None,
             &merge::symbol_owners(&units),
         )
     })?;

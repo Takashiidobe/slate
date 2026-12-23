@@ -70,77 +70,39 @@ int main(void) {
 // CHECK-NEXT:     let p: *const c_char = c"x".as_ptr();
 // CHECK-NEXT:     Tracecv!(i, c"int\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     Tracecv__2!(i > 0, c"bool %d\n".as_ptr() as *mut c_char, i);
-// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         Tracecv!(m, c"long\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         Tracecv!(m, c"long\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     Tracecv__3!(p, c"pointer %s\n".as_ptr() as *mut c_char, p);
 // CHECK-NEXT:     Tracecv__4!(d, c"double\n".as_ptr() as *mut c_char);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 WHEN!(i) as i32,
-// CHECK-NEXT:                 WHEN__3!(i > 0) as i32,
-// CHECK-NEXT:                 WHEN!(m) as i32,
-// CHECK-NEXT:                 WHEN__2!(p) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 EXPLICIT!(i) as i32,
-// CHECK-NEXT:                 EXPLICIT!(m) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), TWICE__2!(i), TWICE!(m)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 UNLESS!(m) as i32,
-// CHECK-NEXT:                 UNLESS__2!(p) as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
+// CHECK-NEXT:         slate_support::c_println!(
 // CHECK-NEXT:             "{} {} {} {}",
 // CHECK-NEXT:             WHEN!(i) as i32,
 // CHECK-NEXT:             WHEN__3!(i > 0) as i32,
 // CHECK-NEXT:             WHEN!(m) as i32,
 // CHECK-NEXT:             WHEN__2!(p) as i32
 // CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{} {}", EXPLICIT!(i) as i32, EXPLICIT!(m) as i32);
-// CHECK-NEXT:         println!("{} {}", TWICE__2!(i), TWICE!(m));
-// CHECK-NEXT:         println!("{} {}", UNLESS!(m) as i32, UNLESS__2!(p) as i32);
 // CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {} {}",
+// CHECK-NEXT:             WHEN!(i) as i32,
+// CHECK-NEXT:             WHEN__3!(i > 0) as i32,
+// CHECK-NEXT:             WHEN!(m) as i32,
+// CHECK-NEXT:             WHEN__2!(p) as i32
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!("{} {}", EXPLICIT!(i) as i32, EXPLICIT!(m) as i32);
+// CHECK-NEXT:     slate_support::c_println!("{} {}", TWICE__2!(i), TWICE!(m));
+// CHECK-NEXT:     slate_support::c_println!("{} {}", UNLESS!(m) as i32, UNLESS__2!(p) as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

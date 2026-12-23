@@ -751,7 +751,7 @@ literal, with no macro wrap on the way. The fact carries:
 
 A `printf` or `puts` argument that a print macro will show (`PrintfFormat`) also
 counts as a string read, with `Known::Printf` as its reader. Lowering keeps such a
-local a `&CStr` where it cannot print from Rust (Windows, `no_std`), since the C
+local a `&CStr` where it cannot print from Rust (`no_std`), since the C
 call still needs a pointer. Locals declared by a switch or dispatch region stay raw
 pointers and get no view.
 

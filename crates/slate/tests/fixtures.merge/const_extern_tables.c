@@ -36,7 +36,6 @@ int main(void) {
 // CHECK-NEXT:   units/const_extern_tables_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
 // CHECK-NEXT: unit const_extern_tables: 11 items, 1 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit const_extern_tables_helper: 11 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
@@ -126,57 +125,21 @@ int main(void) {
 // CHECK-NEXT:     let tail: *const i32 = unsafe {
 // CHECK-NEXT:         (core::ptr::addr_of!(lengths) as *const i32).add(1)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 *(core::ptr::addr_of!(lengths) as *const i32).add(0),
-// CHECK-NEXT:                 *tail,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%s %s\n".as_ptr(), names[0], names[2]) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 sum(length_desc.bits, length_desc.count),
-// CHECK-NEXT:                 limit,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { *(core::ptr::addr_of!(lengths) as *const i32).add(0) },
-// CHECK-NEXT:             unsafe { *tail }
-// CHECK-NEXT:         );
-// CHECK-NEXT:         slate_support::c_println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { slate_support::c_text(names[0]) },
-// CHECK-NEXT:             unsafe { slate_support::c_text(names[2]) }
-// CHECK-NEXT:         );
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { sum(length_desc.bits, length_desc.count) },
-// CHECK-NEXT:             unsafe { limit }
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { *(core::ptr::addr_of!(lengths) as *const i32).add(0) },
+// CHECK-NEXT:         unsafe { *tail }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(names[0]) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(names[2]) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { sum(length_desc.bits, length_desc.count) },
+// CHECK-NEXT:         unsafe { limit }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
