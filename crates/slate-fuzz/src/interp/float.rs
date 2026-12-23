@@ -387,89 +387,6 @@ fn complex_div<S: Semantics>(
     [re, im]
 }
 
-#[cfg(test)]
-mod complex_tests {
-    use super::*;
-
-    #[test]
-    fn complex_operations_cover_all_binary_formats() {
-        fn check<S: Semantics>(format: FloatType) {
-            let f = |n| FloatVal::new(format, IeeeFloat::<S>::from_u128(n).value.to_bits());
-            let left = [f(4), f(2)];
-            let right = [f(6), f(3)];
-            let product = complex_mul_div(
-                ArithOp::Mul,
-                left,
-                right,
-                ComplexRange::Full,
-                Round::NearestTiesToEven,
-            )
-            .unwrap();
-            assert_eq!(product, [f(18), f(24)]);
-            let quotient = complex_mul_div(
-                ArithOp::Div,
-                product,
-                right,
-                ComplexRange::Full,
-                Round::NearestTiesToEven,
-            )
-            .unwrap();
-            assert_eq!(quotient, left);
-        }
-        check::<BFloatS>(FloatType::BF16);
-        check::<HalfS>(FloatType::F16);
-        check::<SingleS>(FloatType::F32);
-        check::<DoubleS>(FloatType::F64);
-        check::<X87DoubleExtendedS>(FloatType::F80);
-        check::<QuadS>(FloatType::F128);
-    }
-
-    #[test]
-    fn complex_multiply_obeys_rounding() {
-        let f = |bits| FloatVal::new(FloatType::F32, bits);
-        let left = [f(0x3f800000), f(0x33800000)];
-        let right = [f(0x3f800000), f(0x3f800000)];
-        for range in [
-            ComplexRange::Basic,
-            ComplexRange::Improved,
-            ComplexRange::Full,
-        ] {
-            let nearest =
-                complex_mul_div(ArithOp::Mul, left, right, range, Round::NearestTiesToEven)
-                    .unwrap();
-            let up =
-                complex_mul_div(ArithOp::Mul, left, right, range, Round::TowardPositive).unwrap();
-            assert_eq!(nearest[1].bits, 0x3f800000);
-            assert_eq!(up[1].bits, 0x3f800001);
-        }
-    }
-
-    #[test]
-    fn full_division_scales_with_environment_rounding() {
-        let f = |bits| FloatVal::new(FloatType::F32, bits);
-        let left = [f(1), f(0)];
-        let right = [f(0x40000000), f(0)];
-        let nearest = complex_mul_div(
-            ArithOp::Div,
-            left,
-            right,
-            ComplexRange::Full,
-            Round::NearestTiesToEven,
-        )
-        .unwrap();
-        let up = complex_mul_div(
-            ArithOp::Div,
-            left,
-            right,
-            ComplexRange::Full,
-            Round::TowardPositive,
-        )
-        .unwrap();
-        assert_eq!(nearest[0].bits, 0);
-        assert_eq!(up[0].bits, 1);
-    }
-}
-
 pub fn fma(a: FloatVal, b: FloatVal, c: FloatVal, round: Round) -> Result<FloatVal, Stop> {
     if a.format != b.format || a.format != c.format {
         return unsupported("mismatched fma operand formats");
@@ -715,5 +632,88 @@ fn dispatch_format_edges(format: FloatType) -> Vec<FloatVal> {
         FloatType::F80 => build::<X87DoubleExtendedS>(format),
         FloatType::F128 => build::<QuadS>(format),
         FloatType::D32 | FloatType::D64 | FloatType::D128 => Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod complex_tests {
+    use super::*;
+
+    #[test]
+    fn complex_operations_cover_all_binary_formats() {
+        fn check<S: Semantics>(format: FloatType) {
+            let f = |n| FloatVal::new(format, IeeeFloat::<S>::from_u128(n).value.to_bits());
+            let left = [f(4), f(2)];
+            let right = [f(6), f(3)];
+            let product = complex_mul_div(
+                ArithOp::Mul,
+                left,
+                right,
+                ComplexRange::Full,
+                Round::NearestTiesToEven,
+            )
+            .unwrap();
+            assert_eq!(product, [f(18), f(24)]);
+            let quotient = complex_mul_div(
+                ArithOp::Div,
+                product,
+                right,
+                ComplexRange::Full,
+                Round::NearestTiesToEven,
+            )
+            .unwrap();
+            assert_eq!(quotient, left);
+        }
+        check::<BFloatS>(FloatType::BF16);
+        check::<HalfS>(FloatType::F16);
+        check::<SingleS>(FloatType::F32);
+        check::<DoubleS>(FloatType::F64);
+        check::<X87DoubleExtendedS>(FloatType::F80);
+        check::<QuadS>(FloatType::F128);
+    }
+
+    #[test]
+    fn complex_multiply_obeys_rounding() {
+        let f = |bits| FloatVal::new(FloatType::F32, bits);
+        let left = [f(0x3f800000), f(0x33800000)];
+        let right = [f(0x3f800000), f(0x3f800000)];
+        for range in [
+            ComplexRange::Basic,
+            ComplexRange::Improved,
+            ComplexRange::Full,
+        ] {
+            let nearest =
+                complex_mul_div(ArithOp::Mul, left, right, range, Round::NearestTiesToEven)
+                    .unwrap();
+            let up =
+                complex_mul_div(ArithOp::Mul, left, right, range, Round::TowardPositive).unwrap();
+            assert_eq!(nearest[1].bits, 0x3f800000);
+            assert_eq!(up[1].bits, 0x3f800001);
+        }
+    }
+
+    #[test]
+    fn full_division_scales_with_environment_rounding() {
+        let f = |bits| FloatVal::new(FloatType::F32, bits);
+        let left = [f(1), f(0)];
+        let right = [f(0x40000000), f(0)];
+        let nearest = complex_mul_div(
+            ArithOp::Div,
+            left,
+            right,
+            ComplexRange::Full,
+            Round::NearestTiesToEven,
+        )
+        .unwrap();
+        let up = complex_mul_div(
+            ArithOp::Div,
+            left,
+            right,
+            ComplexRange::Full,
+            Round::TowardPositive,
+        )
+        .unwrap();
+        assert_eq!(nearest[0].bits, 0);
+        assert_eq!(up[0].bits, 1);
     }
 }

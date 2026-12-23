@@ -740,7 +740,7 @@ fn fuzz_inner(
                      replay: slate-fuzz fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
                      shrunk: {evals} evals\n\
                      --- IR ---\n{}{lifted}",
-                    shrunk.display(false)
+                    shrunk.display(false).with_sequencing(true)
                 ));
             }
         }
@@ -828,7 +828,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                     failures.push(format!(
                         "{}: {violation} (shrunk in {evals} evals)\n--- IR ---\n{}{lifted}",
                         fixture.display(),
-                        shrunk.display(false)
+                        shrunk.display(false).with_sequencing(true)
                     ));
                 }
             }

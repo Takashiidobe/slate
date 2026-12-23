@@ -354,7 +354,17 @@ impl fmt::Display for Value {
 pub struct Annotations<'a> {
     pub metadata: Option<&'a Metadata>,
     pub macros: Option<&'a MacroInvocations>,
+    pub sequencing: bool,
     pub(crate) block_functions: Option<&'a std::cell::RefCell<Vec<String>>>,
+}
+
+impl Annotations<'_> {
+    pub(crate) fn within_place(self) -> Self {
+        Self {
+            sequencing: self.sequencing,
+            ..Self::default()
+        }
+    }
 }
 
 pub struct DisplayValue<'a> {
@@ -989,6 +999,7 @@ impl Value {
         }?;
         module_print::metadata(f, metadata, self.node.id)?;
         module_print::macro_sites(f, metadata, &self.node)?;
+        module_print::sequencing(f, metadata, "sequencing", &self.node)?;
         if show_spans {
             module_print::locations(f, self.node.spelling, self.node.expansion)?;
         }

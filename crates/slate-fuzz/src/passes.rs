@@ -665,8 +665,8 @@ fn fuzz_fixtures(
                     fixture.display(),
                     step.pass,
                     slot_name(step.slot),
-                    shrunk_src.display(false),
-                    shrunk_tgt.display(false),
+                    shrunk_src.display(false).with_sequencing(true),
+                    shrunk_tgt.display(false).with_sequencing(true),
                 ));
                 continue;
             }
@@ -716,8 +716,8 @@ fn fuzz_fixtures(
                             fixture.display(),
                             step.pass,
                             slot_name(step.slot),
-                            shrunk_src.display(false),
-                            shrunk_tgt.display(false),
+                            shrunk_src.display(false).with_sequencing(true),
+                            shrunk_tgt.display(false).with_sequencing(true),
                         ));
                     }
                 }
@@ -842,8 +842,8 @@ fn fuzz_inner(
                      --- target ---\n{}",
                     step.pass,
                     slot_name(step.slot),
-                    shrunk_src.display(false),
-                    shrunk_tgt.display(false)
+                    shrunk_src.display(false).with_sequencing(true),
+                    shrunk_tgt.display(false).with_sequencing(true)
                 ));
             }
             for (name, verdict) in &step.verdicts {
@@ -890,8 +890,8 @@ fn fuzz_inner(
                              --- target ---\n{}{lifted}",
                             step.pass,
                             slot_name(step.slot),
-                            shrunk_src.display(false),
-                            shrunk_tgt.display(false)
+                            shrunk_src.display(false).with_sequencing(true),
+                            shrunk_tgt.display(false).with_sequencing(true)
                         ));
                     }
                 }

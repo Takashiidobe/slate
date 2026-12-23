@@ -435,9 +435,10 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
                                 [("source", &source.module), ("target", &target.module)]
                             {
                                 let path = dir.join(format!("{stem}.{name}.{suffix}.ir"));
-                                if let Err(error) =
-                                    std::fs::write(&path, module.display(false).to_string())
-                                {
+                                if let Err(error) = std::fs::write(
+                                    &path,
+                                    module.display(false).with_sequencing(true).to_string(),
+                                ) {
                                     eprintln!("{}: {error}", path.display());
                                 }
                             }
@@ -657,7 +658,7 @@ fn check_passes(path: &Path, raw: Vec<String>) -> ExitCode {
             println!("  @{name}: {line}");
         }
         if dump {
-            println!("{}", step.target.display(false));
+            println!("{}", step.target.display(false).with_sequencing(true));
         }
         if pipeline {
             prev = Some(step.target);

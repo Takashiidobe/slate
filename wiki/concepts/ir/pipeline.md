@@ -270,6 +270,7 @@ validate unless it is set.
 | `+ --show-metadata`                                | adds the `NodeId`-keyed metadata, nested values included                                   |
 | `+ --show-macros`                                  | adds `[macro=...]` to statements and values, and the invocation table at the module's end  |
 | `+ --show-literals`                                | adds `[literal="..."]` to constants written as a literal other than a plain decimal        |
+| `+ --show-sequencing`                              | adds `[sequencing="..."]` operand-group markers, which parse back                          |
 | `+ --compact-ir`                                   | hides conversion reasons, operation policies, and call signatures (print only)             |
 | `+ --show-spans`                                   | adds `[spelling=file:offset+len, expansion=file:offset+len]` to each type, global and function |
 | `parse src.c --dump-ir-types --show-metadata`      | aliases and function signatures, without lowering bodies                                   |

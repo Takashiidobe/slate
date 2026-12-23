@@ -12,9 +12,9 @@ fn fixtures(kind: &str) -> Vec<PathBuf> {
         .flatten()
         .map(|entry| entry.path())
         .filter(|path| {
-            path.extension()
-                .is_some_and(|extension| extension == "c" || (kind == "lift" && extension == "ir"))
-                && !path.to_string_lossy().ends_with(".tgt.c")
+            path.extension().is_some_and(|extension| {
+                extension == "c" || (matches!(kind, "lift" | "interp") && extension == "ir")
+            }) && !path.to_string_lossy().ends_with(".tgt.c")
         })
         .collect();
     fixtures.sort();

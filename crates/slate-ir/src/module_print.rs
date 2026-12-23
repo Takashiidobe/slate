@@ -21,6 +21,7 @@ pub struct DisplayModule<'a> {
     show_macros: bool,
     show_literals: bool,
     show_c_spellings: bool,
+    show_sequencing: bool,
     compact: bool,
 }
 
@@ -34,6 +35,7 @@ impl Module {
             show_macros: false,
             show_literals: false,
             show_c_spellings: true,
+            show_sequencing: false,
             compact: false,
         }
     }
@@ -67,6 +69,11 @@ impl DisplayModule<'_> {
 
     pub fn with_c_spellings(mut self, show_c_spellings: bool) -> Self {
         self.show_c_spellings = show_c_spellings;
+        self
+    }
+
+    pub fn with_sequencing(mut self, show_sequencing: bool) -> Self {
+        self.show_sequencing = show_sequencing;
         self
     }
 }
@@ -184,6 +191,22 @@ pub(super) fn metadata(
     Ok(())
 }
 
+pub(super) fn sequencing<T>(
+    f: &mut fmt::Formatter<'_>,
+    table: Annotations<'_>,
+    key: &str,
+    span: &Span<T>,
+) -> fmt::Result {
+    let Some(markers) = span.sequencing.as_ref().filter(|_| table.sequencing) else {
+        return Ok(());
+    };
+    write!(f, " [{key}=\"")?;
+    for (index, marker) in markers.iter().enumerate() {
+        write!(f, "{}{marker}", if index > 0 { " " } else { "" })?;
+    }
+    f.write_str("\"]")
+}
+
 pub(super) fn macro_sites<T>(
     f: &mut fmt::Formatter<'_>,
     table: Annotations<'_>,
@@ -286,6 +309,7 @@ struct Printer<'a> {
     c_types: Option<&'a CTypeTable>,
     comments: Option<&'a Comments>,
     show_comments: bool,
+    sequencing: bool,
     compact: bool,
     block_functions: RefCell<Vec<String>>,
 }
@@ -346,6 +370,7 @@ impl DisplayModule<'_> {
             c_types: self.show_c_spellings.then_some(&self.module.c_types),
             comments: self.show_comments.then_some(&self.module.comments),
             show_comments: self.show_comments,
+            sequencing: self.show_sequencing,
             compact: self.compact,
             block_functions: RefCell::default(),
         }
@@ -385,6 +410,7 @@ pub(super) fn block_function(
             c_types: None,
             comments: None,
             show_comments: false,
+            sequencing: table.sequencing,
             compact,
             block_functions: RefCell::default(),
         },
@@ -412,6 +438,7 @@ impl fmt::Display for StatementLines<'_> {
             c_types: None,
             comments: None,
             show_comments: false,
+            sequencing: false,
             compact: false,
             block_functions: RefCell::default(),
         }
@@ -430,6 +457,7 @@ impl Printer<'_> {
         Annotations {
             metadata: self.metadata,
             macros: self.macros,
+            sequencing: self.sequencing,
             block_functions: Some(&self.block_functions),
         }
     }
@@ -440,7 +468,8 @@ impl Printer<'_> {
         statement: &Span<Statement>,
     ) -> fmt::Result {
         metadata(f, self.table(), statement.id)?;
-        macro_sites(f, self.table(), statement)
+        macro_sites(f, self.table(), statement)?;
+        sequencing(f, self.table(), "statement_sequencing", statement)
     }
 
     fn owned(

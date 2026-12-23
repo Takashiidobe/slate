@@ -855,6 +855,10 @@ c_type   = '[c=' string ']' ;                (* always, when spelling differs fr
 macro_site = "[macro=" c_identifier "#" digits " " ( "body" | "arg" digits ) "]" ;
 macro_cast = '[macro_cast="' integer_type '"]' ;  (* only with --show-macros *)
 literal_spelling = "[literal=" string "]" ;  (* only with --show-literals *)
+sequencing = ( '[sequencing="' | '[statement_sequencing="' ) marker { " " marker } '"]' ;
+                                             (* only with --show-sequencing *)
+marker     = "begin#" digits | "operand#" digits "." digits | "store#" digits
+           | "completed#" digits | "call" ;
 
 macro_definition = "macro_definition #" digits " " c_identifier
                    [ "(" [ c_identifier { ", " c_identifier } ] ")" ] [ " [variadic]" ]
@@ -892,6 +896,13 @@ range            = digits "+" digits ;
   position, and holds the source token
   ([literal spellings](ir/types.md#literal-spellings)).
 
+- `sequencing` follows a value and `statement_sequencing` ends a statement's
+  metadata, so an expression statement's own markers stay apart from its value's.
+  The number after `#` is the operand group and the one after `.` the operand
+  index ([unsequenced effects](ir/control-flow.md#unsequenced-effects-follow-clang)).
+  Unlike other metadata, `parse_module` reads both back. Values inside a dynamic
+  memory order or sync scope print without theirs.
+
 - `c_type` follows a value, record field, parameter, declaration, or `write`, in
   the same position as metadata. A `let` can print two: its initializer's and
   its own. A `write` can too: its value's and its place's
@@ -925,7 +936,7 @@ default form shows and nothing else:
 
 - NodeIds are fresh. Metadata, C types, macros, comments and literal spellings
   are empty; `[c="..."]` and other `[key="..."]` metadata are accepted and
-  dropped. `zero_init_padding_bits = standard;` is also accepted when written
+  dropped, except the sequencing markers `--show-sequencing` prints. `zero_init_padding_bits = standard;` is also accepted when written
   explicitly.
 - The target comes from `TargetInfo::for_triple` on the `target` string; the
   printed facts override it, so a hand-written target block may omit the
@@ -944,5 +955,5 @@ default form shows and nothing else:
 `slate-parser ... --dump-ir --check-ir-roundtrip` prints, parses and prints the
 module again and fails on any difference or parse error other than
 `Unsupported`; the slate-parser FileCheck harness passes it on every IR
-fixture. Set `SLATE_IR_ROUNDTRIP_LOG=<file>` to append each `Unsupported`
+fixture. The check prints sequencing markers even when the dump does not. Set `SLATE_IR_ROUNDTRIP_LOG=<file>` to append each `Unsupported`
 reason to a file, to measure coverage.

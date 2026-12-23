@@ -103,6 +103,50 @@ pub enum Sequencing {
     BuiltinCall,
 }
 
+impl std::fmt::Display for Sequencing {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Begin(group) => write!(f, "begin#{group}"),
+            Self::Operand { group, index } => write!(f, "operand#{group}.{index}"),
+            Self::AssignmentStore(group) => write!(f, "store#{group}"),
+            Self::CompletedBeforeResult(group) => write!(f, "completed#{group}"),
+            Self::BuiltinCall => f.write_str("call"),
+        }
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("unknown sequencing marker `{0}`")]
+pub struct UnknownSequencing(String);
+
+impl std::str::FromStr for Sequencing {
+    type Err = UnknownSequencing;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        let parse = || {
+            if text == "call" {
+                return Some(Self::BuiltinCall);
+            }
+            let (kind, group) = text.split_once('#')?;
+            if kind == "operand" {
+                let (group, index) = group.split_once('.')?;
+                return Some(Self::Operand {
+                    group: group.parse().ok()?,
+                    index: index.parse().ok()?,
+                });
+            }
+            let group = group.parse().ok()?;
+            match kind {
+                "begin" => Some(Self::Begin(group)),
+                "store" => Some(Self::AssignmentStore(group)),
+                "completed" => Some(Self::CompletedBeforeResult(group)),
+                _ => None,
+            }
+        };
+        parse().ok_or_else(|| UnknownSequencing(text.to_owned()))
+    }
+}
+
 #[derive(Clone, PartialEq, Eq)]
 pub struct Span<T> {
     pub id: NodeId,

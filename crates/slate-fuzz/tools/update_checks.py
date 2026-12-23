@@ -20,7 +20,7 @@ RUNS = {
     "lift": [("interp", "CHECK"), ("lift", "LIFT")],
     "lift_reject": [("lift", "LIFT")],
 }
-SUFFIXES = {"interp": [".c"], "refine": [".c"], "lift": [".c", ".ir"], "lift_reject": [".c"]}
+SUFFIXES = {"interp": [".c", ".ir"], "refine": [".c"], "lift": [".c", ".ir"], "lift_reject": [".c"]}
 
 
 def run(fixture: Path, command: str, args: list[str]) -> str:

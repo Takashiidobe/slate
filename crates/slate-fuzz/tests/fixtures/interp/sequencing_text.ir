@@ -1,0 +1,142 @@
+// INTERP-ONLY
+
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = promote;
+    fn %0 @digits(%1 a: i32, %2 b: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
+        return add<i32, overflow=ub>(mul<i32, overflow=ub>(const<i32>(10), read<i32>(%1)), read<i32>(%2));
+    }
+    fn %3 @identity(%4 n: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
+        return read<i32>(%4);
+    }
+    fn %5 @assign(%6 p: ptr<i32>, %7 q: ptr<i32>) -> void [linkage=internal] [fallthrough=ret_void] {
+        let %48: ptr<i32> [synthetic] = read<ptr<i32>>(%7) [statement_sequencing="operand#0.1 begin#0"];
+        let %49: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%48))) [statement_sequencing="operand#0.1"];
+        let %50: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%49), const<i32>(1)) [statement_sequencing="operand#0.1"];
+        write<i32>(deref(read<ptr<i32>>(%48)), read<i32>(%50)) [statement_sequencing="operand#0.1"];
+        write<i32>(deref(read<ptr<i32>>(%6) [sequencing="operand#0.0"]), read<i32>(%49) [sequencing="operand#0.1"]) [statement_sequencing="store#0"];
+    }
+    fn %8 @assign_call(%9 p: ptr<i32>, %10 q: ptr<i32>) -> void [linkage=internal] [fallthrough=ret_void] {
+        let %51: ptr<i32> [synthetic] = read<ptr<i32>>(%10) [statement_sequencing="completed#1 operand#1.1 begin#1"];
+        let %52: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%51))) [statement_sequencing="completed#1 operand#1.1"];
+        let %53: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%52), const<i32>(1)) [statement_sequencing="completed#1 operand#1.1"];
+        write<i32>(deref(read<ptr<i32>>(%51)), read<i32>(%53)) [statement_sequencing="completed#1 operand#1.1"];
+        write<i32>(deref(read<ptr<i32>>(%9) [sequencing="operand#1.0"]), call<i32, signature=fn(i32) -> i32>(%3, read<i32>(%52)) [sequencing="completed#1 operand#1.1"]) [statement_sequencing="store#1"];
+    }
+    fn %11 @arguments(%12 p: ptr<i32>, %13 q: ptr<i32>) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
+        let %54: ptr<i32> [synthetic] = read<ptr<i32>>(%12) [statement_sequencing="operand#2.0 begin#2"];
+        let %55: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%54))) [statement_sequencing="operand#2.0"];
+        let %56: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%55), const<i32>(1)) [statement_sequencing="operand#2.0"];
+        write<i32>(deref(read<ptr<i32>>(%54)), read<i32>(%56)) [statement_sequencing="operand#2.0"];
+        let %57: ptr<i32> [synthetic] = read<ptr<i32>>(%13) [statement_sequencing="operand#2.1"];
+        let %58: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%57))) [statement_sequencing="operand#2.1"];
+        let %59: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%58), const<i32>(1)) [statement_sequencing="operand#2.1"];
+        write<i32>(deref(read<ptr<i32>>(%57)), read<i32>(%59)) [statement_sequencing="operand#2.1"];
+        return call<i32, signature=fn(i32, i32) -> i32>(%0, read<i32>(%55) [sequencing="operand#2.0"], read<i32>(%58) [sequencing="operand#2.1"]);
+    }
+    fn %14 @subscript(%15 a: ptr<i32>, %16 p: ptr<i32>, %17 q: ptr<i32>) -> void [linkage=internal] [fallthrough=ret_void] {
+        let %60: ptr<i32> [synthetic] = read<ptr<i32>>(%17) [statement_sequencing="completed#3 operand#3.1 begin#3"];
+        let %61: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%60))) [statement_sequencing="completed#3 operand#3.1"];
+        let %62: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%61), const<i32>(1)) [statement_sequencing="completed#3 operand#3.1"];
+        write<i32>(deref(read<ptr<i32>>(%60)), read<i32>(%62)) [statement_sequencing="completed#3 operand#3.1"];
+        write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%15), read<i32>(deref(read<ptr<i32>>(%16)))) [sequencing="operand#3.0"]), call<i32, signature=fn(i32) -> i32>(%3, read<i32>(%61)) [sequencing="completed#3 operand#3.1"]) [statement_sequencing="store#3"];
+    }
+    fn %18 @branch(%19 take: i32, %20 p: ptr<i32>, %21 q: ptr<i32>) -> void [linkage=internal] [fallthrough=ret_void] {
+        let %63: i32 [synthetic] [statement_sequencing="operand#4.1 begin#4"];
+        if ne<i32>(read<i32>(%19), const<i32>(0)) [statement_sequencing="operand#4.1"]
+            let %64: ptr<i32> [synthetic] = read<ptr<i32>>(%21);
+            let %65: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%64)));
+            let %66: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%65), const<i32>(1));
+            write<i32>(deref(read<ptr<i32>>(%64)), read<i32>(%66));
+            write<i32>(%63, read<i32>(%65));
+        else
+            write<i32>(%63, const<i32>(9));
+        write<i32>(deref(read<ptr<i32>>(%20) [sequencing="operand#4.0"]), read<i32>(%63) [sequencing="operand#4.1"]) [statement_sequencing="store#4"];
+    }
+    fn %22 @aliasing_assignment() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %23 i: i32 [storage=automatic] = const<i32>(1);
+        call<void, signature=fn(ptr<i32>, ptr<i32>) -> void>(%5, addr_of<ptr<i32>>(%23), addr_of<ptr<i32>>(%23));
+        return read<i32>(%23);
+    }
+    fn %24 @disjoint_assignment() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %25 i: i32 [storage=automatic] = const<i32>(1);
+        let %26 j: i32 [storage=automatic] = const<i32>(2);
+        call<void, signature=fn(ptr<i32>, ptr<i32>) -> void>(%5, addr_of<ptr<i32>>(%25), addr_of<ptr<i32>>(%26));
+        return call<i32, signature=fn(i32, i32) -> i32>(%0, read<i32>(%25), read<i32>(%26));
+    }
+    fn %27 @aliasing_call_assignment() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %28 i: i32 [storage=automatic] = const<i32>(1);
+        call<void, signature=fn(ptr<i32>, ptr<i32>) -> void>(%8, addr_of<ptr<i32>>(%28), addr_of<ptr<i32>>(%28));
+        return read<i32>(%28);
+    }
+    fn %29 @aliasing_arguments() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %30 i: i32 [storage=automatic] = const<i32>(1);
+        return call<i32, signature=fn(ptr<i32>, ptr<i32>) -> i32>(%11, addr_of<ptr<i32>>(%30), addr_of<ptr<i32>>(%30));
+    }
+    fn %31 @disjoint_arguments() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %32 i: i32 [storage=automatic] = const<i32>(1);
+        let %33 j: i32 [storage=automatic] = const<i32>(2);
+        return call<i32, signature=fn(ptr<i32>, ptr<i32>) -> i32>(%11, addr_of<ptr<i32>>(%32), addr_of<ptr<i32>>(%33));
+    }
+    fn %34 @aliasing_subscript() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %35 a: array<i32, 4> [storage=automatic] [align=16] = aggregate<array<i32, 4>, zero_fill=true>(index0 = const<i32>(0));
+        let %36 i: i32 [storage=automatic] = const<i32>(1);
+        call<void, signature=fn(ptr<i32>, ptr<i32>, ptr<i32>) -> void>(%14, array_decay<ptr<i32>, length=Some(4)>(%35), addr_of<ptr<i32>>(%36), addr_of<ptr<i32>>(%36));
+        return read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(4)>(%35), const<i32>(1))));
+    }
+    fn %37 @disjoint_subscript() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %38 a: array<i32, 4> [storage=automatic] [align=16] = aggregate<array<i32, 4>, zero_fill=true>(index0 = const<i32>(0));
+        let %39 i: i32 [storage=automatic] = const<i32>(1);
+        let %40 j: i32 [storage=automatic] = const<i32>(7);
+        call<void, signature=fn(ptr<i32>, ptr<i32>, ptr<i32>) -> void>(%14, array_decay<ptr<i32>, length=Some(4)>(%38), addr_of<ptr<i32>>(%39), addr_of<ptr<i32>>(%40));
+        return call<i32, signature=fn(i32, i32) -> i32>(%0, read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(4)>(%38), const<i32>(1)))), read<i32>(%40));
+    }
+    fn %41 @taken_branch() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %42 i: i32 [storage=automatic] = const<i32>(1);
+        call<void, signature=fn(i32, ptr<i32>, ptr<i32>) -> void>(%18, const<i32>(1), addr_of<ptr<i32>>(%42), addr_of<ptr<i32>>(%42));
+        return read<i32>(%42);
+    }
+    fn %43 @skipped_branch() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %44 i: i32 [storage=automatic] = const<i32>(1);
+        call<void, signature=fn(i32, ptr<i32>, ptr<i32>) -> void>(%18, const<i32>(0), addr_of<ptr<i32>>(%44), addr_of<ptr<i32>>(%44));
+        return read<i32>(%44);
+    }
+    fn %45 @builtin_call() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %46 i: i32 [storage=automatic] = const<i32>(1);
+        let %47 p: ptr<i32> [storage=automatic] = addr_of<ptr<i32>>(%46);
+        let %67: i32 [synthetic] = update<i32, result=old, atomic=seq_cst>(deref(addr_of<ptr<i32>>(%46)), add<i32, overflow=wrap>(old<i32>, const<i32>(1))) [sequencing="call"] [statement_sequencing="completed#5 operand#5.1 begin#5"];
+        write<i32>(deref(read<ptr<i32>>(%47) [sequencing="operand#5.0"]), read<i32>(%67) [sequencing="completed#5 operand#5.1"]) [statement_sequencing="store#5"];
+        return read<i32>(%46);
+    }
+}
+
+// CHECK: @aliasing_assignment: ub unsequenced-access in expression
+// CHECK-NEXT: @disjoint_assignment: return i32 23
+// CHECK-NEXT: @aliasing_call_assignment: return i32 1
+// CHECK-NEXT: @aliasing_arguments: ub unsequenced-access in expression
+// CHECK-NEXT: @disjoint_arguments: return i32 12
+// CHECK-NEXT: @aliasing_subscript: ub unsequenced-access in expression
+// CHECK-NEXT: @disjoint_subscript: return i32 78
+// CHECK-NEXT: @taken_branch: ub unsequenced-access in expression
+// CHECK-NEXT: @skipped_branch: return i32 9
+// CHECK-NEXT: @builtin_call: return i32 1

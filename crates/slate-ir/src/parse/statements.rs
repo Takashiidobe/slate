@@ -109,6 +109,13 @@ impl Parser<'_> {
     }
 
     fn statement(&mut self, indent: usize) -> Result<Span<Statement>> {
+        let outer = self.statement_sequencing.len();
+        let mut statement = self.statement_core(indent)?;
+        statement.sequencing = self.statement_sequencing.drain(outer..).next();
+        Ok(statement)
+    }
+
+    fn statement_core(&mut self, indent: usize) -> Result<Span<Statement>> {
         self.cur.indent(indent)?;
         let start = self.cur.pos();
         if self.cur.eat(";") {

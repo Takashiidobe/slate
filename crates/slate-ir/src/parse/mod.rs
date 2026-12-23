@@ -3,7 +3,7 @@ mod statements;
 mod types;
 mod values;
 
-use crate::ast::{FileId, Loc, SmeAttribute, SmeKind, Span};
+use crate::ast::{FileId, Loc, Sequencing, SmeAttribute, SmeKind, Span, UnknownSequencing};
 use crate::options::{CodeModel, Instrumentation, Pic, StackProtector};
 use crate::target_info::{Endian, LongDoubleFormat, ScalarKey, StorageLayout, TargetInfo};
 use crate::{
@@ -16,6 +16,7 @@ use crate::{
 };
 use cursor::{Cursor, Result};
 use foldhash::HashMap;
+use std::sync::Arc;
 
 /// An error in printed IR text; attach the text with `miette::Report::with_source_code`.
 #[derive(Debug, thiserror::Error, miette::Diagnostic)]
@@ -54,6 +55,7 @@ struct Parser<'a> {
     env: Env,
     convention: AbiConvention,
     max_binding: u32,
+    statement_sequencing: Vec<Arc<Vec<Sequencing>>>,
 }
 
 fn span<T>(value: T) -> Span<T> {
@@ -77,6 +79,7 @@ impl<'a> Parser<'a> {
             env,
             convention: AbiConvention::SysV64,
             max_binding: 0,
+            statement_sequencing: Vec::new(),
         }
     }
 
@@ -107,14 +110,35 @@ impl<'a> Parser<'a> {
     }
 
     fn skip_metadata(&mut self) -> Result<()> {
+        self.value_sequencing().map(drop)
+    }
+
+    fn value_sequencing(&mut self) -> Result<Option<Arc<Vec<Sequencing>>>> {
+        let mut sequencing = None;
         while self.at_metadata() {
             self.cur.expect("[")?;
-            self.cur.word()?;
+            let key = self.cur.word()?;
             self.cur.expect("=")?;
-            self.cur.string()?;
+            let text = self.cur.string()?;
+            match key {
+                "sequencing" => sequencing = Some(self.markers(&text)?),
+                "statement_sequencing" => {
+                    let markers = self.markers(&text)?;
+                    self.statement_sequencing.push(markers);
+                }
+                _ => {}
+            }
             self.cur.expect("]")?;
         }
-        Ok(())
+        Ok(sequencing)
+    }
+
+    fn markers(&self, text: &str) -> Result<Arc<Vec<Sequencing>>> {
+        text.split_whitespace()
+            .map(str::parse)
+            .collect::<std::result::Result<_, _>>()
+            .map(Arc::new)
+            .map_err(|error: UnknownSequencing| self.cur.error(error.to_string()))
     }
 
     fn storage_attribute(&mut self) -> Result<StorageDuration> {

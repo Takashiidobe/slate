@@ -362,11 +362,12 @@ impl Place {
         compact: bool,
         table: Annotations<'_>,
     ) -> std::fmt::Result {
+        let nested = |value| {
+            Value::display_metadata(value, false, table.within_place()).with_compact(compact)
+        };
         match &self.kind {
             PlaceKind::Binding(id) => write!(f, "%{}", id.0),
-            PlaceKind::Deref(value) => {
-                write!(f, "deref({})", value.display(false).with_compact(compact))
-            }
+            PlaceKind::Deref(value) => write!(f, "deref({})", nested(value)),
             PlaceKind::CompoundLiteral {
                 object,
                 storage,
@@ -386,32 +387,24 @@ impl Place {
                 if let Some(alignment) = alignment {
                     write!(f, " [align={alignment}]")?;
                 }
-                write!(f, " = {}", initializer.display(false).with_compact(compact))
+                write!(f, " = {}", nested(initializer))
             }
             PlaceKind::Temporary {
                 object,
                 initializer,
-            } => write!(
-                f,
-                "temporary %{} = {}",
-                object.0,
-                initializer.display(false).with_compact(compact)
-            ),
+            } => write!(f, "temporary %{} = {}", object.0, nested(initializer)),
             PlaceKind::ComplexPart { base, imaginary } => {
                 f.write_str(if *imaginary { "imag(" } else { "real(" })?;
                 base.format(f, compact, table)?;
                 f.write_str(")")
             }
-            PlaceKind::Index { base, index } => write!(
-                f,
-                "index({}, {})",
-                base.display(false).with_compact(compact),
-                index.display(false).with_compact(compact)
-            ),
+            PlaceKind::Index { base, index } => {
+                write!(f, "index({}, {})", nested(base), nested(index))
+            }
             PlaceKind::Lane { base, index } => {
                 f.write_str("lane(")?;
                 base.format(f, compact, table)?;
-                write!(f, ", {})", index.display(false).with_compact(compact))
+                write!(f, ", {})", nested(index))
             }
             PlaceKind::Swizzle { base, lanes } => {
                 let lanes: Vec<String> = lanes.iter().map(u32::to_string).collect();

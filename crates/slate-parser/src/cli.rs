@@ -25,8 +25,9 @@ pub fn disable_diagnostics_color() {
 }
 
 fn check_roundtrip(module: &slate_ir::Module) -> miette::Result<()> {
-    let printed = module.display(false).to_string();
-    let expected = module.display(false).with_c_spellings(false).to_string();
+    let display = || module.display(false).with_sequencing(true);
+    let printed = display().to_string();
+    let expected = display().with_c_spellings(false).to_string();
     let parsed = match slate_ir::parse::parse_module(&printed) {
         Ok(parsed) => parsed,
         Err(error @ slate_ir::parse::ParseError::Unsupported { .. }) => {
@@ -46,7 +47,7 @@ fn check_roundtrip(module: &slate_ir::Module) -> miette::Result<()> {
                 .with_source_code(printed));
         }
     };
-    let reprinted = parsed.to_string();
+    let reprinted = parsed.display(false).with_sequencing(true).to_string();
     if let Some((line, (want, got))) = expected
         .lines()
         .zip(reprinted.lines())
@@ -93,7 +94,7 @@ pub fn run_with_writers(
     let command = args.next().map(String::as_str);
     if !matches!(command, Some("parse" | "ir" | "pp")) {
         return Err(miette::miette!(
-            "usage: slate-parser <parse|ir|pp> <source.c> (ir also takes printed IR, <file.ir>) [-DNAME] [-UNAME] [-include <file>] [-imacros <file>] [-target=<triple>|-target <triple>] [--flavor=gcc|clang|msvc] [-std=<C standard>] [-I<dir>] [-iquote <dir>] [-isystem <dir>] [-idirafter <dir>] [-nostdlibinc] [-isysroot <dir>|--sysroot=<dir>] [--trace] [--all-declarations] [--show-comments] [--show-ids] [--parse-only] [--sexpr] [--dump-hir] [--dump-ir] [--dump-ir-types] [--dump-ir-expressions] [--dump-ir-names] [--show-spans] [--show-macros] [--show-literals] [--show-metadata] [--compact-ir] [--check-ir-roundtrip]"
+            "usage: slate-parser <parse|ir|pp> <source.c> (ir also takes printed IR, <file.ir>) [-DNAME] [-UNAME] [-include <file>] [-imacros <file>] [-target=<triple>|-target <triple>] [--flavor=gcc|clang|msvc] [-std=<C standard>] [-I<dir>] [-iquote <dir>] [-isystem <dir>] [-idirafter <dir>] [-nostdlibinc] [-isysroot <dir>|--sysroot=<dir>] [--trace] [--all-declarations] [--show-comments] [--show-ids] [--parse-only] [--sexpr] [--dump-hir] [--dump-ir] [--dump-ir-types] [--dump-ir-expressions] [--dump-ir-names] [--show-spans] [--show-macros] [--show-literals] [--show-sequencing] [--show-metadata] [--compact-ir] [--check-ir-roundtrip]"
         ));
     }
     let path = args
@@ -105,6 +106,7 @@ pub fn run_with_writers(
     let mut show_comments = false;
     let mut show_macros = false;
     let mut show_literals = false;
+    let mut show_sequencing = false;
     let mut show_ids = false;
     let mut dump_hir = false;
     let mut dump_ir_expressions = false;
@@ -156,6 +158,9 @@ pub fn run_with_writers(
                 false
             } else if *arg == "--show-literals" {
                 show_literals = true;
+                false
+            } else if *arg == "--show-sequencing" {
+                show_sequencing = true;
                 false
             } else if *arg == "--dump-ir-expressions" {
                 dump_ir_expressions = true;
@@ -235,7 +240,8 @@ pub fn run_with_writers(
             miette::Report::new(error)
                 .with_source_code(miette::NamedSource::new(path, text.clone()))
         })?;
-        write!(stdout, "{module}").map_err(|error| miette::miette!(error))?;
+        let display = module.display(false).with_sequencing(show_sequencing);
+        write!(stdout, "{display}").map_err(|error| miette::miette!(error))?;
         return Ok(());
     }
     let search = compiler_args.search_paths().map_err(miette::Report::new)?;
@@ -298,6 +304,7 @@ pub fn run_with_writers(
             .with_spans(show_spans)
             .with_macros(show_macros)
             .with_literals(show_literals)
+            .with_sequencing(show_sequencing)
             .with_comments(show_comments);
         write!(
             stdout,

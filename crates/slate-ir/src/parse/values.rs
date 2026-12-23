@@ -663,8 +663,8 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn value(&mut self) -> Result<Value> {
-        let value = crate::deep(|| self.value_core())?;
-        self.skip_metadata()?;
+        let mut value = crate::deep(|| self.value_core())?;
+        value.node.sequencing = self.value_sequencing()?;
         Ok(value)
     }
 

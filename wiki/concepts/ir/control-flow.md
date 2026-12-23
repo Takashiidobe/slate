@@ -457,8 +457,9 @@ order to reproduce and the oracles disagree. With `i = 1`, `f(i++, i++)` where
   operand membership when a value spills to a temporary. The interpreter
   compares executed reads and writes in different operands by frame slot or
   allocation and bit range. Each evaluation starts a fresh group, and function
-  bodies run in their own frames. Textual IR support is tracked by
-  slate-xw0x.22.23.12.13.
+  bodies run in their own frames. `--show-sequencing` prints the markers
+  ([grammar](../ir-grammar.md#metadata)); without it, saved IR loses these
+  checks.
 - Assignments use the same groups, with the place as operand 0 and the stored
   value as operand 1. The statement holding the final store is marked
   `AssignmentStore`: it follows both value computations, so it conflicts only
