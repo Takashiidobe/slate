@@ -115,7 +115,24 @@ fn literal(value: &Int) -> Lift<String> {
     let t = c_type(value.ty)?;
     let v = &value.value;
     let i64_min = BigInt::from(i64::MIN);
-    Ok(if *v >= BigInt::from(0) && *v <= BigInt::from(i32::MAX) {
+    Ok(if value.ty.bit_precise && value.ty.width > 128 {
+        let unsigned = unsigned_same(value.ty)?;
+        let mut bits = IntType {
+            signed: false,
+            ..value.ty
+        }
+        .wrap(v);
+        let mut chunks = Vec::new();
+        while bits != BigInt::from(0) {
+            chunks.push(&bits & BigInt::from(u64::MAX));
+            bits >>= 64;
+        }
+        let mut expression = format!("(({unsigned})0)");
+        for chunk in chunks.iter().rev() {
+            expression = format!("(({expression} << 64) | ({unsigned}){chunk}ULL)");
+        }
+        format!("(({t}){expression})")
+    } else if *v >= BigInt::from(0) && *v <= BigInt::from(i32::MAX) {
         format!("(({t}){v})")
     } else if *v == i64_min {
         format!("(({t})(-9223372036854775807LL - 1))")
@@ -1015,6 +1032,29 @@ fn print_result(module: &Module, function: &Function, call: &str) -> Lift<Vec<St
             format!("printf(\"@{name}: return {label} \");"),
             format!("fuzz_print_128({signed}, (unsigned __int128){call});"),
         ],
+        (_, width, signed) if returns.bit_precise => {
+            let c = c_type(returns)?;
+            let unsigned = unsigned_same(returns)?;
+            let mut lines = vec![
+                format!("{c} _wide_result = {call};"),
+                format!("{unsigned} _wide_magnitude = ({unsigned})_wide_result;"),
+                format!("printf(\"@{name}: return {label} \");"),
+            ];
+            if signed {
+                lines.push(
+                    "if (_wide_result < 0) { putchar('-'); _wide_magnitude = -_wide_magnitude; }"
+                        .to_owned(),
+                );
+            }
+            lines.extend([
+                format!("char _wide_digits[{}];", width + 1),
+                "unsigned _wide_index = 0;".to_owned(),
+                "do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);".to_owned(),
+                "while (_wide_index) putchar(_wide_digits[--_wide_index]);".to_owned(),
+                "putchar('\\n');".to_owned(),
+            ]);
+            lines
+        }
         (_, width, _) => return Err(format!("{width}-bit result")),
     })
 }
@@ -1179,5 +1219,22 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     out.extend(main);
     out.push("    return 0;".to_owned());
     out.push("}".to_owned());
+    let max_width = out
+        .iter()
+        .flat_map(|line| line.split("_BitInt(").skip(1))
+        .filter_map(|rest| rest.split(')').next()?.parse::<u32>().ok())
+        .max()
+        .unwrap_or(0);
+    if max_width > 128 {
+        out.splice(
+            0..0,
+            [
+                format!("#if !defined(__BITINT_MAXWIDTH__) || __BITINT_MAXWIDTH__ < {max_width}"),
+                format!("#error lifted C requires _BitInt({max_width}) support"),
+                "#endif".to_owned(),
+                String::new(),
+            ],
+        );
+    }
     out.join("\n") + "\n"
 }

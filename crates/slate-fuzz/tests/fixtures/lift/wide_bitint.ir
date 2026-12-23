@@ -1,0 +1,138 @@
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = promote;
+    fn %0 @wide_min() -> i129b [linkage=external] [fallthrough=ub_if_used] {
+        return const<i129b>(-340282366920938463463374607431768211456);
+    }
+    fn %1 @wide_max() -> i129b [linkage=external] [fallthrough=ub_if_used] {
+        return const<i129b>(340282366920938463463374607431768211455);
+    }
+    fn %2 @wide_unsigned() -> u257b [linkage=external] [fallthrough=ub_if_used] {
+        return const<u257b>(115792089237316195423570985008687907853950549399482440966384333222776666062921);
+    }
+    fn %3 @wide_negative() -> i257b [linkage=external] [fallthrough=ub_if_used] {
+        return const<i257b>(-1606938044258990275542302374708083540985666368390224603512841);
+    }
+    fn %4 @wide_zero() -> u257b [linkage=external] [fallthrough=ub_if_used] {
+        return const<u257b>(0);
+    }
+}
+
+// CHECK: @wide_min: return i129 -340282366920938463463374607431768211456
+// CHECK-NEXT: @wide_max: return i129 340282366920938463463374607431768211455
+// CHECK-NEXT: @wide_unsigned: return u257 115792089237316195423570985008687907853950549399482440966384333222776666062921
+// CHECK-NEXT: @wide_negative: return i257 -1606938044258990275542302374708083540985666368390224603512841
+// CHECK-NEXT: @wide_zero: return u257 0
+// LIFT: #if !defined(__BITINT_MAXWIDTH__) || __BITINT_MAXWIDTH__ < 257
+// LIFT-NEXT: #error lifted C requires _BitInt(257) support
+// LIFT-NEXT: #endif
+// LIFT-EMPTY:
+// LIFT-NEXT: #include <stdint.h>
+// LIFT-NEXT: #include <stdio.h>
+// LIFT-NEXT: #include <string.h>
+// LIFT-NEXT: #pragma STDC FP_CONTRACT OFF
+// LIFT-EMPTY:
+// LIFT-NEXT: _BitInt(129) wide_min(void);
+// LIFT-NEXT: _BitInt(129) wide_max(void);
+// LIFT-NEXT: unsigned _BitInt(257) wide_unsigned(void);
+// LIFT-NEXT: _BitInt(257) wide_negative(void);
+// LIFT-NEXT: unsigned _BitInt(257) wide_zero(void);
+// LIFT-EMPTY:
+// LIFT-NEXT: _BitInt(129) wide_min(void) {
+// LIFT-NEXT:     return ((_BitInt(129))((((((((unsigned _BitInt(129))0) << 64) | (unsigned _BitInt(129))1ULL) << 64) | (unsigned _BitInt(129))0ULL) << 64) | (unsigned _BitInt(129))0ULL));
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: _BitInt(129) wide_max(void) {
+// LIFT-NEXT:     return ((_BitInt(129))((((((unsigned _BitInt(129))0) << 64) | (unsigned _BitInt(129))18446744073709551615ULL) << 64) | (unsigned _BitInt(129))18446744073709551615ULL));
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: unsigned _BitInt(257) wide_unsigned(void) {
+// LIFT-NEXT:     return ((unsigned _BitInt(257))((((((((((((unsigned _BitInt(257))0) << 64) | (unsigned _BitInt(257))1ULL) << 64) | (unsigned _BitInt(257))0ULL) << 64) | (unsigned _BitInt(257))2ULL) << 64) | (unsigned _BitInt(257))0ULL) << 64) | (unsigned _BitInt(257))73ULL));
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: _BitInt(257) wide_negative(void) {
+// LIFT-NEXT:     return ((_BitInt(257))((((((((((((unsigned _BitInt(257))0) << 64) | (unsigned _BitInt(257))1ULL) << 64) | (unsigned _BitInt(257))18446744073709551359ULL) << 64) | (unsigned _BitInt(257))18446744073709551614ULL) << 64) | (unsigned _BitInt(257))18446744073709551615ULL) << 64) | (unsigned _BitInt(257))18446744073709551607ULL));
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: unsigned _BitInt(257) wide_zero(void) {
+// LIFT-NEXT:     return ((unsigned _BitInt(257))((unsigned _BitInt(257))0));
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int main(int argc, char **argv) {
+// LIFT-NEXT:     const char *only = argc > 1 ? argv[1] : 0;
+// LIFT-NEXT:     (void)only;
+// LIFT-NEXT:     if (!only || !strcmp(only, "wide_min")) {
+// LIFT-NEXT:         _BitInt(129) _wide_result = wide_min();
+// LIFT-NEXT:         unsigned _BitInt(129) _wide_magnitude = (unsigned _BitInt(129))_wide_result;
+// LIFT-NEXT:         printf("@wide_min: return i129 ");
+// LIFT-NEXT:         if (_wide_result < 0) { putchar('-'); _wide_magnitude = -_wide_magnitude; }
+// LIFT-NEXT:         char _wide_digits[130];
+// LIFT-NEXT:         unsigned _wide_index = 0;
+// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         putchar('\n');
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "wide_max")) {
+// LIFT-NEXT:         _BitInt(129) _wide_result = wide_max();
+// LIFT-NEXT:         unsigned _BitInt(129) _wide_magnitude = (unsigned _BitInt(129))_wide_result;
+// LIFT-NEXT:         printf("@wide_max: return i129 ");
+// LIFT-NEXT:         if (_wide_result < 0) { putchar('-'); _wide_magnitude = -_wide_magnitude; }
+// LIFT-NEXT:         char _wide_digits[130];
+// LIFT-NEXT:         unsigned _wide_index = 0;
+// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         putchar('\n');
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "wide_unsigned")) {
+// LIFT-NEXT:         unsigned _BitInt(257) _wide_result = wide_unsigned();
+// LIFT-NEXT:         unsigned _BitInt(257) _wide_magnitude = (unsigned _BitInt(257))_wide_result;
+// LIFT-NEXT:         printf("@wide_unsigned: return u257 ");
+// LIFT-NEXT:         char _wide_digits[258];
+// LIFT-NEXT:         unsigned _wide_index = 0;
+// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         putchar('\n');
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "wide_negative")) {
+// LIFT-NEXT:         _BitInt(257) _wide_result = wide_negative();
+// LIFT-NEXT:         unsigned _BitInt(257) _wide_magnitude = (unsigned _BitInt(257))_wide_result;
+// LIFT-NEXT:         printf("@wide_negative: return i257 ");
+// LIFT-NEXT:         if (_wide_result < 0) { putchar('-'); _wide_magnitude = -_wide_magnitude; }
+// LIFT-NEXT:         char _wide_digits[258];
+// LIFT-NEXT:         unsigned _wide_index = 0;
+// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         putchar('\n');
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "wide_zero")) {
+// LIFT-NEXT:         unsigned _BitInt(257) _wide_result = wide_zero();
+// LIFT-NEXT:         unsigned _BitInt(257) _wide_magnitude = (unsigned _BitInt(257))_wide_result;
+// LIFT-NEXT:         printf("@wide_zero: return u257 ");
+// LIFT-NEXT:         char _wide_digits[258];
+// LIFT-NEXT:         unsigned _wide_index = 0;
+// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         putchar('\n');
+// LIFT-NEXT:     }
+// LIFT-NEXT:     return 0;
+// LIFT-NEXT: }
