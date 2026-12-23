@@ -386,7 +386,8 @@ impl Platform {
                 .cross
                 .iter()
                 .flat_map(|cross| cross.cc_link_args.iter().map(String::as_str))
-                .chain(["-lm", "-lpthread", "-ldl", "-latomic"])
+                .chain(["-lm", "-lpthread", "-ldl"])
+                .chain((!self.triple.ends_with("-apple-darwin")).then_some("-latomic"))
                 .collect();
             let key =
                 serde_json::to_string(&(1u32, self.triple, &cc, &cc_args, &link_args, inputs))
@@ -626,6 +627,26 @@ fn bidirectional_linux_armv7() {
 #[test]
 fn bidirectional_linux_armv7_gcc() {
     run_armv7("linux-armv7-gcc", Compiler::Gcc);
+}
+
+fn run_darwin(name: &'static str, triple: &'static str) {
+    let cross = support::CrossTarget::for_triple(triple).unwrap();
+    // concurrent first launches race to initialize the Darling prefix.
+    let warm = Command::new("darling")
+        .args(["shell", "/usr/bin/true"])
+        .status();
+    assert!(warm.is_ok_and(|status| status.success()), "start Darling");
+    run_platform(&Platform::cross(name, cross, Compiler::Clang, true));
+}
+
+#[test]
+fn bidirectional_darwin() {
+    run_darwin("darwin", "x86_64-apple-darwin");
+}
+
+#[test]
+fn bidirectional_darwin_aarch64() {
+    run_darwin("darwin-aarch64", "aarch64-apple-darwin");
 }
 
 #[test]

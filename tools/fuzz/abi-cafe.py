@@ -66,6 +66,8 @@ TARGET_BEADS = {
     "armv7-unknown-linux-gnueabihf": "slate-yar4.100.9",
     "x86_64-pc-windows-msvc": "slate-yar4.100.18",
     "i686-pc-windows-msvc": "slate-yar4.100.10",
+    "aarch64-apple-darwin": "slate-yar4.100.1",
+    "x86_64-apple-darwin": "slate-yar4.100.16",
 }
 SLATE_LEGS = ("layout-slate", "native-slate", "slate-native", "slate-slate")
 
@@ -108,7 +110,7 @@ FLAGS = [
     ("-fpack-struct=2", ANY, BOTH),
     ("-fpack-struct=4", ANY, BOTH),
     ("-mlong-double-64", X86, BOTH),
-    ("-mlong-double-128", X86, BOTH),
+    ("-mlong-double-128", "x86_64-*-linux-* x86_64-*-windows-* i686-*", BOTH),
     ("-malign-double", "i686-*", BOTH),
     ("-freg-struct-return", "i686-*", BOTH),
     ("-fpcc-struct-return", "i686-*", BOTH),
@@ -153,7 +155,7 @@ CONVENTIONS = [
     ("thiscall", "i686-*", BOTH),
     ("sseregparm", "i686-*", "gcc"),
     ("force_align_arg_pointer", "i686-*", BOTH),
-    ("aarch64_sve_pcs", "aarch64-*", "clang"),
+    ("aarch64_sve_pcs", "aarch64-*-linux-*", "clang"),
 ]
 CALL_LEGS = ("native-slate", "slate-native", "slate-slate")
 SLATE_CALLEE = ("native-slate", "slate-slate")
@@ -315,7 +317,8 @@ def literal(cls, value):
 
 def initialize(var, fields, base):
     # gcc reads a braced _Complex initializer as the real part only
-    if any("$" in field for field, _ in fields):
+    # and a vector lane cannot be designated
+    if any("$" in field or cls == "lane" for field, cls in fields):
         stores = [
             f"{access(var, f)} = {literal(cls, base + i)};" for i, (f, cls) in enumerate(fields)
         ]
@@ -410,7 +413,8 @@ def pressure(case, path, variant):
         (6, 8),
         (8, 8),
     ]
-    write_shape(case, layout, [(field, "int") for field in fields], variant, counts)
+    fields = [(field, "lane" if "[" in field else "int") for field in fields]
+    write_shape(case, layout, fields, variant, counts)
 
 
 def write_probe(case, path, variant):
@@ -792,8 +796,75 @@ def generate(work, tests, args):
         yield from expand(work, name, path, args, write, ["--tests", name])
 
 
-def cc_cmd(args, case=None):
+def is_darwin(target):
+    return target.endswith("-apple-darwin")
+
+
+def data_home():
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+
+
+def darwin_sdk(target):
+    if root := os.environ.get("SDKROOT"):
+        return Path(root)
+    return data_home() / "slate/sysroots" / target / "SDK"
+
+
+def setup_darling(target):
+    sdk = darwin_sdk(target)
+    if not (sdk / "usr/lib/libSystem.tbd").is_file():
+        raise SystemExit(f"no macOS SDK at {sdk}, see docs/src/setup.md")
+    if not shutil.which("darling"):
+        raise SystemExit("darling is not on PATH, see docs/src/setup.md")
+    triple = target.replace("-", "_")
+    os.environ.update(SDKROOT=str(sdk), LC_ALL="C")
+    os.environ.setdefault(f"CC_{triple}", os.environ.get("SLATE_RAW_CLANG", "clang"))
+    os.environ.setdefault(f"AR_{triple}", "llvm-ar")
+    if target.startswith("aarch64-"):
+        status = json.loads(
+            subprocess.run(
+                ["darling", "status", "--json"], capture_output=True, check=True
+            ).stdout
+        )
+        roots = [Path(status["darling"]["install_prefix"]).parent, Path.home() / ".local/opt", Path("/opt")]
+        loaders = [root / "darling-arm64/libexec/darling/bin/mldr" for root in roots]
+        loader = next((path for path in loaders if path.is_file()), None)
+        if "DARLING_EMULATOR_ARM64_LOADER" not in os.environ:
+            if not loader:
+                raise SystemExit("no arm64 Darling loader, see docs/src/setup.md")
+            os.environ["DARLING_EMULATOR_ARM64_LOADER"] = str(loader)
+        os.environ.setdefault(
+            "DARLING_EMULATOR_ARM64",
+            os.environ.get("SLATE_DARLING_QEMU", "/usr/bin/qemu-aarch64 -L /usr/aarch64-linux-gnu"),
+        )
+    # concurrent first launches race to initialize the prefix
+    subprocess.run(["darling", "shell", "/usr/bin/true"], check=True, timeout=300)
+
+
+def execute(log, args, exe):
+    if args.runner or not is_darwin(args.target):
+        return run(log, [*shlex.split(args.runner), exe], timeout=15)
+    # killing the host launcher can leave the guest running, so the guest times itself out
+    guest = "alarm shift; exec {$ARGV[0]} @ARGV or die $!"
+    path = f"/Volumes/SystemRoot{exe.resolve()}"
+    return run(log, ["darling", "shell", "/usr/bin/perl", "-e", guest, "15", path], timeout=60)
+
+
+def cc_cmd(args, case=None, native=True):
     base = shlex.split(args.cc) if args.cc else ["clang", f"--target={args.target}"]
+    if native and is_darwin(args.target) and not args.cc:
+        # match slate's unversioned Darwin triple, clang infers the SDK version otherwise
+        base = [
+            os.environ.get("SLATE_RAW_CLANG", "clang"),
+            *base[1:],
+            "-fuse-ld=lld",
+            # the long double shims reference compiler-rt builtins that a cross clang lacks
+            "-Wl,-dead_strip",
+            "-Wno-unused-command-line-argument",
+            "-mmacosx-version-min=10.4",
+            "-isysroot",
+            str(darwin_sdk(args.target)),
+        ]
     extra = VARIANTS[case].cflags if case else ""
     return [*base, *shlex.split(args.cflags), *shlex.split(extra)]
 
@@ -803,7 +874,7 @@ def translate(case, side, args, log):
     source = case / f"{side}.c"
     project = case / side
     database = case / f"{side}.json"
-    cc = cc_cmd(args, case)
+    cc = cc_cmd(args, case, native=False)
     database.write_text(
         json.dumps(
             [
@@ -1015,7 +1086,7 @@ def compare(case, args, log):
                 ],
             )
             stage = "run"
-            trace = run(log, [*shlex.split(args.runner), exe], timeout=15)
+            trace = execute(log, args, exe)
             (case / f"{name}.trace").write_bytes(trace)
             if name in ("layout-native", "native"):
                 if not trace:
@@ -1068,7 +1139,7 @@ def flag_sensitive(case, args, log, objects):
                 log,
                 [*linker, objects["harness.o"], objects["shim.o"], *linked, *shlex.split(args.libs), "-o", exe],
             )
-            trace = run(log, [*shlex.split(args.runner), exe], timeout=15)
+            trace = execute(log, args, exe)
             if trace != (case / f"{leg}.trace").read_bytes():
                 return True
     except (RuntimeError, subprocess.TimeoutExpired) as error:
@@ -1196,6 +1267,8 @@ PLATFORMS = {
     "armv7-unknown-linux-gnueabihf": "linux-armv7",
     "x86_64-pc-windows-msvc": "windows",
     "i686-pc-windows-msvc": "windows-i686",
+    "x86_64-apple-darwin": "darwin",
+    "aarch64-apple-darwin": "darwin-aarch64",
 }
 
 
@@ -1387,6 +1460,8 @@ def main():
         parser.error("invalid probe")
     if any(not t.replace("_", "").replace("-", "").isalnum() for t in tests):
         parser.error("invalid test name")
+    if is_darwin(args.target) and not args.runner:
+        setup_darling(args.target)
     ROOT.mkdir(parents=True, exist_ok=True)
     work = ROOT / f"{args.target}-{digest(config(args), args.values)[:8]}"
     work.mkdir(exist_ok=True)

@@ -1,1 +1,1 @@
-{ "platforms": ["linux", "linux-gcc"] }
+{ "platforms": ["linux", "linux-gcc", "darwin"] }

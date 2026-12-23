@@ -97,8 +97,9 @@ cargo nextest r --release --profile msvc            # msvc fixtures of both crat
 cargo nextest r --release --profile darwin          # macOS fixtures under Darling
 ```
 
-Darwin targets run only `tests/fixtures/darwin/*.c` and
-`tests/fixtures/darwin/<arch>/*.c`. Install the [Darling runner and SDK](../../docs/src/setup.md#run-macos-lowering-fuzz).
+For `generated_differential`, Darwin targets run only
+`tests/fixtures/darwin/*.c` and `tests/fixtures/darwin/<arch>/*.c`. The profile
+also runs the `darwin` and `darwin-aarch64` bidirectional platforms. Install the [Darling runner and SDK](../../docs/src/setup.md#run-macos-lowering-fuzz).
 The profile requires both x86_64 and aarch64. Clang uses macOS 10.4 for the
 unversioned triple to match Slate's deployment predefines, including the
 x86_64 inode layout. Both executables must exit successfully and agree on stdout.
@@ -312,10 +313,12 @@ linked by the C compiler. Each platform has its own native oracle compiler and
 translates with that flavor: `linux`, `linux-aarch64`, `linux-i686` and
 `linux-armv7` use clang. `linux-gcc`, `linux-aarch64-gcc`, `linux-i686-gcc` and
 `linux-armv7-gcc` use gcc. `windows` and `windows-i686` use cl.exe under wine (`/MD`, linked with
-`legacy_stdio_definitions.lib` and the Rust staticlib's native libs). An
+`legacy_stdio_definitions.lib` and the Rust staticlib's native libs). `darwin`
+and `darwin-aarch64` use clang with the macOS SDK and run under Darling, only in
+the `darwin` profile. An
 optional `bidirectional.json` sets `platforms` (by default every platform but
-the opt-in `linux-i686`, `linux-i686-gcc`, `linux-armv7`, `linux-armv7-gcc` and
-`windows-i686`), `args` and
+the opt-in `linux-i686`, `linux-i686-gcc`, `linux-armv7`, `linux-armv7-gcc`, `windows-i686`,
+`darwin` and `darwin-aarch64`), `args` and
 `translate_args`; `args` are passed to the native compiler as written, so a
 fixture listing `windows` uses cl.exe spellings. Known failures go in
 `tests/fixtures.bidirectional.unsupported/`; the test prints the failing legs

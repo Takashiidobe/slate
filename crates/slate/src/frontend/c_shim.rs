@@ -444,6 +444,11 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
     )
 }
 
+const SYMBOL_MACROS: &str = "\
+#define __SLATE_STRING_(text) #text
+#define __SLATE_STRING(text) __SLATE_STRING_(text)
+#define __SLATE_SYMBOL(name) __SLATE_STRING(__USER_LABEL_PREFIX__) name
+";
 pub(crate) const F80_SHIMS: &str = include_str!("./shims/long_double.c");
 pub(crate) const FENV_SHIMS: &str = include_str!("./shims/fenv.c");
 
@@ -559,12 +564,18 @@ pub fn render_shim_c_source_for_names(names: &BTreeSet<String>) -> String {
             fields: aggregate_fields(tag)?,
         })
     }));
-    unit.extend(
-        names
-            .iter()
-            .filter(|name| !name.starts_with("__slate_fenv_"))
-            .filter_map(|name| render_trampoline(name))
-            .flatten(),
-    );
+    let trampolines = names
+        .iter()
+        .filter(|name| !name.starts_with("__slate_fenv_"))
+        .filter_map(|name| render_trampoline(name))
+        .flatten()
+        .collect::<Vec<_>>();
+    if trampolines
+        .iter()
+        .any(|item| matches!(item, c::Item::Prototype(prototype) if prototype.asm_label.is_some()))
+    {
+        unit.push(c::Item::Raw(SYMBOL_MACROS));
+    }
+    unit.extend(trampolines);
     unit.to_string()
 }

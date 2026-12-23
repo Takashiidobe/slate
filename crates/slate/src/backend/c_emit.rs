@@ -295,7 +295,7 @@ impl fmt::Display for Item {
                 );
                 write!(f, "{}", Declared(&prototype.ret, &declarator))?;
                 if let Some(label) = &prototype.asm_label {
-                    write!(f, " __asm__({label:?})")?;
+                    write!(f, " __asm__(__SLATE_SYMBOL({label:?}))")?;
                 }
                 writeln!(f, ";")
             }

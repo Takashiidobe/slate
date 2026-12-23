@@ -1,4 +1,5 @@
 // { dg-additional-options "-std=c11" }
+// { dg-skip-if "24-byte atomics need libatomic" { *-apple-darwin } }
 
 #include <stdatomic.h>
 

@@ -493,7 +493,7 @@ impl TargetInfo {
             },
             abi: TargetAbi {
                 preferred_stack_alignment: 16,
-                zero_width_bitfield_aligns_record: true,
+                zero_width_bitfield_aligns_record: false,
                 ..TargetAbi::default()
             },
             family: TargetFamily::AArch64,

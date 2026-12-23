@@ -194,7 +194,8 @@ impl CrossTarget {
                 "missing Darling, macOS SDK or emulator for {rust_triple}, see docs/src/setup.md"
             )
         });
-        let cargo_target = rust_triple.replace('-', "_").to_ascii_uppercase();
+        let env_triple = rust_triple.replace('-', "_");
+        let cargo_target = env_triple.to_ascii_uppercase();
         let sdk = runner.sdk.display().to_string();
         let mut cc_extra_args: Vec<_> = runner.link_args.iter().map(|s| s.to_string()).collect();
         // match Slate's unversioned Darwin triple even when clang infers the SDK version.
@@ -213,11 +214,13 @@ impl CrossTarget {
             rust_triple,
             cc: runner.clang.clone(),
             cc_extra_args,
-            cc_link_args: Vec::new(),
+            cc_link_args: vec!["-Wl,-dead_strip".into()],
             cargo_linker_env: format!("CARGO_TARGET_{cargo_target}_LINKER"),
             linker: runner.clang.clone(),
             cargo_env: vec![
                 ("SDKROOT".into(), sdk),
+                (format!("CC_{env_triple}"), runner.clang.clone()),
+                (format!("AR_{env_triple}"), "llvm-ar".into()),
                 (format!("CARGO_TARGET_{cargo_target}_RUSTFLAGS"), flags),
             ],
             qemu: None,

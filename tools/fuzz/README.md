@@ -57,6 +57,16 @@ python3 tools/fuzz/abi-cafe.py --tests pressure --shapes packed2,hva
 python3 tools/fuzz/abi-cafe.py --tests probes
 ```
 
+`--target x86_64-apple-darwin` and `--target aarch64-apple-darwin` run under
+Darling with the registered macOS SDK (see `docs/src/setup.md`). The driver
+picks the compiler, SDK, linker and runner, so no `--cc` or `--runner` is
+needed. `f128` fails its native compile there because Apple Clang targets have
+no `_Float128`.
+
+```bash
+python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 40 --count 200 --target aarch64-apple-darwin
+```
+
 ## Directives
 
 Both file kinds take dejagnu-style comments. A selector is `{ target <globs> }`,

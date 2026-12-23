@@ -1,1 +1,1 @@
-{ "platforms": ["linux", "linux-gcc", "linux-aarch64", "linux-aarch64-gcc", "linux-i686", "linux-armv7", "windows", "windows-i686"] }
+{ "platforms": ["linux", "linux-gcc", "linux-aarch64", "linux-aarch64-gcc", "linux-i686", "linux-armv7", "darwin", "darwin-aarch64", "windows", "windows-i686"] }
