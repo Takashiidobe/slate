@@ -25,6 +25,7 @@ CARGO_ROOTS = [
     WORKSPACE / "target" / name
     for name in ("test-cache", "fixture-cache", "build-fixtures-cache", "difftest-generated")
 ]
+SHARED = WORKSPACE / "target/fixture-cache/shared"
 UNIT = re.compile(r"[0-9a-f]{16}")
 SESSION = re.compile(r"(.+)-[0-9a-z]{13}")
 LOCKS = (".cargo-lock", ".cargo-build-lock", ".cargo-artifact-lock")
@@ -77,6 +78,15 @@ def profile_victims(profile, cutoff):
             if match := SESSION.fullmatch(session.name):
                 sessions[match[1]].append(session)
     return [*superseded(units, cutoff), *superseded(sessions, cutoff)]
+
+
+def shared_victims(cutoff):
+    """Shared build dirs are named <target>-<vendored contents hash>."""
+    groups = defaultdict(list)
+    if SHARED.is_dir():
+        for path in subdirs(SHARED):
+            groups[path.name.rpartition("-")[0]].append(path)
+    return list(superseded(groups, cutoff))
 
 
 def profiles(root):
@@ -135,6 +145,14 @@ def main():
     cutoff = time.time() - args.days * 86400
 
     total = 0
+    for victim in shared_victims(cutoff):
+        held = [lock_profile(profile) for profile in profiles(victim)]
+        if None in held:
+            print(f"skipped, build running: {victim.relative_to(WORKSPACE)}")
+        else:
+            total += report(victim.relative_to(WORKSPACE), [victim], args.delete)
+        for handle in (handle for handles in held if handles for handle in handles):
+            handle.close()
     for root in CARGO_ROOTS:
         subtotal = 0
         for profile in profiles(root):

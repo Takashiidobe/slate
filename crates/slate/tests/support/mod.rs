@@ -1419,6 +1419,72 @@ pub fn build_project_release_for_target(
     build_project_release_inner(crate_dir, cross, &[])
 }
 
+fn share_vendored_builds(
+    command: &mut Command,
+    crate_dir: &Path,
+    cross: Option<&CrossTarget>,
+) -> Result<(), String> {
+    use std::hash::{Hash, Hasher};
+    let vendor = Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor");
+    let text = std::fs::read_to_string(crate_dir.join("Cargo.toml"))
+        .map_err(|e| format!("read {} manifest: {e}", crate_dir.display()))?;
+    let root = cargo_toml::Manifest::parse(&text)
+        .map_err(|e| format!("parse {} manifest: {e}", crate_dir.display()))?;
+    let mut owned = vec![root.package.name.clone()];
+    let mut vendored = Vec::new();
+    for entry in std::fs::read_dir(crate_dir)
+        .map_err(|e| format!("read {}: {e}", crate_dir.display()))?
+        .flatten()
+    {
+        let manifest = entry.path().join("Cargo.toml");
+        if vendor.join(entry.file_name()).is_dir() {
+            fresh_tree::collect_files(&entry.path(), &mut vendored);
+        } else if manifest.is_file() {
+            let text = std::fs::read_to_string(&manifest)
+                .map_err(|e| format!("read {}: {e}", manifest.display()))?;
+            let manifest = cargo_toml::Manifest::parse(&text)
+                .map_err(|e| format!("parse {}: {e}", manifest.display()))?;
+            owned.push(manifest.package.name);
+        }
+    }
+    vendored.sort();
+    let mut hasher = std::hash::DefaultHasher::new();
+    for file in &vendored {
+        file.strip_prefix(crate_dir).unwrap().hash(&mut hasher);
+        std::fs::read(file)
+            .map_err(|e| format!("read {}: {e}", file.display()))?
+            .hash(&mut hasher);
+    }
+    fresh_tree::set_fixed_mtimes(&vendored)?;
+    let build_dir = test_cache_root().join("shared").join(format!(
+        "{}-{:016x}",
+        cross.map_or("host", |cross| cross.rust_triple),
+        hasher.finish()
+    ));
+    command.env("CARGO_BUILD_BUILD_DIR", build_dir);
+
+    // cargo gives same-named packages of different projects one artifact in a shared build dir
+    let mut hasher = std::hash::DefaultHasher::new();
+    crate_dir.hash(&mut hasher);
+    let identity = format!("--cfg=slate_project_{:016x}", hasher.finish());
+    let release = root.profile.get("release");
+    command.arg("-Zprofile-rustflags");
+    for name in owned {
+        let mut flags = release
+            .map(|release| match release.package.get(&name) {
+                Some(package) if !package.rustflags.is_empty() => package.rustflags.clone(),
+                _ => release.rustflags.clone(),
+            })
+            .unwrap_or_default();
+        flags.push(identity.clone());
+        let flags = serde_json::to_string(&flags).map_err(|e| format!("encode rustflags: {e}"))?;
+        command.arg("--config").arg(format!(
+            "profile.release.package.\"{name}\".rustflags={flags}"
+        ));
+    }
+    Ok(())
+}
+
 fn build_project_release_inner(
     crate_dir: &Path,
     cross: Option<&CrossTarget>,
@@ -1444,6 +1510,7 @@ fn build_project_release_inner(
         .arg(crate_dir.join("Cargo.toml"))
         .arg("--target-dir")
         .arg(test_target_dir_for_project(crate_dir));
+    share_vendored_builds(&mut command, crate_dir, cross)?;
     if let Some(cross) = cross {
         command
             .arg("--target")
@@ -1514,6 +1581,7 @@ pub fn build_project_staticlib_for_target(
         .arg(crate_dir.join("Cargo.toml"))
         .arg("--target-dir")
         .arg(&target_dir);
+    share_vendored_builds(&mut command, crate_dir, cross)?;
     if let Some(cross) = cross {
         command
             .arg("--target")

@@ -40,3 +40,28 @@ fn restore(previous: &Path, dir: &Path) {
         }
     }
 }
+
+pub fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if entry.path().is_dir() {
+            collect_files(&entry.path(), out);
+        } else {
+            out.push(entry.path());
+        }
+    }
+}
+
+pub fn set_fixed_mtimes(files: &[PathBuf]) -> Result<(), String> {
+    let fixed = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+    for path in files {
+        std::fs::File::options()
+            .write(true)
+            .open(path)
+            .and_then(|file| file.set_modified(fixed))
+            .map_err(|e| format!("set mtime of {}: {e}", path.display()))?;
+    }
+    Ok(())
+}
