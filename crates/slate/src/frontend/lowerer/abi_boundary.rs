@@ -379,9 +379,7 @@ impl Tables<'_> {
     ) -> Result<Option<AbiBoundary>> {
         let stand_in = |ty: &ir::Type, pass: &ir::AbiPass, spreads: bool| match signature.convention
         {
-            ir::AbiConvention::SysV64 => self
-                .sysv_stand_in(subject, ty, pass, reject)
-                .map(|ty| ty.map(StandIn::bits)),
+            ir::AbiConvention::SysV64 => self.sysv_stand_in(subject, ty, pass, reject),
             ir::AbiConvention::Aapcs32
             | ir::AbiConvention::Aapcs32HardFloat
             | ir::AbiConvention::Aapcs64
@@ -612,11 +610,11 @@ impl Tables<'_> {
         ty: &ir::Type,
         pass: &ir::AbiPass,
         reject: bool,
-    ) -> Result<Option<rust::Type>> {
+    ) -> Result<Option<StandIn>> {
         if !matches!(self.resolve_type(ty), ir::Type::Defined(_)) || self.holds_long_double(ty) {
             return Ok(None);
         }
-        let unspellable = |detail: String| -> Result<Option<rust::Type>> {
+        let unspellable = |detail: String| -> Result<Option<StandIn>> {
             if reject {
                 Err(Construct::Function {
                     name: subject.to_owned(),
@@ -629,6 +627,9 @@ impl Tables<'_> {
         };
         match pass {
             ir::AbiPass::ByValue { .. } | ir::AbiPass::SRet { .. } => {}
+            ir::AbiPass::Coerce(chunks) if let Some(stand_in) = self.sysv_chunks(ty, chunks) => {
+                return Ok(Some(stand_in));
+            }
             ir::AbiPass::Coerce(_) | ir::AbiPass::ByReference { .. } => {
                 return unspellable(format!(
                     "sysv64 record passed as {pass}, which rustc passes differently"
@@ -644,13 +645,42 @@ impl Tables<'_> {
                 "sysv64 {size}-byte record passed as {pass}, which no repr(C) Rust type of that size spells"
             ));
         }
-        Ok(Some(rust::Type::Generic {
+        Ok(Some(StandIn::bits(rust::Type::Generic {
             name: format!("slate_support::SysvMemory{align}"),
             args: vec![rust::Type::Array {
                 elem: Box::new(rust::Type::Prim(Prim::U8)),
                 len: size - 3,
             }],
-        }))
+        })))
+    }
+
+    fn sysv_chunks(&self, ty: &ir::Type, chunks: &[ir::AbiChunk]) -> Option<StandIn> {
+        let (size, align) = self.storage_of(ty)?;
+        if align > 8 || size.div_ceil(8) != chunks.len() as u64 {
+            return None;
+        }
+        let prims = chunks
+            .iter()
+            .map(|chunk| match chunk {
+                ir::AbiChunk::Integer(_) => Some(Prim::U64),
+                ir::AbiChunk::Float(ir::FloatType::F80 | ir::FloatType::F128)
+                | ir::AbiChunk::Vector { .. } => None,
+                ir::AbiChunk::Float(_)
+                | ir::AbiChunk::FloatPair(_)
+                | ir::AbiChunk::FloatQuad(_) => Some(Prim::F64),
+            })
+            .collect::<Option<Vec<_>>>()?;
+        Some(StandIn {
+            ty: match prims.as_slice() {
+                [prim] => rust::Type::Prim(*prim),
+                _ => rust::Type::Generic {
+                    name: "slate_support::Chunks2".into(),
+                    args: prims.into_iter().map(rust::Type::Prim).collect(),
+                },
+            },
+            conversion: Conversion::Chunk,
+            spread: 0,
+        })
     }
 }
 

@@ -94,7 +94,8 @@ over-aligned; `win64` records) agrees:
 | record containing a non-zero-length `_Atomic` field, clang (and non-gcc for HFA)            | `sysv64`, `aapcs64`, `win_arm64`, `aapcs32_hard_float`                           | `byval`/`sret` on `sysv64`; non-HFA on AAPCS             |
 | flexible array member, also through a record member, clang and msvc (gcc agrees with rustc) | `sysv64` (≤ 16 bytes), `win64` (1/2/4/8 bytes)                                   | `byval`/`byref` + `sret`                                 |
 | zero-length or flexible array in an otherwise homogeneous float record                      | `aapcs64`, `win_arm64`, `aapcs32_hard_float`                                     | integer pieces or indirect result                        |
-| `_Float16`, `__bf16`, `long double`, `__float128` members setting the register class        | `sysv64`, `aapcs64`, `win_arm64`                                                 | SysV eightbyte classes or HFA                            |
+| `__bf16`, `long double` members setting the register class                                  | `sysv64`                                                                         | SysV eightbyte classes                                   |
+| `_Float16`, `__bf16`, `long double`, `__float128` members setting the register class        | `aapcs64`, `win_arm64`                                                           | HFA                                                      |
 | record whose members and own alignment fall on different sides of 8                         | `aapcs32`, `aapcs32_hard_float`                                                  | `coerce<i32, ...>` or `coerce<i64, ...>`                 |
 | complex with such a component                                                               | `sysv64`, `aapcs64`, `win_arm64`                                                 | same                                                     |
 | GNU empty record result                                                                     | `x86_cdecl`                                                                      | `sret`                                                   |
@@ -127,7 +128,10 @@ over-aligned; `win64` records) agrees:
   an indirect call transmutes the fn pointer. A function address transmutes
   from the stand-in signature, because fn-pointer types keep the C record.
   Every site decides from the IR signature, so the Rust spellings agree.
-  `coerce<...>`, `byref`, and 1–2 byte records have no stand-in, and are a
+  A `coerce<...>` record of alignment 8 or less uses `u64` for an integer
+  eightbyte and `f64` for a float one, alone or in `slate_support::Chunks2`
+  (`sysv_chunks`, bidirectional `sysv_half_records`). Any other `coerce<...>`,
+  `byref`, and 1–2 byte memory records have no stand-in, and are a
   `Construct::Function` barrier on an extern declaration, an indirect call, a
   function address, and a non-internal definition
   (`crates/slate/src/frontend/lowerer/abi_boundary.rs`, dylink

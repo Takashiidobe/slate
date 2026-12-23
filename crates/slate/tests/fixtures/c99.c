@@ -162,7 +162,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_libgcc {
-// CHECK-NEXT:     #[link(name = "gcc", kind = "static")]
+// CHECK-NEXT:     #[link(name = "gcc", kind = "static", modifiers = "-bundle")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:

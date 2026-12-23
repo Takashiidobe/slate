@@ -2372,7 +2372,10 @@ impl LeafView {
     fn is_integer(self, format: FloatType) -> bool {
         match self {
             Self::C => false,
-            Self::Rust => !is_rust_float(NumericType::Float(format)),
+            Self::Rust => !matches!(
+                format,
+                FloatType::F16 | FloatType::F32 | FloatType::F64 | FloatType::F128
+            ),
             Self::RustErased => true,
         }
     }

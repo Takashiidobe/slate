@@ -122,13 +122,13 @@ _Complex float complex_float(_Complex float value) { return value; }
 // IR-NEXT:     fn %[[VALUE_zero_tail:[0-9]+]] @zero_tail(%[[VALUE_value_5:[0-9]+]] value: @type[[TYPE_zero_tail]]) -> @type[[TYPE_zero_tail]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-NEXT:         return copy<@type[[TYPE_zero_tail]], reason=return>(read<@type[[TYPE_zero_tail]]>(%[[VALUE_value_5]]));
 // IR-NEXT:     }
-// IR-NEXT:     fn %[[VALUE_halves:[0-9]+]] @halves(%[[VALUE_value_6:[0-9]+]] value: @type[[TYPE_halves]]) -> @type[[TYPE_halves]] [linkage=external] [abi=sysv64(coerce<pair<f16>>) -> coerce<pair<f16>>] [fallthrough=ub_if_used] {
+// IR-NEXT:     fn %[[VALUE_halves:[0-9]+]] @halves(%[[VALUE_value_6:[0-9]+]] value: @type[[TYPE_halves]]) -> @type[[TYPE_halves]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-NEXT:         return copy<@type[[TYPE_halves]], reason=return>(read<@type[[TYPE_halves]]>(%[[VALUE_value_6]]));
 // IR-NEXT:     }
-// IR-NEXT:     fn %[[VALUE_half_float:[0-9]+]] @half_float(%[[VALUE_value_7:[0-9]+]] value: @type[[TYPE_half_float]]) -> @type[[TYPE_half_float]] [linkage=external] [abi=sysv64(coerce<quad<f16>>) -> coerce<quad<f16>>] [fallthrough=ub_if_used] {
+// IR-NEXT:     fn %[[VALUE_half_float:[0-9]+]] @half_float(%[[VALUE_value_7:[0-9]+]] value: @type[[TYPE_half_float]]) -> @type[[TYPE_half_float]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-NEXT:         return copy<@type[[TYPE_half_float]], reason=return>(read<@type[[TYPE_half_float]]>(%[[VALUE_value_7]]));
 // IR-NEXT:     }
-// IR-NEXT:     fn %[[VALUE_double_half:[0-9]+]] @double_half(%[[VALUE_value_8:[0-9]+]] value: @type[[TYPE_double_half]]) -> @type[[TYPE_double_half]] [linkage=external] [abi=sysv64(coerce<f64, f16>) -> coerce<f64, f16>] [fallthrough=ub_if_used] {
+// IR-NEXT:     fn %[[VALUE_double_half:[0-9]+]] @double_half(%[[VALUE_value_8:[0-9]+]] value: @type[[TYPE_double_half]]) -> @type[[TYPE_double_half]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-NEXT:         return copy<@type[[TYPE_double_half]], reason=return>(read<@type[[TYPE_double_half]]>(%[[VALUE_value_8]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_brain_floats:[0-9]+]] @brain_floats(%[[VALUE_value_9:[0-9]+]] value: @type[[TYPE_brain_floats]]) -> @type[[TYPE_brain_floats]] [linkage=external] [abi=sysv64(coerce<pair<bf16>>) -> coerce<pair<bf16>>] [fallthrough=ub_if_used] {
@@ -137,10 +137,10 @@ _Complex float complex_float(_Complex float value) { return value; }
 // IR-NEXT:     fn %[[VALUE_long_double:[0-9]+]] @long_double(%[[VALUE_value_10:[0-9]+]] value: @type[[TYPE_long_double]]) -> @type[[TYPE_long_double]] [linkage=external] [abi=sysv64(byval<align=16>) -> coerce<f80>] [fallthrough=ub_if_used] {
 // IR-NEXT:         return copy<@type[[TYPE_long_double]], reason=return>(read<@type[[TYPE_long_double]]>(%[[VALUE_value_10]]));
 // IR-NEXT:     }
-// IR-NEXT:     fn %[[VALUE_quad:[0-9]+]] @quad(%[[VALUE_value_11:[0-9]+]] value: @type[[TYPE_quad]]) -> @type[[TYPE_quad]] [linkage=external] [abi=sysv64(coerce<f128>) -> coerce<f128>] [fallthrough=ub_if_used] {
+// IR-NEXT:     fn %[[VALUE_quad:[0-9]+]] @quad(%[[VALUE_value_11:[0-9]+]] value: @type[[TYPE_quad]]) -> @type[[TYPE_quad]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-NEXT:         return copy<@type[[TYPE_quad]], reason=return>(read<@type[[TYPE_quad]]>(%[[VALUE_value_11]]));
 // IR-NEXT:     }
-// IR-NEXT:     fn %[[VALUE_half_or_float:[0-9]+]] @half_or_float(%[[VALUE_value_12:[0-9]+]] value: @type[[TYPE_half_or_float]]) -> @type[[TYPE_half_or_float]] [linkage=external] [abi=sysv64(coerce<f32>) -> coerce<f32>] [fallthrough=ub_if_used] {
+// IR-NEXT:     fn %[[VALUE_half_or_float:[0-9]+]] @half_or_float(%[[VALUE_value_12:[0-9]+]] value: @type[[TYPE_half_or_float]]) -> @type[[TYPE_half_or_float]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
 // IR-NEXT:         return copy<@type[[TYPE_half_or_float]], reason=return>(read<@type[[TYPE_half_or_float]]>(%[[VALUE_value_12]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_half_int:[0-9]+]] @half_int(%[[VALUE_value_13:[0-9]+]] value: @type[[TYPE_half_int]]) -> @type[[TYPE_half_int]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {

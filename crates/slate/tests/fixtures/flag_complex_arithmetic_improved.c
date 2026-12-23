@@ -294,7 +294,7 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     ) -> i32;
 // I686-UNKNOWN-LINUX-GNU-NEXT:     ) -> i32;
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT: mod __slate_libgcc {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     #[link(name = "gcc", kind = "static")]
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     #[link(name = "gcc", kind = "static", modifiers = "-bundle")]
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
