@@ -295,7 +295,7 @@ impl Tables<'_> {
     }
 
     pub(super) fn convention_abi(&self, convention: ir::CallConv) -> Option<rust::Abi> {
-        match (convention, self.target.family) {
+        match (convention.split_sse_regparm().0, self.target.family) {
             (ir::CallConv::C, _) => Some(rust::Abi::CUnwind),
             (ir::CallConv::Win64, TargetFamily::X86_64) => Some(rust::Abi::Win64Unwind),
             (ir::CallConv::SysV64, TargetFamily::X86_64) => Some(rust::Abi::SysV64Unwind),
@@ -318,6 +318,7 @@ impl Tables<'_> {
                 | ir::CallConv::X86Stdcall
                 | ir::CallConv::X86Fastcall
                 | ir::CallConv::X86Thiscall
+                | ir::CallConv::X86SseRegparm(_)
                 | ir::CallConv::X86Regparm { .. }
                 | ir::CallConv::X86Regcall
                 | ir::CallConv::Aarch64VectorPcs
@@ -345,6 +346,7 @@ impl Tables<'_> {
             | ir::CallConv::X86Regparm { .. }
             | ir::CallConv::X86Regcall
             | ir::CallConv::X86Thiscall
+            | ir::CallConv::X86SseRegparm(_)
             | ir::CallConv::Win64
             | ir::CallConv::SysV64
             | ir::CallConv::PreserveNone
@@ -459,7 +461,7 @@ impl Tables<'_> {
             && signature.sse_regparm
         {
             return unsupported(format!(
-                "-msseregparm float or double in XMM registers rustc cannot pass: {signature}"
+                "sseregparm float or double in XMM registers rustc cannot pass: {signature}"
             ));
         }
         if abi == rust::Abi::CUnwind {

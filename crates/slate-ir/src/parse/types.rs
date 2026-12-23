@@ -244,6 +244,8 @@ impl Parser<'_> {
                 count: self.regparm_count()?,
                 stdcall: false,
             },
+            "sseregparm" if self.cur.peek("(") => CallConv::C.with_sse_regparm(),
+            "sseregparm" => self.call_conv()?.with_sse_regparm(),
             "cdecl" => CallConv::C,
             "stdcall" => CallConv::X86Stdcall,
             "fastcall" => CallConv::X86Fastcall,

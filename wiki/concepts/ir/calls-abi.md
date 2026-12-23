@@ -381,6 +381,8 @@ across an extern boundary (`transparent_union_call.c`).
   fixed parameters only when the function is not variadic (`long double` stays
   x87). rustc has no such convention, so slate rejects the definitions, called
   declarations and indirect calls that carry it; integer-only code is unaffected.
+  `__attribute__((sseregparm))` does the same for one function type, as
+  `CallConv::X86SseRegparm` around its base convention.
 - `ecx` under i686 `thiscall`: rustc follows LLVM, which gives it to the first
   integer or pointer, including the pointer to a by-value record. clang first
   expands small records into their members, printed as `coerce<...>` with one

@@ -284,6 +284,7 @@ impl<'a> AbiClassifier<'a> {
         fixed_count: usize,
         calling: CallConv,
     ) -> Result<AbiSignature, ResolveError> {
+        let (calling, sse_attribute) = calling.split_sse_regparm();
         let convention = self.abi_convention(variadic, calling);
         let operands: Vec<AbiOperand> = parameters
             .iter()
@@ -383,7 +384,7 @@ impl<'a> AbiClassifier<'a> {
                 Type::Numeric(NumericType::Float(FloatType::F32 | FloatType::F64))
             )
         };
-        let sse_regparm = self.target.abi.sse_regparm
+        let sse_regparm = (sse_attribute || self.target.abi.sse_regparm)
             && (return_type.is_some_and(sse_float)
                 || !variadic && operands.iter().take(fixed_count).any(sse_float));
         Ok(AbiSignature {

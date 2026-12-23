@@ -28,6 +28,28 @@ impl fmt::Display for AbiConvention {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[slate::sensitive]
+pub enum SseRegparmBase {
+    Cdecl,
+    Stdcall,
+    Fastcall,
+    Thiscall,
+    Regparm { count: u8, stdcall: bool },
+}
+
+impl From<SseRegparmBase> for CallConv {
+    fn from(base: SseRegparmBase) -> Self {
+        match base {
+            SseRegparmBase::Cdecl => Self::C,
+            SseRegparmBase::Stdcall => Self::X86Stdcall,
+            SseRegparmBase::Fastcall => Self::X86Fastcall,
+            SseRegparmBase::Thiscall => Self::X86Thiscall,
+            SseRegparmBase::Regparm { count, stdcall } => Self::X86Regparm { count, stdcall },
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 #[slate::sensitive]
 pub enum CallConv {
@@ -42,6 +64,7 @@ pub enum CallConv {
     X86Vectorcall,
     X86Regcall,
     X86Thiscall,
+    X86SseRegparm(SseRegparmBase),
     Win64,
     SysV64,
     Aarch64VectorPcs,
@@ -54,6 +77,72 @@ pub enum CallConv {
 }
 
 impl CallConv {
+    pub fn with_sse_regparm(self) -> Self {
+        Self::X86SseRegparm(match self {
+            Self::C => SseRegparmBase::Cdecl,
+            Self::X86Stdcall => SseRegparmBase::Stdcall,
+            Self::X86Fastcall => SseRegparmBase::Fastcall,
+            Self::X86Thiscall => SseRegparmBase::Thiscall,
+            Self::X86Regparm { count, stdcall } => SseRegparmBase::Regparm { count, stdcall },
+            Self::X86SseRegparm(base) => base,
+            Self::X86Vectorcall
+            | Self::X86Regcall
+            | Self::Win64
+            | Self::SysV64
+            | Self::Aarch64VectorPcs
+            | Self::Aarch64SvePcs
+            | Self::PreserveMost
+            | Self::PreserveAll
+            | Self::PreserveNone
+            | Self::Aapcs
+            | Self::AapcsVfp => return self,
+        })
+    }
+
+    pub fn combined_with(self, added: Self) -> Self {
+        let (base, sse) = self.split_sse_regparm();
+        let (added, added_sse) = added.split_sse_regparm();
+        let combined = match (base, added) {
+            (base, Self::C) if added_sse => base,
+            (Self::X86Regparm { count, .. }, Self::C | Self::X86Stdcall) => Self::X86Regparm {
+                count,
+                stdcall: added == Self::X86Stdcall,
+            },
+            (Self::X86Stdcall, Self::X86Regparm { count, .. }) => Self::X86Regparm {
+                count,
+                stdcall: true,
+            },
+            _ => added,
+        };
+        if sse || added_sse {
+            combined.with_sse_regparm()
+        } else {
+            combined
+        }
+    }
+
+    pub fn split_sse_regparm(self) -> (Self, bool) {
+        match self {
+            Self::X86SseRegparm(base) => (base.into(), true),
+            Self::C
+            | Self::X86Stdcall
+            | Self::X86Regparm { .. }
+            | Self::X86Fastcall
+            | Self::X86Vectorcall
+            | Self::X86Regcall
+            | Self::X86Thiscall
+            | Self::Win64
+            | Self::SysV64
+            | Self::Aarch64VectorPcs
+            | Self::Aarch64SvePcs
+            | Self::PreserveMost
+            | Self::PreserveAll
+            | Self::PreserveNone
+            | Self::Aapcs
+            | Self::AapcsVfp => (self, false),
+        }
+    }
+
     pub fn keyword(self) -> &'static str {
         match self {
             Self::C => "cdecl",
@@ -63,6 +152,7 @@ impl CallConv {
             Self::X86Vectorcall => "vectorcall",
             Self::X86Regcall => "regcall",
             Self::X86Thiscall => "thiscall",
+            Self::X86SseRegparm(_) => "sseregparm",
             Self::Win64 => "ms_abi",
             Self::SysV64 => "sysv_abi",
             Self::Aarch64VectorPcs => "aarch64_vector_pcs",
@@ -93,6 +183,7 @@ impl CallConv {
             | Self::X86Vectorcall
             | Self::X86Regcall
             | Self::X86Thiscall => false,
+            Self::X86SseRegparm(base) => Self::from(base).admits_variadic(),
         }
     }
 }
@@ -104,6 +195,13 @@ impl fmt::Display for CallConv {
                 f.write_str("stdcall ")?;
             }
             return write!(f, "regparm({count})");
+        }
+        if let Self::X86SseRegparm(base) = self {
+            f.write_str("sseregparm")?;
+            return match Self::from(*base) {
+                Self::C => Ok(()),
+                base => write!(f, " {base}"),
+            };
         }
         f.write_str(self.keyword())
     }

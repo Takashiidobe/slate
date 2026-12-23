@@ -562,8 +562,8 @@ fn parse_attribute_value(
             .unwrap_or_else(|| invalid_attribute(name, arguments))),
         "ms_struct" if arguments.is_empty() => Ok(Attribute::MsStruct),
         "swiftcall" => Err(format!("unsupported calling convention `{canonical_name}`")),
-        "cdecl" | "stdcall" | "fastcall" | "vectorcall" | "regcall" | "thiscall" | "ms_abi"
-        | "aarch64_vector_pcs" | "aarch64_sve_pcs" | "sysv_abi" | "preserve_most"
+        "cdecl" | "stdcall" | "fastcall" | "vectorcall" | "regcall" | "thiscall" | "sseregparm"
+        | "ms_abi" | "aarch64_vector_pcs" | "aarch64_sve_pcs" | "sysv_abi" | "preserve_most"
         | "preserve_all" | "preserve_none"
             if arguments.is_empty() =>
         {
@@ -574,6 +574,7 @@ fn parse_attribute_value(
                 "vectorcall" => CallingConvention::Vectorcall,
                 "regcall" => CallingConvention::Regcall,
                 "thiscall" => CallingConvention::Thiscall,
+                "sseregparm" => CallingConvention::SseRegParm,
                 "ms_abi" => CallingConvention::MsAbi,
                 "aarch64_vector_pcs" => CallingConvention::Aarch64VectorPcs,
                 "aarch64_sve_pcs" => CallingConvention::Aarch64SvePcs,

@@ -775,6 +775,7 @@ pub enum CallingConvention {
     Vectorcall,
     Regcall,
     Thiscall,
+    SseRegParm,
     MsAbi,
     SysVAbi,
     Aarch64VectorPcs,

@@ -147,6 +147,7 @@ const GNU_ATTRIBUTES: &[Support] = &[
     support("ms_abi", Gate::Always, Gate::X86),
     support("sysv_abi", Gate::Always, Gate::X86),
     support("regparm", Gate::Always, Gate::X86),
+    support("sseregparm", Gate::Never, Gate::X86),
     support("pcs", Gate::Always, Gate::Arm32),
     support("nomips16", Gate::Never, Gate::Never),
     clang_only("availability"),

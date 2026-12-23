@@ -747,21 +747,7 @@ impl CTypes {
                 params,
                 variadic,
                 prototyped,
-                convention: match (previous, convention) {
-                    (CallConv::X86Regparm { count, .. }, CallConv::C | CallConv::X86Stdcall) => {
-                        CallConv::X86Regparm {
-                            count,
-                            stdcall: convention == CallConv::X86Stdcall,
-                        }
-                    }
-                    (CallConv::X86Stdcall, CallConv::X86Regparm { count, .. }) => {
-                        CallConv::X86Regparm {
-                            count,
-                            stdcall: true,
-                        }
-                    }
-                    _ => convention,
-                },
+                convention: previous.combined_with(convention),
             },
             CTypeKind::Pointer(pointee, space) => {
                 CTypeKind::Pointer(self.with_convention(pointee, convention)?, space)

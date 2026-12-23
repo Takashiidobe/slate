@@ -2414,6 +2414,7 @@ impl Elaborator<'_> {
         let default_regparm = target.abi.default_regparm;
         let default_convention = target.abi.default_convention;
         let mut regparm = None;
+        let mut sse_regparm = false;
         let mut calling = None;
         for attribute in attributes {
             let selected = match &attribute.value {
@@ -2448,6 +2449,10 @@ impl Elaborator<'_> {
                             }
                         };
                         regparm = Some(count);
+                        None
+                    }
+                    Convention::SseRegParm => {
+                        sse_regparm |= x86 && self.flavor().is_gcc();
                         None
                     }
                     Convention::Aarch64VectorPcs
@@ -2492,10 +2497,13 @@ impl Elaborator<'_> {
             && let base @ (CallConv::C | CallConv::X86Stdcall) =
                 calling.unwrap_or(default_convention)
         {
-            return Ok(Some(CallConv::X86Regparm {
+            calling = Some(CallConv::X86Regparm {
                 count,
                 stdcall: base == CallConv::X86Stdcall,
-            }));
+            });
+        }
+        if sse_regparm {
+            calling = Some(calling.unwrap_or(CallConv::C).with_sse_regparm());
         }
         Ok(calling)
     }
