@@ -128,13 +128,20 @@ fn transcript(case: &Case, case_work: &Path) -> Result<String, String> {
                     "cli-{}",
                     case_work.file_name().unwrap().to_string_lossy()
                 ));
-                let output =
+                let crate_dir = PathBuf::from(substitute(dir, case_work));
+                let build = support::build_project_with(
                     Command::new(std::env::var("SLATE_CARGO").unwrap_or_else(|_| "cargo".into()))
-                        .args(["run", "--quiet", "--release"])
-                        .current_dir(substitute(dir, case_work))
-                        .env("CARGO_TARGET_DIR", target_dir)
-                        .output()
-                        .map_err(|e| format!("run cargo: {e}"))?;
+                        .args(["build", "--quiet", "--release"])
+                        .current_dir(&crate_dir),
+                    &crate_dir,
+                    &target_dir,
+                    None,
+                    "release",
+                )?;
+                let output = Command::new(build.single_executable()?)
+                    .current_dir(&crate_dir)
+                    .output()
+                    .map_err(|e| format!("run {dir}: {e}"))?;
                 text.push_str(&format!("$ cargo run {dir}\n{}", program_output(&output)));
             }
             Step::Clang(args) => {

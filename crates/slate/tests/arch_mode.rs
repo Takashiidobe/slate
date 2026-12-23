@@ -64,7 +64,7 @@ fn translate(case: &Case, crate_dir: &Path, database: &Path) -> Output {
         })
         .collect();
     std::fs::write(database, serde_json::to_vec(&entries).unwrap()).expect("write database");
-    let previous = support::fresh_tree::set_aside(crate_dir);
+    let previous = support::fresh_crate_dir(crate_dir).expect("prepare crate directory");
     let output = Command::new(env!("CARGO_BIN_EXE_slate"))
         .env("SLATE_SYSROOTS", slate_parser::sysroot::root())
         .env_remove("SLATE_TARGET")
@@ -122,8 +122,7 @@ fn build(case: &Case, stem: &str, crate_dir: &Path) -> Result<(), String> {
     let mut cargo = Command::new(std::env::var("SLATE_CARGO").unwrap_or_else(|_| "cargo".into()));
     cargo
         .args(["build", "--quiet", "--release"])
-        .current_dir(crate_dir)
-        .env("CARGO_TARGET_DIR", &target_dir);
+        .current_dir(crate_dir);
     if let Some(cross) = rust_target
         .as_deref()
         .filter(|triple| triple.contains("-linux-"))
@@ -131,7 +130,13 @@ fn build(case: &Case, stem: &str, crate_dir: &Path) -> Result<(), String> {
     {
         cargo.env(&cross.cargo_linker_env, &cross.linker);
     }
-    run(&mut cargo)?;
+    support::build_project_with(
+        &mut cargo,
+        crate_dir,
+        &target_dir,
+        rust_target.as_deref(),
+        "release",
+    )?;
     let Some(link) = &case.link else {
         return Ok(());
     };

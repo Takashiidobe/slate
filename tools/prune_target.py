@@ -26,6 +26,7 @@ CARGO_ROOTS = [
     for name in ("test-cache", "fixture-cache", "build-fixtures-cache", "difftest-generated")
 ]
 SHARED = WORKSPACE / "target/fixture-cache/shared"
+VENDORED = WORKSPACE / "target/fixture-cache/vendored"
 UNIT = re.compile(r"[0-9a-f]{16}")
 SESSION = re.compile(r"(.+)-[0-9a-z]{13}")
 LOCKS = (".cargo-lock", ".cargo-build-lock", ".cargo-artifact-lock")
@@ -86,7 +87,11 @@ def shared_victims(cutoff):
     if SHARED.is_dir():
         for path in subdirs(SHARED):
             groups[path.name.rpartition("-")[0]].append(path)
-    return list(superseded(groups, cutoff))
+    # files under VENDORED carry a fixed mtime, so only the directory dates a copy
+    copies = subdirs(VENDORED) if VENDORED.is_dir() else []
+    copies.sort(key=lambda path: path.stat().st_mtime)
+    old = [path for path in copies[:-1] if path.stat().st_mtime < cutoff]
+    return [*superseded(groups, cutoff), *old]
 
 
 def profiles(root):

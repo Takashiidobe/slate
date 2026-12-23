@@ -355,8 +355,6 @@ impl Platform {
     ) -> Result<PathBuf, String> {
         let sources = c_sources_in(&fixture.join("host"));
         let crate_dir = work.join("rust");
-        let previous = support::fresh_tree::set_aside(&crate_dir);
-        std::fs::create_dir_all(&crate_dir).map_err(|e| e.to_string())?;
         let database = work.join("compile_commands.json");
         let host_dir = fixture.join("host");
         let entries: Vec<_> = sources
@@ -374,8 +372,25 @@ impl Platform {
                 })
             })
             .collect();
-        std::fs::write(&database, serde_json::to_vec(&entries).unwrap())
-            .map_err(|e| e.to_string())?;
+        let entries = serde_json::to_string(&entries).unwrap();
+        let shared_header =
+            std::fs::read_to_string(fixtures_root().join("dylink.h")).map_err(|e| e.to_string())?;
+        let key_path = work.join("rust.translate-key");
+        let key = support::project_translation_key(
+            fixture,
+            &format!("dylink:{}", self.dep_path),
+            &[entries.clone(), shared_header],
+        );
+        if crate_dir.join("Cargo.toml").is_file()
+            && key
+                .as_ref()
+                .is_some_and(|key| std::fs::read_to_string(&key_path).is_ok_and(|old| old == *key))
+        {
+            return support::build_project_release_for_target(&crate_dir, self.cross.as_ref());
+        }
+        let _ = std::fs::remove_file(&key_path);
+        let previous = support::fresh_crate_dir(&crate_dir)?;
+        std::fs::write(&database, entries).map_err(|e| e.to_string())?;
         let output = Command::new(env!("CARGO_BIN_EXE_slate"))
             .env("SLATE_SYSROOTS", slate_parser::sysroot::root())
             .arg("translate-project")
@@ -394,6 +409,9 @@ impl Platform {
                 fixture.display()
             );
             return Err(format!("slate translate-project failed:\n{stderr}"));
+        }
+        if let Some(key) = key {
+            std::fs::write(&key_path, key).map_err(|e| e.to_string())?;
         }
         support::build_project_release_for_target(&crate_dir, self.cross.as_ref())
     }

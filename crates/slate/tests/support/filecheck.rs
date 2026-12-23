@@ -58,6 +58,12 @@ pub fn check_generated_rust(
             number + 1,
         ));
     }
+    let marker = work_dir.join("filecheck-ok");
+    let key = check_key(&groups, generated);
+    if std::fs::read_to_string(&marker).is_ok_and(|old| old == key) {
+        return Ok(());
+    }
+    let _ = std::fs::remove_file(&marker);
     std::fs::create_dir_all(work_dir)
         .map_err(|error| format!("create {}: {error}", work_dir.display()))?;
     let input = work_dir.join("generated.rs");
@@ -71,7 +77,25 @@ pub fn check_generated_rust(
             format!("{error}\nTo regenerate checks, run from the workspace root:\n  {regenerate}")
         })?;
     }
-    Ok(())
+    std::fs::write(&marker, key).map_err(|error| format!("write {}: {error}", marker.display()))
+}
+
+fn check_key(groups: &[Vec<String>], generated: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    static PROGRAM: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    let program = PROGRAM.get_or_init(|| {
+        Command::new(filecheck())
+            .arg("--version")
+            .output()
+            .map(|output| output.stdout)
+            .unwrap_or_default()
+    });
+    let mut hasher = std::hash::DefaultHasher::new();
+    filecheck().hash(&mut hasher);
+    program.hash(&mut hasher);
+    groups.hash(&mut hasher);
+    generated.hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
 }
 
 fn check_groups(fixture: &str, prefixes: &[String]) -> Result<Vec<Vec<String>>, String> {

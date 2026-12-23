@@ -868,6 +868,7 @@ pub fn translate_slate_project(
     extra_args: &[String],
 ) -> Result<(), String> {
     let database = project_database(dir, crate_dir, std, extra_args)?;
+    link_vendored(crate_dir)?;
     let result = run_translate_project(dir, crate_dir, &database, &[]);
     if let Err(error) = &result {
         assert!(
@@ -986,6 +987,13 @@ impl BatchBuild {
             return self.stderr.clone();
         }
         format!("Cargo did not report a successful bin artifact for {name}")
+    }
+
+    pub fn single_executable(&self) -> Result<PathBuf, String> {
+        match self.artifacts.values().collect::<Vec<_>>()[..] {
+            [executable] => Ok(executable.clone()),
+            _ => Err(format!("expected one executable, got {:?}", self.artifacts)),
+        }
     }
 
     pub fn executable(&self, name: &str) -> Result<PathBuf, String> {
@@ -1419,10 +1427,106 @@ pub fn build_project_release_for_target(
     build_project_release_inner(crate_dir, cross, &[])
 }
 
+fn shared_vendor() -> Result<PathBuf, String> {
+    static SHARED: std::sync::OnceLock<Result<PathBuf, String>> = std::sync::OnceLock::new();
+    SHARED.get_or_init(create_shared_vendor).clone()
+}
+
+fn create_shared_vendor() -> Result<PathBuf, String> {
+    use std::hash::{Hash, Hasher};
+    let vendor = Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor");
+    let mut hasher = std::hash::DefaultHasher::new();
+    hash_all_files(&vendor, &mut hasher);
+    Path::new(env!("CARGO_MANIFEST_DIR")).hash(&mut hasher);
+    let root = test_cache_root().join("vendored");
+    let shared = root.join(format!("{:016x}", hasher.finish()));
+    if shared.is_dir() {
+        return Ok(shared);
+    }
+    let work = root.join(format!("tmp-{}", std::process::id()));
+    let context = |e: std::io::Error| format!("prepare {}: {e}", shared.display());
+    let _ = std::fs::remove_dir_all(&work);
+    std::fs::create_dir_all(&work).map_err(context)?;
+    let source = work.join("seed.c");
+    std::fs::write(
+        &source,
+        "int main(void) { void (^block)(void) = ^{}; block(); return 0; }\n",
+    )
+    .map_err(context)?;
+    let database = work.join("compile_commands.json");
+    let entries = serde_json::json!([{
+        "directory": work, "file": source,
+        "arguments": ["clang", "-fblocks", "-c", source],
+    }]);
+    std::fs::write(&database, entries.to_string()).map_err(context)?;
+    let translated = work.join("crate");
+    let output = Command::new(env!("CARGO_BIN_EXE_slate"))
+        .env("SLATE_SYSROOTS", slate_parser::sysroot::root())
+        .env_remove("SLATE_TARGET")
+        .env_remove("SLATE_CLANG_ARGS")
+        .args(["translate-project", "--compile-commands"])
+        .arg(&database)
+        .arg(&work)
+        .arg(&translated)
+        .output()
+        .map_err(context)?;
+    if !output.status.success() {
+        return Err(format!(
+            "translate the vendored seed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+    let staged = work.join("vendored");
+    std::fs::create_dir_all(&staged).map_err(context)?;
+    for entry in std::fs::read_dir(&vendor).map_err(context)?.flatten() {
+        let written = translated.join(entry.file_name());
+        if written.is_dir() {
+            std::fs::rename(&written, staged.join(entry.file_name())).map_err(context)?;
+        }
+    }
+    let mut files = Vec::new();
+    fresh_tree::collect_files(&staged, &mut files);
+    fresh_tree::set_fixed_mtimes(&files)?;
+    let renamed = std::fs::rename(&staged, &shared);
+    let _ = std::fs::remove_dir_all(&work);
+    if shared.is_dir() {
+        Ok(shared)
+    } else {
+        renamed.map(|()| shared.clone()).map_err(context)
+    }
+}
+
+pub fn link_vendored(crate_dir: &Path) -> Result<(), String> {
+    let shared = shared_vendor()?;
+    let context = |e: std::io::Error| format!("link vendored in {}: {e}", crate_dir.display());
+    for entry in std::fs::read_dir(&shared).map_err(context)?.flatten() {
+        let link = crate_dir.join(entry.file_name());
+        if std::fs::read_link(&link).is_ok_and(|old| old == entry.path()) {
+            continue;
+        }
+        match std::fs::symlink_metadata(&link) {
+            Ok(old) if old.is_dir() => std::fs::remove_dir_all(&link).map_err(context)?,
+            Ok(_) => std::fs::remove_file(&link).map_err(context)?,
+            Err(_) => {}
+        }
+        std::os::unix::fs::symlink(entry.path(), &link).map_err(context)?;
+    }
+    Ok(())
+}
+
+pub fn fresh_crate_dir(crate_dir: &Path) -> Result<PathBuf, String> {
+    let previous = fresh_tree::set_aside(crate_dir);
+    std::fs::create_dir_all(crate_dir)
+        .map_err(|e| format!("create {}: {e}", crate_dir.display()))?;
+    link_vendored(crate_dir)?;
+    Ok(previous)
+}
+
 fn share_vendored_builds(
     command: &mut Command,
     crate_dir: &Path,
-    cross: Option<&CrossTarget>,
+    target: Option<&str>,
+    profile: &str,
 ) -> Result<(), String> {
     use std::hash::{Hash, Hasher};
     let vendor = Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor");
@@ -1431,15 +1535,12 @@ fn share_vendored_builds(
     let root = cargo_toml::Manifest::parse(&text)
         .map_err(|e| format!("parse {} manifest: {e}", crate_dir.display()))?;
     let mut owned = vec![root.package.name.clone()];
-    let mut vendored = Vec::new();
     for entry in std::fs::read_dir(crate_dir)
         .map_err(|e| format!("read {}: {e}", crate_dir.display()))?
         .flatten()
     {
         let manifest = entry.path().join("Cargo.toml");
-        if vendor.join(entry.file_name()).is_dir() {
-            fresh_tree::collect_files(&entry.path(), &mut vendored);
-        } else if manifest.is_file() {
+        if !vendor.join(entry.file_name()).is_dir() && manifest.is_file() {
             let text = std::fs::read_to_string(&manifest)
                 .map_err(|e| format!("read {}: {e}", manifest.display()))?;
             let manifest = cargo_toml::Manifest::parse(&text)
@@ -1447,19 +1548,12 @@ fn share_vendored_builds(
             owned.push(manifest.package.name);
         }
     }
-    vendored.sort();
-    let mut hasher = std::hash::DefaultHasher::new();
-    for file in &vendored {
-        file.strip_prefix(crate_dir).unwrap().hash(&mut hasher);
-        std::fs::read(file)
-            .map_err(|e| format!("read {}: {e}", file.display()))?
-            .hash(&mut hasher);
-    }
-    fresh_tree::set_fixed_mtimes(&vendored)?;
+    let source = shared_vendor()?;
+    link_vendored(crate_dir)?;
     let build_dir = test_cache_root().join("shared").join(format!(
-        "{}-{:016x}",
-        cross.map_or("host", |cross| cross.rust_triple),
-        hasher.finish()
+        "{}-{}",
+        target.map_or("host", |target| target.trim_end_matches(".json")),
+        source.file_name().unwrap().to_string_lossy()
     ));
     command.env("CARGO_BUILD_BUILD_DIR", build_dir);
 
@@ -1467,19 +1561,19 @@ fn share_vendored_builds(
     let mut hasher = std::hash::DefaultHasher::new();
     crate_dir.hash(&mut hasher);
     let identity = format!("--cfg=slate_project_{:016x}", hasher.finish());
-    let release = root.profile.get("release");
+    let settings = root.profile.get(profile);
     command.arg("-Zprofile-rustflags");
     for name in owned {
-        let mut flags = release
-            .map(|release| match release.package.get(&name) {
+        let mut flags = settings
+            .map(|settings| match settings.package.get(&name) {
                 Some(package) if !package.rustflags.is_empty() => package.rustflags.clone(),
-                _ => release.rustflags.clone(),
+                _ => settings.rustflags.clone(),
             })
             .unwrap_or_default();
         flags.push(identity.clone());
         let flags = serde_json::to_string(&flags).map_err(|e| format!("encode rustflags: {e}"))?;
         command.arg("--config").arg(format!(
-            "profile.release.package.\"{name}\".rustflags={flags}"
+            "profile.{profile}.package.\"{name}\".rustflags={flags}"
         ));
     }
     Ok(())
@@ -1510,7 +1604,12 @@ fn build_project_release_inner(
         .arg(crate_dir.join("Cargo.toml"))
         .arg("--target-dir")
         .arg(test_target_dir_for_project(crate_dir));
-    share_vendored_builds(&mut command, crate_dir, cross)?;
+    share_vendored_builds(
+        &mut command,
+        crate_dir,
+        cross.map(|cross| cross.rust_triple),
+        "release",
+    )?;
     if let Some(cross) = cross {
         command
             .arg("--target")
@@ -1533,6 +1632,31 @@ fn build_project_release_inner(
     }
 }
 
+pub fn build_project_with(
+    command: &mut Command,
+    crate_dir: &Path,
+    target_dir: &Path,
+    target: Option<&str>,
+    profile: &str,
+) -> Result<BatchBuild, String> {
+    command
+        .arg("--message-format=json")
+        .env("CARGO_TARGET_DIR", target_dir);
+    share_vendored_builds(command, crate_dir, target, profile)?;
+    let output = cached_cargo_output(command, &mut crate_inputs(crate_dir), target_dir)
+        .map_err(|e| format!("{command:?}: {e}"))?;
+    let build = parse_batch_build(&output);
+    if output.status.success() {
+        return Ok(build);
+    }
+    let errors: Vec<&str> = build.errors.values().map(String::as_str).collect();
+    Err(format!(
+        "{command:?}:\n{}{}",
+        build.stderr,
+        errors.join("\n")
+    ))
+}
+
 pub fn build_project_release_with_features(
     crate_dir: &Path,
     target_dir: &Path,
@@ -1550,6 +1674,7 @@ pub fn build_project_release_with_features(
         ])
         .current_dir(crate_dir)
         .env("CARGO_TARGET_DIR", target_dir);
+    share_vendored_builds(&mut command, crate_dir, None, "release")?;
     let output = cached_cargo_output(&mut command, &mut crate_inputs(crate_dir), target_dir)
         .map_err(|e| format!("run cargo: {e}"))?;
     let build = parse_batch_build(&output);
@@ -1581,7 +1706,12 @@ pub fn build_project_staticlib_for_target(
         .arg(crate_dir.join("Cargo.toml"))
         .arg("--target-dir")
         .arg(&target_dir);
-    share_vendored_builds(&mut command, crate_dir, cross)?;
+    share_vendored_builds(
+        &mut command,
+        crate_dir,
+        cross.map(|cross| cross.rust_triple),
+        "release",
+    )?;
     if let Some(cross) = cross {
         command
             .arg("--target")
@@ -1636,7 +1766,7 @@ pub fn link_c_with_archive(
     })
 }
 
-const CARGO_INPUT_EXTENSIONS: &[&str] = &["rs", "toml", "lock", "c", "h", "S", "s", "ld"];
+const CARGO_INPUT_EXTENSIONS: &[&str] = &["rs", "toml", "json", "c", "h", "S", "s", "ld"];
 
 fn collect_cargo_inputs(dir: &Path, skip: Option<&Path>, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {

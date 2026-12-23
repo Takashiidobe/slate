@@ -108,7 +108,7 @@ x86_64 inode layout. Both executables must exit successfully and agree on stdout
 Each triple has its own batch Cargo cache, C binaries and `.runtime-ok`
 markers under the usual test cache and `target/difftest-generated/<triple>/`
 directories. An unchanged executable pair and runner configuration reuse a
-successful comparison. FileCheck still runs. Remove the fixture's marker to
+successful comparison. FileCheck reruns when its inputs change. Remove the fixture's marker to
 force execution. Regenerate both architectures with
 `python3 crates/slate/tools/update_filecheck.py 'crates/slate/tests/fixtures/darwin/*.c'`.
 The tool includes architecture subdirectories and reruns the requested cases.
@@ -133,24 +133,37 @@ environments and OSes (musl, FreeBSD, Android, macOS, Windows) are tracked in
 
 ## Shared vendored builds
 
-Release and staticlib projects (`library`, `release`, `bidirectional`, `dylink`)
-keep their own target dir, but compile into one build dir per target:
-`target/fixture-cache/shared/<triple|host>-<hash of the vendored crates>`.
-`share_vendored_builds` in `crates/slate/tests/support/mod.rs` sets it up. Three
-rules keep it correct:
+Every translated project outside the batch suites uses one copy of the vendored
+crates and one build of them per target:
 
+| Path under `target/fixture-cache/` | Holds |
+| --- | --- |
+| `vendored/<hash>` | The crates as slate writes them; projects symlink to it |
+| `shared/<triple or host>-<hash>` | The cargo build dir those projects compile into |
+
+`<hash>` covers `crates/slate/vendor`. `fresh_crate_dir`, `link_vendored` and
+`share_vendored_builds` in `crates/slate/tests/support/mod.rs` set this up:
+
+- Create a project directory with `fresh_crate_dir`. Writing the 600 vendored
+  files per project made parallel translation several times slower on btrfs.
+- Build it with one of the `build_project_*` helpers, which also cache cargo's
+  output by input contents.
 - Every generated package, including the shim crate, gets a per-project
   `--cfg=slate_project_<hash>`. Cargo identifies a package inside a workspace by
   name and relative path, so without it two projects named `caller` share one
   artifact and the second silently runs the first one's code.
-- Vendored copies get a fixed mtime, because cargo rebuilds a path dependency
-  whose files are newer than the last build. The hash in the directory name
-  covers their contents instead.
+- Vendored files and directories have a fixed mtime, because cargo rebuilds a
+  path dependency that is newer than the last build.
+- Builds of one project with different features need different target dirs, or
+  each one invalidates the other's cached output.
 - Do not use `-Zfine-grain-locking`: parallel builds hung with it on
   1.101.0-nightly (2026-10-23).
 
-Batch crates, `arch_mode`, `cli`, `build_filecheck` and `project_merge` do not
-use the shared dir.
+Batch crates keep their own build dir: cargo locks a build dir for the whole
+build, so sharing one would run the batch suites one after another.
+
+A passing FileCheck run is remembered in `filecheck-ok` next to its inputs,
+keyed by the checks, the generated Rust and the FileCheck version.
 
 ## Supported/unsupported ratchet
 

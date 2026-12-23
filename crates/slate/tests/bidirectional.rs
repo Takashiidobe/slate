@@ -318,8 +318,7 @@ impl Platform {
             return support::build_project_staticlib_for_target(&crate_dir, self.cross.as_ref());
         }
         let _ = std::fs::remove_file(&key_path);
-        let previous = support::fresh_tree::set_aside(&crate_dir);
-        std::fs::create_dir_all(&crate_dir).map_err(|e| e.to_string())?;
+        let previous = support::fresh_crate_dir(&crate_dir)?;
         let database = work.join(format!("{side}.json"));
         let entries = serde_json::json!([{
             "directory": fixture, "file": source, "arguments": arguments,

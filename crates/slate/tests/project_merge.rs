@@ -60,7 +60,7 @@ fn merge(manifest: &Path, crate_dir: &Path, sources: &[PathBuf]) -> (String, Str
     }
 
     let _ = std::fs::remove_file(&cache_path);
-    let previous = fresh_tree::set_aside(crate_dir);
+    let previous = support::fresh_crate_dir(crate_dir).expect("prepare crate directory");
     let mut command = Command::new(env!("CARGO_BIN_EXE_slate"));
     command
         .arg("translate-project")
@@ -174,10 +174,19 @@ fn run_c(sources: &[PathBuf], defines: &[String], out: &Path) -> Option<String> 
     ))
 }
 
+fn feature_target_dir(stem: &str, features: &[String]) -> PathBuf {
+    let set = if features.is_empty() {
+        "default".to_string()
+    } else {
+        features.join("+")
+    };
+    work().join("cargo-targets").join(stem).join(set)
+}
+
 fn build_library(crate_dir: &Path, features: &[String], stem: &str) -> Result<(), String> {
     support::build_project_release_with_features(
         crate_dir,
-        &work().join("cargo-targets").join(stem),
+        &feature_target_dir(stem, features),
         features,
     )?;
     Ok(())
@@ -186,7 +195,7 @@ fn build_library(crate_dir: &Path, features: &[String], stem: &str) -> Result<()
 fn run_rust(crate_dir: &Path, features: &[String], stem: &str) -> Result<String, String> {
     let executable = support::build_project_release_with_features(
         crate_dir,
-        &work().join("cargo-targets").join(stem),
+        &feature_target_dir(stem, features),
         features,
     )?
     .ok_or_else(|| format!("no binary artifact built in {}", crate_dir.display()))?;
@@ -509,12 +518,26 @@ fn zlib_projection_sample() {
         return;
     }
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let manifest = workspace.join("tools/corpus/manifests/zlib.json");
     let crate_dir = work().join("crates/zlib-sample");
+    let marker = work().join("zlib-sample.ok");
+    let key = support::project_translation_key(
+        &project,
+        "zlib-projection",
+        &[std::fs::read_to_string(&manifest).expect("read zlib manifest")],
+    );
+    if key
+        .as_ref()
+        .is_some_and(|key| std::fs::read_to_string(&marker).is_ok_and(|old| old == *key))
+    {
+        return;
+    }
+    let _ = std::fs::remove_file(&marker);
     let _ = std::fs::remove_dir_all(&crate_dir);
     let output = Command::new(env!("CARGO_BIN_EXE_slate"))
         .arg("translate-project")
         .arg("--manifest")
-        .arg(workspace.join("tools/corpus/manifests/zlib.json"))
+        .arg(manifest)
         .args(["--merge", "--manifest-target", "linux-x86_64"])
         .args(["--check-projection", "8"])
         .arg(&project)
@@ -530,6 +553,9 @@ fn zlib_projection_sample() {
         "{stdout}{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    if let Some(key) = key {
+        std::fs::write(&marker, key).expect("write zlib marker");
+    }
 }
 
 fn sort_items(output: &str) -> String {

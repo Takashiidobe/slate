@@ -54,14 +54,18 @@ pub fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+fn set_mtime(path: &Path, time: std::time::SystemTime) -> Result<(), String> {
+    std::fs::File::open(path)
+        .and_then(|file| file.set_modified(time))
+        .map_err(|e| format!("set mtime of {}: {e}", path.display()))
+}
+
 pub fn set_fixed_mtimes(files: &[PathBuf]) -> Result<(), String> {
     let fixed = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
-    for path in files {
-        std::fs::File::options()
-            .write(true)
-            .open(path)
-            .and_then(|file| file.set_modified(fixed))
-            .map_err(|e| format!("set mtime of {}: {e}", path.display()))?;
+    let dirs: std::collections::BTreeSet<&Path> =
+        files.iter().filter_map(|file| file.parent()).collect();
+    for path in files.iter().map(PathBuf::as_path).chain(dirs) {
+        set_mtime(path, fixed)?;
     }
     Ok(())
 }

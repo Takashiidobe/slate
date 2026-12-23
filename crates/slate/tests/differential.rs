@@ -259,8 +259,7 @@ fn translate_fixture_project(
         return Ok(());
     }
     let _ = std::fs::remove_file(&key_path);
-    let previous = support::fresh_tree::set_aside(crate_dir);
-    std::fs::create_dir_all(crate_dir).expect("create project directory");
+    let previous = support::fresh_crate_dir(crate_dir)?;
     let checked_in = directory.join("compile_commands.json");
     let database = if checked_in.is_file() {
         checked_in

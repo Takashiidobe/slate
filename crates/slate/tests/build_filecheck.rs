@@ -86,7 +86,7 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
         &work.join(format!("{name}.json")),
     );
     let project = work.join(&name);
-    let previous = support::fresh_tree::set_aside(&project);
+    let previous = support::fresh_crate_dir(&project)?;
     run(Command::new(env!("CARGO_BIN_EXE_slate"))
         .args(["translate-project", "--manifest"])
         .arg(&manifest)
@@ -115,7 +115,7 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
         writeln!(library, "\n{assertions}").map_err(|error| error.to_string())?;
     }
     support::fresh_tree::keep_unchanged_mtimes(&previous, &project);
-    run(
+    support::build_project_with(
         Command::new(std::env::var_os("SLATE_CARGO").unwrap_or_else(|| "cargo".into()))
             .args([
                 "build",
@@ -126,9 +126,12 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
                 "--manifest-path",
             ])
             .arg(project.join("Cargo.toml"))
-            .env("CARGO_TARGET_DIR", target_dir.join("build-fixtures-cache"))
             .env("RUSTFLAGS", "-Awarnings")
             .env_remove("CARGO_ENCODED_RUSTFLAGS"),
+        &project,
+        &target_dir.join("build-fixtures-cache"),
+        Some(target),
+        "dev",
     )?;
     std::fs::write(marker, key.unwrap_or_default()).map_err(|error| error.to_string())?;
     support::filecheck::check_generated_rust(
