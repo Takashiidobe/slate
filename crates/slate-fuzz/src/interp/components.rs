@@ -361,7 +361,7 @@ impl<'m> Interpreter<'m> {
         })
     }
 
-    fn component_bytes(
+    pub(super) fn component_bytes(
         &mut self,
         value: &'m Value,
         obs: &mut Option<&mut dyn Observer>,

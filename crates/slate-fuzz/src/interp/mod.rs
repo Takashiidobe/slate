@@ -9,6 +9,7 @@ mod extents;
 mod fast_int;
 mod fixed;
 mod float;
+mod imaginary;
 mod intrinsics;
 mod jumps;
 mod library;
@@ -4081,6 +4082,11 @@ impl<'m> Interpreter<'m> {
             },
             ValueKind::Compare {
                 op, left, right, ..
+            } if self.is_imaginary(&left.ty)? || self.is_imaginary(&right.ty)? => {
+                self.imaginary_compare(value, *op, left, right, obs)
+            }
+            ValueKind::Compare {
+                op, left, right, ..
             } if self.has_components(&left.ty)? || self.has_components(&right.ty)? => {
                 self.component_compare(value, *op, left, right, obs)
             }
@@ -4437,6 +4443,16 @@ impl<'m> Interpreter<'m> {
         };
         if matches!(
             kind,
+            ConversionKind::RealToImaginary
+                | ConversionKind::ImaginaryToReal
+                | ConversionKind::ImaginaryToComplex
+                | ConversionKind::ComplexToImaginary
+                | ConversionKind::ImaginaryConvert
+        ) {
+            return self.imaginary_conversion(value, kind, operand, sema_round, obs);
+        }
+        if matches!(
+            kind,
             ConversionKind::RealToComplex
                 | ConversionKind::ComplexToReal
                 | ConversionKind::ComplexToImag
@@ -4559,6 +4575,13 @@ impl<'m> Interpreter<'m> {
         semantics: ArithSema,
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
+        if matches!(
+            semantics,
+            ArithSema::Floating { .. } | ArithSema::ComplexFloating { .. }
+        ) && (self.is_imaginary(&left.ty)? || self.is_imaginary(&right.ty)?)
+        {
+            return self.imaginary_arith(value, op, left, right, semantics, obs);
+        }
         if matches!(resolve_type(self.module, &value.ty)?, Type::Complex(_)) {
             return self.complex_arith(value, op, left, right, semantics, obs);
         }
@@ -4571,7 +4594,9 @@ impl<'m> Interpreter<'m> {
         if let ArithSema::Floating { floating, contract } = semantics {
             let round = self.effective_round(floating.rounding);
             if matches!(op, ArithOp::Add | ArithOp::Sub) && contract != Contraction::Off {
-                if let Some((a, b, neg_mul)) = peel_contractible_mul(left, floating.rounding) {
+                if let Some((a, b, neg_mul)) = peel_contractible_mul(left, floating.rounding)
+                    && !self.is_imaginary(&a.ty)?
+                {
                     self.saw_contractible = true;
                     let a = self.float(a, obs)?;
                     let b = self.float(b, obs)?;
@@ -4591,7 +4616,9 @@ impl<'m> Interpreter<'m> {
                     };
                     return Ok(Some(Val::Float(out)));
                 }
-                if let Some((a, b, neg_mul)) = peel_contractible_mul(right, floating.rounding) {
+                if let Some((a, b, neg_mul)) = peel_contractible_mul(right, floating.rounding)
+                    && !self.is_imaginary(&a.ty)?
+                {
                     self.saw_contractible = true;
                     let c = self.float(left, obs)?;
                     let a = self.float(a, obs)?;

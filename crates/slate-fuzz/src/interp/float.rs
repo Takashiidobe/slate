@@ -117,7 +117,7 @@ pub fn value_bytes(format: FloatType) -> usize {
 
 pub fn float_type(module: &Module, ty: &Type) -> Result<FloatType, Stop> {
     match resolve_type(module, ty)? {
-        Type::Numeric(NumericType::Float(format)) => {
+        Type::Numeric(NumericType::Float(format)) | Type::Imaginary(format) => {
             if format.is_decimal() {
                 unsupported(format!("decimal float type {format}"))
             } else {

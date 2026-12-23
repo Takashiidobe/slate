@@ -11,18 +11,24 @@ use slate_ir::{
 };
 use std::collections::{HashMap, HashSet};
 
-fn is_fixed_point(module: &Module, ty: &Type) -> bool {
-    matches!(resolve_type(module, ty), Ok(Type::FixedPoint(_)))
+fn has_other_domain(module: &Module, ty: &Type) -> bool {
+    matches!(
+        resolve_type(module, ty),
+        Ok(Type::FixedPoint(_) | Type::Imaginary(_))
+    )
 }
 
 pub fn ir_int(module: &Module, ty: &Type) -> Lift<IntType> {
-    if is_fixed_point(module, ty) {
+    if has_other_domain(module, ty) {
         return Err(format!("type {ty}"));
     }
     int_type(module, ty).map_err(|stop| stop.to_string())
 }
 
 pub fn float_type_of(module: &Module, ty: &Type) -> Lift<FloatType> {
+    if has_other_domain(module, ty) {
+        return Err(format!("type {ty}"));
+    }
     float_type(module, ty).map_err(|error| error.to_string())
 }
 
@@ -30,7 +36,7 @@ pub fn ir_scalar(module: &Module, t: &Type) -> Lift<ScalarType> {
     if let Ok(int_ty) = ir_int(module, t) {
         return Ok(ScalarType::Int(int_ty));
     }
-    if let Ok(format) = float_type(module, t) {
+    if let Ok(format) = float_type_of(module, t) {
         return Ok(ScalarType::Float(format));
     }
     Err(format!("type {t}"))
