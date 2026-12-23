@@ -600,6 +600,35 @@ pub fn sqrt(val: FloatVal, round: Round) -> Result<FloatVal, Stop> {
     })
 }
 
+pub fn scale(val: FloatVal, exponent: i32, round: Round) -> Result<FloatVal, Stop> {
+    dispatch_format!(val.format, S => {
+        let x = IeeeFloat::<S>::from_bits(val.bits);
+        Ok(FloatVal::new(val.format, x.scalbn_r(exponent, round).to_bits()))
+    })
+}
+
+pub fn remainder(x: FloatVal, y: FloatVal, nearest: bool) -> Result<FloatVal, Stop> {
+    if x.format != y.format {
+        return unsupported("mismatched remainder operand formats");
+    }
+    dispatch_format!(x.format, S => {
+        let (a, b) = (IeeeFloat::<S>::from_bits(x.bits), IeeeFloat::<S>::from_bits(y.bits));
+        let result = if nearest { a.ieee_rem(b) } else { a.c_fmod(b) };
+        Ok(FloatVal::new(x.format, result.value.to_bits()))
+    })
+}
+
+pub fn copy_sign(magnitude: FloatVal, sign: Option<FloatVal>) -> Result<FloatVal, Stop> {
+    dispatch_format!(magnitude.format, S => {
+        let x = IeeeFloat::<S>::from_bits(magnitude.bits).abs();
+        let result = match sign {
+            Some(sign) => x.copy_sign(IeeeFloat::<S>::from_bits(sign.bits)),
+            None => x,
+        };
+        Ok(FloatVal::new(magnitude.format, result.to_bits()))
+    })
+}
+
 pub fn round_to_integral(val: FloatVal, round: Round) -> Result<FloatVal, Stop> {
     dispatch_format!(val.format, S => {
         let x = IeeeFloat::<S>::from_bits(val.bits);

@@ -1,3 +1,4 @@
+use super::builtins::saturate;
 use super::components::Components;
 use super::float::float_type;
 use super::memory::Pointer;
@@ -52,6 +53,24 @@ fn integer_lane(name: &str, ty: IntType, operands: &[Int]) -> Result<BigInt, Sto
             let bits = unsigned_bits(operand);
             BigInt::from(bits.magnitude().count_ones())
         }
+        ("abs", [operand]) => BigInt::from(operand.value.magnitude().clone()),
+        ("bitreverse", [operand]) => {
+            let bits = unsigned_bits(operand);
+            (0..u64::from(ty.width)).fold(BigInt::from(0), |result, index| {
+                (result << 1u8) | BigInt::from(u8::from(bits.bit(index)))
+            })
+        }
+        ("ctlz" | "cttz", [operand, rest @ ..]) => {
+            let bits = unsigned_bits(operand);
+            match (bits.trailing_zeros(), rest) {
+                (None, [fallback]) => fallback.value.clone(),
+                (None, _) => return unsupported(format!("{name} of zero")),
+                (Some(zeros), _) if name == "llvm.cttz" => BigInt::from(zeros),
+                (Some(_), _) => BigInt::from(u64::from(ty.width) - bits.bits()),
+            }
+        }
+        ("sadd.sat" | "uadd.sat", [a, b]) => saturate(ty, &a.value + &b.value),
+        ("ssub.sat" | "usub.sat", [a, b]) => saturate(ty, &a.value - &b.value),
         ("smax" | "vector.reduce.smax", [a, b]) => as_signed(a).max(as_signed(b)),
         ("smin" | "vector.reduce.smin", [a, b]) => as_signed(a).min(as_signed(b)),
         ("umax" | "vector.reduce.umax", [a, b]) => unsigned_bits(a).max(unsigned_bits(b)),
@@ -69,6 +88,21 @@ fn float_lane(name: &str, operands: &[FloatVal], round: Round) -> Result<FloatVa
     match (name, operands) {
         ("llvm.fma", [a, b, c]) => float::fma(*a, *b, *c, round),
         ("llvm.sqrt", [a]) => float::sqrt(*a, round),
+        ("llvm.canonicalize", [a]) => Ok(*a),
+        ("llvm.fabs", [a]) => float::copy_sign(*a, None),
+        ("llvm.copysign", [a, b]) => float::copy_sign(*a, Some(*b)),
+        (name, [a]) => {
+            let round = match name {
+                "llvm.floor" => Round::TowardNegative,
+                "llvm.ceil" => Round::TowardPositive,
+                "llvm.trunc" => Round::TowardZero,
+                "llvm.round" => Round::NearestTiesToAway,
+                "llvm.roundeven" => Round::NearestTiesToEven,
+                "llvm.rint" | "llvm.nearbyint" => round,
+                _ => return unsupported(format!("intrinsic {name}")),
+            };
+            float::round_to_integral(*a, round)
+        }
         (name, [a, b]) => match float_op(name) {
             Some(op) => float::arith(op, *a, *b, round),
             None => unsupported(format!("intrinsic {name}")),
@@ -152,22 +186,33 @@ impl<'m> Interpreter<'m> {
             }
             return Ok(Some(result));
         }
+        self.lanewise(value, name, arguments, &operands, &at)
+    }
+
+    pub(super) fn lanewise(
+        &mut self,
+        value: &Value,
+        name: &str,
+        arguments: &[Value],
+        operands: &[Val],
+        at: &Site,
+    ) -> ValOutcome {
         if !matches!(resolve_type(self.module, &value.ty)?, Type::Vector { .. }) {
-            return self.intrinsic_lane(name, &value.ty, &operands).map(Some);
+            return self.intrinsic_lane(name, &value.ty, operands).map(Some);
         }
         let result = self.components(&value.ty)?;
         let mut bytes = result.buffer();
         for lane in 0..result.count {
             let lanes = arguments
                 .iter()
-                .zip(&operands)
+                .zip(operands)
                 .map(|(argument, operand)| {
                     let (shape, raw) = self.vector_operand(argument, operand)?;
-                    self.forced_component(&shape, raw, lane, &at)
+                    self.forced_component(&shape, raw, lane, at)
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let val = self.intrinsic_lane(name, &result.element, &lanes)?;
-            self.put_component(&result, &mut bytes, lane, &val, &at)?;
+            self.put_component(&result, &mut bytes, lane, &val, at)?;
         }
         Ok(Some(Val::Bytes(bytes)))
     }
@@ -190,7 +235,12 @@ impl<'m> Interpreter<'m> {
         }
     }
 
-    fn intrinsic_lane(&self, name: &str, ty: &Type, operands: &[Val]) -> Result<Val, Stop> {
+    pub(super) fn intrinsic_lane(
+        &self,
+        name: &str,
+        ty: &Type,
+        operands: &[Val],
+    ) -> Result<Val, Stop> {
         if let Ok(ty) = int_type(self.module, ty) {
             let ints = operands
                 .iter()

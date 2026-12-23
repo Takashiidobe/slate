@@ -1248,6 +1248,7 @@ pub fn compare_behavior(
     let equal = match (&before.outcome, &after.outcome) {
         (Ok(a), Ok(b)) => a == b,
         (Err(Stop::Trap { at: a }), Err(Stop::Trap { at: b })) => a.op == b.op,
+        (Err(Stop::Exit(a)), Err(Stop::Exit(b))) => a == b,
         (Err(Stop::Ub { kind: a, at: x }), Err(Stop::Ub { kind: b, at: y })) => {
             a == b && x.op == y.op
         }

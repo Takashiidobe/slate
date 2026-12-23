@@ -447,6 +447,7 @@ pub(crate) struct Allocation {
     pub(crate) live: bool,
     pub(crate) readonly: bool,
     pub(super) on_heap: bool,
+    pub(super) dynamic: bool,
     stack_top: u64,
 }
 
@@ -554,6 +555,7 @@ impl Memory {
             live: true,
             readonly,
             on_heap: false,
+            dynamic: false,
             stack_top: 0,
         });
         Ok(id)

@@ -104,7 +104,7 @@ fn judge_run(source: &RefineResult, target: &RefineResult) -> (Judgement, Option
     let inconclusive = |stop: &Stop| match stop {
         Stop::Unsupported(what) | Stop::Unspecified(what) => Some(what.clone()),
         Stop::OutOfFuel => Some("out of fuel".to_owned()),
-        Stop::Ub { .. } | Stop::Trap { .. } => None,
+        Stop::Ub { .. } | Stop::Trap { .. } | Stop::Exit(_) => None,
     };
     if let Err(stop) = &source.outcome {
         if let Some(reason) = inconclusive(stop) {
@@ -121,6 +121,12 @@ fn judge_run(source: &RefineResult, target: &RefineResult) -> (Judgement, Option
     }
     match (&source.outcome, &target.outcome) {
         (Err(Stop::Trap { .. }), Err(Stop::Trap { .. })) => (Judgement::Refines, None),
+        (Err(Stop::Exit(expected)), Err(Stop::Exit(actual))) if expected == actual => {
+            match refine_state_mismatch(source, target) {
+                None => (Judgement::Refines, None),
+                detail => (Judgement::Violation, detail),
+            }
+        }
         (Ok(_), Ok(_)) => match refine_state_mismatch(source, target) {
             None => (Judgement::Refines, None),
             Some(detail) => {

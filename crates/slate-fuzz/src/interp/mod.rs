@@ -9,6 +9,7 @@ mod extents;
 mod fast_int;
 mod float;
 mod intrinsics;
+mod library;
 mod memory;
 mod sequencing;
 mod symbols;
@@ -797,6 +798,7 @@ pub struct Interpreter<'m> {
     frame: Frame,
     fuel: u64,
     depth: u32,
+    initial_rounding: Round,
     rounding_mode: Round,
     fuse_contraction: bool,
     saw_contractible: bool,
@@ -835,6 +837,7 @@ impl<'m> Interpreter<'m> {
             frame: Frame::default(),
             fuel: FUEL,
             depth: 0,
+            initial_rounding: Round::NearestTiesToEven,
             rounding_mode: Round::NearestTiesToEven,
             fuse_contraction: false,
             saw_contractible: false,
@@ -865,6 +868,7 @@ impl<'m> Interpreter<'m> {
 
     #[cfg(test)]
     pub fn set_rounding_mode(&mut self, mode: Round) {
+        self.initial_rounding = mode;
         self.rounding_mode = mode;
     }
 
@@ -1139,6 +1143,7 @@ impl<'m> Interpreter<'m> {
         self.fuel = FUEL;
         self.depth = 0;
         self.counter = 0;
+        self.rounding_mode = self.initial_rounding;
         self.cleanups.clear();
         self.closures.clear();
         self.frame.reset(None, 0);
@@ -3850,7 +3855,7 @@ impl<'m> Interpreter<'m> {
                     .map(|argument| self.require_val(argument, obs))
                     .collect::<Result<Vec<_>, _>>()?;
                 if function.body.is_none()
-                    && let Some(result) = self.builtin(value, function, &args)
+                    && let Some(result) = self.builtin(value, function, arguments, &args)
                 {
                     return result;
                 }

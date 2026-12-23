@@ -141,6 +141,13 @@ choices were sampled: only values up to 8 bits and comparisons are enumerated.
 `refine` requires each target behaviour to match some source behaviour. It is
 `inconclusive` instead of a violation when the source was sampled.
 
+The module runs as a complete program: constructors run first, and an undefined
+weak symbol is null. Compiler builtins and the C library functions for memory,
+strings, allocation, `ctype.h`, exact math and process exit are built in. A call
+to any other function without a body is `unsupported`. `abort()` and `exit(3)`
+print `abort` and `exit 3`; `refine` compares the status and the trace of
+volatile, atomic and external events before it.
+
 ## Refinement checker
 
 `slate-fuzz refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`

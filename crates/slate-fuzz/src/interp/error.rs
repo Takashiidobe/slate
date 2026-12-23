@@ -49,6 +49,14 @@ pub enum UbKind {
     VariadicArgumentsExhausted,
     #[error("The length of the variable-length array is not positive")]
     ArrayExtent,
+    #[error("The compiler was told that this condition always holds")]
+    FalseAssumption,
+    #[error("The function is not defined for this argument")]
+    BuiltinArgument,
+    #[error("The source and the destination of the copy overlap")]
+    OverlappingCopy,
+    #[error("The pointer was not returned by an allocation function")]
+    InvalidFree,
 }
 
 impl UbKind {
@@ -76,6 +84,10 @@ impl UbKind {
             Self::VariadicArgumentType => "variadic-argument-type",
             Self::VariadicArgumentsExhausted => "variadic-arguments-exhausted",
             Self::ArrayExtent => "array-extent",
+            Self::FalseAssumption => "false-assumption",
+            Self::BuiltinArgument => "builtin-argument",
+            Self::OverlappingCopy => "overlapping-copy",
+            Self::InvalidFree => "invalid-free",
         }
     }
 }
@@ -94,8 +106,25 @@ pub enum Stop {
     Unsupported(String),
     #[error("unspecified: {0}")]
     Unspecified(String),
+    #[error("{0}")]
+    Exit(ExitStatus),
     #[error("out of fuel")]
     OutOfFuel,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExitStatus {
+    Abort,
+    Code(i32),
+}
+
+impl fmt::Display for ExitStatus {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Abort => f.write_str("abort"),
+            Self::Code(code) => write!(f, "exit {code}"),
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -108,7 +137,7 @@ impl Stop {
     pub(crate) fn location(&self) -> Option<Loc> {
         match self {
             Self::Ub { at, .. } | Self::Trap { at } => at.loc,
-            Self::Unsupported(_) | Self::Unspecified(_) | Self::OutOfFuel => None,
+            Self::Unsupported(_) | Self::Unspecified(_) | Self::Exit(_) | Self::OutOfFuel => None,
         }
     }
 }
@@ -120,6 +149,7 @@ impl Diagnostic for Stop {
             Self::Trap { .. } => "slate_fuzz::trap",
             Self::Unsupported(_) => "slate_fuzz::unsupported",
             Self::Unspecified(_) => "slate_fuzz::unspecified",
+            Self::Exit(_) => "slate_fuzz::exit",
             Self::OutOfFuel => "slate_fuzz::out_of_fuel",
         }))
     }

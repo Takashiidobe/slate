@@ -1,3 +1,4 @@
+use super::library::is_library_function;
 use super::memory::{GlobalSlot, Pointer};
 use super::{
     BindingId, Function, Interpreter, Module, Observer, Place, PlaceKind, Stop, UbKind, Val, Value,
@@ -166,6 +167,7 @@ impl<'m> Interpreter<'m> {
 
 fn is_undefined_weak_function(function: &Function) -> bool {
     function.body.is_none()
+        && !is_library_function(&function.name)
         && function.symbol.ifunc.is_none()
         && (function.symbol.weak || function.symbol.weakref.is_some())
 }
