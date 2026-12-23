@@ -187,7 +187,7 @@ with no oracle.
   `fixed<i8, 7>`, `_Accum` = `fixed<i32, 15>`, `unsigned _Accum` =
   `fixed<u32, 16>`, `long long _Accum` = `fixed<i128, 63>`. Storage and ABI are
   the storage integer's.
-- `ArithSema::FixedPoint`: `overflow=saturate|ub`, `rounding=toward_zero` for
+- `ArithSema::FixedPoint`: `overflow=saturate|ub`, `rounding=down` (clang) for
   discarded bits, plus `by_zero`/`amount_out_of_range` where they apply. Used by
   `+ - * /`, shifts, and unary `-`. `%`, bitwise, and `~` are rejected.
   Conditions compare against a zero of the same type.

@@ -527,13 +527,13 @@ impl<'a> Parser<'a> {
                     by_zero: ub("by_zero"),
                 }
             }
-        } else if rounding == Some("toward_zero") {
+        } else if let Some(rounding) = fixed_rounding(rounding) {
             ArithSema::FixedPoint {
                 overflow: match lookup(attributes, "overflow") {
                     Some("saturate") => FixedOverflow::Saturate,
                     _ => FixedOverflow::Undefined,
                 },
-                rounding: FixedRounding::TowardZero,
+                rounding,
                 by_zero: ub("by_zero"),
                 amount_out_of_range: ub("amount_out_of_range"),
             }
@@ -599,13 +599,13 @@ impl<'a> Parser<'a> {
             }
         } else if lookup(attributes, "out_of_range").is_some() {
             ConversionSema::Exceptions(floating.exceptions)
-        } else if lookup(attributes, "rounding") == Some("toward_zero") {
+        } else if let Some(rounding) = fixed_rounding(lookup(attributes, "rounding")) {
             ConversionSema::FixedPoint {
                 overflow: match lookup(attributes, "overflow") {
                     Some("saturate") => FixedOverflow::Saturate,
                     _ => FixedOverflow::Undefined,
                 },
-                rounding: FixedRounding::TowardZero,
+                rounding,
             }
         } else if lookup(attributes, "rounding").is_some() {
             ConversionSema::Floating(floating)
@@ -1345,5 +1345,13 @@ impl<'a> Parser<'a> {
     fn reason(&mut self) -> Result<ConversionReason> {
         let word = self.cur.word()?;
         conversion_reason(word).ok_or_else(|| self.cur.error(format!("unknown reason `{word}`")))
+    }
+}
+
+fn fixed_rounding(name: Option<&str>) -> Option<FixedRounding> {
+    match name? {
+        "toward_zero" => Some(FixedRounding::TowardZero),
+        "down" => Some(FixedRounding::Down),
+        _ => None,
     }
 }

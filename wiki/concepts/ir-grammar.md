@@ -812,7 +812,7 @@ arith_contract    = (* exact: nothing *)
                   | ", complex=true" overflow [ ", by_zero=ub" ]
                   | fixed [ ", by_zero=ub" ] [ ", amount_out_of_range=ub" ] ;
 fixed             = ", overflow=" ( "ub" | "saturate" )
-                    ", rounding=toward_zero" ;
+                    ", rounding=" ( "toward_zero" | "down" ) ;
 overflow          = ", overflow=" ( "ub" | "wrap" | "trap" ) ;
 floating          = ", rounding=" ( "nearest_even" | "environment" )
                     ", exceptions=" exceptions ;
@@ -840,8 +840,9 @@ exceptions        = "ignore" | "observable" ;
   excess-precision conversions, divides with `range=basic`, and narrows. Both
   are permissions; ignoring them is always correct.
 - A fixed-point contract is `overflow=saturate` for a `_Sat` type and
-  `overflow=ub` otherwise, and always `rounding=toward_zero`, which is the
-  fractional bits the operation discards. It appears on `add`/`sub`/`mul`/
+  `overflow=ub` otherwise. `rounding` says what happens to the fractional bits
+  the operation discards: `toward_zero` for conversions from or to an integer or
+  a float, `down` for arithmetic and `fixed_convert`. It appears on `add`/`sub`/`mul`/
   `div`/`shl`/`shr`/`neg` and on every conversion into or out of a fixed-point
   type except one that is exact.
 

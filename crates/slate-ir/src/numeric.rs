@@ -724,12 +724,14 @@ impl fmt::Display for FixedOverflow {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FixedRounding {
     TowardZero,
+    Down,
 }
 
 impl fmt::Display for FixedRounding {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::TowardZero => "toward_zero",
+            Self::Down => "down",
         })
     }
 }

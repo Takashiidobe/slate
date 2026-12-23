@@ -1243,7 +1243,7 @@ impl Context {
     ) -> ArithSema {
         ArithSema::FixedPoint {
             overflow: fixed_overflow(fixed),
-            rounding: FixedRounding::TowardZero,
+            rounding: FixedRounding::Down,
             by_zero,
             amount_out_of_range,
         }
@@ -1912,7 +1912,7 @@ fn fixed_conversion_sema(
     }
     ConversionSema::FixedPoint {
         overflow: fixed_overflow(to),
-        rounding: FixedRounding::TowardZero,
+        rounding: FixedRounding::Down,
     }
 }
 
