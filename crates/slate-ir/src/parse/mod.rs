@@ -880,7 +880,7 @@ impl<'a> Parser<'a> {
             result_register: false,
             skipped_registers: Vec::new(),
             stack_padding: Vec::new(),
-            vfp_order: Vec::new(),
+            register_order: Vec::new(),
             arguments: vec![AbiPass::Scalar; arguments],
             result: if returns {
                 AbiPass::Scalar

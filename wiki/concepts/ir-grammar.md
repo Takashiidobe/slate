@@ -348,7 +348,7 @@ abi_signature = convention [ " " call_conv ] [ " regparm=" integer ] [ " sseregp
                 [ " result_register" ]
                 { " skipped_registers=" integer " before=" integer }
                 { " stack_padding=" integer " before=" integer }
-                [ " vfp_order=[" vfp_slot { ", " vfp_slot } "]" ] "(" [ abi_pass { ", " abi_pass } ] ") -> " abi_pass ;
+                [ " register_order=[" vfp_slot { ", " vfp_slot } "]" ] "(" [ abi_pass { ", " abi_pass } ] ") -> " abi_pass ;
 vfp_slot      = integer | "unused" ;
 convention    = "sysv64" | "win64" | "x86_cdecl" | "x86_win32" | "aapcs64" | "win_arm64"
               | "aapcs32" | "aapcs32_hard_float" ;

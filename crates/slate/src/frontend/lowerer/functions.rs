@@ -303,6 +303,15 @@ impl Tables<'_> {
                 Some(rust::Abi::VectorcallUnwind)
             }
             (ir::CallConv::X86Stdcall, TargetFamily::X86) => Some(rust::Abi::StdcallUnwind),
+            (ir::CallConv::X86Regparm { count, stdcall }, TargetFamily::X86)
+                if count < self.module.machine.regparm =>
+            {
+                Some(if stdcall {
+                    rust::Abi::StdcallUnwind
+                } else {
+                    rust::Abi::CUnwind
+                })
+            }
             (ir::CallConv::X86Fastcall, TargetFamily::X86) => Some(rust::Abi::FastcallUnwind),
             (ir::CallConv::X86Thiscall, TargetFamily::X86) => Some(rust::Abi::ThiscallUnwind),
             (ir::CallConv::Aapcs, TargetFamily::Arm32) => Some(rust::Abi::AapcsUnwind),
@@ -360,44 +369,34 @@ impl Tables<'_> {
             || (abi == rust::Abi::VectorcallUnwind && self.target.family == TargetFamily::X86)
     }
 
-    pub(super) fn fastcall_matches_rustc<'a>(
+    pub(super) fn fastcall_spells<'a>(
         &self,
         parameters: impl IntoIterator<Item = &'a ir::Type>,
     ) -> bool {
-        let msvc = self.target.environment == slate_ir::target_info::TargetEnvironment::Msvc;
-        let mut free_registers = 2;
-        let mut wide_holds_registers = false;
-        for ty in parameters {
-            match self.resolve_type(ty) {
-                ir::Type::Bool
-                | ir::Type::Pointer { .. }
-                | ir::Type::Numeric(ir::NumericType::Integer {
-                    width: ..=32,
+        parameters.into_iter().all(|ty| match self.resolve_type(ty) {
+            ir::Type::Bool
+            | ir::Type::Pointer { .. }
+            | ir::Type::Complex(ir::NumericType::Float(ir::FloatType::F32 | ir::FloatType::F64))
+            | ir::Type::Numeric(
+                ir::NumericType::Integer {
+                    width: ..=64,
                     bit_precise: false,
                     ..
-                }) => {
-                    if wide_holds_registers {
-                        return false;
-                    }
-                    free_registers = usize::saturating_sub(free_registers, 1);
                 }
-                ir::Type::Numeric(ir::NumericType::Integer {
-                    width: 33..=64,
-                    bit_precise: false,
-                    ..
-                }) => wide_holds_registers |= free_registers > 0,
-                ir::Type::Numeric(ir::NumericType::Float(
-                    ir::FloatType::F32 | ir::FloatType::F64,
-                )) => {}
-                ty @ ir::Type::Defined(_) if msvc && self.record_fields(ty).is_some() => {}
-                #[expect(
-                    slate::sensitive_wildcard,
-                    reason = "the parameter types known to take the same registers under rustc are listed; false keeps any other signature off the native fastcall path"
-                )]
-                _ => return false,
+                | ir::NumericType::Float(ir::FloatType::F32 | ir::FloatType::F64),
+            ) => true,
+            ty @ ir::Type::Defined(_) => {
+                self.record_fields(ty).is_some()
+                    && self
+                        .storage_of(ty)
+                        .is_some_and(|(_, align)| align < 16 || self.target.environment == TargetEnvironment::Msvc)
             }
-        }
-        true
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "the parameter types whose registers and stack slots sema spells out are listed; false keeps the barrier for the rest"
+            )]
+            _ => false,
+        })
     }
 
     #[expect(
@@ -431,7 +430,9 @@ impl Tables<'_> {
             }
             .into())
         };
-        if let ir::CallConv::X86Regparm { count, .. } = convention {
+        if let ir::CallConv::X86Regparm { count, .. } = convention
+            && (count > self.module.machine.regparm || self.passes_long_double(function))
+        {
             return unsupported(format!(
                 "regparm({count}) differs from translation unit -mregparm={}",
                 self.module.machine.regparm
@@ -498,6 +499,15 @@ impl Tables<'_> {
         {
             return unsupported(format!("variadic {convention} definition"));
         }
+        if let Some(signature) = &function.abi
+            && convention == ir::CallConv::X86Vectorcall
+            && !matches!(function.linkage, ir::Linkage::Internal)
+            && matches!(signature.register_order.as_slice(), [_, None])
+        {
+            return unsupported(format!(
+                "external {convention} function whose register pads change its symbol: {signature}"
+            ));
+        }
         let x86_convention = matches!(
             abi,
             rust::Abi::StdcallUnwind
@@ -506,14 +516,14 @@ impl Tables<'_> {
                 | rust::Abi::VectorcallUnwind
         );
         if self.uses_fastcall_registers(abi)
-            && !self.fastcall_matches_rustc(
+            && !self.fastcall_spells(
                 types::fixed_parameters(&function.parameters)
                     .iter()
                     .map(|parameter| &parameter.ty),
             )
         {
             return unsupported(format!(
-                "{convention} register assignment rustc diverges on"
+                "{convention} parameter types rustc passes differently"
             ));
         }
         if let Some(signature) = &function.abi

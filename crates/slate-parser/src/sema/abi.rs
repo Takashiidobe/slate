@@ -303,6 +303,12 @@ impl<'a> AbiClassifier<'a> {
                 }
                 _ => self.x86_vectorcall_parts(return_type, &operands, convention)?,
             };
+            let register_order = match convention {
+                AbiConvention::X86Cdecl | AbiConvention::X86Win32 => {
+                    self.fastcall_registers(convention, calling, false, &operands, &arguments)?
+                }
+                _ => Vec::new(),
+            };
             return Ok(AbiSignature {
                 convention,
                 calling,
@@ -311,7 +317,7 @@ impl<'a> AbiClassifier<'a> {
                 result_register: false,
                 skipped_registers: Vec::new(),
                 stack_padding: Vec::new(),
-                vfp_order: Vec::new(),
+                register_order,
                 arguments,
                 result,
             });
@@ -373,6 +379,16 @@ impl<'a> AbiClassifier<'a> {
             )]
             _ => 0,
         };
+        let crate_regparm = match calling {
+            CallConv::C | CallConv::X86Stdcall | CallConv::X86Regparm { .. } if !variadic => {
+                self.target.abi.default_regparm
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "rustc's -Zregparm reaches only its non-variadic C and stdcall ABIs"
+            )]
+            _ => 0,
+        };
         let (result_register, skipped_registers) = if self.types.flavor().is_gcc()
             && matches!(
                 convention,
@@ -383,10 +399,27 @@ impl<'a> AbiClassifier<'a> {
             (false, skipped)
         } else if convention != AbiConvention::X86Cdecl {
             (false, Vec::new())
+        } else if calling == CallConv::X86Fastcall {
+            let gcc = self.types.flavor().is_gcc();
+            (
+                gcc && self.x86_result_in_memory(return_type, &result)?,
+                Vec::new(),
+            )
         } else if calling == CallConv::X86Thiscall && self.types.flavor().is_gcc() {
             self.gcc_this_register(return_type, &result, &operands, &mut arguments)?
         } else {
-            self.regparm_registers(regparm, return_type, &result, &operands, &mut arguments)?
+            self.regparm_registers(
+                (regparm, crate_regparm),
+                return_type,
+                &result,
+                &operands,
+                &mut arguments,
+            )?
+        };
+        let register_order = if calling == CallConv::X86Fastcall {
+            self.fastcall_registers(convention, calling, result_register, &operands, &arguments)?
+        } else {
+            arm_vfp.order()
         };
         let mut stack_padding = Vec::new();
         if convention == AbiConvention::X86Cdecl
@@ -447,7 +480,7 @@ impl<'a> AbiClassifier<'a> {
             result_register,
             skipped_registers,
             stack_padding,
-            vfp_order: arm_vfp.order(),
+            register_order,
             arguments,
             result,
         })
@@ -1029,21 +1062,112 @@ impl<'a> AbiClassifier<'a> {
         })
     }
 
+    fn fastcall_registers(
+        &self,
+        convention: AbiConvention,
+        calling: CallConv,
+        result_register: bool,
+        operands: &[AbiOperand],
+        arguments: &[AbiPass],
+    ) -> Result<Vec<Option<u32>>, ResolveError> {
+        let gcc = self.types.flavor().is_gcc();
+        let available = FASTCALL_REGISTERS - usize::from(result_register);
+        let mut free = available;
+        let mut assigned: Vec<Option<u32>> = Vec::new();
+        let mut rust_free = available;
+        let mut rust_assigned = Vec::new();
+        let mut integers = Vec::new();
+        for (index, (operand, pass)) in operands.iter().zip(arguments).enumerate() {
+            let index = index as u32;
+            let by_reference = matches!(pass, AbiPass::ByReference { .. });
+            let words = if by_reference {
+                1
+            } else {
+                self.layout(operand)?.size_bytes.div_ceil(4) as usize
+            };
+            let aggregate = !by_reference && self.is_record_or_complex(&operand.ty);
+            if words == 0
+                || matches!(pass, AbiPass::Coerce(_))
+                || !aggregate && !by_reference && self.gcc_float_mode(&operand.ty)?
+            {
+                continue;
+            }
+            if !aggregate {
+                integers.push((index, words));
+                if words <= rust_free {
+                    rust_free -= words;
+                    if words == 1 {
+                        rust_assigned.push(Some(index));
+                    }
+                } else {
+                    rust_free = 0;
+                }
+                if words == 1 {
+                    if free > 0 {
+                        free -= 1;
+                        assigned.push(Some(index));
+                    }
+                    continue;
+                }
+                if !gcc {
+                    continue;
+                }
+            } else if convention == AbiConvention::X86Win32
+                || self.regparm_words(operand, &AbiPass::NativeC)? == 0
+            {
+                continue;
+            }
+            if words > free {
+                free = 0;
+                continue;
+            }
+            free -= words;
+            let burned = if gcc {
+                words
+            } else {
+                usize::from(words == 1 && free > 0 && self.x86_expands(operand)?)
+            };
+            assigned.resize(assigned.len() + burned, None);
+        }
+        // clang's padding counts toward the size in a vectorcall symbol
+        while calling != CallConv::X86Vectorcall && assigned.last() == Some(&None) {
+            assigned.pop();
+        }
+        if assigned == rust_assigned {
+            return Ok(Vec::new());
+        }
+        let next = integers
+            .iter()
+            .find(|(index, _)| !assigned.contains(&Some(*index)));
+        if matches!(next, Some((_, 1))) {
+            assigned.resize(available, None);
+        }
+        Ok(assigned)
+    }
+
+    fn x86_expands(&self, operand: &AbiOperand) -> Result<bool, ResolveError> {
+        let Some((_, fields)) = self.complete_record(&operand.ty) else {
+            return Ok(false);
+        };
+        let size = self.layout(operand)?.size_bytes;
+        Ok(!operand.atomic && self.x86_expanded_members(fields, size)?.is_some())
+    }
+
     fn regparm_registers(
         &self,
-        count: u8,
+        (count, crate_count): (u8, u8),
         return_type: Option<&AbiOperand>,
         result: &AbiPass,
         operands: &[AbiOperand],
         arguments: &mut [AbiPass],
     ) -> Result<(bool, Vec<SkippedRegisters>), ResolveError> {
-        if count == 0 {
+        if count == 0 && crate_count == 0 {
             return Ok((false, Vec::new()));
         }
-        let result_register = self.x86_result_in_memory(return_type, result)?;
+        let result_register = count != 0 && self.x86_result_in_memory(return_type, result)?;
         let mut free = u64::from(count) - u64::from(result_register);
         // clang's count can run ahead of the registers it fills, which are the ones rustc counts
-        let mut unfilled = free;
+        let mut unfilled = u64::from(count.max(crate_count)) - u64::from(result_register);
         let mut skipped = Vec::new();
         for (index, (operand, pass)) in operands.iter().zip(arguments).enumerate() {
             let words = self.regparm_words(operand, pass)?;
@@ -2836,6 +2960,7 @@ fn sysv_pass(shape: SysvShape, align: u32, result: bool) -> AbiPass {
 }
 
 const WIN32_VECTOR_REGISTERS: usize = 3;
+const FASTCALL_REGISTERS: usize = 2;
 const VECTORCALL_VECTOR_REGISTERS: usize = 6;
 
 fn register_result(size: u64, single_float: Option<FloatType>) -> AbiPass {

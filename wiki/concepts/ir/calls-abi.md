@@ -199,7 +199,7 @@ over-aligned; `win64` records) agrees:
   argument (bidirectional `arm_zero_size_arguments`).
 - rustc puts each half of a `_Float16` record in the first free VFP register.
   gcc needs a consecutive run. When a run starts above a free register,
-  `vfp_order=[0, unused, 1]` lists what each register run holds. Lowering puts
+  `register_order=[0, unused, 1]` lists what each register run holds. Lowering puts
   those arguments first, in that order, with an `f32` dummy per `unused`
   (`ArmVfpRegisters::order`, bidirectional `arm_gcc_half_register_gap`). The
   reordering changes no core register or stack slot.
@@ -288,8 +288,9 @@ those stay `scalar`/`direct`. Clang then differs:
 - On Windows, a record with a required alignment above 4 is `byref`: clang puts
   the pointer in `ecx`/`edx`, rustc on the stack.
 - Other shapes are the cdecl ones. Integer `inreg` assignment follows the
-  `fastcall` rules and is not recorded, as for `fastcall` (see
-  [Calling conventions](#calling-conventions)).
+  `fastcall` rules (`register_order`, see
+  [Calling conventions](#calling-conventions)). A homogeneous aggregate in XMM
+  uses no integer register.
 - Fixtures: `clang/{linux,windows}/i686/abi_vectorcall.c`.
 
 ### Vectors
@@ -422,8 +423,10 @@ across an extern boundary (`transparent_union_call.c`).
   cdecl and stdcall functions, `regparm(N)` overrides the translation unit
   default. A different count, including zero, travels in the function type
   as `CallConv::X86Regparm` and sets `AbiSignature.regparm`. Matching counts
-  keep the ordinary convention. Slate rejects overrides on functions and
-  function pointers because rustc sets `-Zregparm=N` for the whole crate.
+  keep the ordinary convention. rustc sets `-Zregparm=N` for the whole crate,
+  so a smaller override fills the registers C leaves unused with
+  `skipped_registers` (bidirectional `regparm_override_registers`). Slate rejects
+  a larger one: no Rust convention passes an argument in `eax`.
   See `clang/linux/i686/regparm_attribute.c`.
 - gcc's `-msseregparm` on 32-bit x86 marks `sseregparm` on every signature
   whose `float`/`double` values move to XMM registers: the result always, the
@@ -483,19 +486,30 @@ across an extern boundary (`transparent_union_call.c`).
   prints `win64 ms_abi`. `sysv_abi` gives back the plain C convention.
 - Types differing only in convention are incompatible. A redeclaration without
   one inherits it; adding or changing one is rejected (all three compilers).
-- The convention is recorded, not modeled: stack cleanup, `inreg` registers,
+- The convention is recorded, not modeled: stack cleanup,
   vectorcall XMM/HVA assignment, and decoration (`_f@8`, `@f@8`, `f@@8`) are
   left to rustc's `extern "stdcall"` etc. Pass shapes are the platform's cdecl
   ones, except `vectorcall` (see [x86-64 `vectorcall`](#x86-64-vectorcall) and
   [i686 `vectorcall`](#i686-vectorcall)).
 - rustc matches clang for `stdcall` and `thiscall` (records, `sret`, decoration)
-  but not for all `fastcall` `inreg` assignment, which the IR does not record:
-  an integer of at most 32 bits after a `long long` that found a register free
-  goes in a register for clang and on the stack for rustc, and off MSVC clang
-  (like gcc) puts small records in registers while rustc passes them `byval`.
-  Each compiler assigns i686 `vectorcall` integer registers by its own
-  `fastcall` rules, so the same gaps apply. Slate rejects those signatures by
-  type for both conventions (`Tables::fastcall_matches_rustc`).
+  but not for all `fastcall` registers. `ecx` and `edx` only ever hold integers
+  of at most 32 bits; everything else is on the stack, but may use registers up:
+  - clang: a `long long` uses none. Off Windows a record or complex value counts
+    its words, and one that doesn't fit ends register passing. Only a one-word
+    record clang expands really burns its register, and only if one is left;
+  - gcc: a `long long` or record uses up its words and one that doesn't fit ends
+    register passing. A result in memory takes `ecx` (`result_register`);
+  - rustc: a `long long` uses two or ends register passing; records use none.
+- Where C and rustc differ, `register_order=[1, unused]` lists what `ecx` and
+  `edx` hold (`AbiClassifier::fastcall_registers`). Lowering passes those
+  arguments first, with a `u32` dummy per `unused`, and the rest follow on the
+  stack in order (bidirectional `fastcall_registers`). i686 `vectorcall` uses the
+  same rules and slots.
+- A `vectorcall` symbol ends in the argument size (`f@@12`) on Linux too. clang
+  counts its own padding for a burned register, so a dummy there gives the same
+  symbol. Any other dummy changes it, and Slate rejects those external functions
+  (`bidirectional.unsupported/i686_vectorcall_register_pads`). An
+  `export_name = "\x01f@@12"` is no way out: LTO drops the export.
 - Fixtures: `clang/{windows,linux}/i686/calling_conventions.c`,
   `clang/linux/x86_64/calling_conventions_ignored.c`,
   `clang/{windows,linux}/x86_64/calling_convention_vectorcall.c`,

@@ -335,7 +335,7 @@ pub struct AbiSignature {
     pub result_register: bool,
     pub skipped_registers: Vec<SkippedRegisters>,
     pub stack_padding: Vec<SkippedRegisters>,
-    pub vfp_order: Vec<Option<u32>>,
+    pub register_order: Vec<Option<u32>>,
     pub arguments: Vec<AbiPass>,
     pub result: AbiPass,
 }
@@ -375,9 +375,9 @@ impl fmt::Display for AbiSignature {
         for SkippedRegisters { argument, count } in &self.stack_padding {
             write!(f, " stack_padding={count} before={argument}")?;
         }
-        if !self.vfp_order.is_empty() {
-            f.write_str(" vfp_order=[")?;
-            for (index, argument) in self.vfp_order.iter().enumerate() {
+        if !self.register_order.is_empty() {
+            f.write_str(" register_order=[")?;
+            for (index, argument) in self.register_order.iter().enumerate() {
                 if index != 0 {
                     f.write_str(", ")?;
                 }

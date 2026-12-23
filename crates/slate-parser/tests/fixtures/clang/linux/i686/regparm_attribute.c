@@ -83,7 +83,7 @@ __attribute__((regparm(1))) int var(int x, ...) { return x; }
 // THREE-NEXT:     fn %[[VALUE_invoke:[0-9]+]] @invoke(%[[VALUE_f:[0-9]+]] f: ptr<fn(i32) -> i32> [c="callback *"], %[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=x86_cdecl regparm=3(scalar, scalar) -> scalar] [fallthrough=ub_if_used] [c="int(callback *, int)"] {
 // THREE-NEXT:         return call<i32, abi=x86_cdecl regparm=3(scalar) -> scalar>(read<ptr<fn(i32) -> i32>>(%[[VALUE_f]]) [c="callback *"], read<i32>(%[[VALUE_x]]));
 // THREE-NEXT:     }
-// THREE-NEXT:     fn %[[VALUE_stack:[0-9]+]] @stack(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=x86_cdecl regparm(0)(scalar) -> scalar] [fallthrough=ub_if_used] {
+// THREE-NEXT:     fn %[[VALUE_stack:[0-9]+]] @stack(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=x86_cdecl regparm(0) skipped_registers=3 before=0(scalar) -> scalar] [fallthrough=ub_if_used] {
 // THREE-NEXT:         return read<i32>(%[[VALUE_x_2]]);
 // THREE-NEXT:     }
 // THREE-NEXT:     fn %[[VALUE_regs:[0-9]+]] @regs(%[[VALUE_x_3:[0-9]+]] x: i32) -> i32 [linkage=external] [abi=x86_cdecl regparm=3(scalar) -> scalar] [fallthrough=ub_if_used] {

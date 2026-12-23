@@ -295,7 +295,7 @@ impl Parser<'_> {
             "result_register",
             "skipped_registers=",
             "stack_padding=",
-            "vfp_order=",
+            "register_order=",
         ];
         let calling = if facts.iter().any(|fact| self.cur.peek(fact)) {
             CallConv::C
@@ -325,13 +325,13 @@ impl Parser<'_> {
         };
         let skipped_registers = skipped("skipped_registers=")?;
         let stack_padding = skipped("stack_padding=")?;
-        let mut vfp_order = Vec::new();
-        if self.cur.eat("vfp_order=[") {
+        let mut register_order = Vec::new();
+        if self.cur.eat("register_order=[") {
             while !self.cur.eat("]") {
-                if !vfp_order.is_empty() {
+                if !register_order.is_empty() {
                     self.cur.expect(",")?;
                 }
-                vfp_order.push(if self.cur.eat_word("unused") {
+                register_order.push(if self.cur.eat_word("unused") {
                     None
                 } else {
                     Some(self.cur.number()?)
@@ -357,7 +357,7 @@ impl Parser<'_> {
             result_register,
             skipped_registers,
             stack_padding,
-            vfp_order,
+            register_order,
             arguments,
             result,
         })

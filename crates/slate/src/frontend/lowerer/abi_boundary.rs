@@ -201,7 +201,8 @@ pub(super) struct AbiBoundary {
     result_register: bool,
     skipped_registers: Vec<ir::SkippedRegisters>,
     stack_padding: Vec<ir::SkippedRegisters>,
-    vfp_order: Vec<Option<u32>>,
+    register_order: Vec<Option<u32>>,
+    integer_order: bool,
     arguments: Vec<Option<StandIn>>,
     pub(super) result: Option<StandIn>,
 }
@@ -216,7 +217,7 @@ impl AbiBoundary {
             || self.result_register
             || !self.skipped_registers.is_empty()
             || !self.stack_padding.is_empty()
-            || !self.vfp_order.is_empty()
+            || !self.register_order.is_empty()
             || self
                 .arguments
                 .iter()
@@ -225,7 +226,7 @@ impl AbiBoundary {
     }
 
     pub(super) fn reorders(&self) -> bool {
-        !self.vfp_order.is_empty()
+        !self.register_order.is_empty()
     }
 
     pub(super) fn slots(&self, sources: impl IntoIterator<Item = usize>) -> Vec<Slot> {
@@ -241,8 +242,12 @@ impl AbiBoundary {
             pads += count;
             (first..first + count).map(Slot::VfpPad)
         };
-        for argument in &self.vfp_order {
+        for argument in &self.register_order {
             match argument {
+                None if self.integer_order => {
+                    slots.push(Slot::IntegerPad(skips));
+                    skips += 1;
+                }
                 None => slots.extend(pad(1)),
                 Some(argument) => slots.extend(
                     sources
@@ -253,7 +258,7 @@ impl AbiBoundary {
             }
         }
         for (position, source) in sources.into_iter().enumerate() {
-            if self.vfp_order.contains(&Some(source as u32)) {
+            if self.register_order.contains(&Some(source as u32)) {
                 continue;
             }
             if let Some((index, count)) = self.padding
@@ -472,13 +477,17 @@ impl Tables<'_> {
             || signature.result_register
             || !signature.skipped_registers.is_empty()
             || !signature.stack_padding.is_empty()
-            || !signature.vfp_order.is_empty())
+            || !signature.register_order.is_empty())
         .then_some(AbiBoundary {
             padding,
             result_register: signature.result_register,
             skipped_registers: signature.skipped_registers.clone(),
             stack_padding: signature.stack_padding.clone(),
-            vfp_order: signature.vfp_order.clone(),
+            register_order: signature.register_order.clone(),
+            integer_order: matches!(
+                signature.calling,
+                ir::CallConv::X86Fastcall | ir::CallConv::X86Vectorcall
+            ),
             arguments: stand_ins,
             result,
         }))

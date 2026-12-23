@@ -1386,7 +1386,10 @@ impl FunctionLowerer<'_, '_> {
                     .tables
                     .convention_abi(*convention)
                     .filter(|abi| match abi {
-                        rust::Abi::CUnwind => true,
+                        rust::Abi::CUnwind => {
+                            !matches!(convention, ir::CallConv::X86Regparm { .. })
+                                || !self.tables.function_type_passes_long_double(ty)
+                        }
                         rust::Abi::VectorcallUnwind => {
                             !*variadic
                                 && parameters
@@ -1394,10 +1397,10 @@ impl FunctionLowerer<'_, '_> {
                                     .chain(return_type.as_deref())
                                     .all(|ty| self.tables.vectorcall_scalar(ty))
                                 && (!self.tables.uses_fastcall_registers(*abi)
-                                    || self.tables.fastcall_matches_rustc(parameters))
+                                    || self.tables.fastcall_spells(parameters))
                         }
                         rust::Abi::FastcallUnwind => {
-                            self.tables.fastcall_matches_rustc(parameters)
+                            self.tables.fastcall_spells(parameters)
                                 && !self.tables.function_type_passes_long_double(ty)
                         }
                         _ => !self.tables.function_type_passes_long_double(ty),
