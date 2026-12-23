@@ -9,17 +9,7 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%5s|%-5s|%.1s|%6.1s\n".as_ptr(),
-// CHECK-NEXT:             c"hi".as_ptr() as *mut i8,
-// CHECK-NEXT:             c"hi".as_ptr() as *mut i8,
-// CHECK-NEXT:             c"hi".as_ptr() as *mut i8,
-// CHECK-NEXT:             c"hi".as_ptr() as *mut i8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{:>5}|{:<5}|h|{:>6}", "hi", "hi", "h");
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

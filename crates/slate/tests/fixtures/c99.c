@@ -393,43 +393,41 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let fenv_clear: i32 = unsafe { feclearexcept(1i32 | 2i32 | 4i32 | 8i32 | 16i32) };
 // CHECK-NEXT:     let fenv_flags: i32 = unsafe { fetestexcept(1i32 | 2i32 | 4i32 | 8i32 | 16i32) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n"
-// CHECK-NEXT:                 .as_ptr(),
-// CHECK-NEXT:             c"main".as_ptr() as *mut u8,
-// CHECK-NEXT:             α,
-// CHECK-NEXT:             c99_external_identifier_with_more_than_thirty_one_significant_characters,
-// CHECK-NEXT:             slash_comment_value,
-// CHECK-NEXT:             enhanced_arithmetic,
-// CHECK-NEXT:             flexible_total,
-// CHECK-NEXT:             vm_total,
-// CHECK-NEXT:             nonconstant_initializer.first + nonconstant_initializer.second,
-// CHECK-NEXT:             designated_initializer.first + designated_initializer.second,
-// CHECK-NEXT:             designated_array[0] + designated_array[2],
-// CHECK-NEXT:             idempotent_const_value,
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(idempotent_volatile_value)),
-// CHECK-NEXT:             *restricted_pointer,
-// CHECK-NEXT:             hexadecimal_float as i32,
-// CHECK-NEXT:             compound_pair.first + compound_pair.second,
-// CHECK-NEXT:             compound_array_value,
-// CHECK-NEXT:             signed_quotient,
-// CHECK-NEXT:             signed_remainder,
-// CHECK-NEXT:             mixed_order,
-// CHECK-NEXT:             declaration_after_statement,
-// CHECK-NEXT:             for_total,
-// CHECK-NEXT:             c99_inline_square(8),
-// CHECK-NEXT:             c99_qualified_array_sum(qualified_values.as_slice()),
-// CHECK-NEXT:             macro_total,
-// CHECK-NEXT:             translation_limit_total,
-// CHECK-NEXT:             C99_ENUM_VALUE as i32,
-// CHECK-NEXT:             fenv_clear,
-// CHECK-NEXT:             fenv_flags,
-// CHECK-NEXT:             c99_restrict_sum(&qualified_values[0usize], &qualified_values[1usize]),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "main {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         α,
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             c99_external_identifier_with_more_than_thirty_one_significant_characters
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { slash_comment_value },
+// CHECK-NEXT:         enhanced_arithmetic,
+// CHECK-NEXT:         flexible_total,
+// CHECK-NEXT:         vm_total,
+// CHECK-NEXT:         nonconstant_initializer.first + nonconstant_initializer.second,
+// CHECK-NEXT:         designated_initializer.first + designated_initializer.second,
+// CHECK-NEXT:         designated_array[0] + designated_array[2],
+// CHECK-NEXT:         idempotent_const_value,
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(idempotent_volatile_value))
+// CHECK-NEXT:         },
+// CHECK-NEXT:         { unsafe { *restricted_pointer } },
+// CHECK-NEXT:         hexadecimal_float as i32,
+// CHECK-NEXT:         compound_pair.first + compound_pair.second,
+// CHECK-NEXT:         compound_array_value,
+// CHECK-NEXT:         signed_quotient,
+// CHECK-NEXT:         signed_remainder,
+// CHECK-NEXT:         mixed_order,
+// CHECK-NEXT:         declaration_after_statement,
+// CHECK-NEXT:         for_total,
+// CHECK-NEXT:         c99_inline_square(8),
+// CHECK-NEXT:         c99_qualified_array_sum(qualified_values.as_slice()),
+// CHECK-NEXT:         macro_total,
+// CHECK-NEXT:         translation_limit_total,
+// CHECK-NEXT:         C99_ENUM_VALUE as i32,
+// CHECK-NEXT:         fenv_clear,
+// CHECK-NEXT:         fenv_flags,
+// CHECK-NEXT:         c99_restrict_sum(&qualified_values[0usize], &qualified_values[1usize])
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

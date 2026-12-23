@@ -442,28 +442,34 @@ int main(void) {
 // CHECK-NEXT:     let size: u64 = unsafe {
 // CHECK-NEXT:         box_layout.unwrap()(core::ptr::addr_of_mut!(x), core::ptr::addr_of_mut!(tail))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"layout %s\n".as_ptr(),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             if size == (core::mem::size_of::<ld_box>() as u64)
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 && x == (core::mem::offset_of!(ld_box, x) as u64)
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 && tail == (core::mem::offset_of!(ld_box, tail) as u64) {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 c"match".as_ptr() as *mut i8
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             if size == 48 && x == 16 && tail == 32 {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 c"match".as_ptr() as *mut u8
+// X86_64-PC-WINDOWS-MSVC-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe {
+// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::printf(
+// X86_64-PC-WINDOWS-MSVC-NEXT:             c"layout %s\n".as_ptr(),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             if size == (core::mem::size_of::<ld_box>() as u64)
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 && x == (core::mem::offset_of!(ld_box, x) as u64)
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 && tail == (core::mem::offset_of!(ld_box, tail) as u64) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 c"match".as_ptr() as *mut i8
-// CHECK-NEXT:             } else {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 c"mismatch".as_ptr() as *mut i8
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 c"mismatch".as_ptr() as *mut u8
+// X86_64-PC-WINDOWS-MSVC-NEXT:             } else {
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 c"mismatch".as_ptr() as *mut i8
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// X86_64-PC-WINDOWS-MSVC-NEXT:             },
+// X86_64-PC-WINDOWS-MSVC-NEXT:         )
+// X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     println!(
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     println!(
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         "layout {}",
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         "layout {}",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         if size == (core::mem::size_of::<ld_box>() as u64)
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             && x == (core::mem::offset_of!(ld_box, x) as u64)
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             && tail == (core::mem::offset_of!(ld_box, tail) as u64) {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             "match"
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         } else {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             "mismatch"
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         }
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         if size == 48 && x == 16 && tail == 32 { "match" } else { "mismatch" }
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     );
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     );
 // CHECK-NEXT:     dl_close!(lib);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}

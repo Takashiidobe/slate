@@ -397,8 +397,28 @@ fn analyze_unit(
             Some((binding, stdout::rust_printer(module, function, identity)?))
         })
         .collect();
+    let global_strings = constant_strings::global_strings(module);
+    let local_strings: Vec<_> = module
+        .functions
+        .iter()
+        .map(|function| {
+            constant_strings::local_strings(&function.value, &literals, &module.macro_values)
+        })
+        .collect();
+    let named_strings = local_strings
+        .iter()
+        .chain([&global_strings])
+        .flatten()
+        .map(|(&binding, bytes)| (binding, bytes.clone()))
+        .collect();
     let printf_formats = printf::analyze(
-        program, unit, module, &known, &printers, &literals, printing,
+        program,
+        unit,
+        &known,
+        &printers,
+        &literals,
+        &named_strings,
+        printing,
     );
     let mut bindings: HashMap<BindingId, BindingFacts> = HashMap::new();
     let mut c_arrays = HashSet::default();
@@ -452,6 +472,7 @@ fn analyze_unit(
         .collect();
     let mut strings = constant_strings::analyze_globals(
         module,
+        &global_strings,
         &constant_strings::Context {
             literals: &literals,
             callees: &callees,
@@ -460,6 +481,7 @@ fn analyze_unit(
             string_globals: &HashSet::default(),
             borrowed_parameters: &borrowed_parameters,
             macro_values: &module.macro_values,
+            printed: &printf_formats,
         },
     );
     let string_globals: HashSet<BindingId> = strings.keys().copied().collect();
@@ -471,9 +493,10 @@ fn analyze_unit(
         string_globals: &string_globals,
         borrowed_parameters: &borrowed_parameters,
         macro_values: &module.macro_values,
+        printed: &printf_formats,
     };
-    for function in &module.functions {
-        constant_strings::analyze(&function.value, &context, &mut strings);
+    for (function, candidates) in module.functions.iter().zip(&local_strings) {
+        constant_strings::analyze(&function.value, candidates, &context, &mut strings);
     }
     let hidden: HashSet<_> = module
         .macro_hidden_arguments

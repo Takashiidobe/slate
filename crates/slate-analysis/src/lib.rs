@@ -48,7 +48,7 @@ pub use pointer::{
 pub fn nonnegative_integer_constant(value: &slate_ir::Value) -> Option<u64> {
     u64::try_from(counted_loops::integer_constant(value)?).ok()
 }
-pub use printf::{PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix};
+pub use printf::{PrintedText, PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix, PrintfText};
 pub use program::{FunctionEntry, FunctionId, Program, ProgramBinding, ProgramUnit, UnitId};
 pub use stdout::{PrintStream, RustPrinting, StdioUse, StreamPrinting, stdio_use, stream_printing};
 pub use vla_elements::vla_element;

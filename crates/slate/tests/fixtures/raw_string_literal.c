@@ -26,28 +26,23 @@ second)";
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-std=gnu23" }
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let plain: &core::ffi::CStr = c"gnu\\n";
-// CHECK-NEXT:     let delimited: *const i8 = c"a)\"b".as_ptr();
-// CHECK-NEXT:     let multiline: *const i8 = c"first\nsecond".as_ptr();
-// CHECK-NEXT:     let utf8: *const i8 = c"A".as_ptr();
+// CHECK-NEXT:     let plain: &str = "gnu\\n";
+// CHECK-NEXT:     let delimited: &str = "a)\"b";
+// CHECK-NEXT:     let multiline: &str = "first\nsecond";
+// CHECK-NEXT:     let utf8: &str = "A";
 // CHECK-NEXT:     let wide: *const i32 = core::ptr::addr_of_mut!(__slate_str22) as *const i32;
-// CHECK-NEXT:     let joined: *const i8 = c"left\\A".as_ptr();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s|%s|%s|%s|%s|%s\n".as_ptr(),
-// CHECK-NEXT:             plain.as_ptr() as *const i8,
-// CHECK-NEXT:             delimited,
-// CHECK-NEXT:             multiline,
-// CHECK-NEXT:             utf8,
-// CHECK-NEXT:             c"macro\\t\"quoted\"".as_ptr() as *mut i8,
-// CHECK-NEXT:             joined,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let joined: &str = "left\\A";
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}|{}|{}|{}|macro\\t\"quoted\"|{}",
+// CHECK-NEXT:         plain,
+// CHECK-NEXT:         delimited,
+// CHECK-NEXT:         multiline,
+// CHECK-NEXT:         utf8,
+// CHECK-NEXT:         joined
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         plain.count_bytes() as u64,
+// CHECK-NEXT:         plain.len() as u64,
 // CHECK-NEXT:         core::mem::size_of::<[i8; 3]>() as u64,
 // CHECK-NEXT:         unsafe { wcslen(wide) as u64 },
 // CHECK-NEXT:         unsafe { *wide.add(1) as i32 }

@@ -49,6 +49,13 @@ conversions and layout remain slate-parser responsibilities.
   conversion would reinterpret gets a cast (`%d` of an `unsigned` is `u as i32`).
   `#`, the space flag, `*`, and precision on signed values stay C calls because
   Rust formats them differently (fixture `printf_integer_conversions`).
+- `%s` and `%c` convert when slate-analysis knows the bytes and they are UTF-8: a
+  literal, a constant-string local or global, an ASCII character constant, or `?:`
+  of those. A literal that needs no padding goes into the format string, a choice
+  becomes `if c { "a" } else { "b" }`, and a named string prints through its
+  `&str` or `&CStr` view. C counts bytes for width and precision and Rust counts
+  chars, so both need ASCII. Any other string or character stays a C call; never
+  use `to_string_lossy` (fixture `printf_string_literals`).
 - `println!` borrows a variable and reads it after evaluating every argument. If a
   later argument may write it, lowering copies it in place, `{ x }`, so
   arguments keep the order the IR gives them: right to left for gcc on x86, else
@@ -61,8 +68,8 @@ conversions and layout remain slate-parser responsibilities.
   buffering (`slate-yar4.82`, fixture `stdio_flush_only_stdout`).
   Keep Windows calls as C calls to preserve text-mode newline translation.
   Clear the format facts before merge compares the resulting Rust bodies.
-- `printf`, `fprintf(stdout | stderr)`, `fputs` and `puts` of a literal, and
-  `putchar` of an ASCII constant become `println!`/`eprintln!` when
+- `printf`, `fprintf(stdout | stderr)`, `fputs` and `puts` of a constant string,
+  and `putchar` of an ASCII constant become `println!`/`eprintln!` when
   `UnitFacts::stream_printing` allows it for the stream:
   - `Never`: the program assigns or defines the stream. For `stderr`, also when it
     may be given a buffer or reopened: `setvbuf(stderr)`, or any `setvbuf` or

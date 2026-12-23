@@ -329,15 +329,8 @@ int main(void) {
 // CHECK-NEXT:         reverse_bytes_scalar(bytes.0.as_mut_slice());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..32i32 {
+// CHECK-NEXT:         print!("{}{}", bytes.0[i as usize] as i32, if i == 31 { "\n" } else { " " });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d%c".as_ptr(),
-// CHECK-NEXT:                 bytes.0[i as usize] as i32,
-// CHECK-NEXT:                 if i == 31 { b'\n' as i32 } else { b' ' as i32 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

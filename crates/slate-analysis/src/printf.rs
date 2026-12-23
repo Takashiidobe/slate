@@ -12,14 +12,61 @@ use crate::stdout::{PrintStream, RustPrinting, StreamPrinting, print_streams, re
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PrintfFormat {
     pub stream: PrintStream,
-    pub first_argument: usize,
+    pub arguments: Vec<usize>,
     pub pieces: Vec<PrintfPiece>,
+}
+
+impl PrintfFormat {
+    pub(crate) fn named_strings(&self) -> Vec<ir::BindingId> {
+        self.pieces
+            .iter()
+            .filter_map(|piece| match piece {
+                PrintfPiece::Text(text) => Some(text.text.leaves()),
+                PrintfPiece::Literal(_) | PrintfPiece::Integer(_) => None,
+            })
+            .flatten()
+            .filter_map(|(binding, _)| binding)
+            .collect()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PrintfPiece {
     Literal(String),
     Integer(PrintfInteger),
+    Text(PrintfText),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PrintfText {
+    pub left: bool,
+    pub width: u16,
+    pub precision: Option<u16>,
+    pub text: PrintedText,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PrintedText {
+    Constant(String),
+    Named {
+        binding: ir::BindingId,
+        text: String,
+    },
+    Choice(Box<PrintedText>, Box<PrintedText>),
+}
+
+impl PrintedText {
+    fn leaves(&self) -> Vec<(Option<ir::BindingId>, &str)> {
+        match self {
+            Self::Constant(text) => vec![(None, text)],
+            Self::Named { binding, text } => vec![(Some(*binding), text)],
+            Self::Choice(then_text, else_text) => {
+                let mut leaves = then_text.leaves();
+                leaves.extend(else_text.leaves());
+                leaves
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,10 +90,10 @@ pub struct PrintfInteger {
 pub(crate) fn analyze(
     program: &Program<'_>,
     unit: UnitId,
-    module: &ir::Module,
     callees: &HashMap<ir::BindingId, Known>,
     printers: &HashMap<ir::BindingId, Known>,
     literals: &HashMap<ir::BindingId, Vec<u8>>,
+    strings: &HashMap<ir::BindingId, Vec<u8>>,
     printing: StreamPrinting,
 ) -> HashMap<NodeId, PrintfFormat> {
     struct Calls<'a, 'm> {
@@ -56,6 +103,7 @@ pub(crate) fn analyze(
         callees: &'a HashMap<ir::BindingId, Known>,
         printers: &'a HashMap<ir::BindingId, Known>,
         literals: &'a HashMap<ir::BindingId, Vec<u8>>,
+        strings: &'a HashMap<ir::BindingId, Vec<u8>>,
         printing: StreamPrinting,
         streams: &'a HashMap<ir::BindingId, PrintStream>,
         formats: HashMap<NodeId, PrintfFormat>,
@@ -91,52 +139,150 @@ pub(crate) fn analyze(
             self.literals.get(&id).map(Vec::as_slice)
         }
 
-        fn text(&self, value: &Value) -> Option<&str> {
-            let text = self.literal(value).filter(|text| !text.contains(&0))?;
-            std::str::from_utf8(text).ok()
+        fn string(&self, value: &Value) -> Option<PrintedText> {
+            if is_macro_argument(value, &self.module.macro_values) {
+                return None;
+            }
+            match &value.node.value {
+                ValueKind::Copy { operand, .. }
+                | ValueKind::Convert {
+                    kind: ConversionKind::PointerCast,
+                    operand,
+                    ..
+                } => self.string(operand),
+                ValueKind::ArrayDecay { place, .. }
+                | ValueKind::Read {
+                    place,
+                    ordering: None,
+                } => {
+                    let PlaceKind::Binding(binding) = place.kind else {
+                        return None;
+                    };
+                    if let Some(literal) = self.literals.get(&binding) {
+                        let text = literal.split(|&byte| byte == 0).next()?;
+                        return Some(PrintedText::Constant(utf8(text)?));
+                    }
+                    let text = self.strings.get(&binding)?;
+                    Some(PrintedText::Named {
+                        binding,
+                        text: utf8(text).filter(|_| !text.contains(&0))?,
+                    })
+                }
+                ValueKind::Conditional {
+                    then_value,
+                    else_value,
+                    ..
+                } => Some(PrintedText::Choice(
+                    Box::new(self.string(then_value)?),
+                    Box::new(self.string(else_value)?),
+                )),
+                #[expect(
+                    slate::sensitive_wildcard,
+                    reason = "only constant strings are known to be UTF-8"
+                )]
+                _ => None,
+            }
+        }
+
+        fn character(&self, value: &Value) -> Option<PrintedText> {
+            let macro_values = &self.module.macro_values;
+            if let Some(character) = ascii_character(value, macro_values) {
+                return Some(PrintedText::Constant(character.to_string()));
+            }
+            match &value.node.value {
+                ValueKind::Conditional {
+                    then_value,
+                    else_value,
+                    ..
+                } if !is_macro_argument(value, macro_values) => Some(PrintedText::Choice(
+                    Box::new(self.character(then_value)?),
+                    Box::new(self.character(else_value)?),
+                )),
+                #[expect(
+                    slate::sensitive_wildcard,
+                    reason = "only constant characters are known to be ASCII"
+                )]
+                _ => None,
+            }
+        }
+
+        fn format(&self, format: &Value, first: usize, arguments: &[Value]) -> Option<Pieces> {
+            let bytes = self.literal(format).filter(|bytes| !bytes.contains(&0))?;
+            let mut rest = std::str::from_utf8(bytes).ok()?;
+            let mut arguments = arguments.iter().enumerate().skip(first);
+            let mut pieces = Pieces::default();
+            while let Some((text, conversion)) = rest.split_once('%') {
+                pieces.literal(text);
+                if let Some(after) = conversion.strip_prefix('%') {
+                    pieces.literal("%");
+                    rest = after;
+                    continue;
+                }
+                let specification = specification(conversion)?;
+                let (index, argument) = arguments.next()?;
+                match specification.conversion {
+                    's' => pieces.text(index, &specification, self.string(argument)?)?,
+                    'c' if specification.precision.is_none() => {
+                        pieces.text(index, &specification, self.character(argument)?)?;
+                    }
+                    _ => pieces.argument(
+                        index,
+                        PrintfPiece::Integer(integer_conversion(
+                            &specification,
+                            argument,
+                            self.program,
+                            self.unit,
+                        )?),
+                    ),
+                }
+                rest = specification.rest;
+            }
+            pieces.literal(rest);
+            arguments.next().is_none().then_some(pieces)
+        }
+
+        fn plain(&self, text: PrintedText, end: &str) -> Option<Pieces> {
+            let mut pieces = Pieces::default();
+            pieces.text(0, &Specification::default(), text)?;
+            pieces.literal(end);
+            Some(pieces)
         }
 
         fn print(&self, callee: &ir::BindingId, arguments: &[Value]) -> Option<PrintfFormat> {
-            let (stream, first_argument, pieces) = match (self.printers.get(callee)?, arguments) {
-                (Known::Printf, [format, args @ ..]) => (
-                    PrintStream::Stdout,
-                    1,
-                    integer_format(self.literal(format)?, args, self.program, self.unit)?,
-                ),
-                (Known::FPrintf, [stream, format, args @ ..]) => (
-                    self.stream(stream)?,
-                    2,
-                    integer_format(self.literal(format)?, args, self.program, self.unit)?,
-                ),
-                (Known::FPuts, [text, stream]) => (
-                    self.stream(stream)?,
-                    2,
-                    vec![PrintfPiece::Literal(self.text(text)?.to_owned())],
-                ),
-                (Known::Puts, [text]) => (
-                    PrintStream::Stdout,
-                    1,
-                    vec![PrintfPiece::Literal(format!("{}\n", self.text(text)?))],
-                ),
+            let (
+                stream,
+                Pieces {
+                    arguments: printed,
+                    pieces,
+                },
+            ) = match (self.printers.get(callee)?, arguments) {
+                (Known::Printf, [format, ..]) => {
+                    (PrintStream::Stdout, self.format(format, 1, arguments)?)
+                }
+                (Known::FPrintf, [stream, format, ..]) => {
+                    (self.stream(stream)?, self.format(format, 2, arguments)?)
+                }
+                (Known::FPuts, [text, stream]) => {
+                    (self.stream(stream)?, self.plain(self.string(text)?, "")?)
+                }
+                (Known::Puts, [text]) => {
+                    (PrintStream::Stdout, self.plain(self.string(text)?, "\n")?)
+                }
                 (Known::PutChar, [character]) => (
                     PrintStream::Stdout,
-                    1,
-                    vec![PrintfPiece::Literal(
-                        ascii_character(character, &self.module.macro_values)?.to_string(),
-                    )],
+                    self.plain(self.character(character)?, "")?,
                 ),
                 _ => return None,
             };
-            let args = &arguments[first_argument..];
+            let values = || printed.iter().map(|&index| &arguments[index]);
             let printing = self.printing.of(stream);
             let order_lost = printing == RustPrinting::AfterFlush
-                && args.iter().any(|arg| may_print(arg, self.callees));
-            let unaligned = args
-                .iter()
-                .any(|arg| self.program.reads_unaligned_place(self.unit, arg));
+                && values().any(|value| may_print(value, self.callees));
+            let unaligned =
+                values().any(|value| self.program.reads_unaligned_place(self.unit, value));
             (printing != RustPrinting::Never && !order_lost && !unaligned).then_some(PrintfFormat {
                 stream,
-                first_argument,
+                arguments: printed,
                 pieces,
             })
         }
@@ -145,6 +291,7 @@ pub(crate) fn analyze(
     if printers.is_empty() {
         return HashMap::default();
     }
+    let module = program.unit(unit).module;
     let streams = print_streams(module);
     let mut calls = Calls {
         program,
@@ -153,6 +300,7 @@ pub(crate) fn analyze(
         callees,
         printers,
         literals,
+        strings,
         printing,
         streams: &streams,
         formats: HashMap::default(),
@@ -257,6 +405,7 @@ impl IntegerRange {
     }
 }
 
+#[derive(Default)]
 struct Specification<'f> {
     left: bool,
     plus: bool,
@@ -358,39 +507,71 @@ fn integer_conversion(
     })
 }
 
-fn integer_format(
-    bytes: &[u8],
-    arguments: &[Value],
-    program: &Program<'_>,
-    unit: UnitId,
-) -> Option<Vec<PrintfPiece>> {
-    if bytes.contains(&0) {
-        return None;
-    }
-    let mut rest = std::str::from_utf8(bytes).ok()?;
-    let mut arguments = arguments.iter();
-    let mut pieces = Vec::new();
-    let mut literal = String::new();
-    while let Some((text, conversion)) = rest.split_once('%') {
-        literal.push_str(text);
-        if let Some(after) = conversion.strip_prefix('%') {
-            literal.push('%');
-            rest = after;
-            continue;
+#[derive(Default)]
+struct Pieces {
+    arguments: Vec<usize>,
+    pieces: Vec<PrintfPiece>,
+}
+
+impl Pieces {
+    fn literal(&mut self, text: &str) {
+        if text.is_empty() {
+            return;
         }
-        let specification = specification(conversion)?;
-        let integer = integer_conversion(&specification, arguments.next()?, program, unit)?;
-        if !literal.is_empty() {
-            pieces.push(PrintfPiece::Literal(std::mem::take(&mut literal)));
+        if let Some(PrintfPiece::Literal(literal)) = self.pieces.last_mut() {
+            literal.push_str(text);
+        } else {
+            self.pieces.push(PrintfPiece::Literal(text.to_owned()));
         }
-        pieces.push(PrintfPiece::Integer(integer));
-        rest = specification.rest;
     }
-    literal.push_str(rest);
-    if !literal.is_empty() {
-        pieces.push(PrintfPiece::Literal(literal));
+
+    fn argument(&mut self, index: usize, piece: PrintfPiece) {
+        self.arguments.push(index);
+        self.pieces.push(piece);
     }
-    arguments.next().is_none().then_some(pieces)
+
+    fn text(
+        &mut self,
+        index: usize,
+        specification: &Specification<'_>,
+        text: PrintedText,
+    ) -> Option<()> {
+        if specification.plus || specification.zero || !specification.length.is_empty() {
+            return None;
+        }
+        let width = specification.width;
+        let mut precision = specification.precision;
+        let text = match text {
+            PrintedText::Constant(text) => {
+                let shown = precision.take().map_or(text.len(), usize::from);
+                let text = text.get(..shown.min(text.len()))?;
+                if usize::from(width) <= text.len() {
+                    self.literal(text);
+                    return Some(());
+                }
+                PrintedText::Constant(text.to_owned())
+            }
+            text @ (PrintedText::Named { .. } | PrintedText::Choice(..)) => text,
+        };
+        let counts_bytes = width > 0 || precision.is_some();
+        if counts_bytes && !text.leaves().iter().all(|(_, text)| text.is_ascii()) {
+            return None;
+        }
+        self.argument(
+            index,
+            PrintfPiece::Text(PrintfText {
+                left: specification.left,
+                width,
+                precision,
+                text,
+            }),
+        );
+        Some(())
+    }
+}
+
+fn utf8(bytes: &[u8]) -> Option<String> {
+    std::str::from_utf8(bytes).ok().map(str::to_owned)
 }
 
 impl Program<'_> {

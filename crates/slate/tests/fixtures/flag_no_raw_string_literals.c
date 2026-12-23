@@ -14,15 +14,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-std=gnu17 -fraw-string-literals -fno-raw-string-literals" }
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s|%s\n".as_ptr(),
-// CHECK-NEXT:             c"macro(plain\n)".as_ptr() as *mut i8,
-// CHECK-NEXT:             c"macrotag)".as_ptr() as *mut i8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("macro(plain\n)|macrotag)");
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

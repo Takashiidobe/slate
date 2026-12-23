@@ -202,7 +202,11 @@ fn wrapped(stmts: Vec<Stmt>, expr: Expr) -> Expr {
 
 impl FunctionLowerer<'_, '_> {
     pub(super) fn string_local(&self, binding: BindingId) -> Option<LocalString> {
-        if self.unborrowed.contains(&binding) || self.switch_lets.contains(&binding) {
+        if self.unborrowed.contains(&binding)
+            || self.switch_lets.contains(&binding)
+            || self.dispatch_plain.contains_key(&binding)
+            || self.dispatch_bindings.contains(&binding)
+        {
             return None;
         }
         let fact = self.tables.constant_string_of(binding)?;
@@ -245,11 +249,28 @@ impl FunctionLowerer<'_, '_> {
             }
             Known::Atoll => parsed_integer(text, Prim::I64),
             Known::Atof => parsed_float(text),
+            Known::Printf => self.prints_from_rust(),
             #[expect(
                 slate::sensitive_wildcard,
-                reason = "only the ato* readers need their argument to parse"
+                reason = "only the ato* and print readers need more than UTF-8 text"
             )]
             _ => true,
+        }
+    }
+
+    pub(super) fn printed_string(&self, binding: BindingId, text: &str) -> Expr {
+        let name = Expr::var(self.binding_name(binding).as_str().into());
+        match self
+            .string_local(binding)
+            .or_else(|| self.string_global(binding))
+        {
+            Some(LocalString::Str(_)) => name,
+            Some(LocalString::CStr(_)) => method_call(
+                method_call(name, "to_str", Vec::new()),
+                "unwrap",
+                Vec::new(),
+            ),
+            None => Expr::Str(text.to_owned()),
         }
     }
 

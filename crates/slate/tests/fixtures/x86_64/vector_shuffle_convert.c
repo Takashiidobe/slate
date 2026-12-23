@@ -332,15 +332,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )[i as usize] as i64;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:             c"trunc".as_ptr() as *mut i8,
-// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("trunc {}", fold(lanes.0.as_mut_ptr() as *const i64, 4));
 // CHECK-NEXT:     let floats: core::simd::Simd<f32, 4> = core::simd::num::SimdInt::cast::<f32>(a);
 // CHECK-NEXT:     let back: core::simd::Simd<i32, 4> = core::simd::num::SimdFloat::cast::<i32>(
 // CHECK-NEXT:         floats

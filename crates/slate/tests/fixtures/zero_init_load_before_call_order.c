@@ -68,18 +68,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     if changes & 1 != 0 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s\n".as_ptr(),
-// CHECK-NEXT:                 if (*d).flags & 1 != 0 {
-// CHECK-NEXT:                     c"up".as_ptr() as *mut i8
-// CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     c"down".as_ptr() as *mut i8
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("{}", if (*d).flags & 1 != 0 { "up" } else { "down" });
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

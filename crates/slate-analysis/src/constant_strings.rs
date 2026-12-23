@@ -1,9 +1,10 @@
 use crate::counted_loops::{for_each_let, plain_local};
 use crate::def_use::DefUse;
 use crate::identity::Known;
+use crate::printf::PrintfFormat;
 use foldhash::{HashMap, HashMapExt, HashSet};
 use slate_ir::*;
-use slate_parser::ast::MacroExpansionId;
+use slate_parser::ast::{MacroExpansionId, NodeId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConstantString {
@@ -100,11 +101,8 @@ fn c_string_global(module: &Module, global: &Global) -> Option<Vec<u8>> {
         .collect()
 }
 
-pub(crate) fn analyze_globals(
-    module: &Module,
-    context: &Context,
-) -> HashMap<BindingId, ConstantString> {
-    let candidates: HashMap<BindingId, Vec<u8>> = module
+pub(crate) fn global_strings(module: &Module) -> HashMap<BindingId, Vec<u8>> {
+    module
         .globals
         .iter()
         .filter_map(|global| {
@@ -113,13 +111,20 @@ pub(crate) fn analyze_globals(
                 c_string_global(module, &global.value)?,
             ))
         })
-        .collect();
+        .collect()
+}
+
+pub(crate) fn analyze_globals(
+    module: &Module,
+    candidates: &HashMap<BindingId, Vec<u8>>,
+    context: &Context,
+) -> HashMap<BindingId, ConstantString> {
     if candidates.is_empty() {
         return HashMap::new();
     }
     let mut uses = GlobalUses {
         context,
-        candidates: &candidates,
+        candidates,
         depth: 0,
         places: HashMap::new(),
         passed: HashMap::new(),
@@ -247,6 +252,9 @@ impl Visitor for GlobalUses<'_> {
         if self.depth > 0 {
             return;
         }
+        if let Some(plan) = self.context.printed_by(statement) {
+            self.calls.extend(printed(plan, self.candidates));
+        }
         match statement {
             Statement::Let(Variable {
                 initializer: Some(value),
@@ -335,15 +343,39 @@ pub(crate) struct Context<'a> {
     pub string_globals: &'a HashSet<BindingId>,
     pub borrowed_parameters: &'a HashSet<(BindingId, usize)>,
     pub macro_values: &'a MacroValues,
+    pub printed: &'a HashMap<NodeId, PrintfFormat>,
 }
 
-pub(crate) fn analyze(
+impl Context<'_> {
+    fn printed_by(&self, statement: &Statement) -> Option<&PrintfFormat> {
+        match statement {
+            Statement::Expression(call) => self.printed.get(&call.node.id),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only an expression statement becomes a print macro"
+            )]
+            _ => None,
+        }
+    }
+}
+
+fn printed(
+    plan: &PrintfFormat,
+    candidates: &HashMap<BindingId, Vec<u8>>,
+) -> impl Iterator<Item = (Known, Vec<Argument>)> {
+    plan.named_strings()
+        .into_iter()
+        .filter(|binding| candidates.contains_key(binding))
+        .map(|binding| (Known::Printf, vec![Argument::Local(binding)]))
+}
+
+pub(crate) fn local_strings(
     function: &Function,
-    context: &Context,
-    out: &mut HashMap<BindingId, ConstantString>,
-) {
+    literals: &HashMap<BindingId, Vec<u8>>,
+    macro_values: &MacroValues,
+) -> HashMap<BindingId, Vec<u8>> {
     let Some(body) = &function.body else {
-        return;
+        return HashMap::new();
     };
     let def_use = DefUse::of(body);
     let mut initializers = HashMap::new();
@@ -356,19 +388,27 @@ pub(crate) fn analyze(
             initializers.insert(variable.id, initializer);
         }
     });
-    let candidates: HashMap<BindingId, Vec<u8>> = initializers
-        .keys()
-        .filter_map(|&binding| {
-            let bytes = resolve(initializers[&binding], context, &initializers, 0)?;
+    initializers
+        .iter()
+        .filter_map(|(&binding, initializer)| {
+            let bytes = resolve(initializer, literals, macro_values, &initializers, 0)?;
             Some((binding, bytes))
         })
-        .collect();
-    if candidates.is_empty() {
+        .collect()
+}
+
+pub(crate) fn analyze(
+    function: &Function,
+    candidates: &HashMap<BindingId, Vec<u8>>,
+    context: &Context,
+    out: &mut HashMap<BindingId, ConstantString>,
+) {
+    let Some(body) = function.body.as_ref().filter(|_| !candidates.is_empty()) else {
         return;
-    }
+    };
     let mut uses = Uses {
         context,
-        candidates: &candidates,
+        candidates,
         depth: 0,
         reads: HashMap::new(),
         calls: Vec::new(),
@@ -521,6 +561,14 @@ impl ReadVisitor for Uses<'_> {
         self.depth -= 1;
     }
 
+    fn statement(&mut self, statement: &Statement) {
+        if self.depth == 0
+            && let Some(plan) = self.context.printed_by(statement)
+        {
+            self.calls.extend(printed(plan, self.candidates));
+        }
+    }
+
     fn value(&mut self, value: &Value) {
         match &value.node.value {
             ValueKind::Read {
@@ -557,11 +605,12 @@ impl ReadVisitor for Uses<'_> {
 
 fn resolve(
     value: &Value,
-    context: &Context,
+    literals: &HashMap<BindingId, Vec<u8>>,
+    macro_values: &MacroValues,
     initializers: &HashMap<BindingId, &Value>,
     depth: usize,
 ) -> Option<Vec<u8>> {
-    if depth > 8 || context.macro_values.contains_key(&value.node.id) {
+    if depth > 8 || macro_values.contains_key(&value.node.id) {
         return None;
     }
     match &value.node.value {
@@ -570,7 +619,7 @@ fn resolve(
             kind: ConversionKind::PointerCast,
             operand,
             ..
-        } => resolve(operand, context, initializers, depth),
+        } => resolve(operand, literals, macro_values, initializers, depth),
         ValueKind::ArrayDecay {
             place:
                 Place {
@@ -578,7 +627,7 @@ fn resolve(
                     ..
                 },
             ..
-        } => context.literals.get(id).cloned(),
+        } => literals.get(id).cloned(),
         ValueKind::Read {
             place:
                 Place {
@@ -586,7 +635,13 @@ fn resolve(
                     ..
                 },
             ordering: None,
-        } => resolve(initializers.get(id)?, context, initializers, depth + 1),
+        } => resolve(
+            initializers.get(id)?,
+            literals,
+            macro_values,
+            initializers,
+            depth + 1,
+        ),
         _ => None,
     }
 }

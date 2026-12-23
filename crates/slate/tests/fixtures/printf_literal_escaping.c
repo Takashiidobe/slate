@@ -17,23 +17,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let d: i32 = 5;
 // CHECK-NEXT:     let h: u32 = 0xab;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"{%d} %% \"quoted\" back\\slash %s|%c|%x\n".as_ptr(),
-// CHECK-NEXT:             d,
-// CHECK-NEXT:             c"hi".as_ptr() as *mut i8,
-// CHECK-NEXT:             b'X' as i32,
-// CHECK-NEXT:             h,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{{[{][{]}}{}}} % \"quoted\" back\\slash hi|X|{:x}", d, h);
 // CHECK-NEXT:     println!("}}}}%{{[{][{]}}{{[{][{]}}{}}}}}", d);
 // CHECK-NEXT:     println!("%%{}%%", d);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"{{[{][{]}}}}%s{{[{][{]}}}}\n".as_ptr(), c"mid".as_ptr() as *mut i8)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("{{[{][{]}}{{[{][{]}}}}}}mid{{[{][{]}}{{[{][{]}}}}}}");
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

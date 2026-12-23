@@ -92,12 +92,18 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"two %s\n".as_ptr(), c"x".as_ptr() as *mut c_char)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("one {}", 1i32);
+// CHECK-NEXT:         println!("two x");
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { slate_support::printf(c"two %s\n".as_ptr(), c"x".as_ptr() as *mut c_char) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     TRACE!(slate_support::stderr(), c"traced %d\n".as_ptr() as *mut c_char, 2i32);
 // CHECK-NEXT:     CHECK!((unsafe { verbose }) == 0, c"checked\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
@@ -109,18 +115,17 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("three");
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(
+// CHECK-NEXT:                 slate_support::stdout(),
+// CHECK-NEXT:                 c"four %s\n".as_ptr(),
+// CHECK-NEXT:                 c"x".as_ptr() as *mut c_char,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::fprintf(
-// CHECK-NEXT:             slate_support::stdout(),
-// CHECK-NEXT:             c"four %s\n".as_ptr(),
-// CHECK-NEXT:             c"x".as_ptr() as *mut c_char,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -130,6 +135,11 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("three");
+// CHECK-NEXT:         println!("four x");
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("five {}", 5i32);

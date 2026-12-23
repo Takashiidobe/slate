@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static message: &core::ffi::CStr = c"named array";
+// CHECK-NEXT: static message: &str = "named array";
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let c: i32 = b'q' as i32;
@@ -111,30 +111,9 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::puts(c"not utf-8 \xff".as_ptr()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     unsafe { slate_support::puts(b"cut\0here\0".as_ptr() as *const i8) };
-// I686-UNKNOWN-LINUX-GNU-NEXT:     unsafe { slate_support::puts(b"cut\0here\0".as_ptr() as *const i8) };
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     unsafe { slate_support::puts(b"cut\0here\0".as_ptr() as *const u8) };
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     unsafe { slate_support::puts(b"cut\0here\0".as_ptr() as *const u8) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(message.as_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::puts(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             (if c != 0 { c"yes".as_ptr() as *mut i8 } else { c"no".as_ptr() as *mut i8 })
-// I686-UNKNOWN-LINUX-GNU-NEXT:             (if c != 0 { c"yes".as_ptr() as *mut i8 } else { c"no".as_ptr() as *mut i8 })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 as *const i8,
-// I686-UNKNOWN-LINUX-GNU-NEXT:                 as *const i8,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             (if c != 0 { c"yes".as_ptr() as *mut u8 } else { c"no".as_ptr() as *mut u8 })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 as *const u8,
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:             (if c != 0 { c"yes".as_ptr() as *mut u8 } else { c"no".as_ptr() as *mut u8 })
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:                 as *const u8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     println!("cut");
+// CHECK-NEXT:     println!("{}", message);
+// CHECK-NEXT:     println!("{}", if c != 0 { "yes" } else { "no" });
 // CHECK-NEXT:     unsafe { slate_support::putchar(c) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -1,5 +1,6 @@
 use slate_analysis::{
-    PrintStream, PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix, RustPrinting,
+    PrintStream, PrintedText, PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix, PrintfText,
+    RustPrinting,
 };
 use slate_ir::target_info::TargetOs;
 use slate_parser::ast::NodeId;
@@ -18,40 +19,16 @@ impl FunctionLowerer<'_, '_> {
         let ValueKind::Call { arguments, .. } = &call.node.value else {
             return Ok(None);
         };
-        if !self.tables.runtime.has_std() || self.tables.target.os == TargetOs::Windows {
+        if !self.prints_from_rust() {
             return Ok(None);
         }
         let Some(plan) = self.tables.facts.printf_format(call.node.id) else {
             return Ok(None);
         };
         let outer = std::mem::take(&mut self.pending);
-        let values = arguments
-            .iter()
-            .skip(plan.first_argument)
-            .map(|argument| self.lower_call_argument(argument, true))
-            .collect::<Result<Vec<_>>>();
+        let printed = self.lower_printed(plan, arguments);
         let mut lowered = std::mem::replace(&mut self.pending, outer);
-        let values = values.map_err(|error| error.used_at(Site::of(statement)))?;
-        let integers = plan.pieces.iter().filter_map(|piece| match piece {
-            PrintfPiece::Integer(integer) => Some(integer),
-            PrintfPiece::Literal(_) => None,
-        });
-        let arguments = &arguments[plan.first_argument..];
-        let mut printed = Vec::with_capacity(values.len());
-        for (index, (value, integer)) in values.into_iter().zip(integers).enumerate() {
-            printed.push(match integer.cast {
-                Some(ty) => Expr::cast(value, self.lower_type(&ir::Type::Numeric(ty))?),
-                None if borrows_place(&value)
-                    && self.read_may_change(&arguments[index], &arguments[index + 1..]) =>
-                {
-                    Expr::Block(Box::new(rust::Block {
-                        stmts: Vec::new(),
-                        tail: Some(Box::new(value)),
-                    }))
-                }
-                None => value,
-            });
-        }
+        let printed = printed.map_err(|error| error.used_at(Site::of(statement)))?;
         let print = print_macro(plan, printed);
         let flushed = plan.stream == PrintStream::Stderr || leaves_stdout_flushed(&print);
         if self.tables.facts.stream_printing().of(plan.stream) == RustPrinting::AfterFlush {
@@ -65,6 +42,70 @@ impl FunctionLowerer<'_, '_> {
             lowered.push(stdout_flush_stmt());
         }
         Ok(Some(lowered))
+    }
+
+    pub(super) fn prints_from_rust(&self) -> bool {
+        self.tables.runtime.has_std() && self.tables.target.os != TargetOs::Windows
+    }
+
+    fn lower_printed(&mut self, plan: &PrintfFormat, arguments: &[ir::Value]) -> Result<Vec<Expr>> {
+        let conversions = plan
+            .pieces
+            .iter()
+            .filter(|piece| !matches!(piece, PrintfPiece::Literal(_)));
+        let mut printed = Vec::with_capacity(plan.arguments.len());
+        for (&index, piece) in plan.arguments.iter().zip(conversions) {
+            let argument = &arguments[index];
+            printed.push(match piece {
+                PrintfPiece::Text(text) => self.lower_printed_text(&text.text, argument)?,
+                PrintfPiece::Integer(integer) => {
+                    let value = self.lower_call_argument(argument, true)?;
+                    match integer.cast {
+                        Some(ty) => Expr::cast(value, self.lower_type(&ir::Type::Numeric(ty))?),
+                        None if borrows_place(&value)
+                            && self.read_may_change(argument, &arguments[index + 1..]) =>
+                        {
+                            Expr::Block(Box::new(rust::Block {
+                                stmts: Vec::new(),
+                                tail: Some(Box::new(value)),
+                            }))
+                        }
+                        None => value,
+                    }
+                }
+                PrintfPiece::Literal(_) => continue,
+            });
+        }
+        Ok(printed)
+    }
+
+    fn lower_printed_text(&mut self, text: &PrintedText, value: &ir::Value) -> Result<Expr> {
+        let (then_text, else_text) = match text {
+            PrintedText::Constant(text) => return Ok(Expr::Str(text.clone())),
+            PrintedText::Named { binding, text } => {
+                return Ok(self.printed_string(*binding, text));
+            }
+            PrintedText::Choice(then_text, else_text) => (then_text, else_text),
+        };
+        self.with_inlined_macros(value.node.id, |lowerer| match &value.node.value {
+            ValueKind::Conditional {
+                condition,
+                then_value,
+                else_value,
+            } => Ok(Expr::If {
+                cond: Box::new(lowerer.lower_condition(condition)?),
+                then_expr: Box::new(lowerer.lower_printed_text(then_text, then_value)?),
+                else_expr: Box::new(lowerer.lower_printed_text(else_text, else_value)?),
+            }),
+            ValueKind::Copy { operand, .. } | ValueKind::Convert { operand, .. } => {
+                lowerer.lower_printed_text(text, operand)
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "slate-analysis only plans a choice for a conditional"
+            )]
+            _ => Err(unsupported_value(value)),
+        })
     }
 
     fn read_may_change(&self, argument: &ir::Value, later: &[ir::Value]) -> bool {
@@ -252,12 +293,31 @@ fn push_integer(format: &mut String, integer: &PrintfInteger) {
     format.push('}');
 }
 
+fn push_text(format: &mut String, text: &PrintfText) {
+    let mut specification = String::new();
+    if text.width > 0 {
+        specification.push(if text.left { '<' } else { '>' });
+        specification.push_str(&text.width.to_string());
+    }
+    if let Some(precision) = text.precision {
+        specification.push('.');
+        specification.push_str(&precision.to_string());
+    }
+    format.push('{');
+    if !specification.is_empty() {
+        format.push(':');
+        format.push_str(&specification);
+    }
+    format.push('}');
+}
+
 fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
     let mut format = String::new();
     for piece in &plan.pieces {
         match piece {
             PrintfPiece::Literal(literal) => push_literal(&mut format, literal),
             PrintfPiece::Integer(integer) => push_integer(&mut format, integer),
+            PrintfPiece::Text(text) => push_text(&mut format, text),
         }
     }
     let line = format.ends_with('\n');
@@ -272,7 +332,7 @@ fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
     };
     Stmt::Expr(Expr::Macro {
         name: name.into(),
-        args: (!format.is_empty())
+        args: (!line || !format.is_empty())
             .then_some(Expr::Str(format))
             .into_iter()
             .chain(values)

@@ -15,18 +15,10 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn source_probe() {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s|%s|%d|%d\n".as_ptr(),
-// CHECK-NEXT:             c"source_probe".as_ptr() as *mut i8,
-// CHECK-NEXT:             c"{{.*}}tests/fixtures/gnu_builtin_source.c"
-// CHECK-NEXT:                 .as_ptr() as *mut i8,
-// CHECK-NEXT:             5i32,
-// CHECK-NEXT:             28i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "source_probe|{{.*}}tests/fixtures/gnu_builtin_source.c|{}|{}",
+// CHECK-NEXT:         5i32, 28i32
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

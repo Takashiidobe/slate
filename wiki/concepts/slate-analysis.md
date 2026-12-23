@@ -749,6 +749,12 @@ literal, with no macro wrap on the way. The fact carries:
   `c_string` parameter). A local with no such reader gets no fact.
 - `only_read_as_string`: every read is one of those arguments.
 
+A `printf` or `puts` argument that a print macro will show (`PrintfFormat`) also
+counts as a string read, with `Known::Printf` as its reader. Lowering keeps such a
+local a `&CStr` where it cannot print from Rust (Windows, `no_std`), since the C
+call still needs a pointer. Locals declared by a switch or dispatch region stay raw
+pointers and get no view.
+
 A local whose literal has an interior NUL keeps the fact only when it is only
 read as a string, since nothing else could observe the bytes after the NUL;
 partners settle by fixpoint.

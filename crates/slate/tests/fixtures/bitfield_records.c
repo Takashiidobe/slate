@@ -307,14 +307,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { overlay.whole },
 // CHECK-NEXT:         core::mem::size_of::<Overlay>() as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::fprintf(
-// CHECK-NEXT:             slate_support::stdout(),
-// CHECK-NEXT:             c"%s\n".as_ptr(),
-// CHECK-NEXT:             c"file ok".as_ptr() as *mut i8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("file ok");
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

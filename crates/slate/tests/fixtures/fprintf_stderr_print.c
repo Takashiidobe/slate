@@ -35,7 +35,7 @@ int main(void) {
   fputs("\n", stdout);
   fprintf(stderr, "%d %d\n", count(), count() + 1);
   fprintf(stderr, "%d %d\n", x, replace(&x));
-  fprintf(stderr, "%s stays C\n", "text");
+  fprintf(stderr, "%s lifts\n", "text");
   fputc('c', stderr);
   WARN(stderr, 3);
   WARN(stdout, 4);
@@ -97,18 +97,7 @@ int main(void) {
 // CHECK-NEXT:     println!();
 // CHECK-NEXT:     eprintln!("{} {}", count(), count() + 1);
 // CHECK-NEXT:     eprintln!("{} {}", { x }, replace(&mut x));
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::fprintf(
-// CHECK-NEXT:             slate_support::stderr(),
-// CHECK-NEXT:             c"%s stays C\n".as_ptr(),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             c"text".as_ptr() as *mut i8,
-// I686-UNKNOWN-LINUX-GNU-NEXT:             c"text".as_ptr() as *mut i8,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             c"text".as_ptr() as *mut u8,
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:             c"text".as_ptr() as *mut u8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     eprintln!("text lifts");
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::fputc(b'c' as i32, slate_support::stderr()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
