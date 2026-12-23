@@ -1,4 +1,4 @@
-use crate::install::install_staged;
+use crate::install::{MANIFEST_FILE, install_staged};
 use crate::{DoctorCheck, Paths, Target};
 use std::env;
 use std::fs;
@@ -11,41 +11,36 @@ use xwin::util::ProgressTarget;
 const MANIFEST_VERSION: u8 = 18;
 const LICENSE_URL: &str = "https://go.microsoft.com/fwlink/?LinkId=2086102";
 
-pub(crate) struct Versions {
-    pub(crate) crt: String,
-    pub(crate) sdk: String,
+pub(crate) fn manifest(target: Target) -> String {
+    let (crt, sdk) = pinned_versions(target);
+    format!(
+        "Target: {}\nOperating system: Windows\nABI: MSVC\nSource: Microsoft CRT and Windows SDK, assembled by xwin\nVisual Studio manifest: {MANIFEST_VERSION}\nMSVC CRT: {crt}\nWindows SDK: {sdk}\nUniversal CRT: from the Windows SDK\nContents: headers and libraries; local use only\n",
+        target.triple(),
+    )
 }
 
 pub(crate) fn install(paths: &Paths, target: Target) -> io::Result<PathBuf> {
     install_with(paths, target, |root| {
         accept_license()?;
-        splat(&paths.cache.join("xwin"), root, target)
+        let cache = paths.cache.join("xwin");
+        discard_cached_manifest(&cache)?;
+        splat(&cache, root, target)
     })
 }
 
 pub(crate) fn install_with(
     paths: &Paths,
     target: Target,
-    fetch: impl FnOnce(&Path) -> io::Result<Versions>,
+    fetch: impl FnOnce(&Path) -> io::Result<()>,
 ) -> io::Result<PathBuf> {
     install_staged(
         paths,
         target,
-        None,
+        Some(&manifest(target)),
         |root| validate(root, target),
         |root| {
-            let versions = fetch(root)?;
-            validate(root, target)?;
-            fs::write(
-                root.join("SYSROOT-MANIFEST.txt"),
-                format!(
-                    "Target: {}\nOperating system: Windows\nABI: MSVC\nSource: Microsoft CRT and Windows SDK, assembled by xwin\nVisual Studio manifest: {MANIFEST_VERSION}\nMSVC CRT: {}\nWindows SDK: {}\nUniversal CRT: from the Windows SDK\nContents: headers and libraries; local use only\n",
-                    target.triple(),
-                    versions.crt,
-                    versions.sdk,
-                ),
-            )?;
-            Ok(())
+            fetch(root)?;
+            fs::write(root.join(MANIFEST_FILE), manifest(target))
         },
     )
 }
@@ -67,11 +62,19 @@ fn accept_license() -> io::Result<()> {
     }
 }
 
-fn splat(cache: &Path, root: &Path, target: Target) -> io::Result<Versions> {
+// xwin reuses a cached channel manifest forever, which hides newer toolset builds
+pub(crate) fn discard_cached_manifest(cache: &Path) -> io::Result<()> {
+    match fs::remove_file(cache.join(format!("dl/manifest_{MANIFEST_VERSION}.json"))) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
+fn splat(cache: &Path, root: &Path, target: Target) -> io::Result<()> {
     splat_xwin(cache, root, target).map_err(|error| io::Error::other(format!("xwin: {error:#}")))
 }
 
-fn splat_xwin(cache: &Path, root: &Path, target: Target) -> anyhow::Result<Versions> {
+fn splat_xwin(cache: &Path, root: &Path, target: Target) -> anyhow::Result<()> {
     let utf8 = |path: &Path| {
         xwin::PathBuf::from_path_buf(path.to_path_buf())
             .map_err(|path| anyhow::anyhow!("{} is not a valid utf-8 path", path.display()))
@@ -102,10 +105,6 @@ fn splat_xwin(cache: &Path, root: &Path, target: Target) -> anyhow::Result<Versi
         Some(sdk_version.into()),
         Some(crt_version.into()),
     )?;
-    let versions = Versions {
-        crt: pruned.crt_version.clone(),
-        sdk: pruned.sdk_version.clone(),
-    };
     let work = pruned
         .payloads
         .into_iter()
@@ -134,7 +133,7 @@ fn splat_xwin(cache: &Path, root: &Path, target: Target) -> anyhow::Result<Versi
         variant,
         xwin::Ops::Splat(splat),
     )?;
-    Ok(versions)
+    Ok(())
 }
 
 fn use_sdk_ucrt(packages: &mut PackageManifest) {

@@ -48,9 +48,8 @@ fn pinned_manifest(target: Target) -> Option<String> {
         Target::I686PcWindowsMsvc
         | Target::X86_64PcWindowsMsvc
         | Target::Aarch64PcWindowsMsvc
-        | Target::Thumbv7aPcWindowsMsvc
-        | Target::X86_64AppleDarwin
-        | Target::Aarch64AppleDarwin => None,
+        | Target::Thumbv7aPcWindowsMsvc => Some(windows_msvc::manifest(target)),
+        Target::X86_64AppleDarwin | Target::Aarch64AppleDarwin => None,
     }
 }
 
