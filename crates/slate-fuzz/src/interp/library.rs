@@ -1,10 +1,12 @@
 use super::builtins::wrong_arguments;
+use super::decimal;
 use super::error::ExitStatus;
 use super::memory::Pointer;
 use super::{
     AllocId, BigInt, Byte, FastInt, FloatVal, IntType, Interpreter, Provenance, Round, Site, Stop,
     Type, UbKind, Val, ValOutcome, Value, float, pointer_width, unsupported,
 };
+use slate_ir::FloatType;
 
 const FLOAT_SUFFIXES: [&str; 12] = [
     "", "f", "l", "f16", "f32", "f64", "f128", "f32x", "f64x", "bf16", "f16b", "q",
@@ -112,6 +114,20 @@ fn math_function(name: &str) -> Option<&'static str> {
     })
 }
 
+fn decimal_function(name: &str) -> Option<(&'static str, FloatType)> {
+    ["inf", "nans", "nan", "fabs"]
+        .into_iter()
+        .find_map(|function| {
+            let format = match name.strip_prefix(function)? {
+                "d32" => FloatType::D32,
+                "d64" => FloatType::D64,
+                "d128" | "d64x" => FloatType::D128,
+                _ => return None,
+            };
+            Some((function, format))
+        })
+}
+
 fn checked_function(name: &str) -> Option<&str> {
     let name = name.strip_prefix("__")?.strip_suffix("_chk")?;
     matches!(
@@ -182,6 +198,11 @@ impl<'m> Interpreter<'m> {
             }
             return self
                 .library_function(value, function, operands, at)
+                .map(Some);
+        }
+        if let Some((function, format)) = decimal_function(name) {
+            return self
+                .decimal_function(function, format, operands, at)
                 .map(Some);
         }
         if let Some(function) = math_function(name) {
@@ -725,6 +746,27 @@ impl<'m> Interpreter<'m> {
             }
             _ => wrong_arguments(name),
         }
+    }
+
+    fn decimal_function(
+        &mut self,
+        name: &str,
+        format: FloatType,
+        operands: &[Val],
+        at: &Site,
+    ) -> ValOutcome {
+        let result = match (name, operands) {
+            ("inf", []) => decimal::infinity(false, format),
+            ("fabs", [Val::Float(operand)]) => decimal::copy_sign(*operand, None),
+            ("nan" | "nans", [Val::Ptr(payload)]) => {
+                if !self.string(*payload, u64::MAX, at)?.is_empty() {
+                    return unsupported(format!("payload of {name}"));
+                }
+                decimal::nan(false, name == "nans", format)
+            }
+            _ => return wrong_arguments(name),
+        };
+        Ok(Some(Val::Float(result)))
     }
 
     fn math(

@@ -1,3 +1,4 @@
+use super::decimal;
 use super::memory::{Byte, resolve_type};
 use super::{Int, IntType, Site, Stop, UbKind, unsupported};
 use num_bigint::BigInt;
@@ -69,10 +70,16 @@ impl FloatVal {
     }
 
     pub fn is_nan(self) -> bool {
+        if self.format.is_decimal() {
+            return decimal::classify(FloatClassTest::Nan, self);
+        }
         dispatch_format_bool!(self, f => f.is_nan())
     }
 
     pub fn is_zero(self) -> bool {
+        if self.format.is_decimal() {
+            return decimal::classify(FloatClassTest::Zero, self);
+        }
         dispatch_format_bool!(self, f => f.is_zero())
     }
 
@@ -93,6 +100,9 @@ impl FloatVal {
 
 impl fmt::Display for FloatVal {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.format.is_decimal() {
+            return write!(f, "{} {}", self.format, decimal::literal(*self));
+        }
         if self.is_nan() {
             return write!(f, "{} nan", self.format);
         }
@@ -117,13 +127,7 @@ pub fn value_bytes(format: FloatType) -> usize {
 
 pub fn float_type(module: &Module, ty: &Type) -> Result<FloatType, Stop> {
     match resolve_type(module, ty)? {
-        Type::Numeric(NumericType::Float(format)) | Type::Imaginary(format) => {
-            if format.is_decimal() {
-                unsupported(format!("decimal float type {format}"))
-            } else {
-                Ok(*format)
-            }
-        }
+        Type::Numeric(NumericType::Float(format)) | Type::Imaginary(format) => Ok(*format),
         other => unsupported(format!("non-float type {other}")),
     }
 }
@@ -205,6 +209,9 @@ pub fn arith(op: ArithOp, left: FloatVal, right: FloatVal, round: Round) -> Resu
         ));
     }
     let format = left.format;
+    if format.is_decimal() {
+        return decimal::arith(op, left, right);
+    }
     dispatch_format!(format, S => {
         let a = IeeeFloat::<S>::from_bits(left.bits);
         let b = IeeeFloat::<S>::from_bits(right.bits);
@@ -403,6 +410,9 @@ pub fn fma(a: FloatVal, b: FloatVal, c: FloatVal, round: Round) -> Result<FloatV
 
 pub fn neg(operand: FloatVal) -> Result<FloatVal, Stop> {
     let format = operand.format;
+    if format.is_decimal() {
+        return Ok(decimal::neg(operand));
+    }
     dispatch_format!(format, S => {
         let x = IeeeFloat::<S>::from_bits(operand.bits);
         Ok(FloatVal::new(format, (-x).to_bits()))
@@ -415,6 +425,9 @@ pub fn compare(op: CompareOp, left: FloatVal, right: FloatVal) -> Result<bool, S
             "mismatched float comparison {} and {}",
             left.format, right.format
         ));
+    }
+    if left.format.is_decimal() {
+        return Ok(decimal::compare(op, left, right));
     }
     dispatch_format!(left.format, S => {
         let a = IeeeFloat::<S>::from_bits(left.bits);
@@ -432,6 +445,9 @@ pub fn compare(op: CompareOp, left: FloatVal, right: FloatVal) -> Result<bool, S
 }
 
 pub fn classify(test: FloatClassTest, operand: FloatVal) -> Result<bool, Stop> {
+    if operand.format.is_decimal() {
+        return Ok(decimal::classify(test, operand));
+    }
     dispatch_format!(operand.format, S => {
         let x = IeeeFloat::<S>::from_bits(operand.bits);
         Ok(match test {
@@ -451,6 +467,12 @@ pub fn convert_float(val: FloatVal, to: FloatType, round: Round) -> Result<Float
     if val.format == to {
         return Ok(val);
     }
+    match (val.format.is_decimal(), to.is_decimal()) {
+        (true, true) => return Ok(decimal::convert(val, to)),
+        (true, false) => return decimal_to_binary(val, to),
+        (false, true) => return binary_to_decimal(val, to),
+        (false, false) => {}
+    }
     fn conv<S: Semantics, T: Semantics>(bits: u128, to: FloatType, round: Round) -> FloatVal
     where
         IeeeFloat<S>: FloatConvert<IeeeFloat<T>>,
@@ -468,7 +490,61 @@ pub fn convert_float(val: FloatVal, to: FloatType, round: Round) -> Result<Float
     })
 }
 
+// libgcc converts to the nearest value whatever the binary rounding mode is
+fn decimal_to_binary(val: FloatVal, to: FloatType) -> Result<FloatVal, Stop> {
+    dispatch_format!(to, S => {
+        let negative = classify(FloatClassTest::SignBit, val)?;
+        let x = if val.is_nan() {
+            IeeeFloat::<S>::qnan(None).copy_sign(if negative {
+                -IeeeFloat::<S>::ZERO
+            } else {
+                IeeeFloat::<S>::ZERO
+            })
+        } else {
+            let round = Round::NearestTiesToEven;
+            match IeeeFloat::<S>::from_str_r(&decimal::literal(val), round) {
+                Ok(parsed) => parsed.value,
+                Err(error) => return unsupported(format!("decimal conversion: {error:?}")),
+            }
+        };
+        Ok(FloatVal::new(to, x.to_bits()))
+    })
+}
+
+fn binary_to_decimal(val: FloatVal, to: FloatType) -> Result<FloatVal, Stop> {
+    let negative = classify(FloatClassTest::SignBit, val)?;
+    if val.is_nan() {
+        return Ok(decimal::nan(negative, false, to));
+    }
+    if classify(FloatClassTest::Infinite, val)? {
+        return Ok(decimal::infinity(negative, to));
+    }
+    if val.is_zero() {
+        let zero = decimal::from_scaled(&BigInt::from(0), 0, to);
+        return Ok(if negative { decimal::neg(zero) } else { zero });
+    }
+    let exponent = dispatch_format!(val.format, S => {
+        IeeeFloat::<S>::from_bits(val.bits).ilogb() - S::PRECISION as i32 + 1
+    });
+    let scaled = scale(val, -exponent, Round::NearestTiesToEven)?;
+    let Some(significand) = integral_part(scaled)? else {
+        return unsupported("significand of a non-finite value");
+    };
+    let zeros = significand.trailing_zeros().unwrap_or(0);
+    let significand = significand >> zeros;
+    let exponent = exponent + zeros as i32;
+    let power = exponent.unsigned_abs();
+    Ok(if exponent >= 0 {
+        decimal::from_scaled(&(significand << power), 0, to)
+    } else {
+        decimal::from_scaled(&(significand * BigInt::from(5).pow(power)), exponent, to)
+    })
+}
+
 pub fn int_to_float(int: &Int, to: FloatType, round: Round) -> Result<FloatVal, Stop> {
+    if to.is_decimal() {
+        return Ok(decimal::from_scaled(&int.value, 0, to));
+    }
     if int.ty.width > 128 {
         return wide_to_float(&int.value, to, round);
     }
@@ -490,7 +566,7 @@ pub fn float_to_int(val: FloatVal, ty: IntType, at: Site) -> Result<Int, Stop> {
     if ty.boolean {
         return Ok(Int::new(BigInt::from(val.is_true() as u8), ty));
     }
-    if ty.width > 128 {
+    if ty.width > 128 || val.format.is_decimal() {
         return match integral_part(val)? {
             Some(exact) if ty.fits(&exact) => Ok(Int::new(exact, ty)),
             _ => Err(Stop::Ub {
@@ -558,6 +634,9 @@ fn wide_to_float(value: &BigInt, to: FloatType, round: Round) -> Result<FloatVal
 
 /// The value rounded toward zero, or `None` for an infinity or a NaN.
 pub fn integral_part(val: FloatVal) -> Result<Option<BigInt>, Stop> {
+    if val.format.is_decimal() {
+        return Ok(decimal::integral_part(val));
+    }
     dispatch_format!(val.format, S => {
         let x = IeeeFloat::<S>::from_bits(val.bits);
         if !x.is_finite() {
@@ -619,6 +698,9 @@ pub fn remainder(x: FloatVal, y: FloatVal, nearest: bool) -> Result<FloatVal, St
 }
 
 pub fn copy_sign(magnitude: FloatVal, sign: Option<FloatVal>) -> Result<FloatVal, Stop> {
+    if magnitude.format.is_decimal() {
+        return Ok(decimal::copy_sign(magnitude, sign));
+    }
     dispatch_format!(magnitude.format, S => {
         let x = IeeeFloat::<S>::from_bits(magnitude.bits).abs();
         let result = match sign {
@@ -775,7 +857,7 @@ fn dispatch_format_edges(format: FloatType) -> Vec<FloatVal> {
         FloatType::F64 => build::<DoubleS>(format),
         FloatType::F80 => build::<X87DoubleExtendedS>(format),
         FloatType::F128 => build::<QuadS>(format),
-        FloatType::D32 | FloatType::D64 | FloatType::D128 => Vec::new(),
+        FloatType::D32 | FloatType::D64 | FloatType::D128 => decimal::edges(format),
     }
 }
 

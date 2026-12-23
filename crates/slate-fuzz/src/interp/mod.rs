@@ -4,6 +4,7 @@ mod choices;
 mod cleanup;
 mod closures;
 mod components;
+mod decimal;
 mod error;
 mod extents;
 mod fast_int;
@@ -3565,7 +3566,10 @@ impl<'m> Interpreter<'m> {
                     let format = self.float_type(&value.ty)?;
                     Ok(Some(Val::Float(FloatVal::new(format, *bits))))
                 }
-                Number::DecimalFloat(_) => unsupported("decimal float constant"),
+                Number::DecimalFloat(text) => {
+                    let format = self.float_type(&value.ty)?;
+                    decimal::parse(text, format).map(|val| Some(Val::Float(val)))
+                }
                 Number::Bool(_) | Number::Integer(_) | Number::SignedInteger(_) => {
                     let ty = self.int_type(&value.ty)?;
                     let Some(fast) = FastInt::from_number(number, ty)? else {
@@ -4593,7 +4597,10 @@ impl<'m> Interpreter<'m> {
         }
         if let ArithSema::Floating { floating, contract } = semantics {
             let round = self.effective_round(floating.rounding);
-            if matches!(op, ArithOp::Add | ArithOp::Sub) && contract != Contraction::Off {
+            if matches!(op, ArithOp::Add | ArithOp::Sub)
+                && contract != Contraction::Off
+                && !self.float_type(&value.ty)?.is_decimal()
+            {
                 if let Some((a, b, neg_mul)) = peel_contractible_mul(left, floating.rounding)
                     && !self.is_imaginary(&a.ty)?
                 {

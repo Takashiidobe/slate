@@ -6,16 +6,17 @@ use super::c::{
 use crate::interp::{Int, IntType, Scalar, ScalarType, float_type, int_type, memory::resolve_type};
 use num_bigint::BigInt;
 use slate_ir::{
-    Access, CallConv, Field, FloatType, Module, PointerSpace, RecordKind, RecordLayout, Type,
-    TypeDefinition, TypeDefinitionKind, TypeId, ast::Span,
+    Access, CallConv, Field, FloatType, Module, NumericType, PointerSpace, RecordKind,
+    RecordLayout, Type, TypeDefinition, TypeDefinitionKind, TypeId, ast::Span,
 };
 use std::collections::{HashMap, HashSet};
 
 fn has_other_domain(module: &Module, ty: &Type) -> bool {
-    matches!(
-        resolve_type(module, ty),
-        Ok(Type::FixedPoint(_) | Type::Imaginary(_))
-    )
+    match resolve_type(module, ty) {
+        Ok(Type::Numeric(NumericType::Float(format))) => format.is_decimal(),
+        Ok(Type::FixedPoint(_) | Type::Imaginary(_)) => true,
+        _ => false,
+    }
 }
 
 pub fn ir_int(module: &Module, ty: &Type) -> Lift<IntType> {
