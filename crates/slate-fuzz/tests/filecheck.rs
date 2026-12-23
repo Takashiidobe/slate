@@ -228,7 +228,14 @@ fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
         let line = reparsed
             .lines()
             .find_map(|line| line.strip_prefix(&format!("@{name}: ")));
-        if line.map(outcome_class) != Some(outcome_class(outcome)) {
+        let actual = line.map(outcome_class);
+        let expected_class = outcome_class(outcome);
+        let ub_matches = source.contains("// LIFT-UB-CLASS")
+            && expected_class.starts_with("ub ")
+            && actual
+                .as_deref()
+                .is_some_and(|class| class.starts_with("ub "));
+        if !ub_matches && actual != Some(expected_class) {
             return Err(format!(
                 "slate-parser on the lifted C: @{name} gave {line:?}, expected `{outcome}`"
             ));

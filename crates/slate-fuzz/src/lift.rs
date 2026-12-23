@@ -802,6 +802,13 @@ impl<'m> Printer<'m> {
             Overflow::Undefined if t.signed && !promotes(t) => {
                 self.temp(t, format!("({c})({left} {symbol} {right})"))
             }
+            Overflow::Undefined if promotes(t) => {
+                let result = self.declare(t)?;
+                self.line(format!(
+                    "if (__builtin_{builtin}_overflow({left}, {right}, &{result})) __builtin_unreachable();"
+                ));
+                Ok(result)
+            }
             Overflow::Undefined => Err(format!("ub {op} on {c}")),
             Overflow::Trap => {
                 let result = self.declare(t)?;
@@ -822,13 +829,82 @@ impl<'m> Printer<'m> {
         semantics: ArithSema,
     ) -> Lift<String> {
         let c = c_type(t)?;
-        let narrow = || Err(format!("{op} on {c}, which c promotes"));
+        if promotes(t) {
+            match (op, semantics) {
+                (ArithOp::Div | ArithOp::Rem, ArithSema::Division { min_by_neg_one, .. }) => {
+                    if t.signed && min_by_neg_one.is_some() {
+                        let min = -(1_i64 << (t.width - 1));
+                        self.line(format!(
+                            "if ({left} == {min} && {right} == -1) __builtin_unreachable();"
+                        ));
+                    }
+                    let symbol = if op == ArithOp::Div { "/" } else { "%" };
+                    return self.temp(t, format!("({c})({left} {symbol} {right})"));
+                }
+                (
+                    ArithOp::Shl,
+                    ArithSema::ShiftLeft {
+                        overflow,
+                        negative_left,
+                        ..
+                    },
+                ) => {
+                    self.line(format!(
+                        "if ((uint64_t){right} >= {}) __builtin_unreachable();",
+                        t.width
+                    ));
+                    if t.signed && negative_left.is_some() {
+                        self.line(format!("if ({left} < 0) __builtin_unreachable();"));
+                    }
+                    if overflow != Overflow::Wrap {
+                        let low = if t.signed {
+                            -(1_i64 << (t.width - 1))
+                        } else {
+                            0
+                        };
+                        let high = if t.signed {
+                            (1_i64 << (t.width - 1)) - 1
+                        } else {
+                            (1_i64 << t.width) - 1
+                        };
+                        let result = self.temp_scalar(
+                            ScalarType::Int(IntType {
+                                width: 64,
+                                signed: true,
+                                boolean: false,
+                                bit_precise: false,
+                            }),
+                            format!("(int64_t){left} * (1LL << {right})"),
+                        )?;
+                        let action = if overflow == Overflow::Trap {
+                            "__builtin_trap()"
+                        } else {
+                            "__builtin_unreachable()"
+                        };
+                        self.line(format!(
+                            "if ({result} < {low} || {result} > {high}) {action};"
+                        ));
+                        return self.temp(t, format!("({c}){result}"));
+                    }
+                    return self.temp(t, format!("({c})((uint32_t){left} << {right})"));
+                }
+                (ArithOp::Shr, ArithSema::ShiftRight { fill, .. }) => {
+                    self.line(format!(
+                        "if ((uint64_t){right} >= {}) __builtin_unreachable();",
+                        t.width
+                    ));
+                    let input = match fill {
+                        ShiftFill::ZeroExtend => unsigned_same(t)?,
+                        ShiftFill::SignExtend => c_type(IntType { signed: true, ..t })?,
+                    };
+                    return self.temp(t, format!("({c})(({input}){left} >> {right})"));
+                }
+                _ => {}
+            }
+        }
         let expression = match (op, semantics) {
             (ArithOp::Add | ArithOp::Sub | ArithOp::Mul, ArithSema::Integer { overflow }) => {
                 return self.overflowing(t, op, left, right, overflow);
-            }
-            (ArithOp::Div | ArithOp::Rem, ArithSema::Division { .. }) if promotes(t) => {
-                return narrow();
             }
             (
                 ArithOp::Div | ArithOp::Rem,
@@ -849,7 +925,6 @@ impl<'m> Printer<'m> {
             (ArithOp::And, ArithSema::Exact) => format!("{left} & {right}"),
             (ArithOp::Or, ArithSema::Exact) => format!("{left} | {right}"),
             (ArithOp::Xor, ArithSema::Exact) => format!("{left} ^ {right}"),
-            (ArithOp::Shl | ArithOp::Shr, _) if promotes(t) => return narrow(),
             (
                 ArithOp::Shl,
                 ArithSema::ShiftLeft {

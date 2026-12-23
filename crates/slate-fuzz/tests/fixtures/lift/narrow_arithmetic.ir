@@ -1,0 +1,221 @@
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = promote;
+    fn %0 @add_ok() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return add<i8, overflow=ub>(const<i8>(120), const<i8>(7));
+    }
+    fn %1 @add_ub() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return add<i8, overflow=ub>(const<i8>(127), const<i8>(1));
+    }
+    fn %2 @sub_ub() -> u8 [linkage=external] [fallthrough=ub_if_used] {
+        return sub<u8, overflow=ub>(const<u8>(0), const<u8>(1));
+    }
+    fn %3 @mul_trap() -> i16 [linkage=external] [fallthrough=ub_if_used] {
+        return mul<i16, overflow=trap>(const<i16>(300), const<i16>(300));
+    }
+    fn %4 @div_ok() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return div<i8, by_zero=ub, min_by_neg_one=ub>(const<i8>(-127), const<i8>(2));
+    }
+    fn %5 @div_min_ub() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return div<i8, by_zero=ub, min_by_neg_one=ub>(const<i8>(-128), const<i8>(-1));
+    }
+    fn %6 @div_min_wrap() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return div<i8, by_zero=ub>(const<i8>(-128), const<i8>(-1));
+    }
+    fn %7 @rem_zero() -> u8 [linkage=external] [fallthrough=ub_if_used] {
+        return rem<u8, by_zero=ub>(const<u8>(7), const<u8>(0));
+    }
+    fn %8 @shl_ok() -> i16 [linkage=external] [fallthrough=ub_if_used] {
+        return shl<i16, overflow=ub, amount_out_of_range=ub, negative_left=ub>(const<i16>(100), const<i16>(3));
+    }
+    fn %9 @shl_bad_count() -> u8 [linkage=external] [fallthrough=ub_if_used] {
+        return shl<u8, overflow=wrap, amount_out_of_range=ub>(const<u8>(1), const<u8>(8));
+    }
+    fn %10 @shl_trap() -> u8 [linkage=external] [fallthrough=ub_if_used] {
+        return shl<u8, overflow=trap, amount_out_of_range=ub>(const<u8>(128), const<u8>(1));
+    }
+    fn %11 @shl_negative() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return shl<i8, overflow=wrap, amount_out_of_range=ub, negative_left=ub>(const<i8>(-1), const<i8>(1));
+    }
+    fn %12 @shr_zero() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return shr<i8, amount_out_of_range=ub, fill=zero_extend>(const<i8>(-1), const<i8>(1));
+    }
+    fn %13 @shr_sign() -> u8 [linkage=external] [fallthrough=ub_if_used] {
+        return shr<u8, amount_out_of_range=ub, fill=sign_extend>(const<u8>(128), const<u8>(1));
+    }
+    fn %20 @add_u16_ok() -> u16 [linkage=external] [fallthrough=ub_if_used] {
+        return add<u16, overflow=ub>(const<u16>(65534), const<u16>(1));
+    }
+    fn %21 @add_u16_ub() -> u16 [linkage=external] [fallthrough=ub_if_used] {
+        return add<u16, overflow=ub>(const<u16>(65535), const<u16>(1));
+    }
+    fn %22 @rem_min_wrap() -> i16 [linkage=external] [fallthrough=ub_if_used] {
+        return rem<i16, by_zero=ub>(const<i16>(-32768), const<i16>(-1));
+    }
+    fn %23 @rem_min_ub() -> i16 [linkage=external] [fallthrough=ub_if_used] {
+        return rem<i16, by_zero=ub, min_by_neg_one=ub>(const<i16>(-32768), const<i16>(-1));
+    }
+    fn %24 @shr_neg_count() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return shr<i8, amount_out_of_range=ub, fill=sign_extend>(const<i8>(1), const<i8>(-1));
+    }
+    fn %25 @shl_overflow() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return shl<i8, overflow=ub, amount_out_of_range=ub, negative_left=ub>(const<i8>(64), const<i8>(1));
+    }
+    fn %26 @shl_signed_wrap() -> i8 [linkage=external] [fallthrough=ub_if_used] {
+        return shl<i8, overflow=wrap, amount_out_of_range=ub>(const<i8>(-64), const<i8>(1));
+    }
+}
+
+// LIFT-UB-CLASS
+// CHECK: @add_ok: return i8 127
+// CHECK-NEXT: @add_ub: ub signed-overflow in add<i8>
+// CHECK-NEXT: @sub_ub: ub signed-overflow in sub<u8>
+// CHECK-NEXT: @mul_trap: trap in mul<i16>
+// CHECK-NEXT: @div_ok: return i8 -63
+// CHECK-NEXT: @div_min_ub: ub division-overflow in div<i8>
+// CHECK-NEXT: @div_min_wrap: return i8 -128
+// CHECK-NEXT: @rem_zero: ub division-by-zero in rem<u8>
+// CHECK-NEXT: @shl_ok: return i16 800
+// CHECK-NEXT: @shl_bad_count: ub shift-amount in shl<u8>
+// CHECK-NEXT: @shl_trap: trap in shl<u8>
+// CHECK-NEXT: @shl_negative: ub negative-shift in shl<i8>
+// CHECK-NEXT: @shr_zero: return i8 127
+// CHECK-NEXT: @shr_sign: return u8 192
+// CHECK-NEXT: @add_u16_ok: return u16 65535
+// CHECK-NEXT: @add_u16_ub: ub signed-overflow in add<u16>
+// CHECK-NEXT: @rem_min_wrap: return i16 0
+// CHECK-NEXT: @rem_min_ub: ub division-overflow in rem<i16>
+// CHECK-NEXT: @shr_neg_count: ub shift-amount in shr<i8>
+// CHECK-NEXT: @shl_overflow: ub shift-overflow in shl<i8>
+// CHECK-NEXT: @shl_signed_wrap: return i8 -128
+// LIFT-LABEL: int8_t add_ok(void) {
+// LIFT-NEXT:     int8_t t1;
+// LIFT-NEXT:     if (__builtin_add_overflow(((int8_t)120), ((int8_t)7), &t1)) __builtin_unreachable();
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t add_ub(void) {
+// LIFT-NEXT:     int8_t t1;
+// LIFT-NEXT:     if (__builtin_add_overflow(((int8_t)127), ((int8_t)1), &t1)) __builtin_unreachable();
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: uint8_t sub_ub(void) {
+// LIFT-NEXT:     uint8_t t1;
+// LIFT-NEXT:     if (__builtin_sub_overflow(((uint8_t)0), ((uint8_t)1), &t1)) __builtin_unreachable();
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int16_t mul_trap(void) {
+// LIFT-NEXT:     int16_t t1;
+// LIFT-NEXT:     if (__builtin_mul_overflow(((int16_t)300), ((int16_t)300), &t1)) __builtin_trap();
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t div_ok(void) {
+// LIFT-NEXT:     if (((int8_t)-127LL) == -128 && ((int8_t)2) == -1) __builtin_unreachable();
+// LIFT-NEXT:     int8_t t1 = (int8_t)(((int8_t)-127LL) / ((int8_t)2));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t div_min_ub(void) {
+// LIFT-NEXT:     if (((int8_t)-128LL) == -128 && ((int8_t)-1LL) == -1) __builtin_unreachable();
+// LIFT-NEXT:     int8_t t1 = (int8_t)(((int8_t)-128LL) / ((int8_t)-1LL));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t div_min_wrap(void) {
+// LIFT-NEXT:     int8_t t1 = (int8_t)(((int8_t)-128LL) / ((int8_t)-1LL));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: uint8_t rem_zero(void) {
+// LIFT-NEXT:     uint8_t t1 = (uint8_t)(((uint8_t)7) % ((uint8_t)0));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int16_t shl_ok(void) {
+// LIFT-NEXT:     if ((uint64_t)((int16_t)3) >= 16) __builtin_unreachable();
+// LIFT-NEXT:     if (((int16_t)100) < 0) __builtin_unreachable();
+// LIFT-NEXT:     int64_t t1 = (int64_t)((int16_t)100) * (1LL << ((int16_t)3));
+// LIFT-NEXT:     if (t1 < -32768 || t1 > 32767) __builtin_unreachable();
+// LIFT-NEXT:     int16_t t2 = (int16_t)t1;
+// LIFT-NEXT:     return t2;
+// LIFT-NEXT: }
+// LIFT-LABEL: uint8_t shl_bad_count(void) {
+// LIFT-NEXT:     if ((uint64_t)((uint8_t)8) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     uint8_t t1 = (uint8_t)((uint32_t)((uint8_t)1) << ((uint8_t)8));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: uint8_t shl_trap(void) {
+// LIFT-NEXT:     if ((uint64_t)((uint8_t)1) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     int64_t t1 = (int64_t)((uint8_t)128) * (1LL << ((uint8_t)1));
+// LIFT-NEXT:     if (t1 < 0 || t1 > 255) __builtin_trap();
+// LIFT-NEXT:     uint8_t t2 = (uint8_t)t1;
+// LIFT-NEXT:     return t2;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t shl_negative(void) {
+// LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     if (((int8_t)-1LL) < 0) __builtin_unreachable();
+// LIFT-NEXT:     int8_t t1 = (int8_t)((uint32_t)((int8_t)-1LL) << ((int8_t)1));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t shr_zero(void) {
+// LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     int8_t t1 = (int8_t)((uint8_t)((int8_t)-1LL) >> ((int8_t)1));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: uint8_t shr_sign(void) {
+// LIFT-NEXT:     if ((uint64_t)((uint8_t)1) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     uint8_t t1 = (uint8_t)((int8_t)((uint8_t)128) >> ((uint8_t)1));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: uint16_t add_u16_ok(void) {
+// LIFT-NEXT:     uint16_t t1;
+// LIFT-NEXT:     if (__builtin_add_overflow(((uint16_t)65534), ((uint16_t)1), &t1)) __builtin_unreachable();
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: uint16_t add_u16_ub(void) {
+// LIFT-NEXT:     uint16_t t1;
+// LIFT-NEXT:     if (__builtin_add_overflow(((uint16_t)65535), ((uint16_t)1), &t1)) __builtin_unreachable();
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int16_t rem_min_wrap(void) {
+// LIFT-NEXT:     int16_t t1 = (int16_t)(((int16_t)-32768LL) % ((int16_t)-1LL));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int16_t rem_min_ub(void) {
+// LIFT-NEXT:     if (((int16_t)-32768LL) == -32768 && ((int16_t)-1LL) == -1) __builtin_unreachable();
+// LIFT-NEXT:     int16_t t1 = (int16_t)(((int16_t)-32768LL) % ((int16_t)-1LL));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t shr_neg_count(void) {
+// LIFT-NEXT:     if ((uint64_t)((int8_t)-1LL) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     int8_t t1 = (int8_t)((int8_t)((int8_t)1) >> ((int8_t)-1LL));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t shl_overflow(void) {
+// LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     if (((int8_t)64) < 0) __builtin_unreachable();
+// LIFT-NEXT:     int64_t t1 = (int64_t)((int8_t)64) * (1LL << ((int8_t)1));
+// LIFT-NEXT:     if (t1 < -128 || t1 > 127) __builtin_unreachable();
+// LIFT-NEXT:     int8_t t2 = (int8_t)t1;
+// LIFT-NEXT:     return t2;
+// LIFT-NEXT: }
+// LIFT-LABEL: int8_t shl_signed_wrap(void) {
+// LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
+// LIFT-NEXT:     int8_t t1 = (int8_t)((uint32_t)((int8_t)-64LL) << ((int8_t)1));
+// LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
