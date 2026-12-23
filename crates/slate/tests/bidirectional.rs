@@ -574,18 +574,31 @@ fn bidirectional_linux_aarch64_gcc() {
     }
 }
 
-#[test]
-fn bidirectional_linux_i686() {
+fn run_i686(name: &'static str, compiler: Compiler) {
     if !support::rust_target_installed(I686_TRIPLE) {
-        eprintln!("bidirectional: skipping linux-i686, missing rust target {I686_TRIPLE}");
+        eprintln!("bidirectional: skipping {name}, missing rust target {I686_TRIPLE}");
         return;
     }
     run_platform(&Platform::cross(
-        "linux-i686",
+        name,
         support::CrossTarget::i686_linux(),
-        Compiler::Clang,
+        compiler,
         true,
     ));
+}
+
+#[test]
+fn bidirectional_linux_i686() {
+    run_i686("linux-i686", Compiler::Clang);
+}
+
+#[test]
+fn bidirectional_linux_i686_gcc() {
+    if let Some(tool) = missing_tools(&["gcc"]) {
+        eprintln!("bidirectional: skipping linux-i686-gcc, missing {tool}");
+        return;
+    }
+    run_i686("linux-i686-gcc", Compiler::Gcc);
 }
 
 fn run_armv7(name: &'static str, compiler: Compiler) {

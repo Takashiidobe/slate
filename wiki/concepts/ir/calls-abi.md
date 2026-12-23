@@ -125,6 +125,14 @@ over-aligned; `win64` records) agrees:
   function address, and a non-internal definition
   (`crates/slate/src/frontend/lowerer/abi_boundary.rs`, dylink
   `abi_flexible_array`).
+- On `x86_cdecl`, a zero-size `sret` result uses the same boundary conversions
+  with `slate_support::EmptyReturn`, a 3-byte `repr(C)` union. rustc drops
+  zero-size results, but passes the union through `sret`, so the callee pops
+  the pointer like C. C callers reserve no bytes for the result, so lowering
+  always builds it as `EmptyReturn { empty: .. }`, which stores nothing. Never
+  build it with `zeroed()` or a transmute from bytes (bidirectional
+  `empty_record_return`). Functions that need a `long double` shim are not
+  covered yet.
 - On `aapcs32_hard_float`, `aapcs64` and `win_arm64`, a record with integer-only
   `coerce`, `byref` or `sret` uses the same boundary conversions. The stand-in is a
   `slate_support::ArmRecord` wrapping an integer array that matches the

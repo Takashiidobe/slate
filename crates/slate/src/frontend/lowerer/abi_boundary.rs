@@ -1,5 +1,7 @@
 use super::*;
 
+const EMPTY_RETURN: &str = "slate_support::EmptyReturn";
+
 #[derive(Clone)]
 pub(super) struct StandIn {
     pub(super) ty: rust::Type,
@@ -11,6 +13,7 @@ enum Conversion {
     Bits,
     HalfResult(usize),
     PadHalf,
+    Empty,
 }
 
 impl StandIn {
@@ -35,6 +38,13 @@ impl StandIn {
         }
     }
 
+    pub(super) fn zeroed(&self, record: rust::Type) -> Expr {
+        match self.conversion {
+            Conversion::Empty => self.encode(record, values::zeroed()),
+            Conversion::Bits | Conversion::HalfResult(_) | Conversion::PadHalf => values::zeroed(),
+        }
+    }
+
     pub(super) fn encode(&self, record: rust::Type, value: Expr) -> Expr {
         let (from, expr) = match self.conversion {
             Conversion::Bits => (record, value),
@@ -55,6 +65,20 @@ impl StandIn {
                     fields: vec![value, Expr::Value(rust::RustValue::I64(0))],
                 },
             ),
+            Conversion::Empty => {
+                return Expr::StructLit {
+                    name: EMPTY_RETURN.into(),
+                    fields: vec![(
+                        "empty".into(),
+                        Expr::Transmute {
+                            from: record,
+                            to: rust::Type::Unit,
+                            expr: Box::new(value),
+                        },
+                    )],
+                    base: None,
+                };
+            }
         };
         Expr::Transmute {
             from,
@@ -83,6 +107,14 @@ impl StandIn {
                     index: 0,
                 };
             }
+            Conversion::Empty => (
+                rust::Type::Unit,
+                Expr::Field {
+                    base: Box::new(value),
+                    field: "empty".into(),
+                    union: rust::UnsafeCmp(true),
+                },
+            ),
         };
         Expr::Transmute {
             from,
@@ -160,6 +192,7 @@ impl Tables<'_> {
             ir::AbiConvention::Aapcs32HardFloat
             | ir::AbiConvention::Aapcs64
             | ir::AbiConvention::WinArm64 => Ok(self.arm_stand_in(ty, pass)),
+            ir::AbiConvention::X86Cdecl => Ok(self.empty_stand_in(ty, pass)),
             _ => Ok(None),
         };
         let mut padding = None;
@@ -219,6 +252,15 @@ impl Tables<'_> {
             function.return_type.as_ref(),
             reject,
         )
+    }
+
+    fn empty_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<StandIn> {
+        let empty_in_memory =
+            matches!(pass, ir::AbiPass::SRet { .. }) && self.storage_of(ty)?.0 == 0;
+        empty_in_memory.then(|| StandIn {
+            ty: rust::Type::Custom(EMPTY_RETURN.into()),
+            conversion: Conversion::Empty,
+        })
     }
 
     fn arm_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<StandIn> {

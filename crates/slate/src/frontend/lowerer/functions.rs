@@ -963,7 +963,7 @@ impl FunctionLowerer<'_, '_> {
         }
         if matches!(function.fallthrough, Some(ir::Fallthrough::UndefinedIfUsed)) && !ends_in_return
         {
-            statements.push(Stmt::Return(Some(zeroed())));
+            statements.push(Stmt::Return(Some(self.zeroed_return())));
         }
         if let Some(ir::Fallthrough::Return(value)) = &function.fallthrough
             && !ends_in_return
@@ -974,7 +974,7 @@ impl FunctionLowerer<'_, '_> {
                 .binding(function.value.id)
                 .is_some_and(|facts| facts.unreachable_end);
             statements.push(Stmt::Return(Some(if unreachable {
-                zeroed()
+                self.zeroed_return()
             } else {
                 self.lower_returned(value)?
             })));

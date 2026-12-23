@@ -302,6 +302,13 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
+    pub(super) fn zeroed_return(&self) -> Expr {
+        match &self.return_stand_in {
+            Some((stand_in, record)) => stand_in.zeroed(record.clone()),
+            None => zeroed(),
+        }
+    }
+
     pub(super) fn lower_element_borrow(
         &mut self,
         id: BindingId,

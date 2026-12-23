@@ -310,11 +310,12 @@ native callee, and both translated must each match its stdout and exit status.
 Each translated side is a `translate-project --crate-type staticlib` crate
 linked by the C compiler. Each platform has its own native oracle compiler and
 translates with that flavor: `linux`, `linux-aarch64`, `linux-i686` and
-`linux-armv7` use clang. `linux-gcc`, `linux-aarch64-gcc` and `linux-armv7-gcc`
-use gcc. `windows` and `windows-i686` use cl.exe under wine (`/MD`, linked with
+`linux-armv7` use clang. `linux-gcc`, `linux-aarch64-gcc`, `linux-i686-gcc` and
+`linux-armv7-gcc` use gcc. `windows` and `windows-i686` use cl.exe under wine (`/MD`, linked with
 `legacy_stdio_definitions.lib` and the Rust staticlib's native libs). An
 optional `bidirectional.json` sets `platforms` (by default every platform but
-the opt-in `linux-i686`, `linux-armv7`, `linux-armv7-gcc` and `windows-i686`), `args` and
+the opt-in `linux-i686`, `linux-i686-gcc`, `linux-armv7`, `linux-armv7-gcc` and
+`windows-i686`), `args` and
 `translate_args`; `args` are passed to the native compiler as written, so a
 fixture listing `windows` uses cl.exe spellings. Known failures go in
 `tests/fixtures.bidirectional.unsupported/`; the test prints the failing legs
