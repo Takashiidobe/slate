@@ -37,9 +37,6 @@ lowering.
 
 ## Read before changing
 
-`llog search` ranks concept pages above logs and `wiki/historical/` pages
-last; historical pages are superseded, so do not follow them.
-
 | Change | Read |
 | --- | --- |
 | Lowering a new `ValueKind`, `Statement`, `PlaceKind`, or `Type` | [ir-spec](../../wiki/concepts/ir-spec.md) and its `ir/` subpage, [ir-to-rust-lowering](../../wiki/concepts/ir-to-rust-lowering.md) |
@@ -81,7 +78,8 @@ Lowering change:
    the expected barrier.
 2. Implement until it passes.
 3. `git mv` it into `tests/fixtures/` (the ratchet prints the command).
-4. Run the full `slate` profile and promote any other fixture that now passes.
+4. Run the `slate` and `targets` profiles once and promote any other fixture
+   that now passes. Move its `#include` and `#embed` sidecars with it.
 
 Rewrite change:
 
@@ -89,8 +87,8 @@ Rewrite change:
    rewrite.
 2. Implement, then regenerate the block and check that it shows the rewrite
    firing.
-3. Run the full `slate` profile; regenerate each `FileCheck failed` fixture and
-   review its diff.
+3. Run the `slate` and `targets` profiles once; regenerate each
+   `FileCheck failed` fixture and review its diff.
 
 FileCheck blocks are generated, never hand-edited:
 

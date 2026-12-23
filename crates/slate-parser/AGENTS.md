@@ -18,10 +18,7 @@ checker vs lowering, what belongs in the IR, strictness policy.
 
 ## Read before changing
 
-`llog search` ranks concept pages above logs and `wiki/historical/` pages
-last; historical pages are superseded, so do not follow them.
-
-Specs and grammars are updated in the same change as the code they describe.
+Update specs and grammars in the same change as the code they describe.
 
 | Change | Read |
 | --- | --- |
@@ -45,7 +42,7 @@ After adding or renaming wiki headings, run
 ## Cross-crate changes
 
 Land the IR change, its spec update, and its parser fixtures here first, then
-change the lowering in `crates/slate`, then run both crates' profiles.
+change the lowering in `crates/slate`, then run both crates' profiles once.
 
 ## Code and fixtures
 
@@ -64,9 +61,14 @@ cargo build --release -p slate-parser --bin slate-parser
 python3 crates/slate-parser/tools/update_filecheck.py --in-place <fixture>
 ```
 
-`update_filecheck.py` invokes `target/test-cache/release/slate-parser` directly;
-`cargo test --release -p slate-parser --test filecheck` runs the parser
-in-process and does not rebuild that binary.
+`update_filecheck.py` runs that binary, and the tests do not rebuild it, so build
+it after every parser change.
+
+This runs every fixture faster than the `parser` profile and lists all failures:
+
+```bash
+cargo test --release -p slate-parser --test filecheck -- --quiet
+```
 
 Never write `CHECK` lines by hand. Oracles: native `clang` and `gcc`, and
 `crates/slate-parser/tools/cl.exe` for MSVC.
