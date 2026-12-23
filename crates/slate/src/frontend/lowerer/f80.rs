@@ -1,3 +1,4 @@
+use super::abi_boundary::StandIn;
 use super::*;
 use slate_ir::target_info::TargetFamily;
 
@@ -66,7 +67,11 @@ fn names_shim_family(callee: &str) -> bool {
         .any(|prefix| callee.starts_with(prefix))
 }
 
-pub(super) fn long_double_entry_export_name(entry: &str, definition: &FnDef) -> Result<String> {
+pub(super) fn long_double_entry_export_name(
+    entry: &str,
+    definition: &FnDef,
+    aggregates: Vec<Option<String>>,
+) -> Result<String> {
     let (prefix, params) = match definition.params.split_last() {
         Some((last, fixed)) if last.ty == rust::Type::VaList && last.name == calls::VA_ARGS => {
             ("__slate_ldv__", fixed)
@@ -78,7 +83,7 @@ pub(super) fn long_double_entry_export_name(entry: &str, definition: &FnDef) -> 
         entry,
         std::iter::once(&ret)
             .chain(params.iter().map(|param| &param.ty))
-            .map(|ty| (ty, None)),
+            .zip(aggregates.into_iter().chain(std::iter::repeat(None))),
     )?;
     if prefix == "__slate_ldv__" && tags.iter().any(|tag| tag == "cf80") {
         return Err(Construct::LongDouble {
@@ -125,6 +130,7 @@ impl Tables<'_> {
         }
         let (size, align) = self.storage_of(ty)?;
         match self.target.family {
+            TargetFamily::X86 | TargetFamily::X86_64 if size == 0 => Some(format!("m0a{align}")),
             TargetFamily::X86 => Some(format!("m{size}a{align}")),
             TargetFamily::X86_64 if self.holds_long_double(ty) => match (size, align) {
                 (16, 16) if self.single_long_double(ty) => Some("s80".into()),
@@ -132,9 +138,24 @@ impl Tables<'_> {
                 _ => None,
             },
             TargetFamily::X86_64 if size > 16 => Some(format!("m{size}a{align}")),
-            TargetFamily::X86_64 if size > 0 => self.sysv_small_aggregate_tag(ty, size, align),
+            TargetFamily::X86_64 => self.sysv_small_aggregate_tag(ty, size, align),
             _ => None,
         }
+    }
+
+    pub(super) fn long_double_signature_tags(
+        &self,
+        function: &ir::Function,
+    ) -> Vec<Option<String>> {
+        std::iter::once(&function.return_type)
+            .map(Option::as_ref)
+            .chain(
+                types::fixed_parameters(&function.parameters)
+                    .iter()
+                    .map(|parameter| Some(&parameter.ty)),
+            )
+            .map(|ty| ty.and_then(|ty| self.long_double_aggregate_tag(ty)))
+            .collect()
     }
 
     fn sysv_small_aggregate_tag(&self, ty: &ir::Type, size: u64, align: u64) -> Option<String> {
@@ -484,6 +505,7 @@ impl FunctionLowerer<'_, '_> {
             .map(|argument| self.lower_type(&argument.ty))
             .collect::<Result<Vec<_>>>()?;
         let aggregates = self.long_double_aggregate_tags(ret, arguments);
+        let stand_in = self.tables.shim_result(ret);
         let ret = self.lower_type(ret)?;
         let tags =
             long_double_bridge_tags(callee, std::iter::once(&ret).chain(&params).zip(aggregates))?;
@@ -492,7 +514,7 @@ impl FunctionLowerer<'_, '_> {
             .iter()
             .map(|argument| self.lower_value(argument))
             .collect::<Result<Vec<_>>>()?;
-        Ok(self.call_long_double_bridge(name, params, ret, args, function.identity))
+        Ok(self.call_long_double_bridge(name, params, ret, stand_in, args, function.identity))
     }
 
     pub(super) fn lower_long_double_variadic_trampoline(
@@ -509,6 +531,7 @@ impl FunctionLowerer<'_, '_> {
             .collect::<Result<Vec<_>>>()?;
         let mut aggregates = self.long_double_aggregate_tags(ret, arguments);
         let variadic_aggregates = aggregates.split_off(fixed + 1);
+        let stand_in = self.tables.shim_result(ret);
         let ret = self.lower_type(ret)?;
         let fixed_tags = long_double_bridge_tags(
             callee,
@@ -537,6 +560,7 @@ impl FunctionLowerer<'_, '_> {
             name,
             std::iter::once(code_pointer).chain(params).collect(),
             ret,
+            stand_in,
             args,
             FunctionIdentity::Unknown,
         ))
@@ -703,6 +727,7 @@ impl FunctionLowerer<'_, '_> {
             }
             name = format!("{name}__{}", variadic.join("_"));
         }
+        let stand_in = self.tables.shim_result(ret);
         let ret = self.lower_type(ret)?;
         let args = std::iter::once(Ok(callee))
             .chain(arguments.iter().map(|argument| self.lower_value(argument)))
@@ -711,6 +736,7 @@ impl FunctionLowerer<'_, '_> {
             name,
             std::iter::once(code_pointer()).chain(params).collect(),
             ret,
+            stand_in,
             args,
             FunctionIdentity::Unknown,
         ))
@@ -721,9 +747,21 @@ impl FunctionLowerer<'_, '_> {
         name: String,
         params: Vec<rust::Type>,
         ret: rust::Type,
+        stand_in: Option<StandIn>,
         args: Vec<Expr>,
         identity: FunctionIdentity,
     ) -> Expr {
+        if let Some(stand_in) = stand_in {
+            let call = self.call_long_double_bridge(
+                name,
+                params,
+                stand_in.ty.clone(),
+                None,
+                args,
+                identity,
+            );
+            return stand_in.decode(ret, call);
+        }
         let (params, args): (Vec<_>, Vec<_>) = params
             .into_iter()
             .zip(args)

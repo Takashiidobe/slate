@@ -255,12 +255,23 @@ impl Tables<'_> {
     }
 
     fn empty_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<StandIn> {
-        let empty_in_memory =
-            matches!(pass, ir::AbiPass::SRet { .. }) && self.storage_of(ty)?.0 == 0;
-        empty_in_memory.then(|| StandIn {
+        matches!(pass, ir::AbiPass::SRet { .. })
+            .then(|| self.empty_return(ty))
+            .flatten()
+    }
+
+    fn empty_return(&self, ty: &ir::Type) -> Option<StandIn> {
+        (self.storage_of(ty)?.0 == 0).then(|| StandIn {
             ty: rust::Type::Custom(EMPTY_RETURN.into()),
             conversion: Conversion::Empty,
         })
+    }
+
+    pub(super) fn shim_result(&self, ty: &ir::Type) -> Option<StandIn> {
+        self.record_fields(ty)?;
+        (self.target.family == TargetFamily::X86)
+            .then(|| self.empty_return(ty))
+            .flatten()
     }
 
     fn arm_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<StandIn> {

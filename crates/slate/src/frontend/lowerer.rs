@@ -1643,7 +1643,8 @@ impl<'m> ModuleLowerer<'m> {
                         && self.tables.passes_long_double(function) =>
                 {
                     let entry = format!("__slate_ldfp_{}_{}", self.tables.unit, definition.name);
-                    long_double_entry_export_name(&entry, &definition).map(|export| {
+                    let tags = self.tables.long_double_signature_tags(function);
+                    long_double_entry_export_name(&entry, &definition, tags).map(|export| {
                         definition.attrs.push(Attr::ExportName(export));
                         definition.abi = Some(rust::Abi::CUnwind);
                         Item::Fn(definition)
@@ -1654,7 +1655,8 @@ impl<'m> ModuleLowerer<'m> {
                     {
                         Ok(Attr::ExportName(symbol.clone()))
                     } else if self.tables.passes_long_double(function) {
-                        long_double_entry_export_name(&function.name, &definition)
+                        let tags = self.tables.long_double_signature_tags(function);
+                        long_double_entry_export_name(&function.name, &definition, tags)
                             .map(Attr::ExportName)
                     } else if let Some(symbol) = &function.symbol.asm_name {
                         Ok(Attr::ExportName(symbol.clone()))

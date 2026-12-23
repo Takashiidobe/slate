@@ -59,7 +59,7 @@ fn memory_aggregate(tag: &str) -> Option<(u64, u64)> {
         Some((size, align)) => (size.parse().ok()?, align.parse().ok()?),
         None => (rest.parse().ok()?, 16),
     };
-    (size > 0 && u64::is_power_of_two(align) && size % align == 0).then_some((size, align))
+    (u64::is_power_of_two(align) && size % align == 0).then_some((size, align))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -112,6 +112,9 @@ fn classified_aggregate(tag: &str) -> Option<(Vec<SysvChunk>, u64)> {
 }
 
 fn aggregate_fields(tag: &str) -> Option<Vec<Field>> {
+    if memory_aggregate(tag) == Some((0, 1)) {
+        return Some(Vec::new());
+    }
     if let Some((size, align)) = memory_aggregate(tag) {
         return Some(vec![Field {
             align: Some(align),

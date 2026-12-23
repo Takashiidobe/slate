@@ -135,8 +135,8 @@ over-aligned; `win64` records) agrees:
   the pointer like C. C callers reserve no bytes for the result, so lowering
   always builds it as `EmptyReturn { empty: .. }`, which stores nothing. Never
   build it with `zeroed()` or a transmute from bytes (bidirectional
-  `empty_record_return`). Functions that need a `long double` shim are not
-  covered yet.
+  `empty_record_return`). Calls through `long double` C shims use the same
+  stand-in, with the shim tag `m0a<align>`.
 - On `aapcs32_hard_float`, `aapcs64` and `win_arm64`, a record with integer-only
   `coerce`, `byref` or `sret` uses the same boundary conversions. The stand-in is a
   `slate_support::ArmRecord` wrapping an integer array that matches the
