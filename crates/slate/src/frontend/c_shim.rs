@@ -36,7 +36,9 @@ fn c_type_for_tag(tag: &str) -> Type {
         "f80" => "__slate_f80",
         "cf80" => "__slate_cf80",
         "lq" => "__float128",
-        tag if is_aggregate_tag(tag) => return Type::Struct(format!("__slate_{tag}")),
+        tag if is_aggregate_tag(tag) || is_x87_record_tag(tag) => {
+            return Type::Struct(format!("__slate_{tag}"));
+        }
         _ => return Type::Named("void").pointer(),
     })
 }
@@ -51,6 +53,33 @@ fn split_tags(tags: &str) -> impl Iterator<Item = &str> {
 
 fn is_aggregate_tag(tag: &str) -> bool {
     memory_aggregate(tag).is_some() || classified_aggregate(tag).is_some()
+}
+
+// a 16-byte record with a long double: memory or st(0) in C, two integer registers in rust
+fn is_x87_record_tag(tag: &str) -> bool {
+    tag.strip_prefix("s80a")
+        .or_else(|| tag.strip_prefix("u80a"))
+        .is_some_and(|align| matches!(align, "1" | "2" | "4" | "8" | "16"))
+}
+
+fn needs_native_conversion(tag: &str) -> bool {
+    matches!(tag, "f80" | "cf80") || is_x87_record_tag(tag)
+}
+
+fn to_native(tag: &str, value: Expr) -> Expr {
+    if needs_native_conversion(tag) {
+        Expr::call(format!("__slate_{tag}_load"), vec![value])
+    } else {
+        value
+    }
+}
+
+fn from_native(tag: &str, value: Expr) -> Expr {
+    if needs_native_conversion(tag) {
+        Expr::call(format!("__slate_{tag}_store"), vec![value])
+    } else {
+        value
+    }
 }
 
 fn memory_aggregate(tag: &str) -> Option<(u64, u64)> {
@@ -161,6 +190,7 @@ fn native_c_type(tag: &str) -> Type {
         "pf80" => Type::Named("long double").pointer(),
         "cf80" => Type::Named("_Complex long double"),
         "pcf80" => Type::Named("_Complex long double").pointer(),
+        tag if is_x87_record_tag(tag) => Type::Struct(format!("__slate_native_{tag}")),
         _ => c_type_for_tag(tag),
     }
 }
@@ -216,8 +246,8 @@ fn render_variadic_trampoline(name: &str) -> Option<Vec<c::Item>> {
         .chain(variadic.iter().enumerate().map(|(j, tag)| {
             let i = fixed.len() + j;
             match *tag {
-                "f80" => Expr::call("__slate_f80_load", vec![arg(i)]),
-                _ => arg(i),
+                "cf80" => arg(i),
+                tag => to_native(tag, arg(i)),
             }
         }))
         .collect();
@@ -257,11 +287,7 @@ fn render_indirect_trampoline(name: &str) -> Option<Vec<c::Item>> {
     let args = tags
         .iter()
         .enumerate()
-        .map(|(i, tag)| match *tag {
-            "f80" => Expr::call("__slate_f80_load", vec![arg(i)]),
-            "cf80" => Expr::call("__slate_cf80_load", vec![arg(i)]),
-            _ => arg(i),
-        })
+        .map(|(i, tag)| to_native(tag, arg(i)))
         .collect();
     let call = call_through_f(
         native_c_type(ret_tag),
@@ -271,9 +297,7 @@ fn render_indirect_trampoline(name: &str) -> Option<Vec<c::Item>> {
     );
     let body = match ret_tag {
         "v" => Stmt::Expr(call),
-        "f80" => Stmt::Return(Expr::call("__slate_f80_store", vec![call])),
-        "cf80" => Stmt::Return(Expr::call("__slate_cf80_store", vec![call])),
-        _ => Stmt::Return(call),
+        tag => Stmt::Return(from_native(tag, call)),
     };
     Some(vec![c::Item::Function(Function {
         prefix: Some(SHIM_PREFIX),
@@ -313,10 +337,7 @@ fn render_variadic_export(name: &str) -> Option<Vec<c::Item>> {
     let args = fixed
         .iter()
         .enumerate()
-        .map(|(i, tag)| match *tag {
-            "f80" => Expr::call("__slate_f80_store", vec![arg(i)]),
-            _ => arg(i),
-        })
+        .map(|(i, tag)| from_native(tag, arg(i)))
         .chain([Expr::name("_ap")])
         .collect();
     let call = Expr::call(name, args);
@@ -331,10 +352,7 @@ fn render_variadic_export(name: &str) -> Option<Vec<c::Item>> {
         }
         _ => {
             body.push(Stmt::decl(rust_ret, "_r", Some(call)));
-            Some(match ret_tag {
-                "f80" => Expr::call("__slate_f80_load", vec![Expr::name("_r")]),
-                _ => Expr::name("_r"),
-            })
+            Some(to_native(ret_tag, Expr::name("_r")))
         }
     };
     body.push(Stmt::Expr(Expr::call("va_end", vec![Expr::name("_ap")])));
@@ -381,7 +399,7 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
         _ => ("i32", &tags[..]),
     };
     let entry_type = |tag: &str| {
-        if native_entry && matches!(tag, "f80" | "cf80") {
+        if native_entry && needs_native_conversion(tag) {
             native_c_type(tag)
         } else {
             c_type_for_tag(tag)
@@ -391,13 +409,10 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
         .iter()
         .enumerate()
         .map(|(i, tag)| match *tag {
-            "f80" if native_entry => Expr::call("__slate_f80_store", vec![arg(i)]),
-            "cf80" if native_entry => Expr::call("__slate_cf80_store", vec![arg(i)]),
-            "cf80" => Expr::call("__slate_cf80_load", vec![arg(i)]),
+            tag if native_entry && needs_native_conversion(tag) => from_native(tag, arg(i)),
             "pcf80" => Expr::call("__slate_cf80_load", vec![Expr::deref(arg(i))]),
-            "f80" => Expr::call("__slate_f80_load", vec![arg(i)]),
             "ld" => Expr::cast(Type::Named("long double"), arg(i)),
-            _ => arg(i),
+            tag => to_native(tag, arg(i)),
         })
         .collect();
     let undeclared = !native_entry && header_for_shim_name(name).is_none();
@@ -410,11 +425,8 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
     let call = Expr::call(target.clone(), args);
     let body = match ret_tag {
         "v" => Stmt::Expr(call),
-        "cf80" if native_entry => Stmt::Return(Expr::call("__slate_cf80_load", vec![call])),
-        "cf80" => Stmt::Return(Expr::call("__slate_cf80_store", vec![call])),
-        "f80" if native_entry => Stmt::Return(Expr::call("__slate_f80_load", vec![call])),
-        "f80" => Stmt::Return(Expr::call("__slate_f80_store", vec![call])),
-        _ => Stmt::Return(call),
+        tag if native_entry => Stmt::Return(to_native(tag, call)),
+        tag => Stmt::Return(from_native(tag, call)),
     };
     let prototype = if native_entry {
         Some(Prototype {
@@ -692,6 +704,7 @@ pub fn render_shim_c_source_for_names(names: &BTreeSet<String>) -> String {
     if names.iter().any(|name| {
         !name.starts_with("__slate_intrinsic_") && name.contains("f80")
             || name.contains("s80")
+            || name.contains("u80a")
             || name.starts_with("__slate_f128_")
             || name.starts_with("__slate_ldv__")
     }) {

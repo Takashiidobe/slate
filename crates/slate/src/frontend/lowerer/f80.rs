@@ -132,11 +132,9 @@ impl Tables<'_> {
         match self.target.family {
             TargetFamily::X86 | TargetFamily::X86_64 if size == 0 => Some(format!("m0a{align}")),
             TargetFamily::X86 => Some(format!("m{size}a{align}")),
-            TargetFamily::X86_64 if self.holds_long_double(ty) => match (size, align) {
-                (16, 16) if self.single_long_double(ty) => Some("s80".into()),
-                (size, 16) if size > 16 => Some(format!("m{size}")),
-                _ => None,
-            },
+            TargetFamily::X86_64 if size > 16 && align == 16 && self.holds_long_double(ty) => {
+                Some(format!("m{size}"))
+            }
             TargetFamily::X86_64 if size > 16 => Some(format!("m{size}a{align}")),
             TargetFamily::X86_64 => self.sysv_small_aggregate_tag(ty, size, align),
             _ => None,
@@ -164,18 +162,25 @@ impl Tables<'_> {
             Empty,
             Sse,
             Integer,
+            X87,
+            X87Up,
+            Memory,
         }
         #[derive(Clone, Copy, PartialEq, Eq)]
         enum LeafKind {
             BitField,
             Integer,
+            F16,
             F32,
             F64,
+            F80,
+            F128,
         }
         struct Leaf {
             offset: u64,
             size: u64,
             kind: LeafKind,
+            present: bool,
         }
         fn collect(
             tables: &Tables<'_>,
@@ -190,13 +195,30 @@ impl Tables<'_> {
                     offset,
                     size: 4,
                     kind: LeafKind::F32,
+                    present: true,
                 }),
                 ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F64))
                 | ir::Type::Imaginary(ir::FloatType::F64) => leaves.push(Leaf {
                     offset,
                     size: 8,
                     kind: LeafKind::F64,
+                    present: true,
                 }),
+                ir::Type::Numeric(ir::NumericType::Float(
+                    format @ (ir::FloatType::F16 | ir::FloatType::F80 | ir::FloatType::F128),
+                )) => {
+                    let (size, _) = tables.storage_of(resolved)?;
+                    leaves.push(Leaf {
+                        offset,
+                        size,
+                        kind: match format {
+                            ir::FloatType::F16 => LeafKind::F16,
+                            ir::FloatType::F80 => LeafKind::F80,
+                            _ => LeafKind::F128,
+                        },
+                        present: true,
+                    });
+                }
                 ir::Type::Bool
                 | ir::Type::Numeric(ir::NumericType::Integer { .. })
                 | ir::Type::FixedPoint(_)
@@ -207,15 +229,26 @@ impl Tables<'_> {
                         offset,
                         size: leaf_size,
                         kind: LeafKind::Integer,
+                        present: true,
                     });
                 }
-                ir::Type::Complex(
-                    component @ ir::NumericType::Float(ir::FloatType::F32 | ir::FloatType::F64),
-                ) => {
+                ir::Type::Complex(component) => {
                     let part = ir::Type::Numeric(*component);
                     let (part_size, _) = tables.storage_of(&part)?;
                     collect(tables, &part, offset, leaves)?;
                     collect(tables, &part, offset + part_size, leaves)?;
+                }
+                ir::Type::Array {
+                    element,
+                    length: None | Some(0),
+                } => {
+                    if offset % 8 != 0 {
+                        let first = leaves.len();
+                        collect(tables, element, offset, leaves)?;
+                        leaves[first..]
+                            .iter_mut()
+                            .for_each(|leaf| leaf.present = false);
+                    }
                 }
                 ir::Type::Array {
                     element,
@@ -226,7 +259,6 @@ impl Tables<'_> {
                         collect(tables, element, offset + index * element_size, leaves)?;
                     }
                 }
-                ir::Type::Array { length: None, .. } => {}
                 ir::Type::Defined(id) => match &tables.types.get(id)?.kind {
                     ir::TypeDefinitionKind::Alias(inner) => {
                         return collect(tables, inner, offset, leaves);
@@ -237,6 +269,7 @@ impl Tables<'_> {
                             offset,
                             size: leaf_size,
                             kind: LeafKind::Integer,
+                            present: true,
                         });
                     }
                     ir::TypeDefinitionKind::Record {
@@ -254,6 +287,7 @@ impl Tables<'_> {
                                     offset: offset + bit_offset / 8,
                                     size: (bit_offset % 8 + u64::from(width)).div_ceil(8),
                                     kind: LeafKind::BitField,
+                                    present: true,
                                 }),
                                 _ => {
                                     let field_offset = *layout.offsets.get(index)?;
@@ -276,7 +310,29 @@ impl Tables<'_> {
         collect(self, ty, 0, &mut leaves)?;
         let words = size.div_ceil(8) as usize;
         let mut classes = [Class::Empty; 2];
-        for leaf in &leaves {
+        let merge = |classes: &mut [Class; 2], leaf: &Leaf| {
+            let first = (leaf.offset / 8) as usize;
+            let last = ((leaf.offset + leaf.size).div_ceil(8) as usize).max(first + 1);
+            for (index, slot) in classes.get_mut(first..last)?.iter_mut().enumerate() {
+                let class = match leaf.kind {
+                    LeafKind::Integer | LeafKind::BitField => Class::Integer,
+                    LeafKind::F16 | LeafKind::F32 | LeafKind::F64 | LeafKind::F128 => Class::Sse,
+                    LeafKind::F80 if index == 0 => Class::X87,
+                    LeafKind::F80 => Class::X87Up,
+                };
+                *slot = match (*slot, class) {
+                    (old, new) if old == new => old,
+                    (Class::Empty, new) => new,
+                    (Class::Memory, _) => Class::Memory,
+                    (Class::Integer, _) | (_, Class::Integer) => Class::Integer,
+                    _ => Class::Memory,
+                };
+            }
+            Some(())
+        };
+        let (present, unsized_): (Vec<_>, Vec<_>) =
+            leaves.into_iter().partition(|leaf| leaf.present);
+        for leaf in &present {
             let natural = match leaf.kind {
                 LeafKind::BitField => 1,
                 _ => leaf.size.max(1),
@@ -285,22 +341,26 @@ impl Tables<'_> {
                 // `m<size>a<align>` is a byte-array struct, which is INTEGER class for size <= 16.
                 return None;
             }
-            let first = (leaf.offset / 8) as usize;
-            let last = ((leaf.offset + leaf.size).div_ceil(8) as usize).max(first + 1);
-            if last > words {
+            merge(&mut classes, leaf).filter(|()| leaf.offset + leaf.size <= words as u64 * 8)?;
+        }
+        // gcc classes a word by a zero-length member that starts inside it, clang does not
+        for leaf in &unsized_ {
+            let word = (leaf.offset / 8) as usize;
+            let mut changed = classes;
+            if word < words
+                && (merge(&mut changed, leaf).is_none() || changed[word] != classes[word])
+            {
                 return None;
             }
-            let class = match leaf.kind {
-                LeafKind::Integer | LeafKind::BitField => Class::Integer,
-                LeafKind::F32 | LeafKind::F64 => Class::Sse,
-            };
-            for slot in &mut classes[first..last] {
-                *slot = match (*slot, class) {
-                    (Class::Integer, _) | (_, Class::Integer) => Class::Integer,
-                    (Class::Sse, _) | (_, Class::Sse) => Class::Sse,
-                    (Class::Empty, Class::Empty) => Class::Empty,
-                };
+        }
+        let leaves = present;
+        match classes {
+            [Class::X87, Class::X87Up] if align == 16 => return Some("s80".into()),
+            [Class::X87, Class::X87Up] => return Some(format!("s80a{align}")),
+            [Class::Memory, _] | [_, Class::Memory | Class::X87Up] => {
+                return Some(format!("u80a{align}"));
             }
+            _ => {}
         }
         if classes[0] == Class::Empty {
             return None;
@@ -352,7 +412,7 @@ impl Tables<'_> {
                     };
                     chunks.push(chunk.to_string());
                 }
-                Class::Empty => return None,
+                Class::Empty | Class::X87 | Class::X87Up | Class::Memory => return None,
             }
         }
         // Check that the emitted C struct matches the original record size for transmutable reuse.
@@ -390,19 +450,6 @@ impl Tables<'_> {
                 .record_fields(ty)
                 .is_some_and(|fields| fields.iter().any(|field| self.holds_vector(&field.ty))),
         }
-    }
-
-    fn single_long_double(&self, ty: &ir::Type) -> bool {
-        self.is_long_double(ty)
-            || match self.resolve_type(ty) {
-                ir::Type::Array {
-                    element,
-                    length: Some(1),
-                } => self.single_long_double(element),
-                ty => self.record_fields(ty).is_some_and(|fields| {
-                    fields.len() == 1 && self.single_long_double(&fields[0].ty)
-                }),
-            }
     }
 
     pub(super) fn passes_long_double(&self, function: &ir::Function) -> bool {

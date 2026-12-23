@@ -98,6 +98,14 @@ __slate_f80 __slate_sqrtl__rf80_f80(__slate_f80 _0) {
 }
 ```
 
+Records passed next to a `long double`, or holding one, are named in the shim by a
+tag for their x86-64 class (`sysv_small_aggregate_tag`). A 16-byte record with a
+`long double` is two integer registers in Rust. In C it is in memory (`u80a16`,
+another member shares the first word) or returned in `st(0)` (`s80`, nothing else in
+the record), so the shim copies it to a native record type, as it does for a scalar.
+gcc also classes a word by a zero-length member that starts inside it. Lowering does
+not know the compiler flavor, so it rejects a record where that changes the class.
+
 Project translation writes the required bridge code to `src/slate_long_double.c`
 and builds it from `build.rs`, or from the `slate-long-double` helper crate when
 the project uses `-Zregparm` or `-Zreg-struct-return`

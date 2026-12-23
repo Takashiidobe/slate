@@ -38,6 +38,41 @@ static __slate_cf80 __slate_cf80_store(long double _Complex value) {
   return out;
 }
 
+#ifdef __x86_64__
+#define SLATE_X87_RECORD(tag, alignment, members)                              \
+  struct __slate_##tag {                                                       \
+    unsigned char bytes[16];                                                   \
+  } __attribute__((aligned(alignment)));                                       \
+  struct __slate_native_##tag {                                                \
+    union {                                                                    \
+      members                                                                  \
+    } __attribute__((packed)) value;                                           \
+  } __attribute__((packed, aligned(alignment)));                               \
+  static inline struct __slate_native_##tag __slate_##tag##_load(              \
+      struct __slate_##tag value) {                                            \
+    struct __slate_native_##tag out;                                           \
+    memcpy(&out, &value, sizeof(out));                                         \
+    return out;                                                                \
+  }                                                                            \
+  static inline struct __slate_##tag __slate_##tag##_store(                    \
+      struct __slate_native_##tag value) {                                     \
+    struct __slate_##tag out;                                                  \
+    memcpy(&out, &value, sizeof(out));                                         \
+    return out;                                                                \
+  }
+#define SLATE_X87_ALONE long double number;
+#define SLATE_X87_SHARED long double number; int word;
+SLATE_X87_RECORD(s80a1, 1, SLATE_X87_ALONE)
+SLATE_X87_RECORD(s80a2, 2, SLATE_X87_ALONE)
+SLATE_X87_RECORD(s80a4, 4, SLATE_X87_ALONE)
+SLATE_X87_RECORD(s80a8, 8, SLATE_X87_ALONE)
+SLATE_X87_RECORD(u80a1, 1, SLATE_X87_SHARED)
+SLATE_X87_RECORD(u80a2, 2, SLATE_X87_SHARED)
+SLATE_X87_RECORD(u80a4, 4, SLATE_X87_SHARED)
+SLATE_X87_RECORD(u80a8, 8, SLATE_X87_SHARED)
+SLATE_X87_RECORD(u80a16, 16, SLATE_X87_SHARED)
+#endif
+
 SLATE_SHIM __slate_cf80 __slate_cf80_make(__slate_f80 re, __slate_f80 im) {
   __slate_cf80 out = {re, im};
   return out;
