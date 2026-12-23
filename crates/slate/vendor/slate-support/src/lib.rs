@@ -359,7 +359,7 @@ pub struct ArmRecord<T>(pub T);
 #[repr(C)]
 pub struct ArmPadded<T>(pub T, pub u16);
 
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union EmptyReturn {

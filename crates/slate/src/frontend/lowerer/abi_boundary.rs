@@ -192,7 +192,9 @@ impl Tables<'_> {
             ir::AbiConvention::Aapcs32HardFloat
             | ir::AbiConvention::Aapcs64
             | ir::AbiConvention::WinArm64 => Ok(self.arm_stand_in(ty, pass)),
-            ir::AbiConvention::X86Cdecl => Ok(self.empty_stand_in(ty, pass)),
+            ir::AbiConvention::X86Cdecl | ir::AbiConvention::Win64 => {
+                Ok(self.empty_stand_in(ty, pass))
+            }
             _ => Ok(None),
         };
         let mut padding = None;
@@ -255,9 +257,14 @@ impl Tables<'_> {
     }
 
     fn empty_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<StandIn> {
-        matches!(pass, ir::AbiPass::SRet { .. })
-            .then(|| self.empty_return(ty))
-            .flatten()
+        match pass {
+            ir::AbiPass::SRet { .. } => self.empty_return(ty),
+            ir::AbiPass::Void => {
+                self.record_fields(ty)?;
+                Some(StandIn::bits(rust::Type::Unit))
+            }
+            _ => None,
+        }
     }
 
     fn empty_return(&self, ty: &ir::Type) -> Option<StandIn> {

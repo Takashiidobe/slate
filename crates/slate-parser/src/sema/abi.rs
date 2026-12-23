@@ -1091,6 +1091,10 @@ impl<'a> AbiClassifier<'a> {
                     AbiPass::ByReference { align }
                 }
             }
+            AbiConvention::Win64 if result && size == 0 && self.types.flavor().is_gcc() => {
+                AbiPass::Void
+            }
+            AbiConvention::Win64 if result && size == 0 => AbiPass::SRet { align },
             AbiConvention::X86Cdecl if result && size == 0 => AbiPass::SRet {
                 align: align.min(4),
             },

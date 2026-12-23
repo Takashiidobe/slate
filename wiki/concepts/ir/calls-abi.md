@@ -97,6 +97,7 @@ over-aligned; `win64` records) agrees:
 | `_Float16`, `__bf16`, `long double`, `__float128` members setting the register class        | `sysv64`, `aapcs64`, `win_arm64`                                                 | SysV eightbyte classes or HFA                            |
 | complex with such a component                                                               | `sysv64`, `aapcs64`, `win_arm64`                                                 | same                                                     |
 | GNU empty record result                                                                     | `x86_cdecl`                                                                      | `sret`                                                   |
+| zero-size record result                                                                     | `win64`                                                                          | `sret`, or `void` in the gcc flavor                      |
 | empty record result, clang flavor only                                                      | `x86_win32`                                                                      | `void`                                                   |
 | register-sized record result clang returns in memory (`char[3]`, `_BitInt`, flexible array) | `x86_win32`                                                                      | `sret`                                                   |
 | complex result ≤ 8 bytes (gcc agrees)                                                       | `x86_cdecl`                                                                      | `coerce<i16/i32/i64>`                                    |
@@ -137,6 +138,9 @@ over-aligned; `win64` records) agrees:
   build it with `zeroed()` or a transmute from bytes (bidirectional
   `empty_record_return`). Calls through `long double` C shims use the same
   stand-in, with the shim tag `m0a<align>`.
+- A zero-size `win64` result uses `EmptyReturn` for `sret` and `()` for gcc's
+  `void`. Never declare a zero-size result on `extern "win64"`: rustc crashes on
+  the call (rust-lang/rust#164207, bidirectional `ms_abi_empty_record`).
 - On `aapcs32_hard_float`, `aapcs64` and `win_arm64`, a record with integer-only
   `coerce`, `byref` or `sret` uses the same boundary conversions. The stand-in is a
   `slate_support::ArmRecord` wrapping an integer array that matches the
