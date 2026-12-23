@@ -9,6 +9,7 @@ pub(super) enum Mode {
     Integer,
     Other,
     Block,
+    Unsized,
 }
 
 #[derive(Debug, Clone, Copy)]

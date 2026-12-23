@@ -4419,6 +4419,7 @@ impl TypeResolver {
 
     fn ms_builtin_size(&self, ty: &Type) -> Result<Option<u64>, ResolveError> {
         match ty {
+            Type::Array { length: None, .. } => Ok(None),
             Type::Array { element, .. } => self.ms_builtin_size(element),
             Type::Defined(id) => match &self.definitions[id.0 as usize].kind {
                 TypeDefinitionKind::Alias(inner) => self.ms_builtin_size(inner),
@@ -4483,7 +4484,9 @@ impl TypeResolver {
                         ..
                     }
                 );
-                if !single && shape.mode != Mode::Block {
+                if matches!(ty, Type::Array { length: None, .. }) {
+                    shape.mode = Mode::Unsized;
+                } else if !single && shape.mode != Mode::Block {
                     shape.mode = match storage.size_bytes {
                         1 | 2 | 4 | 8 => Mode::Integer,
                         _ => Mode::Block,
@@ -4613,9 +4616,11 @@ impl TypeResolver {
             },
         )?;
         let bits = |member: &gcc_layout::Member| member.width.is_some();
-        let blocked = members
-            .iter()
-            .any(|member| !bits(member) && member.size != 0 && member.shape.mode == Mode::Block);
+        let blocked = members.iter().any(|member| match member.shape.mode {
+            Mode::Unsized => true,
+            Mode::Block => !bits(member) && member.size != 0,
+            Mode::Integer | Mode::Other => false,
+        });
         let whole = members
             .iter()
             .rfind(|member| !union && !bits(member) && member.size == laid_out.size * 8);
