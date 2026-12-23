@@ -521,9 +521,20 @@ impl Tables<'_> {
 }
 
 fn rustc_spells_shapes(signature: &ir::AbiSignature) -> bool {
-    let native = |pass: &ir::AbiPass| matches!(pass, ir::AbiPass::Scalar | ir::AbiPass::NativeC);
-    signature.arguments.iter().all(native)
-        && (native(&signature.result) || signature.result == ir::AbiPass::Void)
+    let vectorcall = signature.calling == ir::CallConv::X86Vectorcall;
+    let spelled = |pass: &ir::AbiPass| match pass {
+        ir::AbiPass::Scalar | ir::AbiPass::NativeC => true,
+        ir::AbiPass::Coerce(_) => !vectorcall,
+        _ => false,
+    };
+    signature.arguments.iter().all(spelled)
+        && match &signature.result {
+            ir::AbiPass::Void => true,
+            ir::AbiPass::SRet { .. } => {
+                !vectorcall && signature.convention == ir::AbiConvention::X86Cdecl
+            }
+            result => spelled(result),
+        }
 }
 
 pub(super) fn unprototyped_hard_float(function: &ir::Function) -> bool {

@@ -14,6 +14,7 @@ enum Conversion {
     HalfResult(usize),
     PadHalf,
     Empty,
+    Chunk,
 }
 
 impl StandIn {
@@ -22,6 +23,18 @@ impl StandIn {
             ty,
             conversion: Conversion::Bits,
         }
+    }
+
+    fn resize(function: &str, types: [rust::Type; 2], value: Expr) -> Expr {
+        unsafe_op(Expr::Call {
+            func: Box::new(Expr::GenericPath {
+                path: rust::Path::new(["slate_support", function].map(rust::Ident::from)),
+                type_args: types.into(),
+            }),
+            args: vec![value],
+            binding: CallBinding::Generated,
+            unsafe_: rust::Unsafe(false),
+        })
     }
 
     fn halves(count: usize) -> rust::Type {
@@ -41,7 +54,10 @@ impl StandIn {
     pub(super) fn zeroed(&self, record: rust::Type) -> Expr {
         match self.conversion {
             Conversion::Empty => self.encode(record, values::zeroed()),
-            Conversion::Bits | Conversion::HalfResult(_) | Conversion::PadHalf => values::zeroed(),
+            Conversion::Bits
+            | Conversion::HalfResult(_)
+            | Conversion::PadHalf
+            | Conversion::Chunk => values::zeroed(),
         }
     }
 
@@ -65,6 +81,9 @@ impl StandIn {
                     fields: vec![value, Expr::Value(rust::RustValue::I64(0))],
                 },
             ),
+            Conversion::Chunk => {
+                return Self::resize("to_chunk", [record, self.ty.clone()], value);
+            }
             Conversion::Empty => {
                 return Expr::StructLit {
                     name: EMPTY_RETURN.into(),
@@ -106,6 +125,9 @@ impl StandIn {
                     }),
                     index: 0,
                 };
+            }
+            Conversion::Chunk => {
+                return Self::resize("from_chunk", [self.ty.clone(), record], value);
             }
             Conversion::Empty => (
                 rust::Type::Unit,
@@ -192,6 +214,12 @@ impl Tables<'_> {
             ir::AbiConvention::Aapcs32HardFloat
             | ir::AbiConvention::Aapcs64
             | ir::AbiConvention::WinArm64 => Ok(self.arm_stand_in(ty, pass)),
+            ir::AbiConvention::X86Cdecl | ir::AbiConvention::X86Win32
+                if let ir::AbiPass::Coerce(chunks) = pass
+                    && !matches!(self.resolve_type(ty), ir::Type::Vector { .. }) =>
+            {
+                Ok(self.x86_stand_in(ty, chunks))
+            }
             ir::AbiConvention::X86Cdecl | ir::AbiConvention::Win64 => {
                 Ok(self.empty_stand_in(ty, pass))
             }
@@ -279,6 +307,29 @@ impl Tables<'_> {
         (self.target.family == TargetFamily::X86)
             .then(|| self.empty_return(ty))
             .flatten()
+    }
+
+    fn x86_stand_in(&self, ty: &ir::Type, chunks: &[ir::AbiChunk]) -> Option<StandIn> {
+        let (prim, size) = match chunks {
+            [ir::AbiChunk::Integer(16)] => (Prim::U16, 2),
+            [ir::AbiChunk::Integer(32)] => (Prim::U32, 4),
+            [ir::AbiChunk::Float(ir::FloatType::F32)] => (Prim::F32, 4),
+            [ir::AbiChunk::Float(ir::FloatType::F64)] => (Prim::F64, 8),
+            [ir::AbiChunk::Integer(64)]
+            | [
+                ir::AbiChunk::Integer(32) | ir::AbiChunk::Float(ir::FloatType::F32),
+                ir::AbiChunk::Integer(32) | ir::AbiChunk::Float(ir::FloatType::F32),
+            ] => (Prim::U64, 8),
+            _ => return None,
+        };
+        Some(StandIn {
+            ty: rust::Type::Prim(prim),
+            conversion: if self.storage_of(ty)?.0 == size {
+                Conversion::Bits
+            } else {
+                Conversion::Chunk
+            },
+        })
     }
 
     fn arm_stand_in(&self, ty: &ir::Type, pass: &ir::AbiPass) -> Option<StandIn> {

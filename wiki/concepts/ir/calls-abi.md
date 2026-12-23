@@ -100,6 +100,7 @@ over-aligned; `win64` records) agrees:
 | zero-size record result                                                                     | `win64`                                                                          | `sret`, or `void` in the gcc flavor                      |
 | empty record result, clang flavor only                                                      | `x86_win32`                                                                      | `void`                                                   |
 | register-sized record result clang returns in memory (`char[3]`, `_BitInt`, flexible array) | `x86_win32`                                                                      | `sret`                                                   |
+| union ≤ 16 bytes whose 32/64-bit members' sizes add up to its size, clang flavor            | `x86_cdecl`, `x86_win32`                                                         | `coerce<...>` of the widest member alone                 |
 | complex result ≤ 8 bytes (gcc agrees)                                                       | `x86_cdecl`                                                                      | `coerce<i16/i32/i64>`                                    |
 | homogeneous float record, `_Complex float`/`double`                                         | `aapcs32_hard_float` on Windows                                                  | `coerce<fN...>`                                          |
 | homogeneous float record or complex float, variadic                                         | `win_arm64`                                                                      | integer pieces, `byref` above 16 bytes                   |
@@ -138,6 +139,10 @@ over-aligned; `win64` records) agrees:
   build it with `zeroed()` or a transmute from bytes (bidirectional
   `empty_record_return`). Calls through `long double` C shims use the same
   stand-in, with the shim tag `m0a<align>`.
+- `coerce` on `x86_cdecl` and `x86_win32` uses one scalar of the same size as the
+  chunks. When clang passes less than the whole union, `slate_support::to_chunk`
+  drops the unpassed bytes and `from_chunk` zeroes them
+  (bidirectional `i686_expanded_union`).
 - A zero-size `win64` result uses `EmptyReturn` for `sret` and `()` for gcc's
   `void`. Never declare a zero-size result on `extern "win64"`: rustc crashes on
   the call (rust-lang/rust#164207, bidirectional `ms_abi_empty_record`).

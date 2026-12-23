@@ -317,6 +317,12 @@ impl<'a> AbiClassifier<'a> {
             .enumerate()
             .map(|(index, operand)| -> Result<AbiPass, ResolveError> {
                 let pass = self.abi_pass(operand, false, convention)?;
+                if index < fixed_count
+                    && pass == AbiPass::NativeC
+                    && let Some(chunks) = self.x86_expanded_union(operand, convention, calling)?
+                {
+                    return Ok(AbiPass::Coerce(chunks));
+                }
                 if convention == AbiConvention::Aapcs32HardFloat && self.types.flavor().is_gcc() {
                     self.arm_vfp_argument(operand, pass, &mut arm_vfp)
                 } else if convention == AbiConvention::X86Win32 {
@@ -796,6 +802,113 @@ impl<'a> AbiClassifier<'a> {
             return Ok(AbiPass::ArmVfpStack { unused });
         }
         Ok(pass)
+    }
+
+    // clang expands a union whose member sizes add up to its size into its widest member alone
+    fn x86_expanded_union(
+        &self,
+        operand: &AbiOperand,
+        convention: AbiConvention,
+        calling: CallConv,
+    ) -> Result<Option<Vec<AbiChunk>>, ResolveError> {
+        let expands = self.types.flavor().is_clang()
+            && !operand.atomic
+            && matches!(calling, CallConv::C | CallConv::X86Stdcall)
+            && match convention {
+                AbiConvention::X86Cdecl => true,
+                AbiConvention::X86Win32 => self
+                    .types
+                    .required_alignment(&operand.ty)
+                    .is_none_or(|align| align <= 4),
+                _ => false,
+            };
+        if !expands {
+            return Ok(None);
+        }
+        let Some((RecordKind::Union, fields)) = self.complete_record(&operand.ty) else {
+            return Ok(None);
+        };
+        let size = self.layout(operand)?.size_bytes;
+        let Some(members) = self.x86_expanded_members(fields, size)? else {
+            return Ok(None);
+        };
+        let widest = members
+            .into_iter()
+            .rev()
+            .max_by_key(|member| chunks_size(member));
+        Ok(widest.filter(|chunks| chunks_size(chunks) < size))
+    }
+
+    fn complete_record(&self, ty: &Type) -> Option<(RecordKind, &[Span<Field>])> {
+        let Type::Defined(id) = ty else {
+            return None;
+        };
+        match &self.types.definitions[id.0 as usize].kind {
+            TypeDefinitionKind::Alias(inner) => self.complete_record(inner),
+            TypeDefinitionKind::Record {
+                kind,
+                fields: Some(fields),
+                ..
+            } => Some((*kind, fields)),
+            _ => None,
+        }
+    }
+
+    fn x86_expanded_members(
+        &self,
+        fields: &[Span<Field>],
+        size: u64,
+    ) -> Result<Option<Vec<Vec<AbiChunk>>>, ResolveError> {
+        if !(1..=16).contains(&size) {
+            return Ok(None);
+        }
+        let mut members = Vec::new();
+        for field in fields {
+            if field.bit_width.is_some() || field.access.atomic {
+                return Ok(None);
+            }
+            let Some(chunks) = self.x86_expanded_member(&field.ty)? else {
+                return Ok(None);
+            };
+            members.push(chunks);
+        }
+        let total: u64 = members.iter().map(|member| chunks_size(member)).sum();
+        Ok((total == size).then_some(members))
+    }
+
+    fn x86_expanded_member(&self, ty: &Type) -> Result<Option<Vec<AbiChunk>>, ResolveError> {
+        let chunk = match self.types.unaliased(ty) {
+            Type::Complex(component) => {
+                let chunk = self.x86_expanded_member(&Type::Numeric(component))?;
+                return Ok(chunk.map(|chunk| chunk.repeat(2)));
+            }
+            Type::Numeric(NumericType::Float(format @ (FloatType::F32 | FloatType::F64))) => {
+                AbiChunk::Float(format)
+            }
+            Type::Numeric(NumericType::Integer {
+                width: width @ (32 | 64),
+                bit_precise: false,
+                ..
+            }) => AbiChunk::Integer(width),
+            Type::Pointer { .. } | Type::BlockPointer { .. } => AbiChunk::Integer(32),
+            Type::Defined(id)
+                if matches!(
+                    self.types.definitions[id.0 as usize].kind,
+                    TypeDefinitionKind::Enum { .. }
+                ) =>
+            {
+                match self.types.qualified_storage(ty.clone(), false)?.size_bytes {
+                    size @ (4 | 8) => AbiChunk::Integer((size * 8) as u32),
+                    _ => return Ok(None),
+                }
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "clang expands only records of 32 and 64-bit scalars and complex values of them"
+            )]
+            _ => return Ok(None),
+        };
+        Ok(Some(vec![chunk]))
     }
 
     fn win32_argument(
@@ -2034,6 +2147,17 @@ fn register_result(size: u64, single_float: Option<FloatType>) -> AbiPass {
         Some(format) => AbiChunk::Float(format),
         None => AbiChunk::Integer((size * 8) as u32),
     }])
+}
+
+fn chunks_size(chunks: &[AbiChunk]) -> u64 {
+    chunks
+        .iter()
+        .map(|chunk| match chunk {
+            AbiChunk::Integer(bits) => u64::from(*bits) / 8,
+            AbiChunk::Float(FloatType::F32) => 4,
+            _ => 8,
+        })
+        .sum()
 }
 
 fn integer_chunks(size: u64, width: u32) -> AbiPass {

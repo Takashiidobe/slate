@@ -352,6 +352,22 @@ pub fn opaque_is_null<T: ?Sized>(pointer: *const T) -> bool {
     address.is_null()
 }
 
+#[doc(hidden)]
+pub unsafe fn to_chunk<T: Copy, C: Copy>(value: T) -> C {
+    const { assert!(size_of::<C>() <= size_of::<T>()) };
+    unsafe { core::ptr::from_ref(&value).cast::<C>().read_unaligned() }
+}
+
+#[doc(hidden)]
+pub unsafe fn from_chunk<C: Copy, T: Copy>(chunk: C) -> T {
+    const { assert!(size_of::<C>() <= size_of::<T>()) };
+    let mut value = core::mem::MaybeUninit::<T>::zeroed();
+    unsafe {
+        value.as_mut_ptr().cast::<C>().write_unaligned(chunk);
+        value.assume_init()
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct ArmRecord<T>(pub T);
