@@ -375,21 +375,51 @@ fn refine(source: &Path, target: &Path, raw: Vec<String>) -> ExitCode {
         } = verdict
         {
             refines = false;
-            if let Some(dir) = &emit_c
-                && expected.is_ok()
-            {
-                let entry = lift::Entry {
-                    function: name.clone(),
-                    arguments: input,
-                };
-                let text = format!(
-                    "// {command}\n// @{name}: {line}\n{}",
-                    lift::lift(&source.module, Some(&[entry]))
-                );
-                let path = dir.join(format!("{stem}.{name}.c"));
-                match std::fs::create_dir_all(dir).and_then(|()| std::fs::write(&path, text)) {
-                    Ok(()) => println!("@{name}: wrote {}", path.display()),
-                    Err(error) => eprintln!("{}: {error}", path.display()),
+            if let Some(dir) = &emit_c {
+                let result = (|| {
+                    if expected.is_err() {
+                        return Err("reference outcome is not a value".to_owned());
+                    }
+                    let (text, lifted) = shrink::load_lifted(&source.module, &name, &input)?;
+                    let transformed = passes::apply_pipeline(
+                        &lifted.module,
+                        &slate_analysis::transform::Passes::default(),
+                    );
+                    slate_fuzz::validate(&transformed)
+                        .map_err(|error| format!("Slate produced invalid IR: {error}"))?;
+                    shrink::compare_behavior(&target.module, &transformed, &name, &input)?;
+                    if refine::check_pinned(&lifted.module, &transformed, &name, &input)
+                        != Some(refine::Judgement::Violation)
+                    {
+                        return Err("Slate did not reproduce the violation".to_owned());
+                    }
+                    Ok::<_, String>(format!("// {command}\n// @{name}: {line}\n{text}"))
+                })();
+                if let Err(error) = std::fs::create_dir_all(dir) {
+                    eprintln!("{}: {error}", dir.display());
+                } else {
+                    match result {
+                        Ok(text) => {
+                            let path = dir.join(format!("{stem}.{name}.c"));
+                            match std::fs::write(&path, text) {
+                                Ok(()) => println!("@{name}: wrote verified {}", path.display()),
+                                Err(error) => eprintln!("{}: {error}", path.display()),
+                            }
+                        }
+                        Err(reason) => {
+                            println!("@{name}: lifted C rejected: {reason}");
+                            for (suffix, module) in
+                                [("source", &source.module), ("target", &target.module)]
+                            {
+                                let path = dir.join(format!("{stem}.{name}.{suffix}.ir"));
+                                if let Err(error) =
+                                    std::fs::write(&path, module.display(false).to_string())
+                                {
+                                    eprintln!("{}: {error}", path.display());
+                                }
+                            }
+                        }
+                    }
                 }
             }
         } else if matches!(verdict, refine::Verdict::Mismatch(_)) {

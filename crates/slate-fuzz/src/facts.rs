@@ -622,6 +622,26 @@ pub fn check_module(
     Ok(stats)
 }
 
+fn pinned_fact(
+    module: &Module,
+    files: &Files,
+    fact: &'static str,
+    function_name: &str,
+    input: &[Scalar],
+) -> Option<FactViolation> {
+    let function = module
+        .functions
+        .iter()
+        .map(|f| &f.value)
+        .find(|f| f.name == function_name && f.body.is_some())?;
+    let plan = FactPlan::build(module, files);
+    let mut stats = FactStats::default();
+    let mut interpreter = Interpreter::new(module);
+    let mut observer = FactObserver::new(&plan, &mut stats, &function.name, input);
+    let _ = interpreter.run_observed(function, input.to_vec(), &mut observer);
+    observer.violation.filter(|v| v.fact == fact)
+}
+
 fn check_pinned_fact(
     module: &Module,
     files: &Files,
@@ -629,20 +649,40 @@ fn check_pinned_fact(
     function_name: &str,
     input: &[Scalar],
 ) -> bool {
-    let Some(function) = module
-        .functions
-        .iter()
-        .map(|f| &f.value)
-        .find(|f| f.name == function_name && f.body.is_some())
-    else {
-        return false;
-    };
-    let plan = FactPlan::build(module, files);
-    let mut stats = FactStats::default();
-    let mut interpreter = Interpreter::new(module);
-    let mut observer = FactObserver::new(&plan, &mut stats, &function.name, input);
-    let _ = interpreter.run_observed(function, input.to_vec(), &mut observer);
-    observer.violation.is_some_and(|v| v.fact == fact)
+    pinned_fact(module, files, fact, function_name, input).is_some()
+}
+
+fn format_verified_lift(module: &Module, files: &Files, violation: &FactViolation) -> String {
+    let checked = (|| {
+        let original = pinned_fact(
+            module,
+            files,
+            violation.fact,
+            &violation.function,
+            &violation.input,
+        )
+        .ok_or_else(|| "the original fact violation no longer reproduces".to_owned())?;
+        let (text, program) = shrink::load_lifted(module, &violation.function, &violation.input)?;
+        let replay = pinned_fact(
+            &program.module,
+            &program.files,
+            violation.fact,
+            &violation.function,
+            &violation.input,
+        )
+        .ok_or_else(|| "the fact violation did not reproduce".to_owned())?;
+        if original.detail != replay.detail {
+            return Err(format!(
+                "fact details changed: {} vs {}",
+                original.detail, replay.detail
+            ));
+        }
+        Ok::<_, String>(text)
+    })();
+    match checked {
+        Ok(text) => format!("\n--- verified lifted C ---\n{text}"),
+        Err(reason) => format!("\n--- lifted C rejected ---\n{reason}\n"),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -694,9 +734,7 @@ fn fuzz_inner(
                 } else {
                     (module, 0)
                 };
-                let lifted = shrink::try_lift(&shrunk, &violation.function, &violation.input)
-                    .map(|c| format!("\n--- lifted C ---\n{c}"))
-                    .unwrap_or_default();
+                let lifted = format_verified_lift(&shrunk, &files, &violation);
                 return Err(format!(
                     "{violation} at seed {current} depth {depth}\n\
                      replay: slate-fuzz fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
@@ -786,9 +824,7 @@ pub fn fuzz(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                     } else {
                         (program.module.clone(), 0)
                     };
-                    let lifted = shrink::try_lift(&shrunk, &violation.function, &violation.input)
-                        .map(|c| format!("\n--- lifted C ---\n{c}"))
-                        .unwrap_or_default();
+                    let lifted = format_verified_lift(&shrunk, &program.files, &violation);
                     failures.push(format!(
                         "{}: {violation} (shrunk in {evals} evals)\n--- IR ---\n{}{lifted}",
                         fixture.display(),

@@ -269,6 +269,46 @@ fn lift_native() {
 }
 
 #[test]
+fn lift_verification_filecheck() {
+    let scratch = tempfile::tempdir().expect("scratch directory");
+    for fixture in fixtures("lift_verify") {
+        let target = refine_target(&fixture).expect("target fixture");
+        let output = Command::new(env!("CARGO_BIN_EXE_slate-fuzz"))
+            .arg("refine")
+            .arg(&fixture)
+            .arg(target)
+            .arg("--emit-c")
+            .arg(scratch.path())
+            .output()
+            .expect("refine");
+        assert!(!output.status.success());
+        assert!(
+            output.stderr.is_empty(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let filecheck = std::env::var("SLATE_FILECHECK").unwrap_or_else(|_| "FileCheck".into());
+        let mut checker = Command::new(filecheck)
+            .args(["--match-full-lines", "--input-file=-"])
+            .arg(&fixture)
+            .stdin(Stdio::piped())
+            .spawn()
+            .expect("FileCheck");
+        checker
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(&output.stdout)
+            .unwrap();
+        assert!(checker.wait().unwrap().success());
+        let stem = fixture.file_stem().unwrap().to_string_lossy();
+        assert!(scratch.path().join(format!("{stem}.f.source.ir")).exists());
+        assert!(scratch.path().join(format!("{stem}.f.target.ir")).exists());
+        assert!(!scratch.path().join(format!("{stem}.f.c")).exists());
+    }
+}
+
+#[test]
 fn lift_filecheck() {
     let fixtures = fixtures("lift");
     assert!(!fixtures.is_empty(), "no lift fixtures found");

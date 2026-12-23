@@ -1177,6 +1177,75 @@ pub fn try_lift(module: &Module, function: &str, input: &[Scalar]) -> Option<Str
     }
 }
 
+pub fn load_lifted(
+    module: &Module,
+    function: &str,
+    input: &[Scalar],
+) -> Result<(String, crate::program::Program), String> {
+    let text = try_lift(module, function, input)
+        .ok_or_else(|| "entry was skipped by the lifter".to_owned())?;
+    let program = parse_lifted(module, function, input, &text)?;
+    Ok((text, program))
+}
+
+fn parse_lifted(
+    module: &Module,
+    function: &str,
+    input: &[Scalar],
+    text: &str,
+) -> Result<crate::program::Program, String> {
+    let scratch = tempfile::tempdir().map_err(|e| e.to_string())?;
+    let path = scratch.path().join("reproducer.c");
+    std::fs::write(&path, text).map_err(|e| e.to_string())?;
+    let args = vec![
+        "-std=gnu23".to_owned(),
+        format!("-target={}", module.target.triple),
+    ];
+    let program = crate::program::Program::load(&path, &args)
+        .map_err(|e| format!("lifted C could not be parsed: {e}"))?;
+    compare_behavior(module, &program.module, function, input)?;
+    Ok(program)
+}
+
+pub fn compare_behavior(
+    left: &Module,
+    right: &Module,
+    function: &str,
+    input: &[Scalar],
+) -> Result<(), String> {
+    use crate::interp::{Interpreter, Stop};
+    let run = |module: &Module| {
+        let function = module
+            .functions
+            .iter()
+            .find(|f| f.name == function && f.body.is_some())
+            .ok_or_else(|| "entry is missing".to_owned())?;
+        Ok::<_, String>(Interpreter::new(module).run_refine(function, input.to_vec()))
+    };
+    let before = run(left)?;
+    let mut after = run(right)?;
+    after
+        .globals
+        .retain(|(name, _)| before.globals.iter().any(|(expected, _)| expected == name));
+    let equal = match (&before.outcome, &after.outcome) {
+        (Ok(a), Ok(b)) => a == b,
+        (Err(Stop::Trap { at: a }), Err(Stop::Trap { at: b })) => a.op == b.op,
+        (Err(Stop::Ub { kind: a, at: x }), Err(Stop::Ub { kind: b, at: y })) => {
+            a == b && x.op == y.op
+        }
+        _ => false,
+    };
+    if !equal {
+        return Err(format!("behavior changed: {before:?} vs {after:?}"));
+    }
+    if crate::interp::refine_state_mismatch(&before, &after).is_some()
+        || crate::interp::refine_state_mismatch(&after, &before).is_some()
+    {
+        return Err("observable state changed".to_owned());
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1218,6 +1287,15 @@ mod tests {
             body: Some(body),
             fallthrough: None,
         }
+    }
+
+    #[test]
+    fn invalid_lifted_c_is_rejected() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/lift_verify/changed.c");
+        let source = crate::program::Program::load(&path, &[]).unwrap().module;
+        let error = parse_lifted(&source, "f", &[], "int f( {").err().unwrap();
+        assert!(error.contains("lifted C could not be parsed"));
     }
 
     #[test]

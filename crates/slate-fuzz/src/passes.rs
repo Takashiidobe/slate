@@ -536,13 +536,42 @@ fn shrink_verdict_pass(
     (shrunk, target, evals)
 }
 
-fn format_lifted_section(source: &Module, fn_name: &str, verdict: &Verdict) -> String {
-    if let Verdict::Violation { input, .. } = verdict
-        && let Some(c) = shrink::try_lift(source, fn_name, input)
+fn verify_lifted_pass(
+    source: &Module,
+    target: &Module,
+    fn_name: &str,
+    input: &[crate::interp::Scalar],
+    transform: impl FnOnce(&Module) -> Result<Module, String>,
+) -> Result<String, String> {
+    let (text, program) = shrink::load_lifted(source, fn_name, input)?;
+    let transformed = transform(&program.module)?;
+    slate_fuzz::validate(&transformed)
+        .map_err(|error| format!("replayed pass produced invalid IR: {error}"))?;
+    shrink::compare_behavior(target, &transformed, fn_name, input)?;
+    if refine::check_pinned(&program.module, &transformed, fn_name, input)
+        != Some(refine::Judgement::Violation)
     {
-        format!("\n--- lifted C ---\n{c}")
-    } else {
-        String::new()
+        return Err("the pass violation did not reproduce".to_owned());
+    }
+    Ok(text)
+}
+
+fn format_lifted_section(
+    source: &Module,
+    target: &Module,
+    pass: &str,
+    slot: Slot,
+    fn_name: &str,
+    verdict: &Verdict,
+) -> String {
+    let Verdict::Violation { input, .. } = verdict else {
+        return String::new();
+    };
+    match verify_lifted_pass(source, target, fn_name, input, |module| {
+        apply_pass(module, pass, slot)
+    }) {
+        Ok(text) => format!("\n--- verified lifted C ---\n{text}"),
+        Err(reason) => format!("\n--- lifted C rejected ---\n{reason}\n"),
     }
 }
 
@@ -673,7 +702,14 @@ fn fuzz_fixtures(
                         } else {
                             (step_source.clone(), step.target.clone(), 0)
                         };
-                        let lifted = format_lifted_section(&shrunk_src, name, verdict);
+                        let lifted = format_lifted_section(
+                            &shrunk_src,
+                            &shrunk_tgt,
+                            step.pass,
+                            step.slot,
+                            name,
+                            verdict,
+                        );
                         failures.push(format!(
                             "{}: pass {} [{}] @{name}: {line} (shrunk in {evals} evals)\n\
                              --- source ---\n{}\n--- target ---\n{}{lifted}",
@@ -838,7 +874,14 @@ fn fuzz_inner(
                         } else {
                             (step_source, step.target, 0)
                         };
-                        let lifted = format_lifted_section(&shrunk_src, name, verdict);
+                        let lifted = format_lifted_section(
+                            &shrunk_src,
+                            &shrunk_tgt,
+                            step.pass,
+                            step.slot,
+                            name,
+                            verdict,
+                        );
                         return Err(format!(
                             "pass {} [{}] @{name} at seed {current} depth {depth}: {line}\n\
                              replay: slate-fuzz fuzz-ir --seed {current} --depth {depth}{mode_flag} --dump\n\
@@ -866,6 +909,54 @@ fn fuzz_inner(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn seed_change(module: &Module, value: u64) -> Module {
+        use slate_ir::{Number, Value, ValueKind, Visitor, walk_body};
+        struct Change(u64);
+        impl Visitor for Change {
+            fn rewrite_value(&mut self, value: &mut Value) {
+                if let ValueKind::Constant(Number::Integer(number)) = &mut value.node.value {
+                    *number = self.0.into();
+                }
+            }
+        }
+        let mut module = module.clone();
+        let f = module.functions.iter_mut().find(|f| f.name == "f").unwrap();
+        walk_body(f.value.body.as_mut().unwrap(), &mut Change(value));
+        module
+    }
+
+    #[test]
+    fn lifted_pass_verification_requires_same_failure() {
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lift_verify/changed.c");
+        let source = Program::load(&path, &[]).unwrap().module;
+        let target = seed_change(&source, 2);
+        let text = verify_lifted_pass(&source, &target, "f", &[], |module| {
+            Ok(seed_change(module, 2))
+        })
+        .unwrap();
+        assert!(text.contains("int32_t f(void)"));
+        assert!(
+            verify_lifted_pass(&source, &target, "f", &[], |module| Ok(module.clone())).is_err()
+        );
+        assert!(
+            verify_lifted_pass(&source, &target, "f", &[], |module| Ok(seed_change(
+                module, 3
+            )))
+            .is_err()
+        );
+        assert!(
+            verify_lifted_pass(
+                &source,
+                &target,
+                "missing",
+                &[],
+                |module| Ok(module.clone())
+            )
+            .is_err()
+        );
+    }
 
     #[test]
     fn apply_pass_returns_mutated_module_without_modifying_source() {
