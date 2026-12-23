@@ -208,12 +208,12 @@ int locals(void) {
 // LIFT-NEXT: struct Tree_0 *nothing(int32_t (*callback_15)(int32_t, struct Tree_0 *), const volatile int32_t *const *cursor_16) {
 // LIFT-NEXT:     int32_t (*t1)(int32_t, struct Tree_0 *) = callback_15;
 // LIFT-NEXT:     const volatile int32_t *const *t2 = cursor_16;
-// LIFT-NEXT:     return ((void *)0);
+// LIFT-NEXT:     return (void *)0;
 // LIFT-NEXT: }
 // LIFT-EMPTY:
 // LIFT-NEXT: int32_t is_null(struct Tree_0 *tree_18) {
 // LIFT-NEXT:     struct Tree_0 *t1 = tree_18;
-// LIFT-NEXT:     _Bool t2 = (_Bool)(t1 == ((void *)0));
+// LIFT-NEXT:     _Bool t2 = (_Bool)(t1 == (void *)0);
 // LIFT-NEXT:     int32_t t3 = (int32_t)t2;
 // LIFT-NEXT:     return t3;
 // LIFT-NEXT: }
@@ -235,11 +235,11 @@ int locals(void) {
 // LIFT-NEXT:     _Alignas(16) int32_t (*table_33[2])(struct Forest_1 *, ...);
 // LIFT-NEXT:     void (*(*handler_34)(int32_t, void (*)(int32_t)))(int32_t);
 // LIFT-NEXT:     int8_t (*(*menu_35)[3])(void);
-// LIFT-NEXT:     int32_t (*op_36)(int32_t, struct Tree_0 *) = ((void *)0);
+// LIFT-NEXT:     int32_t (*op_36)(int32_t, struct Tree_0 *) = (void *)0;
 // LIFT-NEXT:     int32_t (*t1)(int32_t, struct Tree_0 *) = op_36;
-// LIFT-NEXT:     struct Tree_0 *t2 = nothing(t1, ((void *)0));
+// LIFT-NEXT:     struct Tree_0 *t2 = nothing(t1, (void *)0);
 // LIFT-NEXT:     int32_t t3 = is_null(t2);
-// LIFT-NEXT:     int32_t t4 = (int32_t)(t3 + ((int32_t)6));
+// LIFT-NEXT:     int32_t t4 = (int32_t)(t3 + (int32_t)6);
 // LIFT-NEXT:     return t4;
 // LIFT-NEXT: }
 // LIFT-EMPTY:

@@ -53,26 +53,25 @@ module {
 // LIFT-NEXT: int32_t f(void);
 // LIFT-EMPTY:
 // LIFT-NEXT: int32_t f(void) {
-// LIFT-NEXT:     int32_t n_1 = ((int32_t)0);
+// LIFT-NEXT:     int32_t n_1 = (int32_t)0;
 // LIFT-NEXT:     {
-// LIFT-NEXT:         int32_t i_2 = ((int32_t)0);
+// LIFT-NEXT:         int32_t i_2 = (int32_t)0;
 // LIFT-NEXT:         for (; ({
 // LIFT-NEXT:             int32_t t1 = i_2;
-// LIFT-NEXT:             _Bool t2 = (_Bool)(t1 < ((int32_t)4));
+// LIFT-NEXT:             _Bool t2 = (_Bool)(t1 < (int32_t)4);
 // LIFT-NEXT:             t2;
-// LIFT-NEXT:         });
-// LIFT-NEXT:         ({
+// LIFT-NEXT:         }); ({
 // LIFT-NEXT:             int32_t t3 = i_2;
-// LIFT-NEXT:             int32_t t4 = (int32_t)(t3 + ((int32_t)1));
+// LIFT-NEXT:             int32_t t4 = (int32_t)(t3 + (int32_t)1);
 // LIFT-NEXT:             i_2 = t4;
 // LIFT-NEXT:             (void)0;
 // LIFT-NEXT:         })) {
 // LIFT-NEXT:             {
 // LIFT-NEXT:                 int32_t t5 = n_1;
-// LIFT-NEXT:                 int32_t t6 = (int32_t)(t5 + ((int32_t)1));
+// LIFT-NEXT:                 int32_t t6 = (int32_t)(t5 + (int32_t)1);
 // LIFT-NEXT:                 n_1 = t6;
 // LIFT-NEXT:                 while (({
-// LIFT-NEXT:                     _Bool t7 = (_Bool)(((int32_t)1) != ((int32_t)0));
+// LIFT-NEXT:                     _Bool t7 = (_Bool)((int32_t)1 != (int32_t)0);
 // LIFT-NEXT:                     t7;
 // LIFT-NEXT:                 })) {
 // LIFT-NEXT:                     {
@@ -82,7 +81,7 @@ module {
 // LIFT-NEXT:                 }
 // LIFT-NEXT:                 slate_lift_break_4: ;
 // LIFT-NEXT:                 int32_t t8 = n_1;
-// LIFT-NEXT:                 int32_t t9 = (int32_t)(t8 + ((int32_t)10));
+// LIFT-NEXT:                 int32_t t9 = (int32_t)(t8 + (int32_t)10);
 // LIFT-NEXT:                 n_1 = t9;
 // LIFT-NEXT:             }
 // LIFT-NEXT:             slate_lift_continue_3: ;

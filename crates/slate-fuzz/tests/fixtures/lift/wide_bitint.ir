@@ -59,23 +59,23 @@ module {
 // LIFT-NEXT: unsigned _BitInt(257) wide_zero(void);
 // LIFT-EMPTY:
 // LIFT-NEXT: _BitInt(129) wide_min(void) {
-// LIFT-NEXT:     return ((_BitInt(129))((((((((unsigned _BitInt(129))0) << 64) | (unsigned _BitInt(129))1ULL) << 64) | (unsigned _BitInt(129))0ULL) << 64) | (unsigned _BitInt(129))0ULL));
+// LIFT-NEXT:     return (_BitInt(129))(((((((unsigned _BitInt(129))0 << 64) | (unsigned _BitInt(129))1ULL) << 64) | (unsigned _BitInt(129))0ULL) << 64) | (unsigned _BitInt(129))0ULL);
 // LIFT-NEXT: }
 // LIFT-EMPTY:
 // LIFT-NEXT: _BitInt(129) wide_max(void) {
-// LIFT-NEXT:     return ((_BitInt(129))((((((unsigned _BitInt(129))0) << 64) | (unsigned _BitInt(129))18446744073709551615ULL) << 64) | (unsigned _BitInt(129))18446744073709551615ULL));
+// LIFT-NEXT:     return (_BitInt(129))(((((unsigned _BitInt(129))0 << 64) | (unsigned _BitInt(129))18446744073709551615ULL) << 64) | (unsigned _BitInt(129))18446744073709551615ULL);
 // LIFT-NEXT: }
 // LIFT-EMPTY:
 // LIFT-NEXT: unsigned _BitInt(257) wide_unsigned(void) {
-// LIFT-NEXT:     return ((unsigned _BitInt(257))((((((((((((unsigned _BitInt(257))0) << 64) | (unsigned _BitInt(257))1ULL) << 64) | (unsigned _BitInt(257))0ULL) << 64) | (unsigned _BitInt(257))2ULL) << 64) | (unsigned _BitInt(257))0ULL) << 64) | (unsigned _BitInt(257))73ULL));
+// LIFT-NEXT:     return (unsigned _BitInt(257))(((((((((((unsigned _BitInt(257))0 << 64) | (unsigned _BitInt(257))1ULL) << 64) | (unsigned _BitInt(257))0ULL) << 64) | (unsigned _BitInt(257))2ULL) << 64) | (unsigned _BitInt(257))0ULL) << 64) | (unsigned _BitInt(257))73ULL);
 // LIFT-NEXT: }
 // LIFT-EMPTY:
 // LIFT-NEXT: _BitInt(257) wide_negative(void) {
-// LIFT-NEXT:     return ((_BitInt(257))((((((((((((unsigned _BitInt(257))0) << 64) | (unsigned _BitInt(257))1ULL) << 64) | (unsigned _BitInt(257))18446744073709551359ULL) << 64) | (unsigned _BitInt(257))18446744073709551614ULL) << 64) | (unsigned _BitInt(257))18446744073709551615ULL) << 64) | (unsigned _BitInt(257))18446744073709551607ULL));
+// LIFT-NEXT:     return (_BitInt(257))(((((((((((unsigned _BitInt(257))0 << 64) | (unsigned _BitInt(257))1ULL) << 64) | (unsigned _BitInt(257))18446744073709551359ULL) << 64) | (unsigned _BitInt(257))18446744073709551614ULL) << 64) | (unsigned _BitInt(257))18446744073709551615ULL) << 64) | (unsigned _BitInt(257))18446744073709551607ULL);
 // LIFT-NEXT: }
 // LIFT-EMPTY:
 // LIFT-NEXT: unsigned _BitInt(257) wide_zero(void) {
-// LIFT-NEXT:     return ((unsigned _BitInt(257))((unsigned _BitInt(257))0));
+// LIFT-NEXT:     return (unsigned _BitInt(257))(unsigned _BitInt(257))0;
 // LIFT-NEXT: }
 // LIFT-EMPTY:
 // LIFT-NEXT: int main(int argc, char **argv) {
@@ -85,22 +85,42 @@ module {
 // LIFT-NEXT:         _BitInt(129) _wide_result = wide_min();
 // LIFT-NEXT:         unsigned _BitInt(129) _wide_magnitude = (unsigned _BitInt(129))_wide_result;
 // LIFT-NEXT:         printf("@wide_min: return i129 ");
-// LIFT-NEXT:         if (_wide_result < 0) { putchar('-'); _wide_magnitude = -_wide_magnitude; }
+// LIFT-NEXT:         if (_wide_result < 0) {
+// LIFT-NEXT:             putchar('-');
+// LIFT-NEXT:             _wide_magnitude = -_wide_magnitude;
+// LIFT-NEXT:         }
 // LIFT-NEXT:         char _wide_digits[130];
 // LIFT-NEXT:         unsigned _wide_index = 0;
-// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
-// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         do {
+// LIFT-NEXT:             _wide_digits[_wide_index] = (char)('0' + (int)(_wide_magnitude % 10));
+// LIFT-NEXT:             _wide_index = _wide_index + 1;
+// LIFT-NEXT:             _wide_magnitude = _wide_magnitude / 10;
+// LIFT-NEXT:         } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) {
+// LIFT-NEXT:             _wide_index = _wide_index - 1;
+// LIFT-NEXT:             putchar(_wide_digits[_wide_index]);
+// LIFT-NEXT:         }
 // LIFT-NEXT:         putchar('\n');
 // LIFT-NEXT:     }
 // LIFT-NEXT:     if (!only || !strcmp(only, "wide_max")) {
 // LIFT-NEXT:         _BitInt(129) _wide_result = wide_max();
 // LIFT-NEXT:         unsigned _BitInt(129) _wide_magnitude = (unsigned _BitInt(129))_wide_result;
 // LIFT-NEXT:         printf("@wide_max: return i129 ");
-// LIFT-NEXT:         if (_wide_result < 0) { putchar('-'); _wide_magnitude = -_wide_magnitude; }
+// LIFT-NEXT:         if (_wide_result < 0) {
+// LIFT-NEXT:             putchar('-');
+// LIFT-NEXT:             _wide_magnitude = -_wide_magnitude;
+// LIFT-NEXT:         }
 // LIFT-NEXT:         char _wide_digits[130];
 // LIFT-NEXT:         unsigned _wide_index = 0;
-// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
-// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         do {
+// LIFT-NEXT:             _wide_digits[_wide_index] = (char)('0' + (int)(_wide_magnitude % 10));
+// LIFT-NEXT:             _wide_index = _wide_index + 1;
+// LIFT-NEXT:             _wide_magnitude = _wide_magnitude / 10;
+// LIFT-NEXT:         } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) {
+// LIFT-NEXT:             _wide_index = _wide_index - 1;
+// LIFT-NEXT:             putchar(_wide_digits[_wide_index]);
+// LIFT-NEXT:         }
 // LIFT-NEXT:         putchar('\n');
 // LIFT-NEXT:     }
 // LIFT-NEXT:     if (!only || !strcmp(only, "wide_unsigned")) {
@@ -109,19 +129,36 @@ module {
 // LIFT-NEXT:         printf("@wide_unsigned: return u257 ");
 // LIFT-NEXT:         char _wide_digits[258];
 // LIFT-NEXT:         unsigned _wide_index = 0;
-// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
-// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         do {
+// LIFT-NEXT:             _wide_digits[_wide_index] = (char)('0' + (int)(_wide_magnitude % 10));
+// LIFT-NEXT:             _wide_index = _wide_index + 1;
+// LIFT-NEXT:             _wide_magnitude = _wide_magnitude / 10;
+// LIFT-NEXT:         } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) {
+// LIFT-NEXT:             _wide_index = _wide_index - 1;
+// LIFT-NEXT:             putchar(_wide_digits[_wide_index]);
+// LIFT-NEXT:         }
 // LIFT-NEXT:         putchar('\n');
 // LIFT-NEXT:     }
 // LIFT-NEXT:     if (!only || !strcmp(only, "wide_negative")) {
 // LIFT-NEXT:         _BitInt(257) _wide_result = wide_negative();
 // LIFT-NEXT:         unsigned _BitInt(257) _wide_magnitude = (unsigned _BitInt(257))_wide_result;
 // LIFT-NEXT:         printf("@wide_negative: return i257 ");
-// LIFT-NEXT:         if (_wide_result < 0) { putchar('-'); _wide_magnitude = -_wide_magnitude; }
+// LIFT-NEXT:         if (_wide_result < 0) {
+// LIFT-NEXT:             putchar('-');
+// LIFT-NEXT:             _wide_magnitude = -_wide_magnitude;
+// LIFT-NEXT:         }
 // LIFT-NEXT:         char _wide_digits[258];
 // LIFT-NEXT:         unsigned _wide_index = 0;
-// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
-// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         do {
+// LIFT-NEXT:             _wide_digits[_wide_index] = (char)('0' + (int)(_wide_magnitude % 10));
+// LIFT-NEXT:             _wide_index = _wide_index + 1;
+// LIFT-NEXT:             _wide_magnitude = _wide_magnitude / 10;
+// LIFT-NEXT:         } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) {
+// LIFT-NEXT:             _wide_index = _wide_index - 1;
+// LIFT-NEXT:             putchar(_wide_digits[_wide_index]);
+// LIFT-NEXT:         }
 // LIFT-NEXT:         putchar('\n');
 // LIFT-NEXT:     }
 // LIFT-NEXT:     if (!only || !strcmp(only, "wide_zero")) {
@@ -130,8 +167,15 @@ module {
 // LIFT-NEXT:         printf("@wide_zero: return u257 ");
 // LIFT-NEXT:         char _wide_digits[258];
 // LIFT-NEXT:         unsigned _wide_index = 0;
-// LIFT-NEXT:         do { _wide_digits[_wide_index++] = (char)('0' + (int)(_wide_magnitude % 10)); _wide_magnitude /= 10; } while (_wide_magnitude);
-// LIFT-NEXT:         while (_wide_index) putchar(_wide_digits[--_wide_index]);
+// LIFT-NEXT:         do {
+// LIFT-NEXT:             _wide_digits[_wide_index] = (char)('0' + (int)(_wide_magnitude % 10));
+// LIFT-NEXT:             _wide_index = _wide_index + 1;
+// LIFT-NEXT:             _wide_magnitude = _wide_magnitude / 10;
+// LIFT-NEXT:         } while (_wide_magnitude);
+// LIFT-NEXT:         while (_wide_index) {
+// LIFT-NEXT:             _wide_index = _wide_index - 1;
+// LIFT-NEXT:             putchar(_wide_digits[_wide_index]);
+// LIFT-NEXT:         }
 // LIFT-NEXT:         putchar('\n');
 // LIFT-NEXT:     }
 // LIFT-NEXT:     return 0;
