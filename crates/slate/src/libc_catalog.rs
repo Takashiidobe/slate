@@ -346,18 +346,48 @@ pub fn signature_vectors(
 }
 
 pub fn lookup(name: &str, target: &str, kind: Kind) -> Option<&'static Symbol> {
-    SYMBOLS
+    let start = SYMBOLS.partition_point(|symbol| (symbol.kind, symbol.name) < (kind, name));
+    let generated = SYMBOLS[start..]
         .iter()
-        .chain(MSVC_INTRINSICS)
-        .chain(MSVC_MMX)
-        .chain(MSVC_SIMD)
-        .chain(X86_BUILTINS)
-        .chain(GCC_MMX_BUILTINS)
-        .chain(X86_64_BUILTINS)
-        .find(|symbol| {
-            symbol.name == name && symbol.kind == kind && symbol.targets.contains(&target)
-        })
+        .take_while(|symbol| symbol.kind == kind && symbol.name == name)
+        .find(|symbol| symbol.targets.contains(&target));
+    if generated.is_some() || kind != Kind::Function {
+        return generated;
+    }
+    let msvc: [&[Symbol]; 3] = if target.ends_with("-windows-msvc") {
+        [MSVC_INTRINSICS, MSVC_MMX, MSVC_SIMD]
+    } else {
+        [&[]; 3]
+    };
+    msvc.into_iter()
+        .chain([X86_BUILTINS, GCC_MMX_BUILTINS, X86_64_BUILTINS])
+        .flatten()
+        .find(|symbol| symbol.name == name && symbol.targets.contains(&target))
 }
+
+const fn sorted_by_kind_and_name(symbols: &[Symbol]) -> bool {
+    let mut index = 1;
+    while index < symbols.len() {
+        let (before, after) = (&symbols[index - 1], &symbols[index]);
+        if before.kind as u8 > after.kind as u8 {
+            return false;
+        }
+        if before.kind as u8 == after.kind as u8 {
+            let (left, right) = (before.name.as_bytes(), after.name.as_bytes());
+            let mut at = 0;
+            while at < left.len() && at < right.len() && left[at] == right[at] {
+                at += 1;
+            }
+            if at < left.len() && (at == right.len() || left[at] > right[at]) {
+                return false;
+            }
+        }
+        index += 1;
+    }
+    true
+}
+
+const _: () = assert!(sorted_by_kind_and_name(SYMBOLS));
 
 pub fn shape(
     ty: &Type,

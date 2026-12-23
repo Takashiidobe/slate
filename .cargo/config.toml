@@ -13,3 +13,6 @@ rustflags = ['--cfg=libc_unstable_gnu_time_bits="64"']
 [env]
 # the IR validator runs after sema.lower and each transform pass in every test and cargo run
 SLATE_VALIDATE_IR = "1"
+# tests start slate thousands of times; a fixed address skips 264k startup relocations.
+# release.yml sets this to 0, so published binaries stay position independent
+SLATE_FIXED_ADDRESS = "1"

@@ -40,12 +40,22 @@ fn write_vendored_crate(name: &str, constant: &str, entries: &[&str]) {
     std::fs::write(out.join(format!("vendored_{name}.rs")), table).expect("write vendored table");
 }
 
+fn link_at_fixed_address() {
+    println!("cargo:rerun-if-env-changed=SLATE_FIXED_ADDRESS");
+    let enabled = std::env::var("SLATE_FIXED_ADDRESS").is_ok_and(|value| value == "1");
+    let target = std::env::var("TARGET").expect("Cargo did not set TARGET");
+    if enabled && target.ends_with("-linux-gnu") {
+        println!("cargo:rustc-link-arg-bin=slate=-no-pie");
+    }
+}
+
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!(
         "cargo:rustc-env=SLATE_BUILD_TARGET={}",
         std::env::var("TARGET").expect("Cargo did not set TARGET")
     );
+    link_at_fixed_address();
     write_vendored_crate("libc", "VENDORED_LIBC", &["."]);
     write_vendored_crate("mach2", "VENDORED_MACH2", &["."]);
     write_vendored_crate(
