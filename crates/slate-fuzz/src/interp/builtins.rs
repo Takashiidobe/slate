@@ -471,7 +471,14 @@ impl<'m> Interpreter<'m> {
     }
 
     pub(super) fn free_allocas(&mut self) {
-        let allocas = std::mem::take(&mut self.frame.allocas);
+        self.free_allocas_after(0);
+    }
+
+    pub(super) fn free_allocas_after(&mut self, kept: usize) {
+        if self.frame.allocas.len() <= kept {
+            return;
+        }
+        let allocas = self.frame.allocas.split_off(kept);
         if let Some(&first) = allocas.first() {
             self.memory.pop_stack(first);
         }

@@ -57,6 +57,8 @@ pub enum UbKind {
     OverlappingCopy,
     #[error("The pointer was not returned by an allocation function")]
     InvalidFree,
+    #[error("The jump buffer does not name a setjmp call in an active function")]
+    InvalidJump,
 }
 
 impl UbKind {
@@ -88,6 +90,7 @@ impl UbKind {
             Self::BuiltinArgument => "builtin-argument",
             Self::OverlappingCopy => "overlapping-copy",
             Self::InvalidFree => "invalid-free",
+            Self::InvalidJump => "invalid-jump",
         }
     }
 }
@@ -108,6 +111,8 @@ pub enum Stop {
     Unspecified(String),
     #[error("{0}")]
     Exit(ExitStatus),
+    #[error("longjmp")]
+    Longjmp { point: usize, result: i32 },
     #[error("unwinding for exception {code:#010x}")]
     Unwind { target: usize, code: u32 },
     #[error("out of fuel")]
@@ -145,6 +150,7 @@ impl Stop {
             | Self::Unspecified(_)
             | Self::Exit(_)
             | Self::Unwind { .. }
+            | Self::Longjmp { .. }
             | Self::OutOfFuel => None,
         }
     }
@@ -158,7 +164,7 @@ impl Diagnostic for Stop {
             Self::Unsupported(_) => "slate_fuzz::unsupported",
             Self::Unspecified(_) => "slate_fuzz::unspecified",
             Self::Exit(_) => "slate_fuzz::exit",
-            Self::Unwind { .. } => "slate_fuzz::unwind",
+            Self::Unwind { .. } | Self::Longjmp { .. } => "slate_fuzz::unwind",
             Self::OutOfFuel => "slate_fuzz::out_of_fuel",
         }))
     }

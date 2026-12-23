@@ -9,6 +9,7 @@ mod extents;
 mod fast_int;
 mod float;
 mod intrinsics;
+mod jumps;
 mod library;
 mod memory;
 mod seh;
@@ -716,6 +717,7 @@ impl ReadVisitor for PlanScan<'_> {
 
 #[derive(Default)]
 struct Frame {
+    serial: u64,
     plan: Option<usize>,
     trampolines: HashMap<BindingId, BindingId>,
     slots: Vec<SlotState>,
@@ -791,6 +793,7 @@ pub struct Interpreter<'m> {
     nested: HashMap<BindingId, &'m NestedFunction>,
     closures: HashMap<BindingId, Closure<'m>>,
     plans: Vec<FunctionPlan>,
+    planned: Vec<&'m Function>,
     plan_index: HashMap<BindingId, usize>,
     frame_pool: Vec<Frame>,
     memory: Memory,
@@ -800,6 +803,7 @@ pub struct Interpreter<'m> {
     frame: Frame,
     callers: Vec<Frame>,
     seh: seh::SehState<'m>,
+    jumps: jumps::JumpState<'m>,
     fuel: u64,
     depth: u32,
     initial_rounding: Round,
@@ -832,6 +836,7 @@ impl<'m> Interpreter<'m> {
             nested: HashMap::new(),
             closures: HashMap::new(),
             plans: Vec::new(),
+            planned: Vec::new(),
             plan_index: HashMap::new(),
             frame_pool: Vec::new(),
             memory: Memory::new(),
@@ -841,6 +846,7 @@ impl<'m> Interpreter<'m> {
             frame: Frame::default(),
             callers: Vec::new(),
             seh: seh::SehState::default(),
+            jumps: jumps::JumpState::default(),
             fuel: FUEL,
             depth: 0,
             initial_rounding: Round::NearestTiesToEven,
@@ -859,6 +865,7 @@ impl<'m> Interpreter<'m> {
         }
         let idx = self.plans.len();
         self.plans.push(FunctionPlan::build(self.module, function));
+        self.planned.push(function);
         if let Some(body) = &function.body {
             self.register_nested(body);
         }
@@ -1150,6 +1157,7 @@ impl<'m> Interpreter<'m> {
         self.depth = 0;
         self.counter = 0;
         self.seh = seh::SehState::default();
+        self.jumps = jumps::JumpState::default();
         self.rounding_mode = self.initial_rounding;
         self.cleanups.clear();
         self.closures.clear();
@@ -1504,6 +1512,8 @@ impl<'m> Interpreter<'m> {
         let slot_count = self.plans[plan_idx].slot_count;
         let mut frame = self.frame_pool.pop().unwrap_or_default();
         frame.reset(Some(plan_idx), slot_count);
+        self.jumps.frames += 1;
+        frame.serial = self.jumps.frames;
         frame.first_cleanup = self.cleanups.len();
         frame.locals.extend(environment.locals);
         frame.extents.extend(environment.extents);
@@ -1638,17 +1648,26 @@ impl<'m> Interpreter<'m> {
     fn finish_goto_in_block(
         &mut self,
         statements: &'m [slate_ir::ast::Span<Statement>],
-        mut flow: Flow,
+        mut result: Result<Flow, Stop>,
+        mark: jumps::StatementMark,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
-        while let Flow::Goto(label) = flow {
-            let Some(target) = self.find_label_target(label, statements) else {
-                return Ok(Flow::Goto(label));
+        loop {
+            result = match result {
+                Ok(Flow::Goto(label)) => {
+                    let Some(target) = self.find_label_target(label, statements) else {
+                        return Ok(Flow::Goto(label));
+                    };
+                    self.leave_declarations(statements, &target, obs)?;
+                    self.enter_jump_block(statements, &target, obs)
+                }
+                Err(stop @ Stop::Longjmp { .. }) => {
+                    self.catch_jump(stop, mark, |call| Self::block_contains(statements, call))?;
+                    self.resume_block(statements, obs)
+                }
+                result => return result,
             };
-            self.leave_declarations(statements, &target, obs)?;
-            flow = self.enter_jump_block(statements, &target, obs)?;
         }
-        Ok(flow)
     }
 
     fn finish_goto_in_if(
@@ -1677,8 +1696,13 @@ impl<'m> Interpreter<'m> {
         statements: &'m [slate_ir::ast::Span<Statement>],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
-        let flow = self.run_slice_raw(statements, 0, obs)?;
-        self.finish_goto_in_block(statements, flow, obs)
+        let mark = self.mark();
+        let result = if self.is_resuming() {
+            self.resume_block(statements, obs)
+        } else {
+            self.run_slice_raw(statements, 0, obs)
+        };
+        self.finish_goto_in_block(statements, result, mark, obs)
     }
 
     fn condition(
@@ -1944,8 +1968,9 @@ impl<'m> Interpreter<'m> {
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
         let scope = self.enter_scope();
-        let flow = self.enter_jump_block(statements, target, obs);
-        let result = flow.and_then(|flow| self.finish_goto_in_block(statements, flow, obs));
+        let mark = self.mark();
+        let result = self.enter_jump_block(statements, target, obs);
+        let result = self.finish_goto_in_block(statements, result, mark, obs);
         self.leave_scope(scope, result, obs)
     }
 
@@ -1995,8 +2020,9 @@ impl<'m> Interpreter<'m> {
                 let scope = self.enter_scope();
                 let result = (|| {
                     self.declare_skipped(init, obs)?;
-                    let flow = self.enter_jump_block(body, target, obs)?;
-                    let flow = self.finish_goto_in_block(body, flow, obs)?;
+                    let mark = self.mark();
+                    let result = self.enter_jump_block(body, target, obs);
+                    let flow = self.finish_goto_in_block(body, result, mark, obs)?;
                     match flow {
                         Flow::Break(target) if target == *id => Ok(Flow::Next),
                         flow => Ok(flow),
@@ -2206,6 +2232,31 @@ impl<'m> Interpreter<'m> {
     }
 
     fn run_for_tail(
+        &mut self,
+        id: BindingId,
+        condition: Option<&'m Evaluation>,
+        increment: Option<&'m Evaluation>,
+        body: &'m [slate_ir::ast::Span<Statement>],
+        mut first: Option<Flow>,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Flow, Stop> {
+        let mark = self.mark();
+        loop {
+            if self.resumes_in(increment) {
+                first = Some(Flow::Next);
+            }
+            let result = self.for_tail(id, condition, increment, body, first.take(), obs);
+            let Err(stop @ Stop::Longjmp { .. }) = result else {
+                return result;
+            };
+            self.catch_jump(stop, mark, |call| {
+                jumps::evaluation_contains(condition, call)
+                    || jumps::evaluation_contains(increment, call)
+            })?;
+        }
+    }
+
+    fn for_tail(
         &mut self,
         id: BindingId,
         condition: Option<&'m Evaluation>,
@@ -2537,7 +2588,8 @@ impl<'m> Interpreter<'m> {
                     o.on_loop_scope_enter(*id);
                     o.on_loop_enter(*id);
                 }
-                self.run_do_while_loop(*id, body, condition, None, obs)
+                let first = self.is_resuming().then_some(Flow::Next);
+                self.run_do_while_loop(*id, body, condition, first, obs)
             }
             Statement::For {
                 id,
@@ -2606,8 +2658,9 @@ impl<'m> Interpreter<'m> {
                     let Some(target) = target else {
                         return Ok(Flow::Next);
                     };
-                    let flow = self.enter_jump_block(body, &target, obs)?;
-                    let flow = self.finish_goto_in_block(body, flow, obs)?;
+                    let mark = self.mark();
+                    let result = self.enter_jump_block(body, &target, obs);
+                    let flow = self.finish_goto_in_block(body, result, mark, obs)?;
                     match flow {
                         Flow::Break(target) if target == *id => Ok(Flow::Next),
                         flow => Ok(flow),
@@ -3866,6 +3919,9 @@ impl<'m> Interpreter<'m> {
                 let Some(function) = self.functions.get(&id).copied() else {
                     return unsupported(format!("call to non-function %{}", id.0));
                 };
+                if let Some(result) = self.resumed_result(value) {
+                    return self.integer(value, &BigInt::from(result));
+                }
                 let args = arguments
                     .iter()
                     .map(|argument| self.require_val(argument, obs))
@@ -3873,6 +3929,12 @@ impl<'m> Interpreter<'m> {
                 if function.body.is_none() && function.name == "RaiseException" {
                     self.raise_exception(&args, &site(value, "RaiseException"), obs)?;
                     return Ok(None);
+                }
+                if function.body.is_none()
+                    && let Some(result) =
+                        self.jump_call(value, function, &args, &site(value, &function.name))?
+                {
+                    return Ok(Some(result));
                 }
                 if function.body.is_none()
                     && let Some(result) = self.builtin(value, function, arguments, &args)

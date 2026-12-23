@@ -153,6 +153,11 @@ or a division by zero inside `__try` is still `ub`, and no filter sees it. An
 exception that no filter accepts prints `unhandled exception 0x...`. The
 `CONTEXT` record and `ExceptionAddress` are uninitialized.
 
+After `longjmp`, a non-volatile local that changed since `setjmp` is
+uninitialized. A jump to a function that has returned is `ub invalid-jump`. A
+`setjmp` that follows a call or another effect in the same expression is
+`unsupported` when it returns for the second time.
+
 ## Refinement checker
 
 `slate-fuzz refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`

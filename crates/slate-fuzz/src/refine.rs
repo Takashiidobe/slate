@@ -103,7 +103,7 @@ fn judge_refine<'r>(source: &RefineResult, target: &'r RefineResult) -> Judged<'
 fn judge_run(source: &RefineResult, target: &RefineResult) -> (Judgement, Option<String>) {
     let inconclusive = |stop: &Stop| match stop {
         Stop::Unsupported(what) | Stop::Unspecified(what) => Some(what.clone()),
-        Stop::Unwind { .. } => Some("unwinding".to_owned()),
+        Stop::Unwind { .. } | Stop::Longjmp { .. } => Some("unwinding".to_owned()),
         Stop::OutOfFuel => Some("out of fuel".to_owned()),
         Stop::Ub { .. } | Stop::Trap { .. } | Stop::Exit(_) => None,
     };

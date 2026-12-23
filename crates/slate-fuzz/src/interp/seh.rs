@@ -110,7 +110,7 @@ impl<'m> Interpreter<'m> {
                 };
                 let abnormal = match &result {
                     Ok(Flow::Next) => false,
-                    Ok(_) | Err(Stop::Unwind { .. }) => true,
+                    Ok(_) | Err(Stop::Unwind { .. } | Stop::Longjmp { .. }) => true,
                     Err(_) => return result,
                 };
                 self.land(&landing);
