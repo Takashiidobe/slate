@@ -29,9 +29,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! BUILD_CHECK {
 // CHECK-NEXT:     ($cond:expr) => {
 // CHECK-NEXT:         if $cond {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::puts(c"unreachable".as_ptr()) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             println!("unreachable");
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

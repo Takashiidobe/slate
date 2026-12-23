@@ -388,7 +388,18 @@ fn analyze_unit(
         known.buffer_arguments().is_some()
     });
     let known = constant_strings::known_callees(module, identity, |_| true);
-    let printf_formats = printf::analyze(program, unit, module, &known, &literals, printing);
+    let printers = module
+        .functions
+        .iter()
+        .filter_map(|function| {
+            let binding = function.value.id;
+            let identity = *identities.get(&ProgramBinding { unit, binding })?;
+            Some((binding, stdout::rust_printer(module, function, identity)?))
+        })
+        .collect();
+    let printf_formats = printf::analyze(
+        program, unit, module, &known, &printers, &literals, printing,
+    );
     let mut bindings: HashMap<BindingId, BindingFacts> = HashMap::new();
     let mut c_arrays = HashSet::default();
     for function in &module.functions {

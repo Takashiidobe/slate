@@ -14,6 +14,7 @@ const WRITER_KNOWNS: &[Known] = &[
     Known::Printf,
     Known::FPrintf,
     Known::Puts,
+    Known::PutChar,
     Known::FPuts,
     Known::FWrite,
 ];
@@ -65,6 +66,28 @@ fn is_writer(function: &ir::Function, identity: FunctionIdentity) -> bool {
         FunctionIdentity::HeaderInline => writer_symbol(&function.name),
         FunctionIdentity::Known(_) | FunctionIdentity::Unknown => {
             function.body.is_none() && WRITER_SYMBOLS.contains(&function.name.as_str())
+        }
+    }
+}
+
+pub(crate) fn rust_printer(
+    module: &ir::Module,
+    function: &ir::Function,
+    identity: FunctionIdentity,
+) -> Option<Known> {
+    match identity {
+        FunctionIdentity::Known(
+            known @ (Known::Printf | Known::FPrintf | Known::Puts | Known::PutChar | Known::FPuts),
+        ) => Some(known),
+        FunctionIdentity::HeaderInline
+            if module.hosted
+                && function.name == Known::PutChar.symbol()
+                && matches!(function.linkage, Linkage::External) =>
+        {
+            Some(Known::PutChar)
+        }
+        FunctionIdentity::Known(_) | FunctionIdentity::HeaderInline | FunctionIdentity::Unknown => {
+            None
         }
     }
 }
@@ -372,12 +395,10 @@ pub(crate) fn unit_use(
             .filter(|function| function.body.is_some())
     };
     StdioUse {
-        prints: module.functions.iter().any(|function| {
-            matches!(
-                identity(function.value.id),
-                FunctionIdentity::Known(Known::Printf | Known::FPrintf | Known::FPuts)
-            )
-        }),
+        prints: module
+            .functions
+            .iter()
+            .any(|function| rust_printer(module, function, identity(function.value.id)).is_some()),
         streams: stream_changes(module),
         unflushed: !flushed,
         has_main: bodies().any(|function| function.name == "main"),
@@ -519,6 +540,14 @@ impl ir::ReadVisitor for Writes<'_> {
     }
 }
 
+struct WriterBody<'b, 'w>(&'b mut Writes<'w>);
+
+impl ir::ReadVisitor for WriterBody<'_, '_> {
+    fn value(&mut self, value: &Value) {
+        self.0.cover(value);
+    }
+}
+
 pub(crate) fn flushed_statements(
     module: &ir::Module,
     identity: impl Fn(BindingId) -> FunctionIdentity,
@@ -538,6 +567,13 @@ pub(crate) fn flushed_statements(
         covered: HashSet::default(),
         unflushed: false,
     };
+    for function in &module.functions {
+        if let Some(body) = &function.body
+            && writers.contains(&function.value.id)
+        {
+            ir::walk_function_body_ref(body, &mut WriterBody(&mut writes));
+        }
+    }
     ir::walk_module_ref(module, &mut writes);
     (!writes.unflushed).then_some(writes.flushed)
 }

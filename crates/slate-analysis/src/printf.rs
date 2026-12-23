@@ -1,6 +1,8 @@
 use foldhash::HashMap;
+use num_bigint::BigInt;
 use slate_ir::{self as ir, Callee, ConversionKind, Place, PlaceKind, Value, ValueKind};
 use slate_parser::ast::NodeId;
+use slate_parser::sema::fold_integer;
 
 use crate::identity::Known;
 use crate::nonnegative_integer_constant;
@@ -43,6 +45,7 @@ pub(crate) fn analyze(
     unit: UnitId,
     module: &ir::Module,
     callees: &HashMap<ir::BindingId, Known>,
+    printers: &HashMap<ir::BindingId, Known>,
     literals: &HashMap<ir::BindingId, Vec<u8>>,
     printing: StreamPrinting,
 ) -> HashMap<NodeId, PrintfFormat> {
@@ -51,6 +54,7 @@ pub(crate) fn analyze(
         unit: UnitId,
         module: &'a ir::Module,
         callees: &'a HashMap<ir::BindingId, Known>,
+        printers: &'a HashMap<ir::BindingId, Known>,
         literals: &'a HashMap<ir::BindingId, Vec<u8>>,
         printing: StreamPrinting,
         streams: &'a HashMap<ir::BindingId, PrintStream>,
@@ -87,8 +91,13 @@ pub(crate) fn analyze(
             self.literals.get(&id).map(Vec::as_slice)
         }
 
+        fn text(&self, value: &Value) -> Option<&str> {
+            let text = self.literal(value).filter(|text| !text.contains(&0))?;
+            std::str::from_utf8(text).ok()
+        }
+
         fn print(&self, callee: &ir::BindingId, arguments: &[Value]) -> Option<PrintfFormat> {
-            let (stream, first_argument, pieces) = match (self.callees.get(callee)?, arguments) {
+            let (stream, first_argument, pieces) = match (self.printers.get(callee)?, arguments) {
                 (Known::Printf, [format, args @ ..]) => (
                     PrintStream::Stdout,
                     1,
@@ -99,15 +108,23 @@ pub(crate) fn analyze(
                     2,
                     integer_format(self.literal(format)?, args, self.program, self.unit)?,
                 ),
-                (Known::FPuts, [text, stream]) => {
-                    let text = self.literal(text).filter(|text| !text.contains(&0))?;
-                    let text = std::str::from_utf8(text).ok()?;
-                    (
-                        self.stream(stream)?,
-                        2,
-                        vec![PrintfPiece::Literal(text.to_owned())],
-                    )
-                }
+                (Known::FPuts, [text, stream]) => (
+                    self.stream(stream)?,
+                    2,
+                    vec![PrintfPiece::Literal(self.text(text)?.to_owned())],
+                ),
+                (Known::Puts, [text]) => (
+                    PrintStream::Stdout,
+                    1,
+                    vec![PrintfPiece::Literal(format!("{}\n", self.text(text)?))],
+                ),
+                (Known::PutChar, [character]) => (
+                    PrintStream::Stdout,
+                    1,
+                    vec![PrintfPiece::Literal(
+                        ascii_character(character, &self.module.macro_values)?.to_string(),
+                    )],
+                ),
                 _ => return None,
             };
             let args = &arguments[first_argument..];
@@ -125,10 +142,7 @@ pub(crate) fn analyze(
         }
     }
 
-    if !callees
-        .values()
-        .any(|known| matches!(known, Known::Printf | Known::FPrintf | Known::FPuts))
-    {
+    if printers.is_empty() {
         return HashMap::default();
     }
     let streams = print_streams(module);
@@ -137,6 +151,7 @@ pub(crate) fn analyze(
         unit,
         module,
         callees,
+        printers,
         literals,
         printing,
         streams: &streams,
@@ -180,6 +195,27 @@ fn is_macro_argument(value: &Value, macro_values: &ir::MacroValues) -> bool {
             .iter()
             .any(|wrap| matches!(wrap, ir::MacroWrap::Argument { .. }))
     })
+}
+
+fn ascii_character(value: &Value, macro_values: &ir::MacroValues) -> Option<char> {
+    struct Arguments<'a> {
+        macro_values: &'a ir::MacroValues,
+        found: bool,
+    }
+
+    impl ir::ReadVisitor for Arguments<'_> {
+        fn value(&mut self, value: &Value) {
+            self.found |= is_macro_argument(value, self.macro_values);
+        }
+    }
+
+    let printed = u8::try_from(fold_integer(value)? & BigInt::from(0xff)).ok()?;
+    let mut arguments = Arguments {
+        macro_values,
+        found: false,
+    };
+    ir::walk_value_ref(value, &mut arguments);
+    (printed.is_ascii() && !arguments.found).then_some(printed.into())
 }
 
 fn literal_binding(value: &Value, macro_values: &ir::MacroValues) -> Option<ir::BindingId> {

@@ -51,14 +51,10 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_defer___t0 = ::slate_support::Guard(
 // CHECK-NEXT:             &mut || {
-// CHECK-NEXT:                 let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:                 unsafe { slate_support::puts(c"outer".as_ptr()) };
-// CHECK-NEXT:                 slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 println!("outer");
 // CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::puts(c"inner".as_ptr()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         println!("inner");
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{} {}", unwind(4), true as i32);
 // CHECK-NEXT:     0

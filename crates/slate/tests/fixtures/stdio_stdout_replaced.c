@@ -8,6 +8,9 @@ int main(void) {
   stdout    = stderr;
   printf("moved %d\n", 3);
   fputs("also moved\n", stdout);
+  puts("puts moved");
+  putchar('m');
+  putchar('\n');
   stdout = out;
   printf("last %d\n", 4);
   return 0;
@@ -37,6 +40,15 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::fputs(c"also moved\n".as_ptr(), slate_support::stdout()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::puts(c"puts moved".as_ptr()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::putchar(b'm' as i32) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::putchar(b'\n' as i32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         stdout = out;

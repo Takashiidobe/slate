@@ -61,8 +61,9 @@ conversions and layout remain slate-parser responsibilities.
   buffering (`slate-yar4.82`, fixture `stdio_flush_only_stdout`).
   Keep Windows calls as C calls to preserve text-mode newline translation.
   Clear the format facts before merge compares the resulting Rust bodies.
-- `printf`, `fprintf(stdout | stderr)` and `fputs` of a literal become
-  `println!`/`eprintln!` when `UnitFacts::stream_printing` allows it for the stream:
+- `printf`, `fprintf(stdout | stderr)`, `fputs` and `puts` of a literal, and
+  `putchar` of an ASCII constant become `println!`/`eprintln!` when
+  `UnitFacts::stream_printing` allows it for the stream:
   - `Never`: the program assigns or defines the stream. For `stderr`, also when it
     may be given a buffer or reopened: `setvbuf(stderr)`, or any `setvbuf` or
     `freopen` in a program that stores `stderr` or passes it to its own function.
@@ -73,6 +74,10 @@ conversions and layout remain slate-parser responsibilities.
     (bidirectional `stdout_interleave`, `stderr_interleave`). For `stdout` a unit
     without flushes counts too.
   - `Always`: no flush. `stderr` is unbuffered in C and in Rust.
+
+  A header inline that writes (glibc's `putchar` at `-O2`) is flushed at its call,
+  so the C calls in its own body do not count as unflushed
+  (fixture `putchar_header_inline`).
 
   `--merge` analyzes one unit at a time, so it combines every unit's `StdioUse`
   into `SymbolOwners`.

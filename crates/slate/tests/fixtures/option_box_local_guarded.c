@@ -43,9 +43,7 @@ int main(void) {
 // CHECK-NEXT:         println!("no alloc");
 // CHECK-NEXT:     }
 // CHECK-NEXT:     drop(p);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(c"after release".as_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("after release");
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
