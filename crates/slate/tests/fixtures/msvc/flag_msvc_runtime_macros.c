@@ -2,7 +2,7 @@
 void abort(void);
 
 int main(void) {
-#if !defined(_DEBUG) || defined(_DLL) || defined(_MSVC_MT)
+#if !defined(_DEBUG) || defined(_DLL) || !defined(_MSVC_MT)
   abort();
 #endif
 #if !defined(__MSVC_RUNTIME_CHECKS) || _MSVC_WARNING_LEVEL != 4

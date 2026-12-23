@@ -236,16 +236,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %zu\n".as_ptr(),
-// CHECK-NEXT:             combine(3, 5000000000i64, 1.5f64, -7i32),
-// X86_64-APPLE-DARWIN-NEXT:             core::mem::size_of::<LongDouble>() as u64,
-// AARCH64-APPLE-DARWIN-NEXT:             core::mem::size_of::<f64>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { combine(3, 5000000000i64, 1.5f64, -7i32) },
+// X86_64-APPLE-DARWIN-NEXT:         core::mem::size_of::<LongDouble>() as u64
+// AARCH64-APPLE-DARWIN-NEXT:         core::mem::size_of::<f64>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -13,8 +13,9 @@
 #define _M_ARM64 1
 #define __STDC_HOSTED__ 1
 #define __ARM_ARCH 8
-#define _MSC_FULL_VER 195136257
-#define _MSC_VER 1951
+#define __ARM_STATE_ZA 1
+#define _MSC_FULL_VER 195237032
+#define _MSC_VER 1952
 #define _MSVC_TRADITIONAL 0
 #define _ISO_VOLATILE 1
 #define _MSVC_EXECUTION_CHARACTER_SET 1252

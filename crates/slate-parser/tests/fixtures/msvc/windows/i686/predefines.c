@@ -1,7 +1,7 @@
 // SLATE-FILECHECK-DEFINES CHECK
 // SLATE-FILECHECK-ARGS --dump-ir-types
 
-#if !defined(_WIN32) || defined(_WIN64) || _MSC_VER != 1951 || _M_IX86 != 600 || _M_IX86_FP != 2
+#if !defined(_WIN32) || defined(_WIN64) || _MSC_VER != 1952 || _M_IX86 != 600 || _M_IX86_FP != 2
 #error missing native MSVC Win32 target predefines
 #endif
 #if defined(__linux__) || defined(__clang__) || defined(__LDBL_MANT_DIG__) || defined(_M_X64)

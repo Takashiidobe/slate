@@ -60,6 +60,10 @@
     in
     {
       devShells.${system}.default = pkgs.mkShell {
+        # The C oracles must see only the flags Slate passes; nixpkgs' wrappers add
+        # -fPIC, _FORTIFY_SOURCE, stack protector and others by default.
+        hardeningDisable = [ "all" ];
+
         packages = [
           rustToolchain
           pkgs.cargo-nextest

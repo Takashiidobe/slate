@@ -3,7 +3,7 @@
 #if !defined(_DEBUG) \
     || defined(_DLL) \
     || defined(_MSVC_MD) \
-    || defined(_MSVC_MT) \
+    || !defined(_MSVC_MT) \
     || defined(__MSVC_RUNTIME_CHECKS) \
     || defined(_RTC_CONVERSION_CHECKS_ENABLED) \
     || defined(_ISO_VOLATILE) \

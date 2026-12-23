@@ -236,7 +236,7 @@ fn ucrt_matches_crt(root: &Path) -> DoctorCheck {
 fn pinned_versions(target: Target) -> (&'static str, &'static str) {
     match target {
         Target::Thumbv7aPcWindowsMsvc => ("14.44.17.14", "10.0.22621"),
-        _ => ("14.51", "10.0.26100"),
+        _ => ("14.52", "10.0.26100"),
     }
 }
 

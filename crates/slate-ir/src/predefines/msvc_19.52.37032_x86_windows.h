@@ -8,8 +8,8 @@
 #define _MT 1
 #define _MSVC_WARNING_LEVEL 1L
 #define __STDC_HOSTED__ 1
-#define _MSC_FULL_VER 195136257
-#define _MSC_VER 1951
+#define _MSC_FULL_VER 195237032
+#define _MSC_VER 1952
 #define _MSVC_TRADITIONAL 0
 #define _M_IX86 600
 #define _MSVC_EXECUTION_CHARACTER_SET 1252

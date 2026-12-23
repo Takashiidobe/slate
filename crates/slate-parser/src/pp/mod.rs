@@ -1102,11 +1102,11 @@ impl<'a> Preprocessor<'a> {
                 library,
                 Some(MsvcRuntimeLibrary::StaticDebug | MsvcRuntimeLibrary::DynamicDebug)
             );
-        let static_release = match library {
-            Some(library) => library == MsvcRuntimeLibrary::Static,
-            None => !debug,
-        };
-        if !static_release {
+        let dynamic = matches!(
+            library,
+            Some(MsvcRuntimeLibrary::Dynamic | MsvcRuntimeLibrary::DynamicDebug)
+        );
+        if dynamic {
             self.macros.remove("_MSVC_MT");
         }
         if microsoft.iso_volatile == Some(false) {
@@ -1117,14 +1117,8 @@ impl<'a> Preprocessor<'a> {
         }
         let mut defines: Vec<String> = [
             ("_DEBUG", debug),
-            (
-                "_DLL",
-                matches!(
-                    library,
-                    Some(MsvcRuntimeLibrary::Dynamic | MsvcRuntimeLibrary::DynamicDebug)
-                ),
-            ),
-            ("_MSVC_MD", library == Some(MsvcRuntimeLibrary::Dynamic)),
+            ("_DLL", dynamic),
+            ("_MSVC_MD", dynamic),
             ("__MSVC_RUNTIME_CHECKS", microsoft.runtime_checks.is_some()),
             (
                 "_RTC_CONVERSION_CHECKS_ENABLED",

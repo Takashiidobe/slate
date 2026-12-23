@@ -96,6 +96,10 @@ __attribute__((target("avx512f,avx512vl,avx512vp2intersect"), noinline)) static 
 
 int main(int argc, char **argv) {
   (void)argv;
+  if (!__builtin_cpu_supports("avx512f") || !__builtin_cpu_supports("avx512dq") || !__builtin_cpu_supports("avx512vl") || !__builtin_cpu_supports("avx512cd") || !__builtin_cpu_supports("avx512bitalg")) {
+    printf("no avx512f avx512dq avx512vl avx512cd avx512bitalg\n");
+    return 0;
+  }
   scalar_masks((unsigned)argc);
   scalar_masks(0u);
   vector_misc(0x6du * (unsigned)argc, argc);
@@ -476,6 +480,14 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     argv;
+// CHECK-NEXT:     if !std::arch::is_x86_feature_detected!("avx512f")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512dq")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512vl")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512cd")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512bitalg") {
+// CHECK-NEXT:         println!("no avx512f avx512dq avx512vl avx512cd avx512bitalg");
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { scalar_masks(argc as u32) };
 // CHECK-NEXT:     unsafe { scalar_masks(0) };
 // CHECK-NEXT:     unsafe { vector_misc(0x6du32.wrapping_mul(argc as u32), argc) };

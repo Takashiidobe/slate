@@ -6,7 +6,7 @@ __attribute__((noinline)) static void fill(char *p, int n) {
     p[i] = 'A';
 }
 
-static volatile int extra = 8;
+static volatile int extra = 16;
 
 __attribute__((noinline)) static int victim(void) {
   char buf[16];

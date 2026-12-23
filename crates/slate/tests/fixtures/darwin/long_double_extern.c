@@ -202,18 +202,26 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // X86_64-APPLE-DARWIN-NEXT:     let zero: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-// X86_64-APPLE-DARWIN-NEXT:     println!(
-// X86_64-APPLE-DARWIN-NEXT:         "{} {}",
-// X86_64-APPLE-DARWIN-NEXT:         sign(LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 255, 63])),
-// X86_64-APPLE-DARWIN-NEXT:         sign(LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 255, 191]))
-// X86_64-APPLE-DARWIN-NEXT:     );
 // AARCH64-APPLE-DARWIN-NEXT:     let zero: f64 = 0.0f64;
-// AARCH64-APPLE-DARWIN-NEXT:     println!("{} {}", sign(1.5f64), sign(-1.5f64));
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         sign(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) }),
-// CHECK-NEXT:         sign(-unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) })
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// X86_64-APPLE-DARWIN-NEXT:     unsafe {
+// X86_64-APPLE-DARWIN-NEXT:         slate_support::printf(
+// X86_64-APPLE-DARWIN-NEXT:             c"%d %d\n".as_ptr(),
+// X86_64-APPLE-DARWIN-NEXT:             sign(LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 255, 63])),
+// X86_64-APPLE-DARWIN-NEXT:             sign(LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 255, 191])),
+// X86_64-APPLE-DARWIN-NEXT:         )
+// X86_64-APPLE-DARWIN-NEXT:     };
+// AARCH64-APPLE-DARWIN-NEXT:     unsafe { slate_support::printf(c"%d %d\n".as_ptr(), sign(1.5f64), sign(-1.5f64)) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d\n".as_ptr(),
+// CHECK-NEXT:             sign(core::ptr::read_volatile(core::ptr::addr_of!(zero))),
+// CHECK-NEXT:             sign(-core::ptr::read_volatile(core::ptr::addr_of!(zero))),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

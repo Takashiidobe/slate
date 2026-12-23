@@ -72,7 +72,7 @@ fn write_pinned_manifest(paths: &Paths, target: Target) {
 
 fn versions() -> windows_msvc::Versions {
     windows_msvc::Versions {
-        crt: "14.51.36244".into(),
+        crt: "14.52.37029".into(),
         sdk: "10.0.26100".into(),
     }
 }
@@ -110,7 +110,7 @@ fn installs_windows_msvc_targets() {
         );
         assert!(paths.doctor(target).iter().all(|check| check.present));
         let manifest = fs::read_to_string(installed.join("SYSROOT-MANIFEST.txt")).unwrap();
-        assert!(manifest.contains("MSVC CRT: 14.51.36244"));
+        assert!(manifest.contains("MSVC CRT: 14.52.37029"));
         assert!(manifest.contains("Windows SDK: 10.0.26100"));
         assert_eq!(
             windows_msvc::install_with(&paths, target, |_| Err(std::io::Error::other("refetched")))

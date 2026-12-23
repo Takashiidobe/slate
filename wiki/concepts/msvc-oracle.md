@@ -19,9 +19,18 @@ license.
 ```
 git clone --depth 1 https://github.com/mstorsjo/msvc-wine ~/.local/share/msvc-wine
 cd ~/.local/share/msvc-wine
-python3 vsdownload.py --accept-license --dest ~/.local/share/msvc-wine/opt/msvc
+python3 vsdownload.py --accept-license --major 18 --sdk-version 10.0.26100 \
+  --dest ~/.local/share/msvc-wine/opt/msvc \
+  Microsoft.VisualStudio.Component.VC.14.52.x86.x64 \
+  Microsoft.VisualStudio.Component.VC.14.52.ARM64
 WINEDEBUG=-all ./install.sh ~/.local/share/msvc-wine/opt/msvc
 ```
+
+The oracle is pinned to toolset 14.52 (cl 19.52.37032), the version slate-ir's
+`msvc_19.52` predefines come from. `tools/bootstrap_nix.py` installs the same
+packages. Without the package names `vsdownload.py` installs whatever Microsoft
+currently ships. To move the pin, change both, `pinned_versions` in
+slate-sysroots, and re-snapshot the predefines.
 
 `MSVC_WINE_ROOT` and `MSVC_ARCH` (default `x64`) override location and
 architecture.

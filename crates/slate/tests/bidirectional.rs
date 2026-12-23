@@ -581,13 +581,13 @@ fn run_i686(name: &'static str, compiler: Compiler) {
     }
     let mut cross = support::CrossTarget::i686_linux();
     let cc = match compiler {
-        Compiler::Gcc => "gcc",
-        Compiler::Clang | Compiler::Msvc { .. } => "clang",
+        Compiler::Gcc => cross.gcc().unwrap().0,
+        Compiler::Clang | Compiler::Msvc { .. } => cross.cc.clone(),
     };
     // the long double shims call native code, and -mregparm differs between compilers
     cross
         .cargo_env
-        .push(("CC_i686_unknown_linux_gnu".into(), cc.into()));
+        .push(("CC_i686_unknown_linux_gnu".into(), cc));
     run_platform(&Platform::cross(name, cross, compiler, true));
 }
 

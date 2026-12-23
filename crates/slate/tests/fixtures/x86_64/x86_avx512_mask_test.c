@@ -24,6 +24,10 @@ __attribute__((target("avx512f,avx512dq,avx512bw"), noinline)) static void mask_
 
 int main(int argc, char **argv) {
   (void)argv;
+  if (!__builtin_cpu_supports("avx512f") || !__builtin_cpu_supports("avx512dq") || !__builtin_cpu_supports("avx512bw")) {
+    printf("no avx512f avx512dq avx512bw\n");
+    return 0;
+  }
   unsigned long long scale = (unsigned long long)argc;
   mask_tests(0xffff0000ffff0000ull * scale, 0x0000ffff0000ffffull * scale);
   mask_tests(0ull, 0ull);
@@ -92,6 +96,12 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     argv;
+// CHECK-NEXT:     if !std::arch::is_x86_feature_detected!("avx512f")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512dq")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512bw") {
+// CHECK-NEXT:         println!("no avx512f avx512dq avx512bw");
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
 // CHECK-NEXT:     let scale: u64 = argc as u64;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         mask_tests(

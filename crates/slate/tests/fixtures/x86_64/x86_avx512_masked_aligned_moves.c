@@ -65,6 +65,10 @@ __attribute__((target("sse4a"), noinline)) static void stream_scalars(void) {
 
 int main(int argc, char **argv) {
   (void)argv;
+  if (!__builtin_cpu_supports("avx512f") || !__builtin_cpu_supports("avx512vl")) {
+    printf("no avx512f avx512vl\n");
+    return 0;
+  }
   aligned_moves(0x5a3cu * (unsigned)argc);
   if (__builtin_cpu_supports("sse4a"))
     stream_scalars();
@@ -264,6 +268,11 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     argv;
+// CHECK-NEXT:     if !std::arch::is_x86_feature_detected!("avx512f")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512vl") {
+// CHECK-NEXT:         println!("no avx512f avx512vl");
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { aligned_moves(0x5a3cu32.wrapping_mul(argc as u32)) };
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("sse4a") {
 // CHECK-NEXT:         unsafe { stream_scalars() };

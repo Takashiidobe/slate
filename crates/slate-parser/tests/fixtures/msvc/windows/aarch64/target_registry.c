@@ -42,7 +42,7 @@ struct pair record(struct pair value) { return value; }
 // AARCH64-WINDOWS-MSVC-MSVC-NEXT:         field0 a: i32;
 // AARCH64-WINDOWS-MSVC-MSVC-NEXT:         field1 b: i32;
 // AARCH64-WINDOWS-MSVC-MSVC-NEXT:     } [size=8, align=4, offsets=[0, 4]];
-// AARCH64-WINDOWS-MSVC-MSVC-NEXT:     global %[[VALUE_msc_ver:[0-9]+]] msc_ver: i32 [storage=static] = const<i32>(1951) [linkage=external];
+// AARCH64-WINDOWS-MSVC-MSVC-NEXT:     global %[[VALUE_msc_ver:[0-9]+]] msc_ver: i32 [storage=static] = const<i32>(1952) [linkage=external];
 // AARCH64-WINDOWS-MSVC-MSVC-NEXT:     global %[[VALUE_sizeof_long:[0-9]+]] sizeof_long: u32 [storage=static] = truncate<u32>(size_of<u64, i32>(4) [c="__size_t"]) [linkage=external];
 // AARCH64-WINDOWS-MSVC-MSVC-NEXT:     global %[[VALUE_sizeof_long_double:[0-9]+]] sizeof_long_double: u32 [storage=static] = truncate<u32>(size_of<u64, f64>(8) [c="__size_t"]) [linkage=external];
 // AARCH64-WINDOWS-MSVC-MSVC-NEXT:     global %[[VALUE_sizeof_va_list:[0-9]+]] sizeof_va_list: u32 [storage=static] = truncate<u32>(size_of<u64, ptr<i8>>(8) [c="__size_t"]) [linkage=external];

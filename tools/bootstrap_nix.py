@@ -34,6 +34,13 @@ WINDOWS = (
     ("aarch64-pc-windows-msvc",),
     ("thumbv7a-pc-windows-msvc",),
 )
+# Pinned so the oracle matches slate-ir's msvc_19.52 predefines; without these
+# vsdownload.py installs whatever toolset Microsoft currently ships.
+MSVC_PACKAGES = (
+    "Microsoft.VisualStudio.Component.VC.14.52.x86.x64",
+    "Microsoft.VisualStudio.Component.VC.14.52.ARM64",
+)
+WINDOWS_SDK = "10.0.26100"
 DARWIN = ("x86_64-apple-darwin", "aarch64-apple-darwin")
 
 DARLING_BUILD = "20261221-a187a99405"
@@ -143,7 +150,10 @@ def install_msvc(scripts, destination):
         wrapper = local_scripts / "wrappers/msvcenv.sh"
         wrapper.chmod(wrapper.stat().st_mode | 0o200)
         subprocess.run(
-            ["python3", local_scripts / "vsdownload.py", "--major", "18", "--dest", staging],
+            [
+                "python3", local_scripts / "vsdownload.py", "--major", "18",
+                "--sdk-version", WINDOWS_SDK, "--dest", staging, *MSVC_PACKAGES,
+            ],
             cwd=ROOT,
             check=True,
         )

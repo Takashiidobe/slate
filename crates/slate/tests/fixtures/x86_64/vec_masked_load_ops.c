@@ -9,6 +9,10 @@ masked_load_probe(int *p, unsigned mask, int *out) {
 }
 
 int main(void) {
+  if (!__builtin_cpu_supports("avx512f") || !__builtin_cpu_supports("avx512vl")) {
+    printf("no avx512f avx512vl\n");
+    return 0;
+  }
   int data[4] = {10, 20, 30, 40};
   int out[4];
   masked_load_probe(data, 0x5u, out);
@@ -45,6 +49,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     if !std::arch::is_x86_feature_detected!("avx512f")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512vl") {
+// CHECK-NEXT:         println!("no avx512f avx512vl");
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
 // CHECK-NEXT:     let mut data: __SlateAlign16<[i32; 4]> = __SlateAlign16(
 // CHECK-NEXT:         [10i32, 20i32, 30i32, 40i32],
 // CHECK-NEXT:     );

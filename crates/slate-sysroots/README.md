@@ -201,7 +201,7 @@ local use and are not bundled with Slate.
 
 | Targets               | MSVC CRT | Windows SDK |
 | --------------------- | -------- | ----------- |
-| i686, x86_64, aarch64 | 14.51    | 10.0.26100  |
+| i686, x86_64, aarch64 | 14.52    | 10.0.26100  |
 | thumbv7a              | 14.44    | 10.0.22621  |
 
 The thumbv7a versions are the last releases with 32-bit ARM support. The

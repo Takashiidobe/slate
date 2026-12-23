@@ -64,6 +64,10 @@ __attribute__((target("avx512f,avx512vl,avx512bw"), noinline)) static void trunc
 
 int main(int argc, char **argv) {
   (void)argv;
+  if (!__builtin_cpu_supports("avx512f") || !__builtin_cpu_supports("avx512vl") || !__builtin_cpu_supports("avx512bw")) {
+    printf("no avx512f avx512vl avx512bw\n");
+    return 0;
+  }
   truncations(0xb6u * (unsigned)argc, argc);
   return 0;
 }
@@ -224,6 +228,12 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     argv;
+// CHECK-NEXT:     if !std::arch::is_x86_feature_detected!("avx512f")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512vl")
+// CHECK-NEXT:         || !std::arch::is_x86_feature_detected!("avx512bw") {
+// CHECK-NEXT:         println!("no avx512f avx512vl avx512bw");
+// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { truncations(0xb6u32.wrapping_mul(argc as u32), argc) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

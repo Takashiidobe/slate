@@ -56,15 +56,11 @@ int main(void) {
 // AARCH64-APPLE-DARWIN-NEXT:     };
 // CHECK-NEXT:     entry.d_name[0] = b'D' as i8;
 // CHECK-NEXT:     entry.d_name[1] = b'R' as i8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %s\n".as_ptr(),
-// CHECK-NEXT:             entry_size(core::ptr::addr_of_mut!(entry)),
-// CHECK-NEXT:             entry_name(core::ptr::addr_of_mut!(entry)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         entry_size(core::ptr::addr_of_mut!(entry)),
+// CHECK-NEXT:         unsafe { slate_support::c_text(entry_name(core::ptr::addr_of_mut!(entry))) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

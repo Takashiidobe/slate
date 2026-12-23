@@ -558,7 +558,7 @@ the flavor. How to add one: [adding-a-target](../adding-a-target.md).
     stack alignment 4, `x86_win32`.
   - thumbv7a: signed `char`, 4-byte pointers, stack alignment 8, `char *`
     va_list, `aapcs32_hard_float`.
-  - `--flavor=msvc` loads the MSVC 19.51 snapshots (19.44 for thumbv7a); clang
+  - `--flavor=msvc` loads the MSVC 19.52 snapshots (19.44 for thumbv7a); clang
     loads clang 22 Windows snapshots; gcc is rejected.
 - Still incomplete on Windows: compiler-option validation, native-MSVC
   standard-mode macros, and SDK/header integration.
