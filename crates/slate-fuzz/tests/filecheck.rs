@@ -309,6 +309,21 @@ fn lift_verification_filecheck() {
 }
 
 #[test]
+fn lift_rejection_filecheck() {
+    let fixtures = fixtures("lift_reject");
+    assert!(!fixtures.is_empty(), "no lift rejection fixtures found");
+    let failures: Vec<String> = fixtures
+        .iter()
+        .filter_map(|fixture| {
+            check(fixture, "lift")
+                .err()
+                .map(|error| format!("{}:\n{error}", fixture.display()))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
 fn lift_filecheck() {
     let fixtures = fixtures("lift");
     assert!(!fixtures.is_empty(), "no lift fixtures found");

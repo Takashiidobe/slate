@@ -165,6 +165,7 @@ struct Printer<'m> {
     loops: Vec<BindingId>,
     targets: Vec<BindingId>,
     switches: Vec<BindingId>,
+    evaluation_depth: usize,
     callees: HashSet<BindingId>,
 }
 
@@ -185,6 +186,34 @@ impl<'m> Printer<'m> {
         self.temps += 1;
         let name = format!("t{}", self.temps);
         self.line(format!("{} {name} = {expression};", c_scalar_type(t)?));
+        Ok(name)
+    }
+
+    fn value_type(&self, ty: &Type) -> Lift<String> {
+        if let Type::Pointer {
+            pointee,
+            space: slate_ir::PointerSpace::Default,
+            ..
+        } = ty
+            && matches!(pointee.as_ref(), Type::Void)
+        {
+            Ok("void *".to_owned())
+        } else {
+            c_scalar_type(scalar_ty(self.module, ty)?)
+        }
+    }
+
+    fn declare_value(&mut self, ty: &Type) -> Lift<String> {
+        self.temps += 1;
+        let name = format!("t{}", self.temps);
+        self.line(format!("{} {name};", self.value_type(ty)?));
+        Ok(name)
+    }
+
+    fn temp_value(&mut self, ty: &Type, expression: String) -> Lift<String> {
+        self.temps += 1;
+        let name = format!("t{}", self.temps);
+        self.line(format!("{} {name} = {expression};", self.value_type(ty)?));
         Ok(name)
     }
 
@@ -279,11 +308,13 @@ impl<'m> Printer<'m> {
     fn evaluation(&mut self, evaluation: &'m Evaluation, head: &str, tail: &str) -> Lift<()> {
         self.line(format!("{head}({{"));
         self.indent += 1;
+        self.evaluation_depth += 1;
         self.block(&evaluation.statements)?;
         match self.value(&evaluation.value)? {
             Some(value) => self.line(format!("{value};")),
             None => self.line("(void)0;"),
         }
+        self.evaluation_depth -= 1;
         self.indent -= 1;
         self.line(format!("}}){tail}"));
         Ok(())
@@ -512,8 +543,21 @@ impl<'m> Printer<'m> {
                 self.line("default: ;");
                 self.block(body)
             }
-            Statement::Goto(_) | Statement::ComputedGoto(_) | Statement::Label { .. } => {
-                Err("goto".to_owned())
+            Statement::Goto(id) => {
+                self.line(format!("goto slate_lift_label_{};", id.0));
+                Ok(())
+            }
+            Statement::ComputedGoto(value) => {
+                let address = self.int(value)?;
+                self.line(format!("goto *{address};"));
+                Ok(())
+            }
+            Statement::Label { id, body, .. } => {
+                if self.evaluation_depth > 0 {
+                    return Err("label inside loop evaluation".to_owned());
+                }
+                self.line(format!("slate_lift_label_{}: ;", id.0));
+                self.block(body)
             }
             Statement::Asm(_) => Err("asm".to_owned()),
             Statement::SehTry { .. } | Statement::SehLeave(_) => Err("seh".to_owned()),
@@ -530,7 +574,7 @@ impl<'m> Printer<'m> {
         t: &Type,
         initializer: Option<&'m Value>,
     ) -> Lift<()> {
-        let t = c_scalar_type(scalar_ty(self.module, t)?)?;
+        let t = self.value_type(t)?;
         let value = initializer.map(|value| self.int(value)).transpose()?;
         let name = self.bind(id, name);
         match value {
@@ -588,7 +632,7 @@ impl<'m> Printer<'m> {
                 ordering: None,
             } => {
                 let place = self.place(place)?;
-                self.temp_scalar(st()?, place)?
+                self.temp_value(&value.ty, place)?
             }
             ValueKind::Store {
                 place,
@@ -625,7 +669,7 @@ impl<'m> Printer<'m> {
                 then_value,
                 else_value,
             } => {
-                let result = self.declare_scalar(st()?)?;
+                let result = self.declare_value(&value.ty)?;
                 let condition = self.int(condition)?;
                 self.line(format!("if ({condition}) {{"));
                 self.branch(&result, then_value)?;
@@ -810,9 +854,15 @@ impl<'m> Printer<'m> {
             | ValueKind::CompareExchange { .. }
             | ValueKind::Fence { .. } => return Err("atomic access".to_owned()),
             ValueKind::LayoutQuery { .. } => return Err("layout query".to_owned()),
-            ValueKind::Null
-            | ValueKind::LabelAddress(_)
-            | ValueKind::ArrayDecay { .. }
+            ValueKind::LabelAddress(id) => {
+                self.value_type(&value.ty)?;
+                format!("&&slate_lift_label_{}", id.0)
+            }
+            ValueKind::Null => {
+                self.value_type(&value.ty)?;
+                "((void *)0)".to_owned()
+            }
+            ValueKind::ArrayDecay { .. }
             | ValueKind::FunctionDecay { .. }
             | ValueKind::AddressOf(_)
             | ValueKind::PointerOffset { .. }
@@ -1173,6 +1223,7 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
             loops: Vec::new(),
             targets: Vec::new(),
             switches: Vec::new(),
+            evaluation_depth: 0,
             callees: HashSet::new(),
         };
         match printer.function(function) {
@@ -1295,6 +1346,20 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
             [
                 format!("#if !defined(__BITINT_MAXWIDTH__) || __BITINT_MAXWIDTH__ < {max_width}"),
                 format!("#error lifted C requires _BitInt({max_width}) support"),
+                "#endif".to_owned(),
+                String::new(),
+            ],
+        );
+    }
+    if out
+        .iter()
+        .any(|line| line.contains("goto *") || line.contains("&&slate_lift_label_"))
+    {
+        out.splice(
+            0..0,
+            [
+                "#if !defined(__GNUC__) && !defined(__clang__)".to_owned(),
+                "#error lifted C requires GNU labels as values support".to_owned(),
                 "#endif".to_owned(),
                 String::new(),
             ],

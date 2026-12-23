@@ -1,0 +1,322 @@
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = promote;
+    fn %0 @direct() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %2 i: i32 [storage=automatic] = const<i32>(0);
+        goto %1;
+        write<i32>(%2, const<i32>(20));
+        label %1 next:
+            update<i32, result=new>(%2, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+        if lt<i32>(read<i32>(%2), const<i32>(3))
+            goto %1;
+        return read<i32>(%2);
+    }
+    fn %3 @indirect(%6 x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %7 p: ptr<void> [storage=automatic] = conditional<ptr<void>>(ne<i32>(read<i32>(%6), const<i32>(0)), label_addr<ptr<void>>(%4), label_addr<ptr<void>>(%5));
+        goto *read<ptr<void>>(%7);
+        label %4 a:
+            return const<i32>(11);
+        label %5 b:
+            return const<i32>(22);
+    }
+    fn %8 @computed() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        return add<i32, overflow=ub>(mul<i32, overflow=ub>(call<i32, signature=fn(i32) -> i32>(%3, const<i32>(0)), const<i32>(100)), call<i32, signature=fn(i32) -> i32>(%3, const<i32>(1)));
+    }
+    fn %9 @jump_switch() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %11 x: i32 [storage=automatic] = const<i32>(9);
+        let %12 n: i32 [storage=automatic] = const<i32>(0);
+        goto %10;
+        switch %29 read<i32>(%11)
+            {
+                case %29 const<i32>(1):
+                    label %10 inside:
+                        write<i32>(%12, const<i32>(5));
+                break %29;
+                default %29:
+                    write<i32>(%12, const<i32>(99));
+            }
+        return read<i32>(%12);
+    }
+    fn %13 @cross_if(%16 x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %17 n: i32 [storage=automatic] = const<i32>(0);
+        if ne<i32>(read<i32>(%16), const<i32>(0))
+            {
+                write<i32>(%17, const<i32>(1));
+                goto %15;
+                label %14 first:
+                    update<i32, result=new>(%17, add<i32, overflow=ub>(old<i32>, const<i32>(20)));
+            }
+        else
+            {
+                write<i32>(%17, const<i32>(100));
+                goto %14;
+                label %15 other:
+                    update<i32, result=new>(%17, add<i32, overflow=ub>(old<i32>, const<i32>(200)));
+            }
+        return read<i32>(%17);
+    }
+    fn %18 @branches() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        return add<i32, overflow=ub>(mul<i32, overflow=ub>(call<i32, signature=fn(i32) -> i32>(%13, const<i32>(1)), const<i32>(1000)), call<i32, signature=fn(i32) -> i32>(%13, const<i32>(0)));
+    }
+    fn %19 @into_loop() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %21 n: i32 [storage=automatic] = const<i32>(0);
+        goto %20;
+        while %30 logical_and<bool>(gt<i32>(read<i32>(%21), const<i32>(0)), lt<i32>(read<i32>(%21), const<i32>(3)))
+            {
+                label %20 inside:
+                    update<i32, result=new>(%21, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+            }
+        return read<i32>(%21);
+    }
+    fn %22 @labels() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        goto %23;
+        label %23 first:
+            label %24 second:
+                return const<i32>(7);
+    }
+    fn %25 @compare() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %28 n: i32 [storage=automatic] = add<i32, overflow=ub>(mul<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<ptr<void>>(label_addr<ptr<void>>(%26), label_addr<ptr<void>>(%26))), const<i32>(10)), from_bool<i32, reason=promotion>(ne<ptr<void>>(label_addr<ptr<void>>(%26), label_addr<ptr<void>>(%27))));
+        goto *conditional<ptr<void>>(eq<i32>(read<i32>(%28), const<i32>(11)), label_addr<ptr<void>>(%26), label_addr<ptr<void>>(%27));
+        label %26 a:
+            return read<i32>(%28);
+        label %27 b:
+            return const<i32>(0);
+    }
+}
+
+// CHECK: @direct: return i32 3
+// CHECK-NEXT: @computed: return i32 2211
+// CHECK-NEXT: @jump_switch: return i32 5
+// CHECK-NEXT: @branches: return i32 201120
+// CHECK-NEXT: @into_loop: return i32 3
+// CHECK-NEXT: @labels: return i32 7
+// CHECK-NEXT: @compare: return i32 11
+// LIFT: #if !defined(__GNUC__) && !defined(__clang__)
+// LIFT-NEXT: #error lifted C requires GNU labels as values support
+// LIFT-NEXT: #endif
+// LIFT-EMPTY:
+// LIFT-NEXT: #include <stdint.h>
+// LIFT-NEXT: #include <stdio.h>
+// LIFT-NEXT: #include <string.h>
+// LIFT-NEXT: #pragma STDC FP_CONTRACT OFF
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t direct(void);
+// LIFT-NEXT: int32_t indirect(int32_t x_6);
+// LIFT-NEXT: int32_t computed(void);
+// LIFT-NEXT: int32_t jump_switch(void);
+// LIFT-NEXT: int32_t cross_if(int32_t x_16);
+// LIFT-NEXT: int32_t branches(void);
+// LIFT-NEXT: int32_t into_loop(void);
+// LIFT-NEXT: int32_t labels(void);
+// LIFT-NEXT: int32_t compare(void);
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t direct(void) {
+// LIFT-NEXT:     int32_t i_2 = ((int32_t)0);
+// LIFT-NEXT:     goto slate_lift_label_1;
+// LIFT-NEXT:     i_2 = ((int32_t)20);
+// LIFT-NEXT:     slate_lift_label_1: ;
+// LIFT-NEXT:     int32_t t1 = i_2;
+// LIFT-NEXT:     int32_t t2 = (int32_t)(t1 + ((int32_t)1));
+// LIFT-NEXT:     i_2 = t2;
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t t3 = i_2;
+// LIFT-NEXT:         _Bool t4 = (_Bool)(t3 < ((int32_t)3));
+// LIFT-NEXT:         if (t4) {
+// LIFT-NEXT:             goto slate_lift_label_1;
+// LIFT-NEXT:         }
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t5 = i_2;
+// LIFT-NEXT:     return t5;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t indirect(int32_t x_6) {
+// LIFT-NEXT:     void * t1;
+// LIFT-NEXT:     int32_t t2 = x_6;
+// LIFT-NEXT:     _Bool t3 = (_Bool)(t2 != ((int32_t)0));
+// LIFT-NEXT:     if (t3) {
+// LIFT-NEXT:         t1 = &&slate_lift_label_4;
+// LIFT-NEXT:     } else {
+// LIFT-NEXT:         t1 = &&slate_lift_label_5;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     void * p_7 = t1;
+// LIFT-NEXT:     void * t4 = p_7;
+// LIFT-NEXT:     goto *t4;
+// LIFT-NEXT:     slate_lift_label_4: ;
+// LIFT-NEXT:     return ((int32_t)11);
+// LIFT-NEXT:     slate_lift_label_5: ;
+// LIFT-NEXT:     return ((int32_t)22);
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t computed(void) {
+// LIFT-NEXT:     int32_t t1 = indirect(((int32_t)0));
+// LIFT-NEXT:     int32_t t2 = (int32_t)(t1 * ((int32_t)100));
+// LIFT-NEXT:     int32_t t3 = indirect(((int32_t)1));
+// LIFT-NEXT:     int32_t t4 = (int32_t)(t2 + t3);
+// LIFT-NEXT:     return t4;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t jump_switch(void) {
+// LIFT-NEXT:     int32_t x_11 = ((int32_t)9);
+// LIFT-NEXT:     int32_t n_12 = ((int32_t)0);
+// LIFT-NEXT:     goto slate_lift_label_10;
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t t1 = x_11;
+// LIFT-NEXT:         switch (t1) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 case ((int32_t)1): ;
+// LIFT-NEXT:                 slate_lift_label_10: ;
+// LIFT-NEXT:                 n_12 = ((int32_t)5);
+// LIFT-NEXT:                 goto slate_lift_break_29;
+// LIFT-NEXT:                 default: ;
+// LIFT-NEXT:                 n_12 = ((int32_t)99);
+// LIFT-NEXT:             }
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_break_29: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t2 = n_12;
+// LIFT-NEXT:     return t2;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t cross_if(int32_t x_16) {
+// LIFT-NEXT:     int32_t n_17 = ((int32_t)0);
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t t1 = x_16;
+// LIFT-NEXT:         _Bool t2 = (_Bool)(t1 != ((int32_t)0));
+// LIFT-NEXT:         if (t2) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 n_17 = ((int32_t)1);
+// LIFT-NEXT:                 goto slate_lift_label_15;
+// LIFT-NEXT:                 slate_lift_label_14: ;
+// LIFT-NEXT:                 int32_t t3 = n_17;
+// LIFT-NEXT:                 int32_t t4 = (int32_t)(t3 + ((int32_t)20));
+// LIFT-NEXT:                 n_17 = t4;
+// LIFT-NEXT:             }
+// LIFT-NEXT:         } else {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 n_17 = ((int32_t)100);
+// LIFT-NEXT:                 goto slate_lift_label_14;
+// LIFT-NEXT:                 slate_lift_label_15: ;
+// LIFT-NEXT:                 int32_t t5 = n_17;
+// LIFT-NEXT:                 int32_t t6 = (int32_t)(t5 + ((int32_t)200));
+// LIFT-NEXT:                 n_17 = t6;
+// LIFT-NEXT:             }
+// LIFT-NEXT:         }
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t7 = n_17;
+// LIFT-NEXT:     return t7;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t branches(void) {
+// LIFT-NEXT:     int32_t t1 = cross_if(((int32_t)1));
+// LIFT-NEXT:     int32_t t2 = (int32_t)(t1 * ((int32_t)1000));
+// LIFT-NEXT:     int32_t t3 = cross_if(((int32_t)0));
+// LIFT-NEXT:     int32_t t4 = (int32_t)(t2 + t3);
+// LIFT-NEXT:     return t4;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t into_loop(void) {
+// LIFT-NEXT:     int32_t n_21 = ((int32_t)0);
+// LIFT-NEXT:     goto slate_lift_label_20;
+// LIFT-NEXT:     while (({
+// LIFT-NEXT:         _Bool t1;
+// LIFT-NEXT:         int32_t t2 = n_21;
+// LIFT-NEXT:         _Bool t3 = (_Bool)(t2 > ((int32_t)0));
+// LIFT-NEXT:         if (t3) {
+// LIFT-NEXT:             int32_t t4 = n_21;
+// LIFT-NEXT:             _Bool t5 = (_Bool)(t4 < ((int32_t)3));
+// LIFT-NEXT:             t1 = t5 != 0;
+// LIFT-NEXT:         } else {
+// LIFT-NEXT:             t1 = 0;
+// LIFT-NEXT:         }
+// LIFT-NEXT:         t1;
+// LIFT-NEXT:     })) {
+// LIFT-NEXT:         {
+// LIFT-NEXT:             slate_lift_label_20: ;
+// LIFT-NEXT:             int32_t t6 = n_21;
+// LIFT-NEXT:             int32_t t7 = (int32_t)(t6 + ((int32_t)1));
+// LIFT-NEXT:             n_21 = t7;
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_continue_30: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     slate_lift_break_30: ;
+// LIFT-NEXT:     int32_t t8 = n_21;
+// LIFT-NEXT:     return t8;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t labels(void) {
+// LIFT-NEXT:     goto slate_lift_label_23;
+// LIFT-NEXT:     slate_lift_label_23: ;
+// LIFT-NEXT:     slate_lift_label_24: ;
+// LIFT-NEXT:     return ((int32_t)7);
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t compare(void) {
+// LIFT-NEXT:     _Bool t1 = (_Bool)(&&slate_lift_label_26 == &&slate_lift_label_26);
+// LIFT-NEXT:     int32_t t2 = (int32_t)t1;
+// LIFT-NEXT:     int32_t t3 = (int32_t)(t2 * ((int32_t)10));
+// LIFT-NEXT:     _Bool t4 = (_Bool)(&&slate_lift_label_26 != &&slate_lift_label_27);
+// LIFT-NEXT:     int32_t t5 = (int32_t)t4;
+// LIFT-NEXT:     int32_t t6 = (int32_t)(t3 + t5);
+// LIFT-NEXT:     int32_t n_28 = t6;
+// LIFT-NEXT:     void * t7;
+// LIFT-NEXT:     int32_t t8 = n_28;
+// LIFT-NEXT:     _Bool t9 = (_Bool)(t8 == ((int32_t)11));
+// LIFT-NEXT:     if (t9) {
+// LIFT-NEXT:         t7 = &&slate_lift_label_26;
+// LIFT-NEXT:     } else {
+// LIFT-NEXT:         t7 = &&slate_lift_label_27;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     goto *t7;
+// LIFT-NEXT:     slate_lift_label_26: ;
+// LIFT-NEXT:     int32_t t10 = n_28;
+// LIFT-NEXT:     return t10;
+// LIFT-NEXT:     slate_lift_label_27: ;
+// LIFT-NEXT:     return ((int32_t)0);
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int main(int argc, char **argv) {
+// LIFT-NEXT:     const char *only = argc > 1 ? argv[1] : 0;
+// LIFT-NEXT:     (void)only;
+// LIFT-NEXT:     if (!only || !strcmp(only, "direct")) {
+// LIFT-NEXT:         printf("@direct: return i32 %lld\n", (long long)direct());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "computed")) {
+// LIFT-NEXT:         printf("@computed: return i32 %lld\n", (long long)computed());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "jump_switch")) {
+// LIFT-NEXT:         printf("@jump_switch: return i32 %lld\n", (long long)jump_switch());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "branches")) {
+// LIFT-NEXT:         printf("@branches: return i32 %lld\n", (long long)branches());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "into_loop")) {
+// LIFT-NEXT:         printf("@into_loop: return i32 %lld\n", (long long)into_loop());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "labels")) {
+// LIFT-NEXT:         printf("@labels: return i32 %lld\n", (long long)labels());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "compare")) {
+// LIFT-NEXT:         printf("@compare: return i32 %lld\n", (long long)compare());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     return 0;
+// LIFT-NEXT: }
