@@ -183,6 +183,7 @@ pub(super) struct AbiBoundary {
     padding: Option<(usize, u8)>,
     result_register: bool,
     skipped_registers: Vec<ir::SkippedRegisters>,
+    stack_padding: Vec<ir::SkippedRegisters>,
     vfp_order: Vec<Option<u32>>,
     arguments: Vec<Option<StandIn>>,
     pub(super) result: Option<StandIn>,
@@ -197,6 +198,7 @@ impl AbiBoundary {
         self.padding.is_some()
             || self.result_register
             || !self.skipped_registers.is_empty()
+            || !self.stack_padding.is_empty()
             || !self.vfp_order.is_empty()
             || self
                 .arguments
@@ -246,6 +248,11 @@ impl AbiBoundary {
                 if skipped.argument as usize == source {
                     slots.extend((skips..skips + skipped.count).map(Slot::IntegerPad));
                     skips += skipped.count;
+                }
+            }
+            for padding in &self.stack_padding {
+                if padding.argument as usize == source {
+                    slots.extend(pad(padding.count));
                 }
             }
             match self.argument(source) {
@@ -437,11 +444,13 @@ impl Tables<'_> {
             || !stand_ins.is_empty()
             || signature.result_register
             || !signature.skipped_registers.is_empty()
+            || !signature.stack_padding.is_empty()
             || !signature.vfp_order.is_empty())
         .then_some(AbiBoundary {
             padding,
             result_register: signature.result_register,
             skipped_registers: signature.skipped_registers.clone(),
+            stack_padding: signature.stack_padding.clone(),
             vfp_order: signature.vfp_order.clone(),
             arguments: stand_ins,
             result,

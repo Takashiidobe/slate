@@ -464,6 +464,14 @@ impl Tables<'_> {
                 "sseregparm float or double in XMM registers rustc cannot pass: {signature}"
             ));
         }
+        if let Some(signature) = &function.abi
+            && !signature.stack_padding.is_empty()
+            && self.passes_long_double(function)
+        {
+            return unsupported(format!(
+                "long double beside a record gcc aligns on the stack: {signature}"
+            ));
+        }
         if abi == rust::Abi::CUnwind {
             if self.module.machine.reg_struct_return
                 && let Some(signature) = &function.abi

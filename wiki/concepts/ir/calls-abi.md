@@ -296,15 +296,19 @@ builtin declarations ignore it.
 | ------------------------ | ----------------- | ------------------------ | -------- | -------------------------------------- |
 | `sysv64`                 | `coerce<iN>`      | `coerce<f64>`            | `direct` | arg `byval`, result `direct`           |
 | `win64`                  | `direct`          | `direct`                 | `direct` | `direct`                               |
-| `x86_cdecl`              | `direct`          | arg `coerce<i64>` if MMX | `direct` | `direct`                               |
+| `x86_cdecl` (clang)      | `direct`          | arg `coerce<i64>` if MMX | `direct` | `direct`                               |
+| `x86_cdecl` (gcc)        | `direct`          | `coerce<vector<...>>`    | `direct` | `direct`                               |
 | `x86_win32`              | `direct`          | `direct`                 | `direct` | arg `byref` past 64 bytes or 3 vectors |
 | `aapcs64`/`win_arm64`    | arg `coerce<i32>` | `direct`                 | `direct` | arg `byref`, result `sret` (align 16)  |
 | `aapcs32`(`_hard_float`) | arg `coerce<i32>` | `direct`                 | `direct` | arg `direct`, result `sret` (align 8)  |
 
 - Results are `direct` where the table coerces only arguments.
 - gcc corners: `vector<f64, 1>` is `byval<align=8>` on `sysv64` (result
-  `direct`); an 8-byte vector of lanes under 64 bits is MMX and passes as `i64`
-  on `x86_cdecl`, while `vector<i64, 1>` and float lanes pass directly.
+  `direct`). On `x86_cdecl`, gcc passes and returns any 8-byte vector in MMX
+  registers (`i64` under `-mno-mmx`), which rustc cannot do, so an exported or
+  external signature with one is rejected.
+- On clang `x86_cdecl`, an 8-byte vector of lanes under 64 bits passes as `i64`,
+  while `vector<i64, 1>` and float lanes pass directly.
 - Fixtures: `ir_vector_abi.c`, `ir_vector_abi_avx.c`, `ir_vector_abi_avx512f.c`,
   and each target's `abi_target.c`.
 
@@ -419,6 +423,18 @@ across an extern boundary (`transparent_union_call.c`).
   wrapping one float, which print as float chunks. Slate spells these as a
   leading `*mut u8` or dummy `u32` parameter (`AbiBoundary::slots`,
   bidirectional `thiscall_registers`).
+- gcc aligns an i686 stack argument to 16 when it holds a `__float128`,
+  `_Complex __float128` or 16-byte vector. clang and rustc align every record to
+  4, whatever its own alignment. `gcc_x86_stacked` finds which arguments are on the
+  stack, and `stack_padding=K before=I` adds `K` words before a record. They
+  lower to `f32` parameters, which rustc never puts in `ecx` or a regparm
+  register (bidirectional `i686_gcc_stack_alignment`).
+- A `__float128` parameter of a callee-pop convention prints
+  `coerce<f32, f32, f32, f32>` with explicit padding. LLVM's caller rounds the
+  popped size up when an argument is 16-byte aligned, but its callee does not, so
+  a plain `f128` drifts the stack pointer.
+- A `__float128` result is in memory on `x86_cdecl`, so it takes `eax` under
+  `-mregparm`.
 - `regparm=N` uses the same slots, because rustc's `-Zregparm` only puts scalars
   of at most 32 bits in registers. `AbiClassifier::regparm_registers` counts
   registers as the compiler does:

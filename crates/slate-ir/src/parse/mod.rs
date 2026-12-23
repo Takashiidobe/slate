@@ -868,6 +868,7 @@ impl<'a> Parser<'a> {
             sse_regparm: false,
             result_register: false,
             skipped_registers: Vec::new(),
+            stack_padding: Vec::new(),
             vfp_order: Vec::new(),
             arguments: vec![AbiPass::Scalar; arguments],
             result: if returns {

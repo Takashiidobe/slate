@@ -294,6 +294,7 @@ impl Parser<'_> {
             "sseregparm",
             "result_register",
             "skipped_registers=",
+            "stack_padding=",
             "vfp_order=",
         ];
         let calling = if facts.iter().any(|fact| self.cur.peek(fact)) {
@@ -310,15 +311,20 @@ impl Parser<'_> {
         }
         let sse_regparm = self.cur.eat_word("sseregparm");
         let result_register = self.cur.eat_word("result_register");
-        let mut skipped_registers = Vec::new();
-        while self.cur.eat("skipped_registers=") {
-            let count = self.cur.number()?;
-            self.cur.expect("before=")?;
-            skipped_registers.push(crate::SkippedRegisters {
-                argument: self.cur.number()?,
-                count,
-            });
-        }
+        let mut skipped = |key: &str| -> Result<Vec<_>> {
+            let mut skipped = Vec::new();
+            while self.cur.eat(key) {
+                let count = self.cur.number()?;
+                self.cur.expect("before=")?;
+                skipped.push(crate::SkippedRegisters {
+                    argument: self.cur.number()?,
+                    count,
+                });
+            }
+            Ok(skipped)
+        };
+        let skipped_registers = skipped("skipped_registers=")?;
+        let stack_padding = skipped("stack_padding=")?;
         let mut vfp_order = Vec::new();
         if self.cur.eat("vfp_order=[") {
             while !self.cur.eat("]") {
@@ -350,6 +356,7 @@ impl Parser<'_> {
             sse_regparm,
             result_register,
             skipped_registers,
+            stack_padding,
             vfp_order,
             arguments,
             result,

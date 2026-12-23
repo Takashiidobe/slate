@@ -310,6 +310,7 @@ impl<'a> AbiClassifier<'a> {
                 sse_regparm: false,
                 result_register: false,
                 skipped_registers: Vec::new(),
+                stack_padding: Vec::new(),
                 vfp_order: Vec::new(),
                 arguments,
                 result,
@@ -387,6 +388,48 @@ impl<'a> AbiClassifier<'a> {
         } else {
             self.regparm_registers(regparm, return_type, &result, &operands, &mut arguments)?
         };
+        let mut stack_padding = Vec::new();
+        if convention == AbiConvention::X86Cdecl
+            && self.types.flavor().is_gcc()
+            && calling != CallConv::X86Fastcall
+            && operands
+                .iter()
+                .any(|operand| self.gcc_x86_stack_align(&operand.ty) > 4)
+        {
+            let stacked = self.gcc_x86_stacked(
+                calling,
+                regparm,
+                variadic,
+                (result_register, !skipped_registers.is_empty()),
+                &operands,
+                &arguments,
+            )?;
+            let hidden = self.x86_result_in_memory(return_type, &result)? && !result_register;
+            let mut offset = if hidden { 4 } else { 0 };
+            for (index, operand) in operands.iter().enumerate() {
+                if !stacked[index] {
+                    continue;
+                }
+                let align = self.gcc_x86_stack_align(&operand.ty);
+                let padding = u64::next_multiple_of(offset, align) - offset;
+                let quad = matches!(
+                    self.types.unaliased(&operand.ty),
+                    Type::Numeric(NumericType::Float(FloatType::F128))
+                );
+                // llvm callers miscount what a callee pops when an argument is 16-byte aligned
+                let split = quad && !variadic && calling != CallConv::C;
+                if split {
+                    arguments[index] = AbiPass::Coerce(vec![AbiChunk::Float(FloatType::F32); 4]);
+                }
+                if padding > 0 && (split || self.is_record_or_complex(&operand.ty)) {
+                    stack_padding.push(SkippedRegisters {
+                        argument: index as u32,
+                        count: (padding / 4) as u8,
+                    });
+                }
+                offset += padding + self.layout(operand)?.size_bytes.next_multiple_of(4);
+            }
+        }
         let sse_float = |operand: &AbiOperand| {
             matches!(
                 self.types.unaliased(&operand.ty),
@@ -403,6 +446,7 @@ impl<'a> AbiClassifier<'a> {
             sse_regparm,
             result_register,
             skipped_registers,
+            stack_padding,
             vfp_order: arm_vfp.order(),
             arguments,
             result,
@@ -961,6 +1005,7 @@ impl<'a> AbiClassifier<'a> {
             AbiPass::Void => false,
             _ => match self.types.unaliased(&operand.ty) {
                 Type::Complex(_) => self.layout(operand)?.size_bytes > 8,
+                Type::Numeric(NumericType::Float(FloatType::F128 | FloatType::D128)) => true,
                 ty => {
                     self.is_record_or_complex(&ty)
                         && !(self.target.abi.struct_return == Some(StructReturn::Registers)
@@ -1038,6 +1083,86 @@ impl<'a> AbiClassifier<'a> {
                 )
         };
         Ok(if stack { 0 } else { size.div_ceil(4) })
+    }
+
+    fn gcc_x86_stacked(
+        &self,
+        calling: CallConv,
+        regparm: u8,
+        variadic: bool,
+        (result_register, skips): (bool, bool),
+        operands: &[AbiOperand],
+        arguments: &[AbiPass],
+    ) -> Result<Vec<bool>, ResolveError> {
+        let mut free = u64::from(regparm).saturating_sub(result_register.into());
+        let mut this_register = calling == CallConv::X86Thiscall && !result_register && !skips;
+        let (mut sse, mut mmx) = if variadic { (0, 0) } else { (3, 3) };
+        operands
+            .iter()
+            .zip(arguments)
+            .map(|(operand, pass)| {
+                let size = self.layout(operand)?.size_bytes;
+                if self.is_vector(&operand.ty) {
+                    let registers = match size {
+                        16 => &mut sse,
+                        8 => &mut mmx,
+                        _ => return Ok(true),
+                    };
+                    let stacked = *registers == 0;
+                    *registers -= u8::from(!stacked);
+                    return Ok(stacked);
+                }
+                if size == 0 || self.gcc_float_mode(&operand.ty)? {
+                    return Ok(true);
+                }
+                if std::mem::take(&mut this_register) {
+                    return Ok(false);
+                }
+                let words = self.regparm_words(operand, pass)?;
+                if words > free {
+                    free = 0;
+                    return Ok(true);
+                }
+                free -= words;
+                Ok(words == 0)
+            })
+            .collect()
+    }
+
+    // clang and rustc align every record on the stack to 4
+    fn gcc_x86_stack_align(&self, ty: &Type) -> u64 {
+        let align = self.natural_align(ty).unwrap_or(1);
+        if align >= 16 && self.holds_sse_value(ty) {
+            align
+        } else {
+            4
+        }
+    }
+
+    fn holds_sse_value(&self, ty: &Type) -> bool {
+        if self.natural_align(ty).is_none_or(|align| align < 16) {
+            return false;
+        }
+        match self.types.unaliased(ty) {
+            Type::Vector { .. } => true,
+            Type::Numeric(NumericType::Float(format))
+            | Type::Complex(NumericType::Float(format)) => {
+                matches!(format, FloatType::F128 | FloatType::D128)
+            }
+            Type::Array { element, .. } => self.holds_sse_value(&element),
+            Type::Defined(id) => match &self.types.definitions[id.0 as usize].kind {
+                TypeDefinitionKind::Record {
+                    fields: Some(fields),
+                    ..
+                } => fields.iter().any(|field| self.holds_sse_value(&field.ty)),
+                _ => false,
+            },
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "gcc raises stack alignment only for 16-byte floats, vectors and the arrays and records holding them"
+            )]
+            _ => false,
+        }
     }
 
     fn gcc_this_register(
@@ -2145,7 +2270,10 @@ impl<'a> AbiClassifier<'a> {
         convention: AbiConvention,
     ) -> Result<AbiPass, ResolveError> {
         let Type::Vector {
-            element, scalable, ..
+            element,
+            lanes,
+            scalable,
+            ..
         } = &operand.ty
         else {
             return Err(ResolveError::Internal("vector ABI of non-vector type"));
@@ -2180,6 +2308,20 @@ impl<'a> AbiClassifier<'a> {
             }
             AbiConvention::SysV64 if size > register_bytes && !result => AbiPass::ByValue { align },
             AbiConvention::SysV64 => AbiPass::Direct,
+            AbiConvention::X86Cdecl if size == 8 && self.types.flavor().is_gcc() => {
+                AbiPass::Coerce(vec![if self.target.isa.function_satisfies(
+                    self.target.family,
+                    self.features,
+                    "mmx",
+                ) {
+                    AbiChunk::Vector {
+                        element,
+                        lanes: *lanes,
+                    }
+                } else {
+                    AbiChunk::Integer(64)
+                }])
+            }
             // an eight-byte vector of narrow integer lanes is an MMX type, which
             // i686 passes as an integer to keep MMX registers out of the ABI
             AbiConvention::X86Cdecl

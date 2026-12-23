@@ -1532,10 +1532,11 @@ impl<'m> ModuleLowerer<'m> {
                     && self.tables.is_unlowered_builtin(function.value.id)
                 || self.tables.extern_bridges_long_double(function)
                     && !function.symbol.weak
-                    && function
-                        .abi
-                        .as_ref()
-                        .is_none_or(|abi| abi.calling == ir::CallConv::C && !abi.sse_regparm)
+                    && function.abi.as_ref().is_none_or(|abi| {
+                        abi.calling == ir::CallConv::C
+                            && !abi.sse_regparm
+                            && abi.stack_padding.is_empty()
+                    })
                 || self
                     .tables
                     .builtin_name(function.value.id)
