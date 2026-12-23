@@ -4677,8 +4677,14 @@ impl TypeResolver {
             .zip(&laid_out.positions)
             .map(|(member, &position)| bits(member).then_some(position))
             .collect();
-        let (bit_units, field_units) =
-            bit_field_units(kind, fields, &bit_offsets, &unit_sizes, rules.ms_struct);
+        let (bit_units, field_units) = bit_field_units(
+            kind,
+            fields,
+            &bit_offsets,
+            &unit_sizes,
+            laid_out.size,
+            rules.ms_struct,
+        );
         let underaligned = underaligned_fields(&naturals, &offsets, align);
         let member_align = members
             .iter()
@@ -4862,7 +4868,7 @@ impl TypeResolver {
         let size = align_up(end_bits.div_ceil(8), aggregate_align)?;
         let underaligned = underaligned_fields(&naturals, &offsets, aggregate_align);
         let (bit_units, field_units) =
-            bit_field_units(kind, fields, &bit_offsets, &unit_sizes, ms_struct);
+            bit_field_units(kind, fields, &bit_offsets, &unit_sizes, size, ms_struct);
         Ok((
             RecordLayout {
                 size,
@@ -5101,7 +5107,7 @@ impl TypeResolver {
             };
         }
         let (bit_units, field_units) =
-            bit_field_units(kind, fields, &bit_offsets, &unit_sizes, true);
+            bit_field_units(kind, fields, &bit_offsets, &unit_sizes, size, true);
         let underaligned = underaligned_fields(&naturals, &offsets, alignment);
         Ok((
             RecordLayout {
@@ -5350,6 +5356,7 @@ fn bit_field_units(
     fields: &[crate::ast::Span<Field>],
     bit_offsets: &[Option<u64>],
     unit_sizes: &[u64],
+    record_size: u64,
     discrete: bool,
 ) -> (Vec<BitFieldUnit>, Vec<Option<usize>>) {
     let mut bit_units: Vec<BitFieldUnit> = Vec::new();
@@ -5367,7 +5374,7 @@ fn bit_field_units(
             if kind == TagKind::Union || prior_end.is_none_or(|tail| *position >= tail) {
                 bit_units.push(BitFieldUnit {
                     offset: position / 8,
-                    size: *unit_size,
+                    size: (*unit_size).min(record_size - position / 8),
                 });
                 prior_end = Some(position + unit_size * 8);
             }

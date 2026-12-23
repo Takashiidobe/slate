@@ -1724,6 +1724,9 @@ impl<'a> AbiClassifier<'a> {
                         _ => AbiPass::NativeC,
                     }
                 } else {
+                    let align = self
+                        .aapcs32_member_alignment(record, result, convention)
+                        .map_or(align, |members| members as u32);
                     aapcs_record(size, align, c, result, convention)
                 }
             }
@@ -1735,12 +1738,12 @@ impl<'a> AbiClassifier<'a> {
     }
 
     // AAPCS aligns an argument to its members, rustc to the record's own alignment
-    fn aapcs32_member_chunks(
+    fn aapcs32_member_alignment(
         &self,
         record: &AbiRecord<'_>,
         result: bool,
         convention: AbiConvention,
-    ) -> Option<AbiPass> {
+    ) -> Option<u64> {
         let atomic = record.atomic && !self.types.flavor().is_gcc();
         if result
             || atomic
@@ -1752,7 +1755,16 @@ impl<'a> AbiClassifier<'a> {
         {
             return None;
         }
-        let members = self.types.member_alignment(record.ty)?;
+        self.types.member_alignment(record.ty)
+    }
+
+    fn aapcs32_member_chunks(
+        &self,
+        record: &AbiRecord<'_>,
+        result: bool,
+        convention: AbiConvention,
+    ) -> Option<AbiPass> {
+        let members = self.aapcs32_member_alignment(record, result, convention)?;
         if members < 8 && record.align < 8
             || members >= 8 && record.align >= 8 && self.has_doubleword_field(record)
         {
