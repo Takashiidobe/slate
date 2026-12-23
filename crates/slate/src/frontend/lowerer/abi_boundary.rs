@@ -583,7 +583,7 @@ impl Tables<'_> {
         if self.target.family == TargetFamily::Arm32
             && let ir::AbiPass::Coerce(chunks) = pass
             && let [ir::AbiChunk::Integer(width), ..] = chunks.as_slice()
-            && (*width == 64) != (align >= 8)
+            && ((*width == 64) != (align >= 8) || align > 16)
         {
             let prim = if *width == 64 { Prim::U64 } else { Prim::U32 };
             return Some(StandIn {

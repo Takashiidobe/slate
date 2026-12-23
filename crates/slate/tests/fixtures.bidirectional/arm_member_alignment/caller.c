@@ -28,5 +28,8 @@ int caller_main(void) {
     packed_bits packed_bits_value = {11, 12};
     printf("packed_bits %d\n", take_packed_bits(1, packed_bits_value, 7));
     printf("packed_bits_soft %d\n", take_packed_bits_soft(1, packed_bits_value, 7));
+    wide_bits wide_bits_value = {.a = 11, .b = 12};
+    printf("wide_bits %d\n", take_wide_bits(1, wide_bits_value, 7));
+    printf("wide_bits_soft %d\n", take_wide_bits_soft(1, wide_bits_value, 7));
     return 0;
 }

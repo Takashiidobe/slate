@@ -44,6 +44,12 @@ typedef struct __attribute__((packed)) {
     int b;
 } packed_bits;
 
+typedef struct __attribute__((aligned(32))) {
+    int a : 9;
+    long long : 0;
+    int b;
+} wide_bits;
+
 #define SOFT __attribute__((pcs("aapcs")))
 
 int take_over_aligned(int lead, over_aligned value, int tail);
@@ -64,3 +70,5 @@ int take_padded_double(double lead, padded_double value, int tail);
 SOFT int take_padded_double_soft(double lead, padded_double value, int tail);
 int take_packed_bits(int lead, packed_bits value, int tail);
 SOFT int take_packed_bits_soft(int lead, packed_bits value, int tail);
+int take_wide_bits(int lead, wide_bits value, int tail);
+SOFT int take_wide_bits_soft(int lead, wide_bits value, int tail);

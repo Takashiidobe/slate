@@ -288,10 +288,15 @@ impl Parser<'_> {
             "aapcs32_hard_float" => crate::AbiConvention::Aapcs32HardFloat,
             other => return Err(self.cur.error(format!("unknown ABI convention `{other}`"))),
         };
-        let calling = if self.cur.peek("(")
-            || self.cur.peek("regparm=")
-            || self.cur.peek_word("sseregparm")
-        {
+        let facts = [
+            "(",
+            "regparm=",
+            "sseregparm",
+            "result_register",
+            "skipped_registers=",
+            "vfp_order=",
+        ];
+        let calling = if facts.iter().any(|fact| self.cur.peek(fact)) {
             CallConv::C
         } else {
             self.call_conv()?

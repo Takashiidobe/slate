@@ -71,3 +71,11 @@ int take_packed_bits(int lead, packed_bits value, int tail) {
 SOFT int take_packed_bits_soft(int lead, packed_bits value, int tail) {
     return lead * 1000 + ((int)value.a + value.b * 3) * 10 + tail;
 }
+
+int take_wide_bits(int lead, wide_bits value, int tail) {
+    return lead * 1000 + (value.a + value.b * 3) * 10 + tail;
+}
+
+SOFT int take_wide_bits_soft(int lead, wide_bits value, int tail) {
+    return lead * 1000 + (value.a + value.b * 3) * 10 + tail;
+}
