@@ -3,14 +3,14 @@ use crate::ast::{
     Decl, DeclKind, Declaration, Expr, ExprKind, FloatControl, FloatControlOption,
     FunctionDefinition, MsStructAction, NodeId, Pragma, PragmaKind, PragmaStackAction, SehHandler,
     StdcPragmaOption, StdcPragmaValue, Stmt, StmtKind, TagId, TagSpecifier, TranslationUnit,
-    TypeSpecifier,
+    TypeSpecifier, storage_order,
 };
 use crate::compiler_args::{CompilerFlavor, LanguageStandard};
 use crate::compiler_options::ComplexMethod;
 use crate::ir::{
     Contraction, Exceptions, FloatingSemantics, Rounding, SymbolAttributes, Visibility,
 };
-use crate::target_info::TargetFamily;
+use crate::target_info::{Endian, TargetFamily};
 use crate::visit::{self, Visitor};
 use foldhash::{HashMap, HashSet};
 use std::convert::Infallible;
@@ -19,6 +19,7 @@ use std::convert::Infallible;
 pub struct Pragmas {
     pack: HashMap<TagId, u64>,
     ms_struct: HashSet<TagId>,
+    storage_order: HashMap<TagId, Endian>,
     visibility: HashMap<String, Visibility>,
     weak: HashMap<String, Option<String>>,
     renamed: HashMap<String, String>,
@@ -44,6 +45,10 @@ impl Pragmas {
 
     pub fn linker_options(&self) -> &[String] {
         &self.linker_options
+    }
+
+    pub fn storage_order(&self, tag: TagId) -> Option<Endian> {
+        self.storage_order.get(&tag).copied()
     }
 
     pub fn is_ms_struct(&self, tag: TagId) -> bool {
@@ -277,6 +282,7 @@ pub fn collect(unit: &TranslationUnit) -> Pragmas {
         pack: initial_pack,
         pack_stack: Vec::new(),
         ms_struct: false,
+        storage_order: None,
         visibility: Vec::new(),
         gcc_target: Vec::new(),
         gcc_target_stack: Vec::new(),
@@ -391,6 +397,7 @@ struct Walk<'a> {
     pack: Option<u64>,
     pack_stack: Vec<(Option<String>, Option<u64>)>,
     ms_struct: bool,
+    storage_order: Option<Endian>,
     visibility: Vec<Visibility>,
     gcc_target: Vec<String>,
     gcc_target_stack: Vec<Vec<String>>,
@@ -460,6 +467,15 @@ impl Walk<'_> {
             PragmaKind::Opaque(text) => {
                 if self.unit.dialect.flavor().is_gcc() {
                     self.gcc_options(text);
+                    if let Some(order) = text.strip_prefix("scalar_storage_order ") {
+                        let order: String = order.split_whitespace().collect();
+                        match order.as_str() {
+                            "default" => self.storage_order = None,
+                            order => {
+                                self.storage_order = storage_order(order).or(self.storage_order);
+                            }
+                        }
+                    }
                 }
                 if self.unit.dialect.flavor() == CompilerFlavor::Msvc {
                     let undecorated = |symbol: &str| {
@@ -724,6 +740,9 @@ impl Visitor for TagCollector<'_, '_> {
             }
             if self.walk.ms_struct {
                 self.walk.pragmas.ms_struct.insert(*id);
+            }
+            if let Some(order) = self.walk.storage_order {
+                self.walk.pragmas.storage_order.insert(*id, order);
             }
             if let Some(tag) = self.unit.tag(*id) {
                 visit::walk_tag_definition(self, tag)?;

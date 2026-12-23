@@ -122,6 +122,7 @@ fn general_use(attribute: &Attribute) -> Use {
         | Attribute::Packed
         | Attribute::MsStruct
         | Attribute::GccStruct
+        | Attribute::ScalarStorageOrder(_)
         | Attribute::ThreadLocal
         | Attribute::Common
         | Attribute::NoCommon => Use::Layout,
@@ -130,7 +131,6 @@ fn general_use(attribute: &Attribute) -> Use {
         Attribute::AddressSpace(_) => Use::Ignored,
         Attribute::Cleanup(_) => Use::Ignored,
         Attribute::CountedBy(_) | Attribute::BoundedBy(_) => Use::Ignored,
-        Attribute::ScalarStorageOrder(_) => Use::Ignored,
         Attribute::TransparentUnion => Use::Ignored,
         Attribute::CodeSeg(_) => Use::Unimplemented("code segment attribute"),
         Attribute::Invalid { .. } => Use::Rejected("invalid attribute"),

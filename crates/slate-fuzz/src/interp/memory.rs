@@ -131,6 +131,12 @@ pub(crate) fn record_layout<'m>(
         TypeDefinitionKind::Record {
             layout: Some(layout),
             ..
+        } if layout.reverse_order.is_some() => {
+            unsupported(format!("record @type{} in reverse storage order", id.0))
+        }
+        TypeDefinitionKind::Record {
+            layout: Some(layout),
+            ..
         } => Ok(layout),
         _ => unsupported(format!("record @type{} without layout", id.0)),
     }

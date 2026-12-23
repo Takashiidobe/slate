@@ -91,7 +91,7 @@ main (int argc, char *argv[])
 // DEFAULT-NEXT:     type @type[[TYPE_BE:[0-9]+]] BE = struct {
 // DEFAULT-NEXT:         field0 i: i32;
 // DEFAULT-NEXT:         field1 j: i32;
-// DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
+// DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4], order=big];
 // DEFAULT-NEXT:     global %[[VALUE_gle:[0-9]+]] gle: @type[[TYPE_LE]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_gbe:[0-9]+]] gbe: @type[[TYPE_BE]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fill:[0-9]+]] @fill() -> void [linkage=external] [fallthrough=ret_void] {

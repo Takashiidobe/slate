@@ -158,7 +158,7 @@ without resolving names:
 - `general_use` is exhaustive over `Attribute`.
 - `IgnoredMode` (gcc `mode` with a non-identifier argument) is `Inapplicable` on
   every subject: "'mode' attribute ignored".
-- `Ignored` includes `mode`, `address_space`, `cleanup`, `scalar_storage_order`,
+- `Ignored` includes `mode`, `address_space`, `cleanup`,
   `transparent_union` (the calling convention is not modeled; a call needing it
   fails in argument conversion). `Ignored` only means no symbol or layout
   effect; `cleanup` has its own consumer, and `uninitialized` on an automatic

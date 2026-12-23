@@ -1503,6 +1503,9 @@ impl fmt::Display for DisplayModule<'_> {
                                 .collect();
                             write!(f, ", underaligned={fields:?}")?;
                         }
+                        if let Some(order) = layout.reverse_order {
+                            write!(f, ", order={}", order.as_str())?;
+                        }
                         f.write_str("]")?;
                     }
                 }

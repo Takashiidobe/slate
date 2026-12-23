@@ -680,7 +680,7 @@ Attribute = (* no arguments *)
           | "Annotate(" string ")" | "Target(" string ")"
           | "Alias(" string ")" | "WeakRef(" opt<string> ")"
           | "Cleanup(" expr ")" | "Ifunc(" string ")"
-          | "TlsModel(" string ")" | "ScalarStorageOrder(" string ")"
+          | "TlsModel(" string ")" | "ScalarStorageOrder(" ( "Big" | "Little" ) ")"
           | "Optimize(" vec<string> ")" | "CpuDispatch(" vec<string> ")"
           | "CpuSpecific(" vec<string> ")" | "TargetClones(" vec<string> ")"
           | "Availability(" vec<string> ")" | "Format(" vec<string> ")"

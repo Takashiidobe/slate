@@ -3662,7 +3662,16 @@ impl Elaborator<'_> {
                     ms_struct,
                     max_field_alignment,
                 };
-                let (layout, field_alignments) = if self.flavor().is_gcc() {
+                let storage_order = tag
+                    .attributes
+                    .iter()
+                    .rev()
+                    .find_map(|attribute| match attribute.value {
+                        Attribute::ScalarStorageOrder(order) => Some(order),
+                        _ => None,
+                    })
+                    .or_else(|| self.pragmas.storage_order(tag.id));
+                let (mut layout, field_alignments) = if self.flavor().is_gcc() {
                     let (layout, field_alignments, members, shape) = self.layout_gcc_record(
                         tag.kind,
                         &fields,
@@ -3686,6 +3695,8 @@ impl Elaborator<'_> {
                     self.member_alignments.insert(id, members);
                     (layout, field_alignments)
                 };
+                layout.reverse_order =
+                    storage_order.filter(|&order| order != self.dialect.target().endian);
                 self.record_fields.insert(id, field_types);
                 self.field_counters.insert(id, counters);
                 self.field_alignments.insert(id, field_alignments);
@@ -4705,6 +4716,7 @@ impl TypeResolver {
                 bit_units,
                 field_units,
                 underaligned,
+                reverse_order: None,
             },
             laid_out.alignments,
             member_align,
@@ -4879,6 +4891,7 @@ impl TypeResolver {
                 bit_units,
                 field_units,
                 underaligned,
+                reverse_order: None,
             },
             field_alignments,
             member_align,
@@ -5119,6 +5132,7 @@ impl TypeResolver {
                 bit_units,
                 field_units,
                 underaligned,
+                reverse_order: None,
             },
             field_alignments,
         ))

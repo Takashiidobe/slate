@@ -2444,7 +2444,67 @@ impl Elaborator<'_> {
         if !typed.lvalue {
             return Err(ResolveError::Rejected("address of an rvalue"));
         }
+        if !self.ctypes.is_vector(typed.c)
+            && !self.ctypes.is_record(typed.c)
+            && self.ctypes.element(typed.c).is_none()
+            && self.in_reverse_order(operand)?
+        {
+            return Err(ResolveError::Rejected(
+                "cannot take address of scalar with reverse storage order",
+            ));
+        }
         Ok(())
+    }
+
+    fn in_reverse_order(&mut self, operand: &Expr) -> Result<bool, ResolveError> {
+        match &operand.value {
+            ExprKind::Paren(inner) => self.in_reverse_order(inner),
+            ExprKind::Member { base, field, arrow } => {
+                let base = if *arrow {
+                    let pointer = self.operand_type(base)?;
+                    self.ctypes.pointee(pointer)
+                } else {
+                    Some(self.expression_type(base)?)
+                };
+                Ok(base.is_some_and(|record| self.member_in_reverse_order(record, &field.value)))
+            }
+            ExprKind::Index { base, .. } => {
+                let array = self.typed(base)?;
+                Ok(self.ctypes.element(array.c).is_some() && self.in_reverse_order(base)?)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn member_in_reverse_order(&self, record: QualType, name: &str) -> bool {
+        let Some((mut path, ..)) = self.member_path(record, name) else {
+            return false;
+        };
+        path.pop();
+        let mut record = record;
+        for index in path {
+            let CTypeKind::Record { id, .. } = self.ctypes.canonical_kind(record) else {
+                return false;
+            };
+            let Some(&member) = self
+                .record_fields
+                .get(id)
+                .and_then(|fields| fields.get(index))
+            else {
+                return false;
+            };
+            record = member;
+        }
+        let CTypeKind::Record { id, .. } = self.ctypes.canonical_kind(record) else {
+            return false;
+        };
+        matches!(
+            &self.definitions[id.0 as usize].kind,
+            TypeDefinitionKind::Record {
+                layout: Some(layout),
+                ..
+            } if layout.reverse_order.is_some()
+        )
     }
 
     fn register_rooted(&mut self, operand: &Expr) -> bool {

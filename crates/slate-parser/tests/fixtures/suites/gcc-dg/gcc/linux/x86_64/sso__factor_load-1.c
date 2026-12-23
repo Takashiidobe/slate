@@ -99,11 +99,11 @@ int main()
 // DEFAULT-NEXT:     type @type[[TYPE_S1:[0-9]+]] S1 = struct {
 // DEFAULT-NEXT:         field0 a: i32;
 // DEFAULT-NEXT:         field1 v: i32;
-// DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
+// DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4], order=big];
 // DEFAULT-NEXT:     type @type[[TYPE_U1:[0-9]+]] U1 = union {
 // DEFAULT-NEXT:         field0 s: @type[[TYPE_S1]];
 // DEFAULT-NEXT:         field1 i: array<i32, 2>;
-// DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 0]];
+// DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 0], order=big];
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_a:[0-9]+]] a: ptr<void>, %[[VALUE_b:[0-9]+]] b: bool, %[[VALUE_bb:[0-9]+]] bb: bool) -> i32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if read<bool>(%[[VALUE_b]])
 // DEFAULT-NEXT:             {

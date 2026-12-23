@@ -63,7 +63,7 @@ int main(void) {
 // DEFAULT-NEXT:         field0 pad: array<u16, 1>;
 // DEFAULT-NEXT:         field1 a: u8;
 // DEFAULT-NEXT:         field2 b: u8;
-// DEFAULT-NEXT:     } [size=4, align=2, offsets=[0, 2, 3]];
+// DEFAULT-NEXT:     } [size=4, align=2, offsets=[0, 2, 3], order=big];
 // DEFAULT-NEXT:     type @type[[TYPE_t_be:[0-9]+]] t_be = @type[[TYPE_be]];
 // DEFAULT-NEXT:     type @type[[TYPE_le:[0-9]+]] le = struct {
 // DEFAULT-NEXT:         field0 pad: array<u16, 3>;

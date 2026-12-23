@@ -68,7 +68,7 @@ int main(void) {
 // DEFAULT-NEXT:         field0 field0: u64 : 29;
 // DEFAULT-NEXT:         field1 field1: u64 : 4;
 // DEFAULT-NEXT:         field2 field2: u64 : 31;
-// DEFAULT-NEXT:     } [size=8, align=8, offsets=[0, 3, 4], bit_offsets=[Some(0), Some(29), Some(33)], bit_units=[(0, 8)], field_units=[Some(0), Some(0), Some(0)]];
+// DEFAULT-NEXT:     } [size=8, align=8, offsets=[0, 3, 4], bit_offsets=[Some(0), Some(29), Some(33)], bit_units=[(0, 8)], field_units=[Some(0), Some(0), Some(0)], order=big];
 // DEFAULT-NEXT:     type @type[[TYPE_struct1:[0-9]+]] struct1 = @type[[TYPE0]];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

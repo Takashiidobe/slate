@@ -1,6 +1,6 @@
 use super::{Annotations, BindingId, Type, Value};
 use crate::ast::{NodeId, Span};
-use crate::target_info::StorageLayout;
+use crate::target_info::{Endian, StorageLayout};
 use custom_debug::Debug as CustomDebug;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -49,6 +49,8 @@ pub struct RecordLayout {
     pub field_units: Vec<Option<usize>>,
     #[debug(skip_if = none_set)]
     pub underaligned: Vec<bool>,
+    #[debug(skip_if = Option::is_none)]
+    pub reverse_order: Option<Endian>,
 }
 
 impl RecordLayout {

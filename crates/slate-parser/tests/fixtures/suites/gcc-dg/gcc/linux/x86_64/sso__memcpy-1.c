@@ -91,7 +91,7 @@ int main(void)
 // DEFAULT-NEXT:     type @type[[TYPE0:[0-9]+]] = union {
 // DEFAULT-NEXT:         field0 val: u32 [c="uint32_t"];
 // DEFAULT-NEXT:         field1 v: array<u8, 4> [c="uint8_t[4]"];
-// DEFAULT-NEXT:     } [size=4, align=4, offsets=[0, 0]];
+// DEFAULT-NEXT:     } [size=4, align=4, offsets=[0, 0], order=big];
 // DEFAULT-NEXT:     type @type[[TYPE_upal_u32be_t:[0-9]+]] upal_u32be_t = @type[[TYPE0]];
 // DEFAULT-NEXT:     type @type[[TYPE1:[0-9]+]] = union {
 // DEFAULT-NEXT:         field0 val: u32 [c="uint32_t"];

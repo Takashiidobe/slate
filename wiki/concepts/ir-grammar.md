@@ -225,7 +225,8 @@ record_layout = "[size=" int ", align=" int ", offsets=" int_list
                 [ ", bit_offsets=" "[" opt_int { ", " opt_int } "]" ]
                 [ ", bit_units=" "[" [ unit { ", " unit } ] "]" ]
                 [ ", field_units=" "[" opt_int { ", " opt_int } "]" ]
-                [ ", underaligned=" int_list ] "]" ;
+                [ ", underaligned=" int_list ]
+                [ ", order=" ( "big" | "little" ) ] "]" ;
 unit          = "(" int ", " int ")" ;                        (* byte offset, size *)
 enumerators   = "{" { binding c_identifier "=" value { metadata } ";" } "}" ;
 ```
@@ -236,7 +237,9 @@ enumerators   = "{" { binding c_identifier "=" value { metadata } ";" } "}" ;
 - `offsets` has one byte offset per field. `bit_offsets` and `field_units` are
   per field (`None` for ordinary fields); `bit_units` are the byte extents of
   bit-field storage units. `underaligned` lists the fields whose offset or
-  record alignment is below their type's alignment (omitted when none).
+  record alignment is below their type's alignment (omitted when none). `order`
+  is the record's scalar storage order, printed only when it is the reverse of
+  the target's `endian`.
 - The enum's `: type` is its resolved underlying integer type.
 
 ## Globals

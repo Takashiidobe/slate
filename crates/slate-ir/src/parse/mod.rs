@@ -576,6 +576,7 @@ impl<'a> Parser<'a> {
             bit_units: Vec::new(),
             field_units: vec![None; count],
             underaligned: vec![false; count],
+            reverse_order: None,
         };
         while self.cur.eat(",") {
             match self.cur.word()? {
@@ -615,6 +616,16 @@ impl<'a> Parser<'a> {
                         }
                         layout.underaligned[index] = true;
                     }
+                }
+                "order" => {
+                    self.cur.expect("=")?;
+                    layout.reverse_order = Some(match self.cur.word()? {
+                        "big" => Endian::Big,
+                        "little" => Endian::Little,
+                        other => {
+                            return Err(self.cur.error(format!("unknown storage order `{other}`")));
+                        }
+                    });
                 }
                 other => {
                     return Err(self

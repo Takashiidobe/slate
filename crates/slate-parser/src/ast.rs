@@ -2,6 +2,7 @@ use crate::const_expr::{
     AssignOp, BinaryOp, CharLiteral, FloatLiteral, IntegerLiteral, PostfixOp, StringLiteral,
     UnaryOp,
 };
+use crate::target_info::Endian;
 use custom_debug::Debug as CustomDebug;
 pub use slate_ir::ast::*;
 use std::sync::Arc;
@@ -870,7 +871,7 @@ pub enum Attribute {
     ExtVectorType(Expr),
     NeonVectorType(Expr),
     ArmSveVectorBits(Expr),
-    ScalarStorageOrder(String),
+    ScalarStorageOrder(Endian),
     TransparentUnion,
     Format(Vec<String>),
     FormatArg(Vec<String>),
@@ -900,6 +901,14 @@ pub enum Attribute {
         name: String,
         arguments: Vec<String>,
     },
+}
+
+pub(crate) fn storage_order(name: &str) -> Option<Endian> {
+    match name {
+        "big-endian" => Some(Endian::Big),
+        "little-endian" => Some(Endian::Little),
+        _ => None,
+    }
 }
 
 #[derive(CustomDebug, Clone, PartialEq)]

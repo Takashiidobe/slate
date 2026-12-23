@@ -615,6 +615,7 @@ fn parse_attribute_value(
             })
         }
         "scalar_storage_order" => Ok(string_argument()
+            .and_then(|order| storage_order(&order))
             .map(Attribute::ScalarStorageOrder)
             .unwrap_or_else(|| invalid_attribute(name, arguments))),
         "transparent_union" if arguments.is_empty() => Ok(Attribute::TransparentUnion),

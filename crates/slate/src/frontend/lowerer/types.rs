@@ -556,6 +556,9 @@ impl FunctionLowerer<'_, '_> {
                 _ => Err(unsupported_record(name, "layout")),
             };
         };
+        if layout.reverse_order.is_some() {
+            return Err(unsupported_record(name, "reverse scalar storage order"));
+        }
         let pack = self.record_pack(name, fields, layout)?;
         let byte_layout = layout.needs_byte_members(fields, |ty| {
             self.tables.storage_of(ty).map(|(_, align)| align)

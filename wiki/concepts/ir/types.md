@@ -13,6 +13,7 @@
   - [Variably modified members](#variably-modified-members)
   - [Alignment](#alignment)
   - [`#pragma pack` and `ms_struct`](#pragma-pack-and-ms_struct)
+  - [Scalar storage order](#scalar-storage-order)
   - [Microsoft record layout](#microsoft-record-layout)
 - [Deduced and derived declarator
   types](#deduced-and-derived-declarator-types)
@@ -372,6 +373,34 @@ constant size"), and so does the clang flavor.
     without a user alignment align to 8 as types and 4 as fields. `ms_struct`
     reads the type alignment, `_Alignof` reports the field one;
   - `-fpack-struct=N` caps zero-width bit-fields, `#pragma pack` doesn't.
+
+### Scalar storage order
+
+gcc only: `__attribute__((scalar_storage_order("big-endian"|"little-endian")))`
+on a record definition, or `#pragma scalar_storage_order
+big-endian|little-endian|default` before it (the attribute wins).
+
+- `RecordLayout::reverse_order` (printed `order=big`) is set only when the order
+  differs from the target's. A record in the target's own order is an ordinary
+  record.
+- The fact is on the record, not on places or fields. A consumer that touches
+  memory derives it from the place: `fieldN`, `bitfieldN`, their `real`/`imag`
+  parts, and elements reached through `array_decay` of an array member, at any
+  depth.
+- It covers integers, `bool`, enums, `_BitInt`, floats, and each complex part.
+  Pointers, vectors, and nested records keep their own order.
+- `offsets`, `bit_offsets`, `bit_units`, and field alignment do not change. In a
+  reverse-order record `bit_offsets` and a place's `bits` count from the most
+  significant bit of the first byte when `order=big`, and from the least
+  significant when `order=little`.
+- Values and initializers are in value order: `field0 = const<i32>(1)` is 1.
+- Taking the address of a scalar member or element is an error, so no
+  `addr_of` names reverse-order storage. An array member still decays; gcc warns,
+  and an access through the resulting pointer is not swapped.
+- Limits: gcc leaves some accesses written as pointer arithmetic on the member
+  unswapped (`*(s.a + i)` but not `s.a[i]`), with the same warning. The IR does
+  not tell the two apart. `typeof(s.a)` drops the order that gcc keeps.
+- Fixtures: `gcc/linux/x86_64/scalar_storage_order*.c`.
 
 ### Microsoft record layout
 
