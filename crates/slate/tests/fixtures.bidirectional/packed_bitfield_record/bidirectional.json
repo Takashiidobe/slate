@@ -1,0 +1,1 @@
+{"platforms": ["linux", "linux-gcc"], "args": ["-fpack-struct=4"]}

@@ -51,6 +51,24 @@ pub struct RecordLayout {
     pub underaligned: Vec<bool>,
 }
 
+impl RecordLayout {
+    pub fn needs_byte_members(
+        &self,
+        fields: &[Span<Field>],
+        natural_align: impl Fn(&Type) -> Option<u64>,
+    ) -> bool {
+        self.underaligned.contains(&true)
+            && fields
+                .iter()
+                .zip(&self.offsets)
+                .filter(|(field, _)| field.bit_width.is_none())
+                .any(|(field, offset)| {
+                    natural_align(&field.ty)
+                        .is_some_and(|align| !offset.is_multiple_of(align.min(self.align)))
+                })
+    }
+}
+
 fn none_set(values: &[bool]) -> bool {
     !values.contains(&true)
 }

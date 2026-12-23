@@ -5,7 +5,7 @@ use crate::ast::Span;
 use crate::compiler_args::CompilerFlavor;
 use crate::ir::{
     AbiChunk, AbiConvention, AbiPass, AbiSignature, CallConv, Field, FloatType, NumericType,
-    RecordKind, TargetFeature, Type, TypeDefinitionKind, VaClass, VaPassing, Value,
+    RecordKind, RecordLayout, TargetFeature, Type, TypeDefinitionKind, VaClass, VaPassing, Value,
 };
 use crate::target_info::{StructReturn, TargetInfo, TargetOs};
 
@@ -153,7 +153,7 @@ impl<'a> AbiClassifier<'a> {
             });
         }
         let mut leaves = Vec::new();
-        if layout.size_bytes > 16 || !self.sysv_leaves(ty, 0, false, &mut leaves)? {
+        if layout.size_bytes > 16 || !self.sysv_leaves(ty, 0, LeafView::C, &mut leaves)? {
             return Ok(VaPassing::Memory);
         }
         Ok(match sysv_classify(&leaves, layout.size_bytes, false) {
@@ -1387,7 +1387,7 @@ impl<'a> AbiClassifier<'a> {
             return Ok(AbiPass::NativeC);
         };
         let mut rust_leaves = Vec::new();
-        if !self.sysv_leaves(record.ty, 0, true, &mut rust_leaves)? {
+        if !self.sysv_leaves(record.ty, 0, LeafView::Rust, &mut rust_leaves)? {
             return Ok(AbiPass::NativeC);
         }
         Ok(
@@ -1446,7 +1446,7 @@ impl<'a> AbiClassifier<'a> {
         result: bool,
     ) -> Result<Option<SysvShape>, ResolveError> {
         let mut leaves = Vec::new();
-        if !self.sysv_leaves(ty, 0, false, &mut leaves)? {
+        if !self.sysv_leaves(ty, 0, LeafView::C, &mut leaves)? {
             return Ok(None);
         }
         Ok(if flexible_in_memory {
@@ -1460,15 +1460,16 @@ impl<'a> AbiClassifier<'a> {
         &self,
         ty: &Type,
         offset: u64,
-        rust_view: bool,
+        view: LeafView,
         leaves: &mut Vec<SysvLeaf>,
     ) -> Result<bool, ResolveError> {
         let size = || -> Result<u64, ResolveError> {
             Ok(self.types.qualified_storage(ty.clone(), false)?.size_bytes)
         };
+        let erased = view == LeafView::RustErased;
         match ty {
             Type::Numeric(NumericType::Float(format)) | Type::Imaginary(format) => {
-                let kind = if rust_view && !is_rust_float(NumericType::Float(*format)) {
+                let kind = if view.is_integer(*format) {
                     SysvLeafKind::Integer
                 } else {
                     SysvLeafKind::Float(*format)
@@ -1477,6 +1478,7 @@ impl<'a> AbiClassifier<'a> {
                     offset,
                     size: size()?,
                     kind,
+                    erased,
                 });
             }
             Type::Bool
@@ -1488,6 +1490,7 @@ impl<'a> AbiClassifier<'a> {
                     offset,
                     size: size()?,
                     kind: SysvLeafKind::Integer,
+                    erased,
                 });
             }
             Type::Complex(component) => {
@@ -1497,7 +1500,7 @@ impl<'a> AbiClassifier<'a> {
                     .qualified_storage(part.clone(), false)?
                     .size_bytes;
                 for index in 0..2 {
-                    if !self.sysv_leaves(&part, offset + index * part_size, rust_view, leaves)? {
+                    if !self.sysv_leaves(&part, offset + index * part_size, view, leaves)? {
                         return Ok(false);
                     }
                 }
@@ -1511,12 +1514,7 @@ impl<'a> AbiClassifier<'a> {
                     .qualified_storage((**element).clone(), false)?
                     .size_bytes;
                 for index in 0..*length {
-                    if !self.sysv_leaves(
-                        element,
-                        offset + index * element_size,
-                        rust_view,
-                        leaves,
-                    )? {
+                    if !self.sysv_leaves(element, offset + index * element_size, view, leaves)? {
                         return Ok(false);
                     }
                 }
@@ -1524,18 +1522,25 @@ impl<'a> AbiClassifier<'a> {
             Type::Array { length: None, .. } => {}
             Type::Defined(id) => match &self.types.definitions[id.0 as usize].kind {
                 TypeDefinitionKind::Alias(inner) => {
-                    return self.sysv_leaves(inner, offset, rust_view, leaves);
+                    return self.sysv_leaves(inner, offset, view, leaves);
                 }
                 TypeDefinitionKind::Enum { .. } => leaves.push(SysvLeaf {
                     offset,
                     size: size()?,
                     kind: SysvLeafKind::Integer,
+                    erased,
                 }),
                 TypeDefinitionKind::Record {
                     fields: Some(fields),
                     layout: Some(layout),
                     ..
                 } => {
+                    let member_view = |field: &Field| match view {
+                        LeafView::Rust if self.rust_erases_member(fields, layout, &field.ty) => {
+                            LeafView::RustErased
+                        }
+                        view => view,
+                    };
                     for (index, field) in fields.iter().enumerate() {
                         match (
                             field.bit_width,
@@ -1546,6 +1551,7 @@ impl<'a> AbiClassifier<'a> {
                                 offset: offset + bit_offset / 8,
                                 size: (bit_offset % 8 + u64::from(width)).div_ceil(8),
                                 kind: SysvLeafKind::BitField,
+                                erased,
                             }),
                             _ => {
                                 let Some(field_offset) = layout.offsets.get(index) else {
@@ -1554,7 +1560,7 @@ impl<'a> AbiClassifier<'a> {
                                 if !self.sysv_leaves(
                                     &field.ty,
                                     offset + field_offset,
-                                    rust_view,
+                                    member_view(field),
                                     leaves,
                                 )? {
                                     return Ok(false);
@@ -1573,6 +1579,48 @@ impl<'a> AbiClassifier<'a> {
             | Type::Function { .. } => return Ok(false),
         }
         Ok(true)
+    }
+
+    fn natural_align(&self, ty: &Type) -> Option<u64> {
+        let layout = self.types.qualified_storage(ty.clone(), false).ok()?;
+        Some(layout.alignment_bytes.into())
+    }
+
+    // rust cannot combine packed with align, so lowering spells these members as byte arrays
+    fn rust_erases_member(
+        &self,
+        fields: &[Span<Field>],
+        layout: &RecordLayout,
+        member: &Type,
+    ) -> bool {
+        layout.needs_byte_members(fields, |ty| self.natural_align(ty))
+            || (layout.underaligned.contains(&true) && self.rust_raises_align(member))
+    }
+
+    fn rust_raises_align(&self, ty: &Type) -> bool {
+        match ty {
+            Type::Numeric(NumericType::Float(FloatType::F80)) => true,
+            Type::Array { element, .. } => self.rust_raises_align(element),
+            Type::Defined(id) => match &self.types.definitions[id.0 as usize].kind {
+                TypeDefinitionKind::Alias(inner) => self.rust_raises_align(inner),
+                TypeDefinitionKind::Record {
+                    fields: Some(fields),
+                    layout: Some(layout),
+                    ..
+                } => {
+                    let members = fields
+                        .iter()
+                        .filter_map(|field| self.natural_align(&field.ty))
+                        .max()
+                        .unwrap_or(1);
+                    layout.align > members
+                        || layout.needs_byte_members(fields, |ty| self.natural_align(ty))
+                        || fields.iter().any(|field| self.rust_raises_align(&field.ty))
+                }
+                _ => false,
+            },
+            _ => false,
+        }
     }
 
     fn vector_abi(
@@ -1758,11 +1806,29 @@ impl HfaMembers {
     };
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LeafView {
+    C,
+    Rust,
+    RustErased,
+}
+
+impl LeafView {
+    fn is_integer(self, format: FloatType) -> bool {
+        match self {
+            Self::C => false,
+            Self::Rust => !is_rust_float(NumericType::Float(format)),
+            Self::RustErased => true,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 struct SysvLeaf {
     offset: u64,
     size: u64,
     kind: SysvLeafKind,
+    erased: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1840,6 +1906,7 @@ fn sysv_classify(leaves: &[SysvLeaf], size: u64, result: bool) -> Option<SysvSha
     let mut classes = vec![SysvClass::NoClass; words];
     for leaf in leaves {
         let natural = match leaf.kind {
+            _ if leaf.erased => 1,
             SysvLeafKind::BitField => 1,
             SysvLeafKind::Float(FloatType::F80) => 16,
             _ => leaf.size.max(1),

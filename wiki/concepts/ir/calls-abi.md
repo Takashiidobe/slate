@@ -110,6 +110,10 @@ over-aligned; `win64` records) agrees:
   vectors (`pair<f16>` = `<2 x half>`). A divergent record with a vector member
   stays `native_c`. HFA bases: every binary float on AArch64, only `f32`/`f64`
   on ARM32; GNU zero-size empty records are skipped.
+- The Rust side must describe the record as Slate lowers it. When a record needs
+  both `packed` and `align`, its members become byte arrays, which rustc sees as
+  aligned integers, while C sends the unaligned member to memory
+  (`RecordLayout::needs_byte_members`, `LeafView::RustErased`).
 - Fixtures: `tests/fixtures/*/*/*/abi_rust_divergence.c`.
 - Lowering of `sysv64` records: `byval`/`sret` becomes
   `slate_support::SysvMemory{align}<[u8; size - 3]>`, a same-size wrapper

@@ -557,16 +557,8 @@ impl FunctionLowerer<'_, '_> {
             };
         };
         let pack = self.record_pack(name, fields, layout)?;
-        let byte_layout = pack.is_some_and(|pack| {
-            fields
-                .iter()
-                .enumerate()
-                .filter(|(_, field)| field.bit_width.is_none())
-                .any(|(index, field)| {
-                    self.tables.storage_of(&field.ty).is_some_and(|(_, align)| {
-                        !layout.offsets[index].is_multiple_of(align.min(pack))
-                    })
-                })
+        let byte_layout = layout.needs_byte_members(fields, |ty| {
+            self.tables.storage_of(ty).map(|(_, align)| align)
         });
         let pack = pack.filter(|_| !byte_layout);
         let mut lowered = Vec::new();
