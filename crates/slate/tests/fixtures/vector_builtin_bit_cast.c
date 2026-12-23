@@ -117,7 +117,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{:02x}", bytes[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let scalar: f64 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 2>, f64>(
 // CHECK-NEXT:             *{

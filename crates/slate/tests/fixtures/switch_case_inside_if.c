@@ -91,12 +91,12 @@ int main(void) {
 // CHECK-NEXT:         print!("{}:{},{} ", status, lookup(status, 0), lookup(status, 1));
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     for x in 0i32..(4i32 + 1) {
 // CHECK-NEXT:         print!("{}:{},{} ", x, skip_into_else(x, 1), skip_into_else(x, -1));
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

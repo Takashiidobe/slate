@@ -158,7 +158,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{} ", out[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let z: core::arch::aarch64::int32x4x2_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vzipq_s32(
 // CHECK-NEXT:             core::arch::aarch64::vld1q_s32(r#in.as_mut_ptr() as *const i32),
@@ -171,7 +171,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{} ", out[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let built: core::arch::aarch64::int32x4x2_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::int32x4x2_t(
 // CHECK-NEXT:             core::arch::aarch64::vld1q_s32(r#in.as_mut_ptr().add(4) as *const i32),
@@ -183,7 +183,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{} ", out[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut bytes: [u8; 48] = [0u8; 48];
 // CHECK-NEXT:     for i in 0i32..48i32 {
 // CHECK-NEXT:         bytes[i as usize] = (i * 7) as u8;

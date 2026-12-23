@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{} ", i as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     println!("{} {}", 3.9f64 as u32, 4294967295.0f64 as u32);
 // CHECK-NEXT:     println!("{} {}", (200.7f64 as u8) as u32, (-100.5f64 as i8) as i32);
 // CHECK-NEXT:     println!("{} {}", (-32768.9f64 as i16) as i32, (65535.9f64 as u16) as i32);

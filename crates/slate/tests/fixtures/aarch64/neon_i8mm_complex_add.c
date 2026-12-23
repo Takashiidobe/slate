@@ -60,7 +60,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         print!(" {:02x}", b[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "bf16,bti,crc,dotprod,fcma,fhm,fp16,frintts,i8mm,jsconv,lse,rcpc,rdm")]

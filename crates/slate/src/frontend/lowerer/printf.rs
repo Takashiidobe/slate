@@ -1,4 +1,6 @@
-use slate_analysis::{PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix};
+use slate_analysis::{
+    PrintStream, PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix, RustPrinting,
+};
 use slate_ir::target_info::TargetOs;
 use slate_parser::ast::NodeId;
 
@@ -25,7 +27,7 @@ impl FunctionLowerer<'_, '_> {
         let outer = std::mem::take(&mut self.pending);
         let values = arguments
             .iter()
-            .skip(1)
+            .skip(plan.first_argument)
             .map(|argument| self.lower_call_argument(argument, true))
             .collect::<Result<Vec<_>>>();
         let mut lowered = std::mem::replace(&mut self.pending, outer);
@@ -34,12 +36,13 @@ impl FunctionLowerer<'_, '_> {
             PrintfPiece::Integer(integer) => Some(integer),
             PrintfPiece::Literal(_) => None,
         });
+        let arguments = &arguments[plan.first_argument..];
         let mut printed = Vec::with_capacity(values.len());
         for (index, (value, integer)) in values.into_iter().zip(integers).enumerate() {
             printed.push(match integer.cast {
                 Some(ty) => Expr::cast(value, self.lower_type(&ir::Type::Numeric(ty))?),
                 None if borrows_place(&value)
-                    && self.read_may_change(&arguments[index + 1], &arguments[index + 2..]) =>
+                    && self.read_may_change(&arguments[index], &arguments[index + 1..]) =>
                 {
                     Expr::Block(Box::new(rust::Block {
                         stmts: Vec::new(),
@@ -50,9 +53,12 @@ impl FunctionLowerer<'_, '_> {
             });
         }
         let print = print_macro(plan, printed);
-        let flushed = leaves_stdout_flushed(&print);
-        if self.tables.facts.c_stdout_pending() {
-            lowered.push(c_stdout_flush_stmt());
+        let flushed = plan.stream == PrintStream::Stderr || leaves_stdout_flushed(&print);
+        if self.tables.facts.stream_printing().of(plan.stream) == RustPrinting::AfterFlush {
+            lowered.push(match plan.stream {
+                PrintStream::Stdout => c_stdout_flush_stmt(),
+                PrintStream::Stderr => support_flush_stmt("__slate_flush_stderr"),
+            });
         }
         lowered.push(print);
         if !flushed {
@@ -116,10 +122,11 @@ pub(super) fn stdout_flush_stmt() -> Stmt {
 }
 
 pub(super) fn c_stdout_flush_stmt() -> Stmt {
-    Stmt::Expr(path_call(
-        &["slate_support", "__slate_flush_stdout"],
-        Vec::new(),
-    ))
+    support_flush_stmt("__slate_flush_stdout")
+}
+
+fn support_flush_stmt(function: &str) -> Stmt {
+    Stmt::Expr(path_call(&["slate_support", function], Vec::new()))
 }
 
 fn element_array(place: &ir::Place) -> Option<(NodeId, &ir::Place)> {
@@ -253,15 +260,23 @@ fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
             PrintfPiece::Integer(integer) => push_integer(&mut format, integer),
         }
     }
-    let name = if format.ends_with('\n') {
+    let line = format.ends_with('\n');
+    if line {
         format.pop();
-        "println"
-    } else {
-        "print"
+    }
+    let name = match (plan.stream, line) {
+        (PrintStream::Stdout, true) => "println",
+        (PrintStream::Stdout, false) => "print",
+        (PrintStream::Stderr, true) => "eprintln",
+        (PrintStream::Stderr, false) => "eprint",
     };
     Stmt::Expr(Expr::Macro {
         name: name.into(),
-        args: std::iter::once(Expr::Str(format)).chain(values).collect(),
+        args: (!format.is_empty())
+            .then_some(Expr::Str(format))
+            .into_iter()
+            .chain(values)
+            .collect(),
     })
 }
 

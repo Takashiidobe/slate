@@ -240,7 +240,7 @@ int main(void) {
 // CHECK-NEXT:             );
 // CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         }
-// CHECK-NEXT:         println!("");
+// CHECK-NEXT:         println!();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..6i32 {
 // CHECK-NEXT:         println!("local[{}]={}", i, local.0[i as usize]);

@@ -339,7 +339,7 @@ fn compare_seed_and_mutants(
                 )
             })
             .and_then(|actual| {
-                support::compare_runs(&expected, &actual, oracle.config.compare_stderr)
+                support::compare_runs(&expected, &actual, oracle.config.stderr_differs)
             });
         if let Err(error) = result {
             if case.name == "variant_0" {

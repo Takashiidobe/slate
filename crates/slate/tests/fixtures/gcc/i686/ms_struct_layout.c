@@ -696,7 +696,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_37 = __SlateRecord_ms_struct_layout_c_37::ZERO;
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_20 = __SlateRecord_ms_struct_layout_c_20::ZERO;
 // CHECK-NEXT:     unsafe {
@@ -727,7 +727,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_38 = __SlateRecord_ms_struct_layout_c_38::ZERO;
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_20 = __SlateRecord_ms_struct_layout_c_20::ZERO;
 // CHECK-NEXT:     unsafe {
@@ -760,7 +760,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_39 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_21 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -791,7 +791,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_40 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_22 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -822,7 +822,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_41 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_23 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -853,7 +853,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_42 = __SlateRecord_ms_struct_layout_c_42::ZERO;
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_24 = __SlateRecord_ms_struct_layout_c_24::ZERO;
 // CHECK-NEXT:     unsafe {
@@ -884,7 +884,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_43 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_25 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -917,7 +917,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_44 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_26 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -949,7 +949,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_45 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_27 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -982,7 +982,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_46 = __SlateRecord_ms_struct_layout_c_46::ZERO;
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_28 = __SlateRecord_ms_struct_layout_c_28::ZERO;
 // CHECK-NEXT:     unsafe {
@@ -1014,7 +1014,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_47 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_29 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -1048,7 +1048,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_48 = __SlateRecord_ms_struct_layout_c_48::ZERO;
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_30 = __SlateRecord_ms_struct_layout_c_30::ZERO;
 // CHECK-NEXT:     unsafe {
@@ -1083,7 +1083,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_49 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_31 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -1123,7 +1123,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_50 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_32 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -1166,7 +1166,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut placed: __SlateRecord_ms_struct_layout_c_51 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut value: __SlateRecord_ms_struct_layout_c_33 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
@@ -1197,7 +1197,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

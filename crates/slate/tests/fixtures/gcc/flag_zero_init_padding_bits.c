@@ -175,7 +175,7 @@ int main(void) {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut ap: __SlateAlign32<padded> = __SlateAlign32(padded::ZERO);
 // CHECK-NEXT:     {
 // CHECK-NEXT:         ap.0.c = 9i8;
@@ -200,7 +200,7 @@ int main(void) {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let lit: *mut nested = unsafe {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(*{
 // CHECK-NEXT:             [[SLATE_COMPOUND_0]].tag = 1i8;
@@ -233,7 +233,7 @@ int main(void) {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut n: nested = nested::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         n.tag = 1i8;
@@ -264,7 +264,7 @@ int main(void) {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

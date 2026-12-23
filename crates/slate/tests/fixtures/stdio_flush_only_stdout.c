@@ -164,8 +164,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn ordered() {
 // CHECK-NEXT:     println!("one");
-// CHECK-NEXT:     unsafe { slate_support::fputs(c"two\n".as_ptr(), slate_support::stdout()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!("two");
 // CHECK-NEXT:     println!("three {}", 3i32);
 // CHECK-NEXT:     put(slate_support::stdout(), c"four\n".as_ptr(), 5);
 // CHECK-NEXT:     println!("five");

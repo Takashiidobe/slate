@@ -312,7 +312,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{} ", values.0[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn sort_with_nested__ascending(a: *const (), b: *const ()) -> i32 {

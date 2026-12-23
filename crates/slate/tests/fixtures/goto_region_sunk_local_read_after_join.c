@@ -179,7 +179,7 @@ int main(void) {
 // CHECK-NEXT:         fmt = unsafe { fmt.add(1) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { free(extra as *mut core::ffi::c_void) };
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:

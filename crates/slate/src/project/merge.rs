@@ -14,7 +14,7 @@ use crate::frontend::distinct_functions::{self, SectionCandidates};
 use crate::frontend::{self, lowerer};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use rayon::prelude::*;
-use slate_analysis::StdoutUse;
+use slate_analysis::{StdioUse, StreamPrinting};
 use slate_ir::target_info::TargetInfo;
 use slate_ir::{Linkage, Module};
 use slate_parser::files::Files;
@@ -182,7 +182,7 @@ pub fn imported_commons(units: &[Unit]) -> BTreeMap<String, BTreeSet<String>> {
 pub struct SymbolOwners {
     owners: BTreeMap<String, String>,
     symbols: BTreeMap<String, String>,
-    c_stdout_pending: bool,
+    stream_printing: StreamPrinting,
 }
 
 #[derive(Clone, Copy)]
@@ -251,10 +251,10 @@ pub fn symbol_owners(units: &[Unit]) -> SymbolOwners {
         .collect();
     let uses: Vec<_> = units
         .iter()
-        .map(|unit| slate_analysis::stdout_use(&unit.module, &unit.files))
+        .map(|unit| slate_analysis::stdio_use(&unit.module, &unit.files))
         .collect();
     SymbolOwners {
-        c_stdout_pending: slate_analysis::c_stdout_pending(uses.iter()),
+        stream_printing: slate_analysis::stream_printing(uses.iter()),
         ..owners_across_configurations(rows.iter().map(|(stem, rows)| (*stem, rows.as_slice())))
     }
 }
@@ -383,7 +383,7 @@ pub fn translate_units(
                 liftable_root.is_some(),
             );
             let facts =
-                slate_analysis::analyze_linked(&program, Some(symbol_owners.c_stdout_pending));
+                slate_analysis::analyze_linked(&program, Some(symbol_owners.stream_printing));
             (program, facts)
         })
         .collect();
@@ -580,7 +580,7 @@ struct Compiled {
     attrs: Vec<CrateAttr>,
     macro_outcomes: Arc<[MacroOutcome]>,
     definitions: Arc<Definitions>,
-    stdout: Arc<StdoutUse>,
+    stdio: Arc<StdioUse>,
 }
 
 struct TargetUnit {
@@ -801,7 +801,7 @@ fn compile_isolated(
                 .map(|entry| intern(interner, entry))
                 .collect(),
             definitions: Arc::new(definitions_of(&unit.module)),
-            stdout: Arc::new(slate_analysis::stdout_use(&unit.module, &unit.files)),
+            stdio: Arc::new(slate_analysis::stdio_use(&unit.module, &unit.files)),
         },
         has_main,
     ))
@@ -1123,12 +1123,12 @@ fn settle_symbol_owners(builds: &mut [TargetBuild]) -> Result<Vec<Job>, String> 
             })
             .collect::<Result<Vec<_>, String>>()?;
         let settled = SymbolOwners {
-            c_stdout_pending: slate_analysis::c_stdout_pending(
+            stream_printing: slate_analysis::stream_printing(
                 build
                     .units
                     .iter()
                     .flat_map(|unit| &unit.compiled)
-                    .map(|compiled| &*compiled.stdout),
+                    .map(|compiled| &*compiled.stdio),
             ),
             ..owners_across_configurations(
                 rows.iter()

@@ -204,6 +204,7 @@ fn run_batch(
                 filecheck_target,
                 assert_failures: support::fixture_assert_failures(&f.path),
                 debug_assert_failures: support::fixture_debug_assert_failures(&f.path),
+                stderr_differs: support::fixture_stderr_differs(&f.path),
                 cc: (f.flavor == Flavor::Gcc).then(|| "gcc".to_string()),
                 ..support::RunConfig::default()
             };
@@ -440,7 +441,10 @@ fn release_build_differential() {
             let config = support::RunConfig::default();
             let c = support::run_with_config(&c_bin, &config, &work)?;
             let r = support::run_with_config(&rs_bin, &config, &work)?;
-            support::compare_runs(&c, &r, false)?;
+            let stderr_differs = sources
+                .iter()
+                .any(|source| support::fixture_stderr_differs(source));
+            support::compare_runs(&c, &r, stderr_differs)?;
             std::fs::write(&runtime_ok, b"")
                 .map_err(|e| format!("write {}: {e}", runtime_ok.display()))?;
             for source in sources {

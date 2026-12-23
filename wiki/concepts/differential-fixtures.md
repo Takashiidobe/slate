@@ -10,6 +10,7 @@
 - [Workflow](#workflow)
 - [IR mutation testing](#ir-mutation-testing)
 - [Per-fixture compiler flags](#per-fixture-compiler-flags)
+- [Comparing stderr](#comparing-stderr)
 - [Failing asserts](#failing-asserts)
 - [FileCheck](#filecheck)
 <!-- /toc -->
@@ -266,6 +267,13 @@ directive.
 - A flag the clang oracle rejects goes in the `gcc/` or `msvc/` directory of the
   compiler that accepts it (`gcc/flag_unsigned_bitfields.c`,
   `msvc/x86_64/flag_msvc_unsigned_char.c`).
+
+## Comparing stderr
+
+Every differential run compares stdout, stderr and the exit status. The path of
+each program is replaced with `<program>` first, for functions such as
+`error(3)` that print it. If the two sides cannot match, add
+`// SLATE-STDERR-DIFFERS: <reason>`. The fixture then fails once they do match.
 
 ## Failing asserts
 

@@ -37,8 +37,9 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   flush_streams.c: [] 1 compiled
 // CHECK-NEXT: total: 3 compiles across 3 targets
-// CHECK-NEXT: unit flush_streams: 11 items, 1 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT: unit flush_streams: 12 items, 3 gated, 1 duplicated functions
+// CHECK-NEXT:   duplicated fn:report: 2 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 3 variants
 // CHECK-NEXT: macros: 2 function-like, 2 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro CHECK: 3 lifted, inline:
 // CHECK-NEXT:   macro TRACE: 3 lifted, inline:
@@ -47,6 +48,20 @@ int main(void) {
 // CHECK-NEXT: exit: 0
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(target_env = "gnu"))]
+// CHECK-NEXT: fn report(value: i32) {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::fprintf(slate_support::stderr(), c"value %d\n".as_ptr(), value)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(target_env = "gnu")]
+// CHECK-NEXT: fn report(value: i32) {
+// CHECK-NEXT:     eprintln!("value {}", value);
+// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -85,10 +100,19 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     TRACE!(slate_support::stderr(), c"traced %d\n".as_ptr() as *mut c_char, 2i32);
 // CHECK-NEXT:     CHECK!((unsafe { verbose }) == 0, c"checked\n".as_ptr() as *mut c_char);
+// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::fputs(c"three\n".as_ptr(), slate_support::stdout()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::fputs(c"three\n".as_ptr(), slate_support::stdout()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("three");
+// CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::fprintf(
 // CHECK-NEXT:             slate_support::stdout(),
@@ -156,14 +180,6 @@ int main(void) {
 // CHECK-NEXT:         println!(" nine");
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: fn report(value: i32) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::fprintf(slate_support::stderr(), c"value %d\n".as_ptr(), value)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CHECK {

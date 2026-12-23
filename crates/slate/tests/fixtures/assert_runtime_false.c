@@ -1,3 +1,4 @@
+// SLATE-STDERR-DIFFERS: C prints the failed assertion, Rust the panic
 #include <assert.h>
 #include <stdio.h>
 

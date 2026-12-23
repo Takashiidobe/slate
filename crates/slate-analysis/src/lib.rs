@@ -50,5 +50,5 @@ pub fn nonnegative_integer_constant(value: &slate_ir::Value) -> Option<u64> {
 }
 pub use printf::{PrintfFormat, PrintfInteger, PrintfPiece, PrintfRadix};
 pub use program::{FunctionEntry, FunctionId, Program, ProgramBinding, ProgramUnit, UnitId};
-pub use stdout::{StdoutUse, c_stdout_pending, stdout_use};
+pub use stdout::{PrintStream, RustPrinting, StdioUse, StreamPrinting, stdio_use, stream_printing};
 pub use vla_elements::vla_element;

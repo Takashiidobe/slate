@@ -5,9 +5,12 @@ use slate_parser::ast::NodeId;
 use crate::identity::Known;
 use crate::nonnegative_integer_constant;
 use crate::program::{Program, UnitId};
+use crate::stdout::{PrintStream, RustPrinting, StreamPrinting, print_streams, read_stream};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PrintfFormat {
+    pub stream: PrintStream,
+    pub first_argument: usize,
     pub pieces: Vec<PrintfPiece>,
 }
 
@@ -41,7 +44,7 @@ pub(crate) fn analyze(
     module: &ir::Module,
     callees: &HashMap<ir::BindingId, Known>,
     literals: &HashMap<ir::BindingId, Vec<u8>>,
-    c_stdout_pending: bool,
+    printing: StreamPrinting,
 ) -> HashMap<NodeId, PrintfFormat> {
     struct Calls<'a, 'm> {
         program: &'a Program<'m>,
@@ -49,7 +52,8 @@ pub(crate) fn analyze(
         module: &'a ir::Module,
         callees: &'a HashMap<ir::BindingId, Known>,
         literals: &'a HashMap<ir::BindingId, Vec<u8>>,
-        c_stdout_pending: bool,
+        printing: StreamPrinting,
+        streams: &'a HashMap<ir::BindingId, PrintStream>,
         formats: HashMap<NodeId, PrintfFormat>,
     }
 
@@ -66,38 +70,76 @@ pub(crate) fn analyze(
             else {
                 return;
             };
-            if self.callees.get(callee) != Some(&Known::Printf) {
-                return;
-            }
-            let Some((format, args)) = arguments.split_first() else {
-                return;
-            };
-            let Some(plan) = literal_binding(format, &self.module.macro_values)
-                .and_then(|id| self.literals.get(&id))
-                .and_then(|literal| integer_format(literal, args, self.program, self.unit))
-            else {
-                return;
-            };
-            if !args
-                .iter()
-                .any(|arg| self.program.reads_unaligned_place(self.unit, arg))
-                && !(self.c_stdout_pending && args.iter().any(|arg| may_print(arg, self.callees)))
-            {
+            if let Some(plan) = self.print(callee, arguments) {
                 self.formats.insert(call.node.id, plan);
             }
         }
     }
 
-    if !callees.values().any(|known| *known == Known::Printf) {
+    impl Calls<'_, '_> {
+        fn stream(&self, value: &Value) -> Option<PrintStream> {
+            (!is_macro_argument(value, &self.module.macro_values))
+                .then(|| read_stream(value, self.streams))?
+        }
+
+        fn literal(&self, value: &Value) -> Option<&[u8]> {
+            let id = literal_binding(value, &self.module.macro_values)?;
+            self.literals.get(&id).map(Vec::as_slice)
+        }
+
+        fn print(&self, callee: &ir::BindingId, arguments: &[Value]) -> Option<PrintfFormat> {
+            let (stream, first_argument, pieces) = match (self.callees.get(callee)?, arguments) {
+                (Known::Printf, [format, args @ ..]) => (
+                    PrintStream::Stdout,
+                    1,
+                    integer_format(self.literal(format)?, args, self.program, self.unit)?,
+                ),
+                (Known::FPrintf, [stream, format, args @ ..]) => (
+                    self.stream(stream)?,
+                    2,
+                    integer_format(self.literal(format)?, args, self.program, self.unit)?,
+                ),
+                (Known::FPuts, [text, stream]) => {
+                    let text = self.literal(text).filter(|text| !text.contains(&0))?;
+                    let text = std::str::from_utf8(text).ok()?;
+                    (
+                        self.stream(stream)?,
+                        2,
+                        vec![PrintfPiece::Literal(text.to_owned())],
+                    )
+                }
+                _ => return None,
+            };
+            let args = &arguments[first_argument..];
+            let printing = self.printing.of(stream);
+            let order_lost = printing == RustPrinting::AfterFlush
+                && args.iter().any(|arg| may_print(arg, self.callees));
+            let unaligned = args
+                .iter()
+                .any(|arg| self.program.reads_unaligned_place(self.unit, arg));
+            (printing != RustPrinting::Never && !order_lost && !unaligned).then_some(PrintfFormat {
+                stream,
+                first_argument,
+                pieces,
+            })
+        }
+    }
+
+    if !callees
+        .values()
+        .any(|known| matches!(known, Known::Printf | Known::FPrintf | Known::FPuts))
+    {
         return HashMap::default();
     }
+    let streams = print_streams(module);
     let mut calls = Calls {
         program,
         unit,
         module,
         callees,
         literals,
-        c_stdout_pending,
+        printing,
+        streams: &streams,
         formats: HashMap::default(),
     };
     ir::walk_module_ref(module, &mut calls);
@@ -132,12 +174,16 @@ fn may_print(value: &Value, callees: &HashMap<ir::BindingId, Known>) -> bool {
     calls.found
 }
 
-fn literal_binding(value: &Value, macro_values: &ir::MacroValues) -> Option<ir::BindingId> {
-    if macro_values.get(&value.node.id).is_some_and(|wraps| {
+fn is_macro_argument(value: &Value, macro_values: &ir::MacroValues) -> bool {
+    macro_values.get(&value.node.id).is_some_and(|wraps| {
         wraps
             .iter()
             .any(|wrap| matches!(wrap, ir::MacroWrap::Argument { .. }))
-    }) {
+    })
+}
+
+fn literal_binding(value: &Value, macro_values: &ir::MacroValues) -> Option<ir::BindingId> {
+    if is_macro_argument(value, macro_values) {
         return None;
     }
     match &value.node.value {
@@ -281,7 +327,7 @@ fn integer_format(
     arguments: &[Value],
     program: &Program<'_>,
     unit: UnitId,
-) -> Option<PrintfFormat> {
+) -> Option<Vec<PrintfPiece>> {
     if bytes.contains(&0) {
         return None;
     }
@@ -308,10 +354,7 @@ fn integer_format(
     if !literal.is_empty() {
         pieces.push(PrintfPiece::Literal(literal));
     }
-    arguments
-        .next()
-        .is_none()
-        .then_some(PrintfFormat { pieces })
+    arguments.next().is_none().then_some(pieces)
 }
 
 impl Program<'_> {

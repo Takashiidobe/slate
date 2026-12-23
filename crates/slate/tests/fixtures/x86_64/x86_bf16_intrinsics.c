@@ -114,7 +114,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %.3f".as_ptr(), out.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     for i in 0i32..16i32 {
 // CHECK-NEXT:         r#in.0[i as usize] = if i & 1 != 0 {
 // CHECK-NEXT:             seed * 1e-39f32
@@ -145,7 +145,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), out.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
@@ -164,7 +164,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), out.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
@@ -198,7 +198,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), out.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let lhs: core::arch::x86_64::__m256bh = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_cvtne2ps_pbh(
 // CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(seed),

@@ -12,7 +12,7 @@ use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
 use crate::stdarch::{self, StdarchFn, StdarchType};
-use crate::stdout;
+use crate::stdout::{self, RustPrinting, StreamPrinting};
 use crate::sunk_declarations;
 use crate::vla_elements;
 use foldhash::{HashMap, HashMapExt, HashSet};
@@ -55,7 +55,7 @@ pub struct Facts {
     guarded_heap: Vec<GuardedHeap>,
     printf_formats: Vec<HashMap<NodeId, PrintfFormat>>,
     stdout_flushes: Vec<HashSet<NodeId>>,
-    c_stdout_pending: bool,
+    stream_printing: StreamPrinting,
     heap_statements: HashMap<(UnitId, NodeId), HeapStatement>,
 }
 
@@ -157,8 +157,8 @@ impl<'f> UnitFacts<'f> {
             .is_some_and(|flushes| flushes.contains(&statement_value))
     }
 
-    pub fn c_stdout_pending(&self) -> bool {
-        self.facts.c_stdout_pending
+    pub fn stream_printing(&self) -> StreamPrinting {
+        self.facts.stream_printing
     }
 
     pub fn identity(&self, function: BindingId) -> FunctionIdentity {
@@ -182,7 +182,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
     analyze_linked(program, None)
 }
 
-pub fn analyze_linked(program: &Program<'_>, c_stdout_pending: Option<bool>) -> Facts {
+pub fn analyze_linked(program: &Program<'_>, stream_printing: Option<StreamPrinting>) -> Facts {
     let mut identities = HashMap::new();
     let mut stdarch = HashMap::new();
     for (unit, program_unit) in program.units() {
@@ -255,7 +255,7 @@ pub fn analyze_linked(program: &Program<'_>, c_stdout_pending: Option<bool>) -> 
             })
         })
         .collect();
-    let c_stdout_pending = c_stdout_pending.unwrap_or_else(|| {
+    let stream_printing = stream_printing.unwrap_or_else(|| {
         let uses: Vec<_> = units
             .iter()
             .zip(&flushed)
@@ -268,7 +268,7 @@ pub fn analyze_linked(program: &Program<'_>, c_stdout_pending: Option<bool>) -> 
                 )
             })
             .collect();
-        stdout::c_stdout_pending(uses.iter())
+        stdout::stream_printing(uses.iter())
     });
     let (representations, unit_results) = rayon::join(
         || stdarch::representation::analyze(program, &stdarch),
@@ -283,9 +283,13 @@ pub fn analyze_linked(program: &Program<'_>, c_stdout_pending: Option<bool>) -> 
                         &identities,
                         &counted_loops[unit.0 as usize],
                         &bindings,
-                        flushed[unit.0 as usize]
-                            .is_some()
-                            .then_some(c_stdout_pending),
+                        StreamPrinting {
+                            stdout: match flushed[unit.0 as usize] {
+                                Some(_) => stream_printing.stdout,
+                                None => RustPrinting::Never,
+                            },
+                            ..stream_printing
+                        },
                     )
                 })
                 .collect::<Vec<_>>()
@@ -349,7 +353,7 @@ pub fn analyze_linked(program: &Program<'_>, c_stdout_pending: Option<bool>) -> 
         guarded_heap,
         printf_formats,
         stdout_flushes: flushed.into_iter().map(Option::unwrap_or_default).collect(),
-        c_stdout_pending,
+        stream_printing,
         heap_statements: pointers.heap_statements,
     }
 }
@@ -369,7 +373,7 @@ fn analyze_unit(
     identities: &HashMap<ProgramBinding, FunctionIdentity>,
     loops: &HashMap<BindingId, CountedLoop>,
     global_bindings: &HashMap<ProgramBinding, BindingFacts>,
-    print_macros: Option<bool>,
+    printing: StreamPrinting,
 ) -> UnitResult {
     let module = program_unit.module;
     let literals = constant_strings::literals(module);
@@ -384,12 +388,7 @@ fn analyze_unit(
         known.buffer_arguments().is_some()
     });
     let known = constant_strings::known_callees(module, identity, |_| true);
-    let printf_formats = match print_macros {
-        Some(c_stdout_pending) => {
-            printf::analyze(program, unit, module, &known, &literals, c_stdout_pending)
-        }
-        None => HashMap::default(),
-    };
+    let printf_formats = printf::analyze(program, unit, module, &known, &literals, printing);
     let mut bindings: HashMap<BindingId, BindingFacts> = HashMap::new();
     let mut c_arrays = HashSet::default();
     for function in &module.functions {

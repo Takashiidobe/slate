@@ -1,3 +1,4 @@
+// SLATE-STDERR-DIFFERS: sanitizer reports hold addresses and process ids
 /* { dg-options "-fsanitize=address" } */
 #include <stdio.h>
 #include <stdlib.h>

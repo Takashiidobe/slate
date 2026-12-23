@@ -61,13 +61,21 @@ conversions and layout remain slate-parser responsibilities.
   buffering (`slate-yar4.82`, fixture `stdio_flush_only_stdout`).
   Keep Windows calls as C calls to preserve text-mode newline translation.
   Clear the format facts before merge compares the resulting Rust bodies.
-- `UnitFacts::c_stdout_pending` is set when C code outside the program, or a
-  unit without flushes, may have left output in C's stdout buffer: no unit
-  defines `main`, or one references a function no unit defines (system headers
-  and known libc functions excepted) or `dlsym`. Lowering then flushes C stdout
-  before each `println!`/`print!`, and a `printf` whose arguments may print
-  stays a C call (bidirectional `stdout_interleave`). `--merge` analyzes one
-  unit at a time, so it combines every unit's `StdoutUse` into `SymbolOwners`.
+- `printf`, `fprintf(stdout | stderr)` and `fputs` of a literal become
+  `println!`/`eprintln!` when `UnitFacts::stream_printing` allows it for the stream:
+  - `Never`: the program assigns or defines the stream. For `stderr`, also when it
+    may be given a buffer or reopened: `setvbuf(stderr)`, or any `setvbuf` or
+    `freopen` in a program that stores `stderr` or passes it to its own function.
+  - `AfterFlush`: C code outside the program may have output pending (no unit
+    defines `main`, or one references a function no unit defines, system headers
+    and known libc functions excepted, or `dlsym`). Lowering flushes the C stream
+    before each macro, and a call whose arguments may print stays a C call
+    (bidirectional `stdout_interleave`, `stderr_interleave`). For `stdout` a unit
+    without flushes counts too.
+  - `Always`: no flush. `stderr` is unbuffered in C and in Rust.
+
+  `--merge` analyzes one unit at a time, so it combines every unit's `StdioUse`
+  into `SymbolOwners`.
 - A libc identity needs the known function's header to be the outermost system
   header or the declaring file. bionic's `stdlib.h` includes `stdio.h`, so the
   outermost header alone is not enough.

@@ -111,7 +111,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), d.0[i as usize]) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_i(name: *const i8, v: *const (), n: i32) {
@@ -130,7 +130,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         print!(" {}", w.0[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_h(name: *const i8, v: *const (), n: i32) {
@@ -149,7 +149,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         print!(" {}", h.0[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl,avx512bw")]

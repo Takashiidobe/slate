@@ -117,7 +117,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{} ", unsafe { *counter });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let copied: Point = unsafe {
 // CHECK-NEXT:         *{
 // CHECK-NEXT:             [[SLATE_COMPOUND_1]] = Point { y: 7, ..Point::ZERO };

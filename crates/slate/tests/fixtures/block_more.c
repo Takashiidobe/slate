@@ -403,7 +403,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let h: handler = handler {
 // CHECK-NEXT:         name: c"neg".as_ptr(),
 // CHECK-NEXT:         run: (core::ptr::addr_of!(__slate_block_4_literal) as *const core::ffi::c_void)

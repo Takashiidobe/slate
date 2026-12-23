@@ -132,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), out[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]

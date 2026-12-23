@@ -124,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:         print!("{} ", j);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn skip_odd(n: i32) -> i32 {
 // CHECK-NEXT:     let mut t: i32 = 0;

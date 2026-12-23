@@ -102,7 +102,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), *d.offset(i as isize)) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2,sse4.1")]

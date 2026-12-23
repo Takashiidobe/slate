@@ -132,7 +132,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %.2f".as_ptr(), fo.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_mask_store_pd(
 // CHECK-NEXT:             (core::ptr::addr_of_mut!(dst.0) as *mut ()) as *mut f64,
@@ -147,7 +147,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %.1f".as_ptr(), dst.0[i as usize]) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let v: core::arch::x86_64::__m512i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_maskz_load_epi32(
 // CHECK-NEXT:             !mask as u16,
@@ -167,7 +167,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         print!(" {}", io.0[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_mask_store_epi64(
 // CHECK-NEXT:             (core::ptr::addr_of_mut!(qdst.0) as *mut ()) as *mut i64,
@@ -188,7 +188,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         print!(" {}/{}", unsafe { qdst.0[i as usize] }, unsafe { idst.0[i as usize] });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut one: f32 = 9.0f32;
 // CHECK-NEXT:     let mut dout: f64 = -4.0f64;
 // CHECK-NEXT:     let s: core::arch::x86_64::__m128 = unsafe {

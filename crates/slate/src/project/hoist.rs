@@ -142,7 +142,9 @@ fn walk_expr(
         Expr::ArrayLit(items) | Expr::VecLit(items) => walk_exprs(items, ret, f),
         Expr::ArrayRepeat { elem, .. } => walk_expr(elem, None, ret, f),
         Expr::VecRepeat { elem, len } => walk_exprs([&mut **elem, &mut **len], ret, f),
-        Expr::Macro { name, args } if matches!(name.as_str(), "print" | "println") => {
+        Expr::Macro { name, args }
+            if matches!(name.as_str(), "print" | "println" | "eprint" | "eprintln") =>
+        {
             walk_exprs(args, ret, f);
         }
         Expr::If {

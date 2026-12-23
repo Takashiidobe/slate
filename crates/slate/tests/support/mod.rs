@@ -1010,7 +1010,6 @@ pub struct RunConfig {
     pub args: Vec<String>,
     pub stdin: Vec<u8>,
     pub env: BTreeMap<String, String>,
-    pub compare_stderr: bool,
     pub timeout_seconds: Option<u64>,
     pub c_args: Vec<String>,
     pub cc: Option<String>,
@@ -1020,6 +1019,7 @@ pub struct RunConfig {
     pub filecheck_target: Option<String>,
     pub assert_failures: Vec<AssertFailure>,
     pub debug_assert_failures: Vec<AssertFailure>,
+    pub stderr_differs: bool,
 }
 
 #[derive(Clone, Hash)]
@@ -1034,7 +1034,6 @@ impl Default for RunConfig {
             args: Vec::new(),
             stdin: Vec::new(),
             env: BTreeMap::new(),
-            compare_stderr: false,
             timeout_seconds: None,
             c_args: Vec::new(),
             cc: None,
@@ -1044,6 +1043,7 @@ impl Default for RunConfig {
             filecheck_target: None,
             assert_failures: Vec::new(),
             debug_assert_failures: Vec::new(),
+            stderr_differs: false,
         }
     }
 }
@@ -1239,7 +1239,7 @@ pub fn compare_batch_with_jobs_for_target(
             compare_runs(
                 &expected,
                 &run_rs(&case.config)?,
-                case.config.compare_stderr,
+                case.config.stderr_differs && !self_check,
             )?;
             for failure in case.config.assert_failures.iter().filter(|_| !self_check) {
                 let config = with_argument(failure);
@@ -1264,7 +1264,7 @@ pub fn compare_batch_with_jobs_for_target(
                             failure.arg, c.exit, c.signal
                         ));
                     }
-                    compare_runs(&c, &run_rs(&config)?, case.config.compare_stderr).map_err(
+                    compare_runs(&c, &run_rs(&config)?, case.config.stderr_differs).map_err(
                         |error| format!("NDEBUG with argument {:?}: {error}", failure.arg),
                     )?;
                 }
@@ -1285,7 +1285,7 @@ pub fn compare_batch_with_jobs_for_target(
                 compare_runs(
                     &run_c(&debug_c, &case.config)?,
                     &run_debug_rs(&case.config)?,
-                    case.config.compare_stderr,
+                    case.config.stderr_differs,
                 )
                 .map_err(|error| format!("with debug assertions: {error}"))?;
                 for failure in &case.config.debug_assert_failures {
@@ -2199,7 +2199,16 @@ fn assert_failures(path: &Path, directive: &str) -> Vec<AssertFailure> {
         .collect()
 }
 
-pub fn compare_runs(c: &Run, r: &Run, compare_stderr: bool) -> Result<(), String> {
+const STDERR_DIFFERS: &str = "// SLATE-STDERR-DIFFERS: ";
+
+pub fn fixture_stderr_differs(path: &Path) -> bool {
+    std::fs::read_to_string(path)
+        .unwrap_or_default()
+        .lines()
+        .any(|line| line.starts_with(STDERR_DIFFERS))
+}
+
+pub fn compare_runs(c: &Run, r: &Run, stderr_differs: bool) -> Result<(), String> {
     let exit_matches =
         c.exit == r.exit || (c.exit.is_none() && r.exit == Some(RUST_UNCAUGHT_PANIC_EXIT));
     if !exit_matches {
@@ -2209,7 +2218,14 @@ pub fn compare_runs(c: &Run, r: &Run, compare_stderr: bool) -> Result<(), String
         ));
     }
     compare_stdout(c, r)?;
-    if compare_stderr && c.stderr != r.stderr {
+    if stderr_differs {
+        return if c.stderr == r.stderr {
+            Err(format!("stderr now matches C; remove `{STDERR_DIFFERS}`"))
+        } else {
+            Ok(())
+        };
+    }
+    if c.stderr != r.stderr {
         return Err(format!(
             "stderr differs:\n--- C ---\n{}\n--- Rust ---\n{}",
             String::from_utf8_lossy(&c.stderr),
@@ -2366,6 +2382,19 @@ fn run_with_emulator(
     run_command(cmd, bin, config, cwd)
 }
 
+fn without_program_path(stderr: &[u8], bin: &Path) -> Vec<u8> {
+    let path = bin.as_os_str().as_encoded_bytes();
+    let mut rest = stderr;
+    let mut normalized = Vec::with_capacity(stderr.len());
+    while let Some(at) = rest.windows(path.len()).position(|window| window == path) {
+        normalized.extend_from_slice(&rest[..at]);
+        normalized.extend_from_slice(b"<program>");
+        rest = &rest[at + path.len()..];
+    }
+    normalized.extend_from_slice(rest);
+    normalized
+}
+
 fn run_command(
     mut cmd: Command,
     bin: &Path,
@@ -2411,7 +2440,7 @@ fn run_command(
     }
     Ok(Run {
         stdout: o.stdout,
-        stderr: o.stderr,
+        stderr: without_program_path(&o.stderr, bin),
         exit: o.status.code(),
         signal: std::os::unix::process::ExitStatusExt::signal(&o.status),
     })

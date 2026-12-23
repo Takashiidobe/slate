@@ -301,7 +301,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %.0f".as_ptr(), fs.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut ds: __SlateAlign16<[f64; 8]> = __SlateAlign16([0 as f64; 8]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_pd(
@@ -321,7 +321,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %.0f".as_ptr(), ds.0[i as usize]) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512dq,avx512vl,avx512cd,avx512bitalg")]
@@ -365,7 +365,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %.0f".as_ptr(), out.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let half: core::arch::x86_64::__m128i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_setr_epi16(
 // CHECK-NEXT:             0x3c00i16, 0x4000i16, 0x4200i16, 0x4400i16, 0x4500i16, 0x4600i16, 0x4700i16,
@@ -389,7 +389,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %.1f".as_ptr(), out.0[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let bits: u64 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_bitshuffle_epi64_mask(
 // CHECK-NEXT:             core::arch::x86_64::_mm512_set1_epi64(0x0123456789abcdefi64),
@@ -428,7 +428,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         print!(" {}", lz.0[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("");
+// CHECK-NEXT:     println!();
 // CHECK-NEXT:     let mut lq: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(

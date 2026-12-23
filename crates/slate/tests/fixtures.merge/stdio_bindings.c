@@ -84,10 +84,19 @@ int main(void) {
 // CHECK-NEXT:     let saved: *mut slate_support::FILE = slate_support::stdout();
 // CHECK-NEXT:     report(slate_support::stderr(), 1);
 // CHECK-NEXT:     report(slate_support::stdout(), 2);
+// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::fputs(c"three\n".as_ptr(), slate_support::stdout()) };
+// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::fputs(c"three\n".as_ptr(), slate_support::stdout()) };
+// CHECK-NEXT:     }
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("three");
+// CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { slate_support::putc(b'4' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
