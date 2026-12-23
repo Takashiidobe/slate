@@ -39,7 +39,14 @@ module {
 }
 
 // CHECK: @f: return i32 1
-// LIFT-LABEL: int32_t f(void) {
+// LIFT: #include <stdint.h>
+// LIFT-NEXT: #include <stdio.h>
+// LIFT-NEXT: #include <string.h>
+// LIFT-NEXT: #pragma STDC FP_CONTRACT OFF
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t f(void);
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t f(void) {
 // LIFT-NEXT:     int32_t n_1 = ((int32_t)0);
 // LIFT-NEXT:     {
 // LIFT-NEXT:         while (({
@@ -72,4 +79,13 @@ module {
 // LIFT-NEXT:     slate_lift_break_1000000: ;
 // LIFT-NEXT:     int32_t t8 = n_1;
 // LIFT-NEXT:     return t8;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int main(int argc, char **argv) {
+// LIFT-NEXT:     const char *only = argc > 1 ? argv[1] : 0;
+// LIFT-NEXT:     (void)only;
+// LIFT-NEXT:     if (!only || !strcmp(only, "f")) {
+// LIFT-NEXT:         printf("@f: return i32 %lld\n", (long long)f());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     return 0;
 // LIFT-NEXT: }

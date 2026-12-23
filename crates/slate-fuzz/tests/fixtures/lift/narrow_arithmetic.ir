@@ -87,6 +87,7 @@ module {
 }
 
 // LIFT-UB-CLASS
+
 // CHECK: @add_ok: return i8 127
 // CHECK-NEXT: @add_ub: ub signed-overflow in add<i8>
 // CHECK-NEXT: @sub_ub: ub signed-overflow in sub<u8>
@@ -108,45 +109,80 @@ module {
 // CHECK-NEXT: @shr_neg_count: ub shift-amount in shr<i8>
 // CHECK-NEXT: @shl_overflow: ub shift-overflow in shl<i8>
 // CHECK-NEXT: @shl_signed_wrap: return i8 -128
-// LIFT-LABEL: int8_t add_ok(void) {
+// LIFT: #include <stdint.h>
+// LIFT-NEXT: #include <stdio.h>
+// LIFT-NEXT: #include <string.h>
+// LIFT-NEXT: #pragma STDC FP_CONTRACT OFF
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t add_ok(void);
+// LIFT-NEXT: int8_t add_ub(void);
+// LIFT-NEXT: uint8_t sub_ub(void);
+// LIFT-NEXT: int16_t mul_trap(void);
+// LIFT-NEXT: int8_t div_ok(void);
+// LIFT-NEXT: int8_t div_min_ub(void);
+// LIFT-NEXT: int8_t div_min_wrap(void);
+// LIFT-NEXT: uint8_t rem_zero(void);
+// LIFT-NEXT: int16_t shl_ok(void);
+// LIFT-NEXT: uint8_t shl_bad_count(void);
+// LIFT-NEXT: uint8_t shl_trap(void);
+// LIFT-NEXT: int8_t shl_negative(void);
+// LIFT-NEXT: int8_t shr_zero(void);
+// LIFT-NEXT: uint8_t shr_sign(void);
+// LIFT-NEXT: uint16_t add_u16_ok(void);
+// LIFT-NEXT: uint16_t add_u16_ub(void);
+// LIFT-NEXT: int16_t rem_min_wrap(void);
+// LIFT-NEXT: int16_t rem_min_ub(void);
+// LIFT-NEXT: int8_t shr_neg_count(void);
+// LIFT-NEXT: int8_t shl_overflow(void);
+// LIFT-NEXT: int8_t shl_signed_wrap(void);
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t add_ok(void) {
 // LIFT-NEXT:     int8_t t1;
 // LIFT-NEXT:     if (__builtin_add_overflow(((int8_t)120), ((int8_t)7), &t1)) __builtin_unreachable();
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t add_ub(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t add_ub(void) {
 // LIFT-NEXT:     int8_t t1;
 // LIFT-NEXT:     if (__builtin_add_overflow(((int8_t)127), ((int8_t)1), &t1)) __builtin_unreachable();
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: uint8_t sub_ub(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: uint8_t sub_ub(void) {
 // LIFT-NEXT:     uint8_t t1;
 // LIFT-NEXT:     if (__builtin_sub_overflow(((uint8_t)0), ((uint8_t)1), &t1)) __builtin_unreachable();
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int16_t mul_trap(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int16_t mul_trap(void) {
 // LIFT-NEXT:     int16_t t1;
 // LIFT-NEXT:     if (__builtin_mul_overflow(((int16_t)300), ((int16_t)300), &t1)) __builtin_trap();
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t div_ok(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t div_ok(void) {
 // LIFT-NEXT:     if (((int8_t)-127LL) == -128 && ((int8_t)2) == -1) __builtin_unreachable();
 // LIFT-NEXT:     int8_t t1 = (int8_t)(((int8_t)-127LL) / ((int8_t)2));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t div_min_ub(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t div_min_ub(void) {
 // LIFT-NEXT:     if (((int8_t)-128LL) == -128 && ((int8_t)-1LL) == -1) __builtin_unreachable();
 // LIFT-NEXT:     int8_t t1 = (int8_t)(((int8_t)-128LL) / ((int8_t)-1LL));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t div_min_wrap(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t div_min_wrap(void) {
 // LIFT-NEXT:     int8_t t1 = (int8_t)(((int8_t)-128LL) / ((int8_t)-1LL));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: uint8_t rem_zero(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: uint8_t rem_zero(void) {
 // LIFT-NEXT:     uint8_t t1 = (uint8_t)(((uint8_t)7) % ((uint8_t)0));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int16_t shl_ok(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int16_t shl_ok(void) {
 // LIFT-NEXT:     if ((uint64_t)((int16_t)3) >= 16) __builtin_unreachable();
 // LIFT-NEXT:     if (((int16_t)100) < 0) __builtin_unreachable();
 // LIFT-NEXT:     int64_t t1 = (int64_t)((int16_t)100) * (1LL << ((int16_t)3));
@@ -154,59 +190,70 @@ module {
 // LIFT-NEXT:     int16_t t2 = (int16_t)t1;
 // LIFT-NEXT:     return t2;
 // LIFT-NEXT: }
-// LIFT-LABEL: uint8_t shl_bad_count(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: uint8_t shl_bad_count(void) {
 // LIFT-NEXT:     if ((uint64_t)((uint8_t)8) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     uint8_t t1 = (uint8_t)((uint32_t)((uint8_t)1) << ((uint8_t)8));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: uint8_t shl_trap(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: uint8_t shl_trap(void) {
 // LIFT-NEXT:     if ((uint64_t)((uint8_t)1) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     int64_t t1 = (int64_t)((uint8_t)128) * (1LL << ((uint8_t)1));
 // LIFT-NEXT:     if (t1 < 0 || t1 > 255) __builtin_trap();
 // LIFT-NEXT:     uint8_t t2 = (uint8_t)t1;
 // LIFT-NEXT:     return t2;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t shl_negative(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t shl_negative(void) {
 // LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     if (((int8_t)-1LL) < 0) __builtin_unreachable();
 // LIFT-NEXT:     int8_t t1 = (int8_t)((uint32_t)((int8_t)-1LL) << ((int8_t)1));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t shr_zero(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t shr_zero(void) {
 // LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     int8_t t1 = (int8_t)((uint8_t)((int8_t)-1LL) >> ((int8_t)1));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: uint8_t shr_sign(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: uint8_t shr_sign(void) {
 // LIFT-NEXT:     if ((uint64_t)((uint8_t)1) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     uint8_t t1 = (uint8_t)((int8_t)((uint8_t)128) >> ((uint8_t)1));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: uint16_t add_u16_ok(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: uint16_t add_u16_ok(void) {
 // LIFT-NEXT:     uint16_t t1;
 // LIFT-NEXT:     if (__builtin_add_overflow(((uint16_t)65534), ((uint16_t)1), &t1)) __builtin_unreachable();
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: uint16_t add_u16_ub(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: uint16_t add_u16_ub(void) {
 // LIFT-NEXT:     uint16_t t1;
 // LIFT-NEXT:     if (__builtin_add_overflow(((uint16_t)65535), ((uint16_t)1), &t1)) __builtin_unreachable();
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int16_t rem_min_wrap(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int16_t rem_min_wrap(void) {
 // LIFT-NEXT:     int16_t t1 = (int16_t)(((int16_t)-32768LL) % ((int16_t)-1LL));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int16_t rem_min_ub(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int16_t rem_min_ub(void) {
 // LIFT-NEXT:     if (((int16_t)-32768LL) == -32768 && ((int16_t)-1LL) == -1) __builtin_unreachable();
 // LIFT-NEXT:     int16_t t1 = (int16_t)(((int16_t)-32768LL) % ((int16_t)-1LL));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t shr_neg_count(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t shr_neg_count(void) {
 // LIFT-NEXT:     if ((uint64_t)((int8_t)-1LL) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     int8_t t1 = (int8_t)((int8_t)((int8_t)1) >> ((int8_t)-1LL));
 // LIFT-NEXT:     return t1;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t shl_overflow(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t shl_overflow(void) {
 // LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     if (((int8_t)64) < 0) __builtin_unreachable();
 // LIFT-NEXT:     int64_t t1 = (int64_t)((int8_t)64) * (1LL << ((int8_t)1));
@@ -214,8 +261,78 @@ module {
 // LIFT-NEXT:     int8_t t2 = (int8_t)t1;
 // LIFT-NEXT:     return t2;
 // LIFT-NEXT: }
-// LIFT-LABEL: int8_t shl_signed_wrap(void) {
+// LIFT-EMPTY:
+// LIFT-NEXT: int8_t shl_signed_wrap(void) {
 // LIFT-NEXT:     if ((uint64_t)((int8_t)1) >= 8) __builtin_unreachable();
 // LIFT-NEXT:     int8_t t1 = (int8_t)((uint32_t)((int8_t)-64LL) << ((int8_t)1));
 // LIFT-NEXT:     return t1;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int main(int argc, char **argv) {
+// LIFT-NEXT:     const char *only = argc > 1 ? argv[1] : 0;
+// LIFT-NEXT:     (void)only;
+// LIFT-NEXT:     if (!only || !strcmp(only, "add_ok")) {
+// LIFT-NEXT:         printf("@add_ok: return i8 %lld\n", (long long)add_ok());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "add_ub")) {
+// LIFT-NEXT:         printf("@add_ub: return i8 %lld\n", (long long)add_ub());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "sub_ub")) {
+// LIFT-NEXT:         printf("@sub_ub: return u8 %llu\n", (unsigned long long)sub_ub());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "mul_trap")) {
+// LIFT-NEXT:         printf("@mul_trap: return i16 %lld\n", (long long)mul_trap());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "div_ok")) {
+// LIFT-NEXT:         printf("@div_ok: return i8 %lld\n", (long long)div_ok());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "div_min_ub")) {
+// LIFT-NEXT:         printf("@div_min_ub: return i8 %lld\n", (long long)div_min_ub());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "div_min_wrap")) {
+// LIFT-NEXT:         printf("@div_min_wrap: return i8 %lld\n", (long long)div_min_wrap());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "rem_zero")) {
+// LIFT-NEXT:         printf("@rem_zero: return u8 %llu\n", (unsigned long long)rem_zero());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shl_ok")) {
+// LIFT-NEXT:         printf("@shl_ok: return i16 %lld\n", (long long)shl_ok());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shl_bad_count")) {
+// LIFT-NEXT:         printf("@shl_bad_count: return u8 %llu\n", (unsigned long long)shl_bad_count());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shl_trap")) {
+// LIFT-NEXT:         printf("@shl_trap: return u8 %llu\n", (unsigned long long)shl_trap());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shl_negative")) {
+// LIFT-NEXT:         printf("@shl_negative: return i8 %lld\n", (long long)shl_negative());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shr_zero")) {
+// LIFT-NEXT:         printf("@shr_zero: return i8 %lld\n", (long long)shr_zero());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shr_sign")) {
+// LIFT-NEXT:         printf("@shr_sign: return u8 %llu\n", (unsigned long long)shr_sign());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "add_u16_ok")) {
+// LIFT-NEXT:         printf("@add_u16_ok: return u16 %llu\n", (unsigned long long)add_u16_ok());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "add_u16_ub")) {
+// LIFT-NEXT:         printf("@add_u16_ub: return u16 %llu\n", (unsigned long long)add_u16_ub());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "rem_min_wrap")) {
+// LIFT-NEXT:         printf("@rem_min_wrap: return i16 %lld\n", (long long)rem_min_wrap());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "rem_min_ub")) {
+// LIFT-NEXT:         printf("@rem_min_ub: return i16 %lld\n", (long long)rem_min_ub());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shr_neg_count")) {
+// LIFT-NEXT:         printf("@shr_neg_count: return i8 %lld\n", (long long)shr_neg_count());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shl_overflow")) {
+// LIFT-NEXT:         printf("@shl_overflow: return i8 %lld\n", (long long)shl_overflow());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "shl_signed_wrap")) {
+// LIFT-NEXT:         printf("@shl_signed_wrap: return i8 %lld\n", (long long)shl_signed_wrap());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     return 0;
 // LIFT-NEXT: }
