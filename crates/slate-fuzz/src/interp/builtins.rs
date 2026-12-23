@@ -172,6 +172,9 @@ impl<'m> Interpreter<'m> {
                 _ => wrong_arguments(name),
             },
             "_Block_release" => Ok(Some(None)),
+            _ if super::openmp::is_openmp_function(name) => {
+                self.openmp_call(value, name, operands).map(Some)
+            }
             _ => self.library_call(value, name, arguments, operands, &at),
         }
     }

@@ -59,6 +59,12 @@ pub enum UbKind {
     InvalidFree,
     #[error("The jump buffer does not name a setjmp call in an active function")]
     InvalidJump,
+    #[error("Two threads access the same memory without synchronization")]
+    DataRace,
+    #[error("The thread count, chunk size, bounds or step of the parallel construct is invalid")]
+    ParallelLoop,
+    #[error("The threads of the team do not reach the same worksharing constructs")]
+    TeamMismatch,
 }
 
 impl UbKind {
@@ -91,6 +97,9 @@ impl UbKind {
             Self::OverlappingCopy => "overlapping-copy",
             Self::InvalidFree => "invalid-free",
             Self::InvalidJump => "invalid-jump",
+            Self::DataRace => "data-race",
+            Self::ParallelLoop => "parallel-loop",
+            Self::TeamMismatch => "team-mismatch",
         }
     }
 }

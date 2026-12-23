@@ -23,6 +23,10 @@ impl Choices {
         picked
     }
 
+    pub(super) fn mark_sampled(&mut self) {
+        self.sampled = true;
+    }
+
     fn sample(&mut self, options: usize) -> usize {
         self.sampled = true;
         self.pick(options)

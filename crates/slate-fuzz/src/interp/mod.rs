@@ -12,6 +12,8 @@ mod intrinsics;
 mod jumps;
 mod library;
 mod memory;
+mod openmp;
+mod races;
 mod seh;
 mod sequencing;
 mod symbols;
@@ -656,6 +658,16 @@ impl ReadVisitor for PlanScan<'_> {
             Statement::Write {
                 place, ordering, ..
             } if ordering.is_some() || place.access.volatile => self.forbid_place(place),
+            Statement::OmpParallel(parallel) => {
+                self.mem_only
+                    .extend(parallel.shared.iter().map(|shared| shared.binding));
+                self.mem_only
+                    .extend(parallel.private.iter().map(|private| private.original));
+            }
+            Statement::OmpFor(omp) => {
+                self.mem_only
+                    .extend(omp.private.iter().map(|private| private.original));
+            }
             _ => {}
         }
     }
@@ -804,6 +816,8 @@ pub struct Interpreter<'m> {
     callers: Vec<Frame>,
     seh: seh::SehState<'m>,
     jumps: jumps::JumpState<'m>,
+    thread: openmp::ThreadState<'m>,
+    team: openmp::TeamState,
     fuel: u64,
     depth: u32,
     initial_rounding: Round,
@@ -829,10 +843,20 @@ impl<'m> Interpreter<'m> {
             }
         }
         Self {
-            module,
             functions,
             bound_symbols,
             constructors: symbols::constructors(module),
+            ..Self::hollow(module)
+        }
+    }
+
+    /// An interpreter that has yet to receive its state.
+    fn hollow(module: &'m Module) -> Self {
+        Self {
+            module,
+            functions: HashMap::new(),
+            bound_symbols: HashMap::new(),
+            constructors: Vec::new(),
             nested: HashMap::new(),
             closures: HashMap::new(),
             plans: Vec::new(),
@@ -847,6 +871,8 @@ impl<'m> Interpreter<'m> {
             callers: Vec::new(),
             seh: seh::SehState::default(),
             jumps: jumps::JumpState::default(),
+            thread: openmp::ThreadState::default(),
+            team: openmp::TeamState::default(),
             fuel: FUEL,
             depth: 0,
             initial_rounding: Round::NearestTiesToEven,
@@ -1158,6 +1184,8 @@ impl<'m> Interpreter<'m> {
         self.counter = 0;
         self.seh = seh::SehState::default();
         self.jumps = jumps::JumpState::default();
+        self.thread = openmp::ThreadState::default();
+        self.team = openmp::TeamState::default();
         self.rounding_mode = self.initial_rounding;
         self.cleanups.clear();
         self.closures.clear();
@@ -1278,6 +1306,10 @@ impl<'m> Interpreter<'m> {
             }
         }
     }
+}
+
+fn is_relaxed(order: &MemoryOrder) -> bool {
+    matches!(order, MemoryOrder::Relaxed)
 }
 
 fn peel_contractible_mul(
@@ -2493,6 +2525,7 @@ impl<'m> Interpreter<'m> {
                 let val = self.require_val(value, obs)?;
                 if let Some(atomicity) = ordering {
                     self.eval_atomicity(atomicity, obs)?;
+                    self.start_atomic(Some(&target), is_relaxed(&atomicity.order))?;
                 }
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
@@ -2625,6 +2658,7 @@ impl<'m> Interpreter<'m> {
             Statement::Continue(id) => Ok(Flow::Continue(*id)),
             Statement::Fence { ordering, .. } => {
                 self.eval_atomicity(ordering, obs)?;
+                self.start_atomic(None, is_relaxed(&ordering.order))?;
                 if let Some(trace) = &mut self.trace {
                     trace.push(TraceEvent::Fence {
                         order: format!("{:?}", ordering.order),
@@ -2690,7 +2724,8 @@ impl<'m> Interpreter<'m> {
                 self.register_cleanup(&statement.value);
                 Ok(Flow::Next)
             }
-            Statement::OmpParallel(_) | Statement::OmpFor(_) => unsupported("openmp"),
+            Statement::OmpParallel(parallel) => self.omp_parallel(parallel, obs),
+            Statement::OmpFor(omp) => self.omp_for(omp, obs),
             Statement::NestedFunction(_) => Ok(Flow::Next),
         }
     }
@@ -3762,6 +3797,7 @@ impl<'m> Interpreter<'m> {
                 let val = self.require_val(stored, obs)?;
                 if let Some(atomicity) = ordering {
                     self.eval_atomicity(atomicity, obs)?;
+                    self.start_atomic(Some(&target), is_relaxed(&atomicity.order))?;
                 }
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
                     let s = val_to_scalar(&val);
@@ -3821,6 +3857,7 @@ impl<'m> Interpreter<'m> {
                 let target = self.resolve_place(place, obs)?;
                 if let Some(atomicity) = ordering {
                     self.eval_atomicity(atomicity, obs)?;
+                    self.start_atomic(Some(&target), is_relaxed(&atomicity.order))?;
                 }
                 let old = self.load_resolved(&target, &place.ty, site(value, "update"))?;
                 if let (PlaceKind::Binding(id), Some(o)) = (&place.kind, obs.as_deref_mut()) {
@@ -3881,6 +3918,7 @@ impl<'m> Interpreter<'m> {
                 let target = self.resolve_read_place(place, obs)?;
                 if let Some(atomicity) = ordering {
                     self.eval_atomicity(atomicity, obs)?;
+                    self.start_atomic(Some(&target), is_relaxed(&atomicity.order))?;
                 }
                 let val = self.load_resolved(&target, &value.ty, site(value, "read"))?;
                 self.record_trace_read(&target, place.access.volatile, ordering.as_ref());
@@ -4120,6 +4158,7 @@ impl<'m> Interpreter<'m> {
                 self.eval_order(failure, obs)?;
                 self.eval_scope(sync_scope, obs)?;
                 self.eval_weakness(weak, obs)?;
+                self.start_atomic(Some(&target), is_relaxed(success))?;
                 let (exp_loc, exp_val) = match exp_ptr {
                     Some(ptr) => {
                         let size = self.layout(&place.ty)?.size;
@@ -4172,6 +4211,7 @@ impl<'m> Interpreter<'m> {
             }
             ValueKind::Fence { ordering, .. } => {
                 self.eval_atomicity(ordering, obs)?;
+                self.start_atomic(None, is_relaxed(&ordering.order))?;
                 if let Some(trace) = &mut self.trace {
                     trace.push(TraceEvent::Fence {
                         order: format!("{:?}", ordering.order),

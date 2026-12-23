@@ -1,6 +1,7 @@
 use super::choices::Choices;
 use super::fast_int::FastInt;
 use super::float::{FloatVal, decode_float, encode_float, float_type};
+use super::races::Races;
 use super::{Int, IntType, Site, Stop, UbKind, int_type, unsupported};
 use num_bigint::{BigInt, Sign};
 use slate_ir::options::ZeroInitPaddingBits;
@@ -9,6 +10,7 @@ use slate_ir::{
     BindingId, FloatType, Module, NumericType, PointerSpace, RecordKind, RecordLayout, Type,
     TypeDefinitionKind,
 };
+use std::cell::RefCell;
 use std::collections::HashMap;
 
 const SYNTHETIC_BASE: u64 = 0x1000_0000;
@@ -470,6 +472,7 @@ pub(crate) struct Memory {
     pub(crate) globals: HashMap<BindingId, GlobalSlot>,
     pub(crate) statics: HashMap<BindingId, AllocId>,
     pub(super) choices: Choices,
+    pub(super) races: Option<RefCell<Races>>,
 }
 
 impl Memory {
@@ -485,6 +488,7 @@ impl Memory {
             globals: HashMap::new(),
             statics: HashMap::new(),
             choices: Choices::default(),
+            races: None,
         }
     }
 
@@ -715,6 +719,9 @@ impl Memory {
         size: u64,
         at: Site,
     ) -> Result<&[Byte], Stop> {
+        if let Some(races) = &self.races {
+            races.borrow_mut().access(alloc, offset, size, false, &at)?;
+        }
         let Some(allocation) = self.get(alloc) else {
             return Err(Stop::Ub {
                 kind: UbKind::InvalidPointer,
@@ -752,6 +759,9 @@ impl Memory {
         size: u64,
         at: Site,
     ) -> Result<&mut [Byte], Stop> {
+        if let Some(races) = &mut self.races {
+            races.get_mut().access(alloc, offset, size, true, &at)?;
+        }
         let Some(allocation) = self.get_mut(alloc) else {
             return Err(Stop::Ub {
                 kind: UbKind::InvalidPointer,

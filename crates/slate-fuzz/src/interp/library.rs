@@ -131,7 +131,10 @@ fn checked_function(name: &str) -> Option<&str> {
 }
 
 pub(super) fn is_library_function(name: &str) -> bool {
-    LIBRARY.contains(&name) || math_function(name).is_some() || checked_function(name).is_some()
+    LIBRARY.contains(&name)
+        || math_function(name).is_some()
+        || super::openmp::is_openmp_function(name)
+        || checked_function(name).is_some()
 }
 
 fn advance(pointer: Pointer, distance: u64) -> Pointer {

@@ -158,6 +158,15 @@ uninitialized. A jump to a function that has returned is `ub invalid-jump`. A
 `setjmp` that follows a call or another effect in the same expression is
 `unsupported` when it returns for the second time.
 
+An OpenMP parallel region runs its threads one at a time and tries each order in
+which they can continue after a barrier, an atomic access or the end of a
+thread. A team has two threads unless `num_threads` or `omp_set_num_threads`
+says otherwise. `dynamic`, `guided`, `auto` and `runtime` schedules try
+different assignments of chunks to threads. Two threads that use the same bytes
+between barriers, at least one of them writing and not both atomic, are
+`ub data-race`. Results of regions with atomics are always marked as sampled.
+Locks and `omp_get_wtime` are not supported.
+
 ## Refinement checker
 
 `slate-fuzz refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`
