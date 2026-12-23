@@ -2131,6 +2131,7 @@ impl FunctionLowerer<'_, '_> {
                     let ty = self.lower_value_type(value)?;
                     let decayed = if self.tables.place_is_static(place)
                         || self.place_in_packed(place)
+                        || self.in_erased_field(place)
                         || matches!(
                             self.tables.resolve_type(&place.ty),
                             ir::Type::Array { length: None, .. }

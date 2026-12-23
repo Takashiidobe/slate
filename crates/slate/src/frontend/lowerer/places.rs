@@ -253,6 +253,52 @@ impl FunctionLowerer<'_, '_> {
         )
     }
 
+    fn erased_field(&self, record: &ir::Type, index: usize) -> bool {
+        matches!(
+            self.tables.resolve_type(record),
+            ir::Type::Defined(id) if self.dependencies.erased_fields.contains(&(id.0, index))
+        )
+    }
+
+    pub(super) fn in_erased_field(&mut self, place: &ir::Place) -> bool {
+        if let Some((copied, _)) = &self.erased_copy
+            && std::ptr::eq(*copied, place)
+        {
+            return false;
+        }
+        match &place.kind {
+            PlaceKind::Field { base, index, .. } => {
+                (self.lower_type(&base.ty).is_ok() && self.erased_field(&base.ty, *index))
+                    || self.in_erased_field(base)
+            }
+            PlaceKind::Lane { base, .. } | PlaceKind::ComplexPart { base, .. } => {
+                self.in_erased_field(base)
+            }
+            PlaceKind::Deref(pointer) | PlaceKind::Index { base: pointer, .. } => {
+                self.points_into_erased_field(pointer)
+            }
+            _ => false,
+        }
+    }
+
+    fn points_into_erased_field(&mut self, value: &ir::Value) -> bool {
+        match &value.node.value {
+            ValueKind::PointerOffset { pointer, .. } => self.points_into_erased_field(pointer),
+            ValueKind::Convert { operand, .. }
+                if matches!(
+                    self.tables.resolve_type(&operand.ty),
+                    ir::Type::Pointer { .. }
+                ) =>
+            {
+                self.points_into_erased_field(operand)
+            }
+            ValueKind::ArrayDecay { place, .. } | ValueKind::AddressOf(place) => {
+                self.in_erased_field(place)
+            }
+            _ => false,
+        }
+    }
+
     pub(super) fn reject_unaligned_volatile(&mut self, place: &ir::Place) -> Result<()> {
         let needs_alignment = self
             .tables
@@ -268,7 +314,7 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn reduced_alignment_access(&mut self, place: &ir::Place) -> bool {
-        self.reduced_place(place)
+        (self.reduced_place(place) || self.in_erased_field(place))
             && !place.access.atomic
             && !place.access.volatile
             && Self::rooted_in_deref(place)
@@ -590,16 +636,13 @@ impl FunctionLowerer<'_, '_> {
         };
         let tables = self.tables;
         self.lower_type(&base.ty)?;
-        let ir::Type::Defined(id) = tables.resolve_type(&base.ty) else {
-            return Ok(None);
-        };
         let Some(field) = tables
             .record_fields(&base.ty)
             .and_then(|fields| fields.get(index))
         else {
             return Ok(None);
         };
-        if !self.dependencies.erased_fields.contains(&(id.0, index)) {
+        if !self.erased_field(&base.ty, index) {
             return Ok(None);
         }
         let writable = !tables.place_is_read_only(place) && !self.shared_root(place);
@@ -787,7 +830,9 @@ impl FunctionLowerer<'_, '_> {
                 union: rust::UnsafeCmp(false),
             });
         }
-        if let Some((array, index)) = tables.array_subscript(place) {
+        if let Some((array, index)) = tables.array_subscript(place)
+            && self.erased_address(array, false)?.is_none()
+        {
             return Ok(Expr::Index {
                 base: Box::new(self.lower_place(array)?),
                 index: Box::new(self.lower_index(index)?),
@@ -832,8 +877,7 @@ impl FunctionLowerer<'_, '_> {
                 .and_then(|fields| fields.get(index)) =>
             {
                 self.lower_type(&base.ty)?;
-                if matches!(tables.resolve_type(&base.ty), ir::Type::Defined(id) if self.dependencies.erased_fields.contains(&(id.0, index)))
-                {
+                if self.erased_field(&base.ty, index) {
                     return Err(Construct::Place {
                         ir: place.to_string(),
                     }
