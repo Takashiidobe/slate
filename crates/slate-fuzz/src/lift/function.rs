@@ -269,6 +269,9 @@ impl<'m> Lowerer<'m> {
                 if variable.storage != StorageDuration::Automatic || variable.auto_init.is_some() {
                     return Err(format!("non-automatic local {}", variable.name));
                 }
+                if variable.cleanup.is_some() {
+                    return Err(format!("cleanup of {}", variable.name));
+                }
                 self.local(
                     variable.id,
                     Some(&variable.name),

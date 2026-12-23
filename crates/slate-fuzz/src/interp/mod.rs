@@ -1,5 +1,6 @@
 mod builtins;
 mod choices;
+mod cleanup;
 mod components;
 mod error;
 mod extents;
@@ -706,6 +707,7 @@ struct Frame {
     va_cursors: Vec<AllocId>,
     allocas: Vec<AllocId>,
     extents: HashMap<BindingId, u64>,
+    first_cleanup: usize,
 }
 
 impl Frame {
@@ -766,6 +768,7 @@ pub struct Interpreter<'m> {
     memory: Memory,
     varargs: HashMap<AllocId, Vec<(&'m Type, Val)>>,
     memory_dirty: bool,
+    cleanups: Vec<&'m Statement>,
     frame: Frame,
     fuel: u64,
     depth: u32,
@@ -791,6 +794,7 @@ impl<'m> Interpreter<'m> {
             memory: Memory::new(),
             varargs: HashMap::new(),
             memory_dirty: false,
+            cleanups: Vec::new(),
             frame: Frame::default(),
             fuel: FUEL,
             depth: 0,
@@ -1092,6 +1096,7 @@ impl<'m> Interpreter<'m> {
     ) -> ValOutcome {
         self.fuel = FUEL;
         self.depth = 0;
+        self.cleanups.clear();
         self.frame.reset(None, 0);
         if self.memory_dirty {
             let choices = std::mem::take(&mut self.memory.choices);
@@ -1421,6 +1426,7 @@ impl<'m> Interpreter<'m> {
         let slot_count = self.plans[plan_idx].slot_count;
         let mut frame = self.frame_pool.pop().unwrap_or_default();
         frame.reset(Some(plan_idx), slot_count);
+        frame.first_cleanup = self.cleanups.len();
         let caller = std::mem::replace(&mut self.frame, frame);
         let result = (|| {
             if let Some(o) = obs.as_deref_mut() {
@@ -1456,7 +1462,10 @@ impl<'m> Interpreter<'m> {
                 )?;
             }
             self.depth += 1;
-            let flow = self.block(body, obs);
+            let flow = self.block(body, obs).and_then(|flow| {
+                self.run_cleanups(self.frame.first_cleanup, obs)?;
+                Ok(flow)
+            });
             self.depth -= 1;
             if let Some(o) = obs.as_deref_mut() {
                 o.on_call_exit();
@@ -1515,10 +1524,9 @@ impl<'m> Interpreter<'m> {
         statements: &'m [slate_ir::ast::Span<Statement>],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
-        self.frame.push_scope();
+        let scope = self.enter_scope();
         let result = self.block(statements, obs);
-        self.frame.pop_scope(&mut self.memory);
-        result
+        self.leave_scope(scope, result, obs)
     }
 
     fn run_slice_raw(
@@ -1546,6 +1554,7 @@ impl<'m> Interpreter<'m> {
             let Some(target) = self.find_label_target(label, statements) else {
                 return Ok(Flow::Goto(label));
             };
+            self.leave_declarations(statements, &target, obs)?;
             flow = self.enter_jump_block(statements, &target, obs)?;
         }
         Ok(flow)
@@ -1806,9 +1815,7 @@ impl<'m> Interpreter<'m> {
             match &span.value {
                 Statement::Let(variable) => match variable.storage {
                     StorageDuration::Automatic => {
-                        if self.slot_of(variable.id).is_none()
-                            && !self.frame.locals.contains_key(&variable.id)
-                        {
+                        if self.slot_of(variable.id).is_none() && !self.is_declared(variable.id) {
                             self.alloc_local(
                                 variable.id,
                                 &variable.ty,
@@ -1816,6 +1823,7 @@ impl<'m> Interpreter<'m> {
                                 Byte::UNINIT,
                             )?;
                         }
+                        self.register_cleanup(&span.value);
                     }
                     StorageDuration::Static => self.init_static(variable, obs)?,
                     StorageDuration::Thread => {
@@ -1823,7 +1831,7 @@ impl<'m> Interpreter<'m> {
                     }
                 },
                 Statement::Temporary { id, ty, .. } => {
-                    if self.slot_of(*id).is_none() && !self.frame.locals.contains_key(id) {
+                    if self.slot_of(*id).is_none() && !self.is_declared(*id) {
                         self.alloc_local(*id, ty, None, Byte::UNINIT)?;
                     }
                 }
@@ -1843,11 +1851,10 @@ impl<'m> Interpreter<'m> {
         target: &[JumpStep],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<Flow, Stop> {
-        self.frame.push_scope();
+        let scope = self.enter_scope();
         let flow = self.enter_jump_block(statements, target, obs);
         let result = flow.and_then(|flow| self.finish_goto_in_block(statements, flow, obs));
-        self.frame.pop_scope(&mut self.memory);
-        result
+        self.leave_scope(scope, result, obs)
     }
 
     fn enter_jump_block(
@@ -1893,7 +1900,7 @@ impl<'m> Interpreter<'m> {
             | Statement::Default { body, .. }
             | Statement::Label { body, .. } => self.enter_jump_block(body, target, obs),
             Statement::Switch { id, init, body, .. } => {
-                self.frame.push_scope();
+                let scope = self.enter_scope();
                 let result = (|| {
                     self.declare_skipped(init, obs)?;
                     let flow = self.enter_jump_block(body, target, obs)?;
@@ -1903,8 +1910,7 @@ impl<'m> Interpreter<'m> {
                         flow => Ok(flow),
                     }
                 })();
-                self.frame.pop_scope(&mut self.memory);
-                result
+                self.leave_scope(scope, result, obs)
             }
             Statement::If {
                 init,
@@ -1915,7 +1921,7 @@ impl<'m> Interpreter<'m> {
                 let Some((&branch, rest)) = target.split_first() else {
                     return unsupported("invalid jump target in if");
                 };
-                self.frame.push_scope();
+                let scope = self.enter_scope();
                 let result = (|| {
                     self.declare_skipped(init, obs)?;
                     let flow = match branch {
@@ -1930,8 +1936,7 @@ impl<'m> Interpreter<'m> {
                     };
                     self.finish_goto_in_if(then_body, else_body.as_deref(), flow, obs)
                 })();
-                self.frame.pop_scope(&mut self.memory);
-                result
+                self.leave_scope(scope, result, obs)
             }
             Statement::While {
                 id,
@@ -1968,7 +1973,7 @@ impl<'m> Interpreter<'m> {
                 increment,
                 body,
             } => {
-                self.frame.push_scope();
+                let scope = self.enter_scope();
                 if let Some(o) = obs.as_deref_mut() {
                     o.on_loop_scope_enter(*id);
                 }
@@ -1989,8 +1994,7 @@ impl<'m> Interpreter<'m> {
                         obs,
                     )
                 })();
-                self.frame.pop_scope(&mut self.memory);
-                result
+                self.leave_scope(scope, result, obs)
             }
             _ => unsupported("invalid jump target statement"),
         }
@@ -2312,6 +2316,7 @@ impl<'m> Interpreter<'m> {
                         let dst = self.memory.check_write(alloc, 0, bytes.len() as u64, at)?;
                         dst.copy_from_slice(&bytes);
                     }
+                    self.register_cleanup(&statement.value);
                     Ok(Flow::Next)
                 }
                 StorageDuration::Static => {
@@ -2400,7 +2405,7 @@ impl<'m> Interpreter<'m> {
                 else_body,
                 ..
             } => {
-                self.frame.push_scope();
+                let scope = self.enter_scope();
                 let result = (|| {
                     if let flow @ (Flow::Break(_)
                     | Flow::Continue(_)
@@ -2418,8 +2423,7 @@ impl<'m> Interpreter<'m> {
                     };
                     self.finish_goto_in_if(then_body, else_body.as_deref(), flow, obs)
                 })();
-                self.frame.pop_scope(&mut self.memory);
-                result
+                self.leave_scope(scope, result, obs)
             }
             Statement::While {
                 id,
@@ -2450,7 +2454,7 @@ impl<'m> Interpreter<'m> {
                 increment,
                 body,
             } => {
-                self.frame.push_scope();
+                let scope = self.enter_scope();
                 if let Some(o) = obs.as_deref_mut() {
                     o.on_loop_scope_enter(*id);
                 }
@@ -2470,8 +2474,7 @@ impl<'m> Interpreter<'m> {
                     }
                     self.run_for_tail(*id, condition.as_ref(), increment.as_ref(), body, None, obs)
                 })();
-                self.frame.pop_scope(&mut self.memory);
-                result
+                self.leave_scope(scope, result, obs)
             }
             Statement::Break(id) => Ok(Flow::Break(*id)),
             Statement::Continue(id) => Ok(Flow::Continue(*id)),
@@ -2491,7 +2494,7 @@ impl<'m> Interpreter<'m> {
                 body,
                 ..
             } => {
-                self.frame.push_scope();
+                let scope = self.enter_scope();
                 let result = (|| {
                     if let flow @ (Flow::Break(_)
                     | Flow::Continue(_)
@@ -2516,8 +2519,7 @@ impl<'m> Interpreter<'m> {
                         flow => Ok(flow),
                     }
                 })();
-                self.frame.pop_scope(&mut self.memory);
-                result
+                self.leave_scope(scope, result, obs)
             }
             Statement::Case { body, .. }
             | Statement::Default { body, .. }
@@ -2536,7 +2538,10 @@ impl<'m> Interpreter<'m> {
             }
             Statement::Asm(_) => unsupported("asm"),
             Statement::SehTry { .. } | Statement::SehLeave(_) => unsupported("seh"),
-            Statement::Defer(_) => unsupported("defer"),
+            Statement::Defer(_) => {
+                self.register_cleanup(&statement.value);
+                Ok(Flow::Next)
+            }
             Statement::OmpParallel(_) | Statement::OmpFor(_) => unsupported("openmp"),
             Statement::NestedFunction(_) => unsupported("nested function"),
         }
