@@ -70,13 +70,6 @@ fn write_pinned_manifest(paths: &Paths, target: Target) {
     .unwrap();
 }
 
-fn versions() -> windows_msvc::Versions {
-    windows_msvc::Versions {
-        crt: "14.52.37029".into(),
-        sdk: "10.0.26100".into(),
-    }
-}
-
 #[test]
 fn installs_windows_msvc_targets() {
     for (target, arch) in [
@@ -89,7 +82,7 @@ fn installs_windows_msvc_targets() {
         let paths = temp.paths();
         let installed = windows_msvc::install_with(&paths, target, |root| {
             fake_splat(root, arch);
-            Ok(versions())
+            Ok(())
         })
         .unwrap();
 
@@ -109,14 +102,22 @@ fn installs_windows_msvc_targets() {
             paths.include_paths(target).unwrap()
         );
         assert!(paths.doctor(target).iter().all(|check| check.present));
-        let manifest = fs::read_to_string(installed.join("SYSROOT-MANIFEST.txt")).unwrap();
-        assert!(manifest.contains("MSVC CRT: 14.52.37029"));
-        assert!(manifest.contains("Windows SDK: 10.0.26100"));
         assert_eq!(
             windows_msvc::install_with(&paths, target, |_| Err(std::io::Error::other("refetched")))
                 .unwrap(),
             installed
         );
+
+        fs::write(installed.join("SYSROOT-MANIFEST.txt"), "MSVC CRT: 14.0\n").unwrap();
+        fs::write(installed.join("crt/include/old-only.h"), "").unwrap();
+        assert!(!paths.doctor(target).last().unwrap().present);
+        windows_msvc::install_with(&paths, target, |root| {
+            fake_splat(root, arch);
+            Ok(())
+        })
+        .unwrap();
+        assert!(!installed.join("crt/include/old-only.h").exists());
+        assert!(paths.doctor(target).iter().all(|check| check.present));
 
         fs::remove_file(installed.join("sdk/include/ucrt/stdio.h")).unwrap();
         let checks = paths.doctor(target);
@@ -471,7 +472,7 @@ fn failed_xwin_leaves_no_installation() {
     );
     windows_msvc::install_with(&paths, target, |root| {
         fake_splat(root, "aarch64");
-        Ok(versions())
+        Ok(())
     })
     .unwrap();
 }
@@ -540,12 +541,26 @@ fn linux_targets_resolve_prebuilt_header_layouts() {
 }
 
 #[test]
+fn windows_install_discards_only_the_cached_channel_manifest() {
+    let temp = TestDir::new();
+    let downloads = temp.0.join("dl");
+    windows_msvc::discard_cached_manifest(&temp.0).unwrap();
+    fs::create_dir(&downloads).unwrap();
+    fs::write(downloads.join("manifest_18.json"), "").unwrap();
+    fs::write(downloads.join("headers.vsix"), "").unwrap();
+    windows_msvc::discard_cached_manifest(&temp.0).unwrap();
+    assert!(!downloads.join("manifest_18.json").exists());
+    assert!(downloads.join("headers.vsix").exists());
+}
+
+#[test]
 fn doctor_rejects_ucrt_older_than_crt() {
     let temp = TestDir::new();
     let paths = temp.paths();
     let target = Target::X86_64PcWindowsMsvc;
     let root = paths.sysroot_path(target);
     fake_splat(&root, "x86_64");
+    write_pinned_manifest(&paths, target);
     assert!(paths.doctor(target).iter().all(|check| check.present));
 
     fs::write(

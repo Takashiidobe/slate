@@ -37,15 +37,15 @@ cannot supply link libraries or startup files.
 
 ## Commands
 
-| Command                                          | Effect                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install <target>`                               | Acquire the target sysroot and print its installed path. An existing install whose `SYSROOT-MANIFEST.txt` differs from the pinned versions is replaced. For macOS, register a local SDK.                                                                                                                          |
-| `install compiler-headers <compiler> [selector]` | Acquire compiler headers and print their include paths. MSVC installs the selected Windows sysroots and reuses their CRT headers.                                                                                                                                                                                 |
-| `doctor <target>`                                | Check the target's expected header and library paths, where applicable. Windows checks also detect CRT/UCRT version mismatches. Linux, Android, and FreeBSD also fail when the install's manifest is out of date with the pinned versions; run `install` to update it. Windows and macOS have no pinned manifest. |
-| `doctor compiler-headers <compiler> [selector]`  | Check the selected compiler bundle's required headers and accompanying license or manifest files.                                                                                                                                                                                                                 |
-| `path <target>`                                  | Validate the target installation and print its sysroot path.                                                                                                                                                                                                                                                      |
-| `path compiler-headers <compiler> [selector]`    | Validate the selected compiler bundle and print its include path.                                                                                                                                                                                                                                                 |
-| `remove <target>`                                | Remove the target sysroot installation. Compiler bundles have no `remove` command.                                                                                                                                                                                                                                |
+| Command                                          | Effect                                                                                                                                                                                                                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `install <target>`                               | Acquire the target sysroot and print its installed path. An existing install whose `SYSROOT-MANIFEST.txt` differs from the pinned versions is replaced. For macOS, register a local SDK.                                                                            |
+| `install compiler-headers <compiler> [selector]` | Acquire compiler headers and print their include paths. MSVC installs the selected Windows sysroots and reuses their CRT headers.                                                                                                                                   |
+| `doctor <target>`                                | Check the target's expected header and library paths, where applicable. Windows checks also detect CRT/UCRT version mismatches. All targets except macOS also fail when the install's manifest is out of date with the pinned versions; run `install` to update it. |
+| `doctor compiler-headers <compiler> [selector]`  | Check the selected compiler bundle's required headers and accompanying license or manifest files.                                                                                                                                                                   |
+| `path <target>`                                  | Validate the target installation and print its sysroot path.                                                                                                                                                                                                        |
+| `path compiler-headers <compiler> [selector]`    | Validate the selected compiler bundle and print its include path.                                                                                                                                                                                                   |
+| `remove <target>`                                | Remove the target sysroot installation. Compiler bundles have no `remove` command.                                                                                                                                                                                  |
 
 `doctor` prints `✓` or `✗` for each check and exits unsuccessfully if any
 check fails. It checks the named target or compiler bundle; it does not
@@ -206,8 +206,12 @@ local use and are not bundled with Slate.
 
 The thumbv7a versions are the last releases with 32-bit ARM support. The
 Universal CRT comes from the pinned SDK to avoid an older standalone UCRT
-package that breaks `threads.h`. `SYSROOT-MANIFEST.txt` records installed
-versions, and `doctor <target>` checks for this mismatch.
+package that breaks `threads.h`; `doctor <target>` checks for this mismatch.
+
+`SYSROOT-MANIFEST.txt` records the pinned versions, so changing a pin makes
+`install` replace the sysroot. A pin names a toolset such as 14.52, not an exact
+build. Each download uses Microsoft's current build of it; to pick up a newer
+build under the same pin, run `remove`, then `install`.
 
 `install compiler-headers msvc` installs all four Windows sysroots. Supply a
 target triple to install just one. It returns the existing `crt/include`
