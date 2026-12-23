@@ -408,17 +408,19 @@ impl<'m> Interpreter<'m> {
         at: &Site,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<ResolvedPlace, Stop> {
-        if place.access.atomic || place.access.volatile {
-            return unsupported("atomic or volatile swizzle");
-        }
         let shape = self.components(&base.ty)?;
         let result = self.components(&place.ty)?;
         if lanes.len() != result.count || shape.element != result.element {
             return unsupported("incompatible swizzle types");
         }
         let base = self.resolve_place(base, obs)?;
-        let alloc = match &base {
-            ResolvedPlace::Memory { alloc, .. } | ResolvedPlace::Swizzle { alloc, .. } => *alloc,
+        let (alloc, vector) = match &base {
+            ResolvedPlace::Memory {
+                alloc,
+                offset,
+                size,
+            } => (*alloc, *offset..offset + size),
+            ResolvedPlace::Swizzle { alloc, vector, .. } => (*alloc, vector.clone()),
             _ => return unsupported("swizzle of non-memory place"),
         };
         let offsets = lanes
@@ -434,6 +436,7 @@ impl<'m> Interpreter<'m> {
             offsets,
             lane_size: shape.stride,
             size: result.size,
+            vector,
         })
     }
 

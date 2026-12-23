@@ -28,6 +28,7 @@ use slate_ir::{
 };
 use std::collections::{HashMap, HashSet};
 use std::fmt;
+use std::ops::Range;
 
 const FUEL: u64 = 1_000_000;
 const MAX_DEPTH: u32 = 256;
@@ -447,6 +448,7 @@ enum ResolvedPlace {
         offsets: Vec<u64>,
         lane_size: usize,
         size: usize,
+        vector: Range<u64>,
     },
     BitField {
         alloc: AllocId,
@@ -937,14 +939,11 @@ impl<'m> Interpreter<'m> {
                 size,
             } => (Some(self.alloc_target(alloc)), offset, size),
             ResolvedPlace::Swizzle {
-                alloc,
-                ref offsets,
-                size,
-                ..
+                alloc, ref vector, ..
             } => (
                 Some(self.alloc_target(alloc)),
-                offsets.first().copied().unwrap_or(0),
-                size as u64,
+                vector.start,
+                vector.end - vector.start,
             ),
             ResolvedPlace::BitField {
                 alloc,
@@ -976,7 +975,17 @@ impl<'m> Interpreter<'m> {
         if self.trace.is_none() || (!volatile && ordering.is_none()) {
             return;
         }
-        let Ok(raw) = self.memory.encode_val(self.module, ty, val) else {
+        let raw = match resolved {
+            ResolvedPlace::Swizzle { alloc, vector, .. } => {
+                self.record_trace_read(resolved, volatile, ordering);
+                self.memory.get(*alloc).and_then(|allocation| {
+                    let range = vector.start as usize..vector.end as usize;
+                    allocation.bytes.get(range).map(<[Byte]>::to_vec)
+                })
+            }
+            _ => self.memory.encode_val(self.module, ty, val).ok(),
+        };
+        let Some(raw) = raw else {
             return;
         };
         let bytes = self.refine_bytes(&raw);
@@ -2954,6 +2963,7 @@ impl<'m> Interpreter<'m> {
                 ref offsets,
                 lane_size,
                 size,
+                ..
             } => {
                 let mut bytes = vec![Byte::UNINIT; size];
                 for (dst, &offset) in bytes.chunks_exact_mut(lane_size).zip(offsets) {
@@ -3019,6 +3029,7 @@ impl<'m> Interpreter<'m> {
                 ref offsets,
                 lane_size,
                 size,
+                ..
             } => {
                 let bytes = self.memory.encode_val(self.module, ty, val)?;
                 if bytes.len() != size {
