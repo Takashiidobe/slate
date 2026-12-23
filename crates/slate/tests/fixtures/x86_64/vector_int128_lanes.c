@@ -223,16 +223,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show(name: *const i8, x: u128) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %016llx%016llx\n".as_ptr(),
-// CHECK-NEXT:             name,
-// CHECK-NEXT:             (x >> 64i32) as u64,
-// CHECK-NEXT:             x as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:016x}{:016x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         (x >> 64i32) as u64,
+// CHECK-NEXT:         x as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mix(

@@ -141,11 +141,10 @@ int main(void) {
 // CHECK-NEXT:     fill(core::ptr::addr_of_mut!(t));
 // CHECK-NEXT:     fill_via_ptr(core::ptr::addr_of_mut!(t), 2);
 // CHECK-NEXT:     for i in 0i32..4i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%s\n".as_ptr(), t.rows[i as usize].as_mut_ptr())
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(t.rows[i as usize].as_mut_ptr()) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut c: cube = cube::ZERO;
 // CHECK-NEXT:     fill_cube(&mut c);

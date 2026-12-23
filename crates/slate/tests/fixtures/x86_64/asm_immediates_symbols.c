@@ -89,18 +89,14 @@ int main(void) {
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %s\n".as_ptr(),
-// CHECK-NEXT:             result + only_negated,
-// CHECK-NEXT:             *positive,
-// CHECK-NEXT:             *negative,
-// CHECK-NEXT:             r#fn.unwrap()(),
-// CHECK-NEXT:             text,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         result + only_negated,
+// CHECK-NEXT:         { unsafe { *positive } },
+// CHECK-NEXT:         { unsafe { *negative } },
+// CHECK-NEXT:         unsafe { r#fn.unwrap()() },
+// CHECK-NEXT:         unsafe { slate_support::c_text(text) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

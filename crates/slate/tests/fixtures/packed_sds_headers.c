@@ -471,17 +471,13 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
 // CHECK-NEXT:         sdsinclen(s, 2);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %zu %zu %s\n".as_ptr(),
-// CHECK-NEXT:                 types[i as usize],
-// CHECK-NEXT:                 sdslen(s),
-// CHECK-NEXT:                 sdsavail(s),
-// CHECK-NEXT:                 s,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {} {}",
+// CHECK-NEXT:             types[i as usize],
+// CHECK-NEXT:             sdslen(s),
+// CHECK-NEXT:             sdsavail(s),
+// CHECK-NEXT:             unsafe { slate_support::c_text(s) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             free(
 // CHECK-NEXT:                 s

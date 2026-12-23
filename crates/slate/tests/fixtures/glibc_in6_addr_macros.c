@@ -145,15 +145,11 @@ int main(void) {
 // CHECK-NEXT:                     unsafe { address.sin6_addr.__in6_u.__u6_addr8[byte as usize] as u32 },
 // CHECK-NEXT:                 );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s: %d\n".as_ptr(),
-// CHECK-NEXT:                 inputs.0[i as usize],
-// CHECK-NEXT:                 classify(core::ptr::addr_of_mut!(address) as *const sockaddr_in6),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}: {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(inputs.0[i as usize]) },
+// CHECK-NEXT:             classify(core::ptr::addr_of_mut!(address) as *const sockaddr_in6)
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         address.sin6_addr.__in6_u.__u6_addr8[15] = 7;

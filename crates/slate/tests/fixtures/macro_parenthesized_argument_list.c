@@ -88,19 +88,16 @@ int main(void) {
 // CHECK-NEXT:     format: *const i8,
 // CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) {
+// CHECK-NEXT:     slate_support::c_print!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         level,
+// CHECK-NEXT:         line,
+// CHECK-NEXT:         unsafe { slate_support::c_text(function) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(module) },
+// CHECK-NEXT:         component,
+// CHECK-NEXT:         unsafe { slate_support::c_text(format) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %s %s %u %s".as_ptr(),
-// CHECK-NEXT:             level,
-// CHECK-NEXT:             line,
-// CHECK-NEXT:             function,
-// CHECK-NEXT:             module,
-// CHECK-NEXT:             component,
-// CHECK-NEXT:             format,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run() {

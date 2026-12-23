@@ -229,9 +229,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn dump(name: *const i8, p: *const (), n: u64) {
 // CHECK-NEXT:     let bytes: *const u8 = p as *const u8;
+// CHECK-NEXT:     slate_support::c_print!("{}:", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s:".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         print!(" {:02x}", unsafe { *bytes.add(i as usize) as i32 });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

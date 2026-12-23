@@ -37,13 +37,12 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{}", sum);
 // CHECK-NEXT:     println!("{} {}", partial.0[1], partial.0[3]);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), s.as_mut_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%s %d\n".as_ptr(), padded.as_mut_ptr(), padded[4] as i32)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(s.as_mut_ptr()) });
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(padded.as_mut_ptr()) },
+// CHECK-NEXT:         padded[4] as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

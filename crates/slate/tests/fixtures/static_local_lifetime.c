@@ -277,9 +277,11 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%g\n".as_ptr(), running_mean(6.0f64)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), name_of(2), name_of(0)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name_of(2)) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(name_of(0)) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let first: i32 = loop_scoped();
 // CHECK-NEXT:     let second: i32 = loop_scoped();
 // CHECK-NEXT:     println!("{} {}", first, second);

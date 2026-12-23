@@ -458,18 +458,14 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .load(core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%c %d %d %d %c\n".as_ptr(),
-// CHECK-NEXT:             holder.head as i32,
-// CHECK-NEXT:             inner.a[0] as i32,
-// CHECK-NEXT:             inner.a[1] as i32,
-// CHECK-NEXT:             inner.a[2] as i32,
-// CHECK-NEXT:             holder.tail as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         slate_support::c_byte(unsafe { holder.head as u8 }),
+// CHECK-NEXT:         inner.a[0] as i32,
+// CHECK-NEXT:         inner.a[1] as i32,
+// CHECK-NEXT:         inner.a[2] as i32,
+// CHECK-NEXT:         slate_support::c_byte(unsafe { holder.tail as u8 })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

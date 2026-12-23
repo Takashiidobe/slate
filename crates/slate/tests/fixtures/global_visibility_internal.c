@@ -38,16 +38,12 @@ int main(void) {
 // CHECK-NEXT:             counter += opmodes[i as usize] as i32;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %s %s\n".as_ptr(),
-// CHECK-NEXT:             counter,
-// CHECK-NEXT:             typenames.0[0],
-// CHECK-NEXT:             typenames.0[2],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { counter },
+// CHECK-NEXT:         unsafe { slate_support::c_text(typenames.0[0]) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(typenames.0[2]) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     ((unsafe { counter }) != 15) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

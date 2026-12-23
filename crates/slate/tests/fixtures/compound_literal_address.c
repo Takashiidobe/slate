@@ -54,17 +54,13 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<[i8; 12]>() as u64).wrapping_sub(1),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%c %lu %c %lu\n".as_ptr(),
-// CHECK-NEXT:             *first.data.add(0) as i32,
-// CHECK-NEXT:             first.length,
-// CHECK-NEXT:             *second.data.add(0) as i32,
-// CHECK-NEXT:             second.length,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         slate_support::c_byte(unsafe { *first.data.add(0) as u8 }),
+// CHECK-NEXT:         first.length,
+// CHECK-NEXT:         slate_support::c_byte(unsafe { *second.data.add(0) as u8 }),
+// CHECK-NEXT:         second.length
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

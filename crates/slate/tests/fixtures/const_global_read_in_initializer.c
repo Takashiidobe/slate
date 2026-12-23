@@ -101,18 +101,13 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %u %s %u\n".as_ptr(),
-// CHECK-NEXT:             regulators.0[0].name,
-// CHECK-NEXT:             regulators.0[0].n_voltages,
-// CHECK-NEXT:             regulators.0[1].name,
-// CHECK-NEXT:             regulators.0[1].n_voltages,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(regulators.0[0].name) },
+// CHECK-NEXT:         regulators.0[0].n_voltages,
+// CHECK-NEXT:         unsafe { slate_support::c_text(regulators.0[1].name) },
+// CHECK-NEXT:         regulators.0[1].n_voltages
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u %u %g\n".as_ptr(),
@@ -123,11 +118,11 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%s %u\n".as_ptr(), whole.0.name, whole.0.n_voltages)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(whole.0.name) },
+// CHECK-NEXT:         whole.0.n_voltages
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

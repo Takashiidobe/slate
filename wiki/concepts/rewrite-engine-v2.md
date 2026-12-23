@@ -54,8 +54,14 @@ conversions and layout remain slate-parser responsibilities.
   of those. A literal that needs no padding goes into the format string, a choice
   becomes `if c { "a" } else { "b" }`, and a named string prints through its
   `&str` or `&CStr` view. C counts bytes for width and precision and Rust counts
-  chars, so both need ASCII. Any other string or character stays a C call; never
-  use `to_string_lossy` (fixture `printf_string_literals`).
+  chars, so both need ASCII (fixture `printf_string_literals`).
+- Any other `%s` or `%c` argument prints through `slate_support::c_print!`,
+  `c_println!`, `c_eprint!` or `c_eprintln!`, with the argument wrapped in
+  `c_text(pointer)` or `c_byte(byte)`. They take Rust format strings, but write the
+  C bytes unchanged, so text need not be UTF-8, and width and precision count bytes.
+  `c_text` reads the string while printing, after every argument is evaluated, and
+  no further than the precision. Each call is one write, and a failed write is
+  ignored. Never use `to_string_lossy` (fixture `printf_runtime_strings`).
 - `println!` borrows a variable and reads it after evaluating every argument. If a
   later argument may write it, lowering copies it in place, `{ x }`, so
   arguments keep the order the IR gives them: right to left for gcc on x86, else
@@ -68,9 +74,8 @@ conversions and layout remain slate-parser responsibilities.
   buffering (`slate-yar4.82`, fixture `stdio_flush_only_stdout`).
   Keep Windows calls as C calls to preserve text-mode newline translation.
   Clear the format facts before merge compares the resulting Rust bodies.
-- `printf`, `fprintf(stdout | stderr)`, `fputs` and `puts` of a constant string,
-  and `putchar` of an ASCII constant become `println!`/`eprintln!` when
-  `UnitFacts::stream_printing` allows it for the stream:
+- `printf`, `fprintf(stdout | stderr)`, `fputs`, `puts` and `putchar` become print
+  macros when `UnitFacts::stream_printing` allows it for the stream:
   - `Never`: the program assigns or defines the stream. For `stderr`, also when it
     may be given a buffer or reopened: `setvbuf(stderr)`, or any `setvbuf` or
     `freopen` in a program that stores `stderr` or passes it to its own function.

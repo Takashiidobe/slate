@@ -78,9 +78,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *buf.add(n as usize) = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %s\n".as_ptr(), n, buf) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{} {}", n, unsafe { slate_support::c_text(buf) });
 // CHECK-NEXT:     unsafe { free(buf as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { slate_support::fclose(g) };
 // CHECK-NEXT:     unsafe {

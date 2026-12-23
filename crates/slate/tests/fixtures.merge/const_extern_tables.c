@@ -141,16 +141,11 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {}",
-// CHECK-NEXT:             unsafe { *(core::ptr::addr_of!(lengths) as *const i32).add(0) },
-// CHECK-NEXT:             unsafe { *tail }
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%s %s\n".as_ptr(), names[0], names[2]) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), names[0], names[2]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -166,6 +161,16 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             unsafe { *(core::ptr::addr_of!(lengths) as *const i32).add(0) },
+// CHECK-NEXT:             unsafe { *tail }
+// CHECK-NEXT:         );
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(names[0]) },
+// CHECK-NEXT:             unsafe { slate_support::c_text(names[2]) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
 // CHECK-NEXT:             unsafe { sum(length_desc.bits, length_desc.count) },

@@ -388,17 +388,13 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             order.0[order_len as usize] = 0;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d %d %s\n".as_ptr(),
-// CHECK-NEXT:                 r,
-// CHECK-NEXT:                 outer,
-// CHECK-NEXT:                 inner,
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(order.0) as *mut i8,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {} {}",
+// CHECK-NEXT:             r,
+// CHECK-NEXT:             { outer },
+// CHECK-NEXT:             { inner },
+// CHECK-NEXT:             unsafe { slate_support::c_text(core::ptr::addr_of_mut!(order.0) as *mut i8) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         order_len = 0;
@@ -407,16 +403,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         order.0[order_len as usize] = 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %s\n".as_ptr(),
-// CHECK-NEXT:             t,
-// CHECK-NEXT:             outer,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(order.0) as *mut i8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         t,
+// CHECK-NEXT:         { outer },
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(order.0) as *mut i8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut lock: i32 = 0;
 // CHECK-NEXT:     let mut slot: i32 = 0;
 // CHECK-NEXT:     let a: i32 = set_value(core::ptr::addr_of_mut!(lock), &mut slot, 7, 1);

@@ -300,9 +300,8 @@ int main(void) {
 // CHECK-NEXT: fn show_d(name: *const i8, z: num_complex::Complex<f64>) {
 // CHECK-NEXT:     let re: f64 = z.re;
 // CHECK-NEXT:     let im: f64 = z.im;
+// CHECK-NEXT:     slate_support::c_print!("{} ", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s ".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     if re.is_nan() {
 // CHECK-NEXT:         print!("nan ");
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -323,9 +322,8 @@ int main(void) {
 // CHECK-NEXT: fn show_ld(name: *const i8, z: num_complex::Complex<LongDouble>) {
 // CHECK-NEXT:     let re: LongDouble = z.re;
 // CHECK-NEXT:     let im: LongDouble = z.im;
+// CHECK-NEXT:     slate_support::c_print!("{} ", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s ".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     if __slate_f80_is_fp_class(re, 3) {
 // CHECK-NEXT:         print!("nan ");
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

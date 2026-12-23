@@ -15,10 +15,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-O2" }
-// CHECK-NEXT: fn putchar(__c: i32) -> i32 {
-// CHECK-NEXT:     unsafe { slate_support::putc(__c, slate_support::stdout()) }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     println!("start");
 // CHECK-NEXT:     for i in 0i32..3i32 {
@@ -26,8 +22,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!();
-// CHECK-NEXT:     putchar((b'0' as i32) + argc);
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_print!("{}", slate_support::c_byte(((b'0' as i32) + argc) as u8));
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     println!();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

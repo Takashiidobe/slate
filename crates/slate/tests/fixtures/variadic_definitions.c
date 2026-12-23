@@ -199,25 +199,29 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s\n".as_ptr(),
-// CHECK-NEXT:             pick(
-// CHECK-NEXT:                 0,
-// CHECK-NEXT:                 c"zero".as_ptr() as *mut i8,
-// CHECK-NEXT:                 c"one".as_ptr() as *mut i8,
-// CHECK-NEXT:                 c"two".as_ptr() as *mut i8,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             pick(
-// CHECK-NEXT:                 2,
-// CHECK-NEXT:                 c"zero".as_ptr() as *mut i8,
-// CHECK-NEXT:                 c"one".as_ptr() as *mut i8,
-// CHECK-NEXT:                 c"two".as_ptr() as *mut i8,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::c_text(
+// CHECK-NEXT:                 pick(
+// CHECK-NEXT:                     0,
+// CHECK-NEXT:                     c"zero".as_ptr() as *mut i8,
+// CHECK-NEXT:                     c"one".as_ptr() as *mut i8,
+// CHECK-NEXT:                     c"two".as_ptr() as *mut i8,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::c_text(
+// CHECK-NEXT:                 pick(
+// CHECK-NEXT:                     2,
+// CHECK-NEXT:                     c"zero".as_ptr() as *mut i8,
+// CHECK-NEXT:                     c"one".as_ptr() as *mut i8,
+// CHECK-NEXT:                     c"two".as_ptr() as *mut i8,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", unsafe { dot(3, 1i32, 2i32, 3i32, 4i32, 5i32, 6i32) });
 // CHECK-NEXT:     println!("{}", unsafe { chain(5, 1000000000i64, 0x1234u64) });
 // CHECK-NEXT:     println!(

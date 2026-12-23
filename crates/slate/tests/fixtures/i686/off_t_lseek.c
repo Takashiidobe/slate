@@ -68,17 +68,13 @@ int main(void) {
 // CHECK-NEXT:     }) != 1 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %ld %ld %c\n".as_ptr(),
-// CHECK-NEXT:             core::mem::size_of::<i32>() as u32,
-// CHECK-NEXT:             end as i32,
-// CHECK-NEXT:             mid as i32,
-// CHECK-NEXT:             c as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         core::mem::size_of::<i32>() as u32,
+// CHECK-NEXT:         end as i32,
+// CHECK-NEXT:         mid as i32,
+// CHECK-NEXT:         slate_support::c_byte(c as u8)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { close(fd) as i32 };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

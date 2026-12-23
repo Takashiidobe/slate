@@ -1,7 +1,7 @@
 use super::walk::{child_exprs, child_exprs_mut};
 use crate::backend::rust_ast::{
-    AsmOperand, AtomicPlace, Block, Expr, ImplItem, Item, Pointee, Program, RustValue, Stmt,
-    UnaryOp,
+    AsmOperand, AtomicPlace, Block, Expr, ImplItem, Item, PRINT_MACROS, Pointee, Program,
+    RustValue, Stmt, UnaryOp,
 };
 
 fn needs_unsafe(expr: &Expr) -> bool {
@@ -257,11 +257,11 @@ fn strip(expr: &mut Expr) {
     }
 }
 
+fn is_format_macro(name: &str) -> bool {
+    PRINT_MACROS.contains(&name) || FORMAT_MACROS.contains(&name)
+}
+
 const FORMAT_MACROS: &[&str] = &[
-    "print",
-    "println",
-    "eprint",
-    "eprintln",
     "format",
     "write",
     "writeln",
@@ -311,7 +311,7 @@ fn child_contexts(expr: &Expr, context: Context) -> Vec<Context> {
 }
 
 fn format_macro(expr: &Expr) -> bool {
-    matches!(expr, Expr::Macro { name, .. } if FORMAT_MACROS.contains(&name.as_str()))
+    matches!(expr, Expr::Macro { name, .. } if is_format_macro(name))
 }
 
 fn self_contained(expr: &Expr) -> bool {
@@ -414,7 +414,7 @@ fn descend(expr: &mut Expr, context: Context, covered: bool) {
     match expr {
         Expr::Block(block) => return place_block(block, covered),
         Expr::Closure { body, .. } => return place_slot(body, covered),
-        Expr::Macro { name, args } if FORMAT_MACROS.contains(&name.as_str()) => {
+        Expr::Macro { name, args } if is_format_macro(name) => {
             return place_format_args(args, covered);
         }
         Expr::AtomicRef { place, .. }

@@ -41,16 +41,12 @@ int main(void) {
 // CHECK-NEXT:     c"other".as_ptr()
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s %s\n".as_ptr(),
-// CHECK-NEXT:             mutable_pick(0),
-// CHECK-NEXT:             const_pick(0),
-// CHECK-NEXT:             bytes_pick() as *mut i8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(mutable_pick(0)) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(const_pick(0)) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(bytes_pick() as *mut i8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

@@ -79,9 +79,12 @@ int main(void) {
 // CHECK-NEXT:     let mut p: *const i8 = format;
 // CHECK-NEXT:     let first: i32 = value(&mut p);
 // CHECK-NEXT:     let second: i32 = value(&mut p);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %d %s\n".as_ptr(), first, second, p) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         first,
+// CHECK-NEXT:         second,
+// CHECK-NEXT:         unsafe { slate_support::c_text(p) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

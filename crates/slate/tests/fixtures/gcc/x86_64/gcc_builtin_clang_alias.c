@@ -79,24 +79,19 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             16 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             name,
-// CHECK-NEXT:             w.0[0],
-// CHECK-NEXT:             w.0[1],
-// CHECK-NEXT:             w.0[2],
-// CHECK-NEXT:             w.0[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         w.0[0],
+// CHECK-NEXT:         w.0[1],
+// CHECK-NEXT:         w.0[2],
+// CHECK-NEXT:         w.0[3]
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_d(name: *const i8, d: *const f64, n: i32) {
+// CHECK-NEXT:     slate_support::c_print!("{}", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), *d.offset(i as isize)) };

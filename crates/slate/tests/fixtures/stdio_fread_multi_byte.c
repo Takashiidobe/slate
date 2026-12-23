@@ -63,9 +63,11 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     let n: u64 = unsafe { fread(buf.0.as_mut_ptr() as *mut (), 4u64, 3u64, g) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %s\n".as_ptr(), n, buf.0.as_mut_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         n,
+// CHECK-NEXT:         unsafe { slate_support::c_text(buf.0.as_mut_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { slate_support::fclose(g) };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         remove(c"slate_stdio_fread_multi_byte.tmp".as_ptr() as *const core::ffi::c_char)

@@ -28,9 +28,10 @@ int main(void) {
 // CHECK-NEXT:             4i32,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"value: %s\n".as_ptr(), buf.0.as_mut_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "value: {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(buf.0.as_mut_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -194,19 +194,23 @@ int main(void) {
 // CHECK-NEXT:     let delta: c_long = negate(unsafe { shared.delta });
 // CHECK-NEXT:     let bytes: size_t = measure(unsafe { shared.name }, 16)
 // CHECK-NEXT:         .wrapping_add(unsafe { shared.bytes });
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %ld %zu %llu %c %s\n".as_ptr(),
-// CHECK-NEXT:             total,
-// CHECK-NEXT:             delta,
-// CHECK-NEXT:             bytes,
-// CHECK-NEXT:             widen(1) as u64,
-// CHECK-NEXT:             shared.tag as i32,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(shared.label) as *mut c_char,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%lu %ld %zu %llu %c %s\n".as_ptr(),
+// CHECK-NEXT:                 total,
+// CHECK-NEXT:                 delta,
+// CHECK-NEXT:                 bytes,
+// CHECK-NEXT:                 widen(1) as u64,
+// CHECK-NEXT:                 shared.tag as i32,
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(shared.label) as *mut c_char,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -247,6 +251,19 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {} {} {} {}",
+// CHECK-NEXT:             total,
+// CHECK-NEXT:             delta,
+// CHECK-NEXT:             bytes,
+// CHECK-NEXT:             widen(1) as u64,
+// CHECK-NEXT:             slate_support::c_byte(unsafe { shared.tag as u8 }),
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(
+// CHECK-NEXT:                     core::ptr::addr_of_mut!(shared.label) as *mut c_char,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         println!("{} {}", apply(Some(add_total), total), unsafe { shared.wide as u64 });
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",

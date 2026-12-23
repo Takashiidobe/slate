@@ -51,11 +51,11 @@ int main(void) {
 // CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     unsafe { fgets(buf.0.as_mut_ptr(), core::mem::size_of::<[i8; 16]>() as i32, g) };
 // CHECK-NEXT:     unsafe { slate_support::fclose(g) };
+// CHECK-NEXT:     slate_support::c_print!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(buf.0.as_mut_ptr() as *const i8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::fputs(buf.0.as_mut_ptr() as *const i8, slate_support::stdout())
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         remove(c"slate_stdio_file_write.tmp".as_ptr() as *const core::ffi::c_char) as i32
 // CHECK-NEXT:     };

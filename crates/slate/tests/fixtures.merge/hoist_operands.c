@@ -43,7 +43,7 @@ int main(void) {
 // CHECK-NEXT: total: 4 compiles across 2 targets
 // CHECK-NEXT: unit hoist_operands: 15 items, 6 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:name: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 4 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -114,9 +114,17 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(name()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::puts(name()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!("{}", unsafe { slate_support::c_text(name()) });
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(feature = "alpha")]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         if gated() != NUMBER + 1 {

@@ -21,6 +21,11 @@ mod hosted;
 pub use hosted::*;
 
 #[cfg(feature = "std")]
+mod print;
+#[cfg(feature = "std")]
+pub use print::*;
+
+#[cfg(feature = "std")]
 mod process;
 #[cfg(feature = "std")]
 pub use process::*;

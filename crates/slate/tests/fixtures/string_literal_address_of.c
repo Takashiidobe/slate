@@ -107,36 +107,44 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let local: u64 = core::ptr::addr_of_mut!(__slate_str15) as u64;
 // CHECK-NEXT:     for i in 0i32..3i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%u %u %s\n".as_ptr(),
-// CHECK-NEXT:                 (*(core::ptr::addr_of_mut!(table)
-// CHECK-NEXT:                     as *mut __SlateImage_table)).0[i as usize].vendor,
-// CHECK-NEXT:                 (*(core::ptr::addr_of_mut!(table)
-// CHECK-NEXT:                     as *mut __SlateImage_table)).0[i as usize].device,
-// CHECK-NEXT:                 if (*(core::ptr::addr_of_mut!(table)
-// CHECK-NEXT:                     as *mut __SlateImage_table)).0[i as usize].data != 0 {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {}",
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 unsafe {
 // CHECK-NEXT:                     (*(core::ptr::addr_of_mut!(table)
-// CHECK-NEXT:                         as *mut __SlateImage_table)).0[i as usize].data as *const i8
-// CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     c"-".as_ptr()
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                         as *mut __SlateImage_table)).0[i as usize].vendor
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             },
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     (*(core::ptr::addr_of_mut!(table)
+// CHECK-NEXT:                         as *mut __SlateImage_table)).0[i as usize].device
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(
+// CHECK-NEXT:                     if (*(core::ptr::addr_of_mut!(table)
+// CHECK-NEXT:                         as *mut __SlateImage_table)).0[i as usize].data != 0 {
+// CHECK-NEXT:                         (*(core::ptr::addr_of_mut!(table)
+// CHECK-NEXT:                             as *mut __SlateImage_table)).0[i as usize].data as *const i8
+// CHECK-NEXT:                     } else {
+// CHECK-NEXT:                         c"-".as_ptr()
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s %s %zu\n".as_ptr(),
-// CHECK-NEXT:             *(core::ptr::addr_of_mut!(plain) as *mut __SlateImage_plain) as *const i8,
-// CHECK-NEXT:             (*whole).as_ptr(),
-// CHECK-NEXT:             local as *const i8,
-// CHECK-NEXT:             core::mem::size_of::<[i8; 6]>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::c_text(
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(plain) as *mut __SlateImage_plain) as *const i8,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { slate_support::c_text((*whole).as_ptr()) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(local as *const i8) },
+// CHECK-NEXT:         core::mem::size_of::<[i8; 6]>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -1,5 +1,5 @@
 use crate::backend::rust_ast::{
-    BinOp, Block, Expr, FnDef, Ident, Item, Prim, RustValue, Spelling, Stmt, Type,
+    BinOp, Block, Expr, FnDef, Ident, Item, PRINT_MACROS, Prim, RustValue, Spelling, Stmt, Type,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -142,9 +142,7 @@ fn walk_expr(
         Expr::ArrayLit(items) | Expr::VecLit(items) => walk_exprs(items, ret, f),
         Expr::ArrayRepeat { elem, .. } => walk_expr(elem, None, ret, f),
         Expr::VecRepeat { elem, len } => walk_exprs([&mut **elem, &mut **len], ret, f),
-        Expr::Macro { name, args }
-            if matches!(name.as_str(), "print" | "println" | "eprint" | "eprintln") =>
-        {
+        Expr::Macro { name, args } if PRINT_MACROS.contains(&name.as_str()) => {
             walk_exprs(args, ret, f);
         }
         Expr::If {

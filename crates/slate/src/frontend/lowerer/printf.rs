@@ -5,6 +5,7 @@ use slate_analysis::{
 use slate_ir::target_info::TargetOs;
 use slate_parser::ast::NodeId;
 
+use super::libc_calls::support_call;
 use super::*;
 use crate::backend::rust_ast::{Ident, LocalOrigin, Path, Unsafe};
 
@@ -84,6 +85,15 @@ impl FunctionLowerer<'_, '_> {
             PrintedText::Constant(text) => return Ok(Expr::Str(text.clone())),
             PrintedText::Named { binding, text } => {
                 return Ok(self.printed_string(*binding, text));
+            }
+            PrintedText::Pointer => {
+                let pointer = self.lower_call_argument(value, true)?;
+                return Ok(support_call("c_text", vec![pointer], true));
+            }
+            PrintedText::Byte => {
+                let value = self.lower_value(low_byte_operand(value, self.tables.macro_values))?;
+                let byte = Expr::cast(value, rust::Type::Prim(Prim::U8));
+                return Ok(support_call("c_byte", vec![byte], false));
             }
             PrintedText::Choice(then_text, else_text) => (then_text, else_text),
         };
@@ -293,6 +303,28 @@ fn push_integer(format: &mut String, integer: &PrintfInteger) {
     format.push('}');
 }
 
+fn low_byte_operand<'v>(value: &'v ir::Value, macro_values: &ir::MacroValues) -> &'v ir::Value {
+    match &value.node.value {
+        ValueKind::Convert { operand, .. }
+            if !macro_values.contains_key(&value.node.id)
+                && matches!(
+                    operand.ty,
+                    ir::Type::Numeric(ir::NumericType::Integer {
+                        bit_precise: false,
+                        ..
+                    })
+                ) =>
+        {
+            low_byte_operand(operand, macro_values)
+        }
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "only integer conversions keep the low byte"
+        )]
+        _ => value,
+    }
+}
+
 fn push_text(format: &mut String, text: &PrintfText) {
     let mut specification = String::new();
     if text.width > 0 {
@@ -324,11 +356,15 @@ fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
     if line {
         format.pop();
     }
-    let name = match (plan.stream, line) {
-        (PrintStream::Stdout, true) => "println",
-        (PrintStream::Stdout, false) => "print",
-        (PrintStream::Stderr, true) => "eprintln",
-        (PrintStream::Stderr, false) => "eprint",
+    let name = match (plan.prints_bytes(), plan.stream, line) {
+        (false, PrintStream::Stdout, true) => "println",
+        (false, PrintStream::Stdout, false) => "print",
+        (false, PrintStream::Stderr, true) => "eprintln",
+        (false, PrintStream::Stderr, false) => "eprint",
+        (true, PrintStream::Stdout, true) => "slate_support::c_println",
+        (true, PrintStream::Stdout, false) => "slate_support::c_print",
+        (true, PrintStream::Stderr, true) => "slate_support::c_eprintln",
+        (true, PrintStream::Stderr, false) => "slate_support::c_eprint",
     };
     Stmt::Expr(Expr::Macro {
         name: name.into(),
@@ -342,7 +378,11 @@ fn print_macro(plan: &PrintfFormat, values: Vec<Expr>) -> Stmt {
 
 fn leaves_stdout_flushed(stmt: &Stmt) -> bool {
     *stmt == stdout_flush_stmt()
-        || matches!(stmt, Stmt::Expr(Expr::Macro { name, .. }) if name == "println")
+        || matches!(
+            stmt,
+            Stmt::Expr(Expr::Macro { name, .. })
+                if matches!(name.as_str(), "println" | "slate_support::c_println")
+        )
 }
 
 pub(super) fn extend_flushed(result: &mut Vec<Stmt>, stmts: Vec<Stmt>) {

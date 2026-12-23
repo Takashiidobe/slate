@@ -124,9 +124,8 @@ int main(void) {
 // CHECK-NEXT: unsafe fn show(name: *const u8, v: core::arch::aarch64::float16x8_t) {
 // CHECK-NEXT:     let mut out: [f16; 8] = [0 as f16; 8];
 // CHECK-NEXT:     unsafe { core::arch::aarch64::vst1q_f16(out.as_mut_ptr(), v) };
+// CHECK-NEXT:     slate_support::c_print!("{}", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0i32..8i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), out[i as usize] as f64) };

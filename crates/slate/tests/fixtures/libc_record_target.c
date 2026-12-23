@@ -35,15 +35,11 @@ int main(void) {
 // CHECK-NEXT:             c"slate".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as *mut i8
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lu %s\n".as_ptr(),
-// CHECK-NEXT:             entry_size(core::ptr::addr_of_mut!(entry)),
-// CHECK-NEXT:             entry.d_name.as_mut_ptr(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         entry_size(core::ptr::addr_of_mut!(entry)),
+// CHECK-NEXT:         unsafe { slate_support::c_text(entry.d_name.as_mut_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -64,8 +64,11 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         apply(unsafe { api.add }, 4, 5)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), name(), api.name.unwrap()()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name()) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(api.name.unwrap()()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         (local_add == unsafe { api.add }) as i32,

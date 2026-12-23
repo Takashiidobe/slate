@@ -135,7 +135,8 @@ int main(void) {
 // CHECK-NEXT:   macro_fold.c: [] 1 compiled
 // CHECK-NEXT:   units/macro_fold_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_fold: 56 items, 34 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_fold: 57 items, 36 gated, 1 duplicated functions
+// CHECK-NEXT:   duplicated fn:report: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit macro_fold_helper: 8 items, 5 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 25 function-like, 21 lifted at least once (expansions counted per distinct compile)
@@ -228,6 +229,11 @@ int main(void) {
 // CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: fn report(message: *const c_char) {
+// CHECK-NEXT:     slate_support::c_println!("error: {}", unsafe { slate_support::c_text(message) });
+// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! BUMPED {
@@ -355,6 +361,13 @@ int main(void) {
 // CHECK-NEXT:             _ArgList,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: fn report(message: *const c_char) {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"error: %s\n".as_ptr(), message) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
@@ -606,18 +619,22 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..2i32 {
 // CHECK-NEXT:         LOG!(slate_support::stdout(), c"loop %d\n".as_ptr() as *mut c_char, i);
 // CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             buffer.as_mut_ptr() as *mut c_char,
-// CHECK-NEXT:             state,
-// CHECK-NEXT:             bumps,
-// CHECK-NEXT:             count,
-// CHECK-NEXT:             helper(count),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%s %d %d %d %d\n".as_ptr(),
+// CHECK-NEXT:                 buffer.as_mut_ptr() as *mut c_char,
+// CHECK-NEXT:                 state,
+// CHECK-NEXT:                 bumps,
+// CHECK-NEXT:                 count,
+// CHECK-NEXT:                 helper(count),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -659,6 +676,14 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {} {} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(buffer.as_mut_ptr() as *mut c_char) },
+// CHECK-NEXT:             { state },
+// CHECK-NEXT:             unsafe { bumps },
+// CHECK-NEXT:             { count },
+// CHECK-NEXT:             unsafe { helper(count) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         println!("{} {} {}", early(-1), early(4), comma_return(6));
 // CHECK-NEXT:         println!("{} {}", with_goto(1, 1), with_switch(0, 0));
 // CHECK-NEXT:         println!("{}", with_switch(1, 5) + with_switch(9, 5));
@@ -678,12 +703,6 @@ int main(void) {
 // CHECK-NEXT: fn next_id(state: &mut i32) -> i32 {
 // CHECK-NEXT:     *state += 1;
 // CHECK-NEXT:     *state
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: fn report(message: *const c_char) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"error: %s\n".as_ptr(), message) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn with_goto(a: i32, b: i32) -> i32 {

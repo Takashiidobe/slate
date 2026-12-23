@@ -52,9 +52,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! PUT {
 // CHECK-NEXT:     ($c:expr) => {
+// CHECK-NEXT:         slate_support::c_print!("{}", slate_support::c_byte(($c) as u8));
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::putchar($c) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -66,12 +65,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SAY {
 // CHECK-NEXT:     ($text:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::puts(($text) as *const i8) };
-// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::puts(($text) as *const i8) };
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::puts(($text) as *const u8) };
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         unsafe { slate_support::puts(($text) as *const u8) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             unsafe { slate_support::c_text(($text) as *const i8) }
+// I686-UNKNOWN-LINUX-GNU-NEXT:             unsafe { slate_support::c_text(($text) as *const i8) }
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             unsafe { slate_support::c_text(($text) as *const u8) }
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:             unsafe { slate_support::c_text(($text) as *const u8) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -108,20 +108,19 @@ int main(void) {
 // CHECK-NEXT:         print!("e");
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(c"not utf-8 \xff".as_ptr()) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(c"not utf-8 \xff".as_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("cut");
 // CHECK-NEXT:     println!("{}", message);
 // CHECK-NEXT:     println!("{}", if c != 0 { "yes" } else { "no" });
-// CHECK-NEXT:     unsafe { slate_support::putchar(c) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_print!("{}", slate_support::c_byte(c as u8));
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::putchar(200i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_print!("{}", slate_support::c_byte(200i32 as u8));
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::putchar(-1i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_print!("{}", slate_support::c_byte(-1i32 as u8));
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     println!();
 // CHECK-NEXT:     PUT!(b'x' as i32);
 // CHECK-NEXT:     PUT!(b'\n' as i32);

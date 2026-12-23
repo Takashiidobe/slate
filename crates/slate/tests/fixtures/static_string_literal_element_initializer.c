@@ -54,19 +54,19 @@ int main(void) {
 // CHECK-NEXT: }) as *const i8;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %s\n".as_ptr(),
-// CHECK-NEXT:             empty_param.is_null() as i32,
-// CHECK-NEXT:             if !glob_param.is_null() {
-// CHECK-NEXT:                 glob_param
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 c"(null)".as_ptr() as *mut i8
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { empty_param.is_null() as i32 },
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::c_text(
+// CHECK-NEXT:                 if !glob_param.is_null() {
+// CHECK-NEXT:                     glob_param
+// CHECK-NEXT:                 } else {
+// CHECK-NEXT:                     c"(null)".as_ptr() as *mut i8
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         unsafe { second },
@@ -74,8 +74,11 @@ int main(void) {
 // CHECK-NEXT:         unsafe { high as i32 },
 // CHECK-NEXT:         unsafe { high_unsigned as i32 }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%c %s\n".as_ptr(), indexed, pick) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         slate_support::c_byte(unsafe { indexed as u8 }),
+// CHECK-NEXT:         unsafe { slate_support::c_text(pick) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

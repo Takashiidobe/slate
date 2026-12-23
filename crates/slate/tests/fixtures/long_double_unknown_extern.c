@@ -226,17 +226,13 @@ int main(void) {
 // CHECK-NEXT:             buffer.0.as_mut_ptr(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d %s\n".as_ptr(),
-// CHECK-NEXT:             digits,
-// CHECK-NEXT:             decpt,
-// CHECK-NEXT:             sign,
-// CHECK-NEXT:             buffer.0.as_mut_ptr(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(digits) },
+// CHECK-NEXT:         { decpt },
+// CHECK-NEXT:         { sign },
+// CHECK-NEXT:         unsafe { slate_support::c_text(buffer.0.as_mut_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

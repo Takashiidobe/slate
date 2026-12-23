@@ -240,18 +240,14 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<[u32; 4]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %08x %08x %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             name,
-// CHECK-NEXT:             bits[0],
-// CHECK-NEXT:             bits[1],
-// CHECK-NEXT:             bits[2],
-// CHECK-NEXT:             bits[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:08x} {:08x} {:08x} {:08x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         bits[0],
+// CHECK-NEXT:         bits[1],
+// CHECK-NEXT:         bits[2],
+// CHECK-NEXT:         bits[3]
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_f64(name: *const u8, mut v: core::simd::Simd<f64, 2>) {
@@ -263,23 +259,18 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<[u64; 2]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %016llx %016llx\n".as_ptr(),
-// CHECK-NEXT:             name,
-// CHECK-NEXT:             bits[0] as u64,
-// CHECK-NEXT:             bits[1] as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:016x} {:016x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         bits[0] as u64,
+// CHECK-NEXT:         bits[1] as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_bytes(name: *const u8, data: *const (), size: u64) {
 // CHECK-NEXT:     let bytes: *const u8 = data as *const u8;
+// CHECK-NEXT:     slate_support::c_print!("{} ", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s ".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0..size {
 // CHECK-NEXT:         print!("{:02x}", unsafe { *bytes.add(i as usize) as i32 });
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -296,9 +287,7 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<u32>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %08x\n".as_ptr(), name, bits) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{} {:08x}", unsafe { slate_support::c_text(name) }, bits);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_scalar_f64(name: *const u8, mut value: f64) {
@@ -310,9 +299,11 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<u64>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %016llx\n".as_ptr(), name, bits as u64) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:016x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         bits as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

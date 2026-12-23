@@ -359,9 +359,8 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<LongDouble>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::c_print!("{} ", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s ".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut i: i32 = 10;
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = i;

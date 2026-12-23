@@ -128,16 +128,12 @@ int main(void) {
 // CHECK-NEXT:         *[[V_1]] = b'k' as i8;
 // CHECK-NEXT:         *p = b'\0' as i8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %c %c\n".as_ptr(),
-// CHECK-NEXT:             buffer.0.as_mut_ptr(),
-// CHECK-NEXT:             letter(0) as i32,
-// CHECK-NEXT:             letter(1) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(buffer.0.as_mut_ptr()) },
+// CHECK-NEXT:         slate_support::c_byte(letter(0) as u8),
+// CHECK-NEXT:         slate_support::c_byte(letter(1) as u8)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {}", escapes(), radixes(0x123), shifted(0xff));
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64) < (core::mem::size_of::<[u8; 6]>() as u64) {

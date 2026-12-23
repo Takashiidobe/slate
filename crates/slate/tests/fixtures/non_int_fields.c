@@ -89,9 +89,7 @@ int main(void) {
 // CHECK-NEXT:     m.code = 200;
 // CHECK-NEXT:     m.ratio = 1.5f32;
 // CHECK-NEXT:     m.total = 2.25f64;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), m.tag as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{}", slate_support::c_byte(m.tag as u8));
 // CHECK-NEXT:     println!("{}", m.code as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), m.ratio as f64) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

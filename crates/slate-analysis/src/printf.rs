@@ -17,6 +17,18 @@ pub struct PrintfFormat {
 }
 
 impl PrintfFormat {
+    pub fn prints_bytes(&self) -> bool {
+        self.pieces.iter().any(|piece| {
+            matches!(
+                piece,
+                PrintfPiece::Text(PrintfText {
+                    text: PrintedText::Pointer | PrintedText::Byte,
+                    ..
+                })
+            )
+        })
+    }
+
     pub(crate) fn named_strings(&self) -> Vec<ir::BindingId> {
         self.pieces
             .iter()
@@ -53,6 +65,8 @@ pub enum PrintedText {
         text: String,
     },
     Choice(Box<PrintedText>, Box<PrintedText>),
+    Pointer,
+    Byte,
 }
 
 impl PrintedText {
@@ -65,6 +79,7 @@ impl PrintedText {
                 leaves.extend(else_text.leaves());
                 leaves
             }
+            Self::Pointer | Self::Byte => Vec::new(),
         }
     }
 }
@@ -221,9 +236,9 @@ pub(crate) fn analyze(
                 let specification = specification(conversion)?;
                 let (index, argument) = arguments.next()?;
                 match specification.conversion {
-                    's' => pieces.text(index, &specification, self.string(argument)?)?,
+                    's' => self.print_string(&mut pieces, index, &specification, argument)?,
                     'c' if specification.precision.is_none() => {
-                        pieces.text(index, &specification, self.character(argument)?)?;
+                        self.print_character(&mut pieces, index, &specification, argument)?;
                     }
                     _ => pieces.argument(
                         index,
@@ -241,10 +256,65 @@ pub(crate) fn analyze(
             arguments.next().is_none().then_some(pieces)
         }
 
-        fn plain(&self, text: PrintedText, end: &str) -> Option<Pieces> {
+        fn print_string(
+            &self,
+            pieces: &mut Pieces,
+            index: usize,
+            specification: &Specification<'_>,
+            argument: &Value,
+        ) -> Option<()> {
+            self.string(argument)
+                .and_then(|text| pieces.text(index, specification, text))
+                .or_else(|| {
+                    self.points_to_bytes(argument)
+                        .then(|| pieces.text(index, specification, PrintedText::Pointer))?
+                })
+        }
+
+        fn print_character(
+            &self,
+            pieces: &mut Pieces,
+            index: usize,
+            specification: &Specification<'_>,
+            argument: &Value,
+        ) -> Option<()> {
+            if let Some(text) = self.character(argument) {
+                return pieces.text(index, specification, text);
+            }
+            let range = self.program.integer_type(self.unit, &argument.ty)?;
+            (range.width == self.module.target.int_width)
+                .then(|| pieces.text(index, specification, PrintedText::Byte))?
+        }
+
+        fn points_to_bytes(&self, value: &Value) -> bool {
+            match self.program.resolve(self.unit, &value.ty) {
+                ir::Type::Pointer { pointee, .. } => {
+                    match self.program.resolve(self.unit, pointee) {
+                        ir::Type::Void => true,
+                        pointee => self
+                            .program
+                            .integer_type(self.unit, pointee)
+                            .is_some_and(|range| range.width == 8),
+                    }
+                }
+                #[expect(
+                    slate::sensitive_wildcard,
+                    reason = "only a pointer can be printed as a string"
+                )]
+                _ => false,
+            }
+        }
+
+        fn whole_string(&self, argument: &Value, end: &str) -> Option<Pieces> {
             let mut pieces = Pieces::default();
-            pieces.text(0, &Specification::default(), text)?;
+            self.print_string(&mut pieces, 0, &Specification::default(), argument)?;
             pieces.literal(end);
+            Some(pieces)
+        }
+
+        fn whole_character(&self, argument: &Value) -> Option<Pieces> {
+            let mut pieces = Pieces::default();
+            self.print_character(&mut pieces, 0, &Specification::default(), argument)?;
             Some(pieces)
         }
 
@@ -263,23 +333,26 @@ pub(crate) fn analyze(
                     (self.stream(stream)?, self.format(format, 2, arguments)?)
                 }
                 (Known::FPuts, [text, stream]) => {
-                    (self.stream(stream)?, self.plain(self.string(text)?, "")?)
+                    (self.stream(stream)?, self.whole_string(text, "")?)
                 }
-                (Known::Puts, [text]) => {
-                    (PrintStream::Stdout, self.plain(self.string(text)?, "\n")?)
+                (Known::Puts, [text]) => (PrintStream::Stdout, self.whole_string(text, "\n")?),
+                (Known::PutChar, [character]) => {
+                    (PrintStream::Stdout, self.whole_character(character)?)
                 }
-                (Known::PutChar, [character]) => (
-                    PrintStream::Stdout,
-                    self.plain(self.character(character)?, "")?,
-                ),
                 _ => return None,
             };
             let values = || printed.iter().map(|&index| &arguments[index]);
             let printing = self.printing.of(stream);
             let order_lost = printing == RustPrinting::AfterFlush
                 && values().any(|value| may_print(value, self.callees));
-            let unaligned =
-                values().any(|value| self.program.reads_unaligned_place(self.unit, value));
+            let borrowed = pieces
+                .iter()
+                .filter(|piece| !matches!(piece, PrintfPiece::Literal(_)))
+                .zip(values())
+                .filter(|(piece, _)| matches!(piece, PrintfPiece::Integer(_)));
+            let unaligned = borrowed
+                .into_iter()
+                .any(|(_, value)| self.program.reads_unaligned_place(self.unit, value));
             (printing != RustPrinting::Never && !order_lost && !unaligned).then_some(PrintfFormat {
                 stream,
                 arguments: printed,
@@ -551,7 +624,10 @@ impl Pieces {
                 }
                 PrintedText::Constant(text.to_owned())
             }
-            text @ (PrintedText::Named { .. } | PrintedText::Choice(..)) => text,
+            text @ (PrintedText::Named { .. }
+            | PrintedText::Choice(..)
+            | PrintedText::Pointer
+            | PrintedText::Byte) => text,
         };
         let counts_bytes = width > 0 || precision.is_some();
         if counts_bytes && !text.leaves().iter().all(|(_, text)| text.is_ascii()) {

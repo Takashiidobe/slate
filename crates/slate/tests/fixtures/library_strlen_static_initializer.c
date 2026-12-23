@@ -68,16 +68,17 @@ int main(void) {
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[pm_api_info; 2]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<pm_api_info>() as u64) {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %s %u\n".as_ptr(),
-// CHECK-NEXT:                 pm_api_list.0[i as usize].api_id,
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(pm_api_list.0[i as usize].api_name) as *mut i8,
-// CHECK-NEXT:                 pm_api_list.0[i as usize].api_name_len as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {}",
+// CHECK-NEXT:             unsafe { pm_api_list.0[i as usize].api_id },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(
+// CHECK-NEXT:                     core::ptr::addr_of_mut!(pm_api_list.0[i as usize].api_name)
+// CHECK-NEXT:                         as *mut i8,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe { pm_api_list.0[i as usize].api_name_len as i32 }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{} {}", unsafe { ordered }, unsafe { equal_prefix });

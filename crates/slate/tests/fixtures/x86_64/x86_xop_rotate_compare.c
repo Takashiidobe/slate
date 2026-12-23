@@ -309,9 +309,8 @@ int main(void) {
 // CHECK-NEXT:             core::arch::x86_64::__m128i::from(v),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::c_print!("{}", unsafe { slate_support::c_text(name) });
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0i32..16i32 {
 // CHECK-NEXT:         print!(" {:02x}", bytes.0[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -92,18 +92,14 @@ int main(void) {
 // CHECK-NEXT:             __builtin_strlen(formatted.0.as_mut_ptr() as *const i8),
 // CHECK-NEXT:         ) as *const i8
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         __builtin_printf(
-// CHECK-NEXT:             c"%s %s %d %d %td\n".as_ptr(),
-// CHECK-NEXT:             formatted.0.as_mut_ptr(),
-// CHECK-NEXT:             bounded.as_mut_ptr(),
-// CHECK-NEXT:             wanted,
-// CHECK-NEXT:             __builtin_strcmp(buffer.as_mut_ptr() as *const i8, c"slate".as_ptr()),
-// CHECK-NEXT:             found.offset_from(formatted.0.as_mut_ptr() as *const i8) as i64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(formatted.0.as_mut_ptr()) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(bounded.as_mut_ptr()) },
+// CHECK-NEXT:         wanted,
+// CHECK-NEXT:         unsafe { __builtin_strcmp(buffer.as_mut_ptr() as *const i8, c"slate".as_ptr()) },
+// CHECK-NEXT:         unsafe { found.offset_from(formatted.0.as_mut_ptr() as *const i8) as i64 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {}",
 // CHECK-NEXT:         {

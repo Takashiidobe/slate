@@ -100,9 +100,10 @@ int main(void) {
 // CHECK-NEXT:     }) != 5 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(buffer.0.as_mut_ptr() as *const i8) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(buffer.0.as_mut_ptr() as *const i8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

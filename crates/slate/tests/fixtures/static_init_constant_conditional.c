@@ -113,21 +113,21 @@ int main(void) {
 // CHECK-NEXT:         println!("log {} {}", i, log_sizes[i as usize]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0u32..2u32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"header %s %lu %s %lu\n".as_ptr(),
-// CHECK-NEXT:                 headers.0[i as usize].name,
-// CHECK-NEXT:                 headers.0[i as usize].name_length,
-// CHECK-NEXT:                 if !headers.0[i as usize].search.is_null() {
-// CHECK-NEXT:                     headers.0[i as usize].search
-// CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     c"-".as_ptr()
-// CHECK-NEXT:                 },
-// CHECK-NEXT:                 headers.0[i as usize].search_length,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "header {} {} {} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(headers.0[i as usize].name) },
+// CHECK-NEXT:             { headers.0[i as usize].name_length },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(
+// CHECK-NEXT:                     if !headers.0[i as usize].search.is_null() {
+// CHECK-NEXT:                         headers.0[i as usize].search
+// CHECK-NEXT:                     } else {
+// CHECK-NEXT:                         c"-".as_ptr()
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:             headers.0[i as usize].search_length
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "checked {} nested {} elvis {}",

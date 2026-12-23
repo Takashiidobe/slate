@@ -644,18 +644,15 @@ int main(void) {
 // CHECK-NEXT:         widened(-4, true),
 // CHECK-NEXT:         byte_register(-5)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %c %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             from_enum(BLUE),
-// CHECK-NEXT:             through_pointer(pair.as_mut_ptr() as *const i32),
-// CHECK-NEXT:             array_decay(),
-// CHECK-NEXT:             string_literal() as i32,
-// CHECK-NEXT:             null_pointer(),
-// CHECK-NEXT:             function_pointer(Some(same_int)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         from_enum(BLUE),
+// CHECK-NEXT:         through_pointer(pair.as_mut_ptr() as *const i32),
+// CHECK-NEXT:         array_decay(),
+// CHECK-NEXT:         slate_support::c_byte(string_literal() as u8),
+// CHECK-NEXT:         null_pointer(),
+// CHECK-NEXT:         function_pointer(Some(same_int))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", literals());
 // CHECK-NEXT:     println!("{} {} {}", chosen(0), chosen(1), negated(1i64 << 33i32));
 // CHECK-NEXT:     println!("{} {} {}", truth(2, 2), truth(0, 1), truth(3, 4));

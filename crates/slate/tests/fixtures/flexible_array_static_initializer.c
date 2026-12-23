@@ -117,17 +117,20 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{} {} {}", 8u64, 2u64, 1u64);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %c %s %s\n".as_ptr(),
-// CHECK-NEXT:             (*(core::ptr::addr_of_mut!(tail) as *mut Tail)).count,
-// CHECK-NEXT:             (*(core::ptr::addr_of_mut!(tail) as *mut Tail)).tag as i32,
-// CHECK-NEXT:             core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!(tail) as *mut Tail)).name)
-// CHECK-NEXT:                 as *mut i8,
-// CHECK-NEXT:             name_pointer,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         { unsafe { (*(core::ptr::addr_of_mut!(tail) as *mut Tail)).count } },
+// CHECK-NEXT:         slate_support::c_byte(
+// CHECK-NEXT:             unsafe { (*(core::ptr::addr_of_mut!(tail) as *mut Tail)).tag as u8 },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::c_text(
+// CHECK-NEXT:                 core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!(tail)
+// CHECK-NEXT:                     as *mut Tail)).name) as *mut i8,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe { slate_support::c_text(name_pointer) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         unsafe {
@@ -140,26 +143,26 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let copy: Tail = unsafe { *(core::ptr::addr_of_mut!(tail) as *mut Tail) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %c\n".as_ptr(), copy.count, copy.tag as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         copy.count,
+// CHECK-NEXT:         slate_support::c_byte(copy.tag as u8)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *(core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!(tail) as *mut Tail)).name)
 // CHECK-NEXT:                 as *mut i8)
 // CHECK-NEXT:             .add(0) = b'H' as i8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %zu\n".as_ptr(),
-// CHECK-NEXT:             name_pointer,
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name_pointer) },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             strlen(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!(tail)
 // CHECK-NEXT:                     as *mut Tail)).name) as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             ) as u64
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     for i in 0i32..5i32 {
 // CHECK-NEXT:         print!(
 // CHECK-NEXT:             "{} ",

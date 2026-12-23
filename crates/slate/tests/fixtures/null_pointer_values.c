@@ -165,14 +165,11 @@ int main(void) {
 // CHECK-NEXT:         found,
 // CHECK-NEXT:         unsafe { *cursor }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s\n".as_ptr(),
-// CHECK-NEXT:             name_or_default(entries.0[0].key),
-// CHECK-NEXT:             name_or_default(entries.0[1].key),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name_or_default(entries.0[0].key)) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(name_or_default(entries.0[1].key)) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         unsafe { last_key.is_null() as i32 },
@@ -183,11 +180,11 @@ int main(void) {
 // CHECK-NEXT:         head = core::ptr::null_mut::<Node>();
 // CHECK-NEXT:         last_key = entries.0[0].key;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %s\n".as_ptr(), length(head as *const Node), last_key)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         length(unsafe { head as *const Node }),
+// CHECK-NEXT:         unsafe { slate_support::c_text(last_key) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     !entries.0[1].slot.is_null() as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

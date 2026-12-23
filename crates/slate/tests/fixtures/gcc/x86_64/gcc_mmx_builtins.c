@@ -2237,9 +2237,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             8 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %08x%08x\n".as_ptr(), name, w[1], w[0]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:08x}{:08x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         w[1],
+// CHECK-NEXT:         w[0]
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn showps(name: *const i8, mut v: core::simd::Simd<f32, 4>) {

@@ -782,13 +782,8 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f %d\n".as_ptr(), di.d, di.i) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %c\n".as_ptr(), io.a, io.b as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), ob.c as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     slate_support::c_println!("{} {}", io.a, slate_support::c_byte(io.b as u8));
+// CHECK-NEXT:     slate_support::c_println!("{}", slate_support::c_byte(ob.c as u8));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %.2f\n".as_ptr(), mg.a, mg.b as f64) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

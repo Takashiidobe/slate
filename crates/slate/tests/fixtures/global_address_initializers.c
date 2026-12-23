@@ -201,27 +201,20 @@ int main(void) {
 // CHECK-NEXT:         unsafe { pair.left },
 // CHECK-NEXT:         unsafe { pair.right }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s %d\n".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(name) as *mut i8,
-// CHECK-NEXT:             name_tail,
-// CHECK-NEXT:             sum,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d %s %d\n".as_ptr(),
-// CHECK-NEXT:             cursors.0[0].label,
-// CHECK-NEXT:             *cursors.0[0].value,
-// CHECK-NEXT:             (*cursors.0[0].pair).right,
-// CHECK-NEXT:             cursors.0[1].label,
-// CHECK-NEXT:             cursors.0[1].pair.is_null() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(name) as *mut i8) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(name_tail) },
+// CHECK-NEXT:         sum
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(cursors.0[0].label) },
+// CHECK-NEXT:         unsafe { *cursors.0[0].value },
+// CHECK-NEXT:         unsafe { (*cursors.0[0].pair).right },
+// CHECK-NEXT:         unsafe { slate_support::c_text(cursors.0[1].label) },
+// CHECK-NEXT:         unsafe { cursors.0[1].pair.is_null() as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     sum % 50
 // CHECK-NEXT: }
 // CHECK-EMPTY:

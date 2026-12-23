@@ -104,33 +104,11 @@ int main(void) {
 // CHECK-NEXT:         for i in 0..$n {
 // CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 $label,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, $n),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! PRINT__3 {
-// CHECK-NEXT:     ($label:expr, $v:expr, $n:expr) => {
-// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 2]> = __SlateAlign16([0i64; 2]);
-// CHECK-NEXT:         for i in 0..$n {
-// CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 $label,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, $n),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text($label) },
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, $n)
+// CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -140,15 +118,25 @@ int main(void) {
 // CHECK-NEXT:         for i in 0..$n {
 // CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 $label,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, $n),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text($label) },
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, $n)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! PRINT__3 {
+// CHECK-NEXT:     ($label:expr, $v:expr, $n:expr) => {
+// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 2]> = __SlateAlign16([0i64; 2]);
+// CHECK-NEXT:         for i in 0..$n {
+// CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text($label) },
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, $n)
+// CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -158,15 +146,11 @@ int main(void) {
 // CHECK-NEXT:         for i in 0..$n {
 // CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 $label,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, $n),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text($label) },
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, $n)
+// CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -63,11 +63,11 @@ int main(int argc, char **argv, char **envp) {
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { close(fd) as i32 };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %s\n".as_ptr(), (n > 0) as i32, buf.0.as_mut_ptr())
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         (n > 0) as i32,
+// CHECK-NEXT:         unsafe { slate_support::c_text(buf.0.as_mut_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "environ after argv {}",
 // CHECK-NEXT:         unsafe {

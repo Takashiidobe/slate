@@ -37,7 +37,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   flush_streams.c: [] 1 compiled
 // CHECK-NEXT: total: 3 compiles across 3 targets
-// CHECK-NEXT: unit flush_streams: 12 items, 3 gated, 1 duplicated functions
+// CHECK-NEXT: unit flush_streams: 13 items, 5 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:report: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 3 variants
 // CHECK-NEXT: macros: 2 function-like, 2 lifted at least once (expansions counted per distinct compile)
@@ -58,9 +58,34 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(target_env = "gnu"))]
+// CHECK-NEXT: macro_rules! CHECK {
+// CHECK-NEXT:     ($c:expr, $m:expr) => {
+// CHECK-NEXT:         if !$c {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::fputs(($m) as *const c_char, slate_support::stderr())
+// CHECK-NEXT:             };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "gnu")]
 // CHECK-NEXT: fn report(value: i32) {
 // CHECK-NEXT:     eprintln!("value {}", value);
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(target_env = "gnu")]
+// CHECK-NEXT: macro_rules! CHECK {
+// CHECK-NEXT:     ($c:expr, $m:expr) => {
+// CHECK-NEXT:         if !$c {
+// CHECK-NEXT:             slate_support::c_eprint!(
+// CHECK-NEXT:                 "{}",
+// CHECK-NEXT:                 unsafe { slate_support::c_text(($m) as *const c_char) }
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
@@ -190,18 +215,6 @@ int main(void) {
 // CHECK-NEXT:         println!(" nine");
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! CHECK {
-// CHECK-NEXT:     ($c:expr, $m:expr) => {
-// CHECK-NEXT:         if !$c {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::fputs(($m) as *const c_char, slate_support::stderr())
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! TRACE {

@@ -93,18 +93,14 @@ int main(void) {
 // CHECK-NEXT:     incl(&mut x);
 // CHECK-NEXT:     bump();
 // CHECK-NEXT:     bump();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d %d %u\n".as_ptr(),
-// CHECK-NEXT:             dst.as_mut_ptr(),
-// CHECK-NEXT:             x,
-// CHECK-NEXT:             counter,
-// CHECK-NEXT:             ds,
-// CHECK-NEXT:             read_ds() as u32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(dst.as_mut_ptr()) },
+// CHECK-NEXT:         { x },
+// CHECK-NEXT:         unsafe { counter },
+// CHECK-NEXT:         unsafe { ds },
+// CHECK-NEXT:         read_ds() as u32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

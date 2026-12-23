@@ -65,16 +65,12 @@ int main(void) {
 // CHECK-NEXT:         Self_: 11,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     ctx.super_.phase += ctx.self_;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d\n".as_ptr(),
-// CHECK-NEXT:             ctx.super_.name,
-// CHECK-NEXT:             ctx.super_.phase,
-// CHECK-NEXT:             ctx.crate_ + ctx.Self_,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(ctx.super_.name) },
+// CHECK-NEXT:         ctx.super_.phase,
+// CHECK-NEXT:         ctx.crate_ + ctx.Self_
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", combine(ctx.self_, ctx.crate_));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

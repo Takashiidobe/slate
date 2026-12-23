@@ -82,16 +82,12 @@ int main(void) {
 // CHECK-NEXT:     let mut s: [i8; 2] = slate_support::__slate_chars(b"S\0");
 // CHECK-NEXT:     e.data.tag.handle = h.as_mut_ptr();
 // CHECK-NEXT:     e.data.tag.suffix = s.as_mut_ptr();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %s%s\n".as_ptr(),
-// CHECK-NEXT:             e.r#type,
-// CHECK-NEXT:             e.data.tag.handle,
-// CHECK-NEXT:             e.data.tag.suffix,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}{}",
+// CHECK-NEXT:         e.r#type,
+// CHECK-NEXT:         unsafe { slate_support::c_text(e.data.tag.handle) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(e.data.tag.suffix) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -72,19 +72,15 @@ int main(void) {
 // CHECK-NEXT:         grid[1][0] = b'w' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     local[0] = b'L' as i8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s %s %s %s %s\n".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(greeting) as *mut i8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(padded) as *mut i8,
-// CHECK-NEXT:             core::ptr::addr_of!(label) as *const i8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(grid[0]) as *mut i8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(grid[1]) as *mut i8,
-// CHECK-NEXT:             local.as_mut_ptr(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(greeting) as *mut i8) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(padded) as *mut i8) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of!(label) as *const i8) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(grid[0]) as *mut i8) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(grid[1]) as *mut i8) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(local.as_mut_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {}",
 // CHECK-NEXT:         unsafe { padded[5] as i32 },
@@ -95,9 +91,10 @@ int main(void) {
 // CHECK-NEXT:         unsafe { high[2] as i32 }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     for i in 0i32..3i32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%s\n".as_ptr(), words.0[i as usize]) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(words.0[i as usize]) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total(core::ptr::addr_of_mut!(greeting) as *const i8) % 256
 // CHECK-NEXT: }

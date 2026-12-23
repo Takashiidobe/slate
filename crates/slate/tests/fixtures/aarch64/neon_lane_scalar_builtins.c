@@ -160,18 +160,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,fhm,fp16,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn p32(n: *const u8, v: core::arch::aarch64::uint32x4_t) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %08x %08x %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             n,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(v),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 1i32 }>(v),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 2i32 }>(v),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(v),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:08x} {:08x} {:08x} {:08x}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(n) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(v) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 1i32 }>(v) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 2i32 }>(v) },
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(v) }
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,fhm,fp16,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]

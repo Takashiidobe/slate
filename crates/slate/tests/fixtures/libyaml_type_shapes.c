@@ -90,17 +90,13 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(size_read),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %lu %c %c\n".as_ptr(),
-// CHECK-NEXT:             ok,
-// CHECK-NEXT:             size_read,
-// CHECK-NEXT:             buffer[1] as i32,
-// CHECK-NEXT:             tag.0[4] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         ok,
+// CHECK-NEXT:         size_read,
+// CHECK-NEXT:         slate_support::c_byte(buffer[1] as u8),
+// CHECK-NEXT:         slate_support::c_byte(tag.0[4] as u8)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

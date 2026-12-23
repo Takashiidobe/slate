@@ -146,21 +146,19 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let crc: *mut u32 = core::ptr::addr_of!(crc_table.0) as *mut u32;
 // CHECK-NEXT:     let walk: *const entry = core::ptr::addr_of!(entries.0) as *const entry;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %s %d\n".as_ptr(),
-// CHECK-NEXT:             sum_values(
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         sum_values(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::slice::from_raw_parts(
 // CHECK-NEXT:                     core::ptr::addr_of!(entries.0) as *const entry,
 // CHECK-NEXT:                     3 as usize,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             (*loose).name,
-// CHECK-NEXT:             (*loose).value,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         unsafe { slate_support::c_text((*loose).name) },
+// CHECK-NEXT:         unsafe { (*loose).value }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{:08x} {:08x}",
 // CHECK-NEXT:         fold_crc(
@@ -174,29 +172,23 @@ int main(void) {
 // CHECK-NEXT:         unsafe { *crc.add(3) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", read_mutable(exported_table.as_slice(), 2), exported_table[0]);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %zu %s\n".as_ptr(),
-// CHECK-NEXT:             names.0[2],
-// CHECK-NEXT:             strlen(names.0[0] as *const core::ffi::c_char) as u64,
-// CHECK-NEXT:             (*walk.add(2)).name,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(names.0[2]) },
+// CHECK-NEXT:         unsafe { strlen(names.0[0] as *const core::ffi::c_char) as u64 },
+// CHECK-NEXT:         unsafe { slate_support::c_text((*walk.add(2)).name) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         ((core::mem::size_of::<[entry; 3]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<entry>() as u64)) as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d\n".as_ptr(),
-// CHECK-NEXT:             (*first.0).name,
-// CHECK-NEXT:             small[1] as i32,
-// CHECK-NEXT:             *((core::ptr::addr_of!(small) as *const u8).add(0) as *mut u8) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text((*first.0).name) },
+// CHECK-NEXT:         small[1] as i32,
+// CHECK-NEXT:         unsafe { *((core::ptr::addr_of!(small) as *const u8).add(0) as *mut u8) as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

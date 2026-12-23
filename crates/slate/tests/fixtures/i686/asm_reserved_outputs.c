@@ -82,17 +82,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %d %s %u\n".as_ptr(),
-// CHECK-NEXT:             write_esi(),
-// CHECK-NEXT:             read_write_esi(-5),
-// CHECK-NEXT:             pointer_esi(c"slate".as_ptr()),
-// CHECK-NEXT:             esi_and_ebx(3, 4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         write_esi(),
+// CHECK-NEXT:         read_write_esi(-5),
+// CHECK-NEXT:         unsafe { slate_support::c_text(pointer_esi(c"slate".as_ptr())) },
+// CHECK-NEXT:         esi_and_ebx(3, 4)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

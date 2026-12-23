@@ -40,16 +40,12 @@ int main(void) {
 // CHECK-NEXT:     let mut b: buffer = buffer::ZERO;
 // CHECK-NEXT:     b.start = data.as_mut_ptr();
 // CHECK-NEXT:     b.end = unsafe { data.as_mut_ptr().add(3) };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%c%c%c\n".as_ptr(),
-// CHECK-NEXT:             *b.start.add(0) as i32,
-// CHECK-NEXT:             *b.start.add(1) as i32,
-// CHECK-NEXT:             *b.start.add(2) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}{}{}",
+// CHECK-NEXT:         slate_support::c_byte(unsafe { *b.start.add(0) as u8 }),
+// CHECK-NEXT:         slate_support::c_byte(unsafe { *b.start.add(1) as u8 }),
+// CHECK-NEXT:         slate_support::c_byte(unsafe { *b.start.add(2) as u8 })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", unsafe { (b.end.offset_from(b.start as *mut u8) as i64) as i32 });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

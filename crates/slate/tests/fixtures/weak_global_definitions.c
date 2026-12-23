@@ -95,15 +95,12 @@ int main(void) {
 // CHECK-NEXT:     println!("table {}", table_proto.0.id);
 // CHECK-NEXT:     println!("power {}", ((unsafe { power_off }) == None) as i32);
 // CHECK-NEXT:     println!("counters {} {}", unsafe { counters[0][0] }, unsafe { counters[1][0] });
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"banner %d %s %s\n".as_ptr(),
-// CHECK-NEXT:             banner_proto.id,
-// CHECK-NEXT:             banner_proto.name,
-// CHECK-NEXT:             core::ptr::addr_of!(banner) as *const i8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "banner {} {} {}",
+// CHECK-NEXT:         unsafe { banner_proto.id },
+// CHECK-NEXT:         unsafe { slate_support::c_text(banner_proto.name) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of!(banner) as *const i8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

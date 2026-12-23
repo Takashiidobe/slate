@@ -98,15 +98,11 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(c"%d %.1f %lu %d\n".as_ptr(), nested, half, wide, *cursor)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s\n".as_ptr(),
-// CHECK-NEXT:             pick(1, c"left".as_ptr(), c"right".as_ptr()),
-// CHECK-NEXT:             pick(0, c"left".as_ptr(), c"right".as_ptr()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(pick(1, c"left".as_ptr(), c"right".as_ptr())) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(pick(0, c"left".as_ptr(), c"right".as_ptr())) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", sum_pair(if y > x { first } else { second }));
 // CHECK-NEXT:     sign(-x) + 1
 // CHECK-NEXT: }

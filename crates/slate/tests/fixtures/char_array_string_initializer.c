@@ -59,38 +59,27 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d\n".as_ptr(),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             core::ptr::addr_of!(copyright.0) as *const i8,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             core::mem::size_of::<[i8; 47]>() as i32,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             core::ptr::addr_of!(copyright) as *const u8,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             core::mem::size_of::<[u8; 47]>() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of!(copyright.0) as *const i8) },
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::size_of::<[i8; 47]>() as i32
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of!(copyright) as *const u8) },
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::size_of::<[u8; 47]>() as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {} {}", tag[0] as i32, tag[1] as i32, tag[2] as i32, tag[3] as i32);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%c%c%c\n".as_ptr(),
-// CHECK-NEXT:             truncated[0] as i32,
-// CHECK-NEXT:             truncated[1] as i32,
-// CHECK-NEXT:             truncated[2] as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %s\n".as_ptr(),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             core::ptr::addr_of_mut!(table[0]) as *mut i8,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             core::ptr::addr_of_mut!(table[1]) as *mut i8,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             core::ptr::addr_of_mut!(table[0]) as *mut u8,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             core::ptr::addr_of_mut!(table[1]) as *mut u8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}{}{}",
+// CHECK-NEXT:         slate_support::c_byte(unsafe { truncated[0] as u8 }),
+// CHECK-NEXT:         slate_support::c_byte(unsafe { truncated[1] as u8 }),
+// CHECK-NEXT:         slate_support::c_byte(unsafe { truncated[2] as u8 })
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(table[0]) as *mut i8) },
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(table[1]) as *mut i8) }
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(table[0]) as *mut u8) },
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(core::ptr::addr_of_mut!(table[1]) as *mut u8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", local(1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

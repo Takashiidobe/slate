@@ -483,18 +483,15 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         unsafe { local_partial.small as i32 }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d\n".as_ptr(),
-// CHECK-NEXT:             local_array.text.as_mut_ptr(),
-// CHECK-NEXT:             zero_after(
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(local_array) as *const (),
-// CHECK-NEXT:                 2,
-// CHECK-NEXT:                 core::mem::size_of::<array_member>() as u64,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(local_array.text.as_mut_ptr()) },
+// CHECK-NEXT:         zero_after(
+// CHECK-NEXT:             core::ptr::addr_of_mut!(local_array) as *const (),
+// CHECK-NEXT:             2,
+// CHECK-NEXT:             core::mem::size_of::<array_member>() as u64,
 // CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

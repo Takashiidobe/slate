@@ -88,15 +88,12 @@ int main(void) {
 // CHECK-NEXT:             read_volatile_param(core::ptr::read_volatile(core::ptr::addr_of!(gain))),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%c\n".as_ptr(),
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(marker)) as i32,
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         slate_support::c_byte(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(marker)) as u8 },
 // CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%f\n".as_ptr(),

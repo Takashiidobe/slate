@@ -445,17 +445,17 @@ int main(void) {
 // CHECK-NEXT:             0u64.wrapping_add([[V_0]].wrapping_mul(1)) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"captured %d: size %zu first %c\n".as_ptr(),
-// CHECK-NEXT:             n,
-// CHECK-NEXT:             0u64.wrapping_add([[V_0]].wrapping_mul(1)),
-// CHECK-NEXT:             *((&raw mut (*(a.as_mut_ptr() as *mut C)).c as *mut [i8; 0]) as *mut i8)
-// CHECK-NEXT:                 .add(0) as i32,
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "captured {}: size {} first {}",
+// CHECK-NEXT:         n,
+// CHECK-NEXT:         0u64.wrapping_add([[V_0]].wrapping_mul(1)),
+// CHECK-NEXT:         slate_support::c_byte(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *((&raw mut (*(a.as_mut_ptr() as *mut C)).c as *mut [i8; 0]) as *mut i8)
+// CHECK-NEXT:                     .add(0) as u8
+// CHECK-NEXT:             },
 // CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

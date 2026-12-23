@@ -275,18 +275,14 @@ int main(void) {
 // CHECK-NEXT:         name: c"shape".as_ptr(),
 // CHECK-NEXT:         ..Shape::ZERO
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %s\n".as_ptr(),
-// CHECK-NEXT:             shape.origin.x,
-// CHECK-NEXT:             shape.size.x,
-// CHECK-NEXT:             shape.size.y,
-// CHECK-NEXT:             shape.tags[3],
-// CHECK-NEXT:             shape.name,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         shape.origin.x,
+// CHECK-NEXT:         shape.size.x,
+// CHECK-NEXT:         shape.size.y,
+// CHECK-NEXT:         shape.tags[3],
+// CHECK-NEXT:         unsafe { slate_support::c_text(shape.name) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         area(
@@ -397,15 +393,12 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<Tagged>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %s %d\n".as_ptr(),
-// CHECK-NEXT:             names.0[0].is_null() as i32,
-// CHECK-NEXT:             names.0[1],
-// CHECK-NEXT:             names.0[2].is_null() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         unsafe { names.0[0].is_null() as i32 },
+// CHECK-NEXT:         unsafe { slate_support::c_text(names.0[1]) },
+// CHECK-NEXT:         unsafe { names.0[2].is_null() as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -143,27 +143,25 @@ int main(void) {
 // CHECK-NEXT:             addresses.0[1],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %ld %d %d %s %d %d %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             *middle,
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         { unsafe { *middle } },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (end
 // CHECK-NEXT:                 .offset_from(
 // CHECK-NEXT:                     (core::ptr::addr_of_mut!(values.0) as *mut i32) as *const i32,
-// CHECK-NEXT:                 ) as i64) as i64,
-// CHECK-NEXT:             *entries.0[0].value,
-// CHECK-NEXT:             *entries.0[1].value,
-// CHECK-NEXT:             entries.0[0].name,
-// CHECK-NEXT:             callback.unwrap()(6),
-// CHECK-NEXT:             external.unwrap()(-9),
-// CHECK-NEXT:             *group.nested[0].value,
-// CHECK-NEXT:             *group.tail,
-// CHECK-NEXT:             *(addresses.0[0] as *mut i32),
-// CHECK-NEXT:             local.unwrap()(4),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 ) as i64) as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         { unsafe { *entries.0[0].value } },
+// CHECK-NEXT:         { unsafe { *entries.0[1].value } },
+// CHECK-NEXT:         unsafe { slate_support::c_text(entries.0[0].name) },
+// CHECK-NEXT:         unsafe { callback.unwrap()(6) },
+// CHECK-NEXT:         unsafe { external.unwrap()(-9) },
+// CHECK-NEXT:         { unsafe { *group.nested[0].value } },
+// CHECK-NEXT:         { unsafe { *group.tail } },
+// CHECK-NEXT:         { unsafe { *(addresses.0[0] as *mut i32) } },
+// CHECK-NEXT:         unsafe { local.unwrap()(4) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     !unsafe { group.nested[1].value.is_null() } as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -30,9 +30,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     for i in 0..core::mem::size_of::<[u8; 4]>() as u64 {
+// CHECK-NEXT:         slate_support::c_print!("{}", slate_support::c_byte(data[i as usize] as u8));
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::putchar(data[i as usize] as i32) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let framed_ok: bool = (core::mem::size_of::<[u8; 8]>() as u64) == 8
 // CHECK-NEXT:         && (framed[0] as i32) == 0xaa && (framed[1] as i32) == 0xbb

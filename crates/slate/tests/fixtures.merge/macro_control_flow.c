@@ -210,18 +210,17 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {} {}", nested(0), nested(2), nested(-1));
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%s %d\n".as_ptr(),
+// CHECK-NEXT:                 guarded_pointer(text.as_mut_ptr() as *mut c_char, 1),
+// CHECK-NEXT:                 guarded_pointer(core::ptr::null_mut::<c_char>(), 1).is_null() as i32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d\n".as_ptr(),
-// CHECK-NEXT:             guarded_pointer(text.as_mut_ptr() as *mut c_char, 1),
-// CHECK-NEXT:             guarded_pointer(core::ptr::null_mut::<c_char>(), 1).is_null() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -237,6 +236,16 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{} {} {}", nested(0), nested(2), nested(-1));
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(
+// CHECK-NEXT:                     guarded_pointer(text.as_mut_ptr() as *mut c_char, 1),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:             guarded_pointer(core::ptr::null_mut::<c_char>(), 1).is_null() as i32
+// CHECK-NEXT:         );
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{} {}",
 // CHECK-NEXT:             { unsafe { *buffer.add(0) } },

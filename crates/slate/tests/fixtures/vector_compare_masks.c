@@ -75,18 +75,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show(name: *const i8, mask: core::simd::Simd<i32, 4>) {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             name,
-// CHECK-NEXT:             mask[0],
-// CHECK-NEXT:             mask[1],
-// CHECK-NEXT:             mask[2],
-// CHECK-NEXT:             mask[3],
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(name) },
+// CHECK-NEXT:         mask[0],
+// CHECK-NEXT:         mask[1],
+// CHECK-NEXT:         mask[2],
+// CHECK-NEXT:         mask[3]
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

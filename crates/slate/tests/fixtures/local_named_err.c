@@ -41,12 +41,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), describe(0)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), describe(1)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(describe(0)) });
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(describe(1)) });
 // CHECK-NEXT:     println!("{}", pick(3, 4));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

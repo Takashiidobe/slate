@@ -19,9 +19,10 @@ int main(void) {
 // CHECK-NEXT:             7i32,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(buf.as_mut_ptr() as *const i8) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(buf.as_mut_ptr() as *const i8) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

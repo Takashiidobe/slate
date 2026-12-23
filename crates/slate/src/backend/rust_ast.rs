@@ -1678,6 +1678,17 @@ impl std::hash::Hash for Unsafe {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct UnsafeCmp(pub bool);
 
+pub const PRINT_MACROS: &[&str] = &[
+    "print",
+    "println",
+    "eprint",
+    "eprintln",
+    "slate_support::c_print",
+    "slate_support::c_println",
+    "slate_support::c_eprint",
+    "slate_support::c_eprintln",
+];
+
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Expr {
     Value(RustValue),

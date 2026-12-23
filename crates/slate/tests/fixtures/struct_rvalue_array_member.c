@@ -90,26 +90,30 @@ int main(void) {
 // CHECK-NEXT:                 .offset((i + 1) as isize)
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %c\n".as_ptr(),
-// CHECK-NEXT:             *(*{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_1]] = make(3);
-// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
-// CHECK-NEXT:                 }).a
-// CHECK-NEXT:                 .as_mut_ptr()
-// CHECK-NEXT:                 .add(5),
-// CHECK-NEXT:             total,
-// CHECK-NEXT:             *(*{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_2]] = make(4);
-// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_2]])
-// CHECK-NEXT:                 }).tag
-// CHECK-NEXT:                 .as_mut_ptr()
-// CHECK-NEXT:                 .add(0) as i32,
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         {
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(*{
+// CHECK-NEXT:                         [[SLATE_COMPOUND_1]] = make(3);
+// CHECK-NEXT:                         core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
+// CHECK-NEXT:                     }).a
+// CHECK-NEXT:                     .as_mut_ptr()
+// CHECK-NEXT:                     .add(5)
+// CHECK-NEXT:             }
+// CHECK-NEXT:         },
+// CHECK-NEXT:         total,
+// CHECK-NEXT:         slate_support::c_byte(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(*{
+// CHECK-NEXT:                         [[SLATE_COMPOUND_2]] = make(4);
+// CHECK-NEXT:                         core::ptr::addr_of_mut!([[SLATE_COMPOUND_2]])
+// CHECK-NEXT:                     }).tag
+// CHECK-NEXT:                     .as_mut_ptr()
+// CHECK-NEXT:                     .add(0) as u8
+// CHECK-NEXT:             },
 // CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         {

@@ -74,9 +74,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         failures += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"FAIL: %s\n".as_ptr(), phase) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("FAIL: {}", unsafe { slate_support::c_text(phase) });
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn inner_check(ok: i32) {

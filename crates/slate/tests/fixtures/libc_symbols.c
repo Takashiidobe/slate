@@ -125,23 +125,19 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { close(descriptors[0]) as i32 };
 // CHECK-NEXT:     unsafe { close(descriptors[1]) as i32 };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d%d%d %d %d %d %ld %ld %c %lu\n".as_ptr(),
-// CHECK-NEXT:             values[0],
-// CHECK-NEXT:             values[1],
-// CHECK-NEXT:             values[2],
-// CHECK-NEXT:             (process_id.unwrap()() == (getpid() as i32)) as i32,
-// CHECK-NEXT:             optind,
-// CHECK-NEXT:             ((slate_support::EINVAL as i32) != (slate_support::O_RDONLY as i32)) as i32,
-// CHECK-NEXT:             written as i64,
-// CHECK-NEXT:             received as i64,
-// CHECK-NEXT:             result as i32,
-// CHECK-NEXT:             limit_value(4) as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}{}{} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         { values[0] },
+// CHECK-NEXT:         { values[1] },
+// CHECK-NEXT:         { values[2] },
+// CHECK-NEXT:         unsafe { (process_id.unwrap()() == (getpid() as i32)) as i32 },
+// CHECK-NEXT:         unsafe { optind },
+// CHECK-NEXT:         ((slate_support::EINVAL as i32) != (slate_support::O_RDONLY as i32)) as i32,
+// CHECK-NEXT:         written as i64,
+// CHECK-NEXT:         received as i64,
+// CHECK-NEXT:         slate_support::c_byte(result as u8),
+// CHECK-NEXT:         limit_value(4) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         ((unsafe {

@@ -27,7 +27,7 @@ int main(void) {
 // CHECK-NEXT:   units/odr_feature_owner_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 10 compiles across 2 targets
 // CHECK-NEXT: unit odr_feature_owner: 11 items, 3 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:__slate_main: 7 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 8 variants
 // CHECK-NEXT: unit odr_feature_owner_helper: 15 items, 13 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:helper_format: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
@@ -88,20 +88,9 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(unix, not(feature = "alpha")))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             snprintf(
-// CHECK-NEXT:                 (text.0.as_mut_ptr() as *mut c_char) as *mut core::ffi::c_char,
-// CHECK-NEXT:                 (core::mem::size_of::<[c_char; 32]>() as size_t) as usize,
-// CHECK-NEXT:                 c"main %d".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:                 1i32,
-// CHECK-NEXT:             ) as i32
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(any(all(unix, not(feature = "alpha")), all(windows, any(not(feature = "alpha"), feature = "beta"))))]
+// CHECK-NEXT:     #[cfg(all(windows, any(not(feature = "alpha"), feature = "beta")))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(not(feature = "alpha"))]
+// CHECK-NEXT:     #[cfg(all(windows, not(feature = "alpha")))]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { slate_support::puts(text.0.as_mut_ptr() as *const c_char) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -112,6 +101,21 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"beta\n".as_ptr()) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(all(unix, not(feature = "alpha")))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             snprintf(
+// CHECK-NEXT:                 (text.0.as_mut_ptr() as *mut c_char) as *mut core::ffi::c_char,
+// CHECK-NEXT:                 (core::mem::size_of::<[c_char; 32]>() as size_t) as usize,
+// CHECK-NEXT:                 c"main %d".as_ptr() as *const core::ffi::c_char,
+// CHECK-NEXT:                 1i32,
+// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(text.0.as_mut_ptr() as *const c_char) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(all(unix, feature = "beta"))]
 // CHECK-NEXT:     {
@@ -124,9 +128,20 @@ int main(void) {
 // CHECK-NEXT:             2,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(text.0.as_mut_ptr() as *const c_char) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::puts(text.0.as_mut_ptr() as *const c_char) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(text.0.as_mut_ptr() as *const c_char) }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

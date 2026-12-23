@@ -211,12 +211,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{} {}", read_table(3), read_local(10));
-// CHECK-NEXT:         println!("{} {} {}", exported.0[15] as i32, small[1] as i32, read_crossing());
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_arch = "x86_64")]
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
@@ -226,19 +221,47 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::addr_of!(opted_out) as *const c_char,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{} {}", read_table(3), read_local(10));
+// CHECK-NEXT:         println!("{} {} {}", exported.0[15] as i32, small[1] as i32, read_crossing());
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(all(target_arch = "x86_64", unix))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(
+// CHECK-NEXT:                     core::ptr::addr_of!(explicit_large.0) as *const c_char,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(core::ptr::addr_of!(larger.0) as *const c_char)
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(core::ptr::addr_of!(opted_out) as *const c_char)
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_arch = "x86_64"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %s %s\n".as_ptr(),
-// CHECK-NEXT:                 core::ptr::addr_of!(explicit_large.0) as *const c_char,
-// CHECK-NEXT:                 core::ptr::addr_of!(larger.0) as *const c_char,
-// CHECK-NEXT:                 core::ptr::addr_of!(opted_out.0) as *const c_char,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {}",
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(
+// CHECK-NEXT:                     core::ptr::addr_of!(explicit_large.0) as *const c_char,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(core::ptr::addr_of!(larger.0) as *const c_char)
+// CHECK-NEXT:             },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::c_text(core::ptr::addr_of!(opted_out.0) as *const c_char)
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     if ((core::ptr::addr_of!(explicit_large.0) as *const c_char) as uintptr_t) % 16 != 0
 // CHECK-NEXT:         || ((core::ptr::addr_of!(larger.0) as *const c_char) as uintptr_t) % 32 != 0 {
 // CHECK-NEXT:         return 1;

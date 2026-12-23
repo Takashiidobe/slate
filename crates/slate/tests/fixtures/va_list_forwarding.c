@@ -243,16 +243,12 @@ int main(void) {
 // CHECK-NEXT:             b'x' as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %s\n".as_ptr(),
-// CHECK-NEXT:             written,
-// CHECK-NEXT:             rendered,
-// CHECK-NEXT:             buffer.0.as_mut_ptr(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         written,
+// CHECK-NEXT:         rendered,
+// CHECK-NEXT:         unsafe { slate_support::c_text(buffer.0.as_mut_ptr()) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", unsafe { sum_ints(5, 1i32, 2i32, 3i32, 4i32, 5i32) });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

@@ -283,9 +283,11 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         copy = unsafe { core::mem::transmute::<u64, wide>([[T_10]]) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%c %d\n".as_ptr(), copy.tag as i32, copy.value) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         slate_support::c_byte(copy.tag as u8),
+// CHECK-NEXT:         copy.value
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

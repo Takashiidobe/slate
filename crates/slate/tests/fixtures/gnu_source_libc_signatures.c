@@ -191,9 +191,10 @@ int main(void) {
 // CHECK-NEXT:     let mut old: slate_support::itimerval = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut limit: slate_support::rlimit = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut usage: rusage = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"strerror_r: %s\n".as_ptr(), message) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "strerror_r: {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(message) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "setitimer: {}",
 // CHECK-NEXT:         unsafe {

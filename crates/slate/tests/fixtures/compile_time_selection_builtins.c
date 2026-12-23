@@ -35,19 +35,15 @@ int main(void) {
 // CHECK-NEXT:     let d: f64 = 2.5f64;
 // CHECK-NEXT:     let i_name: *const i8 = TYPE_NAME__2!() as *const i8;
 // CHECK-NEXT:     let d_name: *const i8 = TYPE_NAME!() as *const i8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d %d %d %s %s\n".as_ptr(),
-// CHECK-NEXT:             chosen_true,
-// CHECK-NEXT:             chosen_false,
-// CHECK-NEXT:             same_type,
-// CHECK-NEXT:             diff_type,
-// CHECK-NEXT:             i_name,
-// CHECK-NEXT:             d_name,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         chosen_true,
+// CHECK-NEXT:         chosen_false,
+// CHECK-NEXT:         same_type,
+// CHECK-NEXT:         diff_type,
+// CHECK-NEXT:         unsafe { slate_support::c_text(i_name) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(d_name) }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

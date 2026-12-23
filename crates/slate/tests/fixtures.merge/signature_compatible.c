@@ -95,22 +95,47 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%ld %ld %d %d %d %d %s %d %d\n".as_ptr(),
-// CHECK-NEXT:             scale(2) as c_long,
-// CHECK-NEXT:             native_long(3),
-// CHECK-NEXT:             unprototyped(4i32),
-// CHECK-NEXT:             *(core::ptr::addr_of_mut!(table) as *mut i32).add(1),
-// CHECK-NEXT:             *(core::ptr::addr_of_mut!(big_unsized) as *mut i32).add(2),
-// CHECK-NEXT:             big_sized[3],
-// CHECK-NEXT:             label(),
-// CHECK-NEXT:             read_opaque(make_opaque()),
-// CHECK-NEXT:             read_handle(core::ptr::null_mut::<__SlateRecord_signature_compatible_c_11>()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%ld %ld %d %d %d %d %s %d %d\n".as_ptr(),
+// CHECK-NEXT:                 scale(2) as c_long,
+// CHECK-NEXT:                 native_long(3),
+// CHECK-NEXT:                 unprototyped(4i32),
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(table) as *mut i32).add(1),
+// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(big_unsized) as *mut i32).add(2),
+// CHECK-NEXT:                 big_sized[3],
+// CHECK-NEXT:                 label(),
+// CHECK-NEXT:                 read_opaque(make_opaque()),
+// CHECK-NEXT:                 read_handle(
+// CHECK-NEXT:                     core::ptr::null_mut::<__SlateRecord_signature_compatible_c_11>(),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:             unsafe { scale(2) as c_long },
+// CHECK-NEXT:             unsafe { native_long(3) },
+// CHECK-NEXT:             unsafe { unprototyped(4i32) },
+// CHECK-NEXT:             { unsafe { *(core::ptr::addr_of_mut!(table) as *mut i32).add(1) } },
+// CHECK-NEXT:             { unsafe { *(core::ptr::addr_of_mut!(big_unsized) as *mut i32).add(2) } },
+// CHECK-NEXT:             unsafe { big_sized[3] },
+// CHECK-NEXT:             unsafe { slate_support::c_text(label()) },
+// CHECK-NEXT:             unsafe { read_opaque(make_opaque()) },
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 read_handle(
+// CHECK-NEXT:                     core::ptr::null_mut::<__SlateRecord_signature_compatible_c_11>(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { quit(0) };
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {

@@ -212,17 +212,18 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe { global.x }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%c %llx %lld %zu\n".as_ptr(),
-// CHECK-NEXT:             p.tag as i32,
-// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(p.__slate_bits_0)).__get_big(),
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {:x} {} {}",
+// CHECK-NEXT:         slate_support::c_byte(p.tag as u8),
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(p.__slate_bits_0)).__get_big()
+// CHECK-NEXT:         },
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (core::ptr::read_volatile(core::ptr::addr_of!(p.__slate_bits_0)).__get_neg()
-// CHECK-NEXT:                 as i32) as i64,
-// CHECK-NEXT:             core::mem::size_of::<wide>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:                 as i32) as i64
+// CHECK-NEXT:         },
+// CHECK-NEXT:         core::mem::size_of::<wide>() as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

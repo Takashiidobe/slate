@@ -36,6 +36,7 @@ int main(void) {
 // CHECK-NEXT:   macro_nested_place_argument.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
 // CHECK-NEXT: unit macro_nested_place_argument: 12 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 2 function-like, 2 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro ADJUST_PTR: 2 lifted, inline:
 // CHECK-NEXT:   macro HAVE_PTR: 2 lifted, inline:
@@ -95,15 +96,27 @@ int main(void) {
 // CHECK-NEXT:         suboffsets: subs.as_mut_ptr() as *mut c_long,
 // CHECK-NEXT:         strides: one.as_mut_ptr() as *mut c_long,
 // CHECK-NEXT:     };
+// CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%c %c\n".as_ptr(),
-// CHECK-NEXT:             *lookup(&plain, 2, 0) as i32,
-// CHECK-NEXT:             *lookup(&indirect, 1, 0) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%c %c\n".as_ptr(),
+// CHECK-NEXT:                 *lookup(&plain, 2, 0) as i32,
+// CHECK-NEXT:                 *lookup(&indirect, 1, 0) as i32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {}",
+// CHECK-NEXT:             slate_support::c_byte(unsafe { *lookup(&plain, 2, 0) as u8 }),
+// CHECK-NEXT:             slate_support::c_byte(unsafe { *lookup(&indirect, 1, 0) as u8 })
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

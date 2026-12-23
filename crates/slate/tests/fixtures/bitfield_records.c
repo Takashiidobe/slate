@@ -246,26 +246,22 @@ int main(void) {
 // CHECK-NEXT:     local.after = -2;
 // CHECK-NEXT:     local.__slate_bits_0.__set_x(12u32);
 // CHECK-NEXT:     let assigned: i32 = 4;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %u %u %d %u %d %d %c %d %lld %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             assigned,
-// CHECK-NEXT:             local.__slate_bits_0.__get_x() as i32,
-// CHECK-NEXT:             local.__slate_bits_0.__get_set_x() as i32,
-// CHECK-NEXT:             local.__slate_bits_0.__get_a(),
-// CHECK-NEXT:             local.__slate_bits_0.__get_A() as i32,
-// CHECK-NEXT:             local.__slate_bits_0.__get_type(),
-// CHECK-NEXT:             local.__slate_bits_0.__get_ready() as i32,
-// CHECK-NEXT:             local.tag as i32,
-// CHECK-NEXT:             local.__slate_bits_1.__get__flags2(),
-// CHECK-NEXT:             local.__slate_bits_2.__get_wide(),
-// CHECK-NEXT:             local.__slate_bits_2.__get_last() as i32,
-// CHECK-NEXT:             local.after as i32,
-// CHECK-NEXT:             core::mem::size_of::<Flags>() as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         assigned,
+// CHECK-NEXT:         local.__slate_bits_0.__get_x(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_set_x(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_a(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_A(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_type(),
+// CHECK-NEXT:         local.__slate_bits_0.__get_ready() as i32,
+// CHECK-NEXT:         slate_support::c_byte(local.tag as u8),
+// CHECK-NEXT:         local.__slate_bits_1.__get__flags2(),
+// CHECK-NEXT:         local.__slate_bits_2.__get_wide(),
+// CHECK-NEXT:         local.__slate_bits_2.__get_last() as i32,
+// CHECK-NEXT:         local.after as i32,
+// CHECK-NEXT:         core::mem::size_of::<Flags>() as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(local));
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(global));
 // CHECK-NEXT:     println!(
@@ -275,23 +271,20 @@ int main(void) {
 // CHECK-NEXT:         local.__slate_bits_1.__get__flags2(),
 // CHECK-NEXT:         local.__slate_bits_0.__get_ready() as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u %d %u %d %d %c %d %lld %d %d\n".as_ptr(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_0)).__get_x() as i32,
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_0)).__get_set_x() as i32,
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_0)).__get_a(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_0)).__get_A() as i32,
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_0)).__get_type(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_0)).__get_ready() as i32,
-// CHECK-NEXT:             global.tag as i32,
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_1)).__get__flags2(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_2)).__get_wide(),
-// CHECK-NEXT:             (*core::ptr::addr_of!(global.__slate_bits_2)).__get_last() as i32,
-// CHECK-NEXT:             global.after as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {} {}",
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_0)).__get_x() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_0)).__get_set_x() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_0)).__get_a() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_0)).__get_A() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_0)).__get_type() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_0)).__get_ready() as i32 },
+// CHECK-NEXT:         slate_support::c_byte(unsafe { global.tag as u8 }),
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_1)).__get__flags2() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_2)).__get_wide() },
+// CHECK-NEXT:         unsafe { (*core::ptr::addr_of!(global.__slate_bits_2)).__get_last() as i32 },
+// CHECK-NEXT:         unsafe { global.after as i32 }
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut overlay: Overlay = Overlay::ZERO;
 // CHECK-NEXT:     overlay.whole = 0xabcdef12;
 // CHECK-NEXT:     println!(

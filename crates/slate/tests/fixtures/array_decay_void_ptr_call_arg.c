@@ -17,9 +17,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn set_data(ptr: *mut ()) {
 // CHECK-NEXT:     let p: *mut i8 = ptr as *mut i8;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), p) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(p) });
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

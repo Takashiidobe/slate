@@ -74,14 +74,11 @@ int main(void) {
 // CHECK-NEXT:     while !unsafe {
 // CHECK-NEXT:         fgets(line.0.as_mut_ptr(), core::mem::size_of::<[i8; 64]>() as i32, g).is_null()
 // CHECK-NEXT:     } {
+// CHECK-NEXT:         slate_support::c_print!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(line.0.as_mut_ptr() as *const i8) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::fputs(
-// CHECK-NEXT:                 line.0.as_mut_ptr() as *const i8,
-// CHECK-NEXT:                 slate_support::stdout(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { slate_support::fclose(g) };
 // CHECK-NEXT:     unsafe {

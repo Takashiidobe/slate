@@ -37,27 +37,22 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_strcpy(&mut other.0, "ab");
 // CHECK-NEXT:     slate_support::__slate_strcat(&mut other.0, "cd");
 // CHECK-NEXT:     let n: u64 = slate_support::__slate_c_str(&stack.0).count_bytes() as u64;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             (c"%lu %s %d %d %lu %lu\n".as_ptr() as *const u8)
-// CHECK-NEXT:                 as *const core::ffi::c_char,
-// CHECK-NEXT:             n,
-// CHECK-NEXT:             other.0.as_mut_ptr(),
-// CHECK-NEXT:             (slate_support::__slate_c_str(&stack.0)
-// CHECK-NEXT:                 < slate_support::__slate_c_str(&other.0)) as i32,
-// CHECK-NEXT:             ((stack.0[0] as i32) == (b'T' as i32)) as i32,
-// CHECK-NEXT:             slate_support::__slate_strspn(
-// CHECK-NEXT:                 slate_support::__slate_c_str(&stack.0).to_bytes(),
-// CHECK-NEXT:                 "Tes",
-// CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:             slate_support::__slate_strcspn(
-// CHECK-NEXT:                 slate_support::__slate_c_str(&other.0).to_bytes(),
-// CHECK-NEXT:                 "c",
-// CHECK-NEXT:             ) as u64,
-// CHECK-NEXT:         ) as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {} {} {} {}",
+// CHECK-NEXT:         n,
+// CHECK-NEXT:         unsafe { slate_support::c_text(other.0.as_mut_ptr()) },
+// CHECK-NEXT:         (slate_support::__slate_c_str(&stack.0) < slate_support::__slate_c_str(&other.0))
+// CHECK-NEXT:             as i32,
+// CHECK-NEXT:         ((stack.0[0] as i32) == (b'T' as i32)) as i32,
+// CHECK-NEXT:         slate_support::__slate_strspn(
+// CHECK-NEXT:             slate_support::__slate_c_str(&stack.0).to_bytes(),
+// CHECK-NEXT:             "Tes",
+// CHECK-NEXT:         ) as u64,
+// CHECK-NEXT:         slate_support::__slate_strcspn(
+// CHECK-NEXT:             slate_support::__slate_c_str(&other.0).to_bytes(),
+// CHECK-NEXT:             "c",
+// CHECK-NEXT:         ) as u64
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

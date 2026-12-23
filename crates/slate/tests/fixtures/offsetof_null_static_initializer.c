@@ -134,16 +134,12 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *field = i.wrapping_add(1) as u8;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %u %u\n".as_ptr(),
-// CHECK-NEXT:                 options.0[i as usize].name,
-// CHECK-NEXT:                 options.0[i as usize].offset as i32,
-// CHECK-NEXT:                 options.0[i as usize].flags as i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{} {} {}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(options.0[i as usize].name) },
+// CHECK-NEXT:             options.0[i as usize].offset as i32,
+// CHECK-NEXT:             options.0[i as usize].flags as i32
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",

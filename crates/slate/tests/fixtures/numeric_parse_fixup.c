@@ -73,9 +73,11 @@ int main(void) {
 // CHECK-NEXT:     let raw: i64 = unsafe {
 // CHECK-NEXT:         strtol(end_source.as_mut_ptr() as *const i8, core::ptr::addr_of_mut!(end), 10i32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%ld %c\n".as_ptr(), raw, *end as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         raw,
+// CHECK-NEXT:         slate_support::c_byte(unsafe { *end as u8 })
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

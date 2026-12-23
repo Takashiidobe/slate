@@ -26,9 +26,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let length: u64 = unsafe { strlen(*argv.add(0) as *const core::ffi::c_char) as u64 };
 // CHECK-NEXT:     println!("{}", (length > 0) as i32);
 // CHECK-NEXT:     for i in 1..argc {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%s\n".as_ptr(), *argv.offset(i as isize)) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!(
+// CHECK-NEXT:             "{}",
+// CHECK-NEXT:             unsafe { slate_support::c_text(*argv.offset(i as isize)) }
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     argc - 1
 // CHECK-NEXT: }

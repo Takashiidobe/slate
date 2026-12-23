@@ -86,7 +86,7 @@ end:
   puts("end");
 }
 
-static void stays_c(int argc, char *text) {
+static void runtime(int argc, char *text) {
   char        buffer[] = "buffer";
   const char *changed  = "first";
   char        letter   = 'l';
@@ -113,7 +113,7 @@ int main(int argc, char **argv) {
   jumps(argc - 1);
   jumps(argc + 1);
   puts(kept);
-  stays_c(argc, "text");
+  runtime(argc, "text");
   return 0;
 }
 
@@ -123,9 +123,7 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! LOG {
 // CHECK-NEXT:     ($text:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"log %s\n".as_ptr(), $text) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::c_println!("log {}", unsafe { slate_support::c_text($text) });
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -236,9 +234,7 @@ int main(int argc, char **argv) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:             let in_switch: *const i8 = c"in switch".as_ptr();
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             let in_switch: *const u8 = c"in switch".as_ptr();
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:             let in_switch: *const u8 = c"in switch".as_ptr();
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"%s\n".as_ptr(), in_switch) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             slate_support::c_println!("{}", unsafe { slate_support::c_text(in_switch) });
 // CHECK-NEXT:         } else {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             let in_default: *const i8 = c"in default".as_ptr();
 // I686-UNKNOWN-LINUX-GNU-NEXT:             let in_default: *const i8 = c"in default".as_ptr();
@@ -264,65 +260,54 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     println!("end");
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// X86_64-UNKNOWN-LINUX-GNU-NEXT: fn stays_c(argc: i32, text: *mut i8) {
-// I686-UNKNOWN-LINUX-GNU-NEXT: fn stays_c(argc: i32, text: *mut i8) {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT: fn runtime(argc: i32, text: *mut i8) {
+// I686-UNKNOWN-LINUX-GNU-NEXT: fn runtime(argc: i32, text: *mut i8) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let mut buffer: [i8; 7] = slate_support::__slate_chars(b"buffer\0");
 // I686-UNKNOWN-LINUX-GNU-NEXT:     let mut buffer: [i8; 7] = slate_support::__slate_chars(b"buffer\0");
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let mut changed: *const i8 = c"first".as_ptr();
 // I686-UNKNOWN-LINUX-GNU-NEXT:     let mut changed: *const i8 = c"first".as_ptr();
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let letter: i8 = b'l' as i8;
 // I686-UNKNOWN-LINUX-GNU-NEXT:     let letter: i8 = b'l' as i8;
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT: fn stays_c(argc: i32, text: *mut u8) {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT: fn runtime(argc: i32, text: *mut u8) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let mut buffer: [u8; 7] = *b"buffer\0";
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let mut changed: *const u8 = c"first".as_ptr();
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let letter: u8 = b'l';
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT: fn stays_c(argc: i32, text: *mut u8) {
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT: fn runtime(argc: i32, text: *mut u8) {
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     let mut buffer: [u8; 7] = *b"buffer\0";
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     let mut changed: *const u8 = c"first".as_ptr();
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     let letter: u8 = b'l';
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), changed) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(changed) });
 // CHECK-NEXT:     changed = c"second".as_ptr();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), changed) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), buffer.as_mut_ptr(), text) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), name_of(argc)) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%c%c\n".as_ptr(), letter as i32, b'c' as i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), 200i32) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"%s\n".as_ptr(), c"latin \xe9".as_ptr() as *mut i8)
-// I686-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"%s\n".as_ptr(), c"latin \xe9".as_ptr() as *mut i8)
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"%s\n".as_ptr(), c"latin \xe9".as_ptr() as *mut u8)
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         slate_support::printf(c"%s\n".as_ptr(), c"latin \xe9".as_ptr() as *mut u8)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"[%8s]\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut i8)
-// I686-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"[%8s]\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut i8)
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"[%8s]\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut u8)
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         slate_support::printf(c"[%8s]\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut u8)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"%.2s\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut i8)
-// I686-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"%.2s\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut i8)
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         slate_support::printf(c"%.2s\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut u8)
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         slate_support::printf(c"%.2s\n".as_ptr(), c"h\xc3\xa9".as_ptr() as *mut u8)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(changed) });
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         unsafe { slate_support::c_text(buffer.as_mut_ptr()) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(text) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(name_of(argc)) });
+// CHECK-NEXT:     slate_support::c_println!("{}c", slate_support::c_byte(letter as u8));
+// CHECK-NEXT:     slate_support::c_println!("{}", slate_support::c_byte(200i32 as u8));
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{}",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"latin \xe9".as_ptr() as *mut i8) }
+// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"latin \xe9".as_ptr() as *mut i8) }
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"latin \xe9".as_ptr() as *mut u8) }
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         unsafe { slate_support::c_text(c"latin \xe9".as_ptr() as *mut u8) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "[{:>8}]",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut i8) }
+// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut i8) }
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut u8) }
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut u8) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{:.2}",
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut i8) }
+// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut i8) }
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut u8) }
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:         unsafe { slate_support::c_text(c"h\xc3\xa9".as_ptr() as *mut u8) }
+// CHECK-NEXT:     );
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     LOG!(c"macro".as_ptr() as *mut i8);
 // I686-UNKNOWN-LINUX-GNU-NEXT:     LOG!(c"macro".as_ptr() as *mut i8);
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     LOG!(c"argument".as_ptr() as *mut i8);
@@ -344,13 +329,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     jumps(argc);
 // CHECK-NEXT:     jumps(argc - 1);
 // CHECK-NEXT:     jumps(argc + 1);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::puts(kept) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     stays_c(argc, c"text".as_ptr() as *mut i8);
-// I686-UNKNOWN-LINUX-GNU-NEXT:     stays_c(argc, c"text".as_ptr() as *mut i8);
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     stays_c(argc, c"text".as_ptr() as *mut u8);
-// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     stays_c(argc, c"text".as_ptr() as *mut u8);
+// CHECK-NEXT:     slate_support::c_println!("{}", unsafe { slate_support::c_text(kept) });
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     runtime(argc, c"text".as_ptr() as *mut i8);
+// I686-UNKNOWN-LINUX-GNU-NEXT:     runtime(argc, c"text".as_ptr() as *mut i8);
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     runtime(argc, c"text".as_ptr() as *mut u8);
+// ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     runtime(argc, c"text".as_ptr() as *mut u8);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

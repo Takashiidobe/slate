@@ -1805,9 +1805,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         h = (h ^ unsafe { *b.add(i as usize) as u32 }).wrapping_mul(16777619);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%s %08x\n".as_ptr(), name, h) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!("{} {:08x}", unsafe { slate_support::c_text(name) }, h);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "neon,fp16")]

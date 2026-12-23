@@ -145,18 +145,14 @@ int main(void) {
 // CHECK-NEXT:         != 11 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%zu %zu %s%s %d\n".as_ptr(),
-// CHECK-NEXT:             total_length(out.0.as_mut_ptr() as *const slate_support::iovec, 2),
-// CHECK-NEXT:             total_length(r#in.0.as_mut_ptr() as *const slate_support::iovec, 2),
-// CHECK-NEXT:             a.as_mut_ptr(),
-// CHECK-NEXT:             b.as_mut_ptr(),
-// CHECK-NEXT:             (receive_message.msg_iovlen as u64) as i32,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::c_println!(
+// CHECK-NEXT:         "{} {} {}{} {}",
+// CHECK-NEXT:         total_length(out.0.as_mut_ptr() as *const slate_support::iovec, 2),
+// CHECK-NEXT:         total_length(r#in.0.as_mut_ptr() as *const slate_support::iovec, 2),
+// CHECK-NEXT:         unsafe { slate_support::c_text(a.as_mut_ptr()) },
+// CHECK-NEXT:         unsafe { slate_support::c_text(b.as_mut_ptr()) },
+// CHECK-NEXT:         (receive_message.msg_iovlen as u64) as i32
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { close(pair[0]) as i32 };
 // CHECK-NEXT:     unsafe { close(pair[1]) as i32 };
 // CHECK-NEXT:     0
