@@ -150,7 +150,7 @@ module {
 // LIFT-NEXT: }
 // LIFT-EMPTY:
 // LIFT-NEXT: int32_t indirect(int32_t x_6) {
-// LIFT-NEXT:     void * t1;
+// LIFT-NEXT:     void *t1;
 // LIFT-NEXT:     int32_t t2 = x_6;
 // LIFT-NEXT:     _Bool t3 = (_Bool)(t2 != ((int32_t)0));
 // LIFT-NEXT:     if (t3) {
@@ -158,8 +158,8 @@ module {
 // LIFT-NEXT:     } else {
 // LIFT-NEXT:         t1 = &&slate_lift_label_5;
 // LIFT-NEXT:     }
-// LIFT-NEXT:     void * p_7 = t1;
-// LIFT-NEXT:     void * t4 = p_7;
+// LIFT-NEXT:     void *p_7 = t1;
+// LIFT-NEXT:     void *t4 = p_7;
 // LIFT-NEXT:     goto *t4;
 // LIFT-NEXT:     slate_lift_label_4: ;
 // LIFT-NEXT:     return ((int32_t)11);
@@ -278,7 +278,7 @@ module {
 // LIFT-NEXT:     int32_t t5 = (int32_t)t4;
 // LIFT-NEXT:     int32_t t6 = (int32_t)(t3 + t5);
 // LIFT-NEXT:     int32_t n_28 = t6;
-// LIFT-NEXT:     void * t7;
+// LIFT-NEXT:     void *t7;
 // LIFT-NEXT:     int32_t t8 = n_28;
 // LIFT-NEXT:     _Bool t9 = (_Bool)(t8 == ((int32_t)11));
 // LIFT-NEXT:     if (t9) {

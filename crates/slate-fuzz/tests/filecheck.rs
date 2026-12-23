@@ -125,7 +125,7 @@ fn check_native(
     compiler: &str,
     flags: &[&str],
     expected: &[(String, String)],
-) -> Result<(), String> {
+) -> Result<bool, String> {
     let exe = lifted.with_extension(format!("{compiler}{}", flags.join("")));
     let compile = Command::new(compiler)
         .args([
@@ -143,8 +143,11 @@ fn check_native(
         .map_err(|e| format!("{compiler}: {e}"))?;
     if !compile.status.success() {
         let text = std::fs::read_to_string(lifted).unwrap_or_default();
-        if flags.contains(&"-m32") && text.contains("__int128") {
-            return Ok(());
+        let stderr = String::from_utf8_lossy(&compile.stderr);
+        if (flags.contains(&"-m32") && text.contains("__int128"))
+            || stderr.contains("lifted C targets")
+        {
+            return Ok(false);
         }
         return Err(format!(
             "{compiler} {flags:?} failed:\n{}",
@@ -184,7 +187,7 @@ fn check_native(
             ));
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
@@ -218,9 +221,16 @@ fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
     if !missing.is_empty() {
         return Err(format!("not lifted: {missing:?}\n{text}"));
     }
+    let interp_args = directive_args(&source, "// INTERP-ARGS:");
+    let target = interp_args
+        .iter()
+        .position(|arg| arg == "-target")
+        .map(|index| interp_args[index..=index + 1].to_vec())
+        .unwrap_or_default();
     let reparsed = Command::new(binary)
         .arg("interp")
         .arg(&lifted)
+        .args(target)
         .output()
         .map_err(|e| e.to_string())?;
     let reparsed = String::from_utf8_lossy(&reparsed.stdout).into_owned();
@@ -245,10 +255,17 @@ fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
         .into_iter()
         .filter(|(name, _)| text.contains(&format!("strcmp(only, \"{name}\")")))
         .collect();
+    let mut ran = false;
     for compiler in ["clang", "gcc"] {
         for flags in [&[][..], &["-m32"][..]] {
-            check_native(&lifted, compiler, flags, &zero_parameter)?;
+            ran |= check_native(&lifted, compiler, flags, &zero_parameter)?;
         }
+    }
+    if !ran {
+        return Err(format!(
+            "no native configuration compiles {}",
+            lifted.display()
+        ));
     }
     Ok(())
 }

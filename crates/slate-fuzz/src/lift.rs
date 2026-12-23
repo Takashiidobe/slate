@@ -1,9 +1,11 @@
 use crate::interp::{Int, IntType, Scalar, ScalarType, float_type, int_type};
 use num_bigint::BigInt;
 use slate_ir::{
-    ArithOp, ArithSema, BindingId, Callee, CompareOp, ConversionKind, Evaluation, FloatClassTest,
-    FloatType, Function, LogicalOp, Module, Number, Overflow, Parameters, Place, PlaceKind,
-    ShiftFill, Statement, StorageDuration, Type, UnaryArithOp, Value, ValueKind, ast::Span,
+    Access, ArithOp, ArithSema, BindingId, CallConv, Callee, CompareOp, ConversionKind, Evaluation,
+    Field, FloatClassTest, FloatType, Function, LogicalOp, Module, Number, Overflow, Parameters,
+    Place, PlaceKind, PointerSpace, RecordKind, RecordLayout, ShiftFill, Statement,
+    StorageDuration, Type, TypeDefinition, TypeDefinitionKind, TypeId, UnaryArithOp, Value,
+    ValueKind, ast::Span,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -154,8 +156,323 @@ fn literal(value: &Int) -> Lift<String> {
     })
 }
 
+fn arch_macro(triple: &str) -> Lift<&'static str> {
+    let arch = triple.split('-').next().unwrap_or_default();
+    Ok(match arch {
+        "x86_64" => "__x86_64__",
+        "i386" | "i486" | "i586" | "i686" => "__i386__",
+        "aarch64" => "__aarch64__",
+        _ if arch.starts_with("arm") || arch.starts_with("thumb") => "__arm__",
+        _ => return Err(format!("no layout guard for target {triple}")),
+    })
+}
+
+fn qualifiers(is_const: bool, access: Access) -> Lift<String> {
+    if access.atomic {
+        return Err("atomic qualifier".to_owned());
+    }
+    if access.align.is_some() {
+        return Err("aligned qualifier".to_owned());
+    }
+    let mut text = String::new();
+    if is_const {
+        text.push_str("const ");
+    }
+    if access.volatile {
+        text.push_str("volatile ");
+    }
+    Ok(text)
+}
+
+fn definition(module: &Module, id: TypeId) -> Lift<&TypeDefinition> {
+    module
+        .types
+        .iter()
+        .map(|definition| &definition.value)
+        .find(|definition| definition.id == id)
+        .ok_or_else(|| format!("undefined type @type{}", id.0))
+}
+
+fn record_tag(definition: &TypeDefinition, kind: RecordKind) -> String {
+    let keyword = match kind {
+        RecordKind::Struct => "struct",
+        RecordKind::Union => "union",
+    };
+    match definition.name.as_deref() {
+        Some(name) if !name.is_empty() => format!("{keyword} {name}_{}", definition.id.0),
+        _ => format!("{keyword} type_{}", definition.id.0),
+    }
+}
+
+fn declarator(
+    module: &Module,
+    records: &mut HashSet<TypeId>,
+    t: &Type,
+    quals: &str,
+    inner: &str,
+) -> Lift<String> {
+    let named = |base: &str| {
+        if inner.is_empty() {
+            format!("{quals}{base}")
+        } else {
+            format!("{quals}{base} {inner}")
+        }
+    };
+    match t {
+        Type::Void => Ok(named("void")),
+        Type::Pointer {
+            pointee,
+            is_const,
+            access,
+            space: PointerSpace::Default,
+        } => {
+            let star = format!("*{quals}{inner}");
+            let star = match pointee.as_ref() {
+                Type::Array { .. } | Type::Function { .. } => format!("({})", star.trim_end()),
+                _ => star,
+            };
+            declarator(
+                module,
+                records,
+                pointee,
+                &qualifiers(*is_const, *access)?,
+                &star,
+            )
+        }
+        Type::Array { element, length } => {
+            let length = length.map(|length| length.to_string()).unwrap_or_default();
+            declarator(
+                module,
+                records,
+                element,
+                quals,
+                &format!("{inner}[{length}]"),
+            )
+        }
+        Type::Function {
+            return_type,
+            parameters,
+            variadic,
+            prototyped,
+            convention: CallConv::C,
+        } => {
+            if !quals.is_empty() {
+                return Err("qualified function type".to_owned());
+            }
+            let mut list = parameters
+                .iter()
+                .map(|parameter| declarator(module, records, parameter, "", ""))
+                .collect::<Lift<Vec<_>>>()?;
+            if *variadic {
+                list.push("...".to_owned());
+            }
+            let list = match (*prototyped, list.is_empty()) {
+                (false, _) => String::new(),
+                (true, true) => "void".to_owned(),
+                (true, false) => list.join(", "),
+            };
+            let returns = return_type.as_deref().unwrap_or(&Type::Void);
+            declarator(module, records, returns, "", &format!("{inner}({list})"))
+        }
+        Type::Defined(id) => match &definition(module, *id)?.kind {
+            TypeDefinitionKind::Alias(aliased) => {
+                declarator(module, records, aliased, quals, inner)
+            }
+            TypeDefinitionKind::Record { kind, .. } => {
+                record_definition(module, records, *id)?;
+                Ok(named(&record_tag(definition(module, *id)?, *kind)))
+            }
+            TypeDefinitionKind::Enum { .. } => Ok(named(&c_scalar_type(scalar_ty(module, t)?)?)),
+        },
+        _ => Ok(named(&c_scalar_type(scalar_ty(module, t)?)?)),
+    }
+}
+
+fn field_declaration(
+    module: &Module,
+    records: &mut HashSet<TypeId>,
+    layout: &RecordLayout,
+    index: usize,
+    field: &Field,
+) -> Lift<String> {
+    let name = match (&field.name, field.bit_width) {
+        (Some(name), _) if !name.is_empty() => name.clone(),
+        (_, None) => format!("field{index}"),
+        (_, Some(_)) => String::new(),
+    };
+    let quals = qualifiers(
+        field.is_const,
+        Access {
+            align: None,
+            ..field.access
+        },
+    )?;
+    let declaration = declarator(module, records, &field.ty, &quals, &name)?;
+    let bits = field
+        .bit_width
+        .map(|width| format!(" : {width}"))
+        .unwrap_or_default();
+    let underaligned = match field.bit_width {
+        Some(_) => {
+            module
+                .target
+                .storage_of(field.ty.clone())
+                .map_err(|error| format!("bit-field layout: {error:?}"))?
+                .alignment_bytes as u64
+                > layout.align
+        }
+        None => layout.underaligned.get(index).copied().unwrap_or(false),
+    };
+    let attributes = match (underaligned, field.access.align, field.bit_width) {
+        (false, None, _) => String::new(),
+        (false, Some(align), _) => format!(" __attribute__((aligned({align})))"),
+        (true, None, Some(_)) if layout.align == 1 => " __attribute__((packed))".to_owned(),
+        (true, None, None) => {
+            let offset = layout.offsets.get(index).copied().unwrap_or_default();
+            let align = match offset {
+                0 => layout.align,
+                offset => (1 << offset.trailing_zeros()).min(layout.align),
+            };
+            if align == 1 {
+                " __attribute__((packed))".to_owned()
+            } else {
+                format!(" __attribute__((packed, aligned({align})))")
+            }
+        }
+        (true, Some(_), _) => return Err("underaligned field with an alignment".to_owned()),
+        (true, None, Some(_)) => return Err("underaligned bit-field".to_owned()),
+    };
+    Ok(format!("{declaration}{bits}{attributes};"))
+}
+
+fn record_definition(
+    module: &Module,
+    records: &mut HashSet<TypeId>,
+    id: TypeId,
+) -> Lift<Vec<String>> {
+    if !records.insert(id) {
+        return Ok(Vec::new());
+    }
+    arch_macro(&module.target.triple)?;
+    let definition = definition(module, id)?;
+    let TypeDefinitionKind::Record {
+        kind,
+        fields,
+        layout,
+    } = &definition.kind
+    else {
+        return Err(format!("type @type{} is not a record", id.0));
+    };
+    let Some(fields) = fields else {
+        return Ok(Vec::new());
+    };
+    let layout = layout
+        .as_ref()
+        .ok_or_else(|| format!("record @type{} has no layout", id.0))?;
+    let tag = record_tag(definition, *kind);
+    let mut lines = vec![format!("{tag} {{")];
+    for (index, field) in fields.iter().enumerate() {
+        let declaration = field_declaration(module, records, layout, index, &field.value)?;
+        lines.push(format!("    {declaration}"));
+    }
+    lines.push(format!("}} __attribute__((aligned({})));", layout.align));
+    lines.push(format!(
+        "_Static_assert(sizeof({tag}) == {}, \"IR size\");",
+        layout.size
+    ));
+    lines.push(format!(
+        "_Static_assert(_Alignof({tag}) == {}, \"IR alignment\");",
+        layout.align
+    ));
+    for (index, field) in fields.iter().enumerate() {
+        if field.value.bit_width.is_some() {
+            continue;
+        }
+        let name = match &field.value.name {
+            Some(name) if !name.is_empty() => name.clone(),
+            _ => format!("field{index}"),
+        };
+        let offset = layout.offsets.get(index).copied().unwrap_or_default();
+        lines.push(format!(
+            "_Static_assert(__builtin_offsetof({tag}, {name}) == {offset}, \"IR offset\");"
+        ));
+    }
+    Ok(lines)
+}
+
+fn by_value_records(module: &Module, t: &Type, out: &mut Vec<TypeId>) {
+    match t {
+        Type::Array { element, .. } => by_value_records(module, element, out),
+        Type::Defined(id) => match definition(module, *id).map(|definition| &definition.kind) {
+            Ok(TypeDefinitionKind::Alias(aliased)) => by_value_records(module, aliased, out),
+            Ok(TypeDefinitionKind::Record { .. }) => out.push(*id),
+            _ => {}
+        },
+        _ => {}
+    }
+}
+
+fn record_order(module: &Module, id: TypeId, done: &mut HashSet<TypeId>, order: &mut Vec<TypeId>) {
+    if !done.insert(id) {
+        return;
+    }
+    if let Ok(TypeDefinition {
+        kind:
+            TypeDefinitionKind::Record {
+                fields: Some(fields),
+                ..
+            },
+        ..
+    }) = definition(module, id)
+    {
+        let mut dependencies = Vec::new();
+        for field in fields {
+            by_value_records(module, &field.value.ty, &mut dependencies);
+        }
+        for dependency in dependencies {
+            record_order(module, dependency, done, order);
+        }
+    }
+    order.push(id);
+}
+
+fn record_declarations(module: &Module, used: &HashSet<TypeId>) -> Lift<Vec<String>> {
+    if used.is_empty() {
+        return Ok(Vec::new());
+    }
+    let triple = &module.target.triple;
+    let mut lines = vec![
+        format!("#if !defined({})", arch_macro(triple)?),
+        format!("#error lifted C targets {triple}"),
+        "#endif".to_owned(),
+        String::new(),
+    ];
+    let mut used: Vec<TypeId> = used.iter().copied().collect();
+    used.sort_by_key(|id| id.0);
+    for id in &used {
+        if let TypeDefinitionKind::Record { kind, .. } = &definition(module, *id)?.kind {
+            lines.push(format!("{};", record_tag(definition(module, *id)?, *kind)));
+        }
+    }
+    let mut done = HashSet::new();
+    let mut order = Vec::new();
+    for id in used {
+        record_order(module, id, &mut done, &mut order);
+    }
+    for id in order {
+        let definition = record_definition(module, &mut HashSet::new(), id)?;
+        if !definition.is_empty() {
+            lines.push(String::new());
+            lines.extend(definition);
+        }
+    }
+    lines.push(String::new());
+    Ok(lines)
+}
+
 struct Printer<'m> {
     module: &'m Module,
+    records: HashSet<TypeId>,
     functions: &'m HashMap<BindingId, &'m Function>,
     names: HashMap<BindingId, String>,
     lines: Vec<String>,
@@ -189,31 +506,33 @@ impl<'m> Printer<'m> {
         Ok(name)
     }
 
-    fn value_type(&self, ty: &Type) -> Lift<String> {
-        if let Type::Pointer {
-            pointee,
-            space: slate_ir::PointerSpace::Default,
-            ..
-        } = ty
-            && matches!(pointee.as_ref(), Type::Void)
-        {
-            Ok("void *".to_owned())
-        } else {
-            c_scalar_type(scalar_ty(self.module, ty)?)
+    fn declaration(&mut self, ty: &Type, name: &str) -> Lift<String> {
+        declarator(self.module, &mut self.records, ty, "", name)
+    }
+
+    fn value_declaration(&mut self, ty: &Type, name: &str) -> Lift<String> {
+        if matches!(
+            ty,
+            Type::Array { .. } | Type::VariableArray { .. } | Type::Function { .. }
+        ) {
+            return Err(format!("{ty} value"));
         }
+        self.declaration(ty, name)
     }
 
     fn declare_value(&mut self, ty: &Type) -> Lift<String> {
         self.temps += 1;
         let name = format!("t{}", self.temps);
-        self.line(format!("{} {name};", self.value_type(ty)?));
+        let declaration = self.value_declaration(ty, &name)?;
+        self.line(format!("{declaration};"));
         Ok(name)
     }
 
     fn temp_value(&mut self, ty: &Type, expression: String) -> Lift<String> {
         self.temps += 1;
         let name = format!("t{}", self.temps);
-        self.line(format!("{} {name} = {expression};", self.value_type(ty)?));
+        let declaration = self.value_declaration(ty, &name)?;
+        self.line(format!("{declaration} = {expression};"));
         Ok(name)
     }
 
@@ -266,22 +585,21 @@ impl<'m> Printer<'m> {
         else {
             return Err("unprototyped or variadic".to_owned());
         };
-        let returns = match &function.return_type {
-            None | Some(Type::Void) => "void".to_owned(),
-            Some(t) => c_scalar_type(scalar_ty(self.module, t)?)?,
-        };
         let mut parameters = Vec::new();
         for parameter in fixed {
-            let t = c_scalar_type(scalar_ty(self.module, &parameter.ty)?)?;
             let name = self.bind(parameter.value.id, parameter.name.as_deref());
-            parameters.push(format!("{t} {name}"));
+            parameters.push(self.value_declaration(&parameter.ty, &name)?);
         }
         let parameters = if parameters.is_empty() {
             "void".to_owned()
         } else {
             parameters.join(", ")
         };
-        let signature = format!("{returns} {}({parameters})", function.name);
+        let returns = function.return_type.as_ref().unwrap_or(&Type::Void);
+        if matches!(returns, Type::Array { .. } | Type::Function { .. }) {
+            return Err(format!("{returns} return"));
+        }
+        let signature = self.declaration(returns, &format!("{}({parameters})", function.name))?;
         self.line(format!("{signature} {{"));
         self.indent += 1;
         self.block(body)?;
@@ -357,7 +675,7 @@ impl<'m> Printer<'m> {
                 ty: t,
                 initializer,
                 ..
-            } => self.local(*id, None, t, initializer.as_ref()),
+            } => self.local(*id, None, t, None, initializer.as_ref()),
             Statement::Let(variable) => {
                 if variable.storage != StorageDuration::Automatic || variable.auto_init.is_some() {
                     return Err(format!("non-automatic local {}", variable.name));
@@ -366,6 +684,7 @@ impl<'m> Printer<'m> {
                     variable.id,
                     Some(&variable.name),
                     &variable.ty,
+                    variable.alignment,
                     variable.initializer.as_ref(),
                 )
             }
@@ -572,14 +891,18 @@ impl<'m> Printer<'m> {
         id: BindingId,
         name: Option<&str>,
         t: &Type,
+        alignment: Option<u64>,
         initializer: Option<&'m Value>,
     ) -> Lift<()> {
-        let t = self.value_type(t)?;
         let value = initializer.map(|value| self.int(value)).transpose()?;
         let name = self.bind(id, name);
+        let declaration = self.declaration(t, &name)?;
+        let aligned = alignment
+            .map(|align| format!("_Alignas({align}) "))
+            .unwrap_or_default();
         match value {
-            Some(value) => self.line(format!("{t} {name} = {value};")),
-            None => self.line(format!("{t} {name};")),
+            Some(value) => self.line(format!("{aligned}{declaration} = {value};")),
+            None => self.line(format!("{aligned}{declaration};")),
         }
         Ok(())
     }
@@ -725,7 +1048,7 @@ impl<'m> Printer<'m> {
                     self.line(format!("{call};"));
                     return Ok(None);
                 }
-                self.temp_scalar(st()?, call)?
+                self.temp_value(&value.ty, call)?
             }
             ValueKind::Convert { kind, operand, .. } => {
                 let target = st()?;
@@ -855,11 +1178,11 @@ impl<'m> Printer<'m> {
             | ValueKind::Fence { .. } => return Err("atomic access".to_owned()),
             ValueKind::LayoutQuery { .. } => return Err("layout query".to_owned()),
             ValueKind::LabelAddress(id) => {
-                self.value_type(&value.ty)?;
+                self.declaration(&value.ty, "")?;
                 format!("&&slate_lift_label_{}", id.0)
             }
             ValueKind::Null => {
-                self.value_type(&value.ty)?;
+                self.declaration(&value.ty, "")?;
                 "((void *)0)".to_owned()
             }
             ValueKind::ArrayDecay { .. }
@@ -1200,13 +1523,21 @@ const PRINT_FLOAT: &str =
     putchar('\\n');
 }";
 
+type LiftedFunction<'m> = (
+    &'m Function,
+    String,
+    String,
+    HashSet<BindingId>,
+    HashSet<TypeId>,
+);
+
 pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     let functions: HashMap<BindingId, &Function> = module
         .functions
         .iter()
         .map(|function| (function.value.id, &function.value))
         .collect();
-    let mut lifted: Vec<(&Function, String, String, HashSet<BindingId>)> = Vec::new();
+    let mut lifted: Vec<LiftedFunction> = Vec::new();
     let mut skipped: Vec<(String, String)> = Vec::new();
     for function in module.functions.iter().map(|function| &function.value) {
         if function.body.is_none() {
@@ -1214,6 +1545,7 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
         }
         let mut printer = Printer {
             module,
+            records: HashSet::new(),
             functions: &functions,
             names: HashMap::new(),
             lines: Vec::new(),
@@ -1227,7 +1559,9 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
             callees: HashSet::new(),
         };
         match printer.function(function) {
-            Ok((signature, text)) => lifted.push((function, signature, text, printer.callees)),
+            Ok((signature, text)) => {
+                lifted.push((function, signature, text, printer.callees, printer.records))
+            }
             Err(reason) => skipped.push((function.name.clone(), reason)),
         }
     }
@@ -1235,7 +1569,7 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
         let present: HashSet<BindingId> = lifted.iter().map(|(f, ..)| f.id).collect();
         let Some(index) = lifted
             .iter()
-            .position(|(_, _, _, callees)| !callees.is_subset(&present))
+            .position(|(_, _, _, callees, _)| !callees.is_subset(&present))
         else {
             break;
         };
@@ -1310,12 +1644,20 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     if !skipped.is_empty() {
         out.push(String::new());
     }
+    let records: HashSet<TypeId> = lifted
+        .iter()
+        .flat_map(|(.., records)| records.iter().copied())
+        .collect();
+    out.extend(
+        record_declarations(module, &records)
+            .unwrap_or_else(|reason| vec![format!("#error lifted C: {reason}")]),
+    );
     out.extend(
         lifted
             .iter()
             .map(|(_, signature, ..)| format!("{signature};")),
     );
-    for (_, _, text, _) in &lifted {
+    for (_, _, text, ..) in &lifted {
         out.push(String::new());
         out.push(text.clone());
     }
