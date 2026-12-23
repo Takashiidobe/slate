@@ -13,6 +13,7 @@ use std::collections::HashMap;
 
 const SYNTHETIC_BASE: u64 = 0x1000_0000;
 const ALLOC_GAP: u64 = 16;
+const STACK_TOP: u64 = 0x7000_0000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct AllocId(pub(crate) u32);
@@ -439,12 +440,7 @@ fn mark_data(module: &Module, ty: &Type, base: u64, keep: &mut [u8]) -> Result<(
     }
 }
 
-pub(crate) fn auto_init_bytes(
-    module: &Module,
-    ty: &Type,
-    init: AutoInit,
-) -> Result<Vec<Byte>, Stop> {
-    let layout = layout_of(module, ty)?;
+pub(crate) fn auto_init_bytes(layout: Layout, init: AutoInit) -> Result<Vec<Byte>, Stop> {
     let size = check_alloc_size(layout.size, "allocation")?;
     match init {
         AutoInit::Zero => Ok(vec![Byte::zero(); size]),
@@ -461,6 +457,7 @@ pub(crate) struct Allocation {
     pub(crate) bytes: Vec<Byte>,
     pub(crate) live: bool,
     pub(crate) readonly: bool,
+    stack_top: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -477,6 +474,7 @@ pub(crate) struct Memory {
     label_addrs: HashMap<BindingId, u64>,
     addr_labels: HashMap<u64, BindingId>,
     next_addr: u64,
+    stack_top: u64,
     pub(crate) globals: HashMap<BindingId, GlobalSlot>,
     pub(crate) statics: HashMap<BindingId, AllocId>,
     pub(super) choices: Choices,
@@ -491,6 +489,7 @@ impl Memory {
             label_addrs: HashMap::new(),
             addr_labels: HashMap::new(),
             next_addr: SYNTHETIC_BASE,
+            stack_top: STACK_TOP,
             globals: HashMap::new(),
             statics: HashMap::new(),
             choices: Choices::default(),
@@ -513,8 +512,47 @@ impl Memory {
         fill: Byte,
         readonly: bool,
     ) -> Result<AllocId, Stop> {
-        let len = check_alloc_size(size, "allocation")?;
+        check_alloc_size(size, "allocation")?;
         let base_addr = self.reserve_addr(size, align);
+        self.alloc_at(base_addr, size, fill, readonly)
+    }
+
+    pub(super) fn alloca(
+        &mut self,
+        size: u64,
+        padding: u64,
+        align: u64,
+        fill: Byte,
+    ) -> Result<AllocId, Stop> {
+        check_alloc_size(size, "alloca")?;
+        let top = self.stack_top.checked_sub(size + padding);
+        let Some(top) = top.filter(|top| *top > self.next_addr) else {
+            return unsupported("alloca exhausted the stack");
+        };
+        let base = top - top % align.max(1);
+        let id = self.alloc_at(base, size, fill, false)?;
+        let previous = self.stack_top;
+        if let Some(alloc) = self.get_mut(id) {
+            alloc.stack_top = previous;
+        }
+        self.stack_top = base;
+        Ok(id)
+    }
+
+    pub(super) fn pop_stack(&mut self, first: AllocId) {
+        if let Some(alloc) = self.get(first) {
+            self.stack_top = alloc.stack_top;
+        }
+    }
+
+    fn alloc_at(
+        &mut self,
+        base_addr: u64,
+        size: u64,
+        fill: Byte,
+        readonly: bool,
+    ) -> Result<AllocId, Stop> {
+        let len = check_alloc_size(size, "allocation")?;
         let id = AllocId(
             u32::try_from(self.allocs.len())
                 .map_err(|_| Stop::Unsupported("too many allocations".to_owned()))?,
@@ -524,6 +562,7 @@ impl Memory {
             bytes: vec![fill; len],
             live: true,
             readonly,
+            stack_top: 0,
         });
         Ok(id)
     }

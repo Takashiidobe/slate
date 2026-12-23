@@ -1,6 +1,8 @@
+mod builtins;
 mod choices;
 mod components;
 mod error;
+mod extents;
 mod fast_int;
 mod float;
 mod memory;
@@ -11,9 +13,9 @@ pub use error::{Site, Stop, UbKind};
 use fast_int::FastInt;
 pub use float::{FloatVal, float_edges, float_type};
 use memory::{
-    AllocId, Byte, GlobalSlot, Memory, Pointer, Provenance, Val, auto_init_bytes, check_alloc_size,
-    encode_int, layout_of, padding_keep, pointer_width, read_bitfield, record_layout, resolve_type,
-    wrap_unsigned_bits, write_bitfield, zeroes_padding,
+    AllocId, Byte, GlobalSlot, Layout, Memory, Pointer, Provenance, Val, auto_init_bytes,
+    check_alloc_size, encode_int, layout_of, padding_keep, pointer_width, read_bitfield,
+    record_layout, resolve_type, wrap_unsigned_bits, write_bitfield, zeroes_padding,
 };
 use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
@@ -702,6 +704,8 @@ struct Frame {
     sequencing: SequencingState,
     varargs: Option<AllocId>,
     va_cursors: Vec<AllocId>,
+    allocas: Vec<AllocId>,
+    extents: HashMap<BindingId, u64>,
 }
 
 impl Frame {
@@ -715,6 +719,7 @@ impl Frame {
         self.allocs.clear();
         self.scopes.clear();
         self.old.clear();
+        self.extents.clear();
         self.sequencing.reset();
     }
 
@@ -1138,7 +1143,7 @@ impl<'m> Interpreter<'m> {
             if !global.definition && !global.common {
                 continue;
             }
-            let layout = match layout_of(self.module, &global.variable.ty) {
+            let layout = match self.object_layout(&global.variable) {
                 Ok(layout) => layout,
                 Err(Stop::Unsupported(msg)) => {
                     self.memory
@@ -1177,14 +1182,7 @@ impl<'m> Interpreter<'m> {
                 let mut no_obs = None;
                 match self.eval_val(init, &mut no_obs).and_then(|val| match val {
                     Some(val) => {
-                        let bytes =
-                            self.memory
-                                .encode_val(self.module, &global.variable.ty, &val)?;
-                        let len = bytes.len() as u64;
-                        let at = site(init, "global-init");
-                        let dst = self.memory.check_write(id, 0, len, at)?;
-                        dst.copy_from_slice(&bytes);
-                        Ok(())
+                        self.init_alloc(id, &global.variable.ty, &val, site(init, "global-init"))
                     }
                     None => unsupported(format!(
                         "void initializer for global {}",
@@ -1354,7 +1352,30 @@ impl<'m> Interpreter<'m> {
         fill: Byte,
     ) -> Result<AllocId, Stop> {
         self.memory_dirty = true;
-        let layout = layout_of(self.module, ty)?;
+        let layout = self.layout(ty)?;
+        self.alloc_object(id, ty, layout, align_override, fill)
+    }
+
+    fn alloc_object(
+        &mut self,
+        id: BindingId,
+        ty: &Type,
+        layout: Layout,
+        align_override: Option<u64>,
+        fill: Byte,
+    ) -> Result<AllocId, Stop> {
+        self.memory_dirty = true;
+        if let Some(&existing) = self.frame.locals.get(&id) {
+            if self.has_runtime_size(ty) {
+                self.memory.free(existing);
+            } else if let Some(alloc) = self.memory.get_mut(existing)
+                && alloc.live
+                && alloc.bytes.len() as u64 == layout.size
+            {
+                alloc.bytes.fill(fill);
+                return Ok(existing);
+            }
+        }
         let align = align_override.unwrap_or(layout.align).max(layout.align);
         let alloc = self.memory.alloc(layout.size, align, fill, false)?;
         self.frame.record_alloc(alloc);
@@ -1363,7 +1384,10 @@ impl<'m> Interpreter<'m> {
     }
 
     fn init_alloc(&mut self, alloc: AllocId, ty: &Type, val: &Val, at: Site) -> Result<(), Stop> {
-        let bytes = self.memory.encode_val(self.module, ty, val)?;
+        let bytes = match val {
+            Val::Bytes(bytes) => bytes.clone(),
+            val => self.memory.encode_val(self.module, ty, val)?,
+        };
         let len = bytes.len() as u64;
         let dst = self.memory.check_write(alloc, 0, len, at)?;
         dst.copy_from_slice(&bytes);
@@ -1440,6 +1464,7 @@ impl<'m> Interpreter<'m> {
             flow
         })();
         self.free_varargs();
+        self.free_allocas();
         self.frame.free_all(&mut self.memory);
         frame = std::mem::replace(&mut self.frame, caller);
         self.frame_pool.push(frame);
@@ -1587,7 +1612,7 @@ impl<'m> Interpreter<'m> {
     ) -> Result<(), Stop> {
         self.memory_dirty = true;
         if !self.memory.statics.contains_key(&variable.id) {
-            let layout = layout_of(self.module, &variable.ty)?;
+            let layout = self.object_layout(variable)?;
             let align = variable.alignment.unwrap_or(layout.align).max(layout.align);
             let alloc = self.memory.alloc(layout.size, align, Byte::zero(), false)?;
             self.memory.statics.insert(variable.id, alloc);
@@ -2264,9 +2289,12 @@ impl<'m> Interpreter<'m> {
                         let s = init.as_ref().and_then(|(val, _)| val_to_scalar(val));
                         o.on_binding_init(variable.id, s.as_ref());
                     }
-                    let alloc = self.alloc_local(
+                    self.check_extents(variable)?;
+                    let layout = self.object_layout(variable)?;
+                    let alloc = self.alloc_object(
                         variable.id,
                         &variable.ty,
+                        layout,
                         variable.alignment,
                         Byte::UNINIT,
                     )?;
@@ -2276,7 +2304,7 @@ impl<'m> Interpreter<'m> {
                             self.clear_padding_alloc(alloc, 0, &variable.ty, at)?;
                         }
                     } else if let Some(auto_init) = variable.auto_init {
-                        let bytes = auto_init_bytes(self.module, &variable.ty, auto_init)?;
+                        let bytes = auto_init_bytes(layout, auto_init)?;
                         let at = Site {
                             op: format!("auto-init {}", variable.name),
                             loc: None,
@@ -2587,11 +2615,11 @@ impl<'m> Interpreter<'m> {
                         width,
                     };
                     let count = self.int(amount, obs)?.to_bigint();
-                    let elem_size = layout_of(self.module, element)?.size;
+                    let elem_size = self.layout(element)?.size;
                     let delta = count * BigInt::from(elem_size);
                     let target_ptr =
                         self.offset_ptr(ptr, delta, *overflow, site(pointer, "ptr_offset"))?;
-                    let size = layout_of(self.module, &place.ty)?.size;
+                    let size = self.layout(&place.ty)?.size;
                     let (alloc, offset) = self.resolve_ptr_memory(
                         target_ptr,
                         if for_addr { 0 } else { size },
@@ -2638,7 +2666,7 @@ impl<'m> Interpreter<'m> {
         let Some(&field_offset) = layout.offsets.get(index) else {
             return unsupported(format!("field index {index} out of range"));
         };
-        let size = layout_of(self.module, field_ty)?.size;
+        let size = self.layout(field_ty)?.size;
         Ok(ResolvedPlace::Memory {
             alloc,
             offset: base_offset + field_offset,
@@ -2664,7 +2692,7 @@ impl<'m> Interpreter<'m> {
                     return Ok(ResolvedPlace::Function(*id));
                 }
                 let alloc = self.lookup_binding(*id)?;
-                let size = layout_of(self.module, &place.ty)?.size;
+                let size = self.layout(&place.ty)?.size;
                 Ok(ResolvedPlace::Memory {
                     alloc,
                     offset: 0,
@@ -2682,7 +2710,7 @@ impl<'m> Interpreter<'m> {
                         }),
                     };
                 }
-                let size = layout_of(self.module, &place.ty)?.size;
+                let size = self.layout(&place.ty)?.size;
                 let (alloc, offset) = self.resolve_ptr_memory(
                     ptr,
                     if for_addr { 0 } else { size },
@@ -2700,7 +2728,7 @@ impl<'m> Interpreter<'m> {
                 alignment,
                 initializer,
             } => {
-                let layout = layout_of(self.module, &initializer.ty)?;
+                let layout = self.layout(&initializer.ty)?;
                 let align = alignment.unwrap_or(layout.align).max(layout.align);
                 let alloc = if *storage == StorageDuration::Static {
                     self.memory_dirty = true;
@@ -2738,7 +2766,7 @@ impl<'m> Interpreter<'m> {
                 let val = self.require_val(initializer, obs)?;
                 let alloc = self.alloc_local(*object, &initializer.ty, None, Byte::UNINIT)?;
                 self.init_alloc(alloc, &initializer.ty, &val, site(initializer, "temporary"))?;
-                let size = layout_of(self.module, &initializer.ty)?.size;
+                let size = self.layout(&initializer.ty)?.size;
                 Ok(ResolvedPlace::Memory {
                     alloc,
                     offset: 0,
@@ -2750,7 +2778,7 @@ impl<'m> Interpreter<'m> {
                 self.resolve_field(base_resolved, &base.ty, &place.ty, *index, bits)
             }
             PlaceKind::Index { base, index } => {
-                let elem_size = layout_of(self.module, &place.ty)?.size;
+                let elem_size = self.layout(&place.ty)?.size;
                 let base_ty = resolve_type(self.module, &base.ty)?;
                 let (ptr, elem_at) = match base_ty {
                     Type::Pointer { .. } | Type::BlockPointer { .. } => {
@@ -2816,7 +2844,7 @@ impl<'m> Interpreter<'m> {
             ValueKind::Copy { operand, .. } => self.resolve_array_value(operand, obs),
             _ => {
                 let val = self.require_val(base, obs)?;
-                let layout = layout_of(self.module, &base.ty)?;
+                let layout = self.layout(&base.ty)?;
                 self.memory_dirty = true;
                 let alloc = self
                     .memory
@@ -3167,7 +3195,7 @@ impl<'m> Interpreter<'m> {
         zero_fill: bool,
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
-        let layout = layout_of(self.module, &value.ty)?;
+        let layout = self.layout(&value.ty)?;
         let size = check_alloc_size(layout.size, "aggregate")?;
         let fill = if zero_fill {
             Byte::zero()
@@ -3231,9 +3259,21 @@ impl<'m> Interpreter<'m> {
                         let Some(&field_offset) = rec_layout.offsets.get(index) else {
                             return unsupported(format!("field offset {index} missing"));
                         };
-                        let encoded = self.memory.encode_val(self.module, &field.ty, &val)?;
+                        let flexible = matches!(
+                            resolve_type(self.module, &field.ty)?,
+                            Type::Array { length: None, .. }
+                        );
+                        let encoded_ty = if flexible {
+                            &member.value.ty
+                        } else {
+                            &field.ty
+                        };
+                        let encoded = self.memory.encode_val(self.module, encoded_ty, &val)?;
                         let start = field_offset as usize;
                         let end = start + encoded.len();
+                        if flexible {
+                            bytes.resize(size + encoded.len(), fill);
+                        }
                         let Some(slice) = bytes.get_mut(start..end) else {
                             return unsupported("field initializer out of bounds");
                         };
@@ -3257,6 +3297,7 @@ impl<'m> Interpreter<'m> {
                     obs,
                 )?;
             }
+            Type::VariableArray { .. } if members.is_empty() => {}
             _ => return unsupported(format!("aggregate of type {}", value.ty)),
         }
         Ok(Some(Val::Bytes(bytes)))
@@ -3270,7 +3311,7 @@ impl<'m> Interpreter<'m> {
         members: &'m [slate_ir::AggregateMember],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<(), Stop> {
-        let elem_size = layout_of(self.module, element)?.size as usize;
+        let elem_size = self.layout(element)?.size as usize;
         for member in members {
             let (start, end) = match member.target {
                 AggregateTarget::Index(index) => (index, index),
@@ -3399,8 +3440,8 @@ impl<'m> Interpreter<'m> {
                 let ptr = self.ptr(pointer, obs)?;
                 let count = self.int(amount, obs)?.to_bigint();
                 let elem_size = match resolve_type(self.module, element)? {
-                    Type::Void => 1,
-                    _ => layout_of(self.module, element)?.size,
+                    Type::Function { .. } => 1,
+                    _ => self.layout(element)?.size,
                 };
                 let scaled = count * BigInt::from(elem_size);
                 let delta = if *subtract { -scaled } else { scaled };
@@ -3416,13 +3457,16 @@ impl<'m> Interpreter<'m> {
                 let left = self.ptr(left, obs)?;
                 let right = self.ptr(right, obs)?;
                 let elem_size = match resolve_type(self.module, element)? {
-                    Type::Void => 1,
-                    _ => layout_of(self.module, element)?.size,
+                    Type::Function { .. } => 1,
+                    _ => self.layout(element)?.size,
                 };
-                if elem_size == 0 {
-                    return unsupported("pointer difference of zero-sized element");
-                }
                 let at = site(value, "ptr_diff");
+                if elem_size == 0 {
+                    return Err(Stop::Ub {
+                        kind: UbKind::PointerDifference,
+                        at,
+                    });
+                }
                 match (left.prov, right.prov) {
                     (Some(Provenance::Label(a)), Some(Provenance::Label(b))) => {
                         let a_addr = self.memory.label_addr(a);
@@ -3481,13 +3525,13 @@ impl<'m> Interpreter<'m> {
                 self.eval_aggregate(value, members, *zero_fill, obs)
             }
             ValueKind::CodeUnits(units) => {
-                let layout = layout_of(self.module, &value.ty)?;
+                let layout = self.layout(&value.ty)?;
                 let size = check_alloc_size(layout.size, "string")?;
                 let Type::Array { element, .. } = resolve_type(self.module, &value.ty)? else {
                     return unsupported(format!("code units for non-array {}", value.ty));
                 };
                 let elem_ty = self.int_type(element)?;
-                let elem_size = layout_of(self.module, element)?.size as usize;
+                let elem_size = self.layout(element)?.size as usize;
                 let mut bytes = vec![Byte::zero(); size];
                 for (i, &unit) in units.iter().enumerate() {
                     let encoded = encode_int(
@@ -3709,16 +3753,12 @@ impl<'m> Interpreter<'m> {
                     .iter()
                     .map(|argument| self.require_val(argument, obs))
                     .collect::<Result<Vec<_>, _>>()?;
-                match (function.body.is_none(), function.name.as_str()) {
-                    (true, "__builtin_trap") => Err(Stop::Trap {
-                        at: site(value, "__builtin_trap"),
-                    }),
-                    (true, "__builtin_unreachable") => Err(Stop::Ub {
-                        kind: UbKind::Unreachable,
-                        at: site(value, "__builtin_unreachable"),
-                    }),
-                    _ => self.call(function, args, arguments, obs),
+                if function.body.is_none()
+                    && let Some(result) = self.builtin(value, function, &args)
+                {
+                    return result;
                 }
+                self.call(function, args, arguments, obs)
             }
             ValueKind::Overflow {
                 op,
@@ -3893,7 +3933,7 @@ impl<'m> Interpreter<'m> {
                 self.eval_weakness(weak, obs)?;
                 let (exp_loc, exp_val) = match exp_ptr {
                     Some(ptr) => {
-                        let size = layout_of(self.module, &place.ty)?.size;
+                        let size = self.layout(&place.ty)?.size;
                         let exp_at = site(expected, "cmpxchg-expected");
                         let (alloc, offset) = self.resolve_ptr_memory(ptr, size, exp_at.clone())?;
                         let exp_place = ResolvedPlace::Memory {
@@ -3970,7 +4010,12 @@ impl<'m> Interpreter<'m> {
                 source,
                 convention,
             } => self.va_copy(value, destination, source, *convention, obs),
-            ValueKind::Block(_) | ValueKind::Capture { .. } => unsupported("block"),
+            ValueKind::Capture { id, extent, value } => {
+                let extent = self.int(extent, obs)?;
+                self.bind_extent(*id, extent)?;
+                self.eval_val(value, obs)
+            }
+            ValueKind::Block(_) => unsupported("block"),
             ValueKind::Lane { vector, index } => self.eval_lane(value, vector, index, obs),
             ValueKind::Shuffle { left, right, mask } => {
                 self.eval_shuffle(value, left, right.as_deref(), mask, obs)
@@ -4208,7 +4253,7 @@ impl<'m> Interpreter<'m> {
                     return unsupported("slate.clear_padding on non-pointer");
                 };
                 let ptr = self.ptr(pointer, obs)?;
-                let size = layout_of(self.module, pointee)?.size;
+                let size = self.layout(pointee)?.size;
                 let at = site(pointer, "clear_padding");
                 let (alloc, offset) = self.resolve_ptr_memory(ptr, size, at.clone())?;
                 self.clear_padding_alloc(alloc, offset, pointee, at)?;
@@ -4298,7 +4343,7 @@ impl<'m> Interpreter<'m> {
             ConversionKind::BitCast | ConversionKind::VectorBitCast => {
                 let val = self.require_val(operand, obs)?;
                 let bytes = self.memory.encode_val(self.module, &operand.ty, &val)?;
-                let target_size = layout_of(self.module, &value.ty)?.size as usize;
+                let target_size = self.layout(&value.ty)?.size as usize;
                 if bytes.len() != target_size {
                     return unsupported(format!(
                         "bitcast size mismatch {} -> {}",

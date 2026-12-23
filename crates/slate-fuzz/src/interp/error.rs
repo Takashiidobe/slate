@@ -47,6 +47,8 @@ pub enum UbKind {
     VariadicArgumentType,
     #[error("There are no variadic arguments left to read")]
     VariadicArgumentsExhausted,
+    #[error("The length of the variable-length array is not positive")]
+    ArrayExtent,
 }
 
 impl UbKind {
@@ -73,6 +75,7 @@ impl UbKind {
             Self::InvalidVaList => "invalid-va-list",
             Self::VariadicArgumentType => "variadic-argument-type",
             Self::VariadicArgumentsExhausted => "variadic-arguments-exhausted",
+            Self::ArrayExtent => "array-extent",
         }
     }
 }
