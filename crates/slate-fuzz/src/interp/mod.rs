@@ -1,6 +1,7 @@
 mod builtins;
 mod choices;
 mod cleanup;
+mod closures;
 mod components;
 mod error;
 mod extents;
@@ -11,6 +12,7 @@ mod sequencing;
 mod symbols;
 mod varargs;
 
+use closures::{Closure, Environment};
 pub use error::{Site, Stop, UbKind};
 use fast_int::FastInt;
 pub use float::{FloatVal, float_edges, float_type};
@@ -26,10 +28,10 @@ use slate_ir::ast::{NodeId, Span};
 use slate_ir::{
     AggregateTarget, ArithOp, ArithSema, Atomicity, AutoInit, BindingId, Callee, CaptureKind,
     CompareExchangeForm, CompareOp, Contraction, ConversionKind, ConversionSema, Evaluation,
-    Fallthrough, FloatType, Function, LogicalOp, MemoryOrder, Module, Number, NumericType,
-    Overflow, Parameters, Place, PlaceKind, ReadVisitor, Rounding, Statement, StorageDuration,
-    SyncScope, Type, TypeDefinitionKind, UnaryArithOp, Value, ValueKind, Variable, Weakness,
-    walk_function_body_ref,
+    Fallthrough, FloatType, Function, LogicalOp, MemoryOrder, Module, NestedFunction, Number,
+    NumericType, Overflow, Parameters, Place, PlaceKind, ReadVisitor, Rounding, Statement,
+    StorageDuration, SyncScope, Type, TypeDefinitionKind, UnaryArithOp, Value, ValueKind, Variable,
+    Weakness, walk_function_body_ref,
 };
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -696,6 +698,7 @@ impl ReadVisitor for PlanScan<'_> {
 #[derive(Default)]
 struct Frame {
     plan: Option<usize>,
+    trampolines: HashMap<BindingId, BindingId>,
     slots: Vec<SlotState>,
     slot_log: Vec<usize>,
     slot_scopes: Vec<usize>,
@@ -723,6 +726,7 @@ impl Frame {
         self.scopes.clear();
         self.old.clear();
         self.extents.clear();
+        self.trampolines.clear();
         self.sequencing.reset();
     }
 
@@ -765,6 +769,8 @@ pub struct Interpreter<'m> {
     functions: HashMap<BindingId, &'m Function>,
     bound_symbols: HashMap<BindingId, BindingId>,
     constructors: Vec<&'m Function>,
+    nested: HashMap<BindingId, &'m NestedFunction>,
+    closures: HashMap<BindingId, Closure<'m>>,
     plans: Vec<FunctionPlan>,
     plan_index: HashMap<BindingId, usize>,
     frame_pool: Vec<Frame>,
@@ -800,6 +806,8 @@ impl<'m> Interpreter<'m> {
             functions,
             bound_symbols,
             constructors: symbols::constructors(module),
+            nested: HashMap::new(),
+            closures: HashMap::new(),
             plans: Vec::new(),
             plan_index: HashMap::new(),
             frame_pool: Vec::new(),
@@ -824,6 +832,9 @@ impl<'m> Interpreter<'m> {
         }
         let idx = self.plans.len();
         self.plans.push(FunctionPlan::build(self.module, function));
+        if let Some(body) = &function.body {
+            self.register_nested(body);
+        }
         self.plan_index.insert(function.id, idx);
         idx
     }
@@ -1110,6 +1121,7 @@ impl<'m> Interpreter<'m> {
         self.fuel = FUEL;
         self.depth = 0;
         self.cleanups.clear();
+        self.closures.clear();
         self.frame.reset(None, 0);
         if self.memory_dirty {
             let choices = std::mem::take(&mut self.memory.choices);
@@ -1392,6 +1404,7 @@ impl<'m> Interpreter<'m> {
                 self.memory.free(existing);
             } else if let Some(alloc) = self.memory.get_mut(existing)
                 && alloc.live
+                && !alloc.on_heap
                 && alloc.bytes.len() as u64 == layout.size
             {
                 alloc.bytes.fill(fill);
@@ -1423,6 +1436,23 @@ impl<'m> Interpreter<'m> {
         argument_exprs: &'m [Value],
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
+        self.call_within(
+            Environment::default(),
+            function,
+            arguments,
+            argument_exprs,
+            obs,
+        )
+    }
+
+    fn call_within(
+        &mut self,
+        environment: Environment,
+        function: &'m Function,
+        arguments: Vec<Val>,
+        argument_exprs: &'m [Value],
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> ValOutcome {
         let Some(body) = &function.body else {
             return unsupported(format!("call to undefined @{}", function.name));
         };
@@ -1444,6 +1474,8 @@ impl<'m> Interpreter<'m> {
         let mut frame = self.frame_pool.pop().unwrap_or_default();
         frame.reset(Some(plan_idx), slot_count);
         frame.first_cleanup = self.cleanups.len();
+        frame.locals.extend(environment.locals);
+        frame.extents.extend(environment.extents);
         let caller = std::mem::replace(&mut self.frame, frame);
         let result = (|| {
             if let Some(o) = obs.as_deref_mut() {
@@ -2558,7 +2590,7 @@ impl<'m> Interpreter<'m> {
                 Ok(Flow::Next)
             }
             Statement::OmpParallel(_) | Statement::OmpFor(_) => unsupported("openmp"),
-            Statement::NestedFunction(_) => unsupported("nested function"),
+            Statement::NestedFunction(_) => Ok(Flow::Next),
         }
     }
 
@@ -2716,7 +2748,8 @@ impl<'m> Interpreter<'m> {
                 if let Some(function) = self.functions.get(id)
                     && matches!(resolve_type(self.module, &place.ty)?, Type::Function { .. })
                 {
-                    return Ok(ResolvedPlace::Function(function.id));
+                    let id = self.function_identity(function.id)?;
+                    return Ok(ResolvedPlace::Function(id));
                 }
                 let alloc = self.lookup_binding(*id)?;
                 let size = self.layout(&place.ty)?.size;
@@ -3795,7 +3828,8 @@ impl<'m> Interpreter<'m> {
                     return result;
                 }
                 let function = self.call_target(function, value, obs)?;
-                self.call(function, args, arguments, obs)
+                let environment = self.environment(id)?;
+                self.call_within(environment, function, args, arguments, obs)
             }
             ValueKind::Overflow {
                 op,
@@ -4052,7 +4086,7 @@ impl<'m> Interpreter<'m> {
                 self.bind_extent(*id, extent)?;
                 self.eval_val(value, obs)
             }
-            ValueKind::Block(_) => unsupported("block"),
+            ValueKind::Block(block) => self.block_literal(value, block),
             ValueKind::Lane { vector, index } => self.eval_lane(value, vector, index, obs),
             ValueKind::Shuffle { left, right, mask } => {
                 self.eval_shuffle(value, left, right.as_deref(), mask, obs)

@@ -144,7 +144,7 @@ impl<'m> Interpreter<'m> {
         })
     }
 
-    fn extent(&self, id: BindingId) -> Result<u64, Stop> {
+    pub(super) fn extent(&self, id: BindingId) -> Result<u64, Stop> {
         if let Some(&extent) = self.frame.extents.get(&id) {
             return Ok(extent);
         }

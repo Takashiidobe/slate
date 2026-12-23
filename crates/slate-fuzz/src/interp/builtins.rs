@@ -34,6 +34,11 @@ impl<'m> Interpreter<'m> {
                 };
                 self.alloca(value, size, Some(bits))
             }
+            "_Block_copy" => match arguments {
+                [Val::Ptr(block)] => self.copy_block(*block, at()),
+                _ => unsupported(format!("arguments of {name}")),
+            },
+            "_Block_release" => Ok(None),
             _ => return None,
         })
     }

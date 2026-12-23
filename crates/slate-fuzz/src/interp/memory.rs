@@ -457,6 +457,7 @@ pub(crate) struct Allocation {
     pub(crate) bytes: Vec<Byte>,
     pub(crate) live: bool,
     pub(crate) readonly: bool,
+    pub(super) on_heap: bool,
     stack_top: u64,
 }
 
@@ -563,6 +564,7 @@ impl Memory {
             bytes: vec![fill; len],
             live: true,
             readonly,
+            on_heap: false,
             stack_top: 0,
         });
         Ok(id)
@@ -578,7 +580,7 @@ impl Memory {
 
     pub(crate) fn free(&mut self, id: AllocId) {
         if let Some(alloc) = self.allocs.get_mut(id.0 as usize) {
-            alloc.live = false;
+            alloc.live = alloc.on_heap;
         }
     }
 
