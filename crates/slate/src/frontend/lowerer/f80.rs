@@ -398,7 +398,7 @@ impl Tables<'_> {
                         floats.push((leaf.offset, leaf.size, leaf.kind));
                     }
                     let chunk = match floats.as_slice() {
-                        [(off, _, LeafKind::F32)] if *off == start && align >= 4 => {
+                        [(off, _, LeafKind::F32)] if *off == start => {
                             if index == 0 && (word_count == 2 || size == 8) && align < 8 {
                                 "p"
                             } else {
@@ -406,8 +406,8 @@ impl Tables<'_> {
                             }
                         }
                         [(_, _, LeafKind::F64)] if align >= 8 => "d",
-                        [(_, _, LeafKind::F64)] if align >= 4 => "p",
-                        [(_, _, LeafKind::F32), (_, _, LeafKind::F32)] if align >= 4 => "p",
+                        [(_, _, LeafKind::F64)] => "p",
+                        [(_, _, LeafKind::F32), (_, _, LeafKind::F32)] => "p",
                         _ => return None,
                     };
                     chunks.push(chunk.to_string());

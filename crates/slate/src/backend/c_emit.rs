@@ -249,7 +249,11 @@ pub enum Item {
     Define(&'static str),
     Include(&'static str),
     Raw(&'static str),
-    Struct { tag: String, fields: Vec<Field> },
+    Struct {
+        tag: String,
+        fields: Vec<Field>,
+        packed_align: Option<u64>,
+    },
     Prototype(Prototype),
     Function(Function),
 }
@@ -271,7 +275,11 @@ impl fmt::Display for Item {
             Self::Define(name) => writeln!(f, "#define {name}"),
             Self::Include(header) => writeln!(f, "#include <{header}>"),
             Self::Raw(source) => f.write_str(source),
-            Self::Struct { tag, fields } => {
+            Self::Struct {
+                tag,
+                fields,
+                packed_align,
+            } => {
                 writeln!(f, "struct {tag} {{")?;
                 for field in fields {
                     f.write_str("    ")?;
@@ -284,7 +292,10 @@ impl fmt::Display for Item {
                     }
                     writeln!(f, ";")?;
                 }
-                writeln!(f, "}};")
+                match packed_align {
+                    Some(align) => writeln!(f, "}} __attribute__((packed, aligned({align})));"),
+                    None => writeln!(f, "}};"),
+                }
             }
             Self::Prototype(prototype) => {
                 if prototype.asm_label.is_some() {

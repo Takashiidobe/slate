@@ -103,6 +103,9 @@ tag for their x86-64 class (`sysv_small_aggregate_tag`). A 16-byte record with a
 `long double` is two integer registers in Rust. In C it is in memory (`u80a16`,
 another member shares the first word) or returned in `st(0)` (`s80`, nothing else in
 the record), so the shim copies it to a native record type, as it does for a scalar.
+A record aligned below 4 with a float word uses a packed shim struct, which keeps
+its size and SSE class (bidirectional `long_double_packed_records`). One with a
+member at a misaligned offset is in memory in C and is still rejected.
 gcc also classes a word by a zero-length member that starts inside it. Lowering does
 not know the compiler flavor, so it rejects a record where that changes the class.
 

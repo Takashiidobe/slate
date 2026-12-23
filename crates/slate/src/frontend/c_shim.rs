@@ -140,6 +140,14 @@ fn classified_aggregate(tag: &str) -> Option<(Vec<SysvChunk>, u64)> {
     Some((chunks, align))
 }
 
+fn packed_aggregate_align(tag: &str) -> Option<u64> {
+    let (chunks, align) = classified_aggregate(tag)?;
+    let floats = chunks
+        .iter()
+        .any(|chunk| !matches!(chunk, SysvChunk::Int(_)));
+    (floats && align < 4).then_some(align)
+}
+
 fn aggregate_fields(tag: &str) -> Option<Vec<Field>> {
     if memory_aggregate(tag) == Some((0, 1)) {
         return Some(Vec::new());
@@ -161,7 +169,7 @@ fn aggregate_fields(tag: &str) -> Option<Vec<Field>> {
             .enumerate()
             .map(|(index, chunk)| {
                 let field_align = if index == 0 {
-                    Some(align)
+                    packed_aggregate_align(tag).is_none().then_some(align)
                 } else if needs_second_align {
                     Some(8)
                 } else {
@@ -723,6 +731,7 @@ pub fn render_shim_c_source_for_names(names: &BTreeSet<String>) -> String {
         Some(c::Item::Struct {
             tag: format!("__slate_{tag}"),
             fields: aggregate_fields(tag)?,
+            packed_align: packed_aggregate_align(tag),
         })
     }));
     let trampolines = names
