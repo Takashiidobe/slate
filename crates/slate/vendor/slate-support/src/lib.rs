@@ -354,17 +354,28 @@ pub fn opaque_is_null<T: ?Sized>(pointer: *const T) -> bool {
 
 #[doc(hidden)]
 pub unsafe fn to_chunk<T: Copy, C: Copy>(value: T) -> C {
-    const { assert!(size_of::<C>() <= size_of::<T>()) };
-    unsafe { core::ptr::from_ref(&value).cast::<C>().read_unaligned() }
+    unsafe { resize(value) }
 }
 
 #[doc(hidden)]
 pub unsafe fn from_chunk<C: Copy, T: Copy>(chunk: C) -> T {
-    const { assert!(size_of::<C>() <= size_of::<T>()) };
-    let mut value = core::mem::MaybeUninit::<T>::zeroed();
+    unsafe { resize(chunk) }
+}
+
+unsafe fn resize<From: Copy, To: Copy>(value: From) -> To {
+    let size = const {
+        if size_of::<From>() < size_of::<To>() {
+            size_of::<From>()
+        } else {
+            size_of::<To>()
+        }
+    };
+    let mut resized = core::mem::MaybeUninit::<To>::zeroed();
     unsafe {
-        value.as_mut_ptr().cast::<C>().write_unaligned(chunk);
-        value.assume_init()
+        core::ptr::from_ref(&value)
+            .cast::<u8>()
+            .copy_to_nonoverlapping(resized.as_mut_ptr().cast(), size);
+        resized.assume_init()
     }
 }
 

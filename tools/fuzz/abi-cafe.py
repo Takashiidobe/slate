@@ -1462,6 +1462,10 @@ def main():
         parser.error("invalid test name")
     if is_darwin(args.target) and not args.runner:
         setup_darling(args.target)
+    # the long double shims call native code, and i686 -mregparm differs between compilers
+    if args.target == "i686-unknown-linux-gnu":
+        compiler = shlex.split(args.cc)[0] if args.cc else "clang"
+        os.environ.setdefault("CC_i686_unknown_linux_gnu", compiler)
     ROOT.mkdir(parents=True, exist_ok=True)
     work = ROOT / f"{args.target}-{digest(config(args), args.values)[:8]}"
     work.mkdir(exist_ok=True)

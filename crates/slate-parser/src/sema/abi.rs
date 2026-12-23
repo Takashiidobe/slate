@@ -5,7 +5,7 @@ use crate::ast::Span;
 use crate::compiler_args::CompilerFlavor;
 use crate::ir::{
     AbiChunk, AbiConvention, AbiPass, AbiSignature, CallConv, Field, FloatType, NumericType,
-    RecordKind, RecordLayout, TargetFeature, ThisRegister, Type, TypeDefinitionKind, VaClass,
+    RecordKind, RecordLayout, SkippedRegisters, TargetFeature, Type, TypeDefinitionKind, VaClass,
     VaPassing, Value,
 };
 use crate::target_info::{StructReturn, TargetInfo, TargetOs};
@@ -308,7 +308,8 @@ impl<'a> AbiClassifier<'a> {
                 calling,
                 regparm: 0,
                 sse_regparm: false,
-                this_register: ThisRegister::Native,
+                result_register: false,
+                skipped_registers: None,
                 arguments,
                 result,
             });
@@ -358,14 +359,6 @@ impl<'a> AbiClassifier<'a> {
             Some(operand) => self.abi_pass(operand, true, convention)?,
             None => AbiPass::Void,
         };
-        let this_register = if calling == CallConv::X86Thiscall
-            && convention == AbiConvention::X86Cdecl
-            && self.types.flavor().is_gcc()
-        {
-            self.gcc_this_register(return_type, &result, &operands, &mut arguments)?
-        } else {
-            ThisRegister::Native
-        };
         let regparm = match (convention, calling) {
             (_, CallConv::X86Regparm { count, .. }) => count,
             (
@@ -377,6 +370,13 @@ impl<'a> AbiClassifier<'a> {
                 reason = "-mregparm reaches only non-variadic cdecl and stdcall signatures on i686; every other convention passes none"
             )]
             _ => 0,
+        };
+        let (result_register, skipped_registers) = if convention != AbiConvention::X86Cdecl {
+            (false, None)
+        } else if calling == CallConv::X86Thiscall && self.types.flavor().is_gcc() {
+            self.gcc_this_register(return_type, &result, &operands, &mut arguments)?
+        } else {
+            self.regparm_registers(regparm, return_type, &result, &operands, &mut arguments)?
         };
         let sse_float = |operand: &AbiOperand| {
             matches!(
@@ -392,7 +392,8 @@ impl<'a> AbiClassifier<'a> {
             calling,
             regparm,
             sse_regparm,
-            this_register,
+            result_register,
+            skipped_registers,
             arguments,
             result,
         })
@@ -816,27 +817,109 @@ impl<'a> AbiClassifier<'a> {
         Ok(pass)
     }
 
+    fn x86_result_in_memory(
+        &self,
+        return_type: Option<&AbiOperand>,
+        result: &AbiPass,
+    ) -> Result<bool, ResolveError> {
+        let Some(operand) = return_type else {
+            return Ok(false);
+        };
+        Ok(match result {
+            AbiPass::SRet { .. } => true,
+            AbiPass::Void => false,
+            _ => match self.types.unaliased(&operand.ty) {
+                Type::Complex(_) => self.layout(operand)?.size_bytes > 8,
+                ty => {
+                    self.is_record_or_complex(&ty)
+                        && !(self.target.abi.struct_return == Some(StructReturn::Registers)
+                            && matches!(self.layout(operand)?.size_bytes, 0 | 1 | 2 | 4 | 8))
+                }
+            },
+        })
+    }
+
+    fn regparm_registers(
+        &self,
+        count: u8,
+        return_type: Option<&AbiOperand>,
+        result: &AbiPass,
+        operands: &[AbiOperand],
+        arguments: &mut [AbiPass],
+    ) -> Result<(bool, Option<SkippedRegisters>), ResolveError> {
+        if count == 0 {
+            return Ok((false, None));
+        }
+        let result_register = self.x86_result_in_memory(return_type, result)?;
+        let mut free = u64::from(count) - u64::from(result_register);
+        // clang's count can run ahead of the registers it fills, which are the ones rustc counts
+        let mut unfilled = free;
+        let mut skipped = None;
+        for (index, (operand, pass)) in operands.iter().zip(arguments).enumerate() {
+            let words = self.regparm_words(operand, pass)?;
+            if words == 0 {
+                continue;
+            }
+            if words > free {
+                if unfilled > 0 {
+                    skipped = Some(SkippedRegisters {
+                        argument: index as u32,
+                        count: unfilled as u8,
+                    });
+                }
+                break;
+            }
+            free -= words;
+            let ty = self.types.unaliased(&operand.ty);
+            if let Type::Numeric(NumericType::Float(format)) = ty {
+                // llvm passes an `inreg` half in xmm0-xmm2
+                if format == FloatType::F16 {
+                    *pass = AbiPass::Coerce(vec![AbiChunk::Vector {
+                        element: NumericType::Float(FloatType::F16),
+                        lanes: 8,
+                    }]);
+                }
+                continue;
+            }
+            unfilled -= words;
+            if words > 1 || self.is_record_or_complex(&ty) {
+                *pass = AbiPass::Coerce(vec![AbiChunk::Integer(32); words as usize]);
+            }
+        }
+        Ok((result_register, skipped))
+    }
+
+    fn regparm_words(&self, operand: &AbiOperand, pass: &AbiPass) -> Result<u64, ResolveError> {
+        match pass {
+            AbiPass::Void => return Ok(0),
+            AbiPass::ByReference { .. } => return Ok(1),
+            _ => {}
+        }
+        let size = self.layout(operand)?.size_bytes;
+        let stack = if self.types.flavor().is_gcc() {
+            self.gcc_float_mode(&operand.ty)?
+        } else {
+            self.is_vector(&operand.ty)
+                || self.has_flexible_record(&operand.ty)
+                || matches!(
+                    (self.single_float_element(&operand.ty), size),
+                    (Some(FloatType::F32), 4) | (Some(FloatType::F64), 8)
+                )
+        };
+        Ok(if stack { 0 } else { size.div_ceil(4) })
+    }
+
     fn gcc_this_register(
         &self,
         return_type: Option<&AbiOperand>,
         result: &AbiPass,
         operands: &[AbiOperand],
         arguments: &mut [AbiPass],
-    ) -> Result<ThisRegister, ResolveError> {
-        if let Some(operand) = return_type {
-            let in_memory = match self.types.unaliased(&operand.ty) {
-                Type::Complex(_) => self.layout(operand)?.size_bytes > 8,
-                ty => {
-                    self.is_record_or_complex(&ty)
-                        && !(self.target.abi.struct_return == Some(StructReturn::Registers)
-                            && matches!(self.layout(operand)?.size_bytes, 1 | 2 | 4 | 8))
-                }
-            };
-            if in_memory || matches!(result, AbiPass::SRet { .. }) {
-                return Ok(ThisRegister::Result);
-            }
+    ) -> Result<(bool, Option<SkippedRegisters>), ResolveError> {
+        if self.x86_result_in_memory(return_type, result)? {
+            return Ok((true, None));
         }
-        let mut skipped = Vec::new();
+        let mut stacked = Vec::new();
         for (index, operand) in operands.iter().enumerate() {
             let size = self.layout(operand)?.size_bytes;
             if size == 0 {
@@ -845,20 +928,24 @@ impl<'a> AbiClassifier<'a> {
             let aggregate = self.is_record_or_complex(&operand.ty);
             if self.gcc_float_mode(&operand.ty)? {
                 if aggregate {
-                    skipped.push((index, stack_chunks(size)));
+                    stacked.push((index, stack_chunks(size)));
                 }
                 continue;
             }
             if aggregate || size > 4 {
-                return Ok(ThisRegister::Unused);
+                let skipped = SkippedRegisters {
+                    argument: 0,
+                    count: 1,
+                };
+                return Ok((false, Some(skipped)));
             }
             break;
         }
         // rustc would point ecx at an aggregate, so spell the ones gcc skips as floats
-        for (index, chunks) in skipped {
+        for (index, chunks) in stacked {
             arguments[index] = AbiPass::Coerce(chunks);
         }
-        Ok(ThisRegister::Native)
+        Ok((false, None))
     }
 
     fn gcc_float_mode(&self, ty: &Type) -> Result<bool, ResolveError> {
@@ -1443,6 +1530,11 @@ impl<'a> AbiClassifier<'a> {
             } => self.single_float_element(element),
             Type::Defined(id) => match &self.types.definitions[id.0 as usize].kind {
                 TypeDefinitionKind::Alias(inner) => self.single_float_element(inner),
+                // gcc gives a union an integer mode whatever its member is
+                TypeDefinitionKind::Record {
+                    kind: RecordKind::Union,
+                    ..
+                } if self.types.flavor().is_gcc() => None,
                 TypeDefinitionKind::Record {
                     fields: Some(fields),
                     ..

@@ -866,7 +866,8 @@ impl<'a> Parser<'a> {
             calling: CallConv::C,
             regparm: 0,
             sse_regparm: false,
-            this_register: crate::ThisRegister::Native,
+            result_register: false,
+            skipped_registers: None,
             arguments: vec![AbiPass::Scalar; arguments],
             result: if returns {
                 AbiPass::Scalar

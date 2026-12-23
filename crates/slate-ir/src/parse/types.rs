@@ -304,15 +304,16 @@ impl Parser<'_> {
             regparm = self.cur.number()?;
         }
         let sse_regparm = self.cur.eat_word("sseregparm");
-        let this_register = match self.cur.eat("ecx=") {
-            false => crate::ThisRegister::Native,
-            true => match self.cur.word()? {
-                "result" => crate::ThisRegister::Result,
-                "unused" => crate::ThisRegister::Unused,
-                other => {
-                    return Err(self.cur.error(format!("unknown ecx holder `{other}`")));
-                }
-            },
+        let result_register = self.cur.eat_word("result_register");
+        let skipped_registers = if self.cur.eat("skipped_registers=") {
+            let count = self.cur.number()?;
+            self.cur.expect("before=")?;
+            Some(crate::SkippedRegisters {
+                argument: self.cur.number()?,
+                count,
+            })
+        } else {
+            None
         };
         self.cur.expect("(")?;
         let mut arguments = Vec::new();
@@ -330,7 +331,8 @@ impl Parser<'_> {
             calling,
             regparm,
             sse_regparm,
-            this_register,
+            result_register,
+            skipped_registers,
             arguments,
             result,
         })

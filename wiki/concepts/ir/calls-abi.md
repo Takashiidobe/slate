@@ -200,9 +200,9 @@ i686-pc-windows-msvc cdecl (clang's `X86_32ABIInfo` with `IsWin32StructABI`):
   and slate rejects the function (`struct { char a[3]; char b; }`, gcc's empty
   record).
 - `-mregparm=N` sets `MachineCodegen.regparm` (`regparm=N`) and slate passes
-  `-Zregparm=N` without checking it. rustc diverges from gcc for `long long`
-  and small record arguments (rust-lang/rust#145694) and for the `sret`
-  pointer.
+  `-Zregparm=N`. rustc diverges from gcc for `long long` and small record
+  arguments (rust-lang/rust#145694) and for the `sret` pointer, so the
+  signature spells those registers out ([calling conventions](#calling-conventions)).
 - Fixtures: `{clang,gcc}/linux/i686/abi_convention_flags.c`,
   `fixtures.dylink/abi_reg_struct_return`,
   `fixtures.unsupported/i686/reg_struct_return_divergent.c`.
@@ -386,12 +386,32 @@ across an extern boundary (`transparent_union_call.c`).
 - `ecx` under i686 `thiscall`: rustc follows LLVM, which gives it to the first
   integer or pointer, including the pointer to a by-value record. clang first
   expands small records into their members, printed as `coerce<...>` with one
-  Rust parameter per chunk. gcc prints `ecx=result` when `ecx` holds the hidden
-  result pointer (returned in `eax`), and `ecx=unused` when a leading record or
-  `long long` burns it and stays on the stack. It skips floats and records
+  Rust parameter per chunk. gcc prints `result_register` when `ecx` holds the
+  hidden result pointer (returned in `eax`), and `skipped_registers=1 before=0`
+  when a leading record or `long long` burns it and stays on the stack. It skips floats and records
   wrapping one float, which print as float chunks. Slate spells these as a
   leading `*mut u8` or dummy `u32` parameter (`AbiBoundary::slots`,
   bidirectional `thiscall_registers`).
+- `regparm=N` uses the same slots, because rustc's `-Zregparm` only puts scalars
+  of at most 32 bits in registers. `AbiClassifier::regparm_registers` counts
+  registers as the compiler does:
+  - a result returned in memory takes the first one (`result_register`);
+  - a record, `long long` or complex value that fits prints
+    `coerce<i32, ...>`, one Rust parameter per register;
+  - the first argument that doesn't fit ends register passing.
+    `skipped_registers=K before=I` adds `K` dummy `u32` parameters before
+    argument `I`, so rustc puts it and the rest on the stack;
+  - gcc skips floats, complex values, vectors and structs wrapping one of those.
+    clang skips `float`, `double`, records of exactly one, vectors and
+    flexible-array records, but counts complex values, and counts `_Float16` and
+    `long double` without using the registers. It passes a counted `_Float16` in
+    XMM, which slate rejects.
+- C shims take no registers under `-Zregparm`: rustc exempts variadic
+  signatures, so slate declares shims with `...` and the C side is
+  `regparm(0)` (`exempt_shims_from_regparm`). An exported function that passes
+  `long double` keeps its Rust signature, and a variadic `__slate_entry_*`
+  wrapper takes the shim's call. Build the shims with the compiler the native
+  objects use (`CC`), as gcc and clang assign registers differently.
 - gcc's `-mabi=ms` on x86-64 Linux makes `win64` the default convention, so
   every signature without an explicit one, variadics and `main` included,
   prints `win64 ms_abi`. `sysv_abi` gives back the plain C convention.

@@ -468,10 +468,8 @@ impl Tables<'_> {
             if self.module.machine.reg_struct_return
                 && let Some(signature) = &function.abi
                 && matches!(function.return_type, Some(ir::Type::Defined(_)))
-                && matches!(
-                    signature.result,
-                    ir::AbiPass::SRet { .. } | ir::AbiPass::Coerce(_)
-                )
+                && !signature.result_register
+                && matches!(signature.result, ir::AbiPass::SRet { .. })
             {
                 return unsupported(format!(
                     "-freg-struct-return result rustc -Zreg-struct-return returns differently: {signature}"

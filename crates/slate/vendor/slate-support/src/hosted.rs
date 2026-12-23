@@ -131,7 +131,8 @@ mod streams {
 
 pub use streams::{stderr, stdin, stdout};
 
-#[inline]
+// inlining it into a crate built with -Zregparm would call fflush with that convention
+#[inline(never)]
 pub fn __slate_flush_stdout() {
     unsafe { fflush(stdout()) };
 }

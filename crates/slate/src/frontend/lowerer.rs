@@ -2243,13 +2243,16 @@ impl<'m> ModuleLowerer<'m> {
         items.splice(0..0, dependencies.macro_templates.into_values());
         flatten_item_scopes(&mut items, &tables.shadowed);
         items.insert(0, Item::CrateAttrs(features));
-        let items = comments::module_comments(
+        let mut items = comments::module_comments(
             self.module,
             &tables,
             &dependencies.emitted_comments,
             &dependencies.emitted_detached,
             items,
         );
+        if self.module.machine.regparm != 0 {
+            super::c_shim::exempt_shims_from_regparm(&mut items);
+        }
         let mut macro_outcomes = dependencies.macro_outcomes;
         if tables.named_c_types {
             macro_outcomes.extend(macro_sites::unreached_expansions(

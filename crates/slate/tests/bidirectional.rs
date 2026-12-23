@@ -580,12 +580,16 @@ fn run_i686(name: &'static str, compiler: Compiler) {
         eprintln!("bidirectional: skipping {name}, missing rust target {I686_TRIPLE}");
         return;
     }
-    run_platform(&Platform::cross(
-        name,
-        support::CrossTarget::i686_linux(),
-        compiler,
-        true,
-    ));
+    let mut cross = support::CrossTarget::i686_linux();
+    let cc = match compiler {
+        Compiler::Gcc => "gcc",
+        Compiler::Clang | Compiler::Msvc { .. } => "clang",
+    };
+    // the long double shims call native code, and -mregparm differs between compilers
+    cross
+        .cargo_env
+        .push(("CC_i686_unknown_linux_gnu".into(), cc.into()));
+    run_platform(&Platform::cross(name, cross, compiler, true));
 }
 
 #[test]

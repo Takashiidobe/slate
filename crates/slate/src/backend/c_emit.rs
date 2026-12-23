@@ -226,6 +226,7 @@ pub struct Field {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Prototype {
+    pub prefix: Option<&'static str>,
     pub ret: Type,
     pub name: String,
     pub params: Vec<Type>,
@@ -288,6 +289,9 @@ impl fmt::Display for Item {
             Self::Prototype(prototype) => {
                 if prototype.asm_label.is_some() {
                     f.write_str("extern ")?;
+                }
+                if let Some(prefix) = prototype.prefix {
+                    write!(f, "{prefix} ")?;
                 }
                 let declarator = format!(
                     "{}({})",

@@ -596,7 +596,7 @@ int main(int argc, char **argv) { return argc + (argv != 0); }
 // REGPARM-NEXT:         let %[[VALUE_r:[0-9]+]] r: @type[[TYPE_empty]] [storage=automatic];
 // REGPARM-NEXT:         return copy<@type[[TYPE_empty]], reason=return>(read<@type[[TYPE_empty]]>(%[[VALUE_r]]));
 // REGPARM-NEXT:     }
-// REGPARM-NEXT:     fn %[[VALUE_ret_three:[0-9]+]] @ret_three() -> @type[[TYPE_three]] [linkage=external] [abi=x86_cdecl regparm=3() -> native_c] [fallthrough=ub_if_used] {
+// REGPARM-NEXT:     fn %[[VALUE_ret_three:[0-9]+]] @ret_three() -> @type[[TYPE_three]] [linkage=external] [abi=x86_cdecl regparm=3 result_register() -> native_c] [fallthrough=ub_if_used] {
 // REGPARM-NEXT:         let %[[VALUE_r_2:[0-9]+]] r: @type[[TYPE_three]] [storage=automatic] = aggregate<@type[[TYPE_three]], zero_fill=false>(field0 = aggregate<array<i8, 3>, zero_fill=false>(index0 = truncate<i8>(const<i32>(1)), index1 = truncate<i8>(const<i32>(2)), index2 = truncate<i8>(const<i32>(3))));
 // REGPARM-NEXT:         return copy<@type[[TYPE_three]], reason=return>(read<@type[[TYPE_three]]>(%[[VALUE_r_2]]));
 // REGPARM-NEXT:     }
@@ -620,7 +620,7 @@ int main(int argc, char **argv) { return argc + (argv != 0); }
 // REGPARM-NEXT:         let %[[VALUE_r_7:[0-9]+]] r: @type[[TYPE_word]] [storage=automatic] = aggregate<@type[[TYPE_word]], zero_fill=false>(field0 = const<i32>(7));
 // REGPARM-NEXT:         return copy<@type[[TYPE_word]], reason=return>(read<@type[[TYPE_word]]>(%[[VALUE_r_7]]));
 // REGPARM-NEXT:     }
-// REGPARM-NEXT:     fn %[[VALUE_ret_split:[0-9]+]] @ret_split() -> @type[[TYPE_split]] [linkage=external] [abi=x86_cdecl regparm=3() -> sret<align=1>] [fallthrough=ub_if_used] {
+// REGPARM-NEXT:     fn %[[VALUE_ret_split:[0-9]+]] @ret_split() -> @type[[TYPE_split]] [linkage=external] [abi=x86_cdecl regparm=3 result_register() -> sret<align=1>] [fallthrough=ub_if_used] {
 // REGPARM-NEXT:         let %[[VALUE_r_8:[0-9]+]] r: @type[[TYPE_split]] [storage=automatic] = aggregate<@type[[TYPE_split]], zero_fill=false>(field0 = aggregate<array<i8, 3>, zero_fill=false>(index0 = truncate<i8>(const<i32>(1)), index1 = truncate<i8>(const<i32>(2)), index2 = truncate<i8>(const<i32>(3))), field1 = truncate<i8>(const<i32>(4)));
 // REGPARM-NEXT:         return copy<@type[[TYPE_split]], reason=return>(read<@type[[TYPE_split]]>(%[[VALUE_r_8]]));
 // REGPARM-NEXT:     }

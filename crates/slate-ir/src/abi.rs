@@ -320,22 +320,10 @@ impl fmt::Display for AbiPass {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum ThisRegister {
-    #[default]
-    Native,
-    Result,
-    Unused,
-}
-
-impl fmt::Display for ThisRegister {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::Native => "native",
-            Self::Result => "result",
-            Self::Unused => "unused",
-        })
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SkippedRegisters {
+    pub argument: u32,
+    pub count: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -344,7 +332,8 @@ pub struct AbiSignature {
     pub calling: CallConv,
     pub regparm: u8,
     pub sse_regparm: bool,
-    pub this_register: ThisRegister,
+    pub result_register: bool,
+    pub skipped_registers: Option<SkippedRegisters>,
     pub arguments: Vec<AbiPass>,
     pub result: AbiPass,
 }
@@ -375,8 +364,11 @@ impl fmt::Display for AbiSignature {
         if self.sse_regparm {
             f.write_str(" sseregparm")?;
         }
-        if self.this_register != ThisRegister::Native {
-            write!(f, " ecx={}", self.this_register)?;
+        if self.result_register {
+            f.write_str(" result_register")?;
+        }
+        if let Some(SkippedRegisters { argument, count }) = self.skipped_registers {
+            write!(f, " skipped_registers={count} before={argument}")?;
         }
         f.write_str("(")?;
         for (index, argument) in self.arguments.iter().enumerate() {

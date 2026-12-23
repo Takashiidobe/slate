@@ -2,7 +2,7 @@ use crate::backend::build_script::Step;
 use crate::backend::c_emit::{
     self as c, Expr, Field, Function, Param, Prototype, Stmt, Type, Unit,
 };
-use crate::backend::rust_ast::{Attr, Cfg, ExternDecl, Item, Program};
+use crate::backend::rust_ast::{self, Attr, Cfg, ExternDecl, FnDef, FnParam, Item, Program};
 use std::collections::BTreeSet;
 
 fn c_type_for_tag(tag: &str) -> Type {
@@ -299,6 +299,7 @@ fn render_variadic_export(name: &str) -> Option<Vec<c::Item>> {
     let fixed = tags.collect::<Vec<_>>();
     let rust_ret = c_type_for_tag(ret_tag);
     let prototype = Prototype {
+        prefix: Some(CDECL_PREFIX),
         ret: rust_ret.clone(),
         name: name.to_string(),
         params: fixed
@@ -417,6 +418,7 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
     };
     let prototype = if native_entry {
         Some(Prototype {
+            prefix: Some(CDECL_PREFIX),
             ret: c_type_for_tag(ret_tag),
             name: target,
             params: arg_tags.iter().map(|tag| c_type_for_tag(tag)).collect(),
@@ -425,6 +427,7 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
         })
     } else if undeclared {
         Some(Prototype {
+            prefix: None,
             ret: native_c_type(ret_tag),
             name: target,
             params: arg_tags.iter().map(|tag| native_c_type(tag)).collect(),
@@ -452,12 +455,18 @@ fn render_trampoline(name: &str) -> Option<Vec<c::Item>> {
 }
 
 const SHIM_PREFIX: &str = "SLATE_SHIM";
+const CDECL_PREFIX: &str = "SLATE_CDECL";
 // weak, so two translated static libraries can link into one program
 const SHIM_LINKAGE: &str = "\
-#ifdef _WIN32
-#define SLATE_SHIM
+#ifdef __i386__
+#define SLATE_CDECL __attribute__((regparm(0)))
 #else
-#define SLATE_SHIM __attribute__((weak, visibility(\"hidden\")))
+#define SLATE_CDECL
+#endif
+#ifdef _WIN32
+#define SLATE_SHIM SLATE_CDECL
+#else
+#define SLATE_SHIM __attribute__((weak, visibility(\"hidden\"))) SLATE_CDECL
 #endif
 ";
 const SYMBOL_MACROS: &str = "\
@@ -467,6 +476,75 @@ const SYMBOL_MACROS: &str = "\
 ";
 pub(crate) const F80_SHIMS: &str = include_str!("./shims/long_double.c");
 pub(crate) const FENV_SHIMS: &str = include_str!("./shims/fenv.c");
+
+// rustc applies -Zregparm to every extern "C" signature except a variadic one
+pub(crate) fn exempt_shims_from_regparm(items: &mut Vec<Item>) {
+    let mut entries = Vec::new();
+    for item in items.iter_mut() {
+        match item {
+            Item::InlineMod { items, .. } => exempt_shims_from_regparm(items),
+            Item::ExternBlock { abi, decls } if abi != "llvm-intrinsic" => {
+                for decl in decls {
+                    if let ExternDecl::Fn(shim) = decl
+                        && shim.name.starts_with("__slate_")
+                        && !shim.name.starts_with("__slate_ldfp_")
+                    {
+                        shim.variadic = true;
+                    }
+                }
+            }
+            Item::Fn(definition) => entries.extend(variadic_entry(definition).map(Item::Fn)),
+            _ => {}
+        }
+    }
+    items.extend(entries);
+}
+
+fn variadic_entry(definition: &mut FnDef) -> Option<FnDef> {
+    let export = definition
+        .attrs
+        .iter()
+        .position(|attr| matches!(attr, Attr::ExportName(name) if is_shim_entry(name)))?;
+    let export = definition.attrs.remove(export);
+    let mut params = definition.params.clone();
+    let args = params
+        .iter_mut()
+        .map(|param| {
+            param.mutable = false;
+            rust_ast::Expr::var(param.name.as_str().into())
+        })
+        .collect();
+    params.push(FnParam {
+        comments: Vec::new(),
+        name: "_".into(),
+        mutable: false,
+        ty: rust_ast::Type::Variadic,
+        spelling: Default::default(),
+    });
+    let call = rust_ast::Expr::Call {
+        func: Box::new(rust_ast::Expr::var(definition.name.as_str().into())),
+        args,
+        binding: crate::function_identity::CallBinding::Generated,
+        unsafe_: rust_ast::Unsafe(definition.unsafe_),
+    };
+    Some(FnDef {
+        comments: Vec::new(),
+        attrs: vec![export],
+        vis: rust_ast::Visibility::Private,
+        unsafe_: true,
+        abi: definition.abi,
+        name: format!("__slate_entry_{}", definition.name),
+        params,
+        ret: definition.ret.clone(),
+        ret_spelling: Default::default(),
+        noreturn: definition.noreturn,
+        body: vec![rust_ast::Stmt::Return(Some(call))],
+    })
+}
+
+fn is_shim_entry(name: &str) -> bool {
+    name.starts_with("__slate_ld__") || name.starts_with("__slate_ldv__")
+}
 
 pub fn collect_program_shim_names(program: &Program) -> Vec<(String, Option<Cfg>)> {
     let mut names = Vec::new();
@@ -498,10 +576,7 @@ fn collect_item_shim_names(
             }
             Item::Fn(definition) => {
                 names.extend(definition.attrs.iter().filter_map(|attr| match attr {
-                    Attr::ExportName(name)
-                        if name.starts_with("__slate_ld__")
-                            || name.starts_with("__slate_ldv__") =>
-                    {
+                    Attr::ExportName(name) if is_shim_entry(name) => {
                         Some((name.clone(), gate.cloned()))
                     }
                     _ => None,

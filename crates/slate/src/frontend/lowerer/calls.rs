@@ -552,7 +552,9 @@ impl FunctionLowerer<'_, '_> {
         for slot in slots {
             native.push(match (slot, return_type) {
                 (Slot::VfpPad(_), _) => Expr::Value(rust::RustValue::Float(0.0.into())),
-                (Slot::ThisPad, _) | (Slot::Result, None) => Expr::Value(rust::RustValue::I64(0)),
+                (Slot::IntegerPad(_), _) | (Slot::Result, None) => {
+                    Expr::Value(rust::RustValue::I64(0))
+                }
                 (Slot::Argument(position), _) => args[position].clone(),
                 (Slot::Chunk(position, n), _) => Expr::TupleField {
                     base: Box::new(args[position].clone()),

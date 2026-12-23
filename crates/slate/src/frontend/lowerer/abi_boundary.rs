@@ -13,7 +13,7 @@ pub(super) struct StandIn {
 #[derive(Clone, Copy)]
 pub(super) enum Slot {
     VfpPad(u8),
-    ThisPad,
+    IntegerPad(u8),
     Result,
     Argument(usize),
     Chunk(usize, usize),
@@ -181,7 +181,8 @@ impl StandIn {
 
 pub(super) struct AbiBoundary {
     padding: Option<(usize, u8)>,
-    this_register: ir::ThisRegister,
+    result_register: bool,
+    skipped_registers: Option<ir::SkippedRegisters>,
     arguments: Vec<Option<StandIn>>,
     pub(super) result: Option<StandIn>,
 }
@@ -193,7 +194,8 @@ impl AbiBoundary {
 
     pub(super) fn rearranges(&self) -> bool {
         self.padding.is_some()
-            || self.this_register != ir::ThisRegister::Native
+            || self.result_register
+            || self.skipped_registers.is_some()
             || self
                 .arguments
                 .iter()
@@ -203,16 +205,19 @@ impl AbiBoundary {
 
     pub(super) fn slots(&self, sources: impl IntoIterator<Item = usize>) -> Vec<Slot> {
         let mut slots = Vec::new();
-        match self.this_register {
-            ir::ThisRegister::Native => {}
-            ir::ThisRegister::Result => slots.push(Slot::Result),
-            ir::ThisRegister::Unused => slots.push(Slot::ThisPad),
+        if self.result_register {
+            slots.push(Slot::Result);
         }
         for (position, source) in sources.into_iter().enumerate() {
             if let Some((index, count)) = self.padding
                 && index == source
             {
                 slots.extend((0..count).map(Slot::VfpPad));
+            }
+            if let Some(skipped) = self.skipped_registers
+                && skipped.argument as usize == source
+            {
+                slots.extend((0..skipped.count).map(Slot::IntegerPad));
             }
             match self.argument(source) {
                 Some(argument) if !argument.spread.is_empty() => {
@@ -227,7 +232,7 @@ impl AbiBoundary {
     fn slot_type(&self, slot: Slot, declared: impl Fn(usize) -> rust::Type) -> rust::Type {
         match slot {
             Slot::VfpPad(_) => rust::Type::Prim(Prim::F32),
-            Slot::ThisPad => rust::Type::Prim(Prim::U32),
+            Slot::IntegerPad(_) => rust::Type::Prim(Prim::U32),
             Slot::Result => self
                 .result
                 .as_ref()
@@ -260,7 +265,7 @@ impl AbiBoundary {
                 let name = match slot {
                     Slot::Argument(position) => return params[position].clone(),
                     Slot::VfpPad(n) => format!("__slate_vfp_pad_{n}"),
-                    Slot::ThisPad => "__slate_this_pad".into(),
+                    Slot::IntegerPad(n) => format!("__slate_register_pad_{n}"),
                     Slot::Result => RESULT_POINTER.into(),
                     Slot::Chunk(position, n) => chunk_name(&params[position].name, n),
                 };
@@ -377,15 +382,14 @@ impl Tables<'_> {
             {
                 padding = Some((index, *unused));
             }
-            if let Some(ty) = stand_in(ty, pass, signature.calling == ir::CallConv::X86Thiscall)? {
+            let spreads = signature.regparm != 0 || signature.calling == ir::CallConv::X86Thiscall;
+            if let Some(ty) = stand_in(ty, pass, spreads)? {
                 stand_ins.resize(index, None);
                 stand_ins.push(Some(ty));
             }
         }
         let result = match result {
-            Some(ty) if signature.this_register == ir::ThisRegister::Result => {
-                self.storage_of(ty).map(|_| result_pointer())
-            }
+            Some(ty) if signature.result_register => self.storage_of(ty).map(|_| result_pointer()),
             Some(ty)
                 if signature.convention == ir::AbiConvention::Aapcs32HardFloat
                     && matches!(&signature.result, ir::AbiPass::Coerce(chunks) if chunks.as_slice() == [ir::AbiChunk::Float(ir::FloatType::F16)])
@@ -403,13 +407,15 @@ impl Tables<'_> {
         };
         Ok((result.is_some()
             || !stand_ins.is_empty()
-            || signature.this_register != ir::ThisRegister::Native)
-            .then_some(AbiBoundary {
-                padding,
-                this_register: signature.this_register,
-                arguments: stand_ins,
-                result,
-            }))
+            || signature.result_register
+            || signature.skipped_registers.is_some())
+        .then_some(AbiBoundary {
+            padding,
+            result_register: signature.result_register,
+            skipped_registers: signature.skipped_registers,
+            arguments: stand_ins,
+            result,
+        }))
     }
 
     pub(super) fn function_abi_boundary(
@@ -423,6 +429,10 @@ impl Tables<'_> {
         let Some(signature) = &function.abi else {
             return Ok(None);
         };
+        // C reaches these through a bridge that uses no registers
+        if signature.regparm != 0 && self.passes_long_double(function) {
+            return Ok(None);
+        }
         self.abi_boundary(
             &function.name,
             signature,

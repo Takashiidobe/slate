@@ -46,8 +46,8 @@ mod names;
 mod numeric;
 
 pub use abi::{
-    AbiChunk, AbiConvention, AbiPass, AbiSignature, CallConv, ThisRegister, VaClass, VaConvention,
-    VaPassing,
+    AbiChunk, AbiConvention, AbiPass, AbiSignature, CallConv, SkippedRegisters, VaClass,
+    VaConvention, VaPassing,
 };
 pub use asm::{
     AsmAccess, AsmClobber, AsmConstraint, AsmConstraintAlternative, AsmConstraintLocation,
