@@ -39,7 +39,7 @@ pub use counted_loops::CountedLoop;
 pub use counted_loops::integer_constant;
 pub use def_use::single_read_initializers;
 pub use def_use::{BindingMutability, BorrowArgument};
-pub use facts::{BindingFacts, Facts, UnitFacts, ValueFacts, analyze};
+pub use facts::{BindingFacts, Facts, UnitFacts, ValueFacts, analyze, analyze_linked};
 pub use guarded_heap::{GuardedHeapStatement, HeapElement, HeapIndex};
 pub use identity::{FunctionIdentity, Known};
 pub use pointer::{
@@ -50,4 +50,5 @@ pub fn nonnegative_integer_constant(value: &slate_ir::Value) -> Option<u64> {
 }
 pub use printf::PrintfFormat;
 pub use program::{FunctionEntry, FunctionId, Program, ProgramBinding, ProgramUnit, UnitId};
+pub use stdout::{StdoutUse, c_stdout_pending, stdout_use};
 pub use vla_elements::vla_element;

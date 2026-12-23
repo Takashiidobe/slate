@@ -18,15 +18,17 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         ((unsafe {
-// CHECK-NEXT:             lib_cmp(b"abc\0".as_ptr() as *const (), b"abc\0".as_ptr() as *const (), 3)
-// CHECK-NEXT:         }) == 0) as i32,
-// CHECK-NEXT:         ((unsafe {
-// CHECK-NEXT:             lib_cmp(b"abc\0".as_ptr() as *const (), b"abd\0".as_ptr() as *const (), 3)
-// CHECK-NEXT:         }) < 0) as i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d\n".as_ptr(),
+// CHECK-NEXT:             (lib_cmp(b"abc\0".as_ptr() as *const (), b"abc\0".as_ptr() as *const (), 3)
+// CHECK-NEXT:                 == 0) as i32,
+// CHECK-NEXT:             (lib_cmp(b"abc\0".as_ptr() as *const (), b"abd\0".as_ptr() as *const (), 3)
+// CHECK-NEXT:                 < 0) as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

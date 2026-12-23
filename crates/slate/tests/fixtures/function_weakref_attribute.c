@@ -28,13 +28,17 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let through: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(target);
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         target(89),
-// CHECK-NEXT:         helper(5),
-// CHECK-NEXT:         unsafe { through.unwrap()(1) },
-// CHECK-NEXT:         (through == Some(target)) as i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d %d %d\n".as_ptr(),
+// CHECK-NEXT:             target(89),
+// CHECK-NEXT:             helper(5),
+// CHECK-NEXT:             through.unwrap()(1),
+// CHECK-NEXT:             (through == Some(target)) as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

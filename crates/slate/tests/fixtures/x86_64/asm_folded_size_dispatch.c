@@ -237,15 +237,20 @@ int main(void) {
 // CHECK-NEXT:     let d: u32 = 5;
 // CHECK-NEXT:     let e: u64 = 0;
 // CHECK-NEXT:     let f: u64 = 7;
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {} {} {}",
-// CHECK-NEXT:         zero_u8(&a),
-// CHECK-NEXT:         zero_u8(&b),
-// CHECK-NEXT:         zero_u32(&c),
-// CHECK-NEXT:         zero_u32(&d),
-// CHECK-NEXT:         zero_u64(&e),
-// CHECK-NEXT:         zero_u64(&f)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d %d %d %d %d\n".as_ptr(),
+// CHECK-NEXT:             zero_u8(&a),
+// CHECK-NEXT:             zero_u8(&b),
+// CHECK-NEXT:             zero_u32(&c),
+// CHECK-NEXT:             zero_u32(&d),
+// CHECK-NEXT:             zero_u64(&e),
+// CHECK-NEXT:             zero_u64(&f),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lu %u %d\n".as_ptr(),

@@ -112,11 +112,11 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let lib: *mut () = dl_open!(c"./libdep.so".as_ptr() as *mut u8);
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let lib: *mut () = dl_open!(c".\\dep.dll".as_ptr() as *mut i8) as *mut ();
 // CHECK-NEXT:     if lib.is_null() {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
 // X86_64-PC-WINDOWS-MSVC-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { slate_support::printf(c"open failed\n".as_ptr()) };
-// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let identity: Option<unsafe extern "C-unwind" fn(LongDouble) -> LongDouble> = unsafe {
@@ -224,11 +224,11 @@ int main(void) {
 // CHECK-NEXT:     if identity == None || sum10 == None || mix == None || pair_swap == None
 // CHECK-NEXT:         || one_half == None || box_bump == None || call == None || vsum == None
 // CHECK-NEXT:         || vcall == None || box_layout == None {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         println!("resolve failed");
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("resolve failed");
 // X86_64-PC-WINDOWS-MSVC-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { slate_support::printf(c"resolve failed\n".as_ptr()) };
-// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         println!("resolve failed");
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("resolve failed");
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let a: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63]);

@@ -235,17 +235,21 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
-// CHECK-NEXT:         unsafe { gnu_basic_asm_function() },
-// CHECK-NEXT:         gnu_function_basic_asm(),
-// CHECK-NEXT:         gnu_extended_asm(7),
-// CHECK-NEXT:         gnu_numeric_operands(19, 4),
-// CHECK-NEXT:         gnu_local_label(),
-// CHECK-NEXT:         gnu_asm_goto(0),
-// CHECK-NEXT:         gnu_asm_goto_output(5),
-// CHECK-NEXT:         gnu_asm_goto_output(0)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d %d %d %d %d %d %d\n".as_ptr(),
+// CHECK-NEXT:             gnu_basic_asm_function(),
+// CHECK-NEXT:             gnu_function_basic_asm(),
+// CHECK-NEXT:             gnu_extended_asm(7),
+// CHECK-NEXT:             gnu_numeric_operands(19, 4),
+// CHECK-NEXT:             gnu_local_label(),
+// CHECK-NEXT:             gnu_asm_goto(0),
+// CHECK-NEXT:             gnu_asm_goto_output(5),
+// CHECK-NEXT:             gnu_asm_goto_output(0),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

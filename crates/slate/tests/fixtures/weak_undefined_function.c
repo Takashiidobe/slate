@@ -33,6 +33,7 @@ int main(void) {
 // CHECK-NEXT:     if (unsafe { also_missing }) != None {
 // CHECK-NEXT:         unsafe { also_missing.unwrap()() };
 // CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", result, ((unsafe { missing }) == None) as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

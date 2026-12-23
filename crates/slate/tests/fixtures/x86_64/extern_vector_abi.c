@@ -307,12 +307,14 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), lanes[i as usize] as f64) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx,avx2,avx512f,f16c,fma,popcnt,sse3,sse4.1,sse4.2,ssse3,xsave")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     if !std::arch::is_x86_feature_detected!("avx512f") {
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         println!("no avx512f");
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }

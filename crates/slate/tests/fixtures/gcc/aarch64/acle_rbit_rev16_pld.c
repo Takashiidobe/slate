@@ -109,6 +109,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let _ = bump(core::ptr::addr_of_mut!(ll) as *const ());
 // CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("touched {}", unsafe { touched });
 // CHECK-NEXT: }
 // CHECK-EMPTY:

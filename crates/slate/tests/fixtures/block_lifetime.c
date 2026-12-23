@@ -328,21 +328,29 @@ int main(void) {
 // CHECK-NEXT:     let copy: *mut core::ffi::c_void = unsafe {
 // CHECK-NEXT:         _Block_copy(literal as *const ()) as *mut core::ffi::c_void
 // CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "copy is new object: {}",
 // CHECK-NEXT:         ((copy as *mut ()) != (literal as *mut ())) as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "copy of heap block is same: {}",
-// CHECK-NEXT:         ((unsafe { _Block_copy(copy as *const ()) }) == (copy as *mut ())) as i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"copy of heap block is same: %d\n".as_ptr(),
+// CHECK-NEXT:             (_Block_copy(copy as *const ()) == (copy as *mut ())) as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { _Block_release(copy as *const ()) };
 // CHECK-NEXT:     let plain: *mut core::ffi::c_void = (core::ptr::addr_of!(__slate_block_2_literal)
 // CHECK-NEXT:         as *const core::ffi::c_void) as *mut core::ffi::c_void;
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "captureless copy is same: {}",
-// CHECK-NEXT:         ((unsafe { _Block_copy(plain as *const ()) }) == (plain as *mut ())) as i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"captureless copy is same: %d\n".as_ptr(),
+// CHECK-NEXT:             (_Block_copy(plain as *const ()) == (plain as *mut ())) as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut __slate_block_3_slot: core::mem::MaybeUninit<__slate_blocks::Block<__slate_block_3_captures>> = core::mem::MaybeUninit::uninit();
 // CHECK-NEXT:     let b: *mut core::ffi::c_void = unsafe {
 // CHECK-NEXT:         _Block_copy(
@@ -358,18 +366,20 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let c: *mut core::ffi::c_void = chain(b);
 // CHECK-NEXT:     unsafe { _Block_release(b as *const ()) };
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "chained: {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = c;
-// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"chained: %d\n".as_ptr(),
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_0]] = c;
 // CHECK-NEXT:                 core::mem::transmute::<*const core::ffi::c_void, Option<unsafe extern "C-unwind" fn(*mut core::ffi::c_void, i32) -> i32>>(
 // CHECK-NEXT:                         __slate_blocks::invoke([[T_0]]),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .unwrap()([[T_0]], 1i32)
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { _Block_release(c as *const ()) };
 // CHECK-NEXT:     let before: u64 = unsafe {
 // CHECK-NEXT:         (*{

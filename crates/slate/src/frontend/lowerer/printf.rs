@@ -31,6 +31,9 @@ impl FunctionLowerer<'_, '_> {
         let values = values.map_err(|error| error.used_at(Site::of(statement)))?;
         let print = print_macro(plan, values, !self.macro_template_check, &mut lowered);
         let flushed = leaves_stdout_flushed(&print);
+        if self.tables.facts.c_stdout_pending() {
+            lowered.push(c_stdout_flush_stmt());
+        }
         lowered.push(print);
         if !flushed {
             lowered.push(stdout_flush_stmt());

@@ -232,6 +232,7 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_attribute_destructor() {
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("destructor {}", unsafe { gnu_cleanup_total });
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -368,34 +369,39 @@ int main(void) {
 // CHECK-NEXT:         gnu_attribute_noreturn();
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {} {} {} {} {} {} {}",
-// CHECK-NEXT:         gnu_attribute_layout(),
-// CHECK-NEXT:         gnu_attribute_cleanup_scope(),
-// CHECK-NEXT:         unsafe { gnu_constructor_total },
-// CHECK-NEXT:         gnu_attribute_target(83),
-// CHECK-NEXT:         gnu_attribute_target(89),
-// CHECK-NEXT:         gnu_attribute_weak(),
-// CHECK-NEXT:         gnu_attribute_decorated(97) + gnu_attribute_flatten(101),
-// CHECK-NEXT:         gnu_attribute_const(103) + gnu_attribute_pure(&value)
-// CHECK-NEXT:             + gnu_attribute_nonnull(&value),
-// CHECK-NEXT:         gnu_attribute_result(107) + gnu_attribute_deprecated(109),
-// CHECK-NEXT:         (unsafe { gnu_attribute_sentinel(113, core::ptr::null_mut::<()>()) })
-// CHECK-NEXT:             + gnu_attribute_returns_twice() + gnu_attribute_leaf(127)
-// CHECK-NEXT:             + gnu_attribute_transparent(
-// CHECK-NEXT:                 __SlateRecord_gnu_attributes_c_19 {
-// CHECK-NEXT:                     integer: 131,
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             ) + unsafe { gnu_common_value } + unsafe { gnu_nocommon_value }
-// CHECK-NEXT:             + unsafe { gnu_section_value }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "format {} {}",
-// CHECK-NEXT:         137i32,
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             gnu_attribute_format(gnu_attribute_format_arg(c"format %d".as_ptr()), 137i32)
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d %d %d %d %d %d %d %d %d\n".as_ptr(),
+// CHECK-NEXT:             gnu_attribute_layout(),
+// CHECK-NEXT:             gnu_attribute_cleanup_scope(),
+// CHECK-NEXT:             gnu_constructor_total,
+// CHECK-NEXT:             gnu_attribute_target(83),
+// CHECK-NEXT:             gnu_attribute_target(89),
+// CHECK-NEXT:             gnu_attribute_weak(),
+// CHECK-NEXT:             gnu_attribute_decorated(97) + gnu_attribute_flatten(101),
+// CHECK-NEXT:             gnu_attribute_const(103) + gnu_attribute_pure(&value)
+// CHECK-NEXT:                 + gnu_attribute_nonnull(&value),
+// CHECK-NEXT:             gnu_attribute_result(107) + gnu_attribute_deprecated(109),
+// CHECK-NEXT:             gnu_attribute_sentinel(113, core::ptr::null_mut::<()>())
+// CHECK-NEXT:                 + gnu_attribute_returns_twice() + gnu_attribute_leaf(127)
+// CHECK-NEXT:                 + gnu_attribute_transparent(
+// CHECK-NEXT:                     __SlateRecord_gnu_attributes_c_19 {
+// CHECK-NEXT:                         integer: 131,
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                 ) + gnu_common_value + gnu_nocommon_value + gnu_section_value,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"format %d %d\n".as_ptr(),
+// CHECK-NEXT:             137i32,
+// CHECK-NEXT:             gnu_attribute_format(gnu_attribute_format_arg(c"format %d".as_ptr()), 137i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

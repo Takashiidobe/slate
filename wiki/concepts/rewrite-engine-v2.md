@@ -51,6 +51,13 @@ conversions and layout remain slate-parser responsibilities.
   buffering (`slate-yar4.82`, fixture `stdio_flush_only_stdout`).
   Keep Windows calls as C calls to preserve text-mode newline translation.
   Clear the format facts before merge compares the resulting Rust bodies.
+- `UnitFacts::c_stdout_pending` is set when C code outside the program, or a
+  unit without flushes, may have left output in C's stdout buffer: no unit
+  defines `main`, or one references a function no unit defines (system headers
+  and known libc functions excepted) or `dlsym`. Lowering then flushes C stdout
+  before each `println!`/`print!`, and a `printf` whose arguments may print
+  stays a C call (bidirectional `stdout_interleave`). `--merge` analyzes one
+  unit at a time, so it combines every unit's `StdoutUse` into `SymbolOwners`.
 - A libc identity needs the known function's header to be the outermost system
   header or the declaring file. bionic's `stdlib.h` includes `stdio.h`, so the
   outermost header alone is not enough.

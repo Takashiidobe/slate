@@ -93,6 +93,7 @@ int main(void) {
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let lib: *mut () = dl_open!(c"./libdep.so".as_ptr() as *mut u8);
 // CHECK-NEXT:     if lib.is_null() {
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         println!("open failed");
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
@@ -117,6 +118,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     if mul_add == None || first_n == None || masked_scale == None || apply == None {
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         println!("resolve failed");
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
@@ -134,6 +136,7 @@ int main(void) {
 // CHECK-NEXT:             r,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("mul_add: {} {} {}", lanes[0], lanes[1], lanes[2]);
 // CHECK-NEXT:     let pg: core::arch::aarch64::svbool_t = unsafe { first_n.unwrap()(3) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

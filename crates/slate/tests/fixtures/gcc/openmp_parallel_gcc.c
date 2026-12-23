@@ -256,9 +256,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let [[V_0]]: i32 = vla_sum(4);
-// CHECK-NEXT:     println!("vla {} {}", vla_sum(3), [[V_0]]);
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"vla %d %d\n".as_ptr(), vla_sum(3), [[V_0]]) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let first: i32 = bump();
 // CHECK-NEXT:     let second: i32 = bump();
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("static {} {}", first, second);
 // CHECK-NEXT:     let mut reached: i32 = 0;
 // CHECK-NEXT:     let __slate_omp_1 = core::ptr::addr_of_mut!(reached);
@@ -272,6 +275,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("goto {}", reached);
 // CHECK-NEXT:     let mut sizes: __SlateAlign16<[i32; 8]> = __SlateAlign16([0i32; 8]);
 // CHECK-NEXT:     let __slate_omp_2 = core::ptr::addr_of_mut!(sizes.0);
@@ -286,6 +290,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "default {} {} {} {} {}",
 // CHECK-NEXT:         sizes.0[0],
@@ -296,7 +301,12 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = team_size(3);
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = team_size(2);
-// CHECK-NEXT:     println!("teams {} {} {}", team_size(1), [[V_3]], [[V_2]]);
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(c"teams %d %d %d\n".as_ptr(), team_size(1), [[V_3]], [[V_2]])
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "hits {} {} {} {}",
 // CHECK-NEXT:         unsafe { global_hits.0[0] },
@@ -315,6 +325,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("if {}", serial);
 // CHECK-NEXT:     let mut p: i32 = 5;
 // CHECK-NEXT:     let mut written: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
@@ -329,6 +340,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "private {} {} {} {} {}",
 // CHECK-NEXT:         p,
@@ -358,6 +370,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "firstprivate {} {} {} {} {} {}",
 // CHECK-NEXT:         f,
@@ -381,6 +394,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("shared {}", shared);
 // CHECK-NEXT:     let mut outer: i32 = 1;
 // CHECK-NEXT:     let __slate_omp_13 = core::ptr::addr_of_mut!(outer);
@@ -404,6 +418,7 @@ int main(void) {
 // CHECK-NEXT:             );
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("nested {}", outer);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

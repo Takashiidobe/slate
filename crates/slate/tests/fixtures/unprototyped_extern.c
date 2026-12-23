@@ -51,16 +51,19 @@ int main() {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     };
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         (-7i32).wrapping_abs(),
-// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d\n".as_ptr(),
+// CHECK-NEXT:             (-7i32).wrapping_abs(),
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i32>, Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
 // CHECK-NEXT:                     absolute,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .unwrap()(-9i32)
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
+// CHECK-NEXT:                 .unwrap()(-9i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %.1f\n".as_ptr(),

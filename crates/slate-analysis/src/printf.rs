@@ -17,6 +17,7 @@ pub(crate) fn analyze(
     module: &ir::Module,
     callees: &HashMap<ir::BindingId, Known>,
     literals: &HashMap<ir::BindingId, Vec<u8>>,
+    c_stdout_pending: bool,
 ) -> HashMap<NodeId, PrintfFormat> {
     struct Calls<'a, 'm> {
         program: &'a Program<'m>,
@@ -24,6 +25,7 @@ pub(crate) fn analyze(
         module: &'a ir::Module,
         callees: &'a HashMap<ir::BindingId, Known>,
         literals: &'a HashMap<ir::BindingId, Vec<u8>>,
+        c_stdout_pending: bool,
         formats: HashMap<NodeId, PrintfFormat>,
     }
 
@@ -55,6 +57,7 @@ pub(crate) fn analyze(
             if !args
                 .iter()
                 .any(|arg| self.program.reads_unaligned_place(self.unit, arg))
+                && !(self.c_stdout_pending && args.iter().any(|arg| may_print(arg, self.callees)))
             {
                 self.formats.insert(call.node.id, plan);
             }
@@ -70,10 +73,39 @@ pub(crate) fn analyze(
         module,
         callees,
         literals,
+        c_stdout_pending,
         formats: HashMap::default(),
     };
     ir::walk_module_ref(module, &mut calls);
     calls.formats
+}
+
+fn may_print(value: &Value, callees: &HashMap<ir::BindingId, Known>) -> bool {
+    struct Calls<'a> {
+        callees: &'a HashMap<ir::BindingId, Known>,
+        found: bool,
+    }
+
+    impl ir::ReadVisitor for Calls<'_> {
+        fn value(&mut self, value: &Value) {
+            if let ValueKind::Call { callee, .. } = &value.node.value {
+                self.found |= match callee {
+                    Callee::Direct(id) => self
+                        .callees
+                        .get(id)
+                        .is_none_or(|known| known.writes_stdout()),
+                    Callee::Indirect(_) => true,
+                };
+            }
+        }
+    }
+
+    let mut calls = Calls {
+        callees,
+        found: false,
+    };
+    ir::walk_value_ref(value, &mut calls);
+    calls.found
 }
 
 fn literal_binding(value: &Value, macro_values: &ir::MacroValues) -> Option<ir::BindingId> {

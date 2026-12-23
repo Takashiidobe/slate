@@ -60,13 +60,17 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let bumped: i32 = unsafe { toplevel_bump() };
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         bumped,
-// CHECK-NEXT:         unsafe { counter },
-// CHECK-NEXT:         unsafe { toplevel_twice(21) },
-// CHECK-NEXT:         add(2, 3)
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d %d %d\n".as_ptr(),
+// CHECK-NEXT:             bumped,
+// CHECK-NEXT:             counter,
+// CHECK-NEXT:             toplevel_twice(21),
+// CHECK-NEXT:             add(2, 3),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

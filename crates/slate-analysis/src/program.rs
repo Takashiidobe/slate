@@ -575,7 +575,7 @@ fn same_prototype(declaration: &ir::Function, definition: &ir::Function) -> bool
         })
 }
 
-fn link_name(function: &ir::Function) -> &str {
+pub(crate) fn link_name(function: &ir::Function) -> &str {
     function
         .symbol
         .asm_name

@@ -64,7 +64,9 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::printf(c"%d %ld %d\n".as_ptr(), p.unwrap()(-3), [[V_1]], [[V_0]])
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", unsafe { pick(1).unwrap()(-7) });
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%d\n".as_ptr(), pick(1).unwrap()(-7)) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

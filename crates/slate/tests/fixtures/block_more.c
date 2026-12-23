@@ -356,18 +356,20 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = unsafe { *__slate_blocks::value(fib) };
-// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d\n".as_ptr(),
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_0:__t[0-9]+]] = *__slate_blocks::value(fib);
 // CHECK-NEXT:                 core::mem::transmute::<*const core::ffi::c_void, Option<unsafe extern "C-unwind" fn(*mut core::ffi::c_void, i32) -> i32>>(
 // CHECK-NEXT:                         __slate_blocks::invoke([[T_0]]),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .unwrap()([[T_0]], 15i32)
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut handlers: __SlateAlign16<[*mut core::ffi::c_void; 3]> = __SlateAlign16(
 // CHECK-NEXT:         [0 as *mut core::ffi::c_void; 3],
 // CHECK-NEXT:     );
@@ -385,20 +387,22 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..3i32 {
-// CHECK-NEXT:         print!(
-// CHECK-NEXT:             "{} ",
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let [[T_1:__t[0-9]+]] = handlers.0[i as usize];
-// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%d ".as_ptr(),
+// CHECK-NEXT:                 {
+// CHECK-NEXT:                     let [[T_1:__t[0-9]+]] = handlers.0[i as usize];
 // CHECK-NEXT:                     core::mem::transmute::<*const core::ffi::c_void, Option<unsafe extern "C-unwind" fn(*mut core::ffi::c_void, i32) -> i32>>(
 // CHECK-NEXT:                             __slate_blocks::invoke([[T_1]]),
 // CHECK-NEXT:                         )
 // CHECK-NEXT:                         .unwrap()([[T_1]], i + 1)
-// CHECK-NEXT:                 }
-// CHECK-NEXT:             }
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let h: handler = handler {
 // CHECK-NEXT:         name: c"neg".as_ptr(),
@@ -421,53 +425,59 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let twice: *mut core::ffi::c_void = compose(make_scaler(2), make_scaler(3));
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = twice;
-// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d\n".as_ptr(),
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_3:__t[0-9]+]] = twice;
 // CHECK-NEXT:                 core::mem::transmute::<*const core::ffi::c_void, Option<unsafe extern "C-unwind" fn(*mut core::ffi::c_void, i32) -> i32>>(
 // CHECK-NEXT:                         __slate_blocks::invoke([[T_3]]),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .unwrap()([[T_3]], 5i32)
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let no_capture: *mut core::ffi::c_void = (core::ptr::addr_of!(__slate_block_5_literal)
 // CHECK-NEXT:         as *const core::ffi::c_void) as *mut core::ffi::c_void;
 // CHECK-NEXT:     let erased: *mut () = no_capture as *mut ();
 // CHECK-NEXT:     let restored: *mut core::ffi::c_void = erased as *mut core::ffi::c_void;
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = restored;
-// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d\n".as_ptr(),
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_4:__t[0-9]+]] = restored;
 // CHECK-NEXT:                 core::mem::transmute::<*const core::ffi::c_void, Option<unsafe extern "C-unwind" fn(*mut core::ffi::c_void) -> i32>>(
 // CHECK-NEXT:                         __slate_blocks::invoke([[T_4]]),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .unwrap()([[T_4]])
-// CHECK-NEXT:             }
-// CHECK-NEXT:         },
-// CHECK-NEXT:         (erased == (no_capture as *mut ())) as i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:             },
+// CHECK-NEXT:             (erased == (no_capture as *mut ())) as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let pick: *mut core::ffi::c_void = if !h.run.is_null() {
 // CHECK-NEXT:         h.run
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         (core::ptr::addr_of!(__slate_block_6_literal) as *const core::ffi::c_void)
 // CHECK-NEXT:             as *mut core::ffi::c_void
 // CHECK-NEXT:     };
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = pick;
-// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d\n".as_ptr(),
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_5:__t[0-9]+]] = pick;
 // CHECK-NEXT:                 core::mem::transmute::<*const core::ffi::c_void, Option<unsafe extern "C-unwind" fn(*mut core::ffi::c_void, i32) -> i32>>(
 // CHECK-NEXT:                         __slate_blocks::invoke([[T_5]]),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .unwrap()([[T_5]], 9i32)
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut sum_byref: core::mem::MaybeUninit<__slate_blocks::Byref<i64>> = core::mem::MaybeUninit::uninit();
 // CHECK-NEXT:     let sum: *mut __slate_blocks::Byref<i64> = unsafe {
 // CHECK-NEXT:         __slate_blocks::byref(core::ptr::addr_of_mut!(sum_byref))
@@ -545,6 +555,7 @@ int main(void) {
 // CHECK-NEXT:                 .unwrap()([[T_7]])
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         unsafe { (*__slate_blocks::value(r#box)).v[0] },

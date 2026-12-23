@@ -55,6 +55,7 @@ pub struct Facts {
     guarded_heap: Vec<GuardedHeap>,
     printf_formats: Vec<HashMap<NodeId, PrintfFormat>>,
     stdout_flushes: Vec<HashSet<NodeId>>,
+    c_stdout_pending: bool,
     heap_statements: HashMap<(UnitId, NodeId), HeapStatement>,
 }
 
@@ -156,6 +157,10 @@ impl<'f> UnitFacts<'f> {
             .is_some_and(|flushes| flushes.contains(&statement_value))
     }
 
+    pub fn c_stdout_pending(&self) -> bool {
+        self.facts.c_stdout_pending
+    }
+
     pub fn identity(&self, function: BindingId) -> FunctionIdentity {
         self.facts
             .identities
@@ -174,6 +179,10 @@ impl<'f> UnitFacts<'f> {
 }
 
 pub fn analyze(program: &Program<'_>) -> Facts {
+    analyze_linked(program, None)
+}
+
+pub fn analyze_linked(program: &Program<'_>, c_stdout_pending: Option<bool>) -> Facts {
     let mut identities = HashMap::new();
     let mut stdarch = HashMap::new();
     for (unit, program_unit) in program.units() {
@@ -237,6 +246,30 @@ pub fn analyze(program: &Program<'_>) -> Facts {
     for binding in unobserved {
         bindings.entry(binding).or_default().padding_unobserved = true;
     }
+    let identity = |key| identities.get(&key).copied().unwrap_or_default();
+    let flushed: Vec<_> = units
+        .par_iter()
+        .map(|&(unit, program_unit)| {
+            stdout::flushed_statements(program_unit.module, |binding| {
+                identity(ProgramBinding { unit, binding })
+            })
+        })
+        .collect();
+    let c_stdout_pending = c_stdout_pending.unwrap_or_else(|| {
+        let uses: Vec<_> = units
+            .iter()
+            .zip(&flushed)
+            .map(|(&(unit, program_unit), flushed)| {
+                stdout::unit_use(
+                    program_unit.module,
+                    flushed.is_some(),
+                    |binding| identity(ProgramBinding { unit, binding }),
+                    |binding| stdarch.contains_key(&ProgramBinding { unit, binding }),
+                )
+            })
+            .collect();
+        stdout::c_stdout_pending(uses.iter())
+    });
     let (representations, unit_results) = rayon::join(
         || stdarch::representation::analyze(program, &stdarch),
         || {
@@ -250,6 +283,9 @@ pub fn analyze(program: &Program<'_>) -> Facts {
                         &identities,
                         &counted_loops[unit.0 as usize],
                         &bindings,
+                        flushed[unit.0 as usize]
+                            .is_some()
+                            .then_some(c_stdout_pending),
                     )
                 })
                 .collect::<Vec<_>>()
@@ -258,11 +294,9 @@ pub fn analyze(program: &Program<'_>) -> Facts {
     let mut block_captures = HashMap::default();
     let mut guarded_heap = Vec::with_capacity(unit_results.len());
     let mut printf_formats = Vec::with_capacity(unit_results.len());
-    let mut stdout_flushes = Vec::with_capacity(unit_results.len());
     for result in unit_results {
         guarded_heap.push(result.guarded_heap);
         printf_formats.push(result.printf_formats);
-        stdout_flushes.push(result.stdout_flushes);
         block_captures.extend(result.block_captures);
         for (binding, local) in result.bindings {
             let entry = bindings
@@ -314,7 +348,8 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         range_indices,
         guarded_heap,
         printf_formats,
-        stdout_flushes,
+        stdout_flushes: flushed.into_iter().map(Option::unwrap_or_default).collect(),
+        c_stdout_pending,
         heap_statements: pointers.heap_statements,
     }
 }
@@ -325,7 +360,6 @@ struct UnitResult {
     block_captures: Vec<((ProgramBinding, BindingId), BindingMutability)>,
     guarded_heap: GuardedHeap,
     printf_formats: HashMap<NodeId, PrintfFormat>,
-    stdout_flushes: HashSet<NodeId>,
 }
 
 fn analyze_unit(
@@ -335,6 +369,7 @@ fn analyze_unit(
     identities: &HashMap<ProgramBinding, FunctionIdentity>,
     loops: &HashMap<BindingId, CountedLoop>,
     global_bindings: &HashMap<ProgramBinding, BindingFacts>,
+    print_macros: Option<bool>,
 ) -> UnitResult {
     let module = program_unit.module;
     let literals = constant_strings::literals(module);
@@ -349,17 +384,12 @@ fn analyze_unit(
         known.buffer_arguments().is_some()
     });
     let known = constant_strings::known_callees(module, identity, |_| true);
-    let flushed = stdout::flushed_statements(module, |binding| {
-        identities
-            .get(&ProgramBinding { unit, binding })
-            .copied()
-            .unwrap_or_default()
-    });
-    let printf_formats = match flushed {
-        Some(_) => printf::analyze(program, unit, module, &known, &literals),
+    let printf_formats = match print_macros {
+        Some(c_stdout_pending) => {
+            printf::analyze(program, unit, module, &known, &literals, c_stdout_pending)
+        }
         None => HashMap::default(),
     };
-    let stdout_flushes = flushed.unwrap_or_default();
     let mut bindings: HashMap<BindingId, BindingFacts> = HashMap::new();
     let mut c_arrays = HashSet::default();
     for function in &module.functions {
@@ -513,6 +543,5 @@ fn analyze_unit(
         block_captures,
         guarded_heap,
         printf_formats,
-        stdout_flushes,
     }
 }
