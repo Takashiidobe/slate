@@ -48,6 +48,18 @@ pub(super) fn is_slate_vector(ty: &rust::Type) -> bool {
     matches!(ty, rust::Type::Generic { name, .. } if name == SLATE_VECTOR)
 }
 
+pub(super) fn vector_parts(ty: &rust::Type) -> Option<(&rust::Type, u64)> {
+    match ty {
+        rust::Type::Generic { name, args } if name == SLATE_VECTOR => {
+            let [lane, rust::Type::Custom(lanes), _] = args.as_slice() else {
+                return None;
+            };
+            Some((lane, lanes.parse().ok()?))
+        }
+        _ => intrinsics::simd_parts(ty),
+    }
+}
+
 pub(super) fn vector_constructor(ty: &rust::Type, method: &str) -> Expr {
     let base = if is_slate_vector(ty) {
         SLATE_VECTOR

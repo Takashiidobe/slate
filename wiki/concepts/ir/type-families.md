@@ -82,6 +82,9 @@ with no oracle.
   rejects them.
 - Storage is `next_power_of_two(lanes * element_size)` for both size and
   alignment (clang's rounding), so lanes can't be recovered from `sizeof`.
+  Alignment is capped at 16 on AArch64, 8 on Arm32, and on x86 Darwin at the
+  translation unit's register width (16, 32 with AVX, 64 with AVX-512F).
+  `target("avx")` on a function does not raise it.
 - Arithmetic is per lane and prints `elementwise=true` with the element's scalar
   contract, except integer lanes always wrap (clang emits no `nsw`). `%`,
   bitwise, and shifts need integer elements.

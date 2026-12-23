@@ -235,7 +235,9 @@
   require further adaptation.
 - SIMD elements: 8/16/32/64-bit integers, f32/f64; 1/2/4/8/16/32/64 lanes.
   Other shapes (i128, f16, odd alignment) use `__slate_vector::__SlateVector<T,
-  N, Align>`; wide `_BitInt` lanes use it with `bitint::BInt`/`BUint` lanes, whose
+  N, Align>`. So do vectors over 16 bytes whose C alignment is below their size
+  (AArch64, Arm32, x86 Darwin without AVX), because rustc aligns `Simd` to its
+  size. They cross into core::arch by transmute; wide `_BitInt` lanes use it with `bitint::BInt`/`BUint` lanes, whose
   operators and the integer `llvm.smax/smin/umax/umin` helpers live in
   `__slate_vector_ops`. Sub-byte `_BitInt` lanes are a barrier.
 - Constant-mask `shuffle` (any result lane count, undef lanes read lane 0) is

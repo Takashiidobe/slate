@@ -723,6 +723,9 @@ impl TargetInfo {
                 TargetFamily::AArch64 if scalable.as_deref() == Some("svbool_t") => 2,
                 TargetFamily::AArch64 => alignment.min(16),
                 TargetFamily::Arm32 => alignment.min(8),
+                TargetFamily::X86 | TargetFamily::X86_64 if self.os == TargetOs::Darwin => {
+                    alignment.min(self.isa.vector_register_bytes() as u32)
+                }
                 TargetFamily::X86 | TargetFamily::X86_64 => alignment,
             };
             return Ok(StorageLayout {

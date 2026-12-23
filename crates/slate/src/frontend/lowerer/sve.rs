@@ -117,11 +117,16 @@ pub(super) fn sve_convert(
         }
         .into());
     };
-    let (lane, lanes) = intrinsics::simd_parts(simd).ok_or_else(|| Construct::Function {
+    let (lane, lanes) = vectors::vector_parts(simd).ok_or_else(|| Construct::Function {
         name: sizeless.to_owned(),
-        detail: "fixed-length SVE conversion without a Simd type".into(),
+        detail: "fixed-length SVE conversion without a vector type".into(),
     })?;
     let lane = lane.clone();
+    let lanes_method = if vectors::is_slate_vector(simd) {
+        "to_array"
+    } else {
+        "as_array"
+    };
     let ptrue = arch_call(&format!("svptrue_b{bits}"), Vec::new());
     let body = if to_sizeless {
         rust::Block {
@@ -133,7 +138,7 @@ pub(super) fn sve_convert(
                     Expr::MethodCall {
                         recv: Box::new(Expr::MethodCall {
                             recv: Box::new(operand),
-                            method: "as_array".into(),
+                            method: lanes_method.into(),
                             args: Vec::new(),
                             unsafe_: rust::Unsafe(false),
                         }),

@@ -1480,14 +1480,16 @@ impl FunctionLowerer<'_, '_> {
                     self.dependencies.slate_vector_ops = true;
                     return Ok(ty);
                 }
-                if let Some(simd) = intrinsics::simd_type(lane.clone(), (*lanes).into()) {
-                    self.dependencies.simd = true;
-                    return Ok(simd);
-                }
-                let (_, alignment) = self
+                let (size, alignment) = self
                     .tables
                     .storage_of(ty)
                     .ok_or_else(|| unsupported_type(ty))?;
+                if (size <= 16 || alignment >= size)
+                    && let Some(simd) = intrinsics::simd_type(lane.clone(), (*lanes).into())
+                {
+                    self.dependencies.simd = true;
+                    return Ok(simd);
+                }
                 let ty = vectors::slate_vector_type(lane, (*lanes).into(), alignment)
                     .ok_or_else(|| unsupported_type(ty))?;
                 self.dependencies.slate_vector = true;
