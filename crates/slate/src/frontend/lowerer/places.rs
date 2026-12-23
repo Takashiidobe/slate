@@ -304,13 +304,33 @@ impl FunctionLowerer<'_, '_> {
             .tables
             .storage_of(&place.ty)
             .is_some_and(|(_, align)| align > 1);
-        if needs_alignment && (self.reduced_place(place) || self.place_in_packed(place)) {
+        if needs_alignment && (self.reduced_place(place) || self.underaligned_member(place)) {
             return Err(Construct::Place {
                 ir: place.to_string(),
             }
             .into());
         }
         Ok(())
+    }
+
+    fn underaligned_member(&self, place: &ir::Place) -> bool {
+        match &place.kind {
+            PlaceKind::Field { base, index, .. } => {
+                let misplaced = matches!(
+                    self.tables.resolve_type(&base.ty),
+                    ir::Type::Defined(id) if matches!(
+                        self.tables.types.get(id).map(|definition| &definition.kind),
+                        Some(ir::TypeDefinitionKind::Record { layout: Some(layout), .. })
+                            if layout.underaligned.get(*index) == Some(&true)
+                    )
+                );
+                misplaced || self.underaligned_member(base)
+            }
+            PlaceKind::Lane { base, .. } | PlaceKind::ComplexPart { base, .. } => {
+                self.underaligned_member(base)
+            }
+            _ => false,
+        }
     }
 
     pub(super) fn reduced_alignment_access(&mut self, place: &ir::Place) -> bool {
