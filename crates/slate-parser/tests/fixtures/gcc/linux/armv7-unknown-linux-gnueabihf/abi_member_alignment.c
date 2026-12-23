@@ -6,7 +6,10 @@ struct __attribute__((aligned(32))) wide { int a : 9; long long : 0; int b; };
 struct __attribute__((aligned(32))) padded { float a; };
 struct __attribute__((packed)) doubles { double a[4]; };
 struct natural { double a[4]; };
+struct __attribute__((aligned(2))) zero { long long a[0]; };
 
+int zero_size(int, struct zero, int);
+int zero_size_stack(int, int, int, int, int, struct zero, int);
 int odd(int, struct bits, int);
 int odd_stack(int, int, int, struct bits, struct bits);
 int raised(int, struct raised);
@@ -62,11 +65,16 @@ int stacked(struct natural, struct natural, float, struct doubles);
 // IR-NEXT:     type @type[[TYPE_natural:[0-9]+]] natural = struct {
 // IR-NEXT:         field0 a: array<f64, 4>;
 // IR-NEXT:     } [size=32, align=8, offsets=[0]];
-// IR-NEXT:     fn %[[VALUE_odd:[0-9]+]] @odd(%[[VALUE0:[0-9]+]] <unnamed>: i32, %[[VALUE1:[0-9]+]] <unnamed>: @type[[TYPE_bits]], %[[VALUE2:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i64>, scalar) -> scalar];
-// IR-NEXT:     fn %[[VALUE_odd_stack:[0-9]+]] @odd_stack(%[[VALUE3:[0-9]+]] <unnamed>: i32, %[[VALUE4:[0-9]+]] <unnamed>: i32, %[[VALUE5:[0-9]+]] <unnamed>: i32, %[[VALUE6:[0-9]+]] <unnamed>: @type[[TYPE_bits]], %[[VALUE7:[0-9]+]] <unnamed>: @type[[TYPE_bits]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, scalar, scalar, coerce<i64>, coerce<i64>) -> scalar];
-// IR-NEXT:     fn %[[VALUE_raised:[0-9]+]] @raised(%[[VALUE8:[0-9]+]] <unnamed>: i32, %[[VALUE9:[0-9]+]] <unnamed>: @type[[TYPE_raised]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i32, i32, i32, i32>) -> scalar];
-// IR-NEXT:     fn %[[VALUE_wide:[0-9]+]] @wide(%[[VALUE10:[0-9]+]] <unnamed>: i32, %[[VALUE11:[0-9]+]] <unnamed>: @type[[TYPE_wide]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i64, i64, i64, i64>) -> scalar];
-// IR-NEXT:     fn %[[VALUE_padded:[0-9]+]] @padded(%[[VALUE12:[0-9]+]] <unnamed>: f64, %[[VALUE13:[0-9]+]] <unnamed>: @type[[TYPE_padded]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i32, i32, i32, i32, i32, i32, i32, i32>) -> scalar];
-// IR-NEXT:     fn %[[VALUE_stacked:[0-9]+]] @stacked(%[[VALUE14:[0-9]+]] <unnamed>: @type[[TYPE_natural]], %[[VALUE15:[0-9]+]] <unnamed>: @type[[TYPE_natural]], %[[VALUE16:[0-9]+]] <unnamed>: f32, %[[VALUE17:[0-9]+]] <unnamed>: @type[[TYPE_doubles]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(native_c, native_c, scalar, arm_vfp_stack<unused=0>) -> scalar];
+// IR-NEXT:     type @type[[TYPE_zero:[0-9]+]] zero = struct {
+// IR-NEXT:         field0 a: array<i64, 0>;
+// IR-NEXT:     } [size=0, align=8, offsets=[0]];
+// IR-NEXT:     fn %[[VALUE_zero_size:[0-9]+]] @zero_size(%[[VALUE0:[0-9]+]] <unnamed>: i32, %[[VALUE1:[0-9]+]] <unnamed>: @type[[TYPE_zero]], %[[VALUE2:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [abi=aapcs32_hard_float skipped_registers=1 before=1(scalar, native_c, scalar) -> scalar];
+// IR-NEXT:     fn %[[VALUE_zero_size_stack:[0-9]+]] @zero_size_stack(%[[VALUE3:[0-9]+]] <unnamed>: i32, %[[VALUE4:[0-9]+]] <unnamed>: i32, %[[VALUE5:[0-9]+]] <unnamed>: i32, %[[VALUE6:[0-9]+]] <unnamed>: i32, %[[VALUE7:[0-9]+]] <unnamed>: i32, %[[VALUE8:[0-9]+]] <unnamed>: @type[[TYPE_zero]], %[[VALUE9:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [abi=aapcs32_hard_float skipped_registers=1 before=5(scalar, scalar, scalar, scalar, scalar, native_c, scalar) -> scalar];
+// IR-NEXT:     fn %[[VALUE_odd:[0-9]+]] @odd(%[[VALUE10:[0-9]+]] <unnamed>: i32, %[[VALUE11:[0-9]+]] <unnamed>: @type[[TYPE_bits]], %[[VALUE12:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i64>, scalar) -> scalar];
+// IR-NEXT:     fn %[[VALUE_odd_stack:[0-9]+]] @odd_stack(%[[VALUE13:[0-9]+]] <unnamed>: i32, %[[VALUE14:[0-9]+]] <unnamed>: i32, %[[VALUE15:[0-9]+]] <unnamed>: i32, %[[VALUE16:[0-9]+]] <unnamed>: @type[[TYPE_bits]], %[[VALUE17:[0-9]+]] <unnamed>: @type[[TYPE_bits]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, scalar, scalar, coerce<i64>, coerce<i64>) -> scalar];
+// IR-NEXT:     fn %[[VALUE_raised:[0-9]+]] @raised(%[[VALUE18:[0-9]+]] <unnamed>: i32, %[[VALUE19:[0-9]+]] <unnamed>: @type[[TYPE_raised]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i32, i32, i32, i32>) -> scalar];
+// IR-NEXT:     fn %[[VALUE_wide:[0-9]+]] @wide(%[[VALUE20:[0-9]+]] <unnamed>: i32, %[[VALUE21:[0-9]+]] <unnamed>: @type[[TYPE_wide]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i64, i64, i64, i64>) -> scalar];
+// IR-NEXT:     fn %[[VALUE_padded:[0-9]+]] @padded(%[[VALUE22:[0-9]+]] <unnamed>: f64, %[[VALUE23:[0-9]+]] <unnamed>: @type[[TYPE_padded]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(scalar, coerce<i32, i32, i32, i32, i32, i32, i32, i32>) -> scalar];
+// IR-NEXT:     fn %[[VALUE_stacked:[0-9]+]] @stacked(%[[VALUE24:[0-9]+]] <unnamed>: @type[[TYPE_natural]], %[[VALUE25:[0-9]+]] <unnamed>: @type[[TYPE_natural]], %[[VALUE26:[0-9]+]] <unnamed>: f32, %[[VALUE27:[0-9]+]] <unnamed>: @type[[TYPE_doubles]]) -> i32 [linkage=external] [abi=aapcs32_hard_float(native_c, native_c, scalar, arm_vfp_stack<unused=0>) -> scalar];
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

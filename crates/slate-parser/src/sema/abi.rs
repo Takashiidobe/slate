@@ -941,6 +941,15 @@ impl<'a> AbiClassifier<'a> {
                 continue;
             }
             if words == 0 {
+                let position = if core < 4 { &mut core } else { &mut stack };
+                let skipped = position.next_multiple_of(align) - *position;
+                *position += skipped;
+                if skipped > 0 {
+                    skips.push(SkippedRegisters {
+                        argument: index as u32,
+                        count: skipped as u8,
+                    });
+                }
                 continue;
             }
             let start = core.next_multiple_of(align);
@@ -2147,6 +2156,20 @@ impl<'a> AbiClassifier<'a> {
             }
             Type::Array {
                 element,
+                length: Some(0),
+            } if view == LeafView::C => {
+                let Some(class) = self.sysv_unsized_class(element, offset)? else {
+                    return Ok(false);
+                };
+                leaves.push(SysvLeaf {
+                    offset,
+                    size: 0,
+                    kind: SysvLeafKind::Unsized(class),
+                    erased,
+                });
+            }
+            Type::Array {
+                element,
                 length: Some(length),
             } => {
                 let element_size = self
@@ -2219,6 +2242,35 @@ impl<'a> AbiClassifier<'a> {
             | Type::Function { .. } => return Ok(false),
         }
         Ok(true)
+    }
+
+    // gcc classifies the element when the array starts inside an eightbyte, clang checks its alignment
+    fn sysv_unsized_class(
+        &self,
+        element: &Type,
+        offset: u64,
+    ) -> Result<Option<SysvClass>, ResolveError> {
+        let layout = self.types.qualified_storage(element.clone(), false)?;
+        if !self.types.flavor().is_gcc() {
+            let aligned = offset.is_multiple_of(layout.alignment_bytes.into());
+            return Ok(Some(if aligned {
+                SysvClass::NoClass
+            } else {
+                SysvClass::Memory
+            }));
+        }
+        if offset.is_multiple_of(8) {
+            return Ok(Some(SysvClass::NoClass));
+        }
+        if offset % 8 + layout.size_bytes > 16 {
+            return Ok(Some(SysvClass::Memory));
+        }
+        let mut leaves = Vec::new();
+        if !self.sysv_leaves(element, offset, LeafView::C, &mut leaves)? {
+            return Ok(None);
+        }
+        Ok(sysv_word_classes(&leaves, offset + layout.size_bytes)
+            .map(|classes| classes[(offset / 8) as usize]))
     }
 
     fn natural_align(&self, ty: &Type) -> Option<u64> {
@@ -2536,6 +2588,7 @@ enum SysvLeafKind {
     Integer,
     BitField,
     Float(FloatType),
+    Unsized(SysvClass),
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -2601,18 +2654,21 @@ fn aapcs_record(
     }
 }
 
-fn sysv_classify(leaves: &[SysvLeaf], size: u64, result: bool) -> Option<SysvShape> {
+fn sysv_word_classes(leaves: &[SysvLeaf], size: u64) -> Option<Vec<SysvClass>> {
     let words = size.div_ceil(8) as usize;
     let mut classes = vec![SysvClass::NoClass; words];
     for leaf in leaves {
         let natural = match leaf.kind {
             _ if leaf.erased => 1,
-            SysvLeafKind::BitField => 1,
+            SysvLeafKind::BitField | SysvLeafKind::Unsized(_) => 1,
             SysvLeafKind::Float(FloatType::F80) => 16,
             _ => leaf.size.max(1),
         };
-        if leaf.offset % natural != 0 {
-            return Some(SysvShape::Memory);
+        if leaf.offset % natural != 0 || leaf.kind == SysvLeafKind::Unsized(SysvClass::Memory) {
+            return Some(vec![SysvClass::Memory; words]);
+        }
+        if leaf.kind == SysvLeafKind::Unsized(SysvClass::NoClass) {
+            continue;
         }
         let first = (leaf.offset / 8) as usize;
         let last = ((leaf.offset + leaf.size).div_ceil(8) as usize).max(first + 1);
@@ -2623,12 +2679,19 @@ fn sysv_classify(leaves: &[SysvLeaf], size: u64, result: bool) -> Option<SysvSha
             SysvLeafKind::Float(FloatType::F80) => vec![SysvClass::X87, SysvClass::X87Up],
             SysvLeafKind::Float(_) if leaf.size == 16 => vec![SysvClass::Sse, SysvClass::SseUp],
             SysvLeafKind::Float(_) => vec![SysvClass::Sse],
+            SysvLeafKind::Unsized(class) => vec![class],
         };
         for (index, class) in pieces.into_iter().enumerate() {
             let slot = classes.get_mut(first + index)?;
             *slot = slot.merge(class);
         }
     }
+    Some(classes)
+}
+
+fn sysv_classify(leaves: &[SysvLeaf], size: u64, result: bool) -> Option<SysvShape> {
+    let mut classes = sysv_word_classes(leaves, size)?;
+    let words = classes.len();
     for index in 0..words {
         let previous = index.checked_sub(1).map(|previous| classes[previous]);
         match classes[index] {
@@ -2648,12 +2711,15 @@ fn sysv_classify(leaves: &[SysvLeaf], size: u64, result: bool) -> Option<SysvSha
         let start = index as u64 * 8;
         let in_word: Vec<&SysvLeaf> = leaves
             .iter()
-            .filter(|leaf| leaf.offset < start + 8 && leaf.offset + leaf.size > start)
+            .filter(|leaf| {
+                leaf.size > 0 && leaf.offset < start + 8 && leaf.offset + leaf.size > start
+            })
             .collect();
         match class {
             SysvClass::Integer => {
                 chunks.push(AbiChunk::Integer(sysv_integer_bits(&in_word, start, size)))
             }
+            SysvClass::Sse if in_word.is_empty() => chunks.push(AbiChunk::Float(FloatType::F64)),
             SysvClass::Sse => chunks.push(sysv_sse_chunk(&in_word)?),
             SysvClass::X87 => chunks.push(AbiChunk::Float(FloatType::F80)),
             SysvClass::NoClass | SysvClass::SseUp | SysvClass::X87Up | SysvClass::Memory => {}

@@ -94,6 +94,7 @@ over-aligned; `win64` records) agrees:
 | record containing a non-zero-length `_Atomic` field, clang (and non-gcc for HFA)            | `sysv64`, `aapcs64`, `win_arm64`, `aapcs32_hard_float`                           | `byval`/`sret` on `sysv64`; non-HFA on AAPCS             |
 | flexible array member, also through a record member, clang and msvc (gcc agrees with rustc) | `sysv64` (≤ 16 bytes), `win64` (1/2/4/8 bytes)                                   | `byval`/`byref` + `sret`                                 |
 | zero-length or flexible array in an otherwise homogeneous float record                      | `aapcs64`, `win_arm64`, `aapcs32_hard_float`                                     | integer pieces or indirect result                        |
+| zero-length array that starts inside an eightbyte, or at a misaligned offset                | `sysv64`                                                                         | SysV eightbyte classes, or `byval`/`sret`                |
 | `__bf16`, `long double` members setting the register class                                  | `sysv64`                                                                         | SysV eightbyte classes                                   |
 | `_Float16`, `__bf16`, `long double`, `__float128` members setting the register class        | `aapcs64`, `win_arm64`                                                           | HFA                                                      |
 | record whose members and own alignment fall on different sides of 8                         | `aapcs32`, `aapcs32_hard_float`                                                  | `coerce<i32, ...>` or `coerce<i64, ...>`                 |
@@ -119,6 +120,12 @@ over-aligned; `win64` records) agrees:
   aligned integers, while C sends the unaligned member to memory
   (`RecordLayout::needs_byte_members`, `LeafView::RustErased`).
 - Fixtures: `tests/fixtures/*/*/*/abi_rust_divergence.c`.
+- On `sysv64`, gcc gives a zero-length array the class of its element unless it
+  starts at a multiple of 8, so `struct { float a; int b[0]; float c; }` is
+  passed in `rdi`. A misaligned element, or one that ends past the second
+  eightbyte, sends the record to memory. clang ignores the array unless its
+  offset is misaligned for the element, which sends the record to memory
+  (`sysv_unsized_class`, bidirectional `sysv_zero_length_members`).
 - Lowering of `sysv64` records: `byval`/`sret` becomes
   `slate_support::SysvMemory{align}<[u8; size - 3]>`, a same-size wrapper
   around a packed `(u8, u16, [u8; N])`. rustc sends an unaligned non-ZST member
@@ -186,6 +193,10 @@ over-aligned; `win64` records) agrees:
   so an odd word count prints `coerce<i32, ...>` plus the core registers or stack
   words gcc skips, as `skipped_registers=K before=I` (`arm_core_skips`,
   bidirectional `arm_gcc_argument_words`). It may repeat.
+- A zero-size record takes no register, but gcc still rounds the next core
+  register or stack word to a pair when its members are 8-aligned
+  (`long long a[0]`). This also prints `skipped_registers`. clang ignores such an
+  argument (bidirectional `arm_zero_size_arguments`).
 - rustc puts each half of a `_Float16` record in the first free VFP register.
   gcc needs a consecutive run. When a run starts above a free register,
   `vfp_order=[0, unused, 1]` lists what each register run holds. Lowering puts
