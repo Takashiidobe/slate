@@ -11,6 +11,7 @@ mod float;
 mod intrinsics;
 mod library;
 mod memory;
+mod seh;
 mod sequencing;
 mod symbols;
 mod varargs;
@@ -462,6 +463,7 @@ enum Flow {
     Break(BindingId),
     Continue(BindingId),
     Goto(BindingId),
+    Leave(BindingId),
     Return(Option<Val>),
 }
 
@@ -796,6 +798,8 @@ pub struct Interpreter<'m> {
     memory_dirty: bool,
     cleanups: Vec<&'m Statement>,
     frame: Frame,
+    callers: Vec<Frame>,
+    seh: seh::SehState<'m>,
     fuel: u64,
     depth: u32,
     initial_rounding: Round,
@@ -835,6 +839,8 @@ impl<'m> Interpreter<'m> {
             memory_dirty: false,
             cleanups: Vec::new(),
             frame: Frame::default(),
+            callers: Vec::new(),
+            seh: seh::SehState::default(),
             fuel: FUEL,
             depth: 0,
             initial_rounding: Round::NearestTiesToEven,
@@ -1143,6 +1149,7 @@ impl<'m> Interpreter<'m> {
         self.fuel = FUEL;
         self.depth = 0;
         self.counter = 0;
+        self.seh = seh::SehState::default();
         self.rounding_mode = self.initial_rounding;
         self.cleanups.clear();
         self.closures.clear();
@@ -1501,6 +1508,7 @@ impl<'m> Interpreter<'m> {
         frame.locals.extend(environment.locals);
         frame.extents.extend(environment.extents);
         let caller = std::mem::replace(&mut self.frame, frame);
+        self.callers.push(caller);
         let result = (|| {
             if let Some(o) = obs.as_deref_mut() {
                 o.on_call_enter();
@@ -1554,6 +1562,7 @@ impl<'m> Interpreter<'m> {
         self.free_varargs();
         self.free_allocas();
         self.frame.free_all(&mut self.memory);
+        let caller = self.callers.pop().unwrap_or_default();
         frame = std::mem::replace(&mut self.frame, caller);
         self.frame_pool.push(frame);
         match result? {
@@ -1590,6 +1599,7 @@ impl<'m> Interpreter<'m> {
             Flow::Break(_) | Flow::Continue(_) => {
                 unsupported(format!("break or continue out of @{}", function.name))
             }
+            Flow::Leave(_) => unsupported("__leave out of a function"),
             Flow::Goto(label) => Err(Stop::Ub {
                 kind: UbKind::InvalidPointer,
                 at: Site {
@@ -1689,9 +1699,11 @@ impl<'m> Interpreter<'m> {
     ) -> ValOutcome {
         match self.block(&evaluation.statements, obs)? {
             Flow::Next => self.eval_val(&evaluation.value, obs),
-            Flow::Break(_) | Flow::Continue(_) | Flow::Goto(_) | Flow::Return(_) => {
-                unsupported("control flow out of an evaluation")
-            }
+            Flow::Break(_)
+            | Flow::Continue(_)
+            | Flow::Goto(_)
+            | Flow::Leave(_)
+            | Flow::Return(_) => unsupported("control flow out of an evaluation"),
         }
     }
 
@@ -2489,6 +2501,7 @@ impl<'m> Interpreter<'m> {
                     if let flow @ (Flow::Break(_)
                     | Flow::Continue(_)
                     | Flow::Goto(_)
+                    | Flow::Leave(_)
                     | Flow::Return(_)) = self.block(init, obs)?
                     {
                         return Ok(flow);
@@ -2541,6 +2554,7 @@ impl<'m> Interpreter<'m> {
                     if let flow @ (Flow::Break(_)
                     | Flow::Continue(_)
                     | Flow::Goto(_)
+                    | Flow::Leave(_)
                     | Flow::Return(_)) = self.block(init, obs)?
                     {
                         if let Some(o) = obs.as_deref_mut() {
@@ -2578,6 +2592,7 @@ impl<'m> Interpreter<'m> {
                     if let flow @ (Flow::Break(_)
                     | Flow::Continue(_)
                     | Flow::Goto(_)
+                    | Flow::Leave(_)
                     | Flow::Return(_)) = self.block(init, obs)?
                     {
                         return Ok(flow);
@@ -2616,7 +2631,8 @@ impl<'m> Interpreter<'m> {
                 Ok(Flow::Goto(label))
             }
             Statement::Asm(_) => unsupported("asm"),
-            Statement::SehTry { .. } | Statement::SehLeave(_) => unsupported("seh"),
+            Statement::SehTry { id, body, handler } => self.seh_try(*id, body, handler, obs),
+            Statement::SehLeave(id) => Ok(Flow::Leave(*id)),
             Statement::Defer(_) => {
                 self.register_cleanup(&statement.value);
                 Ok(Flow::Next)
@@ -3854,6 +3870,10 @@ impl<'m> Interpreter<'m> {
                     .iter()
                     .map(|argument| self.require_val(argument, obs))
                     .collect::<Result<Vec<_>, _>>()?;
+                if function.body.is_none() && function.name == "RaiseException" {
+                    self.raise_exception(&args, &site(value, "RaiseException"), obs)?;
+                    return Ok(None);
+                }
                 if function.body.is_none()
                     && let Some(result) = self.builtin(value, function, arguments, &args)
                 {
@@ -4106,7 +4126,7 @@ impl<'m> Interpreter<'m> {
                     width,
                 })))
             }
-            ValueKind::Seh(_) => unsupported("seh"),
+            ValueKind::Seh(intrinsic) => self.seh_value(value, *intrinsic),
             ValueKind::VaArg {
                 list, convention, ..
             } => self.va_arg(value, list, *convention, obs),

@@ -416,7 +416,12 @@ impl<'m> Interpreter<'m> {
         Ok(new)
     }
 
-    fn read_bytes(&mut self, pointer: Pointer, size: u64, at: &Site) -> Result<Vec<Byte>, Stop> {
+    pub(super) fn read_bytes(
+        &mut self,
+        pointer: Pointer,
+        size: u64,
+        at: &Site,
+    ) -> Result<Vec<Byte>, Stop> {
         if size == 0 {
             return Ok(Vec::new());
         }
@@ -427,7 +432,12 @@ impl<'m> Interpreter<'m> {
             .to_vec())
     }
 
-    fn write_bytes(&mut self, pointer: Pointer, bytes: &[Byte], at: &Site) -> Result<(), Stop> {
+    pub(super) fn write_bytes(
+        &mut self,
+        pointer: Pointer,
+        bytes: &[Byte],
+        at: &Site,
+    ) -> Result<(), Stop> {
         if bytes.is_empty() {
             return Ok(());
         }

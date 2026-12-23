@@ -108,6 +108,8 @@ pub enum Stop {
     Unspecified(String),
     #[error("{0}")]
     Exit(ExitStatus),
+    #[error("unwinding for exception {code:#010x}")]
+    Unwind { target: usize, code: u32 },
     #[error("out of fuel")]
     OutOfFuel,
 }
@@ -116,6 +118,7 @@ pub enum Stop {
 pub enum ExitStatus {
     Abort,
     Code(i32),
+    Exception(u32),
 }
 
 impl fmt::Display for ExitStatus {
@@ -123,6 +126,7 @@ impl fmt::Display for ExitStatus {
         match self {
             Self::Abort => f.write_str("abort"),
             Self::Code(code) => write!(f, "exit {code}"),
+            Self::Exception(code) => write!(f, "unhandled exception {code:#010x}"),
         }
     }
 }
@@ -137,7 +141,11 @@ impl Stop {
     pub(crate) fn location(&self) -> Option<Loc> {
         match self {
             Self::Ub { at, .. } | Self::Trap { at } => at.loc,
-            Self::Unsupported(_) | Self::Unspecified(_) | Self::Exit(_) | Self::OutOfFuel => None,
+            Self::Unsupported(_)
+            | Self::Unspecified(_)
+            | Self::Exit(_)
+            | Self::Unwind { .. }
+            | Self::OutOfFuel => None,
         }
     }
 }
@@ -150,6 +158,7 @@ impl Diagnostic for Stop {
             Self::Unsupported(_) => "slate_fuzz::unsupported",
             Self::Unspecified(_) => "slate_fuzz::unspecified",
             Self::Exit(_) => "slate_fuzz::exit",
+            Self::Unwind { .. } => "slate_fuzz::unwind",
             Self::OutOfFuel => "slate_fuzz::out_of_fuel",
         }))
     }

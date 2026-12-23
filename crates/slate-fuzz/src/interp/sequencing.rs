@@ -69,6 +69,10 @@ impl SequencingState {
         saved
     }
 
+    pub(super) fn depth(&self) -> usize {
+        self.active.len()
+    }
+
     pub(super) fn leave(&mut self, saved: usize) {
         self.active.truncate(saved);
     }

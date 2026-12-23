@@ -148,6 +148,11 @@ to any other function without a body is `unsupported`. `abort()` and `exit(3)`
 print `abort` and `exit 3`; `refine` compares the status and the trace of
 volatile, atomic and external events before it.
 
+`RaiseException` is the only source of structured exceptions. A null dereference
+or a division by zero inside `__try` is still `ub`, and no filter sees it. An
+exception that no filter accepts prints `unhandled exception 0x...`. The
+`CONTEXT` record and `ExceptionAddress` are uninitialized.
+
 ## Refinement checker
 
 `slate-fuzz refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`
