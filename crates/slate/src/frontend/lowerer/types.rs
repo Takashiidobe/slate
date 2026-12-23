@@ -556,9 +556,6 @@ impl FunctionLowerer<'_, '_> {
                 _ => Err(unsupported_record(name, "layout")),
             };
         };
-        if layout.reverse_order.is_some() {
-            return Err(unsupported_record(name, "reverse scalar storage order"));
-        }
         let pack = self.record_pack(name, fields, layout)?;
         let byte_layout = layout.needs_byte_members(fields, |ty| {
             self.tables.storage_of(ty).map(|(_, align)| align)
@@ -877,7 +874,7 @@ impl FunctionLowerer<'_, '_> {
         let natural = matches!(storage.size, 1 | 2 | 4 | 8 | 16)
             && storage.offset.is_multiple_of(storage.size)
             && storage.size <= layout.align;
-        if has_wide_member || !natural {
+        if has_wide_member || !natural || layout.reverse_order.is_some() {
             return self.lower_byte_bit_unit(id, name, fields, layout, unit);
         }
         let prim = match storage.size {
@@ -966,6 +963,7 @@ impl FunctionLowerer<'_, '_> {
         unit: usize,
     ) -> Result<(rust::Type, u64)> {
         let storage = &layout.bit_units[unit];
+        let big = layout.reverse_order == Some(Endian::Big);
         let wrapper = format!("__SlateBits{}U{unit}", id.0);
         let unit_type = rust::Type::Custom(format!("{BIT_UNIT_MODULE}::{wrapper}"));
         let literal = |value: u64| Expr::Value(rust::RustValue::U128(u128::from(value)));
@@ -1003,6 +1001,10 @@ impl FunctionLowerer<'_, '_> {
             };
             let value = || Expr::var("value".into());
             let (getter, setter) = if self.tables.wide_int(&field.ty).is_some() {
+                if big {
+                    return Err(unsupported_record(name, "reverse-order wide bit-field")
+                        .at(Site::of(field)));
+                }
                 let type_name = crate::backend::codegen::type_to_string(&member_type);
                 (
                     call(
@@ -1025,10 +1027,11 @@ impl FunctionLowerer<'_, '_> {
                     Prim::I8 | Prim::I16 | Prim::I32 | Prim::I64 | Prim::I128 | Prim::Isize
                 );
                 let loaded = call(
-                    if signed {
-                        "bitint::load_bits_signed"
-                    } else {
-                        "bitint::load_bits"
+                    match (big, signed) {
+                        (false, false) => "bitint::load_bits",
+                        (false, true) => "bitint::load_bits_signed",
+                        (true, false) => "bitint::load_bits_be",
+                        (true, true) => "bitint::load_bits_be_signed",
                     },
                     vec![bytes(false)],
                 );
@@ -1042,7 +1045,14 @@ impl FunctionLowerer<'_, '_> {
                     Expr::cast(loaded, rust::Type::Prim(prim))
                 };
                 let setter = Expr::Call {
-                    func: Box::new(Expr::var("bitint::store_bits".into())),
+                    func: Box::new(Expr::var(
+                        if big {
+                            "bitint::store_bits_be"
+                        } else {
+                            "bitint::store_bits"
+                        }
+                        .into(),
+                    )),
                     args: vec![
                         bytes(true),
                         literal(start),

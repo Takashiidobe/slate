@@ -2,7 +2,7 @@ use super::*;
 
 const COMPLEX: &str = "num_complex::Complex";
 
-fn complex_literal(re: Expr, im: Expr) -> Expr {
+pub(super) fn complex_literal(re: Expr, im: Expr) -> Expr {
     Expr::StructLit {
         name: COMPLEX.into(),
         fields: vec![("re".into(), re), ("im".into(), im)],

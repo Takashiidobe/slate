@@ -859,6 +859,7 @@ impl Context {
                 (NumericType::Integer { .. }, UnaryArithOp::Neg) => ArithSema::Integer {
                     overflow: Overflow::Wrap,
                 },
+                (NumericType::Integer { .. }, UnaryArithOp::ByteSwap) => ArithSema::Exact,
             };
             return Ok((
                 operand.ty.clone(),
@@ -915,7 +916,9 @@ impl Context {
             return self.unary_value(arith, operand, semantics);
         }
         let semantics = match (numeric(&operand)?, arith) {
-            (NumericType::Float(_), UnaryArithOp::Neg) => ArithSema::Exact,
+            (NumericType::Float(_), UnaryArithOp::Neg) | (_, UnaryArithOp::ByteSwap) => {
+                ArithSema::Exact
+            }
             (NumericType::Float(_), UnaryArithOp::Not) => {
                 return Err(ResolveError::Internal("invalid operand"));
             }

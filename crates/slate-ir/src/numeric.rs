@@ -589,6 +589,7 @@ impl fmt::Display for ArithOp {
 pub enum UnaryArithOp {
     Neg,
     Not,
+    ByteSwap,
 }
 
 impl fmt::Display for UnaryArithOp {
@@ -596,6 +597,7 @@ impl fmt::Display for UnaryArithOp {
         f.write_str(match self {
             Self::Neg => "neg",
             Self::Not => "not",
+            Self::ByteSwap => "bswap",
         })
     }
 }

@@ -1246,7 +1246,7 @@ impl<'a> Parser<'a> {
                     },
                 )
             }
-            "neg" | "not" => {
+            "neg" | "not" | "bswap" => {
                 let ty = self.type_argument()?;
                 let attributes = self.simple_attributes()?;
                 let semantics = self.arith_semantics(&attributes)?;
@@ -1255,10 +1255,10 @@ impl<'a> Parser<'a> {
                 make(
                     ty,
                     ValueKind::Unary {
-                        op: if word == "neg" {
-                            UnaryArithOp::Neg
-                        } else {
-                            UnaryArithOp::Not
+                        op: match word {
+                            "neg" => UnaryArithOp::Neg,
+                            "not" => UnaryArithOp::Not,
+                            _ => UnaryArithOp::ByteSwap,
                         },
                         operand: Box::new(operand),
                         semantics,

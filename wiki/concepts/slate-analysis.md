@@ -7,6 +7,7 @@
 - [Transform stage](#transform-stage)
   - [Pass scopes](#pass-scopes)
   - [Debug asserts](#debug-asserts)
+  - [Storage order](#storage-order)
   - [Const-fold](#const-fold)
   - [Truth canonicalization](#truth-canonicalization)
   - [Truth locals](#truth-locals)
@@ -217,6 +218,31 @@ hook because it reads callee bodies, which `PassContext` does not have.
   build.
 
 Fixture: `fixtures.transforms/debug-asserts/effects.c`.
+
+### Storage order
+
+`storage-order` (`transform/storage_order.rs`, `slate-78pa.14`) runs in
+`Slot::BeforeMacroKeep`. For records with `RecordLayout::reverse_order` it makes
+every byte swap an explicit `bswap<T>`, so no later pass, fact, or lowering has
+to know the order of a scalar member:
+
+- `read<T>(p)` becomes `bswap<T>(read<T>(p))`, `write<T>(p, v)` becomes
+  `write<T>(p, bswap<T>(v))`. In an `update`, `old<T>` and the computation are
+  each swapped, and so is a result that is used.
+- Members of a record aggregate are swapped, through nested arrays, and so are the units of a
+  wide string literal. A zero is left as it is.
+- `complex` swaps as one `bswap<complex<T>>`; lowering swaps each part.
+- One-byte scalars, pointers, vectors, and records are not swapped.
+- The value in C's terms keeps its `NodeId` and the swapped one gets a new id, so
+  macro wraps and `Module::c_types` still describe the C value.
+- Bit-fields are not rewritten. `lower_byte_bit_unit` reads `reverse_order` and
+  emits accessors over `bitint::load_bits_be` and `store_bits_be`.
+- Lowering spells `bswap` as `swap_bytes`, through `to_bits` and `from_bits` for
+  floats. `f80`, decimal, `bf16`, and `_BitInt` types whose width is not their
+  storage size are barriers, and so are bit-fields wider than 64 bits.
+
+Fixtures: `fixtures.transforms/storage-order/`,
+`fixtures/gcc/scalar_storage_order*.c`.
 
 ### Const-fold
 

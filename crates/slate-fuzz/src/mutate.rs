@@ -224,7 +224,7 @@ fn default_unary_sema(rng: &mut Rng, op: UnaryArithOp) -> ArithSema {
         UnaryArithOp::Neg => ArithSema::Integer {
             overflow: *rng.pick(&[Overflow::Undefined, Overflow::Wrap, Overflow::Trap]),
         },
-        UnaryArithOp::Not => ArithSema::Exact,
+        UnaryArithOp::Not | UnaryArithOp::ByteSwap => ArithSema::Exact,
     }
 }
 
@@ -1274,7 +1274,7 @@ fn mutate_value_once(
                 0 => {
                     *op = match *op {
                         UnaryArithOp::Neg => UnaryArithOp::Not,
-                        UnaryArithOp::Not => UnaryArithOp::Neg,
+                        UnaryArithOp::Not | UnaryArithOp::ByteSwap => UnaryArithOp::Neg,
                     };
                     *semantics = default_unary_sema(rng, *op);
                     true

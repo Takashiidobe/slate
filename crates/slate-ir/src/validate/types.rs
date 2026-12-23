@@ -247,6 +247,7 @@ impl Check<'_> {
                     || match op {
                         UnaryArithOp::Not => !integral(ty) && !matches!(ty, Complex(_)),
                         UnaryArithOp::Neg => !number(ty),
+                        UnaryArithOp::ByteSwap => false,
                     }
                 {
                     self.fail(id, format!("invalid {op} operand {} for {ty}", operand.ty))

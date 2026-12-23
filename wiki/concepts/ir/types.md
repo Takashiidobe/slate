@@ -394,6 +394,15 @@ big-endian|little-endian|default` before it (the attribute wins).
   significant bit of the first byte when `order=big`, and from the least
   significant when `order=little`.
 - Values and initializers are in value order: `field0 = const<i32>(1)` is 1.
+- Match gcc except where its result is a bug. Two known ones, measured on 16.2.1
+  at `-O0` to `-O2`, are not reproduced: a wide string literal initializing an
+  array member is stored unswapped, so `u"a"` reads back as `0x6100`
+  ([PR 129277](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=129277)); and a
+  static initializer swaps the elements of a vector member, so 1 reads back as
+  `0x1000000`, while run-time stores do not.
+- `slate-analysis` makes each swap an explicit `bswap<T>`
+  ([storage-order](../slate-analysis.md#storage-order)). Sema never emits
+  `bswap`.
 - Taking the address of a scalar member or element is an error, so no
   `addr_of` names reverse-order storage. An array member still decays; gcc warns,
   and an access through the resulting pointer is not swapped.

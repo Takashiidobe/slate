@@ -192,7 +192,11 @@ pub const fn load_bits(bytes: &[u8], start: usize, width: usize) -> u128 {
 
 #[inline(always)]
 pub const fn load_bits_signed(bytes: &[u8], start: usize, width: usize) -> i128 {
-    let value = load_bits(bytes, start, width);
+    extend_bits(load_bits(bytes, start, width), width)
+}
+
+#[inline(always)]
+const fn extend_bits(value: u128, width: usize) -> i128 {
     if width == 0 || width >= 128 {
         return value as i128;
     }
@@ -223,6 +227,49 @@ pub const fn store_bits(bytes: &mut [u8], start: usize, width: usize, value: u12
     while index < len {
         bytes[first + index] = window[index];
         index += 1;
+    }
+}
+
+/// Bits are numbered from the most significant bit of the first byte.
+#[inline(always)]
+pub const fn load_bits_be(bytes: &[u8], start: usize, width: usize) -> u128 {
+    let mut value = 0u128;
+    let mut offset = 0;
+    while offset < width {
+        let bit = start + offset;
+        let available = 8 - bit % 8;
+        let taken = if width - offset < available {
+            width - offset
+        } else {
+            available
+        };
+        let part = (bytes[bit / 8] >> (available - taken)) as u128 & low_mask(taken);
+        value = value << taken | part;
+        offset += taken;
+    }
+    value
+}
+
+#[inline(always)]
+pub const fn load_bits_be_signed(bytes: &[u8], start: usize, width: usize) -> i128 {
+    extend_bits(load_bits_be(bytes, start, width), width)
+}
+
+#[inline(always)]
+pub const fn store_bits_be(bytes: &mut [u8], start: usize, width: usize, value: u128) {
+    let mut offset = 0;
+    while offset < width {
+        let bit = start + offset;
+        let available = 8 - bit % 8;
+        let taken = if width - offset < available {
+            width - offset
+        } else {
+            available
+        };
+        let mask = (low_mask(taken) as u8) << (available - taken);
+        let part = ((value >> (width - offset - taken)) as u8) << (available - taken);
+        bytes[bit / 8] = bytes[bit / 8] & !mask | part & mask;
+        offset += taken;
     }
 }
 

@@ -783,7 +783,7 @@ arith_op   = "add" | "sub" | "mul" | "div" | "rem"
            | "and" | "or" | "xor" | "shl" | "shr"
            | "minnum" | "maxnum" | "minimum" | "maximum"
            | "minimum_num" | "maximum_num" ;
-unary_op   = "neg" | "not" ;
+unary_op   = "neg" | "not" | "bswap" ;
 compare_op = "eq" | "ne" | "lt" | "le" | "gt" | "ge" ;
 logical_op = "logical_and" | "logical_or" ;
 float_class = "nan" | "infinite" | "finite" | "normal" | "subnormal"

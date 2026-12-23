@@ -6,6 +6,7 @@ mod decl_init;
 mod do_while_zero;
 mod inline_temporaries;
 mod labeled_blocks;
+mod storage_order;
 mod structure_goto;
 mod temp_copies;
 mod truth_canonicalize;
@@ -42,6 +43,12 @@ pub static PASSES: &[Pass] = &[
         name: "debug-asserts",
         slots: &[Slot::BeforeMacroKeep],
         decls: Some(debug_asserts::transform),
+        function: None,
+    },
+    Pass {
+        name: "storage-order",
+        slots: &[Slot::BeforeMacroKeep],
+        decls: Some(storage_order::transform),
         function: None,
     },
     Pass {

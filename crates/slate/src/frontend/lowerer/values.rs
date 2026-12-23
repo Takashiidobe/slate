@@ -9,6 +9,26 @@ use slate_parser::const_expr::{Encoding, Radix};
 
 const MAX_ZERO_PADDED_ELEMENTS: u64 = 16;
 
+fn byte_swapped(value: Expr, prim: Prim) -> Expr {
+    if !matches!(prim, Prim::F16 | Prim::F32 | Prim::F64 | Prim::F128) {
+        return method_call(value, "swap_bytes", Vec::new());
+    }
+    let bits = method_call(value, "to_bits", Vec::new());
+    Expr::Call {
+        func: Box::new(Expr::var(
+            format!(
+                "{}::from_bits",
+                crate::backend::codegen::type_to_string(&rust::Type::Prim(prim))
+            )
+            .as_str()
+            .into(),
+        )),
+        args: vec![method_call(bits, "swap_bytes", Vec::new())],
+        binding: CallBinding::Generated,
+        unsafe_: rust::Unsafe(false),
+    }
+}
+
 pub(super) fn is_small_bit_precise(ty: &ir::Type) -> bool {
     matches!(
         ty,
@@ -1037,6 +1057,47 @@ impl FunctionLowerer<'_, '_> {
         })))
     }
 
+    fn lower_byte_swap(&mut self, value: &ir::Value, operand: &ir::Value) -> Result<Expr> {
+        let ty = self.lower_type(&value.ty)?;
+        let scalar = match self.tables.resolve_type(&value.ty) {
+            ir::Type::Complex(component) => self.lower_type(&ir::Type::Numeric(*component))?,
+            _ => ty,
+        };
+        let rust::Type::Prim(prim) = scalar else {
+            return Err(unsupported_value(value));
+        };
+        let prim = prim.resolved();
+        if self.tables.wide_int(&value.ty).is_some()
+            || is_small_bit_precise(self.tables.resolve_type(&value.ty))
+        {
+            return Err(unsupported_value(value));
+        }
+        let operand = self.lower_value(operand)?;
+        if !matches!(self.tables.resolve_type(&value.ty), ir::Type::Complex(_)) {
+            return Ok(byte_swapped(operand, prim));
+        }
+        let whole = self.next_temp();
+        let part = |name: &str| {
+            let part = Expr::Field {
+                base: Box::new(Expr::var(whole.as_str().into())),
+                field: name.into(),
+                union: rust::UnsafeCmp(false),
+            };
+            byte_swapped(part, prim)
+        };
+        let swapped = super::complex::complex_literal(part("re"), part("im"));
+        Ok(Expr::Block(Box::new(rust::Block {
+            stmts: vec![Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                whole.clone(),
+                false,
+                None,
+                Some(operand),
+            )],
+            tail: Some(Box::new(swapped)),
+        })))
+    }
+
     pub(super) fn lower_value_node(&mut self, value: &ir::Value) -> Result<Expr> {
         if let Some(lowered) = self.lower_bf16_value(value)? {
             return Ok(lowered);
@@ -1064,6 +1125,14 @@ impl FunctionLowerer<'_, '_> {
         }
         if let Some(stream) = self.lower_stdio_stream(value) {
             return Ok(stream);
+        }
+        if let ValueKind::Unary {
+            op: ir::UnaryArithOp::ByteSwap,
+            operand,
+            ..
+        } = &value.node.value
+        {
+            return self.lower_byte_swap(value, operand);
         }
         if let Some(lowered) = self.lower_complex_value(value)? {
             return Ok(lowered);
@@ -2371,6 +2440,7 @@ impl FunctionLowerer<'_, '_> {
                 let method = match op {
                     ir::UnaryArithOp::Neg => "wrapping_neg",
                     ir::UnaryArithOp::Not => "bitnot",
+                    ir::UnaryArithOp::ByteSwap => return Err(unsupported_value(value)),
                 };
                 method_call(self.lower_value(operand)?, method, Vec::new())
             }
@@ -2384,6 +2454,7 @@ impl FunctionLowerer<'_, '_> {
                         op: rust::UnaryOp::Not,
                         expr: Box::new(operand),
                     },
+                    ir::UnaryArithOp::ByteSwap => return Err(unsupported_value(value)),
                 };
                 self.narrow_integer(unary, &value.ty)?
             }

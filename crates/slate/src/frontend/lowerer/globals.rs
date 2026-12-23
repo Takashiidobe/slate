@@ -256,6 +256,11 @@ impl Tables<'_> {
             ValueKind::Aggregate { members, .. } => members
                 .iter()
                 .all(|member| self.is_constant_initializer(&member.value)),
+            ValueKind::Unary {
+                op: ir::UnaryArithOp::ByteSwap,
+                operand,
+                ..
+            } => self.is_constant_initializer(operand),
             ValueKind::Arith { .. } | ValueKind::Unary { .. }
                 if self.complex_float_kind(&value.ty).is_some() =>
             {
