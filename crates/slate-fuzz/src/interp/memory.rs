@@ -6,8 +6,8 @@ use num_bigint::{BigInt, Sign};
 use slate_ir::options::ZeroInitPaddingBits;
 use slate_ir::target_info::Endian;
 use slate_ir::{
-    AutoInit, BindingId, FloatType, Module, NumericType, PatternFill, PointerSpace, RecordKind,
-    RecordLayout, Type, TypeDefinitionKind,
+    BindingId, FloatType, Module, NumericType, PointerSpace, RecordKind, RecordLayout, Type,
+    TypeDefinitionKind,
 };
 use std::collections::HashMap;
 
@@ -440,17 +440,6 @@ fn mark_data(module: &Module, ty: &Type, base: u64, keep: &mut [u8]) -> Result<(
     }
 }
 
-pub(crate) fn auto_init_bytes(layout: Layout, init: AutoInit) -> Result<Vec<Byte>, Stop> {
-    let size = check_alloc_size(layout.size, "allocation")?;
-    match init {
-        AutoInit::Zero => Ok(vec![Byte::zero(); size]),
-        AutoInit::Pattern(PatternFill::ValueBits(byte)) => Ok(vec![Byte::bits(byte); size]),
-        AutoInit::Pattern(PatternFill::Typed { integer, .. }) => {
-            Ok(vec![Byte::bits(integer); size])
-        }
-    }
-}
-
 #[derive(Debug, Clone)]
 pub(crate) struct Allocation {
     pub(crate) base_addr: u64,
@@ -614,6 +603,26 @@ impl Memory {
                 kind: UbKind::InvalidPointer,
                 at,
             }),
+        }
+    }
+
+    /// Replaces pointer bytes with the bytes of the address.
+    pub(super) fn expose(&mut self, bytes: &mut [Byte]) {
+        for byte in bytes {
+            if let Byte::Ptr {
+                prov,
+                offset,
+                index,
+            } = *byte
+            {
+                let pointer = Pointer {
+                    prov: Some(prov),
+                    offset,
+                    width: 64,
+                };
+                let shift = u32::from(index) * 8;
+                *byte = Byte::bits(self.addr_of(pointer).checked_shr(shift).unwrap_or(0) as u8);
+            }
         }
     }
 

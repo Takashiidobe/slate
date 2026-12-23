@@ -15,7 +15,7 @@ pub(super) struct Components {
 }
 
 impl Components {
-    fn range(&self, index: usize, at: &Site) -> Result<Range<usize>, Stop> {
+    pub(super) fn range(&self, index: usize, at: &Site) -> Result<Range<usize>, Stop> {
         if index >= self.count {
             return Err(Stop::Ub {
                 kind: UbKind::OutOfBounds,
@@ -26,7 +26,7 @@ impl Components {
         Ok(start..start + self.stride)
     }
 
-    fn buffer(&self) -> Vec<Byte> {
+    pub(super) fn buffer(&self) -> Vec<Byte> {
         vec![Byte::UNINIT; self.size]
     }
 
@@ -215,6 +215,14 @@ impl<'m> Interpreter<'m> {
         }
         let input = self.component_bytes(operand, obs)?;
         let mut result = out.buffer();
+        if op == super::UnaryArithOp::ByteSwap {
+            for i in 0..out.count {
+                let range = shape.range(i, &at)?;
+                result[range.clone()].copy_from_slice(&input[range.clone()]);
+                result[range].reverse();
+            }
+            return Ok(Some(Val::Bytes(result)));
+        }
         let complex = matches!(resolve_type(self.module, &value.ty)?, Type::Complex(_));
         for i in 0..out.count {
             let part = self.forced_component(&shape, &input, i, &at)?;
@@ -251,11 +259,9 @@ impl<'m> Interpreter<'m> {
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
         let at = site(value, op);
-        let shape = self.components(&left.ty)?;
-        let other = self.components(&right.ty)?;
-        if shape.count != other.count || shape.element != other.element {
-            return unsupported("incompatible comparison components");
-        }
+        let shape = self
+            .components(&left.ty)
+            .or_else(|_| self.components(&right.ty))?;
         let vector = matches!(resolve_type(self.module, &left.ty)?, Type::Vector { .. });
         if !vector && !matches!(op, super::CompareOp::Eq | super::CompareOp::Ne) {
             return unsupported("ordered complex comparison");
@@ -268,8 +274,8 @@ impl<'m> Interpreter<'m> {
         if out.as_ref().is_some_and(|out| out.count != shape.count) {
             return unsupported("incompatible vector comparison result");
         }
-        let left = self.component_bytes(left, obs)?;
-        let right = self.component_bytes(right, obs)?;
+        let left = self.comparison_operand(&shape, left, &at, obs)?;
+        let right = self.comparison_operand(&shape, right, &at, obs)?;
         let mut result = out.as_ref().map(Components::buffer);
         let mut equal = true;
         for i in 0..shape.count {
@@ -306,6 +312,35 @@ impl<'m> Interpreter<'m> {
         }
     }
 
+    pub(super) fn has_components(&self, ty: &Type) -> Result<bool, Stop> {
+        Ok(matches!(
+            resolve_type(self.module, ty)?,
+            Type::Vector { .. } | Type::Complex(_)
+        ))
+    }
+
+    /// A real operand compared with a complex one has a zero imaginary part.
+    fn comparison_operand(
+        &mut self,
+        shape: &Components,
+        operand: &'m Value,
+        at: &Site,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<Vec<Byte>, Stop> {
+        let real = match self.components(&operand.ty) {
+            Ok(other) if shape.count == other.count && shape.element == other.element => {
+                return self.component_bytes(operand, obs);
+            }
+            Ok(_) => return unsupported("incompatible comparison components"),
+            Err(_) => self.require_val(operand, obs)?,
+        };
+        let real = self.force(real, &operand.ty)?;
+        let mut bytes = shape.buffer();
+        bytes.fill(Byte::zero());
+        self.put_component(shape, &mut bytes, 0, &real, at)?;
+        Ok(bytes)
+    }
+
     pub(super) fn components(&self, ty: &Type) -> Result<Components, Stop> {
         let (element, count) = match resolve_type(self.module, ty)? {
             Type::Complex(element) => (*element, 2),
@@ -337,7 +372,7 @@ impl<'m> Interpreter<'m> {
         Ok(bytes)
     }
 
-    fn component(
+    pub(super) fn component(
         &mut self,
         shape: &Components,
         bytes: &[Byte],
@@ -351,7 +386,7 @@ impl<'m> Interpreter<'m> {
             .decode_val(self.module, &shape.element, raw, at.clone())
     }
 
-    fn forced_component(
+    pub(super) fn forced_component(
         &mut self,
         shape: &Components,
         bytes: &[Byte],
@@ -362,7 +397,7 @@ impl<'m> Interpreter<'m> {
         self.force(val, &shape.element)
     }
 
-    fn put_component(
+    pub(super) fn put_component(
         &mut self,
         shape: &Components,
         bytes: &mut [Byte],

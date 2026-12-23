@@ -1,3 +1,4 @@
+mod auto_init;
 mod builtins;
 mod choices;
 mod cleanup;
@@ -7,6 +8,7 @@ mod error;
 mod extents;
 mod fast_int;
 mod float;
+mod intrinsics;
 mod memory;
 mod sequencing;
 mod symbols;
@@ -17,9 +19,9 @@ pub use error::{Site, Stop, UbKind};
 use fast_int::FastInt;
 pub use float::{FloatVal, float_edges, float_type};
 use memory::{
-    AllocId, Byte, GlobalSlot, Layout, Memory, Pointer, Provenance, Val, auto_init_bytes,
-    check_alloc_size, encode_int, layout_of, padding_keep, pointer_width, read_bitfield,
-    record_layout, resolve_type, wrap_unsigned_bits, write_bitfield, zeroes_padding,
+    AllocId, Byte, GlobalSlot, Layout, Memory, Pointer, Provenance, Val, check_alloc_size,
+    encode_int, layout_of, padding_keep, pointer_width, read_bitfield, record_layout, resolve_type,
+    wrap_unsigned_bits, write_bitfield, zeroes_padding,
 };
 use num_bigint::BigInt;
 pub use rustc_apfloat::Round;
@@ -252,6 +254,10 @@ pub enum TraceEvent {
     Fence {
         order: String,
     },
+    External {
+        what: String,
+        bytes: Vec<RefineByte>,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -338,6 +344,16 @@ fn trace_events_refine(source: &[TraceEvent], target: &[TraceEvent]) -> Option<u
                     order: tr,
                 },
             ) => st == tt && so == to && ss == ts && sr == tr && refine_bytes_match(sb, tb),
+            (
+                TraceEvent::External {
+                    what: source,
+                    bytes: sb,
+                },
+                TraceEvent::External {
+                    what: target,
+                    bytes: tb,
+                },
+            ) => source == target && refine_bytes_match(sb, tb),
             _ => s == t,
         };
         if !ok {
@@ -784,6 +800,7 @@ pub struct Interpreter<'m> {
     rounding_mode: Round,
     fuse_contraction: bool,
     saw_contractible: bool,
+    counter: u64,
     trace: Option<Vec<TraceEvent>>,
     trace_local_ids: HashMap<AllocId, u32>,
 }
@@ -821,6 +838,7 @@ impl<'m> Interpreter<'m> {
             rounding_mode: Round::NearestTiesToEven,
             fuse_contraction: false,
             saw_contractible: false,
+            counter: 0,
             trace: None,
             trace_local_ids: HashMap::new(),
         }
@@ -1120,6 +1138,7 @@ impl<'m> Interpreter<'m> {
     ) -> ValOutcome {
         self.fuel = FUEL;
         self.depth = 0;
+        self.counter = 0;
         self.cleanups.clear();
         self.closures.clear();
         self.frame.reset(None, 0);
@@ -1512,6 +1531,12 @@ impl<'m> Interpreter<'m> {
             }
             self.depth += 1;
             let flow = self.block(body, obs).and_then(|flow| {
+                let flow = match (flow, &function.fallthrough) {
+                    (Flow::Next, Some(Fallthrough::Return(value))) => {
+                        Flow::Return(Some(self.require_val(value, obs)?))
+                    }
+                    (flow, _) => flow,
+                };
                 self.run_cleanups(self.frame.first_cleanup, obs)?;
                 Ok(flow)
             });
@@ -1542,7 +1567,12 @@ impl<'m> Interpreter<'m> {
                         },
                         None => Ok(None),
                     },
-                    Some(Fallthrough::ReturnVoid | Fallthrough::UndefinedIfUsed) | None => Ok(None),
+                    Some(
+                        Fallthrough::ReturnVoid
+                        | Fallthrough::UndefinedIfUsed
+                        | Fallthrough::Return(_),
+                    )
+                    | None => Ok(None),
                     Some(Fallthrough::Undefined) => Err(Stop::Ub {
                         kind: UbKind::MissingReturn,
                         at: Site {
@@ -1550,9 +1580,6 @@ impl<'m> Interpreter<'m> {
                             loc: None,
                         },
                     }),
-                    Some(Fallthrough::Return(_)) => {
-                        unsupported(format!("fallthrough value of @{}", function.name))
-                    }
                 }
             }
             Flow::Break(_) | Flow::Continue(_) => {
@@ -2356,7 +2383,7 @@ impl<'m> Interpreter<'m> {
                             self.clear_padding_alloc(alloc, 0, &variable.ty, at)?;
                         }
                     } else if let Some(auto_init) = variable.auto_init {
-                        let bytes = auto_init_bytes(layout, auto_init)?;
+                        let bytes = self.auto_init_bytes(&variable.ty, layout, auto_init)?;
                         let at = Site {
                             op: format!("auto-init {}", variable.name),
                             loc: None,
@@ -3908,15 +3935,19 @@ impl<'m> Interpreter<'m> {
                     let operand = self.typed(operand, ty, obs)?;
                     Ok(Some(Val::Int(operand.not())))
                 }
+                (UnaryArithOp::ByteSwap, _) => {
+                    let val = self.require_val(operand, obs)?;
+                    let mut bytes = self.memory.encode_val(self.module, &operand.ty, &val)?;
+                    bytes.reverse();
+                    self.memory
+                        .decode_val(self.module, &value.ty, &bytes, site(value, op))
+                        .map(Some)
+                }
                 _ => unsupported(format!("{op} with {semantics:?}")),
             },
             ValueKind::Compare {
                 op, left, right, ..
-            } if matches!(
-                resolve_type(self.module, &left.ty)?,
-                Type::Vector { .. } | Type::Complex(_)
-            ) =>
-            {
+            } if self.has_components(&left.ty)? || self.has_components(&right.ty)? => {
                 self.component_compare(value, *op, left, right, obs)
             }
             ValueKind::Compare {
@@ -4222,9 +4253,19 @@ impl<'m> Interpreter<'m> {
         at: Site,
     ) -> Result<(), Stop> {
         let keep = padding_keep(self.module, ty)?;
-        let dst = self
-            .memory
-            .check_write(alloc, offset, keep.len() as u64, at)?;
+        let len = keep.len() as u64;
+        let current = self.memory.check_read(alloc, offset, len, at.clone())?;
+        let partial = |(byte, mask): (&Byte, &u8)| {
+            !matches!(mask, 0 | 0xFF) && matches!(byte, Byte::Ptr { .. })
+        };
+        if current.iter().zip(&keep).any(partial) {
+            let mut concrete = current.to_vec();
+            self.memory.expose(&mut concrete);
+            self.memory
+                .check_write(alloc, offset, len, at.clone())?
+                .copy_from_slice(&concrete);
+        }
+        let dst = self.memory.check_write(alloc, offset, len, at)?;
         for (byte, &mask) in dst.iter_mut().zip(&keep) {
             if mask == 0xFF {
                 continue;
@@ -4238,100 +4279,10 @@ impl<'m> Interpreter<'m> {
                     *value &= mask;
                     *init |= !mask;
                 }
-                Byte::Undef => {}
-                Byte::Ptr { .. } => {
-                    return unsupported("clear_padding on partial pointer byte");
-                }
+                Byte::Undef | Byte::Ptr { .. } => {}
             }
         }
         Ok(())
-    }
-
-    fn eval_intrinsic(
-        &mut self,
-        value: &'m Value,
-        name: &'m str,
-        arguments: &'m [Value],
-        obs: &mut Option<&mut dyn Observer>,
-    ) -> ValOutcome {
-        match name {
-            "llvm.fshl" | "llvm.fshr" => {
-                let [high, low, shift] = arguments else {
-                    return unsupported(format!("{name} arity {}", arguments.len()));
-                };
-                let ty = self.int_type(&value.ty)?;
-                let hi = self.int(high, obs)?.to_int();
-                let lo = self.int(low, obs)?.to_int();
-                let amt = self.int(shift, obs)?.to_int();
-                if hi.ty.width != ty.width || lo.ty.width != ty.width {
-                    return unsupported(format!("{name} operand width mismatch"));
-                }
-                let width = ty.width as usize;
-                let shift_amt =
-                    usize::try_from(unsigned_bits(&amt) % BigInt::from(ty.width)).unwrap_or(0);
-                let hi_bits = unsigned_bits(&hi);
-                let lo_bits = unsigned_bits(&lo);
-                let mask = (BigInt::from(1) << width) - 1;
-                let raw = if shift_amt == 0 {
-                    if name == "llvm.fshl" {
-                        hi_bits
-                    } else {
-                        lo_bits
-                    }
-                } else if name == "llvm.fshl" {
-                    ((hi_bits << shift_amt) | (lo_bits >> (width - shift_amt))) & &mask
-                } else {
-                    ((lo_bits >> shift_amt) | (hi_bits << (width - shift_amt))) & &mask
-                };
-                Ok(Some(Val::Int(FastInt::from_int(&Int::new(
-                    ty.wrap(&raw),
-                    ty,
-                )))))
-            }
-            "llvm.smax" | "llvm.smin" | "llvm.umax" | "llvm.umin" => {
-                let [left, right] = arguments else {
-                    return unsupported(format!("{name} arity {}", arguments.len()));
-                };
-                let ty = self.int_type(&value.ty)?;
-                let lhs = self.int(left, obs)?.to_int();
-                let rhs = self.int(right, obs)?.to_int();
-                if lhs.ty.width != ty.width || rhs.ty.width != ty.width {
-                    return unsupported(format!("{name} operand width mismatch"));
-                }
-                let raw = match name {
-                    "llvm.smax" => {
-                        let s_ty = IntType { signed: true, ..ty };
-                        std::cmp::max(s_ty.wrap(&lhs.value), s_ty.wrap(&rhs.value))
-                    }
-                    "llvm.smin" => {
-                        let s_ty = IntType { signed: true, ..ty };
-                        std::cmp::min(s_ty.wrap(&lhs.value), s_ty.wrap(&rhs.value))
-                    }
-                    "llvm.umax" => std::cmp::max(unsigned_bits(&lhs), unsigned_bits(&rhs)),
-                    "llvm.umin" => std::cmp::min(unsigned_bits(&lhs), unsigned_bits(&rhs)),
-                    _ => unreachable!(),
-                };
-                Ok(Some(Val::Int(FastInt::from_int(&Int::new(
-                    ty.wrap(&raw),
-                    ty,
-                )))))
-            }
-            "slate.clear_padding" => {
-                let [pointer] = arguments else {
-                    return unsupported(format!("{name} arity {}", arguments.len()));
-                };
-                let Type::Pointer { pointee, .. } = resolve_type(self.module, &pointer.ty)? else {
-                    return unsupported("slate.clear_padding on non-pointer");
-                };
-                let ptr = self.ptr(pointer, obs)?;
-                let size = self.layout(pointee)?.size;
-                let at = site(pointer, "clear_padding");
-                let (alloc, offset) = self.resolve_ptr_memory(ptr, size, at.clone())?;
-                self.clear_padding_alloc(alloc, offset, pointee, at)?;
-                Ok(None)
-            }
-            _ => unsupported(format!("intrinsic {name}")),
-        }
     }
 
     fn convert(
@@ -4364,7 +4315,9 @@ impl<'m> Interpreter<'m> {
             return self.convert_components(value, kind, operand, sema_round, obs);
         }
         match kind {
-            ConversionKind::FloatWiden | ConversionKind::FloatNarrow => {
+            ConversionKind::FloatWiden
+            | ConversionKind::FloatNarrow
+            | ConversionKind::FloatConvert => {
                 let to = self.float_type(&value.ty)?;
                 let operand = self.float(operand, obs)?;
                 float::convert_float(operand, to, sema_round).map(|val| Some(Val::Float(val)))

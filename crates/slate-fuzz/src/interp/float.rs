@@ -470,7 +470,7 @@ pub fn convert_float(val: FloatVal, to: FloatType, round: Round) -> Result<Float
 
 pub fn int_to_float(int: &Int, to: FloatType, round: Round) -> Result<FloatVal, Stop> {
     if int.ty.width > 128 {
-        return unsupported(format!("int_to_float from {}-bit integer", int.ty.width));
+        return wide_to_float(&int.value, to, round);
     }
     dispatch_format!(to, S => {
         let out = if int.ty.signed {
@@ -491,7 +491,13 @@ pub fn float_to_int(val: FloatVal, ty: IntType, at: Site) -> Result<Int, Stop> {
         return Ok(Int::new(BigInt::from(val.is_true() as u8), ty));
     }
     if ty.width > 128 {
-        return unsupported(format!("float_to_int to {}-bit integer", ty.width));
+        return match integral_part(val)? {
+            Some(exact) if ty.fits(&exact) => Ok(Int::new(exact, ty)),
+            _ => Err(Stop::Ub {
+                kind: UbKind::FloatToIntOverflow,
+                at,
+            }),
+        };
     }
     dispatch_format!(val.format, S => {
         let f = IeeeFloat::<S>::from_bits(val.bits);
@@ -529,6 +535,116 @@ pub fn float_to_int(val: FloatVal, ty: IntType, at: Site) -> Result<Int, Stop> {
         }
         Ok(Int::new(exact, ty))
     })
+}
+
+const CHUNK_BITS: u64 = 120;
+
+fn wide_to_float(value: &BigInt, to: FloatType, round: Round) -> Result<FloatVal, Stop> {
+    let excess = value.bits().saturating_sub(CHUNK_BITS);
+    let mut magnitude = value.magnitude() >> excess;
+    if (&magnitude << excess) != *value.magnitude() {
+        magnitude.set_bit(0, true);
+    }
+    let leading = BigInt::from_biguint(value.sign(), magnitude);
+    let leading = i128::try_from(leading)
+        .map_err(|_| Stop::Unsupported("wide integer conversion".to_owned()))?;
+    let exponent = i32::try_from(excess)
+        .map_err(|_| Stop::Unsupported("wide integer conversion".to_owned()))?;
+    dispatch_format!(to, S => {
+        let out = IeeeFloat::<S>::from_i128_r(leading, round).value;
+        Ok(FloatVal::new(to, out.scalbn_r(exponent, round).to_bits()))
+    })
+}
+
+/// The value rounded toward zero, or `None` for an infinity or a NaN.
+fn integral_part(val: FloatVal) -> Result<Option<BigInt>, Stop> {
+    dispatch_format!(val.format, S => {
+        let x = IeeeFloat::<S>::from_bits(val.bits);
+        if !x.is_finite() {
+            return Ok(None);
+        }
+        let excess = if x.is_zero() { 0 } else { (x.ilogb() - CHUNK_BITS as i32).max(0) };
+        let mut exact = true;
+        let scaled = x.scalbn(-excess).to_i128_r(128, Round::TowardZero, &mut exact).value;
+        Ok(Some(BigInt::from(scaled) << excess))
+    })
+}
+
+pub fn sqrt(val: FloatVal, round: Round) -> Result<FloatVal, Stop> {
+    dispatch_format!(val.format, S => {
+        let x = IeeeFloat::<S>::from_bits(val.bits);
+        if x.is_nan() || x.is_zero() || (x.is_infinite() && !x.is_negative()) {
+            return Ok(val);
+        }
+        if x.is_negative() {
+            return Ok(FloatVal::new(val.format, IeeeFloat::<S>::NAN.to_bits()));
+        }
+        let precision = S::PRECISION as i32;
+        let mut exponent = x.ilogb() - (precision - 1);
+        let mut exact = true;
+        let mantissa = x.scalbn(-exponent).to_u128_r(128, Round::TowardZero, &mut exact).value;
+        let mut shift = precision + 6;
+        if (exponent - shift) % 2 != 0 {
+            shift += 1;
+        }
+        let scaled = num_bigint::BigUint::from(mantissa) << shift;
+        exponent -= shift;
+        let mut root = scaled.sqrt();
+        if &root * &root != scaled {
+            root.set_bit(0, true);
+        }
+        let root = u128::try_from(root)
+            .map_err(|_| Stop::Unsupported("square root".to_owned()))?;
+        let root = IeeeFloat::<S>::from_u128_r(root, round).value;
+        Ok(FloatVal::new(val.format, root.scalbn(exponent / 2).to_bits()))
+    })
+}
+
+pub fn round_to_integral(val: FloatVal, round: Round) -> Result<FloatVal, Stop> {
+    dispatch_format!(val.format, S => {
+        let x = IeeeFloat::<S>::from_bits(val.bits);
+        Ok(FloatVal::new(val.format, x.round_to_integral(round).value.to_bits()))
+    })
+}
+
+/// `sum + left[0] * right[0] + left[1] * right[1]` as `BFDOT` computes it:
+/// rounded to odd, with subnormals flushed to zero and the default NaN.
+pub fn bfloat_dot(
+    sum: FloatVal,
+    left: [FloatVal; 2],
+    right: [FloatVal; 2],
+) -> Result<FloatVal, Stop> {
+    type Single = IeeeFloat<SingleS>;
+    let flush = |x: Single| {
+        if x.is_denormal() {
+            Single::ZERO.copy_sign(x)
+        } else {
+            x
+        }
+    };
+    let single = |val: FloatVal| -> Result<Single, Stop> {
+        let val = convert_float(val, FloatType::F32, Round::NearestTiesToEven)?;
+        Ok(flush(Single::from_bits(val.bits)))
+    };
+    let to_odd = |result: rustc_apfloat::StatusAnd<Single>| {
+        let value = result.value;
+        if value.is_nan() {
+            Single::NAN
+        } else if result.status.contains(Status::OVERFLOW) {
+            Single::INFINITY.copy_sign(value)
+        } else if result.status.contains(Status::INEXACT) {
+            flush(Single::from_bits(value.to_bits() | 1))
+        } else {
+            flush(value)
+        }
+    };
+    let product = |index: usize| -> Result<Single, Stop> {
+        let (l, r) = (single(left[index])?, single(right[index])?);
+        Ok(to_odd(l.mul_r(r, Round::TowardZero)))
+    };
+    let products = to_odd(product(0)?.add_r(product(1)?, Round::TowardZero));
+    let result = to_odd(single(sum)?.add_r(products, Round::TowardZero));
+    Ok(FloatVal::new(FloatType::F32, result.to_bits()))
 }
 
 pub fn encode_float(val: FloatVal, size: usize, endian: Endian) -> Vec<Byte> {

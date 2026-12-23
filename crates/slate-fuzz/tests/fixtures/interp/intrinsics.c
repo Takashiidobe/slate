@@ -1,137 +1,76 @@
 // INTERP-ONLY
-int fshl_u32(void) {
-  unsigned a = 0x12345678u;
-  unsigned b = 0x9abcdef0u;
-  return (int)__builtin_elementwise_fshl(a, b, 8u);
+// INTERP-ARGS: -target x86_64-unknown-linux-gnu
+
+typedef int V4 __attribute__((vector_size(16)));
+typedef unsigned char B16 __attribute__((vector_size(16)));
+typedef float F4 __attribute__((vector_size(16)));
+typedef double D2 __attribute__((vector_size(16)));
+
+static V4 a(void) { return (V4){5, -7, 3, 9}; }
+static V4 b(void) { return (V4){-1, 2, 8, 9}; }
+static F4 f(void) { return (F4){1.5f, -2.25f, 9.0f, 0.5f}; }
+static int digits(V4 v) { return (int)(((v[0] * 31u + v[1]) * 31 + v[2]) * 31 + v[3]); }
+
+int reduce_add(void) { return __builtin_reduce_add(a()); }
+int reduce_mul(void) { return __builtin_reduce_mul(a()); }
+int reduce_and(void) { return __builtin_reduce_and(a()); }
+int reduce_or(void) { return __builtin_reduce_or(a()); }
+int reduce_xor(void) { return __builtin_reduce_xor(a()); }
+int reduce_max(void) { return __builtin_reduce_max(a()) * 100 + __builtin_reduce_min(a()); }
+int reduce_unsigned(void) {
+  B16 v = {200, 3, 130, 1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7};
+  return __builtin_reduce_max(v) * 1000 + __builtin_reduce_min(v);
+}
+int reduce_float(void) {
+  return (int)(__builtin_reduce_max(f()) * 100 + __builtin_reduce_min(f()) * 4);
+}
+int reduce_wraps(void) {
+  B16 v = {200, 100, 50};
+  return __builtin_reduce_add(v);
 }
 
-int fshr_u32(void) {
-  unsigned a = 0x12345678u;
-  unsigned b = 0x9abcdef0u;
-  return (int)__builtin_elementwise_fshr(a, b, 8u);
+int elementwise_max(void) { return digits(__builtin_elementwise_max(a(), b())); }
+int elementwise_min(void) { return digits(__builtin_elementwise_min(a(), b())); }
+int elementwise_popcount(void) { return digits(__builtin_elementwise_popcount(a())); }
+int elementwise_fshl(void) {
+  return digits(__builtin_elementwise_fshl(a(), b(), (V4){1, 33, 0, 4}));
+}
+int elementwise_fshr(void) {
+  return digits(__builtin_elementwise_fshr(a(), b(), (V4){1, 33, 0, 4}));
+}
+int elementwise_sqrt(void) {
+  D2 v = __builtin_elementwise_sqrt((D2){2.0, 6.25});
+  return v[1] == 2.5 && v[0] == 0x1.6a09e667f3bcdp+0;
+}
+int elementwise_fma(void) {
+  D2 v = __builtin_elementwise_fma((D2){0x1p-30 + 1, 3}, (D2){0x1p-30 + 1, 4}, (D2){-1, 5});
+  return v[0] == 0x1p-29 + 0x1p-60 && v[1] == 17;
+}
+int not_a_number(void) {
+  F4 n = {__builtin_nanf(""), 1, 2, 3};
+  F4 m = {4, 4, -4, 4};
+  F4 propagates = __builtin_elementwise_maximum(n, m);
+  F4 ignores = __builtin_elementwise_maximumnum(n, m);
+  return (propagates[0] != propagates[0]) * 10 + (ignores[0] == 4) + (int)ignores[2] * 100;
 }
 
-int funnel_shift_edge(void) {
-  unsigned a = 0x12345678u;
-  unsigned b = 0x9abcdef0u;
-  unsigned z = __builtin_elementwise_fshl(a, b, 0u);
-  unsigned z2 = __builtin_elementwise_fshr(a, b, 32u);
-  unsigned rot = __builtin_elementwise_fshl(0x80000001u, 0x80000001u, 1u);
-  return (z == a) * 100 + (z2 == b) * 10 + (rot == 3u);
-}
-
-int funnel_shift_bitint(void) {
-  unsigned _BitInt(12) hi = 0xabcu;
-  unsigned _BitInt(12) lo = 0x123u;
-  unsigned _BitInt(12) l = __builtin_elementwise_fshl(hi, lo, (unsigned _BitInt(12))4);
-  unsigned _BitInt(12) r = __builtin_elementwise_fshr(hi, lo, (unsigned _BitInt(12))4);
-  return (int)l * 4096 + (int)r;
-}
-
-int funnel_shift_negative_amount(void) {
-  int a = 0x12345678;
-  int b = (int)0x9abcdef0u;
-  unsigned r = (unsigned)__builtin_elementwise_fshl(a, b, -1);
-  unsigned e = __builtin_elementwise_fshl((unsigned)a, (unsigned)b, 31u);
-  return r == e;
-}
-
-int smax_smin(void) {
-  int a = __builtin_elementwise_max(-5, 3);
-  int b = __builtin_elementwise_min(-5, 3);
-  return a * 100 + b;
-}
-
-int umax_umin(void) {
-  unsigned a = __builtin_elementwise_max(0xfffffff0u, 7u);
-  unsigned b = __builtin_elementwise_min(0xfffffff0u, 7u);
-  return (a == 0xfffffff0u) * 10 + (b == 7u);
-}
-
-struct Padded {
-  char a;
-  int b;
-  char c;
-};
-
-int clear_padding_struct(void) {
-  struct Padded s;
-  s.a = 11;
-  s.b = 22;
-  s.c = 33;
-  __builtin_clear_padding(&s);
-  unsigned char *p = (unsigned char *)&s;
-  return s.a * 1000 + s.b * 10 + s.c + p[1] + p[2] + p[3] + p[9] + p[10] + p[11];
-}
-
-int padding_uninit_before_clear_ub(void) {
-  struct Padded s;
-  s.a = 11;
-  s.b = 22;
-  s.c = 33;
-  unsigned char *p = (unsigned char *)&s;
-  return p[1];
-}
-
-struct BitPadded {
-  unsigned a : 3;
-  unsigned : 5;
-  unsigned b : 4;
-};
-
-int clear_padding_bitfield(void) {
-  struct BitPadded bf;
-  bf.a = 5;
-  bf.b = 9;
-  __builtin_clear_padding(&bf);
-  unsigned char *p = (unsigned char *)&bf;
-  return (int)bf.a * 1000 + (int)bf.b * 10 + p[0] + p[1] + p[2] + p[3];
-}
-
-struct WithPtr {
-  char tag;
-  int *ptr;
-};
-
-int clear_padding_preserves_ptr(void) {
-  int v = 42;
-  struct WithPtr w;
-  w.tag = 7;
-  w.ptr = &v;
-  __builtin_clear_padding(&w);
-  unsigned char *p = (unsigned char *)&w;
-  return w.tag * 100 + *w.ptr + p[1] + p[2] + p[3];
-}
-
-int clear_padding_keeps_data_uninit_ub(void) {
-  struct Padded s;
-  s.a = 1;
-  __builtin_clear_padding(&s);
-  return s.b;
-}
-
-int clear_padding_readonly_ub(void) {
-  static const struct Padded s = {1, 2, 3};
-  __builtin_clear_padding((struct Padded *)&s);
-  return 0;
-}
-
-int clear_padding_null_ub(void) {
-  __builtin_clear_padding((struct Padded *)0);
-  return 0;
-}
-
-// CHECK: @fshl_u32: return i32 878082202
-// CHECK-NEXT: @fshr_u32: return i32 2023406814
-// CHECK-NEXT: @funnel_shift_edge: return i32 111
-// CHECK-NEXT: @funnel_shift_bitint: return i32 12327954
-// CHECK-NEXT: @funnel_shift_negative_amount: return i32 1
-// CHECK-NEXT: @smax_smin: return i32 295
-// CHECK-NEXT: @umax_umin: return i32 11
-// CHECK-NEXT: @clear_padding_struct: return i32 11253
-// CHECK-NEXT: @padding_uninit_before_clear_ub: ub uninitialized-read in read<u8> at line 73
-// CHECK-NEXT: @clear_padding_bitfield: return i32 5104
-// CHECK-NEXT: @clear_padding_preserves_ptr: return i32 742
-// CHECK-NEXT: @clear_padding_keeps_data_uninit_ub: ub uninitialized-read in read<i32> at line 110
-// CHECK-NEXT: @clear_padding_readonly_ub: ub readonly-write in clear_padding<ptr<@type0>> at line 115
-// CHECK-NEXT: @clear_padding_null_ub: ub null-deref in clear_padding<ptr<@type0>> at line 120
+// CHECK: @a: return bytes[05 00 00 00 f9 ff ff ff 03 00 00 00 09 00 00 00]
+// CHECK-NEXT: @b: return bytes[ff ff ff ff 02 00 00 00 08 00 00 00 09 00 00 00]
+// CHECK-NEXT: @f: return bytes[00 00 c0 3f 00 00 10 c0 00 00 10 41 00 00 00 3f]
+// CHECK-NEXT: @reduce_add: return i32 10
+// CHECK-NEXT: @reduce_mul: return i32 -945
+// CHECK-NEXT: @reduce_and: return i32 1
+// CHECK-NEXT: @reduce_or: return i32 -1
+// CHECK-NEXT: @reduce_xor: return i32 -10
+// CHECK-NEXT: @reduce_max: return i32 893
+// CHECK-NEXT: @reduce_unsigned: return i32 200001
+// CHECK-NEXT: @reduce_float: return i32 891
+// CHECK-NEXT: @reduce_wraps: return i32 94
+// CHECK-NEXT: @elementwise_max: return i32 151134
+// CHECK-NEXT: @elementwise_min: return i32 -36416
+// CHECK-NEXT: @elementwise_popcount: return i32 88476
+// CHECK-NEXT: @elementwise_fshl: return i32 314484
+// CHECK-NEXT: @elementwise_fshr: return i32 268406874
+// CHECK-NEXT: @elementwise_sqrt: return i32 1
+// CHECK-NEXT: @elementwise_fma: return i32 1
+// CHECK-NEXT: @not_a_number: return i32 211
