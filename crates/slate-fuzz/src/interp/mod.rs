@@ -1,3 +1,4 @@
+mod choices;
 mod components;
 mod error;
 mod fast_int;
@@ -148,6 +149,7 @@ pub enum RefineByte {
         offset: i128,
         index: u8,
     },
+    Undefined,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,12 +162,14 @@ pub enum ReturnVal {
         width: u32,
     },
     Bytes(Vec<RefineByte>),
+    Undefined,
 }
 
 impl fmt::Display for ReturnVal {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Void => f.write_str("void"),
+            Self::Undefined => f.write_str("undefined"),
             Self::Scalar(scalar) => write!(f, "{scalar}"),
             Self::Ptr {
                 target: None,
@@ -180,6 +184,7 @@ impl fmt::Display for ReturnVal {
                         f.write_str(" ")?;
                     }
                     match byte {
+                        RefineByte::Undefined => f.write_str("**")?,
                         RefineByte::Bits { init: 0, .. } => f.write_str("??")?,
                         RefineByte::Bits { value, init: 0xff } => write!(f, "{value:02x}")?,
                         RefineByte::Bits { value, init } => {
@@ -248,6 +253,10 @@ pub struct RefineResult {
     pub outcome: Outcome,
     pub globals: Vec<(String, Vec<RefineByte>)>,
     pub trace: Vec<TraceEvent>,
+    /// Further runs, one for each other choice of undefined values.
+    pub alternatives: Vec<RefineResult>,
+    /// The choices did not cover every value.
+    pub sampled: bool,
 }
 
 /// Alive2-style bit-level undef/init refinement check:
@@ -259,6 +268,8 @@ pub fn refine_bytes_match(source: &[RefineByte], target: &[RefineByte]) -> bool 
     }
     source.iter().zip(target).all(|(s, t)| match (s, t) {
         (RefineByte::Bits { init: 0, .. }, _) => true,
+        (RefineByte::Undefined, RefineByte::Bits { init, .. }) => *init == 0xFF,
+        (RefineByte::Undefined, RefineByte::Ptr { .. } | RefineByte::Undefined) => true,
         (
             RefineByte::Bits {
                 value: sv,
@@ -334,6 +345,7 @@ pub fn refine_state_mismatch(source: &RefineResult, target: &RefineResult) -> Op
     if let (Ok(sr), Ok(tr)) = (&source.outcome, &target.outcome) {
         let ret_ok = match (sr, tr) {
             (ReturnVal::Void, ReturnVal::Void) => true,
+            (ReturnVal::Undefined, ReturnVal::Scalar(_) | ReturnVal::Undefined) => true,
             (ReturnVal::Scalar(a), ReturnVal::Scalar(b)) => a.same_for_refinement(b),
             (
                 ReturnVal::Ptr {
@@ -416,7 +428,7 @@ fn val_to_scalar(val: &Val) -> Option<Scalar> {
     match val {
         Val::Int(int) => Some(Scalar::Int(int.to_int())),
         Val::Float(float) => Some(Scalar::Float(*float)),
-        Val::Ptr(_) | Val::Bytes(_) => None,
+        Val::Ptr(_) | Val::Bytes(_) | Val::Undefined => None,
     }
 }
 
@@ -851,8 +863,7 @@ impl<'m> Interpreter<'m> {
     }
 
     pub fn run(&mut self, function: &'m Function, arguments: Vec<Scalar>) -> Outcome {
-        let mut obs = None;
-        self.run_inner(function, arguments, &mut obs)
+        choices::merge(self.explore(function, &arguments))
     }
 
     pub fn run_observed(
@@ -862,7 +873,8 @@ impl<'m> Interpreter<'m> {
         observer: &mut dyn Observer,
     ) -> Outcome {
         let mut obs = Some(observer);
-        self.run_inner(function, arguments, &mut obs)
+        self.memory.choices = Default::default();
+        self.run_inner(function, &arguments, &mut obs)
     }
 
     fn alloc_target(&mut self, id: AllocId) -> PtrTarget {
@@ -902,7 +914,7 @@ impl<'m> Interpreter<'m> {
     fn refine_bytes(&mut self, raw: &[Byte]) -> Vec<RefineByte> {
         raw.iter()
             .map(|byte| match *byte {
-                Byte::Undef => RefineByte::Bits { value: 0, init: 0 },
+                Byte::Undef => RefineByte::Undefined,
                 Byte::Bits { value, init } => RefineByte::Bits { value, init },
                 Byte::Ptr {
                     prov,
@@ -920,6 +932,7 @@ impl<'m> Interpreter<'m> {
     fn return_value(&mut self, val: Option<Val>) -> ReturnVal {
         match val {
             None => ReturnVal::Void,
+            Some(Val::Undefined) => ReturnVal::Undefined,
             Some(Val::Int(int)) => ReturnVal::Scalar(Scalar::Int(int.to_int())),
             Some(Val::Float(float)) => ReturnVal::Scalar(Scalar::Float(float)),
             Some(Val::Ptr(ptr)) => ReturnVal::Ptr {
@@ -1063,31 +1076,22 @@ impl<'m> Interpreter<'m> {
 
     pub fn run_refine(&mut self, function: &'m Function, arguments: Vec<Scalar>) -> RefineResult {
         self.trace = Some(Vec::new());
-        let outcome = self.run_inner(function, arguments, &mut None);
-        let globals = if outcome.is_ok() {
-            self.snapshot_globals()
-        } else {
-            Vec::new()
-        };
-        let trace = self.trace.take().unwrap_or_default();
-        RefineResult {
-            outcome,
-            globals,
-            trace,
-        }
+        self.explore(function, &arguments)
     }
 
     fn run_inner_val(
         &mut self,
         function: &'m Function,
-        arguments: Vec<Scalar>,
+        arguments: &[Scalar],
         obs: &mut Option<&mut dyn Observer>,
     ) -> ValOutcome {
         self.fuel = FUEL;
         self.depth = 0;
         self.frame.reset(None, 0);
         if self.memory_dirty {
+            let choices = std::mem::take(&mut self.memory.choices);
             self.memory = Memory::new();
+            self.memory.choices = choices;
             self.memory_dirty = false;
         }
         self.saw_contractible = false;
@@ -1096,10 +1100,10 @@ impl<'m> Interpreter<'m> {
             self.init_globals();
         }
         let arguments = arguments
-            .into_iter()
+            .iter()
             .map(|arg| match arg {
-                Scalar::Int(int) => Val::Int(FastInt::from_int(&int)),
-                Scalar::Float(float) => Val::Float(float),
+                Scalar::Int(int) => Val::Int(FastInt::from_int(int)),
+                Scalar::Float(float) => Val::Float(*float),
             })
             .collect();
         self.call(function, arguments, &[], obs)
@@ -1108,7 +1112,7 @@ impl<'m> Interpreter<'m> {
     fn run_inner(
         &mut self,
         function: &'m Function,
-        arguments: Vec<Scalar>,
+        arguments: &[Scalar],
         obs: &mut Option<&mut dyn Observer>,
     ) -> Outcome {
         self.trace_local_ids.clear();
@@ -1558,7 +1562,7 @@ impl<'m> Interpreter<'m> {
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<bool, Stop> {
         match self.evaluation(evaluation, obs)? {
-            Some(value) => value.is_true(),
+            Some(value) => self.truth(&value),
             None => unsupported("void loop condition"),
         }
     }
@@ -2333,7 +2337,7 @@ impl<'m> Interpreter<'m> {
                 condition, message, ..
             } => {
                 let ok = match condition {
-                    Some(cond) => self.require_val(cond, obs)?.is_true()?,
+                    Some(cond) => self.condition_value(cond, obs)?,
                     None => false,
                 };
                 if ok {
@@ -2377,7 +2381,7 @@ impl<'m> Interpreter<'m> {
                     {
                         return Ok(flow);
                     }
-                    let flow = if self.require_val(condition, obs)?.is_true()? {
+                    let flow = if self.condition_value(condition, obs)? {
                         self.scoped_block(then_body, obs)?
                     } else if let Some(else_body) = else_body {
                         self.scoped_block(else_body, obs)?
@@ -2982,11 +2986,13 @@ impl<'m> Interpreter<'m> {
                 width,
             } => {
                 let int_ty = self.int_type(ty)?;
-                let bytes = self
+                let mut bytes = self
                     .memory
-                    .check_read(alloc, unit_offset, unit_size, at.clone())?;
+                    .check_read(alloc, unit_offset, unit_size, at.clone())?
+                    .to_vec();
+                self.memory.choices.fill(&mut bytes);
                 read_bitfield(
-                    bytes,
+                    &bytes,
                     bit_offset,
                     width,
                     int_ty,
@@ -3049,11 +3055,17 @@ impl<'m> Interpreter<'m> {
                 bit_offset,
                 width,
             } => {
-                let Val::Int(int) = val else {
+                let Val::Int(int) = self.force(val.clone(), ty)? else {
                     return unsupported("non-integer bit-field store");
                 };
                 let endian = self.module.target.endian;
+                let mut unit = self
+                    .memory
+                    .check_read(alloc, unit_offset, unit_size, at.clone())?
+                    .to_vec();
+                self.memory.choices.fill(&mut unit);
                 let dst = self.memory.check_write(alloc, unit_offset, unit_size, at)?;
+                dst.copy_from_slice(&unit);
                 write_bitfield(dst, bit_offset, width, &int.to_int(), endian)
             }
         }
@@ -3079,8 +3091,23 @@ impl<'m> Interpreter<'m> {
         value: &'m Value,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<FastInt, Stop> {
-        match self.require_val(value, obs)? {
+        let val = self.require_val(value, obs)?;
+        self.as_int(val, &value.ty)
+    }
+
+    fn condition_value(
+        &mut self,
+        value: &'m Value,
+        obs: &mut Option<&mut dyn Observer>,
+    ) -> Result<bool, Stop> {
+        let val = self.require_val(value, obs)?;
+        self.truth(&val)
+    }
+
+    fn as_int(&mut self, val: Val, ty: &Type) -> Result<FastInt, Stop> {
+        match self.force(val, ty)? {
             Val::Int(int) => Ok(int),
+            Val::Undefined => unsupported("undefined value used as integer"),
             Val::Float(_) => unsupported("float used as integer"),
             Val::Ptr(_) => unsupported("pointer used as integer"),
             Val::Bytes(_) => unsupported("aggregate used as integer"),
@@ -3092,8 +3119,10 @@ impl<'m> Interpreter<'m> {
         value: &'m Value,
         obs: &mut Option<&mut dyn Observer>,
     ) -> Result<FloatVal, Stop> {
-        match self.require_val(value, obs)? {
+        let val = self.require_val(value, obs)?;
+        match self.force(val, &value.ty)? {
             Val::Float(float) => Ok(float),
+            Val::Undefined => unsupported("undefined value used as float"),
             Val::Int(_) => unsupported("integer used as float"),
             Val::Ptr(_) => unsupported("pointer used as float"),
             Val::Bytes(_) => unsupported("aggregate used as float"),
@@ -3110,6 +3139,7 @@ impl<'m> Interpreter<'m> {
             Val::Int(_) => unsupported("integer used as pointer"),
             Val::Float(_) => unsupported("float used as pointer"),
             Val::Bytes(_) => unsupported("aggregate used as pointer"),
+            Val::Undefined => unsupported("undefined value used as pointer"),
         }
     }
 
@@ -3182,7 +3212,7 @@ impl<'m> Interpreter<'m> {
                         else {
                             return unsupported("bit-field without bit offset");
                         };
-                        let Val::Int(int) = val else {
+                        let Val::Int(int) = self.force(val, &field.ty)? else {
                             return unsupported("non-integer bit-field initializer");
                         };
                         let start = unit.offset as usize;
@@ -3477,7 +3507,7 @@ impl<'m> Interpreter<'m> {
                 condition, message, ..
             } => {
                 let ok = match condition {
-                    Some(cond) => self.require_val(cond, obs)?.is_true()?,
+                    Some(cond) => self.condition_value(cond, obs)?,
                     None => false,
                 };
                 if ok {
@@ -3651,7 +3681,7 @@ impl<'m> Interpreter<'m> {
                 then_value,
                 else_value,
             } => {
-                if self.require_val(condition, obs)?.is_true()? {
+                if self.condition_value(condition, obs)? {
                     self.eval_val(then_value, obs)
                 } else {
                     self.eval_val(else_value, obs)
@@ -3782,8 +3812,10 @@ impl<'m> Interpreter<'m> {
                 op, left, right, ..
             } => {
                 let ty = self.int_type(&value.ty)?;
+                let operand_ty = &left.ty;
                 let left = self.require_val(left, obs)?;
                 let right = self.require_val(right, obs)?;
+                let (left, right) = self.force_compared(left, right, operand_ty)?;
                 let truth = match (left, right) {
                     (Val::Int(left), Val::Int(right)) => {
                         if left.ty != right.ty {
@@ -3826,10 +3858,10 @@ impl<'m> Interpreter<'m> {
             }
             ValueKind::Logical { op, left, right } => {
                 let ty = self.int_type(&value.ty)?;
-                let left = self.require_val(left, obs)?.is_true()?;
+                let left = self.condition_value(left, obs)?;
                 let result = match op {
-                    LogicalOp::And => left && self.require_val(right, obs)?.is_true()?,
-                    LogicalOp::Or => left || self.require_val(right, obs)?.is_true()?,
+                    LogicalOp::And => left && self.condition_value(right, obs)?,
+                    LogicalOp::Or => left || self.condition_value(right, obs)?,
                 };
                 Ok(Some(Val::Int(FastInt::truth(result, ty))))
             }
@@ -3993,6 +4025,7 @@ impl<'m> Interpreter<'m> {
 
     fn vals_cmpxchg_equal(&mut self, left: &Val, right: &Val) -> bool {
         match (left, right) {
+            (Val::Undefined, _) | (_, Val::Undefined) => self.memory.choices.pick(2) == 1,
             (Val::Int(a), Val::Int(b)) => a == b,
             (Val::Float(a), Val::Float(b)) => a == b,
             (Val::Ptr(a), Val::Ptr(b)) => {
@@ -4278,7 +4311,13 @@ impl<'m> Interpreter<'m> {
             }
             _ => {
                 let ty = self.int_type(&value.ty)?;
-                let operand = self.int(operand, obs)?;
+                let val = self.require_val(operand, obs)?;
+                if matches!(val, Val::Undefined)
+                    && matches!(kind, ConversionKind::Truncate | ConversionKind::Reinterpret)
+                {
+                    return Ok(Some(val));
+                }
+                let operand = self.as_int(val, &operand.ty)?;
                 let from = operand.ty;
                 let legal = match kind {
                     ConversionKind::Widen => ty.width >= from.width,

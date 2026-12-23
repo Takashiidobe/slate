@@ -134,6 +134,13 @@ target and offset. Aggregate results show bytes in memory order, including
 uninitialized bits and pointer provenance. Executing an IR statement marked
 `unsequenced` produces an `unsequenced-access` UB outcome.
 
+An undefined shuffle lane (`-1`) prints as `undefined` or `**` while the program
+only copies or returns it. When an operation needs its value, the function runs
+once for each choice and prints `unspecified: A | B`. A trailing `...` means the
+choices were sampled: only values up to 8 bits and comparisons are enumerated.
+`refine` requires each target behaviour to match some source behaviour. It is
+`inconclusive` instead of a violation when the source was sampled.
+
 ## Refinement checker
 
 `slate-fuzz refine SOURCE TARGET [--inputs N] [--seed N] [COMPILER ARGS..]`

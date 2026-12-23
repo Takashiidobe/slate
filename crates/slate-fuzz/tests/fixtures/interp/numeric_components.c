@@ -83,8 +83,8 @@ int negative_lane_oob(void) { return read_v3(-1); }
 // CHECK-NEXT: @swap_lanes: return i32 42
 // CHECK-NEXT: @nested_swizzle: return i32 42
 // CHECK-NEXT: @vector_shuffle: return i32 42
-// CHECK-NEXT: @shuffled_result: return bytes[01 00 00 00 ?? ?? ?? ?? 14 00 00 00 1e 00 00 00]
-// CHECK-NEXT: @undefined_shuffle_lane: unsupported: read of an undefined vector lane
+// CHECK-NEXT: @shuffled_result: return bytes[01 00 00 00 ** ** ** ** 14 00 00 00 1e 00 00 00]
+// CHECK-NEXT: @undefined_shuffle_lane: return undefined
 // CHECK-NEXT: @vector_arithmetic: return i32 42
 // CHECK-NEXT: @padded_lane_oob: ub out-of-bounds in lane<i32> at line 73
 // CHECK-NEXT: @negative_lane_oob: ub out-of-bounds in lane<i32> at line 73

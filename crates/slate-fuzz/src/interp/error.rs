@@ -89,6 +89,8 @@ pub enum Stop {
     Trap { at: Site },
     #[error("unsupported: {0}")]
     Unsupported(String),
+    #[error("unspecified: {0}")]
+    Unspecified(String),
     #[error("out of fuel")]
     OutOfFuel,
 }
@@ -103,7 +105,7 @@ impl Stop {
     pub(crate) fn location(&self) -> Option<Loc> {
         match self {
             Self::Ub { at, .. } | Self::Trap { at } => at.loc,
-            Self::Unsupported(_) | Self::OutOfFuel => None,
+            Self::Unsupported(_) | Self::Unspecified(_) | Self::OutOfFuel => None,
         }
     }
 }
@@ -114,6 +116,7 @@ impl Diagnostic for Stop {
             Self::Ub { .. } => "slate_fuzz::undefined_behavior",
             Self::Trap { .. } => "slate_fuzz::trap",
             Self::Unsupported(_) => "slate_fuzz::unsupported",
+            Self::Unspecified(_) => "slate_fuzz::unspecified",
             Self::OutOfFuel => "slate_fuzz::out_of_fuel",
         }))
     }

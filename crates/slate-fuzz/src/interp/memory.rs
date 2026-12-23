@@ -1,3 +1,4 @@
+use super::choices::Choices;
 use super::fast_int::FastInt;
 use super::float::{FloatVal, decode_float, encode_float, float_type};
 use super::{Int, IntType, Site, Stop, UbKind, int_type, unsupported};
@@ -76,6 +77,7 @@ pub(crate) enum Val {
     Float(FloatVal),
     Ptr(Pointer),
     Bytes(Vec<Byte>),
+    Undefined,
 }
 
 impl Val {
@@ -85,6 +87,7 @@ impl Val {
             Self::Float(float) => Ok(float.is_true()),
             Self::Ptr(ptr) => Ok(!ptr.is_null()),
             Self::Bytes(_) => unsupported("aggregate used as truth value"),
+            Self::Undefined => unsupported("unresolved undefined value"),
         }
     }
 }
@@ -476,6 +479,7 @@ pub(crate) struct Memory {
     next_addr: u64,
     pub(crate) globals: HashMap<BindingId, GlobalSlot>,
     pub(crate) statics: HashMap<BindingId, AllocId>,
+    pub(super) choices: Choices,
 }
 
 impl Memory {
@@ -489,6 +493,7 @@ impl Memory {
             next_addr: SYNTHETIC_BASE,
             globals: HashMap::new(),
             statics: HashMap::new(),
+            choices: Choices::default(),
         }
     }
 
@@ -740,6 +745,7 @@ impl Memory {
         let size = usize::try_from(layout.size)
             .map_err(|_| Stop::Unsupported(format!("type too large: {ty}")))?;
         match val {
+            Val::Undefined => undefined_bytes(module, ty),
             Val::Bytes(bytes) => {
                 if bytes.len() != size {
                     return unsupported(format!(
@@ -780,6 +786,23 @@ impl Memory {
         bytes: &[Byte],
         at: Site,
     ) -> Result<Val, Stop> {
+        let mut filled;
+        let mut bytes = bytes;
+        if bytes.contains(&Byte::Undef) {
+            let number = int_type(module, ty).is_ok() || float_type(module, ty).is_ok();
+            if number {
+                let keep = padding_keep(module, ty)?;
+                let mut data = bytes.iter().zip(&keep).filter(|(_, keep)| **keep != 0);
+                if data.all(|(byte, _)| *byte == Byte::Undef) {
+                    return Ok(Val::Undefined);
+                }
+            }
+            if number || is_pointer_type(module, ty)? {
+                filled = bytes.to_vec();
+                self.choices.fill(&mut filled);
+                bytes = &filled;
+            }
+        }
         if is_pointer_type(module, ty)? {
             let width = pointer_width(module, ty)?;
             return decode_ptr(self, bytes, width, module.target.endian, at).map(Val::Ptr);
@@ -793,6 +816,14 @@ impl Memory {
         }
         Ok(Val::Bytes(bytes.to_vec()))
     }
+}
+
+pub(super) fn undefined_bytes(module: &Module, ty: &Type) -> Result<Vec<Byte>, Stop> {
+    let undefined = |keep| if keep == 0 { Byte::UNINIT } else { Byte::Undef };
+    Ok(padding_keep(module, ty)?
+        .into_iter()
+        .map(undefined)
+        .collect())
 }
 
 pub(crate) fn wrap_unsigned_bits(value: i128, width: u32) -> u128 {
@@ -829,7 +860,7 @@ pub(crate) fn decode_int(
     let mut raw = Vec::with_capacity(bytes.len());
     for &byte in bytes {
         match byte {
-            Byte::Undef => return unsupported("read of an undefined vector lane"),
+            Byte::Undef => return unsupported("unresolved undefined byte"),
             Byte::Bits { value, init } => {
                 if init != 0xFF {
                     return Err(Stop::Ub {
@@ -963,9 +994,6 @@ pub(crate) fn read_bitfield(
         } else {
             bytes.len() - 1 - byte_idx
         };
-        if bytes.get(raw_idx) == Some(&Byte::Undef) {
-            return unsupported("read of an undefined vector lane");
-        }
         let Some(&Byte::Bits { value, init }) = bytes.get(raw_idx) else {
             return Err(Stop::Ub {
                 kind: UbKind::UninitializedRead,
@@ -1023,7 +1051,7 @@ pub(crate) fn write_bitfield(
         let (mut cur_val, mut cur_init) = match *slot {
             Byte::Bits { value, init } => (value, init),
             Byte::Ptr { .. } => (0, 0),
-            Byte::Undef => return unsupported("bit-field write into an undefined vector lane"),
+            Byte::Undef => return unsupported("unresolved undefined byte"),
         };
         let mask = 1u8 << bit_idx;
         let set = ((&bits >> i) & BigInt::from(1)) != BigInt::from(0);

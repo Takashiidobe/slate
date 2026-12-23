@@ -1,3 +1,4 @@
+use super::memory::undefined_bytes;
 use super::{
     AllocId, ArithOp, ArithSema, Byte, ConversionKind, FastInt, Interpreter, Observer,
     ResolvedPlace, Round, Site, Stop, Type, UbKind, Val, ValOutcome, check_alloc_size, float,
@@ -83,8 +84,8 @@ impl<'m> Interpreter<'m> {
                 }
                 let bytes = this.component_bytes(operand, obs)?;
                 Ok((
-                    this.component(&parts, &bytes, 0, &at)?,
-                    Some(this.component(&parts, &bytes, 1, &at)?),
+                    this.forced_component(&parts, &bytes, 0, &at)?,
+                    Some(this.forced_component(&parts, &bytes, 1, &at)?),
                 ))
             } else {
                 Ok((this.require_val(operand, obs)?, None))
@@ -216,7 +217,7 @@ impl<'m> Interpreter<'m> {
         let mut result = out.buffer();
         let complex = matches!(resolve_type(self.module, &value.ty)?, Type::Complex(_));
         for i in 0..out.count {
-            let part = self.component(&shape, &input, i, &at)?;
+            let part = self.forced_component(&shape, &input, i, &at)?;
             if complex && op == super::UnaryArithOp::Not && i == 0 {
                 self.put_component(&out, &mut result, i, &part, &at)?;
                 continue;
@@ -274,6 +275,7 @@ impl<'m> Interpreter<'m> {
         for i in 0..shape.count {
             let l = self.component(&shape, &left, i, &at)?;
             let r = self.component(&shape, &right, i, &at)?;
+            let (l, r) = self.force_compared(l, r, &shape.element)?;
             let cmp = if vector { op } else { super::CompareOp::Eq };
             let truth = match (l, r) {
                 (Val::Int(l), Val::Int(r)) if l.ty == r.ty => l.compare(&r, cmp),
@@ -347,6 +349,17 @@ impl<'m> Interpreter<'m> {
             .ok_or_else(|| Stop::Unsupported("truncated component".into()))?;
         self.memory
             .decode_val(self.module, &shape.element, raw, at.clone())
+    }
+
+    fn forced_component(
+        &mut self,
+        shape: &Components,
+        bytes: &[Byte],
+        index: usize,
+        at: &Site,
+    ) -> Result<Val, Stop> {
+        let val = self.component(shape, bytes, index, at)?;
+        self.force(val, &shape.element)
     }
 
     fn put_component(
@@ -492,7 +505,8 @@ impl<'m> Interpreter<'m> {
                 let low_bits = num_bigint::BigInt::from(total - 1);
                 (0..mask.count)
                     .map(|index| {
-                        let Val::Int(n) = self.component(&mask, &selectors, index, &at)? else {
+                        let Val::Int(n) = self.forced_component(&mask, &selectors, index, &at)?
+                        else {
                             return unsupported("dynamic shuffle mask must have integer lanes");
                         };
                         usize::try_from(n.to_bigint() & &low_bits)
@@ -507,11 +521,12 @@ impl<'m> Interpreter<'m> {
         if lanes.len() != result.count {
             return unsupported("shuffle mask length does not match result");
         }
+        let undefined = undefined_bytes(self.module, &result.element)?;
         let mut bytes = result.buffer();
         for (i, lane) in lanes.into_iter().enumerate() {
             let dst = &mut bytes[result.range(i, &at)?];
             match lane {
-                None => dst.fill(Byte::Undef),
+                None => dst.copy_from_slice(&undefined),
                 Some(lane) => {
                     let (source, index) = if lane < shape.count {
                         (&left, lane)
@@ -545,6 +560,7 @@ impl<'m> Interpreter<'m> {
                 let target = self.components(&value.ty)?;
                 let val = self.require_val(operand, obs)?;
                 let val = if kind == ConversionKind::RealToComplex {
+                    let val = self.force(val, &operand.ty)?;
                     self.convert_component(val, &target.element, round, &at)?
                 } else {
                     val
@@ -565,7 +581,7 @@ impl<'m> Interpreter<'m> {
                 let shape = self.components(&operand.ty)?;
                 let bytes = self.component_bytes(operand, obs)?;
                 let index = usize::from(kind == ConversionKind::ComplexToImag);
-                let val = self.component(&shape, &bytes, index, &at)?;
+                let val = self.forced_component(&shape, &bytes, index, &at)?;
                 self.convert_component(val, &value.ty, round, &at).map(Some)
             }
             _ => {
@@ -577,7 +593,7 @@ impl<'m> Interpreter<'m> {
                 let bytes = self.component_bytes(operand, obs)?;
                 let mut result = to.buffer();
                 for i in 0..to.count {
-                    let val = self.component(&from, &bytes, i, &at)?;
+                    let val = self.forced_component(&from, &bytes, i, &at)?;
                     let val = self.convert_component(val, &to.element, round, &at)?;
                     self.put_component(&to, &mut result, i, &val, &at)?;
                 }
@@ -623,8 +639,8 @@ impl<'m> Interpreter<'m> {
         let right = self.component_bytes(right, obs)?;
         let mut bytes = out.buffer();
         for i in 0..out.count {
-            let l = self.component(&a, &left, i, &at)?;
-            let r = self.component(&b, &right, i, &at)?;
+            let l = self.forced_component(&a, &left, i, &at)?;
+            let r = self.forced_component(&b, &right, i, &at)?;
             let val = match (l, r, semantics) {
                 (Val::Int(l), Val::Int(r), _) => {
                     Val::Int(super::int_arith(op, l, r, semantics, at.clone())?)

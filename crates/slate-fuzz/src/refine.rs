@@ -51,9 +51,58 @@ pub(crate) enum Judgement {
     Violation,
 }
 
-fn judge_refine(source: &RefineResult, target: &RefineResult) -> (Judgement, Option<String>) {
+struct Judged<'r> {
+    judgement: Judgement,
+    detail: Option<String>,
+    target: &'r Outcome,
+}
+
+/// Every target behaviour must be one the source allows. Undefined values give
+/// either side more than one.
+fn judge_refine<'r>(source: &RefineResult, target: &'r RefineResult) -> Judged<'r> {
+    let sources = || std::iter::once(source).chain(&source.alternatives);
+    let mut inconclusive = None;
+    for target in std::iter::once(target).chain(&target.alternatives) {
+        let mut violation = None;
+        let mut unknown = None;
+        let allowed = sources().any(|source| match judge_run(source, target) {
+            (Judgement::Refines, _) => true,
+            (Judgement::Inconclusive(reason), _) => {
+                unknown.get_or_insert(reason);
+                false
+            }
+            (Judgement::Violation, detail) => {
+                violation.get_or_insert(detail);
+                false
+            }
+        });
+        if allowed {
+            continue;
+        }
+        if source.sampled {
+            unknown.get_or_insert("undefined values were only sampled".to_owned());
+        }
+        match (unknown, violation) {
+            (None, Some(detail)) => {
+                return Judged {
+                    judgement: Judgement::Violation,
+                    detail,
+                    target: &target.outcome,
+                };
+            }
+            (unknown, _) => inconclusive = inconclusive.or(unknown),
+        }
+    }
+    Judged {
+        judgement: inconclusive.map_or(Judgement::Refines, Judgement::Inconclusive),
+        detail: None,
+        target: &target.outcome,
+    }
+}
+
+fn judge_run(source: &RefineResult, target: &RefineResult) -> (Judgement, Option<String>) {
     let inconclusive = |stop: &Stop| match stop {
-        Stop::Unsupported(what) => Some(what.clone()),
+        Stop::Unsupported(what) | Stop::Unspecified(what) => Some(what.clone()),
         Stop::OutOfFuel => Some("out of fuel".to_owned()),
         Stop::Ub { .. } | Stop::Trap { .. } => None,
     };
@@ -457,8 +506,8 @@ fn check_function_cached<'m>(
         target.set_fuse_contraction(false);
         let actual = target.run_refine(target_function, input.clone());
         let actual_contractible = target.saw_contractible();
-        let (judgement, detail) = judge_refine(expected, &actual);
-        match judgement {
+        let judged = judge_refine(expected, &actual);
+        match judged.judgement {
             Judgement::Refines => {}
             Judgement::Inconclusive(reason) => inconclusive.push(reason),
             Judgement::Violation => {
@@ -466,7 +515,7 @@ fn check_function_cached<'m>(
                     source.set_fuse_contraction(true);
                     let fused = source.run_refine(source_function, input.clone());
                     source.set_fuse_contraction(false);
-                    if matches!(judge_refine(&fused, &actual).0, Judgement::Refines) {
+                    if matches!(judge_refine(&fused, &actual).judgement, Judgement::Refines) {
                         target_outcomes.push(actual);
                         target_contractible.push(actual_contractible);
                         continue;
@@ -476,8 +525,8 @@ fn check_function_cached<'m>(
                     Verdict::Violation {
                         input: input.clone(),
                         source: expected.outcome.clone(),
-                        target: actual.outcome,
-                        detail,
+                        target: judged.target.clone(),
+                        detail: judged.detail,
                     },
                     owned_source_cache,
                     None,
@@ -584,7 +633,7 @@ pub(crate) fn check_pinned(
         return None;
     }
     let tgt_out = target_interp.run_refine(target_function, input.to_vec());
-    Some(judge_refine(&src_out, &tgt_out).0)
+    Some(judge_refine(&src_out, &tgt_out).judgement)
 }
 
 pub fn check(source: &Module, target: &Module, options: &Options) -> Vec<(String, Verdict)> {
