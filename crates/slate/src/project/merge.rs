@@ -975,6 +975,7 @@ fn codegen_facts(module: &Module) -> Program {
         sanitize: machine.sanitize,
         reg_struct_return: machine.reg_struct_return,
         regparm: machine.regparm,
+        long_double_flag: crate::frontend::c_shim::long_double_flag(&module.target),
         linux: module.target.os == slate_ir::target_info::TargetOs::Linux,
         ..Default::default()
     }

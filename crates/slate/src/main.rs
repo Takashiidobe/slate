@@ -5,7 +5,7 @@ use slate::backend::rust_ast::Cfg;
 use slate::backend::{self, codegen, rust_ast};
 use slate::frontend::c_shim;
 use slate::project::merge::{Unit as SlateUnit, collect_all_errors, rust_ident};
-use slate::project::rustflags::{c_call_abi_flags, crate_codegen_rustflags};
+use slate::project::rustflags::{c_call_abi_flags, crate_codegen_rustflags, long_double_flags};
 use slate::project::{build_target, matrix, merge, plan};
 use slate::{api, compile_commands};
 use slate_cargo_toml as cargo_toml;
@@ -457,6 +457,7 @@ struct TargetFlags {
     cfg: Option<rust_ast::Cfg>,
     linux: bool,
     rustflags: Vec<String>,
+    long_double_flags: Vec<String>,
 }
 
 struct TargetProfile {
@@ -804,6 +805,24 @@ fn write_vendored_crate(
     Ok(())
 }
 
+fn shim_targets(targets: &[TargetFlags]) -> Vec<c_shim::ShimTarget> {
+    let flags = |target: &TargetFlags| {
+        let mut flags = c_call_abi_flags(&target.rustflags);
+        flags.extend(target.long_double_flags.iter().cloned());
+        flags
+    };
+    if targets.iter().all(|target| flags(target).is_empty()) {
+        return Vec::new();
+    }
+    targets
+        .iter()
+        .map(|target| c_shim::ShimTarget {
+            cfg: target.cfg.clone().filter(|_| targets.len() > 1),
+            flags: flags(target),
+        })
+        .collect()
+}
+
 // package rustflags such as -Zregparm also reach the package's build script, which the host rejects
 fn write_shim_crate(
     crate_dir: &Path,
@@ -818,14 +837,7 @@ fn write_shim_crate(
         .iter()
         .map(|gate| gate.as_ref().and_then(c_shim::without_features))
         .collect();
-    let single = targets.len() == 1;
-    let targets: Vec<c_shim::ShimTarget> = targets
-        .iter()
-        .map(|target| c_shim::ShimTarget {
-            cfg: target.cfg.clone().filter(|_| !single),
-            flags: c_call_abi_flags(&target.rustflags),
-        })
-        .collect();
+    let targets = shim_targets(targets);
     let mut script = BuildScript::new();
     script.extend(c_shim::shim_build_steps(&gates, &targets));
     write_file(&dir.join("build.rs"), &script.render())?;
@@ -1042,6 +1054,7 @@ fn translate_project_command(args: &[String]) -> Result<String, String> {
                     cfg: Some(target.cfg.clone()),
                     linux: target.programs.iter().any(|(_, program)| program.linux),
                     rustflags: crate_codegen_rustflags(&target.programs)?,
+                    long_double_flags: long_double_flags(&target.programs)?,
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
@@ -1403,6 +1416,7 @@ fn write_project_crate(
             cfg: None,
             linux: programs.iter().any(|(_, program)| program.linux),
             rustflags: crate_codegen_rustflags(&programs)?,
+            long_double_flags: long_double_flags(&programs)?,
         }]
     } else {
         target_rustflags.to_vec()
@@ -1650,7 +1664,10 @@ fn write_project_crate(
     }
     let mut script = BuildScript::new();
     if own_shims {
-        script.extend(c_shim::shim_build_steps(&shim_gates, &[]));
+        script.extend(c_shim::shim_build_steps(
+            &shim_gates,
+            &shim_targets(&targets),
+        ));
     }
     if let Some(target) = link_arg_target.filter(|_| profiles.build_script) {
         script.extend([

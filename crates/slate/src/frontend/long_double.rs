@@ -4,8 +4,24 @@ use crate::backend::rust_ast::{
     TraitRef, Type, UnaryOp, Visibility,
 };
 use crate::function_identity::{CallBinding, FunctionIdentity};
+use slate_ir::target_info::TargetInfo;
 
 pub(crate) const LONG_DOUBLE_TY: &str = "LongDouble";
+
+// clang -malign-double aligns the 12-byte type to 8, which would pad a rust type to 16
+pub(crate) fn rust_alignment(target: &TargetInfo) -> u32 {
+    let f80 = slate_ir::Type::Numeric(slate_ir::NumericType::Float(slate_ir::FloatType::F80));
+    target.storage_of(f80).map_or(16, |layout| {
+        if layout
+            .size_bytes
+            .is_multiple_of(layout.alignment_bytes.into())
+        {
+            layout.alignment_bytes
+        } else {
+            4
+        }
+    })
+}
 
 pub(crate) fn long_double_prelude(vis: Visibility, align: u32) -> Vec<Item> {
     let mut items = vec![Item::Struct(StructDef {

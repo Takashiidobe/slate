@@ -607,6 +607,13 @@ impl FunctionLowerer<'_, '_> {
                 .ok_or_else(|| {
                     unsupported_record(name, &format!("layout of {}", field.ty)).at(Site::of(field))
                 })?;
+                let field_align = if self.tables.is_long_double(&field.ty)
+                    || self.tables.is_complex_long_double(&field.ty)
+                {
+                    long_double::rust_alignment(self.tables.target).into()
+                } else {
+                    field_align
+                };
                 let c = self.tables.c_types.nodes.get(&field.id).copied();
                 let ty = self
                     .lower_c_type(&field.ty, c)

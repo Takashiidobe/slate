@@ -117,7 +117,7 @@ int main(void) {
 // CHECK-NEXT:     safe fn __slate_f80_to_bool(__a: LongDouble) -> bool;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[repr(C, align(8))]
+// CHECK-NEXT: #[repr(C, align(4))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct LongDouble([u8; 10]);
 // CHECK-EMPTY:
@@ -214,7 +214,7 @@ int main(void) {
 // CHECK-NEXT:     inner: __SlateRecord_flag_align_double_nested_long_double_c_6,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[repr(C)]
+// CHECK-NEXT: #[repr(C, align(8))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct __SlateRecord_flag_align_double_nested_long_double_c_6 {
 // CHECK-NEXT:     a: LongDouble,
@@ -222,10 +222,11 @@ int main(void) {
 // CHECK-NEXT:     b: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[repr(C)]
+// CHECK-NEXT: #[repr(C, align(8))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct __SlateRecord_flag_align_double_nested_long_double_c_12 {
 // CHECK-NEXT:     tag: i8,
+// CHECK-NEXT:     __slate_pad_1: [u8; 7],
 // CHECK-NEXT:     value: LongDouble,
 // CHECK-NEXT: }
 // CHECK-EMPTY:

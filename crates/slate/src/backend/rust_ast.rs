@@ -22,6 +22,7 @@ pub struct Program {
     pub sanitize: Option<slate_parser::sanitizers::Instrumentation>,
     pub reg_struct_return: bool,
     pub regparm: u8,
+    pub long_double_flag: Option<&'static str>,
     pub linux: bool,
     pub shadowed: BTreeMap<Ident, Ident>,
 }

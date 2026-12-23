@@ -1535,7 +1535,7 @@ impl<'m> ModuleLowerer<'m> {
                     && function
                         .abi
                         .as_ref()
-                        .is_none_or(|abi| abi.calling == ir::CallConv::C)
+                        .is_none_or(|abi| abi.calling == ir::CallConv::C && !abi.sse_regparm)
                 || self
                     .tables
                     .builtin_name(function.value.id)
@@ -1918,12 +1918,7 @@ impl<'m> ModuleLowerer<'m> {
                 0..0,
                 long_double::long_double_prelude(
                     rust::Visibility::Private,
-                    tables
-                        .target
-                        .storage_of(ir::Type::Numeric(ir::NumericType::Float(
-                            ir::FloatType::F80,
-                        )))
-                        .map_or(16, |layout| layout.alignment_bytes),
+                    long_double::rust_alignment(tables.target),
                 ),
             );
             externs.extend(
@@ -2273,6 +2268,7 @@ impl<'m> ModuleLowerer<'m> {
                 sanitize: self.module.machine.sanitize,
                 reg_struct_return: self.module.machine.reg_struct_return,
                 regparm: self.module.machine.regparm,
+                long_double_flag: super::c_shim::long_double_flag(&self.module.target),
                 linux: self.module.target.os == slate_ir::target_info::TargetOs::Linux,
                 shadowed: tables.shadowed.clone(),
             },

@@ -587,6 +587,17 @@ fn collect_item_shim_names(
     }
 }
 
+// the shims share the layout of long double with the translated code
+pub fn long_double_flag(target: &slate_ir::target_info::TargetInfo) -> Option<&'static str> {
+    use slate_ir::target_info::TargetFamily;
+    let f80 = slate_ir::Type::Numeric(slate_ir::NumericType::Float(slate_ir::FloatType::F80));
+    match (target.family, target.storage_of(f80).ok()?.size_bytes) {
+        (TargetFamily::X86, 16) => Some("-m128bit-long-double"),
+        (TargetFamily::X86_64, 12) => Some("-m96bit-long-double"),
+        _ => None,
+    }
+}
+
 pub const SHIM_CRATE: &str = "slate-long-double";
 
 pub struct ShimTarget {

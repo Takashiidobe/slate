@@ -125,6 +125,17 @@ pub fn c_call_abi_flags(rustflags: &[String]) -> Vec<String> {
         .collect()
 }
 
+pub fn long_double_flags(programs: &[(String, rust_ast::Program)]) -> Result<Vec<String>, String> {
+    let settings: BTreeSet<Option<&str>> = programs
+        .iter()
+        .map(|(_, program)| program.long_double_flag)
+        .collect();
+    if settings.len() > 1 {
+        return Err("units disagree on the size of long double, which the C shims share".into());
+    }
+    Ok(settings.into_iter().flatten().map(str::to_string).collect())
+}
+
 fn crate_call_abi_rustflags(
     programs: &[(String, rust_ast::Program)],
 ) -> Result<Vec<String>, String> {

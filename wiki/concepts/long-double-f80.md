@@ -37,6 +37,14 @@ The array holds the 80-bit payload. With padding, the struct occupies 16 bytes
 and has 16-byte alignment, matching C `long double` on this target. Slate uses C
 helpers for arithmetic, comparisons, and casts.
 
+The alignment follows the target and `-m96bit-long-double` /
+`-m128bit-long-double`. clang's `-malign-double` on i686 aligns the 12-byte type
+to 8, which no Rust type can spell, so `LongDouble` stays 12 bytes with
+alignment 4 and records add the padding and the alignment. A 16-byte
+`LongDouble` would overwrite the member after it on every store. The C helpers
+are compiled with the same size flag (`c_shim::long_double_flag`), so units that
+share a crate must agree on it.
+
 A closed project has one `LongDouble`. If two or more units use it, link
 (`SharedTypes`) moves the struct, its operator impls and the helpers they call
 into `__slate_types`, so records that contain it can be shared. The wrapper
