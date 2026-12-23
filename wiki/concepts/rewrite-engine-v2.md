@@ -51,7 +51,8 @@ conversions and layout remain slate-parser responsibilities.
   Rust formats them differently (fixture `printf_integer_conversions`).
 - `println!` borrows a variable and reads it after evaluating every argument. If a
   later argument may write it, lowering copies it in place, `{ x }`, so
-  arguments keep the order C evaluated them in (fixture `printf_argument_order`).
+  arguments keep the order the IR gives them: right to left for gcc on x86, else
+  left to right (fixtures `printf_argument_order`, `printf_argument_order_gcc`).
 - The `printf` lowering finishes after the Rust shape rules so it can preserve
   writer results and surround C stdio writers with a Rust stdout flush and
   `slate_support::__slate_flush_stdout()`. Every writer gets both, because any
