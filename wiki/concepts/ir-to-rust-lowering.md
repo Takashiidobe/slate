@@ -112,6 +112,10 @@
   ignored (codegen only); `arch=` and features without a rustc mapping are
   barriers. Target functions are `unsafe fn` because callers may lack the
   feature.
+- `__vectorcall`, `__stdcall`, `__fastcall`, and `__thiscall` signatures lower
+  only when rustc already passes them like clang and MSVC. The rest are permanent
+  barriers (slate-ck8y): don't flatten signatures, bridge them through C shims, or
+  plan rustc patches.
 - Volatile record fields keep ordinary C storage layout; qualification belongs
   to the memory operation. Volatile bit-field access remains a barrier.
 - A record is `#[repr(C, packed(A))]`, A = the record's IR alignment, when an

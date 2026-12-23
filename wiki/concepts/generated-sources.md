@@ -75,6 +75,18 @@ python3 crates/slate-parser/tools/generate_msvc_builtins.py \
 
 - `src/pp/has_checks.rs`: seeded from clang tablegen, now extended by hand
   because gcc, clang, and msvc answer differently.
+- `FOLDABLE_BUILTINS` in `src/sema/builtins.rs`: copied by hand from the
+  `case Builtin::BI*` and `X86::BI*` labels in clang's `ExprConstant.cpp` (last
+  synced at llvm 58dd40228595), plus GCC-only foldable builtins and
+  `__builtin_choose_expr`. A static assertion that calls a foldable builtin
+  missing from it is wrongly diagnosed as non-constant. Keep it sorted in
+  `LC_ALL=C` order for the binary search.
+- `GCC_REGISTER_NAMES` and `ADDITIONAL_REGISTER_NAMES` in
+  `crates/slate-ir/src/target/x86.rs`: copied by hand from `GCCRegNames` and
+  `AddlRegNames` in clang's `Basic/Targets/X86.cpp` (last synced at llvm
+  58dd40228595). `X86RegisterInfo.td` has a different register set. Indices must
+  match clang's GCC register numbers; the widths are ours and follow the
+  spelling.
 - Include trees: `sysroot.rs` / `compiler_headers.rs` point at headers installed
   by the `slate-sysroots` workspace package.
 - FileCheck `CHECK` lines: generated per fixture by `tools/update_filecheck.py`

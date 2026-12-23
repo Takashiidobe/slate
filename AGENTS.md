@@ -64,8 +64,12 @@ If the disk fills up, run `python3 tools/prune_target.py --delete`.
 
 ## Beads
 
-Track all work in `bd`, not in markdown or built-in todo lists. Save persistent
-knowledge with `bd remember`. Run `bd prime` for the command reference.
+Track all work in `bd`, not in markdown or built-in todo lists. Run `bd prime`
+for the command reference.
+
+Write knowledge down where it is used: a `wiki/concepts/` page, a README, or a
+skill. Use `bd remember` only for a rule that applies to any task and has no
+page of its own.
 
 Give every new bead a parent (`bd create --parent <id>`): one of these epics or
 a sub-epic under one.

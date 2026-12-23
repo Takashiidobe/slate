@@ -43,6 +43,17 @@ test was removed. Close it without a fixture, log, or commit, then run
 bd close <id> -r "stale: <repro command> now <passes/output>; likely fixed by <short sha> if known"
 ```
 
+### Diagnostics only
+
+Slate already accepts or rejects the code correctly and translates it correctly,
+and only a diagnostic is wrong:
+
+- **Missing** error or warning: slate may be more permissive than the compiler.
+  Run `bd close <id> -r "won't fix: missing diagnostic only"`, then
+  `L done stale`.
+- **Duplicate or spurious** one: the outcome is `needs_input`, recommending
+  defer.
+
 ### Proceed
 
 All of these must hold. Otherwise the outcome is `needs_input`.

@@ -8,6 +8,7 @@
   - [Adding a project with an existing
     type](#adding-a-project-with-an-existing-type)
   - [Adding a recipe type](#adding-a-recipe-type)
+- [zlib](#zlib)
 - [Linux kernel](#linux-kernel)
 <!-- /toc -->
 
@@ -71,6 +72,8 @@ same sources with the same flags. Every recipe type runs its test both ways
   `RESULT SUCC/FAIL`).
 - A test that fails natively is not a slate failure. Patch it out with
   `test_patches` (lua's `files.lua`) and say why in c-corpus.md.
+- Failures only in debug or profiling tooling (cpython's `test_gdb` and
+  `test_perf_profiler`) get no beads. Name them in the README's pass counts.
 
 ## Flags
 
@@ -139,6 +142,19 @@ defines `main`, either translate each executable as its own crate
 (`translate_executable`, `translate_tests`) or translate the shared objects as a
 staticlib and relink each executable from its native link command.
 
+## zlib
+
+Regenerate `~/slate-translated/slate-zlib` only when the user asks, and in place:
+
+```bash
+SLATE_SYSROOTS=$HOME/.local/share/slate/sysroots target/test-cache/release/slate \
+  translate-project --merge --manifest tools/corpus/manifests/zlib.json \
+  --check-projection 64 ~/c-corpus/zlib ~/slate-translated/slate-zlib
+```
+
+To close a `slate-f2zu.9` bead, passing merge fixtures and
+`--check-projection 64` are enough. Run `validate_merge.py` only when asked.
+
 ## Linux kernel
 
 `e2e.py linux` is `TranslationOnly(shard_units=120, relink_vmlinux=True)`:
@@ -166,6 +182,26 @@ staticlib and relink each executable from its native link command.
   ([Kernel selftests](kernel-selftests.md)).
 - `--from translate|build|link|boot|kselftest` skips earlier stages and reuses
   their output.
+
+To fix a kernel bead:
+
+1. Write a failing differential fixture and rerun slate-parser on the bead's
+   example TU. Don't rerun `e2e.py linux` until every bead in `slate-f2zu.14` is
+   closed, or the parser sweep (`c_corpus_sweep.py linux --flavor clang`, 10+
+   minutes) until every kernel blocker is.
+2. Retranslate only the affected shards from
+   `shards/<name>/compile_commands.json` with
+   `translate-project --crate-type staticlib`. Drop `--crate-type` if it fails
+   with `defines main`. Name the output directory `crate`, or the package name in
+   `Cargo.toml` changes.
+3. Run `cargo check` with `CARGO_TARGET_DIR=shards/<name>/cargo-target`.
+4. Commit in `~/slate-translated/slate-linux`, which is its own git repo, with
+   the bead ID and slate commit.
+
+Boot it with `timeout 15 python3 run-qemu.py ... < /dev/null`; native boots in
+about 2 seconds. If it prints nothing, add
+`earlyprintk=serial,ttyS0 keep_bootcon`. Don't run `pkill -f run-qemu.py`: it also
+kills the shell whose command contains that string.
 
 `e2e.py linux-arm64` is the same pipeline over the arm64 defconfig: `--setup`
 runs `make ARCH=arm64 LLVM=1 defconfig` into `~/c-corpus/linux/build-arm64`

@@ -182,7 +182,11 @@ module's type list is not a gate.
    the expected barrier.
 2. Implement the lowering until the report prints `PASS <stem>`.
 3. `git mv` the fixture into the supported bucket.
-4. Run the full `slate` profile and promote anything else the change fixed.
+4. Run the `slate` and `targets` profiles once and promote anything else the
+   change fixed.
+
+A fixture's result must not depend on scheduling. Prove sanitizer wiring with a
+deterministic case, such as an ASan heap overflow, not a TSan race.
 
 ## IR mutation testing
 
@@ -269,6 +273,9 @@ header lists the targets the block covers. Runtime parity is still the
 correctness gate. A check runs only after the fixture's runtime comparison
 passes. A mismatch, or a fixture with no block, fails `generated_differential`.
 A run for a target the header does not list checks runtime parity only.
+
+`update_filecheck.py --target T` narrows a block to `T`. To regenerate a block
+that covers several targets, omit `--target` or repeat it for each one.
 
 `tests/fixtures.release/` blocks are optional. A unit's `.c` file that has one
 is checked by `release_build_differential` against that unit's generated file

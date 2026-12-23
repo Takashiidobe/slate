@@ -219,6 +219,11 @@ description has the same `abi-cafe-key:`.
 
 6. Close the bead with an `llog` entry that names the fixture.
 
+If the native legs fail against each other, the bug is in the C compiler. Don't
+file a slate bead. Save one standalone `.c` repro in
+`~/Projects/rust-improvements/clang-bugs`, ending in a comment with the variants
+tried, the LLVM IR evidence, and how slate found it.
+
 Results per leg: `pass`, `mismatch` (values differ), `rejected` (slate printed
 an unsupported diagnostic: expected, no bead), `accepted`, `skipped`, or the
 failed stage (`compile`, `translate/build`, `link`, `run`).

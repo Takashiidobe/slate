@@ -47,6 +47,10 @@ translation to Rust, not optimization.
    puts its fact on the node instead of extending a map. The rule covers what
    crosses a stage boundary: the checker's AST-keyed maps are working memory,
    dropped once the HIR is built, and are fine.
+8. **Sema folds only what C requires.** That is layout queries and expressions
+   that must be constant, such as array bounds and `_BitInt` widths. Ordinary
+   source arithmetic, casts, comparisons, and conditions stay as written:
+   `1 + 2` stays an addition, and `sizeof(int) * 8` folds only the `sizeof`.
 
 ## Crate
 

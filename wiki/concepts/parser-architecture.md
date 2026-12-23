@@ -53,6 +53,8 @@ argv → Dialect → preprocess → parse → sema: names → check → lower �
 
 ## What goes in the IR
 
+- Shape the parser and AST around the C source, not around Rust. Keep the
+  structure the source has, such as inline asm operands and decoded constraints.
 - Emit something only if the Rust side can use it.
 - A source construct that changes semantic meaning must be represented in the
   IR. This is source-to-source, not an optimizer, so dropping it is a
@@ -83,6 +85,9 @@ do, not accepted behavior.
 ## Priorities
 
 - Get the clang flavor mostly complete first.
+- On Windows, match clang-cl first: `--flavor=clang -target=*-windows-msvc` should
+  behave like `clang --target=*-windows-msvc`. Behavior only `cl.exe` has comes
+  after that.
 - The yardstick is real-world C. zstd is a deliberately hard target. Parse it
   under clang, then under gcc and MSVC.
 - Rerun the sweeps (`tools/gcc_dg_sweep.py`, `tools/llvm_lit_sweep.py`,

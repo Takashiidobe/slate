@@ -32,6 +32,13 @@ Check the claim without running suites:
   `python3 tools/scip/scip.py def <name>`.
 - Run the repro command if the question depends on it.
 
+If the translation is already right and only a diagnostic is wrong, suggest:
+
+- **Missing** error or warning: close as won't fix. Slate may be more permissive
+  than the compiler.
+- **Duplicate or spurious** one: defer until a `-Werror` corpus build or
+  diagnostic parity needs it.
+
 Show only this block. Disagree with the recommendation when you have a reason.
 
 ```
@@ -41,7 +48,7 @@ Options:  A. …  B. …  (one line each, trade-off included)
 Agent recommends: <rec>
 My read: <agree / disagree, and why in one line; flag if it is really a
           split, a defer, or a re-measure rather than an option choice>
-Suggested action: approve <opt> | split | defer | re-measure | skip
+Suggested action: approve <opt> | split | defer | re-measure | close | skip
 ```
 
 ## 3. Take the decision
@@ -58,7 +65,8 @@ label:
   the `Scope:` line you would record plus the files or fixtures it touches. With
   more than three agent options, keep the recommended one and the two strongest,
   and name the rest in the question.
-- **Split, Defer, or Re-measure**: fill the remaining slots, most likely first.
+- **Split, Defer, Re-measure, or Close**: fill the remaining slots, most likely
+  first.
 
 Do not add an `Other` option; the dialog adds one. Treat text from it, or from
 the selection's notes, as the decision and quote it in `Notes:`. If the user
@@ -112,6 +120,10 @@ Use this when the bead needs a sweep rerun, not a fix.
 1. Comment `[triage] Needs a re-measure before work: <what to run>`.
 2. Run `bd label remove <id> auto`, `bd label add <id> sweep`, and
    `bd update <id> --status open`.
+
+### Close
+
+Run `bd close <id> -r "[triage] Won't fix: <reason>"`.
 
 ### Skip
 

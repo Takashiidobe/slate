@@ -4,6 +4,7 @@
 - [Title](#title)
 - [Metadata](#metadata)
 - [Body](#body)
+- [Log or concept page](#log-or-concept-page)
 <!-- /toc -->
 
 How to write a `wiki/log/` entry. Write the body to a scratch file, then run:
@@ -51,3 +52,12 @@ that do not apply:
 
 Use the same short C program for Before and After. End with `Limits:` if the fix
 leaves a known gap, and `See:` for related beads or logs.
+
+## Log or concept page
+
+Put durable rules, decisions, invariants, and code pointers in `wiki/concepts/`,
+as bullets or tables. Link to another page instead of repeating it. Put reports,
+snapshots, and one-off fixes in a log entry or a bead.
+
+If you had to probe for a fact the wiki lacks, such as oracle behavior or a flag
+default, add it to the concept page in the same change.

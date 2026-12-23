@@ -144,7 +144,7 @@ def main():
     parser.add_argument(
         "--compile-commands",
         type=pathlib.Path,
-        default=pathlib.Path.home() / "c-corpus/chibicc/compile_commands.json",
+        default=pathlib.Path.home() / "c-corpus/chibicc/build-clang/compile_commands.json",
     )
     parser.add_argument("--binary", type=pathlib.Path, default=ROOT.parents[1] / "target/test-cache/release/slate")
     parser.add_argument("--output", type=pathlib.Path)
