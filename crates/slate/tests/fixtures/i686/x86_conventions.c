@@ -94,7 +94,15 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.this_swap")]
-// CHECK-NEXT: extern "thiscall-unwind" fn this_swap(p: pair) -> pair {
+// CHECK-NEXT: extern "thiscall-unwind" fn this_swap(
+// CHECK-NEXT:     __slate_abi_p_0: u32,
+// CHECK-NEXT:     __slate_abi_p_1: u32,
+// CHECK-NEXT: ) -> pair {
+// CHECK-NEXT:     let p: pair = unsafe {
+// CHECK-NEXT:         slate_support::from_chunk::<slate_support::Chunks2<u32, u32>, pair>(
+// CHECK-NEXT:             slate_support::Chunks2(__slate_abi_p_0, __slate_abi_p_1),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let q: pair = pair { a: p.b, b: p.a };
 // CHECK-NEXT:     return q;
 // CHECK-NEXT: }
@@ -121,9 +129,23 @@ int main(void) {
 // CHECK-NEXT:     let ff: Option<unsafe extern "fastcall-unwind" fn(i32, u8, i32, i16) -> i32> = Some(
 // CHECK-NEXT:         fast_ints,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let wf: Option<unsafe extern "thiscall-unwind" fn(pair) -> pair> = Some(this_swap);
+// CHECK-NEXT:     let wf: Option<unsafe extern "thiscall-unwind" fn(pair) -> pair> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<Option<unsafe extern "thiscall-unwind" fn(u32, u32) -> pair>, Option<unsafe extern "thiscall-unwind" fn(pair) -> pair>>(
+// CHECK-NEXT:             Some(this_swap),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let t: triple = std_make(p, 5);
-// CHECK-NEXT:     let q: pair = unsafe { wf.unwrap()(p) };
+// CHECK-NEXT:     let q: pair = {
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = unsafe {
+// CHECK-NEXT:             slate_support::to_chunk::<pair, slate_support::Chunks2<u32, u32>>(p)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "thiscall-unwind" fn(pair) -> pair>, Option<unsafe extern "thiscall-unwind" fn(u32, u32) -> pair>>(
+// CHECK-NEXT:                     wf,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .unwrap()([[T_0]].0, [[T_0]].1)
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         std_sum(1, 2, 3, 4.5f64),

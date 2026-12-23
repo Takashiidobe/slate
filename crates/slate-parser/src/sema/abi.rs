@@ -5,7 +5,8 @@ use crate::ast::Span;
 use crate::compiler_args::CompilerFlavor;
 use crate::ir::{
     AbiChunk, AbiConvention, AbiPass, AbiSignature, CallConv, Field, FloatType, NumericType,
-    RecordKind, RecordLayout, TargetFeature, Type, TypeDefinitionKind, VaClass, VaPassing, Value,
+    RecordKind, RecordLayout, TargetFeature, ThisRegister, Type, TypeDefinitionKind, VaClass,
+    VaPassing, Value,
 };
 use crate::target_info::{StructReturn, TargetInfo, TargetOs};
 
@@ -306,20 +307,21 @@ impl<'a> AbiClassifier<'a> {
                 calling,
                 regparm: 0,
                 sse_regparm: false,
+                this_register: ThisRegister::Native,
                 arguments,
                 result,
             });
         }
         let mut arm_vfp = u16::MAX;
         let mut free_vector_registers = WIN32_VECTOR_REGISTERS;
-        let arguments = operands
+        let mut arguments = operands
             .iter()
             .enumerate()
             .map(|(index, operand)| -> Result<AbiPass, ResolveError> {
                 let pass = self.abi_pass(operand, false, convention)?;
                 if index < fixed_count
                     && pass == AbiPass::NativeC
-                    && let Some(chunks) = self.x86_expanded_union(operand, convention, calling)?
+                    && let Some(chunks) = self.x86_expanded_record(operand, convention, calling)?
                 {
                     return Ok(AbiPass::Coerce(chunks));
                 }
@@ -355,6 +357,14 @@ impl<'a> AbiClassifier<'a> {
             Some(operand) => self.abi_pass(operand, true, convention)?,
             None => AbiPass::Void,
         };
+        let this_register = if calling == CallConv::X86Thiscall
+            && convention == AbiConvention::X86Cdecl
+            && self.types.flavor().is_gcc()
+        {
+            self.gcc_this_register(return_type, &result, &operands, &mut arguments)?
+        } else {
+            ThisRegister::Native
+        };
         let regparm = match (convention, calling) {
             (_, CallConv::X86Regparm { count, .. }) => count,
             (
@@ -381,6 +391,7 @@ impl<'a> AbiClassifier<'a> {
             calling,
             regparm,
             sse_regparm,
+            this_register,
             arguments,
             result,
         })
@@ -804,8 +815,89 @@ impl<'a> AbiClassifier<'a> {
         Ok(pass)
     }
 
-    // clang expands a union whose member sizes add up to its size into its widest member alone
-    fn x86_expanded_union(
+    fn gcc_this_register(
+        &self,
+        return_type: Option<&AbiOperand>,
+        result: &AbiPass,
+        operands: &[AbiOperand],
+        arguments: &mut [AbiPass],
+    ) -> Result<ThisRegister, ResolveError> {
+        if let Some(operand) = return_type {
+            let in_memory = match self.types.unaliased(&operand.ty) {
+                Type::Complex(_) => self.layout(operand)?.size_bytes > 8,
+                ty => {
+                    self.is_record_or_complex(&ty)
+                        && !(self.target.abi.struct_return == Some(StructReturn::Registers)
+                            && matches!(self.layout(operand)?.size_bytes, 1 | 2 | 4 | 8))
+                }
+            };
+            if in_memory || matches!(result, AbiPass::SRet { .. }) {
+                return Ok(ThisRegister::Result);
+            }
+        }
+        let mut skipped = Vec::new();
+        for (index, operand) in operands.iter().enumerate() {
+            let size = self.layout(operand)?.size_bytes;
+            if size == 0 {
+                continue;
+            }
+            let aggregate = self.is_record_or_complex(&operand.ty);
+            if self.gcc_float_mode(&operand.ty)? {
+                if aggregate {
+                    skipped.push((index, stack_chunks(size)));
+                }
+                continue;
+            }
+            if aggregate || size > 4 {
+                return Ok(ThisRegister::Unused);
+            }
+            break;
+        }
+        // rustc would point ecx at an aggregate, so spell the ones gcc skips as floats
+        for (index, chunks) in skipped {
+            arguments[index] = AbiPass::Coerce(chunks);
+        }
+        Ok(ThisRegister::Native)
+    }
+
+    fn gcc_float_mode(&self, ty: &Type) -> Result<bool, ResolveError> {
+        Ok(match self.types.unaliased(ty) {
+            Type::Numeric(NumericType::Float(_))
+            | Type::Complex(_)
+            | Type::Imaginary(_)
+            | Type::Vector { .. } => true,
+            Type::Array {
+                element,
+                length: Some(1),
+            } => self.gcc_float_mode(&element)?,
+            Type::Defined(_) => {
+                let Some((RecordKind::Struct, fields)) = self.complete_record(ty) else {
+                    return Ok(false);
+                };
+                let size = self.types.qualified_storage(ty.clone(), false)?.size_bytes;
+                for field in fields {
+                    if field.bit_width.is_none()
+                        && self
+                            .types
+                            .qualified_storage(field.ty.clone(), field.access.atomic)?
+                            .size_bytes
+                            == size
+                    {
+                        return self.gcc_float_mode(&field.ty);
+                    }
+                }
+                false
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "gcc gives only floats, complex values, vectors and records wrapping one a mode that takes no integer register"
+            )]
+            _ => false,
+        })
+    }
+
+    // clang expands these records into their members, and a union into its widest member alone
+    fn x86_expanded_record(
         &self,
         operand: &AbiOperand,
         convention: AbiConvention,
@@ -813,7 +905,10 @@ impl<'a> AbiClassifier<'a> {
     ) -> Result<Option<Vec<AbiChunk>>, ResolveError> {
         let expands = self.types.flavor().is_clang()
             && !operand.atomic
-            && matches!(calling, CallConv::C | CallConv::X86Stdcall)
+            && matches!(
+                calling,
+                CallConv::C | CallConv::X86Stdcall | CallConv::X86Thiscall
+            )
             && match convention {
                 AbiConvention::X86Cdecl => true,
                 AbiConvention::X86Win32 => self
@@ -825,18 +920,22 @@ impl<'a> AbiClassifier<'a> {
         if !expands {
             return Ok(None);
         }
-        let Some((RecordKind::Union, fields)) = self.complete_record(&operand.ty) else {
+        let Some((kind, fields)) = self.complete_record(&operand.ty) else {
             return Ok(None);
         };
         let size = self.layout(operand)?.size_bytes;
         let Some(members) = self.x86_expanded_members(fields, size)? else {
             return Ok(None);
         };
-        let widest = members
-            .into_iter()
-            .rev()
-            .max_by_key(|member| chunks_size(member));
-        Ok(widest.filter(|chunks| chunks_size(chunks) < size))
+        let chunks = match kind {
+            RecordKind::Struct => Some(members.concat()),
+            RecordKind::Union => members
+                .into_iter()
+                .rev()
+                .max_by_key(|member| chunks_size(member)),
+        };
+        let registers = calling == CallConv::X86Thiscall;
+        Ok(chunks.filter(|chunks| registers || chunks_size(chunks) < size))
     }
 
     fn complete_record(&self, ty: &Type) -> Option<(RecordKind, &[Span<Field>])> {
@@ -2147,6 +2246,16 @@ fn register_result(size: u64, single_float: Option<FloatType>) -> AbiPass {
         Some(format) => AbiChunk::Float(format),
         None => AbiChunk::Integer((size * 8) as u32),
     }])
+}
+
+fn stack_chunks(size: u64) -> Vec<AbiChunk> {
+    let doubles = std::iter::repeat_n(FloatType::F64, (size / 8) as usize);
+    let rest = match size % 8 {
+        0 => None,
+        1 | 2 => Some(FloatType::F16),
+        _ => Some(FloatType::F32),
+    };
+    doubles.chain(rest).map(AbiChunk::Float).collect()
 }
 
 fn chunks_size(chunks: &[AbiChunk]) -> u64 {

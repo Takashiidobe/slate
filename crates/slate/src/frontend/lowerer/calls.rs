@@ -1,3 +1,4 @@
+use super::abi_boundary::{AbiBoundary, Slot};
 use super::*;
 
 pub(super) const VA_ARGS: &str = "__va_args";
@@ -396,10 +397,17 @@ impl FunctionLowerer<'_, '_> {
         {
             return Ok(lowered);
         }
-        if let Some(boundary) = &boundary {
-            boundary.pad(&mut args, |_| {
-                Expr::Value(rust::RustValue::Float(0.0.into()))
-            });
+        if let Some(boundary) = &boundary
+            && boundary.rearranges()
+        {
+            let mut sources: Vec<usize> = (0..arguments.len())
+                .filter(|&index| {
+                    !matches!(callee, ir::Callee::Direct(id) if self.tables.length_parameter(*id, index).is_some())
+                })
+                .collect();
+            let captured = args.len() - sources.len();
+            sources.splice(0..0, std::iter::repeat_n(usize::MAX, captured));
+            args = self.native_arguments(boundary, args, sources, return_type, &mut evaluated)?;
         }
         let func = if specialize {
             let mut to = self.promoted_call_type(rust::Abi::CUnwind, arguments, return_type)?;
@@ -508,6 +516,69 @@ impl FunctionLowerer<'_, '_> {
                 tail: Some(Box::new(call)),
             }))
         })
+    }
+
+    fn native_arguments(
+        &mut self,
+        boundary: &AbiBoundary,
+        mut args: Vec<Expr>,
+        sources: Vec<usize>,
+        return_type: Option<&ir::Type>,
+        evaluated: &mut Vec<Stmt>,
+    ) -> Result<Vec<Expr>> {
+        let slots = boundary.slots(sources);
+        let spread = slots
+            .iter()
+            .filter_map(|slot| match slot {
+                Slot::Chunk(position, _) => Some(position + 1),
+                _ => None,
+            })
+            .max()
+            .unwrap_or(0);
+        for arg in &mut args[..spread] {
+            if matches!(arg, Expr::Value(_)) {
+                continue;
+            }
+            let temp = self.next_temp();
+            evaluated.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                temp.clone(),
+                false,
+                None,
+                Some(std::mem::replace(arg, Expr::var(temp.as_str().into()))),
+            ));
+        }
+        let mut native = Vec::with_capacity(slots.len());
+        for slot in slots {
+            native.push(match (slot, return_type) {
+                (Slot::VfpPad(_), _) => Expr::Value(rust::RustValue::Float(0.0.into())),
+                (Slot::ThisPad, _) | (Slot::Result, None) => Expr::Value(rust::RustValue::I64(0)),
+                (Slot::Argument(position), _) => args[position].clone(),
+                (Slot::Chunk(position, n), _) => Expr::TupleField {
+                    base: Box::new(args[position].clone()),
+                    index: n,
+                },
+                (Slot::Result, Some(ret)) => {
+                    let record = self.lower_type(ret)?;
+                    let temp = self.next_temp();
+                    evaluated.push(Stmt::local(
+                        rust::LocalOrigin::Synthetic,
+                        temp.clone(),
+                        true,
+                        Some(record.clone()),
+                        Some(values::zeroed()),
+                    ));
+                    Expr::cast(
+                        Expr::AddrOf {
+                            mutable: true,
+                            expr: Box::new(Expr::var(temp.as_str().into())),
+                        },
+                        abi_boundary::mutable_pointer(rust::Type::Prim(Prim::U8)),
+                    )
+                }
+            });
+        }
+        Ok(native)
     }
 
     pub(super) fn lower_call_argument(

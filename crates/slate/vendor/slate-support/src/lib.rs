@@ -370,6 +370,18 @@ pub unsafe fn from_chunk<C: Copy, T: Copy>(chunk: C) -> T {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
+pub struct Chunks2<A, B>(pub A, pub B);
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Chunks3<A, B, C>(pub A, pub B, pub C);
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Chunks4<A, B, C, D>(pub A, pub B, pub C, pub D);
+
+#[repr(C)]
+#[derive(Clone, Copy)]
 pub struct ArmRecord<T>(pub T);
 
 #[repr(C)]

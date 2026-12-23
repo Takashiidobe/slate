@@ -1,11 +1,22 @@
 use super::*;
 
 const EMPTY_RETURN: &str = "slate_support::EmptyReturn";
+const RESULT_POINTER: &str = "__slate_result";
 
 #[derive(Clone)]
 pub(super) struct StandIn {
     pub(super) ty: rust::Type,
     conversion: Conversion,
+    spread: Vec<Prim>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Slot {
+    VfpPad(u8),
+    ThisPad,
+    Result,
+    Argument(usize),
+    Chunk(usize, usize),
 }
 
 #[derive(Clone, Copy)]
@@ -15,6 +26,7 @@ enum Conversion {
     PadHalf,
     Empty,
     Chunk,
+    Pointer,
 }
 
 impl StandIn {
@@ -22,6 +34,7 @@ impl StandIn {
         Self {
             ty,
             conversion: Conversion::Bits,
+            spread: Vec::new(),
         }
     }
 
@@ -53,7 +66,7 @@ impl StandIn {
 
     pub(super) fn zeroed(&self, record: rust::Type) -> Expr {
         match self.conversion {
-            Conversion::Empty => self.encode(record, values::zeroed()),
+            Conversion::Empty | Conversion::Pointer => self.encode(record, values::zeroed()),
             Conversion::Bits
             | Conversion::HalfResult(_)
             | Conversion::PadHalf
@@ -81,6 +94,18 @@ impl StandIn {
                     fields: vec![value, Expr::Value(rust::RustValue::I64(0))],
                 },
             ),
+            Conversion::Pointer => {
+                let pointer = || Expr::var(RESULT_POINTER.into());
+                return unsafe_op(Expr::Block(Box::new(rust::Block {
+                    stmts: vec![Stmt::Expr(Expr::MethodCall {
+                        recv: Box::new(Expr::cast(pointer(), mutable_pointer(record))),
+                        method: "write".into(),
+                        args: vec![value],
+                        unsafe_: rust::Unsafe(true),
+                    })],
+                    tail: Some(Box::new(pointer())),
+                })));
+            }
             Conversion::Chunk => {
                 return Self::resize("to_chunk", [record, self.ty.clone()], value);
             }
@@ -126,6 +151,14 @@ impl StandIn {
                     index: 0,
                 };
             }
+            Conversion::Pointer => {
+                return unsafe_op(Expr::MethodCall {
+                    recv: Box::new(Expr::cast(value, mutable_pointer(record))),
+                    method: "read".into(),
+                    args: Vec::new(),
+                    unsafe_: rust::Unsafe(true),
+                });
+            }
             Conversion::Chunk => {
                 return Self::resize("from_chunk", [self.ty.clone(), record], value);
             }
@@ -148,6 +181,7 @@ impl StandIn {
 
 pub(super) struct AbiBoundary {
     padding: Option<(usize, u8)>,
+    this_register: ir::ThisRegister,
     arguments: Vec<Option<StandIn>>,
     pub(super) result: Option<StandIn>,
 }
@@ -157,20 +191,104 @@ impl AbiBoundary {
         self.arguments.get(index).and_then(Option::as_ref)
     }
 
-    pub(super) fn pad<T>(&self, params: &mut Vec<T>, mut make: impl FnMut(u8) -> T) {
-        if let Some((index, count)) = self.padding {
-            params.splice(index..index, (0..count).map(&mut make));
+    pub(super) fn rearranges(&self) -> bool {
+        self.padding.is_some()
+            || self.this_register != ir::ThisRegister::Native
+            || self
+                .arguments
+                .iter()
+                .flatten()
+                .any(|argument| !argument.spread.is_empty())
+    }
+
+    pub(super) fn slots(&self, sources: impl IntoIterator<Item = usize>) -> Vec<Slot> {
+        let mut slots = Vec::new();
+        match self.this_register {
+            ir::ThisRegister::Native => {}
+            ir::ThisRegister::Result => slots.push(Slot::Result),
+            ir::ThisRegister::Unused => slots.push(Slot::ThisPad),
+        }
+        for (position, source) in sources.into_iter().enumerate() {
+            if let Some((index, count)) = self.padding
+                && index == source
+            {
+                slots.extend((0..count).map(Slot::VfpPad));
+            }
+            match self.argument(source) {
+                Some(argument) if !argument.spread.is_empty() => {
+                    slots.extend((0..argument.spread.len()).map(|n| Slot::Chunk(position, n)));
+                }
+                _ => slots.push(Slot::Argument(position)),
+            }
+        }
+        slots
+    }
+
+    fn slot_type(&self, slot: Slot, declared: impl Fn(usize) -> rust::Type) -> rust::Type {
+        match slot {
+            Slot::VfpPad(_) => rust::Type::Prim(Prim::F32),
+            Slot::ThisPad => rust::Type::Prim(Prim::U32),
+            Slot::Result => self
+                .result
+                .as_ref()
+                .map_or(rust::Type::Unit, |result| result.ty.clone()),
+            Slot::Argument(position) => declared(position),
+            Slot::Chunk(position, n) => {
+                let rust::Type::Generic { args, .. } = declared(position) else {
+                    unreachable!("a spread argument is declared as its chunks")
+                };
+                args[n].clone()
+            }
         }
     }
 
-    pub(super) fn pad_params(&self, params: &mut Vec<FnParam>) {
-        self.pad(params, |n| FnParam {
-            comments: Vec::new(),
-            name: format!("__slate_vfp_pad_{n}"),
-            mutable: false,
-            ty: rust::Type::Prim(Prim::F32),
-            spelling: Default::default(),
-        });
+    pub(super) fn native_types(&self, params: Vec<rust::Type>) -> Vec<rust::Type> {
+        self.slots(0..params.len())
+            .into_iter()
+            .map(|slot| self.slot_type(slot, |position| params[position].clone()))
+            .collect()
+    }
+
+    pub(super) fn native_params(
+        &self,
+        params: Vec<FnParam>,
+        sources: impl IntoIterator<Item = usize>,
+    ) -> Vec<FnParam> {
+        self.slots(sources)
+            .into_iter()
+            .map(|slot| {
+                let name = match slot {
+                    Slot::Argument(position) => return params[position].clone(),
+                    Slot::VfpPad(n) => format!("__slate_vfp_pad_{n}"),
+                    Slot::ThisPad => "__slate_this_pad".into(),
+                    Slot::Result => RESULT_POINTER.into(),
+                    Slot::Chunk(position, n) => chunk_name(&params[position].name, n),
+                };
+                FnParam {
+                    comments: Vec::new(),
+                    name,
+                    mutable: false,
+                    ty: self.slot_type(slot, |position| params[position].ty.clone()),
+                    spelling: Default::default(),
+                }
+            })
+            .collect()
+    }
+
+    pub(super) fn incoming(&self, index: usize, name: &str) -> Expr {
+        match self.argument(index) {
+            Some(StandIn {
+                ty: rust::Type::Generic { name: chunks, .. },
+                spread,
+                ..
+            }) if !spread.is_empty() => Expr::TupleStructLit {
+                name: chunks.clone(),
+                fields: (0..spread.len())
+                    .map(|n| Expr::var(chunk_name(name, n).as_str().into()))
+                    .collect(),
+            },
+            _ => Expr::var(name.into()),
+        }
     }
 
     pub(super) fn retype(&self, ty: rust::Type) -> rust::Type {
@@ -186,16 +304,34 @@ impl AbiBoundary {
                         *param = arg.ty.clone();
                     }
                 }
-                self.pad(&mut params, |_| rust::Type::Prim(Prim::F32));
                 rust::Type::FnPtr {
                     abi,
-                    params,
+                    params: self.native_types(params),
                     ret: self.result.as_ref().map_or(ret, |r| Box::new(r.ty.clone())),
                 }
             }
             ty => ty,
         }
     }
+}
+
+fn result_pointer() -> StandIn {
+    StandIn {
+        ty: mutable_pointer(rust::Type::Prim(Prim::U8)),
+        conversion: Conversion::Pointer,
+        spread: Vec::new(),
+    }
+}
+
+pub(super) fn mutable_pointer(inner: rust::Type) -> rust::Type {
+    rust::Type::Ptr {
+        mutable: true,
+        inner: Box::new(inner),
+    }
+}
+
+fn chunk_name(name: &str, n: usize) -> String {
+    format!("{name}_{n}")
 }
 
 impl Tables<'_> {
@@ -207,7 +343,8 @@ impl Tables<'_> {
         result: Option<&ir::Type>,
         reject: bool,
     ) -> Result<Option<AbiBoundary>> {
-        let stand_in = |ty: &ir::Type, pass: &ir::AbiPass| match signature.convention {
+        let stand_in = |ty: &ir::Type, pass: &ir::AbiPass, spreads: bool| match signature.convention
+        {
             ir::AbiConvention::SysV64 => self
                 .sysv_stand_in(subject, ty, pass, reject)
                 .map(|ty| ty.map(StandIn::bits)),
@@ -218,7 +355,14 @@ impl Tables<'_> {
                 if let ir::AbiPass::Coerce(chunks) = pass
                     && !matches!(self.resolve_type(ty), ir::Type::Vector { .. }) =>
             {
-                Ok(self.x86_stand_in(ty, chunks))
+                match self.x86_stand_in(ty, chunks, spreads) {
+                    None if reject => Err(Construct::Function {
+                        name: subject.to_owned(),
+                        detail: format!("i686 value passed as {pass}"),
+                    }
+                    .into()),
+                    stand_in => Ok(stand_in),
+                }
             }
             ir::AbiConvention::X86Cdecl | ir::AbiConvention::Win64 => {
                 Ok(self.empty_stand_in(ty, pass))
@@ -233,12 +377,15 @@ impl Tables<'_> {
             {
                 padding = Some((index, *unused));
             }
-            if let Some(ty) = stand_in(ty, pass)? {
+            if let Some(ty) = stand_in(ty, pass, signature.calling == ir::CallConv::X86Thiscall)? {
                 stand_ins.resize(index, None);
                 stand_ins.push(Some(ty));
             }
         }
         let result = match result {
+            Some(ty) if signature.this_register == ir::ThisRegister::Result => {
+                self.storage_of(ty).map(|_| result_pointer())
+            }
             Some(ty)
                 if signature.convention == ir::AbiConvention::Aapcs32HardFloat
                     && matches!(&signature.result, ir::AbiPass::Coerce(chunks) if chunks.as_slice() == [ir::AbiChunk::Float(ir::FloatType::F16)])
@@ -248,18 +395,21 @@ impl Tables<'_> {
                 Some(StandIn {
                     ty: rust::Type::Prim(Prim::F16),
                     conversion: Conversion::HalfResult((size / 2) as usize),
+                    spread: Vec::new(),
                 })
             }
-            Some(ty) => stand_in(ty, &signature.result)?,
+            Some(ty) => stand_in(ty, &signature.result, false)?,
             None => None,
         };
-        Ok(
-            (result.is_some() || !stand_ins.is_empty()).then_some(AbiBoundary {
+        Ok((result.is_some()
+            || !stand_ins.is_empty()
+            || signature.this_register != ir::ThisRegister::Native)
+            .then_some(AbiBoundary {
                 padding,
+                this_register: signature.this_register,
                 arguments: stand_ins,
                 result,
-            }),
-        )
+            }))
     }
 
     pub(super) fn function_abi_boundary(
@@ -299,6 +449,7 @@ impl Tables<'_> {
         (self.storage_of(ty)?.0 == 0).then(|| StandIn {
             ty: rust::Type::Custom(EMPTY_RETURN.into()),
             conversion: Conversion::Empty,
+            spread: Vec::new(),
         })
     }
 
@@ -309,26 +460,49 @@ impl Tables<'_> {
             .flatten()
     }
 
-    fn x86_stand_in(&self, ty: &ir::Type, chunks: &[ir::AbiChunk]) -> Option<StandIn> {
-        let (prim, size) = match chunks {
-            [ir::AbiChunk::Integer(16)] => (Prim::U16, 2),
-            [ir::AbiChunk::Integer(32)] => (Prim::U32, 4),
-            [ir::AbiChunk::Float(ir::FloatType::F32)] => (Prim::F32, 4),
-            [ir::AbiChunk::Float(ir::FloatType::F64)] => (Prim::F64, 8),
-            [ir::AbiChunk::Integer(64)]
-            | [
-                ir::AbiChunk::Integer(32) | ir::AbiChunk::Float(ir::FloatType::F32),
-                ir::AbiChunk::Integer(32) | ir::AbiChunk::Float(ir::FloatType::F32),
-            ] => (Prim::U64, 8),
-            _ => return None,
-        };
-        Some(StandIn {
-            ty: rust::Type::Prim(prim),
-            conversion: if self.storage_of(ty)?.0 == size {
-                Conversion::Bits
-            } else {
-                Conversion::Chunk
+    fn x86_stand_in(
+        &self,
+        ty: &ir::Type,
+        chunks: &[ir::AbiChunk],
+        spreads: bool,
+    ) -> Option<StandIn> {
+        let mut prims = chunks
+            .iter()
+            .map(|chunk| match chunk {
+                ir::AbiChunk::Integer(16) => Some((Prim::U16, 2)),
+                ir::AbiChunk::Integer(32) => Some((Prim::U32, 4)),
+                ir::AbiChunk::Integer(64) => Some((Prim::U64, 8)),
+                ir::AbiChunk::Float(ir::FloatType::F16) => Some((Prim::F16, 2)),
+                ir::AbiChunk::Float(ir::FloatType::F32) => Some((Prim::F32, 4)),
+                ir::AbiChunk::Float(ir::FloatType::F64) => Some((Prim::F64, 8)),
+                _ => None,
+            })
+            .collect::<Option<Vec<_>>>()?;
+        let size: u64 = prims.iter().map(|(_, size)| size).sum();
+        if !spreads && prims.len() > 1 && size == 8 {
+            prims = vec![(Prim::U64, 8)];
+        }
+        let prims: Vec<Prim> = prims.into_iter().map(|(prim, _)| prim).collect();
+        let whole = self.storage_of(ty)?.0 == size;
+        Some(match prims.as_slice() {
+            [prim] => StandIn {
+                ty: rust::Type::Prim(*prim),
+                conversion: if whole {
+                    Conversion::Bits
+                } else {
+                    Conversion::Chunk
+                },
+                spread: Vec::new(),
             },
+            [_, _, ..] if prims.len() <= 4 => StandIn {
+                ty: rust::Type::Generic {
+                    name: format!("slate_support::Chunks{}", prims.len()),
+                    args: prims.iter().copied().map(rust::Type::Prim).collect(),
+                },
+                conversion: Conversion::Chunk,
+                spread: prims,
+            },
+            _ => return None,
         })
     }
 
@@ -343,6 +517,7 @@ impl Tables<'_> {
                     } else {
                         Conversion::Bits
                     },
+                    spread: Vec::new(),
                 });
             }
             ir::AbiPass::Coerce(chunks)

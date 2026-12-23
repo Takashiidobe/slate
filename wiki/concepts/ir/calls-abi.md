@@ -381,6 +381,15 @@ across an extern boundary (`transparent_union_call.c`).
   fixed parameters only when the function is not variadic (`long double` stays
   x87). rustc has no such convention, so slate rejects the definitions, called
   declarations and indirect calls that carry it; integer-only code is unaffected.
+- `ecx` under i686 `thiscall`: rustc follows LLVM, which gives it to the first
+  integer or pointer, including the pointer to a by-value record. clang first
+  expands small records into their members, printed as `coerce<...>` with one
+  Rust parameter per chunk. gcc prints `ecx=result` when `ecx` holds the hidden
+  result pointer (returned in `eax`), and `ecx=unused` when a leading record or
+  `long long` burns it and stays on the stack. It skips floats and records
+  wrapping one float, which print as float chunks. Slate spells these as a
+  leading `*mut u8` or dummy `u32` parameter (`AbiBoundary::slots`,
+  bidirectional `thiscall_registers`).
 - gcc's `-mabi=ms` on x86-64 Linux makes `win64` the default convention, so
   every signature without an explicit one, variadics and `main` included,
   prints `win64 ms_abi`. `sysv_abi` gives back the plain C convention.

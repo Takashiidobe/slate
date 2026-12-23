@@ -611,7 +611,7 @@ impl FunctionLowerer<'_, '_> {
                 })
                 .collect::<Result<Vec<_>>>()?;
             if let Some(boundary) = &boundary {
-                boundary.pad(&mut params, |_| rust::Type::Prim(Prim::F32));
+                params = boundary.native_types(params);
             }
             if variadic {
                 params.push(rust::Type::Variadic);
@@ -693,7 +693,12 @@ impl FunctionLowerer<'_, '_> {
             safe: false,
         };
         if let Some(boundary) = &boundary {
-            boundary.pad_params(&mut decl.params);
+            let sources = (0..fixed.len()).filter(|&index| {
+                self.tables
+                    .length_parameter(function.value.id, index)
+                    .is_none()
+            });
+            decl.params = boundary.native_params(decl.params, sources);
         }
         let Some(feature) = vector_feature else {
             return Ok((abi, rust::ExternDecl::Fn(decl), None));
@@ -877,7 +882,7 @@ impl FunctionLowerer<'_, '_> {
                     name,
                     mutable,
                     Some(record.clone()),
-                    Some(stand_in.decode(record, Expr::var(param.name.as_str().into()))),
+                    Some(stand_in.decode(record, boundary.incoming(index, &param.name))),
                 ));
             }
             statements.splice(0..0, entry);
@@ -910,6 +915,9 @@ impl FunctionLowerer<'_, '_> {
                 )),
             ));
         }
+        let sources: Vec<usize> = (0..params.len())
+            .filter(|index| !dropped.contains(index))
+            .collect();
         if !dropped.is_empty() {
             let mut index = 0;
             params.retain(|_| {
@@ -919,7 +927,7 @@ impl FunctionLowerer<'_, '_> {
             statements.splice(0..0, lengths);
         }
         if let Some(boundary) = &boundary {
-            boundary.pad_params(&mut params);
+            params = boundary.native_params(params, sources);
         }
         if self.uses_alloca {
             statements.insert(
