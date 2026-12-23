@@ -1,4 +1,3 @@
-// INTERP-ONLY
 int null_compare(void) {
   int *p = 0;
   return (p == 0) * 2 + (p != 0);
@@ -83,16 +82,16 @@ int function_decay_compare(void) {
 }
 
 // CHECK: @null_compare: return i32 2
-// CHECK-NEXT: @null_deref: ub null-deref in deref<ptr<i32>> at line 9
+// CHECK-NEXT: @null_deref: ub null-deref in deref<ptr<i32>> at line 8
 // CHECK-NEXT: @ptr_offset_rw: return i32 30
 // CHECK-NEXT: @ptr_one_past_end_ok: return i32 1
-// CHECK-NEXT: @ptr_two_past_end_ub: ub pointer-overflow in ptr_offset<ptr<i32>> at line 28
-// CHECK-NEXT: @ptr_deref_end_ub: ub out-of-bounds in deref<ptr<i32>> at line 35
+// CHECK-NEXT: @ptr_two_past_end_ub: ub pointer-overflow in ptr_offset<ptr<i32>> at line 27
+// CHECK-NEXT: @ptr_deref_end_ub: ub out-of-bounds in deref<ptr<i32>> at line 34
 // CHECK-NEXT: @ptr_diff_same_array: return i32 3
-// CHECK-NEXT: @ptr_diff_different_objects_ub: ub pointer-difference in ptr_diff<i64> at line 48
+// CHECK-NEXT: @ptr_diff_different_objects_ub: ub pointer-difference in ptr_diff<i64> at line 47
 // CHECK-NEXT: @ptr_order: return i32 7
 // CHECK-NEXT: @ptr_int_roundtrip: return i32 88
-// CHECK-NEXT: @invalid_int_to_ptr_deref: ub invalid-pointer in deref<ptr<i32>> at line 66
+// CHECK-NEXT: @invalid_int_to_ptr_deref: ub invalid-pointer in deref<ptr<i32>> at line 65
 // CHECK-NEXT: @ptr_update_postfix_prefix: return i32 57
 // CHECK-NEXT: @helper_a: return i32 1
 // CHECK-NEXT: @helper_b: return i32 2

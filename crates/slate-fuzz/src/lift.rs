@@ -1,11 +1,11 @@
 use crate::interp::{Int, IntType, Scalar, ScalarType, float_type, int_type};
 use num_bigint::BigInt;
 use slate_ir::{
-    Access, ArithOp, ArithSema, BindingId, CallConv, Callee, CompareOp, ConversionKind, Evaluation,
-    Field, FloatClassTest, FloatType, Function, LogicalOp, Module, Number, Overflow, Parameters,
-    Place, PlaceKind, PointerSpace, RecordKind, RecordLayout, ShiftFill, Statement,
-    StorageDuration, Type, TypeDefinition, TypeDefinitionKind, TypeId, UnaryArithOp, Value,
-    ValueKind, ast::Span,
+    Access, AggregateTarget, ArithOp, ArithSema, BindingId, CallConv, Callee, CompareOp,
+    ConversionKind, Evaluation, Field, FloatClassTest, FloatType, Function, LogicalOp, Module,
+    Number, Overflow, Parameters, Place, PlaceKind, PointerSpace, RecordKind, RecordLayout,
+    ShiftFill, Statement, StorageDuration, Type, TypeDefinition, TypeDefinitionKind, TypeId,
+    UnaryArithOp, Value, ValueKind, ast::Span,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -295,11 +295,7 @@ fn field_declaration(
     index: usize,
     field: &Field,
 ) -> Lift<String> {
-    let name = match (&field.name, field.bit_width) {
-        (Some(name), _) if !name.is_empty() => name.clone(),
-        (_, None) => format!("field{index}"),
-        (_, Some(_)) => String::new(),
-    };
+    let name = member_name(field, index).unwrap_or_default();
     let quals = qualifiers(
         field.is_const,
         Access {
@@ -388,16 +384,42 @@ fn record_definition(
         if field.value.bit_width.is_some() {
             continue;
         }
-        let name = match &field.value.name {
-            Some(name) if !name.is_empty() => name.clone(),
-            _ => format!("field{index}"),
-        };
+        let name = member_name(&field.value, index)?;
         let offset = layout.offsets.get(index).copied().unwrap_or_default();
         lines.push(format!(
             "_Static_assert(__builtin_offsetof({tag}, {name}) == {offset}, \"IR offset\");"
         ));
     }
     Ok(lines)
+}
+
+fn record_fields<'m>(module: &'m Module, t: &Type) -> Lift<&'m [Span<Field>]> {
+    let Type::Defined(id) = t else {
+        return Err(format!("field of {t}"));
+    };
+    match &definition(module, *id)?.kind {
+        TypeDefinitionKind::Alias(aliased) => record_fields(module, aliased),
+        TypeDefinitionKind::Record {
+            fields: Some(fields),
+            ..
+        } => Ok(fields),
+        _ => Err(format!("field of {t}")),
+    }
+}
+
+fn member_name(field: &Field, index: usize) -> Lift<String> {
+    match (&field.name, field.bit_width) {
+        (Some(name), _) if !name.is_empty() => Ok(name.clone()),
+        (_, None) => Ok(format!("field{index}")),
+        (_, Some(_)) => Err("unnamed bit-field member".to_owned()),
+    }
+}
+
+fn field_name(module: &Module, t: &Type, index: usize) -> Lift<String> {
+    let field = record_fields(module, t)?
+        .get(index)
+        .ok_or_else(|| format!("field {index} of {t}"))?;
+    member_name(&field.value, index)
 }
 
 fn by_value_records(module: &Module, t: &Type, out: &mut Vec<TypeId>) {
@@ -553,21 +575,49 @@ impl<'m> Printer<'m> {
         name
     }
 
-    fn place(&self, place: &Place) -> Lift<String> {
+    fn place(&mut self, place: &'m Place) -> Lift<String> {
+        if place.access.atomic {
+            return Err("atomic place".to_owned());
+        }
         match &place.kind {
             PlaceKind::Binding(id) => self
                 .names
                 .get(id)
                 .cloned()
                 .ok_or_else(|| format!("non-local %{}", id.0)),
-            PlaceKind::Deref(_)
-            | PlaceKind::CompoundLiteral { .. }
-            | PlaceKind::Temporary { .. }
-            | PlaceKind::ComplexPart { .. }
-            | PlaceKind::Field { .. }
-            | PlaceKind::Index { .. }
-            | PlaceKind::Lane { .. }
-            | PlaceKind::Swizzle { .. } => Err("memory place".to_owned()),
+            PlaceKind::Deref(pointer) => {
+                let pointer = self.int(pointer)?;
+                Ok(format!("(*{pointer})"))
+            }
+            PlaceKind::Field { base, index, .. } => {
+                let name = field_name(self.module, &base.ty, *index)?;
+                let base = self.place(base)?;
+                Ok(format!("{base}.{name}"))
+            }
+            PlaceKind::Index { base, index } => {
+                let base = self.int(base)?;
+                let index = self.int(index)?;
+                Ok(format!("{base}[{index}]"))
+            }
+            PlaceKind::CompoundLiteral {
+                object,
+                storage: StorageDuration::Automatic,
+                alignment,
+                initializer,
+            } => {
+                self.local(*object, None, &place.ty, *alignment, Some(initializer))?;
+                Ok(self.names[object].clone())
+            }
+            PlaceKind::Temporary {
+                object,
+                initializer,
+            } => {
+                self.local(*object, None, &place.ty, None, Some(initializer))?;
+                Ok(self.names[object].clone())
+            }
+            PlaceKind::CompoundLiteral { .. } => Err("static compound literal".to_owned()),
+            PlaceKind::ComplexPart { .. } => Err("complex part".to_owned()),
+            PlaceKind::Lane { .. } | PlaceKind::Swizzle { .. } => Err("vector lane".to_owned()),
         }
     }
 
@@ -894,15 +944,113 @@ impl<'m> Printer<'m> {
         alignment: Option<u64>,
         initializer: Option<&'m Value>,
     ) -> Lift<()> {
-        let value = initializer.map(|value| self.int(value)).transpose()?;
-        let name = self.bind(id, name);
-        let declaration = self.declaration(t, &name)?;
         let aligned = alignment
             .map(|align| format!("_Alignas({align}) "))
             .unwrap_or_default();
+        if let Some(
+            aggregate @ Value {
+                node:
+                    Span {
+                        value: ValueKind::Aggregate { zero_fill, .. },
+                        ..
+                    },
+                ..
+            },
+        ) = initializer
+        {
+            let name = self.bind(id, name);
+            let declaration = self.declaration(t, &name)?;
+            let empty = if *zero_fill { " = {}" } else { "" };
+            self.line(format!("{aligned}{declaration}{empty};"));
+            return self.initialize(&name, aggregate, *zero_fill);
+        }
+        let value = initializer.map(|value| self.int(value)).transpose()?;
+        let name = self.bind(id, name);
+        let declaration = self.declaration(t, &name)?;
         match value {
             Some(value) => self.line(format!("{aligned}{declaration} = {value};")),
             None => self.line(format!("{aligned}{declaration};")),
+        }
+        Ok(())
+    }
+
+    fn initialize(&mut self, target: &str, value: &'m Value, zeroed: bool) -> Lift<()> {
+        let ValueKind::Aggregate { members, zero_fill } = &value.node.value else {
+            let value = self.int(value)?;
+            self.line(format!("{target} = {value};"));
+            return Ok(());
+        };
+        if *zero_fill && !zeroed {
+            self.zero(target, &value.ty)?;
+        }
+        let zeroed = zeroed || *zero_fill;
+        for member in members {
+            match member.target {
+                AggregateTarget::Field(index) => {
+                    let name = field_name(self.module, &value.ty, index)?;
+                    self.initialize(&format!("{target}.{name}"), &member.value, zeroed)?;
+                }
+                AggregateTarget::Index(index) => {
+                    self.initialize(&format!("{target}[{index}]"), &member.value, zeroed)?;
+                }
+                AggregateTarget::Range { start, end } => {
+                    let once = match &member.value.node.value {
+                        ValueKind::Aggregate { .. } => None,
+                        _ => Some(self.int(&member.value)?),
+                    };
+                    self.temps += 1;
+                    let index = format!("t{}", self.temps);
+                    self.line(format!(
+                        "for (uint64_t {index} = {start}; {index} <= {end}; {index}++) {{"
+                    ));
+                    self.indent += 1;
+                    let element = format!("{target}[{index}]");
+                    match once {
+                        Some(value) => self.line(format!("{element} = {value};")),
+                        None => self.initialize(&element, &member.value, zeroed)?,
+                    }
+                    self.indent -= 1;
+                    self.line("}");
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn zero(&mut self, target: &str, t: &Type) -> Lift<()> {
+        match t {
+            Type::Defined(id) => {
+                if let TypeDefinitionKind::Alias(aliased) = &definition(self.module, *id)?.kind {
+                    return self.zero(target, aliased);
+                }
+                if let TypeDefinitionKind::Record { .. } = &definition(self.module, *id)?.kind {
+                    self.temps += 1;
+                    let zero = format!("t{}", self.temps);
+                    let declaration = self.declaration(t, &zero)?;
+                    self.line(format!("{declaration} = {{}};"));
+                    self.line(format!("{target} = {zero};"));
+                    return Ok(());
+                }
+                self.line(format!("{target} = 0;"));
+            }
+            Type::Array {
+                element,
+                length: Some(length),
+            } => {
+                self.temps += 1;
+                let index = format!("t{}", self.temps);
+                self.line(format!(
+                    "for (uint64_t {index} = 0; {index} < {length}; {index}++) {{"
+                ));
+                self.indent += 1;
+                self.zero(&format!("{target}[{index}]"), element)?;
+                self.indent -= 1;
+                self.line("}");
+            }
+            Type::Array { .. } | Type::VariableArray { .. } => {
+                return Err("zero fill of an unsized array".to_owned());
+            }
+            _ => self.line(format!("{target} = 0;")),
         }
         Ok(())
     }
@@ -974,7 +1122,7 @@ impl<'m> Printer<'m> {
                 ordering: None,
             } => {
                 let name = self.place(place)?;
-                let old = self.temp_scalar(st()?, name.clone())?;
+                let old = self.temp_value(&value.ty, name.clone())?;
                 self.old.push(old.clone());
                 let new = self.int(computation);
                 self.old.pop();
@@ -1049,6 +1197,22 @@ impl<'m> Printer<'m> {
                     return Ok(None);
                 }
                 self.temp_value(&value.ty, call)?
+            }
+            ValueKind::Convert {
+                kind:
+                    kind @ (ConversionKind::PointerCast
+                    | ConversionKind::PtrToInt
+                    | ConversionKind::IntToPtr),
+                operand,
+                ..
+            } => {
+                let cast = self.declaration(&value.ty, "")?;
+                let operand = self.int(operand)?;
+                let expression = match kind {
+                    ConversionKind::PointerCast => format!("({cast}){operand}"),
+                    _ => format!("({cast})(uintptr_t){operand}"),
+                };
+                self.temp_value(&value.ty, expression)?
             }
             ValueKind::Convert { kind, operand, .. } => {
                 let target = st()?;
@@ -1185,16 +1349,65 @@ impl<'m> Printer<'m> {
                 self.declaration(&value.ty, "")?;
                 "((void *)0)".to_owned()
             }
-            ValueKind::ArrayDecay { .. }
-            | ValueKind::FunctionDecay { .. }
-            | ValueKind::AddressOf(_)
-            | ValueKind::PointerOffset { .. }
-            | ValueKind::PointerDifference { .. } => return Err("pointer".to_owned()),
+            ValueKind::AddressOf(place) => {
+                let place = self.place(place)?;
+                self.temp_value(&value.ty, format!("&{place}"))?
+            }
+            ValueKind::ArrayDecay { place, .. } => {
+                let place = self.place(place)?;
+                self.temp_value(&value.ty, place)?
+            }
+            ValueKind::FunctionDecay {
+                place:
+                    Place {
+                        kind: PlaceKind::Binding(id),
+                        ..
+                    },
+            } => {
+                let Some(function) = self.functions.get(id) else {
+                    return Err(format!("decay of non-function %{}", id.0));
+                };
+                self.callees.insert(*id);
+                self.temp_value(&value.ty, function.name.clone())?
+            }
+            ValueKind::FunctionDecay { .. } => return Err("function place".to_owned()),
+            ValueKind::PointerOffset {
+                pointer,
+                amount,
+                subtract,
+                element,
+                overflow,
+            } => {
+                let pointer = self.int(pointer)?;
+                let amount = self.int(amount)?;
+                let symbol = if *subtract { "-" } else { "+" };
+                let expression = match overflow {
+                    Overflow::Undefined => format!("{pointer} {symbol} {amount}"),
+                    Overflow::Wrap => {
+                        let cast = self.declaration(&value.ty, "")?;
+                        let size = self.declaration(element, "")?;
+                        format!(
+                            "({cast})((uintptr_t){pointer} {symbol} (uintptr_t){amount} * sizeof({size}))"
+                        )
+                    }
+                    Overflow::Trap => return Err("trapping pointer offset".to_owned()),
+                };
+                self.temp_value(&value.ty, expression)?
+            }
+            ValueKind::PointerDifference { left, right, .. } => {
+                let cast = self.declaration(&value.ty, "")?;
+                let left = self.int(left)?;
+                let right = self.int(right)?;
+                self.temp_value(&value.ty, format!("({cast})({left} - {right})"))?
+            }
+            ValueKind::Aggregate { .. } => {
+                let name = self.declare_value(&value.ty)?;
+                self.initialize(&name, value, false)?;
+                name
+            }
             ValueKind::Call { .. } => return Err("indirect call".to_owned()),
             ValueKind::Seh(_) => return Err("seh".to_owned()),
-            ValueKind::CodeUnits(_) | ValueKind::Aggregate { .. } => {
-                return Err("aggregate".to_owned());
-            }
+            ValueKind::CodeUnits(_) => return Err("code units".to_owned()),
             ValueKind::Assert { .. } => return Err("assert".to_owned()),
             ValueKind::Overflow { .. } => return Err("overflow builtin".to_owned()),
             ValueKind::VaArg { .. }

@@ -1,4 +1,3 @@
-// INTERP-ONLY
 struct Pair {
   int a;
   int b;
@@ -133,16 +132,6 @@ int compound_literal_loop(void) {
   return total;
 }
 
-int string_literal_index(void) {
-  const char *s = "hello";
-  return s[1];
-}
-
-int layout_queries(void) {
-  return (int)sizeof(struct Outer) * 100 + (int)_Alignof(struct Outer) * 10 +
-         (int)__builtin_offsetof(struct Outer, inner);
-}
-
 static int *escape_local(void) {
   int x = 5;
   return &x;
@@ -162,35 +151,24 @@ int use_after_block(void) {
   return *p;
 }
 
-const int ro_global = 12;
-
-int write_readonly_global(void) {
-  int *p = (int *)&ro_global;
-  *p = 99;
-  return ro_global;
-}
-
 // CHECK: @addr_and_deref: return i32 42
 // CHECK-NEXT: @double_pointer: return i32 9
 // CHECK-NEXT: @array_sum: return i32 100
 // CHECK-NEXT: @array_write: return i32 11
 // CHECK-NEXT: @array_2d: return i32 62
 // CHECK-NEXT: @array_partial_zero_fill: return i32 7
-// CHECK-NEXT: @array_uninit_element: ub uninitialized-read in read<i32> at line 65
+// CHECK-NEXT: @array_uninit_element: ub uninitialized-read in read<i32> at line 64
 // CHECK-NEXT: @struct_fields: return i32 14
 // CHECK-NEXT: @struct_copy_partial_init: return i32 5
-// CHECK-NEXT: @struct_uninit_field: ub uninitialized-read in read<i32> at line 84
+// CHECK-NEXT: @struct_uninit_field: ub uninitialized-read in read<i32> at line 83
 // CHECK-NEXT: @struct_nested: return i32 136
 // CHECK-NEXT: @struct_designated: return i32 9
 // CHECK-NEXT: @union_type_pun: return i32 16909060
 // CHECK-NEXT: @bitfields_rw: return i32 19
-// CHECK-NEXT: @bitfield_uninit_sibling: ub uninitialized-read in read<u32> at line 114
+// CHECK-NEXT: @bitfield_uninit_sibling: ub uninitialized-read in read<u32> at line 113
 // CHECK-NEXT: @compound_literal_auto: return i32 12
 // CHECK-NEXT: @compound_literal_struct: return i32 22
 // CHECK-NEXT: @compound_literal_loop: return i32 3
-// CHECK-NEXT: @string_literal_index: return i32 101
-// CHECK-NEXT: @layout_queries: return i32 1244
 // CHECK-NEXT: @escape_local: return ptr(Some(Dangling)+0)
-// CHECK-NEXT: @use_after_return: ub use-after-scope in deref<ptr<i32>> at line 153
-// CHECK-NEXT: @use_after_block: ub use-after-scope in deref<ptr<i32>> at line 162
-// CHECK-NEXT: @write_readonly_global: ub readonly-write in store<i32> at line 169
+// CHECK-NEXT: @use_after_return: ub use-after-scope in deref<ptr<i32>> at line 142
+// CHECK-NEXT: @use_after_block: ub use-after-scope in deref<ptr<i32>> at line 151

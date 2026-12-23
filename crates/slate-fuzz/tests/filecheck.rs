@@ -117,7 +117,17 @@ fn outcome_class(outcome: &str) -> String {
 }
 
 fn native_blind(outcome: &str) -> bool {
-    outcome.starts_with("ub uninitialized-read") || outcome.starts_with("ub missing-return")
+    [
+        "ub uninitialized-read",
+        "ub missing-return",
+        "ub use-after-scope",
+        "ub out-of-bounds",
+        "ub pointer-overflow",
+        "ub pointer-difference",
+        "ub invalid-pointer",
+    ]
+    .iter()
+    .any(|class| outcome.starts_with(class))
 }
 
 fn check_native(
