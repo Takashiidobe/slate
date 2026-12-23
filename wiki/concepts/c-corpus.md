@@ -34,8 +34,6 @@ To add a project or tests to `tools/corpus/e2e.py`, start with
   results (`config.h`, feature probes) match it.
 - The sweep reads the selected flavor's build database and checks acceptance
   with the corresponding compiler.
-- Older `compile_commands.json` files at a project's top level or in `build/`
-  came from `cc` (gcc) and are ignored.
 
 ## Setup
 
