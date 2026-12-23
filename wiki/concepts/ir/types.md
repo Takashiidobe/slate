@@ -318,7 +318,10 @@ constant size"), and so does the clang flavor.
   read or write of that place, carries `align=N` (`read<i32, align=1>`);
   `Access::align` is `None` otherwise. MSVC `__unaligned` on the accessed type
   (`__unaligned int *p`, `*p`) sets `align=1` the same way, unless the type is
-  already align 1 (`ms-unaligned-access.c`).
+  already align 1 (`ms-unaligned-access.c`). So does a place whose address
+  is computed from an underaligned record member (`x->a[i]` in a packed record),
+  so the fact survives when the address is spilled to a temporary
+  (`TypeResolver::pointed_alignment`).
 - `aligned` in a type name's specifiers
   (`_Alignof(__attribute__((aligned(16))) char)`, casts, `sizeof`, `typeof`,
   `_Generic`, compound literals) is flavor-dependent. gcc makes the whole type

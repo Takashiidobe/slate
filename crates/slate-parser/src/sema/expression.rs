@@ -1533,10 +1533,21 @@ impl Lowerer {
             .pointee(pointer.c)
             .ok_or(ResolveError::Internal("expected C pointer"))?;
         let ty = (**pointee).clone();
-        let access = Access {
+        let declared = Access {
             align: self.types.reduced_alignment(c),
             ..*access
         };
+        let natural = self
+            .types
+            .storage(ty.clone())
+            .map(|layout| u64::from(layout.alignment_bytes));
+        let access = declared.union(Access {
+            align: self
+                .types
+                .pointed_alignment(&pointer.value)
+                .filter(|align| natural.is_ok_and(|natural| *align < natural)),
+            ..Access::default()
+        });
         Ok(Lvalue {
             c,
             place: Place::new(ty, PlaceKind::Deref(Box::new(pointer.value)), access),

@@ -12,9 +12,9 @@ use crate::compiler_options::TrivialAutoVarInit;
 use crate::diagnostics::{DiagnosticContext, Warning};
 use crate::ir::{
     Access, ArrayExtent, ArrayParameter, AutoInit, BindingId, BitFieldUnit, CallConv, Comment,
-    Enumerator, Field, FloatType, Number, NumericType, PatternFill, PointerSpace, RecordKind,
-    RecordLayout, Sibling, Type, TypeDefinition, TypeDefinitionKind, TypeId, VaConvention, Value,
-    ValueKind,
+    ConversionKind, Enumerator, Field, FloatType, Number, NumericType, PatternFill, Place,
+    PlaceKind, PointerSpace, RecordKind, RecordLayout, Sibling, Type, TypeDefinition,
+    TypeDefinitionKind, TypeId, VaConvention, Value, ValueKind,
 };
 use crate::target_info::{
     LongDoubleFormat, StorageLayout, TargetEnvironment, TargetFamily, TargetInfo, TargetOs,
@@ -530,6 +530,67 @@ impl TypeResolver {
             self.declared_storage(q, natural).ok()?.alignment_bytes
         };
         (declared < natural.alignment_bytes).then_some(u64::from(declared))
+    }
+
+    pub(super) fn pointed_alignment(&self, pointer: &Value) -> Option<u64> {
+        match &pointer.node.value {
+            ValueKind::PointerOffset {
+                pointer, element, ..
+            } => {
+                let align = self.pointed_alignment(pointer)?;
+                let size = self.storage(element.clone()).ok()?.size_bytes;
+                Some(offset_alignment(align, size))
+            }
+            ValueKind::Convert {
+                kind: ConversionKind::PointerCast,
+                operand,
+                ..
+            } => self.pointed_alignment(operand),
+            ValueKind::ArrayDecay { place, .. } | ValueKind::AddressOf(place) => {
+                self.underaligned_place(place)
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only an address computed from a place carries its alignment"
+            )]
+            _ => None,
+        }
+    }
+
+    fn underaligned_place(&self, place: &Place) -> Option<u64> {
+        if place.access.align.is_some() {
+            return place.access.align;
+        }
+        match &place.kind {
+            PlaceKind::Field {
+                base,
+                index,
+                bits: None,
+            } => {
+                let Type::Defined(id) = base.ty else {
+                    return None;
+                };
+                let TypeDefinitionKind::Record {
+                    layout: Some(layout),
+                    ..
+                } = &self.definitions[id.0 as usize].kind
+                else {
+                    return None;
+                };
+                let base = self.underaligned_place(base);
+                if base.is_none() && !layout.underaligned[*index] {
+                    return None;
+                }
+                let align = base.map_or(layout.align, |base| base.min(layout.align));
+                Some(offset_alignment(align, layout.offsets[*index]))
+            }
+            PlaceKind::ComplexPart { base, .. } => self.underaligned_place(base),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "other places are aligned for their type unless their access says otherwise"
+            )]
+            _ => None,
+        }
     }
 
     pub(super) fn fresh_binding(&mut self) -> BindingId {
@@ -5353,6 +5414,13 @@ fn checked_bit_width(field: &Field, storage: StorageLayout) -> Result<u64, Resol
         }
     }
     Ok(unit_bits)
+}
+
+fn offset_alignment(align: u64, offset: u64) -> u64 {
+    match offset {
+        0 => align,
+        offset => align.min(1 << offset.trailing_zeros()),
+    }
 }
 
 fn underaligned_fields(naturals: &[Option<u64>], offsets: &[u64], align: u64) -> Vec<bool> {

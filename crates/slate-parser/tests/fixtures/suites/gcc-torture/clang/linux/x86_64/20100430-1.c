@@ -111,7 +111,7 @@ int main(void) {
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
-// DEFAULT-NEXT:                         call<void, signature=fn(u16) -> void>(%[[VALUE_dummy]], read<u16>(deref(ptr_offset<ptr<u16>, subtract=false, element=u16, overflow=ub>(array_decay<ptr<u16>, length=Some(104)>(field2(deref(ptr_offset<ptr<@type[[TYPE_packed_struct2]]>, subtract=false, element=@type[[TYPE_packed_struct2]], overflow=ub>(array_decay<ptr<@type[[TYPE_packed_struct2]]>, length=Some(4)>(field1(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_info]]))))), read<i32>(%[[VALUE_i]]))))), read<i32>(%[[VALUE_j]])))));
+// DEFAULT-NEXT:                         call<void, signature=fn(u16) -> void>(%[[VALUE_dummy]], read<u16, align=1>(deref(ptr_offset<ptr<u16>, subtract=false, element=u16, overflow=ub>(array_decay<ptr<u16>, length=Some(104)>(field2(deref(ptr_offset<ptr<@type[[TYPE_packed_struct2]]>, subtract=false, element=@type[[TYPE_packed_struct2]], overflow=ub>(array_decay<ptr<@type[[TYPE_packed_struct2]]>, length=Some(4)>(field1(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_info]]))))), read<i32>(%[[VALUE_i]]))))), read<i32>(%[[VALUE_j]])))));
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
