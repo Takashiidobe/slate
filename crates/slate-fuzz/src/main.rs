@@ -53,7 +53,7 @@ const USAGE: &str = "usage:
   slate-fuzz repro FIXTURE.c
   slate-fuzz validate FILE.c|FILE.ir [COMPILER ARGS..]
   slate-fuzz interp FILE.c|FILE.ir [COMPILER ARGS..]
-  slate-fuzz lift FILE.c|FILE.ir [COMPILER ARGS..]
+  slate-fuzz lift FILE.c|FILE.ir [--verify] [COMPILER ARGS..]
   slate-fuzz refine SOURCE.c|.ir TARGET.c|.ir [--inputs N] [--seed N] [--emit-c DIR]
                       [COMPILER ARGS..]";
 
@@ -296,7 +296,30 @@ fn interp(path: &Path, args: &[String]) -> ExitCode {
 }
 
 fn lift_file(path: &Path, args: &[String]) -> ExitCode {
-    match Program::load(path, args) {
+    let verify = args.iter().any(|arg| arg == "--verify");
+    let args: Vec<String> = args
+        .iter()
+        .filter(|arg| *arg != "--verify")
+        .cloned()
+        .collect();
+    match Program::load(path, &args) {
+        Ok(program) if verify => {
+            let interpreter = interp::Interpreter::new(&program.module);
+            for function in &program.module.functions {
+                let no_parameters = interpreter
+                    .parameter_types(function)
+                    .is_ok_and(|parameters| parameters.is_empty());
+                if function.body.is_none() || !no_parameters {
+                    continue;
+                }
+                let verdict = match shrink::load_lifted(&program.module, &function.name, &[]) {
+                    Ok(_) => "verified".to_owned(),
+                    Err(reason) => reason,
+                };
+                println!("@{}: {verdict}", function.name);
+            }
+            ExitCode::SUCCESS
+        }
         Ok(program) => {
             print!("{}", lift::lift(&program.module, None));
             ExitCode::SUCCESS

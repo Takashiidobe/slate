@@ -125,6 +125,7 @@ fn native_blind(outcome: &str) -> bool {
         "ub pointer-overflow",
         "ub pointer-difference",
         "ub invalid-pointer",
+        "ub readonly-write",
     ]
     .iter()
     .any(|class| outcome.starts_with(class))
@@ -265,6 +266,26 @@ fn check_lift(fixture: &Path, scratch: &Path) -> Result<(), String> {
         .into_iter()
         .filter(|(name, _)| text.contains(&format!("strcmp(only, \"{name}\")")))
         .collect();
+    let verified = Command::new(binary)
+        .arg("lift")
+        .arg(fixture)
+        .arg("--verify")
+        .args(&interp_args)
+        .output()
+        .map_err(|e| e.to_string())?;
+    let verified = String::from_utf8_lossy(&verified.stdout).into_owned();
+    for (name, outcome) in &zero_parameter {
+        let line = format!("@{name}: verified");
+        if outcome.starts_with("return") && !verified.lines().any(|l| l == line) {
+            return Err(format!(
+                "reproducer check of the lifted C: {}",
+                verified
+                    .lines()
+                    .find(|l| l.starts_with(&format!("@{name}: ")))
+                    .unwrap_or("no verdict")
+            ));
+        }
+    }
     let mut ran = false;
     for compiler in ["clang", "gcc"] {
         for flags in [&[][..], &["-m32"][..]] {

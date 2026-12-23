@@ -1,4 +1,3 @@
-// INTERP-ONLY
 int g_init = 10;
 int g_zero;
 extern int g_extern;
@@ -48,6 +47,19 @@ int extern_global_unsupported(void) {
   return g_extern;
 }
 
+int string_literal_index(void) {
+  const char *s = "hello";
+  return s[1];
+}
+
+const int ro_global = 12;
+
+int write_readonly_global(void) {
+  int *p = (int *)&ro_global;
+  *p = 99;
+  return ro_global;
+}
+
 // CHECK: @read_globals: return i32 78
 // CHECK-NEXT: @bump_global: return void
 // CHECK-NEXT: @mutate_global_a: return i32 15
@@ -55,3 +67,5 @@ int extern_global_unsupported(void) {
 // CHECK-NEXT: @counter: return i32 2
 // CHECK-NEXT: @static_local: return i32 14
 // CHECK-NEXT: @extern_global_unsupported: unsupported: read of non-local %2
+// CHECK-NEXT: @string_literal_index: return i32 101
+// CHECK-NEXT: @write_readonly_global: ub readonly-write in store<i32> at line 59

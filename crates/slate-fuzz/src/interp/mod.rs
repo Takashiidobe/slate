@@ -360,8 +360,17 @@ pub fn refine_state_mismatch(source: &RefineResult, target: &RefineResult) -> Op
             target.trace.get(idx)
         ));
     }
-    for (name, src_bytes) in &source.globals {
-        match target.globals.iter().find(|(n, _)| n == name) {
+    for (index, (name, src_bytes)) in source.globals.iter().enumerate() {
+        let occurrence = source.globals[..index]
+            .iter()
+            .filter(|(n, _)| n == name)
+            .count();
+        match target
+            .globals
+            .iter()
+            .filter(|(n, _)| n == name)
+            .nth(occurrence)
+        {
             Some((_, tgt_bytes)) => {
                 if !refine_bytes_match(src_bytes, tgt_bytes) {
                     return Some(format!("global @{name} memory mismatch"));

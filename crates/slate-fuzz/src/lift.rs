@@ -2,8 +2,8 @@ use crate::interp::{Int, IntType, Scalar, ScalarType, float_type, int_type};
 use num_bigint::BigInt;
 use slate_ir::{
     Access, AggregateTarget, ArithOp, ArithSema, BindingId, CallConv, Callee, CompareOp,
-    ConversionKind, Evaluation, Field, FloatClassTest, FloatType, Function, LogicalOp, Module,
-    Number, Overflow, Parameters, Place, PlaceKind, PointerSpace, RecordKind, RecordLayout,
+    ConversionKind, Evaluation, Field, FloatClassTest, FloatType, Function, Global, LogicalOp,
+    Module, Number, Overflow, Parameters, Place, PlaceKind, PointerSpace, RecordKind, RecordLayout,
     ShiftFill, Statement, StorageDuration, Type, TypeDefinition, TypeDefinitionKind, TypeId,
     UnaryArithOp, Value, ValueKind, ast::Span,
 };
@@ -422,6 +422,56 @@ fn field_name(module: &Module, t: &Type, index: usize) -> Lift<String> {
     member_name(&field.value, index)
 }
 
+fn compare_symbol(op: CompareOp) -> &'static str {
+    match op {
+        CompareOp::Eq => "==",
+        CompareOp::Ne => "!=",
+        CompareOp::Lt => "<",
+        CompareOp::Le => "<=",
+        CompareOp::Gt => ">",
+        CompareOp::Ge => ">=",
+    }
+}
+
+pub fn global_name(global: &Global) -> String {
+    let stem: String = global
+        .variable
+        .name
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect();
+    match stem.chars().next() {
+        Some(first) if !first.is_ascii_digit() => format!("{stem}_{}", global.variable.id.0),
+        _ => format!("v_{}", global.variable.id.0),
+    }
+}
+
+fn hex_float(format: FloatType, bits: u128) -> Lift<String> {
+    let value = match format {
+        FloatType::F64 => f64::from_bits(bits as u64),
+        FloatType::F32 => f64::from(f32::from_bits(bits as u32)),
+        _ => return Err(format!("{format} global initializer")),
+    };
+    let ct = c_float_type(format)?;
+    let sign = if value.is_sign_negative() { "-" } else { "" };
+    if value.is_nan() {
+        return Err("nan global initializer".to_owned());
+    }
+    if value.is_infinite() {
+        return Ok(format!("(({ct})({sign}__builtin_inf()))"));
+    }
+    let raw = value.to_bits();
+    let exponent = ((raw >> 52) & 0x7ff) as i64;
+    let mantissa = raw & ((1 << 52) - 1);
+    let (lead, exponent) = match exponent {
+        0 => (0, -1022),
+        _ => (1, exponent - 1023),
+    };
+    Ok(format!(
+        "(({ct})({sign}0x{lead}.{mantissa:013x}p{exponent}))"
+    ))
+}
+
 fn by_value_records(module: &Module, t: &Type, out: &mut Vec<TypeId>) {
     match t {
         Type::Array { element, .. } => by_value_records(module, element, out),
@@ -496,6 +546,8 @@ struct Printer<'m> {
     module: &'m Module,
     records: HashSet<TypeId>,
     functions: &'m HashMap<BindingId, &'m Function>,
+    globals: &'m HashMap<BindingId, &'m Global>,
+    used: HashSet<BindingId>,
     names: HashMap<BindingId, String>,
     lines: Vec<String>,
     indent: usize,
@@ -580,11 +632,17 @@ impl<'m> Printer<'m> {
             return Err("atomic place".to_owned());
         }
         match &place.kind {
-            PlaceKind::Binding(id) => self
-                .names
-                .get(id)
-                .cloned()
-                .ok_or_else(|| format!("non-local %{}", id.0)),
+            PlaceKind::Binding(id) => {
+                if let Some(name) = self.names.get(id) {
+                    return Ok(name.clone());
+                }
+                let global = self
+                    .globals
+                    .get(id)
+                    .ok_or_else(|| format!("non-local %{}", id.0))?;
+                self.used.insert(*id);
+                Ok(global_name(global))
+            }
             PlaceKind::Deref(pointer) => {
                 let pointer = self.int(pointer)?;
                 Ok(format!("(*{pointer})"))
@@ -951,18 +1009,25 @@ impl<'m> Printer<'m> {
             aggregate @ Value {
                 node:
                     Span {
-                        value: ValueKind::Aggregate { zero_fill, .. },
+                        value: kind @ (ValueKind::Aggregate { .. } | ValueKind::CodeUnits(_)),
                         ..
                     },
                 ..
             },
         ) = initializer
         {
+            let zero_fill = matches!(
+                kind,
+                ValueKind::Aggregate {
+                    zero_fill: true,
+                    ..
+                }
+            );
             let name = self.bind(id, name);
             let declaration = self.declaration(t, &name)?;
-            let empty = if *zero_fill { " = {}" } else { "" };
+            let empty = if zero_fill { " = {}" } else { "" };
             self.line(format!("{aligned}{declaration}{empty};"));
-            return self.initialize(&name, aggregate, *zero_fill);
+            return self.initialize(&name, aggregate, zero_fill);
         }
         let value = initializer.map(|value| self.int(value)).transpose()?;
         let name = self.bind(id, name);
@@ -975,6 +1040,12 @@ impl<'m> Printer<'m> {
     }
 
     fn initialize(&mut self, target: &str, value: &'m Value, zeroed: bool) -> Lift<()> {
+        if let ValueKind::CodeUnits(units) = &value.node.value {
+            for (index, unit) in units.iter().enumerate() {
+                self.line(format!("{target}[{index}] = {unit};"));
+            }
+            return Ok(());
+        }
         let ValueKind::Aggregate { members, zero_fill } = &value.node.value else {
             let value = self.int(value)?;
             self.line(format!("{target} = {value};"));
@@ -1066,6 +1137,191 @@ impl<'m> Printer<'m> {
             _ => return Err("noninteger case bound".to_owned()),
         };
         literal(&Int::new(integer, ty(self.module, &value.ty)?))
+    }
+
+    fn constant_place(&mut self, place: &'m Place) -> Lift<String> {
+        match &place.kind {
+            PlaceKind::Binding(id) => {
+                let global = self
+                    .globals
+                    .get(id)
+                    .ok_or_else(|| format!("non-global %{} in a global initializer", id.0))?;
+                self.used.insert(*id);
+                Ok(global_name(global))
+            }
+            PlaceKind::Field { base, index, .. } => {
+                let name = field_name(self.module, &base.ty, *index)?;
+                Ok(format!("{}.{name}", self.constant_place(base)?))
+            }
+            PlaceKind::Index { base, index } => Ok(format!(
+                "{}[{}]",
+                self.constant(base)?,
+                self.constant(index)?
+            )),
+            PlaceKind::Deref(pointer) => Ok(format!("(*{})", self.constant(pointer)?)),
+            _ => Err("nonconstant place in a global initializer".to_owned()),
+        }
+    }
+
+    fn constant(&mut self, value: &'m Value) -> Lift<String> {
+        Ok(match &value.node.value {
+            ValueKind::Constant(Number::FloatBits(bits)) => {
+                let format = float_type(self.module, &value.ty).map_err(|e| e.to_string())?;
+                hex_float(format, *bits)?
+            }
+            ValueKind::Constant(_) => self.int(value)?,
+            ValueKind::Copy { operand, .. } => self.constant(operand)?,
+            ValueKind::Null => {
+                self.declaration(&value.ty, "")?;
+                "((void *)0)".to_owned()
+            }
+            ValueKind::Aggregate { members, .. } => {
+                let mut parts = Vec::new();
+                for member in members {
+                    let designator = match member.target {
+                        AggregateTarget::Field(index) => {
+                            format!(".{}", field_name(self.module, &value.ty, index)?)
+                        }
+                        AggregateTarget::Index(index) => format!("[{index}]"),
+                        AggregateTarget::Range { start, end } => format!("[{start} ... {end}]"),
+                    };
+                    parts.push(format!("{designator} = {}", self.constant(&member.value)?));
+                }
+                format!("{{{}}}", parts.join(", "))
+            }
+            ValueKind::CodeUnits(units) => {
+                let units: Vec<String> = units.iter().map(u32::to_string).collect();
+                format!("{{{}}}", units.join(", "))
+            }
+            ValueKind::AddressOf(place) => format!("(&{})", self.constant_place(place)?),
+            ValueKind::ArrayDecay { place, .. } => self.constant_place(place)?,
+            ValueKind::FunctionDecay {
+                place:
+                    Place {
+                        kind: PlaceKind::Binding(id),
+                        ..
+                    },
+            } => {
+                let Some(function) = self.functions.get(id) else {
+                    return Err(format!("decay of non-function %{}", id.0));
+                };
+                self.callees.insert(*id);
+                function.name.clone()
+            }
+            ValueKind::Convert {
+                kind: ConversionKind::PointerCast | ConversionKind::IntToPtr,
+                operand,
+                ..
+            } => {
+                let cast = self.declaration(&value.ty, "")?;
+                format!("(({cast})({}))", self.constant(operand)?)
+            }
+            ValueKind::Convert {
+                kind: ConversionKind::PtrToInt,
+                ..
+            } => return Err("pointer to integer in a global initializer".to_owned()),
+            ValueKind::Convert { operand, .. } => {
+                let target = c_scalar_type(scalar_ty(self.module, &value.ty)?)?;
+                format!("(({target})({}))", self.constant(operand)?)
+            }
+            ValueKind::PointerOffset {
+                pointer,
+                amount,
+                subtract,
+                overflow: Overflow::Undefined,
+                ..
+            } => {
+                let symbol = if *subtract { "-" } else { "+" };
+                format!(
+                    "({} {symbol} {})",
+                    self.constant(pointer)?,
+                    self.constant(amount)?
+                )
+            }
+            ValueKind::Unary {
+                op: op @ (UnaryArithOp::Neg | UnaryArithOp::Not),
+                operand,
+                ..
+            } => {
+                let target = c_scalar_type(scalar_ty(self.module, &value.ty)?)?;
+                let symbol = if *op == UnaryArithOp::Neg { "-" } else { "~" };
+                format!("(({target})({symbol}{}))", self.constant(operand)?)
+            }
+            ValueKind::Compare {
+                op, left, right, ..
+            } => {
+                let target = c_scalar_type(scalar_ty(self.module, &value.ty)?)?;
+                format!(
+                    "(({target})({} {} {}))",
+                    self.constant(left)?,
+                    compare_symbol(*op),
+                    self.constant(right)?
+                )
+            }
+            _ => return Err("nonconstant global initializer".to_owned()),
+        })
+    }
+
+    fn global(&mut self, global: &'m Global) -> Lift<LiftedGlobal> {
+        let variable = &global.variable;
+        if !global.definition && !global.common {
+            return Err("no definition".to_owned());
+        }
+        if variable.storage != StorageDuration::Static {
+            return Err("thread-local storage".to_owned());
+        }
+        let symbol = &global.symbol;
+        if symbol.alias.is_some() || symbol.weakref.is_some() || symbol.ifunc.is_some() {
+            return Err("aliased symbol".to_owned());
+        }
+        if variable.register.is_some() {
+            return Err("register variable".to_owned());
+        }
+        if matches!(
+            variable.ty,
+            Type::Function { .. } | Type::VariableArray { .. } | Type::Array { length: None, .. }
+        ) {
+            return Err(format!("{} object", variable.ty));
+        }
+        let name = global_name(global);
+        let readonly = variable.is_const || variable.constexpr;
+        let quals = qualifiers(readonly, variable.access)?;
+        let aligned = variable
+            .alignment
+            .map(|align| format!("_Alignas({align}) "))
+            .unwrap_or_default();
+        let declaration = format!(
+            "static {aligned}{}",
+            declarator(self.module, &mut self.records, &variable.ty, &quals, &name)?
+        );
+        let initializer = match &variable.initializer {
+            Some(value) => format!(" = {}", self.constant(value)?),
+            None => String::new(),
+        };
+        let pristine = if readonly {
+            None
+        } else {
+            let twin = format!("slate_lift_init_{}", variable.id.0);
+            let twin_declaration = declarator(
+                self.module,
+                &mut self.records,
+                &variable.ty,
+                "const ",
+                &twin,
+            )?;
+            Some((
+                format!("static {twin_declaration}{initializer};"),
+                format!("memcpy((void *)&{name}, &{twin}, sizeof {name});"),
+            ))
+        };
+        Ok(LiftedGlobal {
+            definition: format!("{declaration}{initializer};"),
+            declaration: format!("{declaration};"),
+            pristine,
+            callees: HashSet::new(),
+            used: HashSet::new(),
+            records: HashSet::new(),
+        })
     }
 
     fn int(&mut self, value: &'m Value) -> Lift<String> {
@@ -1325,14 +1581,7 @@ impl<'m> Printer<'m> {
                 let t = t()?;
                 let left = self.int(left)?;
                 let right = self.int(right)?;
-                let symbol = match op {
-                    CompareOp::Eq => "==",
-                    CompareOp::Ne => "!=",
-                    CompareOp::Lt => "<",
-                    CompareOp::Le => "<=",
-                    CompareOp::Gt => ">",
-                    CompareOp::Ge => ">=",
-                };
+                let symbol = compare_symbol(*op);
                 self.temp(t, format!("({})({left} {symbol} {right})", c_type(t)?))?
             }
             ValueKind::Store { .. }
@@ -1736,13 +1985,29 @@ const PRINT_FLOAT: &str =
     putchar('\\n');
 }";
 
-type LiftedFunction<'m> = (
-    &'m Function,
-    String,
-    String,
-    HashSet<BindingId>,
-    HashSet<TypeId>,
-);
+struct LiftedFunction<'m> {
+    function: &'m Function,
+    signature: String,
+    text: String,
+    callees: HashSet<BindingId>,
+    used: HashSet<BindingId>,
+    records: HashSet<TypeId>,
+}
+
+struct LiftedGlobal {
+    declaration: String,
+    definition: String,
+    pristine: Option<(String, String)>,
+    callees: HashSet<BindingId>,
+    used: HashSet<BindingId>,
+    records: HashSet<TypeId>,
+}
+
+fn sorted(ids: &HashSet<BindingId>) -> Vec<BindingId> {
+    let mut ids: Vec<BindingId> = ids.iter().copied().collect();
+    ids.sort_by_key(|id| id.0);
+    ids
+}
 
 pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     let functions: HashMap<BindingId, &Function> = module
@@ -1750,48 +2015,121 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
         .iter()
         .map(|function| (function.value.id, &function.value))
         .collect();
+    let globals: HashMap<BindingId, &Global> = module
+        .globals
+        .iter()
+        .map(|global| (global.value.variable.id, &global.value))
+        .collect();
+    let printer = || Printer {
+        module,
+        records: HashSet::new(),
+        functions: &functions,
+        globals: &globals,
+        used: HashSet::new(),
+        names: HashMap::new(),
+        lines: Vec::new(),
+        indent: 0,
+        temps: 0,
+        old: Vec::new(),
+        loops: Vec::new(),
+        targets: Vec::new(),
+        switches: Vec::new(),
+        evaluation_depth: 0,
+        callees: HashSet::new(),
+    };
     let mut lifted: Vec<LiftedFunction> = Vec::new();
     let mut skipped: Vec<(String, String)> = Vec::new();
     for function in module.functions.iter().map(|function| &function.value) {
         if function.body.is_none() {
             continue;
         }
-        let mut printer = Printer {
-            module,
-            records: HashSet::new(),
-            functions: &functions,
-            names: HashMap::new(),
-            lines: Vec::new(),
-            indent: 0,
-            temps: 0,
-            old: Vec::new(),
-            loops: Vec::new(),
-            targets: Vec::new(),
-            switches: Vec::new(),
-            evaluation_depth: 0,
-            callees: HashSet::new(),
-        };
+        let mut printer = printer();
         match printer.function(function) {
-            Ok((signature, text)) => {
-                lifted.push((function, signature, text, printer.callees, printer.records))
-            }
+            Ok((signature, text)) => lifted.push(LiftedFunction {
+                function,
+                signature,
+                text,
+                callees: printer.callees,
+                used: printer.used,
+                records: printer.records,
+            }),
             Err(reason) => skipped.push((function.name.clone(), reason)),
         }
     }
+    let mut lifted_globals: HashMap<BindingId, LiftedGlobal> = HashMap::new();
+    let mut failed_globals: HashMap<BindingId, String> = HashMap::new();
+    for global in module.globals.iter().map(|global| &global.value) {
+        let id = global.variable.id;
+        let mut printer = printer();
+        match printer.global(global) {
+            Ok(global) => {
+                lifted_globals.insert(
+                    id,
+                    LiftedGlobal {
+                        callees: printer.callees,
+                        used: printer.used,
+                        records: printer.records,
+                        ..global
+                    },
+                );
+            }
+            Err(reason) => {
+                failed_globals.insert(id, reason);
+            }
+        }
+    }
     loop {
-        let present: HashSet<BindingId> = lifted.iter().map(|(f, ..)| f.id).collect();
-        let Some(index) = lifted
+        let present: HashSet<BindingId> = lifted.iter().map(|f| f.function.id).collect();
+        let broken = |callees: &HashSet<BindingId>, used: &HashSet<BindingId>| {
+            if let Some(id) = sorted(used)
+                .into_iter()
+                .find(|id| !lifted_globals.contains_key(id))
+            {
+                let reason = failed_globals
+                    .get(&id)
+                    .map(String::as_str)
+                    .unwrap_or("not lifted");
+                return Some(format!("global {}: {reason}", globals[&id].variable.name));
+            }
+            (!callees.is_subset(&present)).then(|| "calls a function that is not lifted".to_owned())
+        };
+        if let Some((id, reason)) = sorted(&lifted_globals.keys().copied().collect())
+            .into_iter()
+            .find_map(|id| {
+                let global = &lifted_globals[&id];
+                broken(&global.callees, &global.used).map(|reason| (id, reason))
+            })
+        {
+            lifted_globals.remove(&id);
+            failed_globals.insert(id, reason);
+            continue;
+        }
+        let Some((index, reason)) = lifted
             .iter()
-            .position(|(_, _, _, callees, _)| !callees.is_subset(&present))
+            .enumerate()
+            .find_map(|(index, f)| broken(&f.callees, &f.used).map(|reason| (index, reason)))
         else {
             break;
         };
-        let (function, ..) = lifted.remove(index);
-        skipped.push((
-            function.name.clone(),
-            "calls a function that is not lifted".to_owned(),
-        ));
+        let function = lifted.remove(index).function;
+        skipped.push((function.name.clone(), reason));
     }
+    let emitted: Vec<&LiftedGlobal> = module
+        .globals
+        .iter()
+        .filter_map(|global| lifted_globals.get(&global.value.variable.id))
+        .collect();
+    for global in module.globals.iter().map(|global| &global.value) {
+        if let Some(reason) = failed_globals.get(&global.variable.id)
+            && global.definition
+        {
+            skipped.push((format!("global {}", global.variable.name), reason.clone()));
+        }
+    }
+    let resets: Vec<&str> = emitted
+        .iter()
+        .filter_map(|global| global.pristine.as_ref().map(|(_, reset)| reset.as_str()))
+        .collect();
     let mut main = Vec::new();
     let mut wide = false;
     let mut floats = false;
@@ -1799,12 +2137,15 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
         Some(entries) => entries
             .iter()
             .filter_map(|entry| {
-                let (function, ..) = lifted.iter().find(|(f, ..)| f.name == entry.function)?;
+                let function = lifted
+                    .iter()
+                    .find(|f| f.function.name == entry.function)?
+                    .function;
                 let arguments: Lift<Vec<String>> =
                     entry.arguments.iter().map(scalar_literal).collect();
                 match arguments {
                     Ok(arguments) => Some((
-                        *function,
+                        function,
                         format!("{}({})", function.name, arguments.join(", ")),
                         false,
                     )),
@@ -1817,15 +2158,19 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
             .collect(),
         None => lifted
             .iter()
-            .filter(|(function, ..)| {
+            .map(|f| f.function)
+            .filter(|function| {
                 matches!(&function.parameters, Parameters::Prototype { fixed, .. } if fixed.is_empty())
             })
-            .map(|(function, ..)| (*function, format!("{}()", function.name), true))
+            .map(|function| (function, format!("{}()", function.name), true))
             .collect(),
     };
     for (function, call, selectable) in calls {
         match print_result(module, function, &call) {
-            Ok(lines) => {
+            Ok(mut lines) => {
+                if !resets.is_empty() {
+                    lines.insert(0, "slate_lift_reset();".to_owned());
+                }
                 wide |= lines.iter().any(|line| line.contains("fuzz_print_128"));
                 floats |= lines.iter().any(|line| line.contains("fuzz_print_float"));
                 if selectable {
@@ -1859,20 +2204,34 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
     }
     let records: HashSet<TypeId> = lifted
         .iter()
-        .flat_map(|(.., records)| records.iter().copied())
+        .flat_map(|f| f.records.iter().copied())
+        .chain(emitted.iter().flat_map(|g| g.records.iter().copied()))
         .collect();
     out.extend(
         record_declarations(module, &records)
             .unwrap_or_else(|reason| vec![format!("#error lifted C: {reason}")]),
     );
-    out.extend(
-        lifted
-            .iter()
-            .map(|(_, signature, ..)| format!("{signature};")),
-    );
-    for (_, _, text, ..) in &lifted {
+    out.extend(lifted.iter().map(|f| format!("{};", f.signature)));
+    if !emitted.is_empty() {
         out.push(String::new());
-        out.push(text.clone());
+        out.extend(emitted.iter().map(|g| g.declaration.clone()));
+        out.push(String::new());
+        for global in &emitted {
+            out.push(global.definition.clone());
+            if let Some((pristine, _)) = &global.pristine {
+                out.push(pristine.clone());
+            }
+        }
+    }
+    if !resets.is_empty() {
+        out.push(String::new());
+        out.push("static void slate_lift_reset(void) {".to_owned());
+        out.extend(resets.iter().map(|reset| format!("    {reset}")));
+        out.push("}".to_owned());
+    }
+    for f in &lifted {
+        out.push(String::new());
+        out.push(f.text.clone());
     }
     if wide {
         out.push(String::new());

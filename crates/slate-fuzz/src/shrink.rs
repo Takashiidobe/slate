@@ -1201,8 +1201,23 @@ fn parse_lifted(
         "-std=gnu23".to_owned(),
         format!("-target={}", module.target.triple),
     ];
-    let program = crate::program::Program::load(&path, &args)
+    let mut program = crate::program::Program::load(&path, &args)
         .map_err(|e| format!("lifted C could not be parsed: {e}"))?;
+    let names: std::collections::HashMap<String, &str> = module
+        .globals
+        .iter()
+        .map(|global| {
+            (
+                lift::global_name(&global.value),
+                global.value.variable.name.as_str(),
+            )
+        })
+        .collect();
+    for global in &mut program.module.globals {
+        if let Some(name) = names.get(&global.value.variable.name) {
+            global.value.variable.name = (*name).to_owned();
+        }
+    }
     compare_behavior(module, &program.module, function, input)?;
     Ok(program)
 }
@@ -1222,11 +1237,14 @@ pub fn compare_behavior(
             .ok_or_else(|| "entry is missing".to_owned())?;
         Ok::<_, String>(Interpreter::new(module).run_refine(function, input.to_vec()))
     };
-    let before = run(left)?;
+    let mut before = run(left)?;
     let mut after = run(right)?;
     after
         .globals
         .retain(|(name, _)| before.globals.iter().any(|(expected, _)| expected == name));
+    before
+        .globals
+        .retain(|(name, _)| after.globals.iter().any(|(present, _)| present == name));
     let equal = match (&before.outcome, &after.outcome) {
         (Ok(a), Ok(b)) => a == b,
         (Err(Stop::Trap { at: a }), Err(Stop::Trap { at: b })) => a.op == b.op,
@@ -1238,10 +1256,10 @@ pub fn compare_behavior(
     if !equal {
         return Err(format!("behavior changed: {before:?} vs {after:?}"));
     }
-    if crate::interp::refine_state_mismatch(&before, &after).is_some()
-        || crate::interp::refine_state_mismatch(&after, &before).is_some()
+    if let Some(mismatch) = crate::interp::refine_state_mismatch(&before, &after)
+        .or_else(|| crate::interp::refine_state_mismatch(&after, &before))
     {
-        return Err("observable state changed".to_owned());
+        return Err(format!("observable state changed: {mismatch}"));
     }
     Ok(())
 }
