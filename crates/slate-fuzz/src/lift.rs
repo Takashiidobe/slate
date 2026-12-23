@@ -164,6 +164,7 @@ struct Printer<'m> {
     old: Vec<String>,
     loops: Vec<BindingId>,
     targets: Vec<BindingId>,
+    switches: Vec<BindingId>,
     callees: HashSet<BindingId>,
 }
 
@@ -295,7 +296,9 @@ impl<'m> Printer<'m> {
         if !self.targets.contains(&id) {
             return Err(format!("{keyword} target is not enclosing"));
         }
-        if self.loops.last() == Some(&id) {
+        if self.loops.last() == Some(&id)
+            && (keyword == "continue" || self.targets.last() == Some(&id))
+        {
             self.line(format!("{keyword};"));
         } else {
             self.line(format!("goto slate_lift_{keyword}_{};", id.0));
@@ -459,8 +462,55 @@ impl<'m> Printer<'m> {
             Statement::Write { .. } => Err("atomic write".to_owned()),
             Statement::Fence { .. } => Err("fence".to_owned()),
             Statement::Assert { .. } => Err("assert".to_owned()),
-            Statement::Switch { .. } | Statement::Case { .. } | Statement::Default { .. } => {
-                Err("switch".to_owned())
+            Statement::Switch {
+                id,
+                init,
+                discriminant,
+                body,
+                ..
+            } => {
+                self.line("{");
+                self.indent += 1;
+                self.block(init)?;
+                let discriminant = self.int(discriminant)?;
+                self.line(format!("switch ({discriminant}) {{"));
+                self.indent += 1;
+                self.targets.push(*id);
+                self.switches.push(*id);
+                self.block(body)?;
+                self.switches.pop();
+                self.targets.pop();
+                self.indent -= 1;
+                self.line("}");
+                self.line(format!("slate_lift_break_{}: ;", id.0));
+                self.indent -= 1;
+                self.line("}");
+                Ok(())
+            }
+            Statement::Case {
+                switch,
+                start,
+                end,
+                body,
+            } => {
+                if self.switches.last() != Some(switch) {
+                    return Err("case target is not the innermost switch".to_owned());
+                }
+                let start = self.case_constant(start)?;
+                let end = end
+                    .as_ref()
+                    .map(|end| self.case_constant(end))
+                    .transpose()?;
+                let range = end.map(|end| format!(" ... {end}")).unwrap_or_default();
+                self.line(format!("case {start}{range}: ;"));
+                self.block(body)
+            }
+            Statement::Default { switch, body } => {
+                if self.switches.last() != Some(switch) {
+                    return Err("default target is not the innermost switch".to_owned());
+                }
+                self.line("default: ;");
+                self.block(body)
             }
             Statement::Goto(_) | Statement::ComputedGoto(_) | Statement::Label { .. } => {
                 Err("goto".to_owned())
@@ -488,6 +538,19 @@ impl<'m> Printer<'m> {
             None => self.line(format!("{t} {name};")),
         }
         Ok(())
+    }
+
+    fn case_constant(&self, value: &Value) -> Lift<String> {
+        let ValueKind::Constant(number) = &value.node.value else {
+            return Err("nonconstant case bound".to_owned());
+        };
+        let integer = match number {
+            Number::Bool(value) => BigInt::from(*value as u8),
+            Number::Integer(value) => BigInt::from(value.clone()),
+            Number::SignedInteger(value) => value.clone(),
+            _ => return Err("noninteger case bound".to_owned()),
+        };
+        literal(&Int::new(integer, ty(self.module, &value.ty)?))
     }
 
     fn int(&mut self, value: &'m Value) -> Lift<String> {
@@ -1109,6 +1172,7 @@ pub fn lift(module: &Module, entries: Option<&[Entry]>) -> String {
             old: Vec::new(),
             loops: Vec::new(),
             targets: Vec::new(),
+            switches: Vec::new(),
             callees: HashSet::new(),
         };
         match printer.function(function) {

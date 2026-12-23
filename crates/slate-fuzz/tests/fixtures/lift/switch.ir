@@ -1,0 +1,370 @@
+module {
+    target "x86_64-unknown-linux-gnu" {
+        endian = little;
+        pointer [size=8, align=8];
+        stack_alignment = 16;
+        long_double = f80;
+        storage bool [size=1, align=1];
+        storage i8, u8 [size=1, align=1];
+        storage i16, u16 [size=2, align=2];
+        storage i32, u32 [size=4, align=4];
+        storage i64, u64 [size=8, align=8];
+        storage i128, u128 [size=16, align=16];
+        storage bf16 [size=2, align=2];
+        storage f16 [size=2, align=2];
+        storage f32 [size=4, align=4];
+        storage f64 [size=8, align=8];
+        storage f80 [size=16, align=16];
+        storage f128 [size=16, align=16];
+        storage d32 [size=4, align=4];
+        storage d64 [size=8, align=8];
+        storage d128 [size=16, align=16];
+    }
+    atomic_layout = promote;
+    fn %0 @dispatch() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %1 x: i32 [storage=automatic] = const<i32>(0);
+        let %2 r: i32 [storage=automatic] = const<i32>(0);
+        let %21: i32 [synthetic] = read<i32>(%1);
+        let %22: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%21), const<i32>(1));
+        write<i32>(%1, read<i32>(%22));
+        switch %13 read<i32>(%21)
+            {
+                case %13 const<i32>(0):
+                    update<i32, result=new>(%2, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                case %13 const<i32>(1) ... const<i32>(3):
+                    update<i32, result=new>(%2, add<i32, overflow=ub>(old<i32>, const<i32>(10)));
+                break %13;
+                default %13:
+                    write<i32>(%2, const<i32>(99));
+            }
+        return add<i32, overflow=ub>(mul<i32, overflow=ub>(read<i32>(%2), const<i32>(10)), read<i32>(%1));
+    }
+    fn %3 @nested() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %4 n: i32 [storage=automatic] = const<i32>(0);
+        for %14
+            init:
+                let %5 i: i32 [storage=automatic] = const<i32>(0);
+            condition: lt<i32>(read<i32>(%5), const<i32>(4))
+            increment: {
+                update<i32, result=new>(%5, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                yield void;
+            }
+            body:
+                {
+                    switch %15 read<i32>(%5)
+                        {
+                            case %15 const<i32>(0):
+                                update<i32, result=new>(%4, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                            continue %14;
+                            case %15 const<i32>(1):
+                                switch %16 add<i32, overflow=ub>(read<i32>(%5), const<i32>(1))
+                                    {
+                                        case %16 const<i32>(2):
+                                            update<i32, result=new>(%4, add<i32, overflow=ub>(old<i32>, const<i32>(2)));
+                                        break %16;
+                                        default %16:
+                                            update<i32, result=new>(%4, add<i32, overflow=ub>(old<i32>, const<i32>(30)));
+                                    }
+                            break %15;
+                            case %15 const<i32>(2):
+                                update<i32, result=new>(%4, add<i32, overflow=ub>(old<i32>, const<i32>(4)));
+                            break %15;
+                            default %15:
+                                update<i32, result=new>(%4, add<i32, overflow=ub>(old<i32>, const<i32>(8)));
+                        }
+                    update<i32, result=new>(%4, add<i32, overflow=ub>(old<i32>, const<i32>(100)));
+                }
+        return read<i32>(%4);
+    }
+    fn %6 @inside_if() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %7 r: i32 [storage=automatic] = const<i32>(0);
+        switch %17 const<i32>(2) [folded=2]
+            {
+                if ne<i32>(const<i32>(0), const<i32>(0))
+                    {
+                        case %17 const<i32>(2):
+                            update<i32, result=new>(%7, add<i32, overflow=ub>(old<i32>, const<i32>(7)));
+                    }
+                default %17:
+                    update<i32, result=new>(%7, add<i32, overflow=ub>(old<i32>, const<i32>(10)));
+            }
+        return read<i32>(%7);
+    }
+    fn %8 @no_match() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %9 n: i32 [storage=automatic] = const<i32>(0);
+        let %23: i32 [synthetic] = read<i32>(%9);
+        let %24: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%23), const<i32>(1));
+        write<i32>(%9, read<i32>(%24));
+        switch %18 read<i32>(%23)
+            {
+                case %18 const<i32>(3):
+                    write<i32>(%9, const<i32>(10));
+                break %18;
+            }
+        return read<i32>(%9);
+    }
+    fn %10 @outer_exit() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+        let %11 n: i32 [storage=automatic] = const<i32>(0);
+        for %19
+            init:
+                let %12 i: i32 [storage=automatic] = const<i32>(0);
+            condition: lt<i32>(read<i32>(%12), const<i32>(4))
+            increment: {
+                update<i32, result=new>(%12, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                yield void;
+            }
+            body:
+                {
+                    update<i32, result=new>(%11, add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+                    switch %20 read<i32>(%12)
+                        {
+                            case %20 const<i32>(1):
+                                break %19;
+                            default %20:
+                                update<i32, result=new>(%11, add<i32, overflow=ub>(old<i32>, const<i32>(10)));
+                        }
+                    update<i32, result=new>(%11, add<i32, overflow=ub>(old<i32>, const<i32>(100)));
+                }
+        return read<i32>(%11);
+    }
+}
+
+// CHECK: @dispatch: return i32 111
+// CHECK-NEXT: @nested: return i32 315
+// CHECK-NEXT: @inside_if: return i32 17
+// CHECK-NEXT: @no_match: return i32 1
+// CHECK-NEXT: @outer_exit: return i32 112
+// LIFT: #include <stdint.h>
+// LIFT-NEXT: #include <stdio.h>
+// LIFT-NEXT: #include <string.h>
+// LIFT-NEXT: #pragma STDC FP_CONTRACT OFF
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t dispatch(void);
+// LIFT-NEXT: int32_t nested(void);
+// LIFT-NEXT: int32_t inside_if(void);
+// LIFT-NEXT: int32_t no_match(void);
+// LIFT-NEXT: int32_t outer_exit(void);
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t dispatch(void) {
+// LIFT-NEXT:     int32_t x_1 = ((int32_t)0);
+// LIFT-NEXT:     int32_t r_2 = ((int32_t)0);
+// LIFT-NEXT:     int32_t t1 = x_1;
+// LIFT-NEXT:     int32_t v_21 = t1;
+// LIFT-NEXT:     int32_t t2 = v_21;
+// LIFT-NEXT:     int32_t t3 = (int32_t)(t2 + ((int32_t)1));
+// LIFT-NEXT:     int32_t v_22 = t3;
+// LIFT-NEXT:     int32_t t4 = v_22;
+// LIFT-NEXT:     x_1 = t4;
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t t5 = v_21;
+// LIFT-NEXT:         switch (t5) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 case ((int32_t)0): ;
+// LIFT-NEXT:                 int32_t t6 = r_2;
+// LIFT-NEXT:                 int32_t t7 = (int32_t)(t6 + ((int32_t)1));
+// LIFT-NEXT:                 r_2 = t7;
+// LIFT-NEXT:                 case ((int32_t)1) ... ((int32_t)3): ;
+// LIFT-NEXT:                 int32_t t8 = r_2;
+// LIFT-NEXT:                 int32_t t9 = (int32_t)(t8 + ((int32_t)10));
+// LIFT-NEXT:                 r_2 = t9;
+// LIFT-NEXT:                 goto slate_lift_break_13;
+// LIFT-NEXT:                 default: ;
+// LIFT-NEXT:                 r_2 = ((int32_t)99);
+// LIFT-NEXT:             }
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_break_13: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t10 = r_2;
+// LIFT-NEXT:     int32_t t11 = (int32_t)(t10 * ((int32_t)10));
+// LIFT-NEXT:     int32_t t12 = x_1;
+// LIFT-NEXT:     int32_t t13 = (int32_t)(t11 + t12);
+// LIFT-NEXT:     return t13;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t nested(void) {
+// LIFT-NEXT:     int32_t n_4 = ((int32_t)0);
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t i_5 = ((int32_t)0);
+// LIFT-NEXT:         for (; ({
+// LIFT-NEXT:             int32_t t1 = i_5;
+// LIFT-NEXT:             _Bool t2 = (_Bool)(t1 < ((int32_t)4));
+// LIFT-NEXT:             t2;
+// LIFT-NEXT:         });
+// LIFT-NEXT:         ({
+// LIFT-NEXT:             int32_t t3 = i_5;
+// LIFT-NEXT:             int32_t t4 = (int32_t)(t3 + ((int32_t)1));
+// LIFT-NEXT:             i_5 = t4;
+// LIFT-NEXT:             (void)0;
+// LIFT-NEXT:         })) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 {
+// LIFT-NEXT:                     int32_t t5 = i_5;
+// LIFT-NEXT:                     switch (t5) {
+// LIFT-NEXT:                         {
+// LIFT-NEXT:                             case ((int32_t)0): ;
+// LIFT-NEXT:                             int32_t t6 = n_4;
+// LIFT-NEXT:                             int32_t t7 = (int32_t)(t6 + ((int32_t)1));
+// LIFT-NEXT:                             n_4 = t7;
+// LIFT-NEXT:                             continue;
+// LIFT-NEXT:                             case ((int32_t)1): ;
+// LIFT-NEXT:                             {
+// LIFT-NEXT:                                 int32_t t8 = i_5;
+// LIFT-NEXT:                                 int32_t t9 = (int32_t)(t8 + ((int32_t)1));
+// LIFT-NEXT:                                 switch (t9) {
+// LIFT-NEXT:                                     {
+// LIFT-NEXT:                                         case ((int32_t)2): ;
+// LIFT-NEXT:                                         int32_t t10 = n_4;
+// LIFT-NEXT:                                         int32_t t11 = (int32_t)(t10 + ((int32_t)2));
+// LIFT-NEXT:                                         n_4 = t11;
+// LIFT-NEXT:                                         goto slate_lift_break_16;
+// LIFT-NEXT:                                         default: ;
+// LIFT-NEXT:                                         int32_t t12 = n_4;
+// LIFT-NEXT:                                         int32_t t13 = (int32_t)(t12 + ((int32_t)30));
+// LIFT-NEXT:                                         n_4 = t13;
+// LIFT-NEXT:                                     }
+// LIFT-NEXT:                                 }
+// LIFT-NEXT:                                 slate_lift_break_16: ;
+// LIFT-NEXT:                             }
+// LIFT-NEXT:                             goto slate_lift_break_15;
+// LIFT-NEXT:                             case ((int32_t)2): ;
+// LIFT-NEXT:                             int32_t t14 = n_4;
+// LIFT-NEXT:                             int32_t t15 = (int32_t)(t14 + ((int32_t)4));
+// LIFT-NEXT:                             n_4 = t15;
+// LIFT-NEXT:                             goto slate_lift_break_15;
+// LIFT-NEXT:                             default: ;
+// LIFT-NEXT:                             int32_t t16 = n_4;
+// LIFT-NEXT:                             int32_t t17 = (int32_t)(t16 + ((int32_t)8));
+// LIFT-NEXT:                             n_4 = t17;
+// LIFT-NEXT:                         }
+// LIFT-NEXT:                     }
+// LIFT-NEXT:                     slate_lift_break_15: ;
+// LIFT-NEXT:                 }
+// LIFT-NEXT:                 int32_t t18 = n_4;
+// LIFT-NEXT:                 int32_t t19 = (int32_t)(t18 + ((int32_t)100));
+// LIFT-NEXT:                 n_4 = t19;
+// LIFT-NEXT:             }
+// LIFT-NEXT:             slate_lift_continue_14: ;
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_break_14: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t20 = n_4;
+// LIFT-NEXT:     return t20;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t inside_if(void) {
+// LIFT-NEXT:     int32_t r_7 = ((int32_t)0);
+// LIFT-NEXT:     {
+// LIFT-NEXT:         switch (((int32_t)2)) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 {
+// LIFT-NEXT:                     _Bool t1 = (_Bool)(((int32_t)0) != ((int32_t)0));
+// LIFT-NEXT:                     if (t1) {
+// LIFT-NEXT:                         {
+// LIFT-NEXT:                             case ((int32_t)2): ;
+// LIFT-NEXT:                             int32_t t2 = r_7;
+// LIFT-NEXT:                             int32_t t3 = (int32_t)(t2 + ((int32_t)7));
+// LIFT-NEXT:                             r_7 = t3;
+// LIFT-NEXT:                         }
+// LIFT-NEXT:                     }
+// LIFT-NEXT:                 }
+// LIFT-NEXT:                 default: ;
+// LIFT-NEXT:                 int32_t t4 = r_7;
+// LIFT-NEXT:                 int32_t t5 = (int32_t)(t4 + ((int32_t)10));
+// LIFT-NEXT:                 r_7 = t5;
+// LIFT-NEXT:             }
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_break_17: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t6 = r_7;
+// LIFT-NEXT:     return t6;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t no_match(void) {
+// LIFT-NEXT:     int32_t n_9 = ((int32_t)0);
+// LIFT-NEXT:     int32_t t1 = n_9;
+// LIFT-NEXT:     int32_t v_23 = t1;
+// LIFT-NEXT:     int32_t t2 = v_23;
+// LIFT-NEXT:     int32_t t3 = (int32_t)(t2 + ((int32_t)1));
+// LIFT-NEXT:     int32_t v_24 = t3;
+// LIFT-NEXT:     int32_t t4 = v_24;
+// LIFT-NEXT:     n_9 = t4;
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t t5 = v_23;
+// LIFT-NEXT:         switch (t5) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 case ((int32_t)3): ;
+// LIFT-NEXT:                 n_9 = ((int32_t)10);
+// LIFT-NEXT:                 goto slate_lift_break_18;
+// LIFT-NEXT:             }
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_break_18: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t6 = n_9;
+// LIFT-NEXT:     return t6;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int32_t outer_exit(void) {
+// LIFT-NEXT:     int32_t n_11 = ((int32_t)0);
+// LIFT-NEXT:     {
+// LIFT-NEXT:         int32_t i_12 = ((int32_t)0);
+// LIFT-NEXT:         for (; ({
+// LIFT-NEXT:             int32_t t1 = i_12;
+// LIFT-NEXT:             _Bool t2 = (_Bool)(t1 < ((int32_t)4));
+// LIFT-NEXT:             t2;
+// LIFT-NEXT:         });
+// LIFT-NEXT:         ({
+// LIFT-NEXT:             int32_t t3 = i_12;
+// LIFT-NEXT:             int32_t t4 = (int32_t)(t3 + ((int32_t)1));
+// LIFT-NEXT:             i_12 = t4;
+// LIFT-NEXT:             (void)0;
+// LIFT-NEXT:         })) {
+// LIFT-NEXT:             {
+// LIFT-NEXT:                 int32_t t5 = n_11;
+// LIFT-NEXT:                 int32_t t6 = (int32_t)(t5 + ((int32_t)1));
+// LIFT-NEXT:                 n_11 = t6;
+// LIFT-NEXT:                 {
+// LIFT-NEXT:                     int32_t t7 = i_12;
+// LIFT-NEXT:                     switch (t7) {
+// LIFT-NEXT:                         {
+// LIFT-NEXT:                             case ((int32_t)1): ;
+// LIFT-NEXT:                             goto slate_lift_break_19;
+// LIFT-NEXT:                             default: ;
+// LIFT-NEXT:                             int32_t t8 = n_11;
+// LIFT-NEXT:                             int32_t t9 = (int32_t)(t8 + ((int32_t)10));
+// LIFT-NEXT:                             n_11 = t9;
+// LIFT-NEXT:                         }
+// LIFT-NEXT:                     }
+// LIFT-NEXT:                     slate_lift_break_20: ;
+// LIFT-NEXT:                 }
+// LIFT-NEXT:                 int32_t t10 = n_11;
+// LIFT-NEXT:                 int32_t t11 = (int32_t)(t10 + ((int32_t)100));
+// LIFT-NEXT:                 n_11 = t11;
+// LIFT-NEXT:             }
+// LIFT-NEXT:             slate_lift_continue_19: ;
+// LIFT-NEXT:         }
+// LIFT-NEXT:         slate_lift_break_19: ;
+// LIFT-NEXT:     }
+// LIFT-NEXT:     int32_t t12 = n_11;
+// LIFT-NEXT:     return t12;
+// LIFT-NEXT: }
+// LIFT-EMPTY:
+// LIFT-NEXT: int main(int argc, char **argv) {
+// LIFT-NEXT:     const char *only = argc > 1 ? argv[1] : 0;
+// LIFT-NEXT:     (void)only;
+// LIFT-NEXT:     if (!only || !strcmp(only, "dispatch")) {
+// LIFT-NEXT:         printf("@dispatch: return i32 %lld\n", (long long)dispatch());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "nested")) {
+// LIFT-NEXT:         printf("@nested: return i32 %lld\n", (long long)nested());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "inside_if")) {
+// LIFT-NEXT:         printf("@inside_if: return i32 %lld\n", (long long)inside_if());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "no_match")) {
+// LIFT-NEXT:         printf("@no_match: return i32 %lld\n", (long long)no_match());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     if (!only || !strcmp(only, "outer_exit")) {
+// LIFT-NEXT:         printf("@outer_exit: return i32 %lld\n", (long long)outer_exit());
+// LIFT-NEXT:     }
+// LIFT-NEXT:     return 0;
+// LIFT-NEXT: }
