@@ -464,6 +464,7 @@ pub(crate) struct Allocation {
 pub(crate) enum GlobalSlot {
     Alloc(AllocId),
     Deferred(String),
+    Null,
 }
 
 #[derive(Debug, Clone)]

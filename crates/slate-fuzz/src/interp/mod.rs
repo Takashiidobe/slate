@@ -8,6 +8,7 @@ mod fast_int;
 mod float;
 mod memory;
 mod sequencing;
+mod symbols;
 mod varargs;
 
 pub use error::{Site, Stop, UbKind};
@@ -762,6 +763,8 @@ impl Frame {
 pub struct Interpreter<'m> {
     module: &'m Module,
     functions: HashMap<BindingId, &'m Function>,
+    bound_symbols: HashMap<BindingId, BindingId>,
+    constructors: Vec<&'m Function>,
     plans: Vec<FunctionPlan>,
     plan_index: HashMap<BindingId, usize>,
     frame_pool: Vec<Frame>,
@@ -781,13 +784,22 @@ pub struct Interpreter<'m> {
 
 impl<'m> Interpreter<'m> {
     pub fn new(module: &'m Module) -> Self {
+        let bound_symbols = symbols::bound_symbols(module);
+        let mut functions: HashMap<BindingId, &Function> = module
+            .functions
+            .iter()
+            .map(|function| (function.value.id, &function.value))
+            .collect();
+        for (id, target) in &bound_symbols {
+            if let Some(&target) = functions.get(target) {
+                functions.insert(*id, target);
+            }
+        }
         Self {
             module,
-            functions: module
-                .functions
-                .iter()
-                .map(|function| (function.value.id, &function.value))
-                .collect(),
+            functions,
+            bound_symbols,
+            constructors: symbols::constructors(module),
             plans: Vec::new(),
             plan_index: HashMap::new(),
             frame_pool: Vec::new(),
@@ -1068,6 +1080,7 @@ impl<'m> Interpreter<'m> {
             .module
             .globals
             .iter()
+            .filter(|g| !self.bound_symbols.contains_key(&g.variable.id))
             .filter_map(|g| match self.memory.globals.get(&g.variable.id) {
                 Some(GlobalSlot::Alloc(id)) => Some((g.variable.name.clone(), *id)),
                 _ => None,
@@ -1116,6 +1129,7 @@ impl<'m> Interpreter<'m> {
                 Scalar::Float(float) => Val::Float(*float),
             })
             .collect();
+        self.run_constructors(obs)?;
         self.call(function, arguments, &[], obs)
     }
 
@@ -1145,7 +1159,9 @@ impl<'m> Interpreter<'m> {
     fn init_globals(&mut self) {
         let mut pending = Vec::new();
         for global in &self.module.globals {
-            if !global.definition && !global.common {
+            if (!global.definition && !global.common)
+                || self.bound_symbols.contains_key(&global.variable.id)
+            {
                 continue;
             }
             let layout = match self.object_layout(&global.variable) {
@@ -1182,6 +1198,7 @@ impl<'m> Interpreter<'m> {
                 }
             }
         }
+        self.bind_global_symbols();
         for (id, global) in pending {
             if let Some(init) = &global.variable.initializer {
                 let mut no_obs = None;
@@ -1825,9 +1842,8 @@ impl<'m> Interpreter<'m> {
                         }
                         self.register_cleanup(&span.value);
                     }
-                    StorageDuration::Static => self.init_static(variable, obs)?,
-                    StorageDuration::Thread => {
-                        return unsupported(format!("thread-local {}", variable.name));
+                    StorageDuration::Static | StorageDuration::Thread => {
+                        self.init_static(variable, obs)?;
                     }
                 },
                 Statement::Temporary { id, ty, .. } => {
@@ -2319,11 +2335,10 @@ impl<'m> Interpreter<'m> {
                     self.register_cleanup(&statement.value);
                     Ok(Flow::Next)
                 }
-                StorageDuration::Static => {
+                StorageDuration::Static | StorageDuration::Thread => {
                     self.init_static(variable, obs)?;
                     Ok(Flow::Next)
                 }
-                StorageDuration::Thread => unsupported(format!("thread-local {}", variable.name)),
             },
             Statement::Write {
                 place,
@@ -2558,6 +2573,13 @@ impl<'m> Interpreter<'m> {
             return match slot {
                 GlobalSlot::Alloc(alloc) => Ok(*alloc),
                 GlobalSlot::Deferred(reason) => unsupported(reason.clone()),
+                GlobalSlot::Null => Err(Stop::Ub {
+                    kind: UbKind::NullDeref,
+                    at: Site {
+                        op: "weak symbol".to_owned(),
+                        loc: None,
+                    },
+                }),
             };
         }
         unsupported(format!("read of non-local %{}", id.0))
@@ -2691,10 +2713,10 @@ impl<'m> Interpreter<'m> {
         };
         match &place.kind {
             PlaceKind::Binding(id) => {
-                if self.functions.contains_key(id)
+                if let Some(function) = self.functions.get(id)
                     && matches!(resolve_type(self.module, &place.ty)?, Type::Function { .. })
                 {
-                    return Ok(ResolvedPlace::Function(*id));
+                    return Ok(ResolvedPlace::Function(function.id));
                 }
                 let alloc = self.lookup_binding(*id)?;
                 let size = self.layout(&place.ty)?.size;
@@ -3392,6 +3414,9 @@ impl<'m> Interpreter<'m> {
                     o.on_binding_addr_taken(*id);
                 }
                 let width = pointer_width(self.module, &value.ty)?;
+                if let Some(null) = self.null_symbol(place, width) {
+                    return Ok(Some(null));
+                }
                 match self.resolve_place_inner(place, true, obs)? {
                     ResolvedPlace::Memory { alloc, offset, .. } => Ok(Some(Val::Ptr(Pointer {
                         prov: Some(Provenance::Alloc(alloc)),
@@ -3412,6 +3437,9 @@ impl<'m> Interpreter<'m> {
                     o.on_binding_addr_taken(*id);
                 }
                 let width = pointer_width(self.module, &value.ty)?;
+                if let Some(null) = self.null_symbol(place, width) {
+                    return Ok(Some(null));
+                }
                 match self.resolve_place_inner(place, true, obs)? {
                     ResolvedPlace::Memory { alloc, offset, .. } => Ok(Some(Val::Ptr(Pointer {
                         prov: Some(Provenance::Alloc(alloc)),
@@ -3426,6 +3454,9 @@ impl<'m> Interpreter<'m> {
                     o.on_binding_addr_taken(*id);
                 }
                 let width = pointer_width(self.module, &value.ty)?;
+                if let Some(null) = self.null_symbol(place, width) {
+                    return Ok(Some(null));
+                }
                 match self.resolve_place(place, obs)? {
                     ResolvedPlace::Function(id) => Ok(Some(Val::Ptr(Pointer {
                         prov: Some(Provenance::Function(id)),
@@ -3763,6 +3794,7 @@ impl<'m> Interpreter<'m> {
                 {
                     return result;
                 }
+                let function = self.call_target(function, value, obs)?;
                 self.call(function, args, arguments, obs)
             }
             ValueKind::Overflow {
